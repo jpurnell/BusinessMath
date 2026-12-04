@@ -55,7 +55,7 @@ import Numerics
 /// - Returns: The interest accrued between `issue` and `settlement`.
 /// - Throws: `BusinessMathError.invalidInput` if `settlement` is not after `issue`,
 ///   `rate` is negative, or `par` is not positive.
-public func accruedInterest<T: Real & BinaryFloatingPoint>(
+public func accruedInterest<T: Real>(
 	issue: Date,
 	firstInterest: Date,
 	settlement: Date,
@@ -92,7 +92,7 @@ public func accruedInterest<T: Real & BinaryFloatingPoint>(
 		let to = Swift.min(periodEnd, settlement)
 		guard to > from else { continue }
 
-		let days: T = T(basis.days(from: from, to: to))
+		let days: T = basis.dayCount(from: from, to: to)
 		let normalLength: T = normalPeriodLength(basis: basis,
 												 periodsPerYear: periodsPerYear,
 												 periodStart: periodStart,
@@ -153,12 +153,12 @@ private func quasiCouponDates(
 /// actual/actual conventions are the exception, and the reason the sum in
 /// ``accruedInterest(issue:firstInterest:settlement:rate:par:frequency:basis:)`` cannot
 /// be collapsed into one year fraction: there, a period is as long as it actually is.
-private func normalPeriodLength<T: Real & BinaryFloatingPoint>(
+private func normalPeriodLength<T: Real>(
 	basis: DayCountConvention, periodsPerYear: Int, periodStart: Date, periodEnd: Date
 ) -> T {
 	switch basis {
 	case .actualActual, .isdaActualActual:
-		return T(basis.days(from: periodStart, to: periodEnd))
+		return basis.dayCount(from: periodStart, to: periodEnd)
 	case .actual365:
 		return T(365) / T(periodsPerYear)
 	case .actual360, .thirty360, .siaThirty360, .thirty360European:

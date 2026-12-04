@@ -357,6 +357,16 @@ public enum DayCountConvention: String, Codable, Hashable, CaseIterable, Sendabl
 		return days(from: period.startDate, to: Self.exclusiveEnd(of: period))
 	}
 
+	/// ``days(from:to:)`` in any `Real` type, built from the integer counts so that no
+	/// conversion from `Double` is involved.
+	func dayCount<T: Real>(from start: Date, to end: Date) -> T {
+		let counted = countedDays(from: start, to: end)
+		let whole = T(counted.days)
+		guard counted.seconds != 0 else { return whole }
+		let secondsPerDay = T(86_400)
+		return whole + T(counted.seconds) / secondsPerDay // fp-safety:disable — seconds per day, a positive literal
+	}
+
 	// MARK: - Year Fraction
 
 	/// The length of an interval as a fraction of a year under this convention.

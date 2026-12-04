@@ -11,6 +11,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### [Unreleased]
 
+**Generics: the dated money functions need only `Real`.** `xnpv`, `xirr`, `accruedInterest`, `CouponPeriod`,
+`bondPrice`, `bondYield` and `bondDuration` no longer require `BinaryFloatingPoint`. They required it because day
+counts and year fractions passed through `Double`; they are now built in `T` from whole-day counts. `Double` and
+`Float` use the same exact integers as before.
+
 **Generics: 139 declarations no longer require `BinaryFloatingPoint`.** The constraint was not used by them. Where
 `Real` was also required it is simply removed; elsewhere it is now `FloatingPoint`. Existing callers compile unchanged
 and the test suite passes with no test edited. This matters because no radix-10 type can satisfy `BinaryFloatingPoint`.
