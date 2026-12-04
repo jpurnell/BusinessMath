@@ -54,7 +54,7 @@ public enum DemandForm: Sendable, Equatable, CaseIterable {
 /// ``best(prices:quantities:among:)`` selects on
 /// ``residualSumOfSquares(prices:quantities:)`` instead, which is measured in units of
 /// quantity for every form and therefore says the same thing about each.
-public struct PriceResponseCurve<T: Real & Sendable & BinaryFloatingPoint>: Sendable {
+public struct PriceResponseCurve<T: Real & Sendable>: Sendable {
 
 	/// The functional form fitted.
 	public let form: DemandForm

@@ -11,6 +11,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### [Unreleased]
 
+**Generics: 139 declarations no longer require `BinaryFloatingPoint`.** The constraint was not used by them. Where
+`Real` was also required it is simply removed; elsewhere it is now `FloatingPoint`. Existing callers compile unchanged
+and the test suite passes with no test edited. This matters because no radix-10 type can satisfy `BinaryFloatingPoint`.
+Declarations that genuinely compute in `Double`, or still depend on one that does, keep it. If you declare your own
+`FloatingPoint` extension with the same name as a member loosened here, the two can now collide.
+
 ### [3.0.0-alpha.20] - 2026-11-25
 
 No API changes. A behaviour fix on Linux with Swift 6.4.x.

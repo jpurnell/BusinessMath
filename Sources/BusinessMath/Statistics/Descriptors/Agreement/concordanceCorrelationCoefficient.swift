@@ -45,7 +45,7 @@ public struct CCCResult<T: Real & Sendable>: Sendable, Equatable {
 ///           `BusinessMathError.divisionByZero` if either series has zero variance.
 public func concordanceCorrelationCoefficient<T: Real>(
 	_ x: [T], _ y: [T], confidence: T = T(95) / T(100)
-) throws -> CCCResult<T> where T: BinaryFloatingPoint {
+) throws -> CCCResult<T> where T: FloatingPoint {
 	guard x.count == y.count else {
 		throw BusinessMathError.mismatchedDimensions(
 			message: "Arrays must have equal length",
@@ -134,7 +134,7 @@ public func concordanceCorrelationCoefficient<T: Real>(
 /// Short alias for concordance correlation coefficient.
 public func linsCCC<T: Real>(
 	_ x: [T], _ y: [T], confidence: T = T(95) / T(100)
-) throws -> CCCResult<T> where T: BinaryFloatingPoint {
+) throws -> CCCResult<T> where T: FloatingPoint {
 	return try concordanceCorrelationCoefficient(x, y, confidence: confidence)
 }
 
@@ -143,7 +143,7 @@ public func linsCCC<T: Real>(
 /// z = atanh(CCC), SE ≈ 1/√(n-2), CI in z-space, then back-transform via tanh.
 private func cccConfidenceInterval<T: Real>(
 	ccc: T, n: Int, confidence: T
-) -> (lower: T, upper: T) where T: BinaryFloatingPoint {
+) -> (lower: T, upper: T) where T: FloatingPoint {
 	guard n > 2 else {
 		return (lower: T(-1), upper: T(1))
 	}

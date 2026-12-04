@@ -9,7 +9,7 @@ import Foundation
 import Numerics
 
 /// Observed counts from a finished two-arm test.
-public struct ArmResults<T: Real & BinaryFloatingPoint & Sendable>: Sendable, Equatable {
+public struct ArmResults<T: Real & Sendable>: Sendable, Equatable {
 	/// Observations in the control arm.
 	public let controlObservations: Int
 	/// Conversions in the control arm.
@@ -37,7 +37,7 @@ public struct ArmResults<T: Real & BinaryFloatingPoint & Sendable>: Sendable, Eq
 /// "is it significant" and "is it worth shipping" are different questions and only the
 /// interval answers the second: it says how large the effect plausibly is, not merely
 /// that it is probably not zero.
-public struct ExperimentResult<T: Real & BinaryFloatingPoint & Sendable>: Sendable, Equatable {
+public struct ExperimentResult<T: Real & Sendable>: Sendable, Equatable {
 	/// Treatment rate minus control rate, in the units of the measure.
 	public let absoluteLift: T
 	/// Absolute lift as a fraction of the control rate.

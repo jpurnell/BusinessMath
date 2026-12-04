@@ -31,7 +31,7 @@ import Numerics
 /// let ridge = LogisticPenalty<Double>(lambda: 1.0)
 /// let towardReference = LogisticPenalty<Double>(lambda: 0.5, centre: [0.8, -0.2])
 /// ```
-public struct LogisticPenalty<T: Real & Sendable & Codable & BinaryFloatingPoint>: Sendable, Codable, Equatable {
+public struct LogisticPenalty<T: Real & Sendable & Codable>: Sendable, Codable, Equatable {
 
 	/// The penalty strength λ. Must be positive and finite. A very small value gives a fit
 	/// close to the unpenalised optimum where one exists; zero is refused, because it asks

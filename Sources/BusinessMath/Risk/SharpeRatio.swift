@@ -62,7 +62,7 @@ public struct SharpeRatio {
 	/// let returns = [0.08, 0.10, 0.05, 0.12]
 	/// let sharpe = SharpeRatio.calculate(values: returns, riskFreeRate: 0.03)
 	/// ```
-	public static func calculate<T: Real & Sendable & BinaryFloatingPoint>(
+	public static func calculate<T: Real & Sendable>(
 		values: [T],
 		riskFreeRate: T = T(0)
 	) -> T {
@@ -88,7 +88,7 @@ public struct SharpeRatio {
 	///   - returns: Time series of return values.
 	///   - riskFreeRate: Risk-free rate (default: 0).
 	/// - Returns: Sharpe ratio value.
-	public static func calculate<T: Real & Sendable & BinaryFloatingPoint>(
+	public static func calculate<T: Real & Sendable>(
 		returns: TimeSeries<T>,
 		riskFreeRate: T = T(0)
 	) -> T {

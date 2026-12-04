@@ -85,7 +85,7 @@ internal func paramHasConverged<T: Real>(
 /// - Complexity: O(N·p² + p³).
 internal func mixedModelOLSEstimate<T: Real & Sendable>(
 	xData: [[T]], y: [T], N: Int, p: Int
-) throws -> [T] where T: BinaryFloatingPoint {
+) throws -> [T] where T: FloatingPoint {
 	var xtx = Array(repeating: Array(repeating: T.zero, count: p), count: p)
 	var xty = Array(repeating: T.zero, count: p)
 	for i in 0..<N {
@@ -126,7 +126,7 @@ internal func mixedModelOLSEstimate<T: Real & Sendable>(
 internal func mixedModelStartingValues<T: Real & Sendable>(
 	xData: [[T]], y: [T], groupIdx: [[Int]], N: Int, p: Int, m: Int
 ) throws -> (beta: [T], residuals: [T], sigmaE2: T, msBetween: T, nBar: T)
-where T: BinaryFloatingPoint {
+where T: FloatingPoint {
 	let olsBeta = try mixedModelOLSEstimate(xData: xData, y: y, N: N, p: p)
 	var residOLS = Array(repeating: T.zero, count: N)
 	for i in 0..<N {

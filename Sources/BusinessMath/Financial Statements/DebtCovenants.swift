@@ -628,7 +628,7 @@ public struct CovenantMonitor {
     }
 
     // Helper methods to convert generic financial statements to Double-based ones
-    private func convertToDoubleIncomeStatement<T: Real & BinaryFloatingPoint & Sendable>(_ incomeStatement: IncomeStatement<T>) -> IncomeStatement<Double> where T: Codable {
+    private func convertToDoubleIncomeStatement<T: Real & Sendable>(_ incomeStatement: IncomeStatement<T>) -> IncomeStatement<Double> where T: Codable {
         // Safe cast: if T is already Double, return directly; otherwise this custom check requires Double
         if let doubleStatement = incomeStatement as? IncomeStatement<Double> {
             return doubleStatement
@@ -637,7 +637,7 @@ public struct CovenantMonitor {
         preconditionFailure("Custom covenants require IncomeStatement<Double>. Use Double-typed financial statements for custom covenant checks.")
     }
 
-    private func convertToDoubleBalanceSheet<T: Real & BinaryFloatingPoint & Sendable>(_ balanceSheet: BalanceSheet<T>) -> BalanceSheet<Double> where T: Codable {
+    private func convertToDoubleBalanceSheet<T: Real & Sendable>(_ balanceSheet: BalanceSheet<T>) -> BalanceSheet<Double> where T: Codable {
         // Safe cast: if T is already Double, return directly
         if let doubleSheet = balanceSheet as? BalanceSheet<Double> {
             return doubleSheet

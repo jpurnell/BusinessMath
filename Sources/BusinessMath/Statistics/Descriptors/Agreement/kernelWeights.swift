@@ -181,7 +181,7 @@ public func selectBandwidth<T: Real>(
 /// picks the bandwidth that minimizes the integrated squared error proxy.
 private func crossValidationBandwidth<T: Real>(
 	_ sorted: [T], silverman: T
-) -> T where T: BinaryFloatingPoint {
+) -> T where T: FloatingPoint {
 	let n = sorted.count
 	let gridSize = 20
 	let hMin = silverman / T(10)

@@ -23,7 +23,7 @@ import Numerics
 /// let groups = try GroupingFactor([0, 0, 0, 1, 1, 1])
 /// let model = RandomSlopeModel(fixedEffects: X, response: y, grouping: groups, slopeColumn: 1)
 /// ```
-public struct RandomSlopeModel<T: Real & Sendable>: Sendable where T: BinaryFloatingPoint {
+public struct RandomSlopeModel<T: Real & Sendable>: Sendable where T: FloatingPoint {
 	/// Fixed-effects design matrix X (N x p). Include an intercept column
 	/// (all 1s) as the first column if desired.
 	public let fixedEffects: DenseMatrix<T>

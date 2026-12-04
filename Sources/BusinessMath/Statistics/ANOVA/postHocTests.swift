@@ -244,7 +244,7 @@ public func scheffePostHoc<T: Real>(
 ///   - x: The range, in standard deviations. Non-positive returns zero.
 ///   - k: The number of groups being compared, at least two.
 /// - Returns: The probability, in `[0, 1]`.
-private func normalRangeCDF<T: Real>(x: T, k: Int) -> T where T: BinaryFloatingPoint {
+private func normalRangeCDF<T: Real>(x: T, k: Int) -> T where T: FloatingPoint {
 	guard x > T.zero else { return T.zero }
 	guard k >= 2 else { return T(1) }
 
@@ -315,7 +315,7 @@ private func normalRangeCDF<T: Real>(x: T, k: Int) -> T where T: BinaryFloatingP
 /// - Returns: The probability, in `[0, 1]`.
 private func studentizedRangeCDF<T: Real>(
 	q: T, k: Int, df: Int
-) -> T where T: BinaryFloatingPoint {
+) -> T where T: FloatingPoint {
 	guard q > T.zero else { return T.zero }
 	guard k >= 2 else { return T(1) }
 	// No degrees of freedom to speak of, or so many that the estimate is the
@@ -392,7 +392,7 @@ private func studentizedRangeCDF<T: Real>(
 ///           or any group is empty.
 public func tukeyHSD<T: Real>(
 	_ groups: [[T]], anova: OneWayANOVAResult<T>, alpha: T = T(5) / T(100)
-) throws -> PostHocResult<T> where T: BinaryFloatingPoint {
+) throws -> PostHocResult<T> where T: FloatingPoint {
 	try validatePostHocInputs(groups, anova: anova)
 
 	let k = groups.count

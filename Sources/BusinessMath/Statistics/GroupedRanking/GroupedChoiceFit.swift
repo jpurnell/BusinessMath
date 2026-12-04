@@ -9,7 +9,7 @@ import Numerics
 /// The result of fitting a ``GroupedChoiceModel``.
 ///
 /// A candidate's score under the fit is `scale × (offset + Σ multipliers[k] × reference[k] × feature[k])`.
-public struct GroupedChoiceFit<T: Real & Sendable & BinaryFloatingPoint>: Sendable, Equatable {
+public struct GroupedChoiceFit<T: Real & Sendable>: Sendable, Equatable {
 
 	/// How much each feature's reference weight was multiplied; `1` leaves the reference value.
 	public let multipliers: [T]

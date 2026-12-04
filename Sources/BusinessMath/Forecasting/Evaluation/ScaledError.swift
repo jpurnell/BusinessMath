@@ -14,7 +14,7 @@ import Numerics
 /// `scale = mean(|yₜ − yₜ₋ₘ|)` for `t ≥ m`. Returns `nil` when the series is too short
 /// or the scale is zero (a constant / degenerate series), so callers never divide by a
 /// meaningless denominator.
-func naiveScale<T: BinaryFloatingPoint>(_ values: [T], seasonLength: Int) -> T? {
+func naiveScale<T: FloatingPoint>(_ values: [T], seasonLength: Int) -> T? {
     let m = Swift.max(seasonLength, 1)
     guard values.count > m else { return nil }
     var sum = T.zero

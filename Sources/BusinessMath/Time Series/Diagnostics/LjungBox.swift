@@ -13,7 +13,7 @@ import Foundation
 import Numerics
 
 /// Result of the Ljung–Box test for residual autocorrelation.
-public struct LjungBoxResult<T: BinaryFloatingPoint & Sendable>: Sendable {
+public struct LjungBoxResult<T: FloatingPoint & Sendable>: Sendable {
     /// The Ljung–Box statistic `Q`.
     public let statistic: T
     /// Degrees of freedom (`lags − fittedParameters`).
@@ -35,7 +35,7 @@ public struct LjungBoxResult<T: BinaryFloatingPoint & Sendable>: Sendable {
     public func rejectsWhiteNoise(alpha: T) -> Bool { pValue < alpha }
 }
 
-public extension TimeSeries where T: BinaryFloatingPoint {
+public extension TimeSeries where T: FloatingPoint {
 
     /// Ljung–Box test (Ljung & Box 1978) on this series (typically model residuals).
     ///

@@ -27,7 +27,7 @@ public enum ForecastabilityVerdict: String, Sendable, Codable {
 }
 
 /// A verdict on how much exploitable structure a series contains.
-public struct ForecastabilityReport<T: BinaryFloatingPoint & Sendable>: Sendable {
+public struct ForecastabilityReport<T: FloatingPoint & Sendable>: Sendable {
     /// Normalized spectral entropy in `[0, 1]`. `1` = white noise (unforecastable),
     /// near `0` = concentrated spectrum (very forecastable). Goerg (2013).
     public let spectralEntropy: T

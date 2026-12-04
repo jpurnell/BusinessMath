@@ -50,7 +50,7 @@ public func fitRandomIntercept<T: Real>(
 	_ model: RandomInterceptModel<T>,
 	maxIterations: Int = 100,
 	tolerance: T = T(1) / T(1_000_000_000)
-) throws -> RandomInterceptResult<T> where T: BinaryFloatingPoint {
+) throws -> RandomInterceptResult<T> where T: FloatingPoint {
 
 	let y = model.response
 	let grouping = model.grouping

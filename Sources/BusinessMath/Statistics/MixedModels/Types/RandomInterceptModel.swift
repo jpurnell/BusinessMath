@@ -19,7 +19,7 @@ import Numerics
 /// let groups = try GroupingFactor([0, 0, 0, 1, 1, 1])
 /// let model = RandomInterceptModel(fixedEffects: X, response: y, grouping: groups)
 /// ```
-public struct RandomInterceptModel<T: Real & Sendable>: Sendable where T: BinaryFloatingPoint {
+public struct RandomInterceptModel<T: Real & Sendable>: Sendable where T: FloatingPoint {
 	/// Fixed-effects design matrix X (N x p, without intercept).
 	public let fixedEffects: DenseMatrix<T>
 

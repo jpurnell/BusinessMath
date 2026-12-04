@@ -30,7 +30,7 @@ import Numerics
 /// never runs. Every initialiser in this file therefore calls `validateXY` itself, before
 /// `vectorChannels`, rather than relying on the channel build to do it.
 @inlinable
-internal func validateVectorYs<T: Real & BinaryFloatingPoint & Sendable & Codable>(
+internal func validateVectorYs<T: Real & Sendable & Codable>(
     _ ys: [VectorN<T>]
 ) throws -> Int {
     guard let first = ys.first else { return 0 }
@@ -46,7 +46,7 @@ internal func validateVectorYs<T: Real & BinaryFloatingPoint & Sendable & Codabl
 /// Transpose `[VectorN<T>]` of length `n` (each of dimension `dim`) into
 /// `dim` channels, each a `[T]` of length `n`.
 @inlinable
-internal func transposeChannels<T: Real & BinaryFloatingPoint & Sendable & Codable>(
+internal func transposeChannels<T: Real & Sendable & Codable>(
     _ ys: [VectorN<T>],
     dimension dim: Int
 ) -> [[T]] {
@@ -73,7 +73,7 @@ internal func transposeChannels<T: Real & BinaryFloatingPoint & Sendable & Codab
 /// - Throws: ``InterpolationError/invalidParameter(message:)`` when the vectors disagree on
 ///   dimension, and whatever `makeChannel` throws.
 @inlinable
-internal func vectorChannels<T: Real & BinaryFloatingPoint & Sendable & Codable, C>(
+internal func vectorChannels<T: Real & Sendable & Codable, C>(
     _ ys: [VectorN<T>],
     _ makeChannel: ([T]) throws -> C
 ) throws -> (channels: [C], dimension: Int) {

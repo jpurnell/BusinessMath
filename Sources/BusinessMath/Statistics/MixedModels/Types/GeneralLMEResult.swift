@@ -14,7 +14,7 @@ import Numerics
 /// G = [[σ²_u0,   σ_u01 ],
 ///      [σ_u01,   σ²_u1 ]]
 /// ```
-public struct GeneralLMEResult<T: Real & Sendable>: Sendable where T: BinaryFloatingPoint {
+public struct GeneralLMEResult<T: Real & Sendable>: Sendable where T: FloatingPoint {
 	/// Fixed-effects coefficients (beta), length p.
 	public let beta: [T]
 

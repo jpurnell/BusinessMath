@@ -38,7 +38,7 @@ public enum AlphaSpendingFunction: Sendable, Equatable, CaseIterable {
 	///     information it does not have or more than it planned for.
 	///   - alpha: The total two-sided error budget.
 	/// - Returns: The cumulative alpha spent.
-	public func spent<T: Real & BinaryFloatingPoint>(by informationFraction: T, alpha: T) -> T {
+	public func spent<T: Real>(by informationFraction: T, alpha: T) -> T {
 		let t: T = Swift.min(Swift.max(informationFraction, T.zero), T(1))
 		guard t > T.zero else { return T.zero }
 		guard t < T(1) else { return alpha }
@@ -94,7 +94,7 @@ public enum AlphaSpendingFunction: Sendable, Equatable, CaseIterable {
 ///   - resolution: Grid points per look. The default is well past convergence.
 /// - Returns: The cumulative probability of stopping at some look under the null, or
 ///   `nil` if the arguments do not describe a design.
-public func sequentialTypeOneError<T: Real & BinaryFloatingPoint>(
+public func sequentialTypeOneError<T: Real>(
 	boundaries: [T],
 	informationTimes: [T],
 	resolution: Int = 600
@@ -194,7 +194,7 @@ public func sequentialTypeOneError<T: Real & BinaryFloatingPoint>(
 /// A group-sequential design fixes the total budget in advance and divides it across the
 /// looks, so that stopping early at a boundary means what stopping at 1.96 means in a
 /// fixed-sample test.
-public struct GroupSequentialDesign<T: Real & BinaryFloatingPoint & Sendable>: Sendable {
+public struct GroupSequentialDesign<T: Real & Sendable>: Sendable {
 
 	/// How many interim analyses, including the final one.
 	public let looks: Int

@@ -93,7 +93,7 @@ public struct RFMScore: Sendable, Equatable {
 /// comparable across cohorts of different sizes and shapes. It also means a tier is
 /// always relative: in a cohort where everyone bought yesterday, someone still lands in
 /// tier one.
-public struct RFMSegmentation<T: Real & Sendable & BinaryFloatingPoint>: Sendable {
+public struct RFMSegmentation<T: Real & Sendable>: Sendable {
 
 	/// Score per customer identifier.
 	public let scores: [String: RFMScore]

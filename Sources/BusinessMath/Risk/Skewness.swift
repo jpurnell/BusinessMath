@@ -64,7 +64,7 @@ public struct Skewness {
 	/// let returns = [-0.05, -0.02, 0.01, 0.03, 0.08]
 	/// let skew = Skewness.calculate(values: returns)
 	/// ```
-	public static func calculate<T: Real & Sendable & BinaryFloatingPoint>(
+	public static func calculate<T: Real & Sendable>(
 		values: [T]
 	) -> T {
 		// This guard used to return `T(0)`, which is the same shape of mistake as the one
@@ -89,7 +89,7 @@ public struct Skewness {
 	///
 	/// - Parameter returns: Time series of return values.
 	/// - Returns: Skewness value.
-	public static func calculate<T: Real & Sendable & BinaryFloatingPoint>(
+	public static func calculate<T: Real & Sendable>(
 		returns: TimeSeries<T>
 	) -> T {
 		return calculate(values: returns.valuesArray)

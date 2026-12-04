@@ -279,7 +279,7 @@ public struct HazardRateCurve<T: Real & BinaryFloatingPoint & Sendable>: Sendabl
 /// - Returns: Calibrated hazard rate curve. If any tenor is `nan` the curve is returned at full
 ///   length with every hazard rate marked `nan`: a `nan` tenor makes the sort that orders the
 ///   quotes unspecified, so no rate on the curve can be attributed to a tenor. See the guard.
-public func bootstrapCreditCurve<T: Real & BinaryFloatingPoint & Sendable>(
+public func bootstrapCreditCurve<T: Real & Sendable>(
     tenors: [T],
     cdsSpreads: [T],
     recoveryRate: T = T(40) / T(100)
@@ -405,7 +405,7 @@ private func bootstrapHazardRate<T: Real & BinaryFloatingPoint & Sendable>(
 }
 
 /// Build a temporary hazard rate curve for bootstrapping.
-private func buildTempCurve<T: Real & BinaryFloatingPoint & Sendable>(tenors: [T], rates: [T]) -> HazardRateCurve<T> {
+private func buildTempCurve<T: Real & Sendable>(tenors: [T], rates: [T]) -> HazardRateCurve<T> {
     let baseYear = 2024
     let periods = tenors.enumerated().map { (i, _) in Period.year(baseYear + i) }
     let hazardCurve = TimeSeries(periods: periods, values: rates)

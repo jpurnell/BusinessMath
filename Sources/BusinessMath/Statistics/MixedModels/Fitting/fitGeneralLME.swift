@@ -25,7 +25,7 @@ import Numerics
 /// - Returns: The step multiplier, `1` down to `2^-20`.
 internal func generalFeasibleStep<T: Real & Sendable>(
 	from gArr: [[T]], sigmaE2: T, delta: [T], r: Int
-) -> T where T: BinaryFloatingPoint {
+) -> T where T: FloatingPoint {
 	var step = T(1)
 	for _ in 0..<20 {
 		let candE = sigmaE2 + step * delta[0]
@@ -71,7 +71,7 @@ internal func generalBLUPs<T: Real & Sendable>(
 	zData: [[T]], marginalResiduals: [T],
 	r: Int, m: Int, groupIdx: [[Int]],
 	gArr: [[T]], sigmaE2: T
-) throws -> [[T]] where T: BinaryFloatingPoint {
+) throws -> [[T]] where T: FloatingPoint {
 	var blups = Array(repeating: Array(repeating: T.zero, count: r), count: m)
 
 	for g in 0..<m {
@@ -134,7 +134,7 @@ internal func generalBLUPs<T: Real & Sendable>(
 ///   caller can match on is an interface, not a comment.
 internal func validateGeneralLME<T: Real>(
 	_ model: GeneralLMEModel<T>, N: Int, p: Int, r: Int
-) throws where T: BinaryFloatingPoint {
+) throws where T: FloatingPoint {
 	guard model.fixedEffects.rows == N else {
 		throw BusinessMathError.mismatchedDimensions(
 			message: "X.rows must equal y.length",
@@ -189,7 +189,7 @@ internal func validateGeneralLME<T: Real>(
 /// - Returns: The between-group variance of the slope, or `0.1` where it is not positive.
 internal func generalSlopeVarianceStart<T: Real>(
 	zData: [[T]], residuals: [T], groupIdx: [[Int]], column k: Int, m: Int
-) -> T where T: BinaryFloatingPoint {
+) -> T where T: FloatingPoint {
 	var groupCoeffs = Array(repeating: T.zero, count: m)
 	var coeffGrandMean = T.zero
 	for g in 0..<m {
@@ -277,7 +277,7 @@ public func fitGeneralLME<T: Real>(
 	_ model: GeneralLMEModel<T>,
 	maxIterations: Int = 100,
 	tolerance: T = T(1) / T(1_000_000_000)
-) throws -> GeneralLMEResult<T> where T: BinaryFloatingPoint {
+) throws -> GeneralLMEResult<T> where T: FloatingPoint {
 
 	let y = model.response
 	let grouping = model.grouping
@@ -555,7 +555,7 @@ public func fitGeneralLME<T: Real>(
 /// positive definiteness even when G is near-singular.
 private func generalBuildVi<T: Real & Sendable>(
 	zi: [[T]], gArr: [[T]], sigmaE2: T, nig: Int, r: Int
-) throws -> [[T]] where T: BinaryFloatingPoint {
+) throws -> [[T]] where T: FloatingPoint {
 	// Ridge proportional to sigmaE2 for scale-invariance
 	let ridge = T.maximum(sigmaE2, T(1)) * T(1) / T(1_000_000)
 	var vi = Array(repeating: Array(repeating: T.zero, count: nig), count: nig)
@@ -590,7 +590,7 @@ private func generalGLSEstimate<T: Real & Sendable>(
 	N: Int, p: Int, r: Int, m: Int,
 	ni: [Int], groupIdx: [[Int]],
 	gArr: [[T]], sigmaE2: T
-) throws -> GeneralGLSResult<T> where T: BinaryFloatingPoint {
+) throws -> GeneralGLSResult<T> where T: FloatingPoint {
 
 	var xtVinvX = Array(repeating: Array(repeating: T.zero, count: p), count: p)
 	var xtVinvY = Array(repeating: T.zero, count: p)
@@ -710,7 +710,7 @@ internal func generalEMUpdate<T: Real & Sendable>(
 	resid: [T], zData: [[T]], m: Int, r: Int,
 	ni: [Int], groupIdx: [[Int]],
 	gArr: [[T]], sigmaE2: T, N: Int
-) throws -> GeneralEMResult<T> where T: BinaryFloatingPoint {
+) throws -> GeneralEMResult<T> where T: FloatingPoint {
 
 	var sumG = Array(repeating: Array(repeating: T.zero, count: r), count: r)
 	var sumResidVar = T.zero
@@ -775,7 +775,7 @@ internal func generalEMUpdate<T: Real & Sendable>(
 /// - Returns: The `r`-vector of predicted random effects.
 private func generalGroupBLUP<T: Real & Sendable>(
 	zi: [[T]], viInvR: [T], gArr: [[T]], nig: Int, r: Int
-) -> [T] where T: BinaryFloatingPoint {
+) -> [T] where T: FloatingPoint {
 	var ztViInvR = Array(repeating: T.zero, count: r)
 	for j in 0..<nig {
 		for k in 0..<r {
@@ -802,7 +802,7 @@ private func generalGroupBLUP<T: Real & Sendable>(
 /// - Returns: The `r x r` result.
 private func generalZtViInvZ<T: Real & Sendable>(
 	zi: [[T]], viInv: DenseMatrix<T>, nig: Int, r: Int
-) -> [[T]] where T: BinaryFloatingPoint {
+) -> [[T]] where T: FloatingPoint {
 	var out = Array(repeating: Array(repeating: T.zero, count: r), count: r)
 	for row in 0..<nig {
 		for col in 0..<nig {
@@ -826,7 +826,7 @@ private func generalZtViInvZ<T: Real & Sendable>(
 /// - Returns: The `r x r` product.
 private func generalSandwich<T: Real & Sendable>(
 	_ gArr: [[T]], _ middle: [[T]], r: Int
-) -> [[T]] where T: BinaryFloatingPoint {
+) -> [[T]] where T: FloatingPoint {
 	var out = Array(repeating: Array(repeating: T.zero, count: r), count: r)
 	for a in 0..<r {
 		for b in 0..<r {
@@ -851,7 +851,7 @@ private func generalSandwich<T: Real & Sendable>(
 /// - Returns: The sum of squared conditional residuals.
 private func generalGroupResidualSumOfSquares<T: Real & Sendable>(
 	zData: [[T]], resid: [T], indices: [Int], uHat: [T], r: Int
-) -> T where T: BinaryFloatingPoint {
+) -> T where T: FloatingPoint {
 	var ssResid = T.zero
 	for (_, obsIdx) in indices.enumerated() {
 		var zuHat = T.zero
@@ -895,7 +895,7 @@ private func generalAIREMLCaches<T: Real & Sendable>(
 	resid: [T], xData: [[T]], zData: [[T]],
 	m: Int, r: Int, p: Int, groupIdx: [[Int]],
 	gArr: [[T]], sigmaE2: T
-) throws -> (caches: [GeneralGroupCache<T>], xtVinvX: [[T]]) where T: BinaryFloatingPoint {
+) throws -> (caches: [GeneralGroupCache<T>], xtVinvX: [[T]]) where T: FloatingPoint {
 	var xtVinvX = Array(repeating: Array(repeating: T.zero, count: p), count: p)
 	var groupCaches = [GeneralGroupCache<T>]()
 
@@ -954,7 +954,7 @@ private func generalAIREMLCaches<T: Real & Sendable>(
 private func generalAIREMLProjectionCorrection<T: Real & Sendable>(
 	caches: [GeneralGroupCache<T>], groupIdx: [[Int]], m: Int, p: Int,
 	xtVinvXInv: DenseMatrix<T>
-) -> [T] where T: BinaryFloatingPoint {
+) -> [T] where T: FloatingPoint {
 	var globalXtViInvR = Array(repeating: T.zero, count: p)
 	for g in 0..<m {
 		let cache = caches[g]
@@ -983,7 +983,7 @@ private func generalAIREMLProjectionCorrection<T: Real & Sendable>(
 /// - Returns: The group's block of `P r`.
 private func generalProjectedResidual<T: Real & Sendable>(
 	cache: GeneralGroupCache<T>, nig: Int, p: Int, globalCorrection: [T]
-) -> [T] where T: BinaryFloatingPoint {
+) -> [T] where T: FloatingPoint {
 	var viInvXCorr = Array(repeating: T.zero, count: nig)
 	for localIdx in 0..<nig {
 		for j in 0..<p {
@@ -1011,7 +1011,7 @@ private func generalProjectedResidual<T: Real & Sendable>(
 /// - Returns: The `nig x nig` block.
 private func generalProjectionBlock<T: Real & Sendable>(
 	cache: GeneralGroupCache<T>, nig: Int, p: Int, xtVinvXInv: DenseMatrix<T>
-) -> [[T]] where T: BinaryFloatingPoint {
+) -> [[T]] where T: FloatingPoint {
 	var pMat = Array(repeating: Array(repeating: T.zero, count: nig), count: nig)
 	for row in 0..<nig {
 		for col in 0..<nig {
@@ -1041,7 +1041,7 @@ private func generalProjectionBlock<T: Real & Sendable>(
 /// - Returns: One `nig`-vector per parameter.
 private func generalDerivativeTimesProjected<T: Real & Sendable>(
 	cache: GeneralGroupCache<T>, pR: [T], nig: Int, nTheta: Int, gParamMap: [(Int, Int)]
-) -> [[T]] where T: BinaryFloatingPoint {
+) -> [[T]] where T: FloatingPoint {
 	var dvPr = Array(repeating: Array(repeating: T.zero, count: nig), count: nTheta)
 	for localIdx in 0..<nig { dvPr[0][localIdx] = pR[localIdx] }
 
@@ -1080,7 +1080,7 @@ private func generalDerivativeTimesProjected<T: Real & Sendable>(
 /// - Returns: One trace per parameter.
 private func generalProjectionTraces<T: Real & Sendable>(
 	pMat: [[T]], cache: GeneralGroupCache<T>, nig: Int, nTheta: Int, gParamMap: [(Int, Int)]
-) -> [T] where T: BinaryFloatingPoint {
+) -> [T] where T: FloatingPoint {
 	var traces = Array(repeating: T.zero, count: nTheta)
 	for localIdx in 0..<nig { traces[0] += pMat[localIdx][localIdx] }
 
@@ -1131,7 +1131,7 @@ private func generalProjectionTraces<T: Real & Sendable>(
 /// - Returns: The group's `a_j' V_i^-1 a_k` block, and its `X_i'V_i^-1 a_k` rows.
 private func generalInformationContribution<T: Real & Sendable>(
 	cache: GeneralGroupCache<T>, dvPr: [[T]], nig: Int, p: Int, nTheta: Int
-) -> (direct: [[T]], projected: [[T]]) where T: BinaryFloatingPoint {
+) -> (direct: [[T]], projected: [[T]]) where T: FloatingPoint {
 	var viInvDvPr = Array(repeating: Array(repeating: T.zero, count: nig), count: nTheta)
 	for k in 0..<nTheta {
 		for row in 0..<nig {
@@ -1176,7 +1176,7 @@ private func generalInformationContribution<T: Real & Sendable>(
 /// - Returns: The symmetric `nTheta x nTheta` information matrix.
 private func generalAssembleInformation<T: Real & Sendable>(
 	aiDirect: [[T]], xtViInvDvPr: [[T]], xtVinvXInv: DenseMatrix<T>, nTheta: Int, p: Int
-) -> [[T]] where T: BinaryFloatingPoint {
+) -> [[T]] where T: FloatingPoint {
 	var ai = Array(repeating: Array(repeating: T.zero, count: nTheta), count: nTheta)
 	for j in 0..<nTheta {
 		for k in j..<nTheta {
@@ -1234,7 +1234,7 @@ internal func generalAIREMLUpdate<T: Real & Sendable>(
 	resid: [T], xData: [[T]], zData: [[T]],
 	m: Int, r: Int, groupIdx: [[Int]],
 	gArr: [[T]], sigmaE2: T, p: Int
-) throws -> GeneralAIREMLResult<T> where T: BinaryFloatingPoint {
+) throws -> GeneralAIREMLResult<T> where T: FloatingPoint {
 
 	let nTheta = 1 + r * (r + 1) / 2
 
@@ -1310,7 +1310,7 @@ private func generalFixedEffectsSE<T: Real & Sendable>(
 	N: Int, p: Int, r: Int, m: Int,
 	ni: [Int], groupIdx: [[Int]],
 	gArr: [[T]], sigmaE2: T
-) throws -> [T] where T: BinaryFloatingPoint {
+) throws -> [T] where T: FloatingPoint {
 
 	var xtVinvX = Array(repeating: Array(repeating: T.zero, count: p), count: p)
 

@@ -235,7 +235,7 @@ public func customerLifetimeValue<T: Real & Sendable & BinaryFloatingPoint>(
 }
 
 /// The mean margin per active period across a cohort.
-private func Self_meanMargin<T: Real & Sendable & BinaryFloatingPoint>(
+private func Self_meanMargin<T: Real & Sendable>(
 	_ cohort: [CustomerHistory<T>]
 ) -> T {
 	var total: T = T.zero
@@ -254,7 +254,7 @@ private func Self_meanMargin<T: Real & Sendable & BinaryFloatingPoint>(
 /// period-to-period survival ratios. Averaging the ratios rather than taking the overall
 /// survival to the last period is deliberate: the two differ whenever churn is not
 /// constant, and the ratio mean is the quantity the geometric CLV formulas assume.
-private func Self_estimatedRetention<T: Real & Sendable & BinaryFloatingPoint>(
+private func Self_estimatedRetention<T: Real & Sendable>(
 	_ cohort: [CustomerHistory<T>]
 ) -> T? {
 	let longest = cohort.map { $0.margins.count }.max() ?? 0

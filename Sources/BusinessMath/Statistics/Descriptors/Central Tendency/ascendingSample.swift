@@ -31,7 +31,7 @@ import Foundation
 /// - Parameter values: The sample, in any order.
 /// - Returns: The sample in ascending order, or `nil` if any element is `nan`.
 /// - Complexity: O(*n* log *n*), with one extra O(*n*) pass to screen.
-internal func ascendingSample<T: BinaryFloatingPoint>(_ values: [T]) -> [T]? {
+internal func ascendingSample<T: FloatingPoint>(_ values: [T]) -> [T]? {
 	guard !values.contains(where: { $0.isNaN }) else { return nil }
 	return values.sorted()
 }

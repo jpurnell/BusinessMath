@@ -34,7 +34,7 @@ import Numerics
 ///     response: y, grouping: groups, randomEffectsPerGroup: 2)
 /// let result = try fitGeneralLME(model)
 /// ```
-public struct GeneralLMEModel<T: Real & Sendable>: Sendable where T: BinaryFloatingPoint {
+public struct GeneralLMEModel<T: Real & Sendable>: Sendable where T: FloatingPoint {
 	/// Fixed-effects design matrix X (N × p). Include an intercept column
 	/// (all 1s) as the first column if desired.
 	public let fixedEffects: DenseMatrix<T>

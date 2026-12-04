@@ -22,7 +22,7 @@ import Numerics
 ///   if fewer than 2 groups or total observations are insufficient.
 public func clusterICC<T: Real & Sendable>(
     _ values: [[T]]
-) throws -> T where T: BinaryFloatingPoint {
+) throws -> T where T: FloatingPoint {
     guard !values.isEmpty else {
         throw BusinessMathError.insufficientData(
             required: 2, actual: 0,
@@ -68,7 +68,7 @@ public func clusterICC<T: Real & Sendable>(
 ///   if fewer than 2 groups or insufficient observations.
 public func clusterICC<T: Real & Sendable>(
     values: [T], groups: [Int]
-) throws -> T where T: BinaryFloatingPoint {
+) throws -> T where T: FloatingPoint {
     guard values.count == groups.count else {
         throw BusinessMathError.mismatchedDimensions(
             message: "values and groups must have the same length",
@@ -94,7 +94,7 @@ public func clusterICC<T: Real & Sendable>(
 /// ```
 /// which follows a chi-squared distribution with degrees of freedom equal
 /// to the difference in the number of variance parameters between models.
-public struct LRTResult<T: Real & Sendable>: Sendable where T: BinaryFloatingPoint {
+public struct LRTResult<T: Real & Sendable>: Sendable where T: FloatingPoint {
     /// Chi-square test statistic: -2 * (logLik_reduced - logLik_full).
     public let chiSquare: T
 
@@ -122,7 +122,7 @@ public struct LRTResult<T: Real & Sendable>: Sendable where T: BinaryFloatingPoi
 public func likelihoodRatioTest<T: Real>(
     reduced: RandomInterceptResult<T>,
     full: RandomSlopeResult<T>
-) throws -> LRTResult<T> where T: BinaryFloatingPoint {
+) throws -> LRTResult<T> where T: FloatingPoint {
     // LRT statistic: -2 * (logLik_reduced - logLik_full)
     let rawChiSq = T(-2) * (reduced.remlLogLikelihood - full.remlLogLikelihood)
 
@@ -170,7 +170,7 @@ public enum ModelSelection: Sendable, Equatable {
 public func selectByAIC<T: Real>(
     reduced: RandomInterceptResult<T>,
     full: RandomSlopeResult<T>
-) -> ModelSelection where T: BinaryFloatingPoint {
+) -> ModelSelection where T: FloatingPoint {
     full.aic < reduced.aic ? .full : .reduced
 }
 
@@ -188,7 +188,7 @@ public func selectByAIC<T: Real>(
 public func selectByBIC<T: Real>(
     reduced: RandomInterceptResult<T>,
     full: RandomSlopeResult<T>
-) -> ModelSelection where T: BinaryFloatingPoint {
+) -> ModelSelection where T: FloatingPoint {
     full.bic < reduced.bic ? .full : .reduced
 }
 
@@ -209,7 +209,7 @@ public func selectByBIC<T: Real>(
 /// - Returns: The design effect (always >= 1 when ICC >= 0).
 public func designEffect<T: Real>(
     _ result: RandomInterceptResult<T>
-) -> T where T: BinaryFloatingPoint {
+) -> T where T: FloatingPoint {
     guard result.groups > 0 else { return T(1) }
     let averageClusterSize = T(result.observations) / T(result.groups)
     let deff = T(1) + (averageClusterSize - T(1)) * result.icc

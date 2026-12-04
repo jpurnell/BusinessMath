@@ -33,7 +33,7 @@ import Numerics
 /// It also uses no times at all beyond their order, which is what makes it non-parametric
 /// and what stops it from saying by how much the groups differ. For that, read the
 /// restricted means off ``SurvivalCurve/restrictedMean(horizon:)``.
-public struct LogRankTest<T: Real & Sendable & BinaryFloatingPoint>: Sendable {
+public struct LogRankTest<T: Real & Sendable>: Sendable {
 
 	/// Observed failures in the first group.
 	public let observed: T

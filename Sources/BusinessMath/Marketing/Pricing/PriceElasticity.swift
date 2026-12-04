@@ -35,7 +35,7 @@ import Numerics
 ///
 /// Nothing here establishes that price *caused* the quantity change. Prices move for
 /// reasons — promotions, seasons, competitors — and those reasons often move demand too.
-public struct PriceElasticity<T: Real & Sendable & BinaryFloatingPoint>: Sendable {
+public struct PriceElasticity<T: Real & Sendable>: Sendable {
 
 	/// The elasticity: the slope of log quantity on log price. Negative for a normal good.
 	public let elasticity: T
@@ -127,7 +127,7 @@ public struct PriceElasticity<T: Real & Sendable & BinaryFloatingPoint>: Sendabl
 ///   - marginalCost: The cost of one more unit, strictly positive.
 ///   - elasticity: Own-price elasticity, strictly below −1.
 /// - Returns: The profit-maximising price, or `nil` when no interior optimum exists.
-public func optimalPrice<T: Real & Sendable & BinaryFloatingPoint>(
+public func optimalPrice<T: Real & Sendable>(
 	marginalCost: T,
 	elasticity: T
 ) -> T? {
