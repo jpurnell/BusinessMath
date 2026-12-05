@@ -13,7 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### [3.0.0-alpha.21] - 2026-12-05
 
-**Source-breaking in a few places, listed first.** The release removes `BinaryFloatingPoint` from money paths,
+**Source-breaking in a few places, listed first.** The release removes `BinaryFloatingPoint` from many money paths,
 which no radix-10 type can satisfy. It does not finish the job: statistics, sampling, forecasting, text formatting
 and the randomised optimizers still require it. `project/plans/proposals/BinaryFloatingPointSites.md` lists them.
 
