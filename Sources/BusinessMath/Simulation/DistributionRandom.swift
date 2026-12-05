@@ -51,7 +51,7 @@ import Numerics
 /// ```
 public protocol DistributionRandom<T> {
 	/// The numeric type for random values.
-	associatedtype T: Real & BinaryFloatingPoint
+	associatedtype T: Real
 
 	/// Generates the next random value from this distribution.
 	///

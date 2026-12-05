@@ -11,6 +11,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### [Unreleased]
 
+**Breaking for generic callers: `DistributionRandom.T` no longer implies `BinaryFloatingPoint`.** Generic code
+that converts a drawn value to `Double` or `Float` must add the constraint.
+
+**Generics: the sampling functions need only `Real`.** The uniform helpers, Box-Muller, and the normal, log-normal,
+uniform, exponential, gamma, beta, t, F, chi-squared, inverse-gamma, geometric, logistic, Pareto, Rayleigh and
+Weibull samplers, with the default inverse-transform sampler. The uniform is still drawn as a `Double`; it is then
+built exactly in `T` and the rest is computed in `T`. Seeded `Double` and `Float` streams were compared before and
+after and are identical. The ready-made `Distribution…` types are still `Double`. No decimal type exists in the
+package, so nothing here shows that one would be accurate.
+
 **Fixed: the geometric distribution answered 1 for very small success probabilities.** Below about 5.5e-17 in
 `Double` (3e-8 in `Float`), `1 - p` rounds to 1, so `distributionGeometric` and `DistributionGeometric.quantile`
 returned 1 where the typical answer is near `1/p`, and `cdf` returned 0. All four paths now use `log(1 + (-p))`.

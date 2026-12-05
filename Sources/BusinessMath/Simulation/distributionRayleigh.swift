@@ -47,7 +47,7 @@ import Numerics
 ///   Rayleigh has no location parameter at all. The package's own Rayleigh tests had
 ///   already reached this conclusion on their own — they name the argument `scale` and
 ///   `σ` and assert `mean ≈ σ√(π/2)` — so only the label and the prose were wrong.
-public func distributionRayleigh<T: Real>(scale: T, quantileAt u: Double) -> T where T: BinaryFloatingPoint {
+public func distributionRayleigh<T: Real>(scale: T, quantileAt u: Double) -> T {
     // Validate parameters - return NaN for invalid inputs
     guard scale > T(0), !scale.isNaN, scale.isFinite else { return T.nan }
 
@@ -80,7 +80,8 @@ public func distributionRayleigh<T: Real>(scale: T, quantileAt u: Double) -> T w
     //
     // `log(onePlus:)` rather than `log(1 - u)`: for small `u` the subtraction rounds its
     // argument to 1 and the logarithm to zero, which is the whole lower tail.
-    let negativeLog: T = -T.log(onePlus: -T(u))
+    let uniform: T = realValue(of: u)
+	let negativeLog: T = -T.log(onePlus: -uniform)
     let doubled: T = T(2) * negativeLog
     return scale * T.sqrt(doubled)
 }
@@ -190,7 +191,7 @@ extension DistributionRayleigh: ContinuousDistribution {
 ///   - scale: The scale parameter.
 ///   - seed: The stream to draw from, or `nil` to draw unseeded.
 /// - Returns: A value distributed as Rayleigh.
-public func distributionRayleigh<T: Real>(scale: T, seed: UInt64? = nil) -> T where T: BinaryFloatingPoint {
+public func distributionRayleigh<T: Real>(scale: T, seed: UInt64? = nil) -> T {
 	if let seed {
 		var generator = DeterministicRNG(seed: seed)
 		return distributionRayleigh(scale: scale, using: &generator)
@@ -212,7 +213,7 @@ public func distributionRayleigh<T: Real>(scale: T, seed: UInt64? = nil) -> T wh
 ///   - scale: The scale parameter.
 ///   - generator: The random source. Advanced by exactly one draw.
 /// - Returns: A value distributed as Rayleigh.
-public func distributionRayleigh<T: Real, G: RandomNumberGenerator>(scale: T, using generator: inout G) -> T where T: BinaryFloatingPoint {
+public func distributionRayleigh<T: Real, G: RandomNumberGenerator>(scale: T, using generator: inout G) -> T {
 	let u: Double = openUnitUniform(Double.self, using: &generator)
 	return distributionRayleigh(scale: scale, quantileAt: u)
 }

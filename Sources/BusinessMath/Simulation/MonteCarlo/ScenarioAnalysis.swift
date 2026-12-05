@@ -244,10 +244,11 @@ public struct ScenarioAnalysis: Sendable {
 						fixedValue
 					}
 				} else if let distribution = scenario.inputDistributions[inputName] {
-					// Distribution: use it directly. `DistributionRandom.T` is
-					// `BinaryFloatingPoint`, so widening the sample is exact and total.
+					// Distribution: use it directly. The engine computes in `Double`, and
+					// `setDistribution` admits only `Double` distributions. A scenario built
+					// another way is read exactly if binary, and to the nearest `Double` if not.
 					input = SimulationInput(name: inputName) {
-						Double(distribution.next())
+						approximateDouble(of: distribution.next())
 					}
 				} else {
 					// This shouldn't happen due to validation above

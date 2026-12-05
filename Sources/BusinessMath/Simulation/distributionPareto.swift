@@ -69,7 +69,7 @@ import Numerics
 /// let sales: Double = distributionPareto(scale: 1000, shape: 2.0)
 /// print("Customer value: $\(sales)")
 /// ```
-public func distributionPareto<T: Real>(scale: T, shape: T, quantileAt u: Double) -> T where T: BinaryFloatingPoint {
+public func distributionPareto<T: Real>(scale: T, shape: T, quantileAt u: Double) -> T {
 	// Validate parameters - return NaN for invalid inputs
 	guard scale > T(0), !scale.isNaN, scale.isFinite else { return T.nan }
 	guard shape > T(0), !shape.isNaN, shape.isFinite else { return T.nan }
@@ -96,7 +96,8 @@ public func distributionPareto<T: Real>(scale: T, shape: T, quantileAt u: Double
 	// a clamp maps an interval of draws onto one value and leaves a point mass — at α = 3 and
 	// ε = 1e-10, an atom sitting alone at 2154·xₘ. See `git show d247691`.
 	guard u < 1 else { return T.infinity }
-	let logComplement: T = T.log(onePlus: -T(u))
+	let uniform: T = realValue(of: u)
+	let logComplement: T = T.log(onePlus: -uniform)
 	let exponent: T = -logComplement / shape
 	return scale * T.exp(exponent)
 }
@@ -249,7 +250,7 @@ extension DistributionPareto: ContinuousDistribution {
 ///   - shape: The shape parameter (α).
 ///   - seed: The stream to draw from, or `nil` to draw unseeded.
 /// - Returns: A value distributed as Pareto.
-public func distributionPareto<T: Real>(scale: T, shape: T, seed: UInt64? = nil) -> T where T: BinaryFloatingPoint {
+public func distributionPareto<T: Real>(scale: T, shape: T, seed: UInt64? = nil) -> T {
 	if let seed {
 		var generator = DeterministicRNG(seed: seed)
 		return distributionPareto(scale: scale, shape: shape, using: &generator)
@@ -272,7 +273,7 @@ public func distributionPareto<T: Real>(scale: T, shape: T, seed: UInt64? = nil)
 ///   - shape: The shape parameter (α).
 ///   - generator: The random source. Advanced by exactly one draw.
 /// - Returns: A value distributed as Pareto.
-public func distributionPareto<T: Real, G: RandomNumberGenerator>(scale: T, shape: T, using generator: inout G) -> T where T: BinaryFloatingPoint {
+public func distributionPareto<T: Real, G: RandomNumberGenerator>(scale: T, shape: T, using generator: inout G) -> T {
 	let u: Double = openUnitUniform(Double.self, using: &generator)
 	return distributionPareto(scale: scale, shape: shape, quantileAt: u)
 }

@@ -203,7 +203,7 @@ extension ContinuousDistribution {
 	/// - Returns: A draw following this distribution.
 	public func next<G: RandomNumberGenerator>(using generator: inout G) -> T {
 		let uniform = Double.openUnitRandom(using: &generator)
-		return quantile(T(uniform))
+		return quantile(realValue(of: uniform))
 	}
 
 	/// Draws from the system random source.
@@ -212,7 +212,7 @@ extension ContinuousDistribution {
 	/// same law as `next(using:)` and differs only in where the randomness comes
 	/// from; prefer the seeded form anywhere the result has to be reproducible.
 	public func next() -> T {
-		return quantile(T(Double.openUnitRandom()))
+		return quantile(realValue(of: Double.openUnitRandom()))
 	}
 }
 

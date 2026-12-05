@@ -63,7 +63,7 @@ import Numerics
 /// // The same value on every run
 /// let reproducible: Double = distributionT(degreesOfFreedom: 5, seed: 42)
 /// ```
-public func distributionT<T: Real>(degreesOfFreedom: Int, seed: UInt64? = nil) -> T where T: BinaryFloatingPoint {
+public func distributionT<T: Real>(degreesOfFreedom: Int, seed: UInt64? = nil) -> T {
 	if let seed {
 		var generator = DeterministicRNG(seed: seed)
 		return distributionT(degreesOfFreedom: degreesOfFreedom, using: &generator)
@@ -85,7 +85,7 @@ public func distributionT<T: Real>(degreesOfFreedom: Int, seed: UInt64? = nil) -
 ///     many the chi-squared rejection sampling needs — a data-dependent count, which is
 ///     precisely why a caller cannot supply a fixed array of uniforms instead.
 /// - Returns: A random value sampled from the t(df) distribution
-public func distributionT<T: Real, G: RandomNumberGenerator>(degreesOfFreedom: Int, using generator: inout G) -> T where T: BinaryFloatingPoint {
+public func distributionT<T: Real, G: RandomNumberGenerator>(degreesOfFreedom: Int, using generator: inout G) -> T {
 	guard degreesOfFreedom > 0 else {
 		preconditionFailure("Degrees of freedom must be positive")
 	}

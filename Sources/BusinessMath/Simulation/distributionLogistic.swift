@@ -37,7 +37,7 @@ internal func logisticScaleFactor<T: Real>() -> T {
 ///
 /// - Requires: The use of appropriate `Real` compatible number types for accurate results.
 
-public func distributionLogistic<T: Real>(_ mean: T = 0, _ stdDev: T = 1, quantileAt u: Double) -> T where T: BinaryFloatingPoint {
+public func distributionLogistic<T: Real>(_ mean: T = 0, _ stdDev: T = 1, quantileAt u: Double) -> T {
 	// Validate parameters - return NaN for invalid inputs
 	guard !stdDev.isNaN, stdDev.isFinite else { return T.nan }
 	guard stdDev >= T(0) else { return T.nan }  // Negative stdDev is invalid
@@ -176,7 +176,7 @@ extension DistributionLogistic: ContinuousDistribution {
 ///   - stdDev: The scale parameter.
 ///   - seed: The stream to draw from, or `nil` to draw unseeded.
 /// - Returns: A value distributed as logistic.
-public func distributionLogistic<T: Real>(_ mean: T = 0, _ stdDev: T = 1, seed: UInt64? = nil) -> T where T: BinaryFloatingPoint {
+public func distributionLogistic<T: Real>(_ mean: T = 0, _ stdDev: T = 1, seed: UInt64? = nil) -> T {
 	if let seed {
 		var generator = DeterministicRNG(seed: seed)
 		return distributionLogistic(mean, stdDev, using: &generator)
@@ -199,7 +199,7 @@ public func distributionLogistic<T: Real>(_ mean: T = 0, _ stdDev: T = 1, seed: 
 ///   - stdDev: The scale parameter.
 ///   - generator: The random source. Advanced by exactly one draw.
 /// - Returns: A value distributed as logistic.
-public func distributionLogistic<T: Real, G: RandomNumberGenerator>(_ mean: T = 0, _ stdDev: T = 1, using generator: inout G) -> T where T: BinaryFloatingPoint {
+public func distributionLogistic<T: Real, G: RandomNumberGenerator>(_ mean: T = 0, _ stdDev: T = 1, using generator: inout G) -> T {
 	let u: Double = openUnitUniform(Double.self, using: &generator)
 	return distributionLogistic(mean, stdDev, quantileAt: u)
 }

@@ -157,13 +157,13 @@ internal func boxMullerPair<T: Real>(uniform: T, angleUniform: T) -> (z1: T, z2:
 /// var rng = DeterministicRNG(seed: 42)
 /// let (z1, z2): (Double, Double) = boxMullerSeed(using: &rng)
 /// ```
-public func boxMullerSeed<T: Real, G: RandomNumberGenerator>(using generator: inout G) -> (z1: T, z2: T) where T: BinaryFloatingPoint {
+public func boxMullerSeed<T: Real, G: RandomNumberGenerator>(using generator: inout G) -> (z1: T, z2: T) {
 	// Neither a clamp nor a `1 - u` fold, both of which this used to need. The library's own
 	// mapping cannot return an endpoint, so there is no pole to steer around and nothing to
 	// preserve measure against — see ``openUnitUniform(_:using:)``.
 	let u1 = openUnitUniform(Double.self, using: &generator)
 	let u2 = openUnitUniform(Double.self, using: &generator)
-	return boxMullerPair(uniform: T(u1), angleUniform: T(u2))
+	return boxMullerPair(uniform: realValue(of: u1), angleUniform: realValue(of: u2))
 }
 
 /// Generates two independent standard normal variates from two uniforms the caller
@@ -183,8 +183,8 @@ public func boxMullerSeed<T: Real, G: RandomNumberGenerator>(using generator: in
 /// - Note: Seeds are used at full precision. Before this they were routed through
 ///   ``distributionUniform(_:)`` and quantized to multiples of 1e-7, so two seeds
 ///   closer together than that produced identical output.
-public func boxMullerSeed<T: Real>(_ u1Seed: Double = openUnitUniform(), _ u2Seed: Double = openUnitUniform()) -> (z1: T, z2: T) where T: BinaryFloatingPoint { // stochastic:exempt — the uniform arguments default to fresh draws; pass them explicitly for reproducibility
-	boxMullerPair(uniform: openedUnitSeed(seed: T(u1Seed)), angleUniform: T(u2Seed))
+public func boxMullerSeed<T: Real>(_ u1Seed: Double = openUnitUniform(), _ u2Seed: Double = openUnitUniform()) -> (z1: T, z2: T) { // stochastic:exempt — the uniform arguments default to fresh draws; pass them explicitly for reproducibility
+	boxMullerPair(uniform: openedUnitSeed(seed: realValue(of: u1Seed)), angleUniform: realValue(of: u2Seed))
 }
 
 // MARK: - Radius only
@@ -198,9 +198,9 @@ public func boxMullerSeed<T: Real>(_ u1Seed: Double = openUnitUniform(), _ u2See
 ///
 /// - Parameter generator: The random source, taken `inout`.
 /// - Returns: A non-negative Rayleigh(1) variate.
-public func boxMullerRadius<T: Real, G: RandomNumberGenerator>(using generator: inout G) -> T where T: BinaryFloatingPoint {
+public func boxMullerRadius<T: Real, G: RandomNumberGenerator>(using generator: inout G) -> T {
 	let u = openUnitUniform(Double.self, using: &generator)
-	return boxMullerRadius(uniform: T(u))
+	return boxMullerRadius(uniform: realValue(of: u))
 }
 
 /// Generates a Box-Muller radius from a uniform the caller already holds.
@@ -208,6 +208,6 @@ public func boxMullerRadius<T: Real, G: RandomNumberGenerator>(using generator: 
 /// - Parameter uSeed: A uniform on `[0, 1]`. Zero is the `log(0)` pole and is remapped
 ///   to 1 (radius 0).
 /// - Returns: A non-negative Rayleigh(1) variate.
-public func boxMullerRadius<T: Real>(_ uSeed: Double = openUnitUniform()) -> T where T: BinaryFloatingPoint { // stochastic:exempt — the uniform arguments default to fresh draws; pass them explicitly for reproducibility
-	boxMullerRadius(uniform: openedUnitSeed(seed: T(uSeed)))
+public func boxMullerRadius<T: Real>(_ uSeed: Double = openUnitUniform()) -> T { // stochastic:exempt — the uniform arguments default to fresh draws; pass them explicitly for reproducibility
+	boxMullerRadius(uniform: openedUnitSeed(seed: realValue(of: uSeed)))
 }

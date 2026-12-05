@@ -54,7 +54,7 @@ import Numerics
 /// // Model exponential failure (constant rate)
 /// let constantRate: Double = distributionWeibull(shape: 1.0, scale: 500.0)
 /// ```
-public func distributionWeibull<T: Real>(shape: T, scale: T, quantileAt u: Double) -> T where T: BinaryFloatingPoint {
+public func distributionWeibull<T: Real>(shape: T, scale: T, quantileAt u: Double) -> T {
 	// Validate parameters - return NaN for invalid inputs
 	guard shape > T(0), !shape.isNaN, shape.isFinite else { return T.nan }
 	guard scale > T(0), !scale.isNaN, scale.isFinite else { return T.nan }
@@ -244,7 +244,7 @@ extension DistributionWeibull: ContinuousDistribution {
 ///   - scale: The scale parameter.
 ///   - seed: The stream to draw from, or `nil` to draw unseeded.
 /// - Returns: A value distributed as Weibull.
-public func distributionWeibull<T: Real>(shape: T, scale: T, seed: UInt64? = nil) -> T where T: BinaryFloatingPoint {
+public func distributionWeibull<T: Real>(shape: T, scale: T, seed: UInt64? = nil) -> T {
 	if let seed {
 		var generator = DeterministicRNG(seed: seed)
 		return distributionWeibull(shape: shape, scale: scale, using: &generator)
@@ -267,7 +267,7 @@ public func distributionWeibull<T: Real>(shape: T, scale: T, seed: UInt64? = nil
 ///   - scale: The scale parameter.
 ///   - generator: The random source. Advanced by exactly one draw.
 /// - Returns: A value distributed as Weibull.
-public func distributionWeibull<T: Real, G: RandomNumberGenerator>(shape: T, scale: T, using generator: inout G) -> T where T: BinaryFloatingPoint {
+public func distributionWeibull<T: Real, G: RandomNumberGenerator>(shape: T, scale: T, using generator: inout G) -> T {
 	let u: Double = openUnitUniform(Double.self, using: &generator)
 	return distributionWeibull(shape: shape, scale: scale, quantileAt: u)
 }

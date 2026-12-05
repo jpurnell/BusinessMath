@@ -5,6 +5,8 @@
 //  The library's own mapping from generator output to a uniform on (0, 1).
 //
 
+import Numerics
+
 /// A uniform draw on the **open** interval `(0, 1)`, owned by this library.
 ///
 /// This is where BusinessMath turns raw generator output into a uniform, and every sampler in
@@ -95,7 +97,7 @@
 ///   - type: The floating-point type to produce. Usually inferred.
 ///   - generator: The random source. Advanced by exactly one draw.
 /// - Returns: A value strictly between 0 and 1.
-public func openUnitUniform<T: BinaryFloatingPoint, G: RandomNumberGenerator>(
+public func openUnitUniform<T: Real, G: RandomNumberGenerator>(
 	_ type: T.Type = T.self,
 	using generator: inout G
 ) -> T {
@@ -103,7 +105,7 @@ public func openUnitUniform<T: BinaryFloatingPoint, G: RandomNumberGenerator>(
 	// of the range. See "Why 52 bits and not 53" above — this was measured, not predicted.
 	let bits: UInt64 = generator.next() >> 12
 	let centred: Double = Double(bits) + 0.5
-	return T(centred * 0x1p-52)
+	return realValue(of: centred * 0x1p-52)
 }
 
 /// A uniform draw on the open interval `(0, 1)` from the system's random source.
@@ -114,7 +116,7 @@ public func openUnitUniform<T: BinaryFloatingPoint, G: RandomNumberGenerator>(
 ///
 /// - Parameter type: The floating-point type to produce. Usually inferred.
 /// - Returns: A value strictly between 0 and 1.
-public func openUnitUniform<T: BinaryFloatingPoint>(
+public func openUnitUniform<T: Real>(
 	_ type: T.Type = T.self
 ) -> T {
 	var generator = SystemRandomNumberGenerator() // stochastic:exempt — the documented unseeded path; pass a generator for reproducibility

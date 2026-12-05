@@ -51,7 +51,8 @@ func realValue<T: Real>(of value: Double) -> T {
 ///
 /// Binary types convert directly. Other types are read back from their printed digits, which
 /// rounds to the nearest `Double`. Do not use the result to compute money: it is for an error
-/// payload, or for a whole number already known to be exactly representable.
+/// payload, a whole number already known to be exactly representable, or the entrance to an
+/// engine that computes in `Double` anyway.
 ///
 /// - Parameter value: The value to read.
 /// - Returns: The nearest `Double`, or NaN if the type does not print as a number.

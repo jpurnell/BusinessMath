@@ -30,7 +30,7 @@ import Numerics
 ///   ```
 ///
 /// - Requires: Appropriate implementation of the function `boxMullerSeed` to generate standard normal values.
-public func distributionNormal<T: Real>(mean: T = T(0), stdDev: T = T(1), _ u1Seed: Double = openUnitUniform(), _ u2Seed: Double = openUnitUniform()) -> T where T: BinaryFloatingPoint { // stochastic:exempt — the uniform arguments default to fresh draws; pass them explicitly for reproducibility
+public func distributionNormal<T: Real>(mean: T = T(0), stdDev: T = T(1), _ u1Seed: Double = openUnitUniform(), _ u2Seed: Double = openUnitUniform()) -> T { // stochastic:exempt — the uniform arguments default to fresh draws; pass them explicitly for reproducibility
 	return boxMuller(mean: mean, stdDev: stdDev, u1Seed, u2Seed)
 }
 
@@ -56,7 +56,7 @@ public func distributionNormal<T: Real>(mean: T = T(0), stdDev: T = T(1), _ u1Se
 ///   ```
 ///
 /// - Requires: Appropriate implementation of the function `boxMullerSeed` to generate standard normal values.
-public func distributionNormal<T: Real>(mean: T = T(0), variance: T = T(1), _ u1Seed: Double = openUnitUniform(), _ u2Seed: Double = openUnitUniform()) -> T where T: BinaryFloatingPoint { // stochastic:exempt — the uniform arguments default to fresh draws; pass them explicitly for reproducibility
+public func distributionNormal<T: Real>(mean: T = T(0), variance: T = T(1), _ u1Seed: Double = openUnitUniform(), _ u2Seed: Double = openUnitUniform()) -> T { // stochastic:exempt — the uniform arguments default to fresh draws; pass them explicitly for reproducibility
 	return boxMuller(mean: mean, variance: variance, u1Seed, u2Seed)
 }
 

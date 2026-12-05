@@ -27,8 +27,8 @@ import Numerics
 ///   let randomValue: Double = distributionUniform()
 ///   // randomValue will be a uniform random number between 0.0 and 1.0
 ///   ```
-public func distributionUniform<T: Real>(_ randomSeed: Double = openUnitUniform()) -> T where T: BinaryFloatingPoint { // stochastic:exempt — the uniform arguments default to fresh draws; pass them explicitly for reproducibility
-	return T(randomSeed)
+public func distributionUniform<T: Real>(_ randomSeed: Double = openUnitUniform()) -> T { // stochastic:exempt — the uniform arguments default to fresh draws; pass them explicitly for reproducibility
+	return realValue(of: randomSeed)
 }
 
 /// Generates a random number from a uniform distribution over a specified interval [l, h).
@@ -51,7 +51,7 @@ public func distributionUniform<T: Real>(_ randomSeed: Double = openUnitUniform(
 ///   let randomValue: Double = distributionUniform(min: lowerBound, max: upperBound)
 ///   // randomValue will be a uniform random number between 5.0 and 10.0
 ///   ```
-public func distributionUniform<T: Real>(min l: T, max h: T, _ randomSeed: Double = openUnitUniform()) -> T where T: BinaryFloatingPoint { // stochastic:exempt — the uniform arguments default to fresh draws; pass them explicitly for reproducibility
+public func distributionUniform<T: Real>(min l: T, max h: T, _ randomSeed: Double = openUnitUniform()) -> T { // stochastic:exempt — the uniform arguments default to fresh draws; pass them explicitly for reproducibility
     let lower = T.minimum(l, h)
     let upper = T.maximum(l, h)
     return ((upper - lower) * distributionUniform(randomSeed)) + lower

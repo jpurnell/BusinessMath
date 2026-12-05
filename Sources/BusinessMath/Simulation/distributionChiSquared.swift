@@ -70,7 +70,7 @@ import OSLog
 /// print(invalid.isNaN)  // true
 /// ```
 @available(macOS 11.0, *)
-public func distributionChiSquared<T: Real>(degreesOfFreedom: Int, seed: UInt64? = nil) -> T where T: BinaryFloatingPoint {
+public func distributionChiSquared<T: Real>(degreesOfFreedom: Int, seed: UInt64? = nil) -> T {
 	if let seed {
 		var generator = DeterministicRNG(seed: seed)
 		return distributionChiSquared(degreesOfFreedom: degreesOfFreedom, using: &generator)
@@ -92,7 +92,7 @@ public func distributionChiSquared<T: Real>(degreesOfFreedom: Int, seed: UInt64?
 ///     the underlying Marsaglia-Tsang sampler rejects.
 /// - Returns: A random value sampled from the χ²(df) distribution, or NaN if df ≤ 0
 @available(macOS 11.0, *)
-public func distributionChiSquared<T: Real, G: RandomNumberGenerator>(degreesOfFreedom: Int, using generator: inout G) -> T where T: BinaryFloatingPoint {
+public func distributionChiSquared<T: Real, G: RandomNumberGenerator>(degreesOfFreedom: Int, using generator: inout G) -> T {
 	guard degreesOfFreedom > 0 else {
 		// Chi-squared distribution is undefined for df ≤ 0
 		return T.nan
@@ -118,7 +118,7 @@ public func distributionChiSquared<T: Real, G: RandomNumberGenerator>(degreesOfF
 /// - Returns: A random value sampled from the χ²(df) distribution
 /// - Throws: ``BusinessMathError/invalidInput(message:value:expectedRange:)`` if df ≤ 0
 @available(macOS 11.0, *)
-public func distributionChiSquaredThrowing<T: Real>(degreesOfFreedom: Int, seed: UInt64? = nil) throws -> T where T: BinaryFloatingPoint {
+public func distributionChiSquaredThrowing<T: Real>(degreesOfFreedom: Int, seed: UInt64? = nil) throws -> T {
 	guard degreesOfFreedom > 0 else {
 		throw BusinessMathError.invalidInput(
 			message: "Degrees of freedom must be positive",
@@ -140,7 +140,7 @@ public func distributionChiSquaredThrowing<T: Real>(degreesOfFreedom: Int, seed:
 /// - Returns: A random value sampled from the χ²(df) distribution
 /// - Throws: ``BusinessMathError/invalidInput(message:value:expectedRange:)`` if df ≤ 0
 @available(macOS 11.0, *)
-public func distributionChiSquaredThrowing<T: Real, G: RandomNumberGenerator>(degreesOfFreedom: Int, using generator: inout G) throws -> T where T: BinaryFloatingPoint {
+public func distributionChiSquaredThrowing<T: Real, G: RandomNumberGenerator>(degreesOfFreedom: Int, using generator: inout G) throws -> T {
 	guard degreesOfFreedom > 0 else {
 		throw BusinessMathError.invalidInput(
 			message: "Degrees of freedom must be positive",

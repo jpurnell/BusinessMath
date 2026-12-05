@@ -33,7 +33,7 @@ import Numerics
 ///   let randomValue: Double = distributionGeometric(probabilityOfSuccess, seed: 42)
 ///   // The same value on every run.
 ///   ```
-public func distributionGeometric<T: Real>(_ p: T, seed: UInt64? = nil) -> T where T: BinaryFloatingPoint {
+public func distributionGeometric<T: Real>(_ p: T, seed: UInt64? = nil) -> T {
 	if let seed {
 		var generator = DeterministicRNG(seed: seed)
 		return distributionGeometric(p, using: &generator)
@@ -53,7 +53,7 @@ public func distributionGeometric<T: Real>(_ p: T, seed: UInt64? = nil) -> T whe
 ///   - p: The probability of success on each trial (0 < p ≤ 1).
 ///   - generator: The random source. Advanced by exactly one draw.
 /// - Returns: The number of trials until the first success, or `NaN` if `p` is out of range.
-public func distributionGeometric<T: Real, G: RandomNumberGenerator>(_ p: T, using generator: inout G) -> T where T: BinaryFloatingPoint {
+public func distributionGeometric<T: Real, G: RandomNumberGenerator>(_ p: T, using generator: inout G) -> T {
 	// Validate parameters - return NaN for invalid inputs
 	guard p > T(0), p <= T(1), !p.isNaN, p.isFinite else { return T.nan }
 
@@ -81,7 +81,8 @@ public func distributionGeometric<T: Real, G: RandomNumberGenerator>(_ p: T, usi
 	// ceil(ln(1-U) / ln(1-p)), with ln(U) in place of ln(1-U): U and 1-U have the same
 	// distribution, so the substitution is a free one.
 	let result = T.log(u) / logOneMinusP
-	return T(max(1, Int(result.rounded(.up))))
+	let trials: T = result.rounded(.up)
+	return trials > T(1) ? trials : T(1)
 }
 
 /// A geometric distribution generator for modeling number of trials until first success.

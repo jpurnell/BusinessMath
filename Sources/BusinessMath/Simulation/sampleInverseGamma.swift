@@ -20,7 +20,7 @@ public func sampleInverseGamma<T: Real>(
     shape: T,
     scale: T,
     seed: UInt64? = nil
-) throws -> T where T: BinaryFloatingPoint {
+) throws -> T {
     if let seed {
         var generator = DeterministicRNG(seed: seed)
         return try sampleInverseGamma(shape: shape, scale: scale, using: &generator)
@@ -48,7 +48,7 @@ public func sampleInverseGamma<T: Real, G: RandomNumberGenerator>(
     shape: T,
     scale: T,
     using generator: inout G
-) throws -> T where T: BinaryFloatingPoint {
+) throws -> T {
     guard shape > T.zero else {
         throw BusinessMathError.invalidInput(
             message: "Inverse-Gamma shape must be positive",
