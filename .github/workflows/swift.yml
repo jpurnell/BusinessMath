@@ -37,7 +37,8 @@ jobs:
   tests:
     name: Tests (${{ matrix.os }} / ${{ matrix.engine }})
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 30
+    # The macOS leg runs 25-28 minutes and was cancelled at 30 on PR #25 after every test had passed.
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
@@ -49,7 +50,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Select Xcode 26.x (Swift 6.2)
+      - name: Select newest Xcode 26.x
         if: matrix.os == 'macos-26'
         run: |
           XCODE_PATH=$(ls -d /Applications/Xcode_26* 2>/dev/null | sort -V | tail -1)
@@ -132,7 +133,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Select Xcode 26.x (Swift 6.2)
+      - name: Select newest Xcode 26.x
         run: |
           XCODE_PATH=$(ls -d /Applications/Xcode_26* 2>/dev/null | sort -V | tail -1)
           if [ -z "$XCODE_PATH" ]; then
