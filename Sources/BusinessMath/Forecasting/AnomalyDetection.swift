@@ -439,7 +439,7 @@ extension Anomaly {
 /// As with the modified z-score, the quartiles describe the whole sample, so a trending
 /// series will report its own extremes. Reach for ``ZScoreAnomalyDetector`` when the level
 /// moves.
-public struct IQRAnomalyDetector<T: Real & Sendable & Codable & BinaryFloatingPoint> {
+public struct IQRAnomalyDetector<T: Real & Sendable & Codable> {
 
 	/// Tukey's multiplier: 1.5.
 	public static var defaultMultiplier: T { T(3) / T(2) }

@@ -12,7 +12,7 @@ import Numerics
 /// G = [[varianceIntercept,          covarianceInterceptSlope],
 ///      [covarianceInterceptSlope,    varianceSlope           ]]
 /// ```
-public struct RandomSlopeResult<T: Real & Sendable>: Sendable where T: BinaryFloatingPoint {
+public struct RandomSlopeResult<T: Real & Sendable>: Sendable where T: FloatingPoint {
 	/// Fixed-effects coefficients (beta).
 	public let beta: [T]
 

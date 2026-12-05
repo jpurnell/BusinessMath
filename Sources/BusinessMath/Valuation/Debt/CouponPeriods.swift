@@ -40,7 +40,7 @@ import Numerics
 /// conventions measure the period as long as it really is, which is why they are the
 /// only ones that make a bond's price depend on the coupon frequency in a way a single
 /// year fraction cannot express.
-public struct CouponPeriod<T: Real & BinaryFloatingPoint>: Sendable where T: Sendable {
+public struct CouponPeriod<T: Real>: Sendable where T: Sendable {
 
 	/// The coupon date at or before settlement — Excel's `COUPPCD`.
 	public let previousCouponDate: Date
@@ -137,14 +137,14 @@ public struct CouponPeriod<T: Real & BinaryFloatingPoint>: Sendable where T: Sen
 		self.nextCouponDate = next
 		self.couponsRemaining = remaining
 
-		self.daysAccrued = T(basis.days(from: previous, to: settlement))
-		self.daysToNextCoupon = T(basis.days(from: settlement, to: next))
+		self.daysAccrued = basis.dayCount(from: previous, to: settlement)
+		self.daysToNextCoupon = basis.dayCount(from: settlement, to: next)
 
 		// A period's *normal* length, which is not its calendar length unless the basis
 		// measures actual days over an actual year. See the note on the type.
 		switch basis {
 		case .actualActual, .isdaActualActual:
-			self.daysInPeriod = T(basis.days(from: previous, to: next))
+			self.daysInPeriod = basis.dayCount(from: previous, to: next)
 		case .actual365:
 			self.daysInPeriod = T(365) / T(periodsPerYear)
 		case .actual360, .thirty360, .siaThirty360, .thirty360European:

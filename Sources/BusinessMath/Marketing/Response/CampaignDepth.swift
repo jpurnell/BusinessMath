@@ -72,7 +72,7 @@ public struct CampaignDepth<T: Real & Sendable>: Sendable {
 /// - Returns: The best depth, or `nil` for an empty table or a non-positive population.
 ///   A campaign that never pays returns depth zero rather than `nil` — "contact nobody"
 ///   is the answer, not the absence of one.
-public func optimalCampaignDepth<T: Real & Sendable & BinaryFloatingPoint>(
+public func optimalCampaignDepth<T: Real & Sendable>(
 	gains: GainsTable<T>,
 	contactCost: T,
 	marginPerResponse: T,

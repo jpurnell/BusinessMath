@@ -11,6 +11,62 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### [Unreleased]
 
+### [3.0.0-alpha.21] - 2026-12-05
+
+**Source-breaking in a few places, listed first.** The release removes `BinaryFloatingPoint` from money paths,
+which no radix-10 type can satisfy. It does not finish the job: statistics, sampling, forecasting, text formatting
+and the randomised optimizers still require it. `project/plans/proposals/BinaryFloatingPointSites.md` lists them.
+
+**Breaking: the operational drivers work in the money type.** `TimeVaryingDriver.withGrowth` and `withSeasonality`
+take their rates, multipliers and `stdDevPercentage` as `T`, and `ProbabilisticDriver.normal`, `uniform` and
+`triangular` take their parameters as `T`. All were `Double`. Literals still work; a `Double` variable passed to a
+driver of another type needs converting. Growth, seasonality and location-scale arithmetic now happen in `T` rather
+than in `Double`, and only the random draw starts as `Double`.
+
+**Breaking for some: `DriverProjection` and `ProjectionResults` need only `Real`.** `expected()`, `median()`,
+`percentile(_:)` and `standardDeviation()` are computed in `T` from the stored draws, so a projection now retains
+them. `statistics` and `percentiles` are `Double` analytics and are filled only for binary types; for any other they
+are empty. A series for a period with a non-finite draw is `nan` (the percentile path previously read the unsorted
+sample).
+
+**Breaking for generic callers: `VectorSpace.Scalar` no longer implies `BinaryFloatingPoint`.** Interpolators,
+`Vector1D`, `Vector2D`, `Vector3D`, `VectorN`, `RiskParityOptimizer`, `CapitalAllocationOptimizer` and `CoxProcess`
+need only `Real`. The GPU-backed heuristic optimizers (genetic, differential evolution, particle swarm, island
+model, Nelder-Mead, simulated annealing) now state `V.Scalar: BinaryFloatingPoint` themselves. Generic code that
+converted a `VectorSpace` scalar to `Double` or `Float` must add the constraint.
+
+For `Double` the results above are unchanged, bit for bit where the new tests compare them. A test-only type that is
+`Real` but not binary exercises these paths; no decimal type exists in the package yet.
+
+**Breaking: debt covenants are generic over the number type.** `FinancialCovenant<T>`, `CovenantMonitor<T>` and
+`CovenantComplianceResult<T>`; thresholds, principal payments, `actualValue`, `requiredValue`, `headroom` and
+`calculateInterestCoverage` are `T`, not `Double`. A covenant written with a literal still infers `Double`; code that
+names these types needs `<Double>`. The array helpers (`violations`, `breaches` and so on) now apply to any
+`CovenantOutcome`, a new protocol. `generateReport()` requires binary floating point, which its formatting needs.
+
+**Fixed: a custom covenant on statements that were not `Double` ended the process** (`preconditionFailure`). The
+custom closure now receives statements of the covenant's own type.
+
+**Breaking: two error payloads are text.** `CLVError.divergentPerpetuity(retention:discountRate:)` and
+`UpliftError.unbalancedAllocation(treatedShare:)` carry `String` rather than `Double`.
+
+**Breaking for generic callers: `ComprehensiveRiskMetrics.description`** exists only where `T: BinaryFloatingPoint`.
+
+**Generics: `quantile`, value at risk, conditional value at risk, tail risk and the CDS spread** no longer require
+`BinaryFloatingPoint`. `quantile` finds its index by bisection, and the spread counts its quarterly dates, instead
+of converting to `Int`. Results are unchanged.
+
+**Generics: the dated money functions need only `Real`.** `xnpv`, `xirr`, `accruedInterest`, `CouponPeriod`,
+`bondPrice`, `bondYield` and `bondDuration` no longer require `BinaryFloatingPoint`. They required it because day
+counts and year fractions passed through `Double`; they are now built in `T` from whole-day counts. `Double` and
+`Float` use the same exact integers as before.
+
+**Generics: 139 declarations no longer require `BinaryFloatingPoint`.** The constraint was not used by them. Where
+`Real` was also required it is simply removed; elsewhere it is now `FloatingPoint`. Existing callers compile unchanged
+and the test suite passes with no test edited. This matters because no radix-10 type can satisfy `BinaryFloatingPoint`.
+Declarations that genuinely compute in `Double`, or still depend on one that does, keep it. If you declare your own
+`FloatingPoint` extension with the same name as a member loosened here, the two can now collide.
+
 ### [3.0.0-alpha.20] - 2026-11-25
 
 No API changes. A behaviour fix on Linux with Swift 6.4.x.

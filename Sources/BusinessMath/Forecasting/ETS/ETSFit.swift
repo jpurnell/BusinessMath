@@ -46,7 +46,7 @@ public struct ETSConvergence: Sendable, Equatable {
 ///
 /// Every value is a ratio rather than a percentage, matching ``mae(_:_:)``, ``rmse(_:_:)``,
 /// ``mape(_:_:)`` and ``smape(_:_:)``, which is where they come from.
-public struct ETSFitErrors<T: Real & Sendable & Codable & BinaryFloatingPoint>: Sendable, Codable {
+public struct ETSFitErrors<T: Real & Sendable & Codable>: Sendable, Codable {
 
 	/// Mean absolute error of the one-step-ahead fitted values.
 	public let mae: T
@@ -97,7 +97,7 @@ public struct ETSFitErrors<T: Real & Sendable & Codable & BinaryFloatingPoint>: 
 /// let fit = try series.fitETS(seasonality: .detect, config: .default)
 /// print(fit.alpha, fit.seasonLength, fit.errors.smape)
 /// ```
-public struct ETSFit<T: Real & Sendable & Codable & BinaryFloatingPoint>: Sendable {
+public struct ETSFit<T: Real & Sendable & Codable>: Sendable {
 
 	/// The fitted model, trained and ready to forecast. Already a ``Forecaster``.
 	public let model: HoltWintersModel<T>

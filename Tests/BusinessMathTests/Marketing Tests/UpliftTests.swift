@@ -155,7 +155,7 @@ struct UpliftTests {
 		let twoModel = try Self.model(Self.unbalanced, .twoModel)
 		let low = try #require(twoModel.uplift([0]))
 		#expect(low.isFinite, "two-model has no balance requirement, got \(low)")
-		#expect(throws: UpliftError.unbalancedAllocation(treatedShare: 0.6875)) {
+		#expect(throws: UpliftError.unbalancedAllocation(treatedShare: "0.6875")) {
 			_ = try Self.model(Self.unbalanced, .classTransformation)
 		}
 	}

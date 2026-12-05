@@ -116,7 +116,7 @@ import Metal
 /// ### Related Types
 /// - ``ParticleSwarmConfig``
 /// - ``ParticleSwarmResult``
-public struct ParticleSwarmOptimization<V: VectorSpace>: MultivariateOptimizer where V.Scalar: Real {
+public struct ParticleSwarmOptimization<V: VectorSpace>: MultivariateOptimizer where V.Scalar: Real & BinaryFloatingPoint {
 
     // MARK: - Properties
 

@@ -119,7 +119,7 @@ public struct CohortRow<T: Real & Sendable>: Sendable {
 /// The table describes what was seen. The estimator infers what would have been seen.
 /// Where every cohort has the same window and nobody is censored the two coincide
 /// exactly, which is the identity the tests are built on.
-public struct CohortRetention<T: Real & Sendable & BinaryFloatingPoint>: Sendable {
+public struct CohortRetention<T: Real & Sendable>: Sendable {
 
 	/// The tenures the table was built from.
 	public let tenures: [CustomerTenure]

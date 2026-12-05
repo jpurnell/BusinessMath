@@ -85,7 +85,7 @@ import Metal
 /// - ``DifferentialEvolutionConfig``
 /// - ``DifferentialEvolutionStrategy``
 /// - ``DifferentialEvolutionResult``
-public struct DifferentialEvolution<V: VectorSpace>: MultivariateOptimizer where V.Scalar: Real {
+public struct DifferentialEvolution<V: VectorSpace>: MultivariateOptimizer where V.Scalar: Real & BinaryFloatingPoint {
 
     // MARK: - Properties
 

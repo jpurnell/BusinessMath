@@ -25,7 +25,7 @@ import Numerics
 /// ```
 public func standardizedResiduals<T: Real>(
 	_ result: RandomInterceptResult<T>
-) -> [T] where T: BinaryFloatingPoint {
+) -> [T] where T: FloatingPoint {
 	guard result.varianceResidual > T.zero else { return [] }
 	let scale = T.sqrt(result.varianceResidual)
 	return result.residuals.map { $0 / scale }
@@ -55,7 +55,7 @@ public func standardizedResiduals<T: Real>(
 /// ```
 public func pearsonResiduals<T: Real>(
 	_ result: RandomInterceptResult<T>
-) -> [T] where T: BinaryFloatingPoint {
+) -> [T] where T: FloatingPoint {
 	let totalVar = result.varianceRandom + result.varianceResidual
 	guard totalVar > T.zero else { return [] }
 	let scale = T.sqrt(totalVar)
@@ -68,7 +68,7 @@ public func pearsonResiduals<T: Real>(
 ///
 /// Pairs a theoretical normal quantile with the corresponding
 /// observed (sorted) residual value.
-public struct QQPoint<T: Real & Sendable>: Sendable where T: BinaryFloatingPoint {
+public struct QQPoint<T: Real & Sendable>: Sendable where T: FloatingPoint {
 	/// The theoretical quantile from the standard normal distribution.
 	public let theoretical: T
 	/// The observed (sorted) residual value.
@@ -181,7 +181,7 @@ public func qqNormalData<T: Real>(
 public func groupInfluence<T: Real>(
 	_ result: RandomInterceptResult<T>,
 	grouping: GroupingFactor
-) -> [T] where T: BinaryFloatingPoint {
+) -> [T] where T: FloatingPoint {
 	let totalVar = result.varianceRandom + result.varianceResidual
 	let p = T(result.fixedEffectsCount)
 	let denominator = p * totalVar
@@ -215,7 +215,7 @@ public func groupInfluence<T: Real>(
 ///   fixed effects alone.
 /// - **Conditional R²** (`R²_c`): proportion of variance explained by
 ///   both fixed and random effects.
-public struct MixedModelR2<T: Real & Sendable>: Sendable where T: BinaryFloatingPoint {
+public struct MixedModelR2<T: Real & Sendable>: Sendable where T: FloatingPoint {
 	/// Marginal R²: variance explained by fixed effects.
 	public let marginal: T
 	/// Conditional R²: variance explained by fixed + random effects.
@@ -256,7 +256,7 @@ public struct MixedModelR2<T: Real & Sendable>: Sendable where T: BinaryFloating
 /// ```
 public func nakagawaR2<T: Real>(
 	_ result: RandomInterceptResult<T>
-) -> MixedModelR2<T> where T: BinaryFloatingPoint {
+) -> MixedModelR2<T> where T: FloatingPoint {
 	let n = result.observations
 	guard n > 0 else { return MixedModelR2(marginal: T.zero, conditional: T.zero) }
 
@@ -312,7 +312,7 @@ public func nakagawaR2<T: Real>(
 /// ```
 public func withinGroupAutocorrelation<T: Real>(
 	residuals: [T], grouping: GroupingFactor
-) -> T where T: BinaryFloatingPoint {
+) -> T where T: FloatingPoint {
 	// A `nan` residual makes this group's `denominator` `nan`, which fails `> 0` exactly as a
 	// constant group does — so the group was *skipped* rather than reported, and it vanished
 	// from the average with nothing to say it had. With every group contaminated the count

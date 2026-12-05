@@ -5,7 +5,7 @@ import Numerics
 ///
 /// Contains fixed-effects estimates, variance components, BLUPs,
 /// diagnostics, and model fit statistics.
-public struct RandomInterceptResult<T: Real & Sendable>: Sendable where T: BinaryFloatingPoint {
+public struct RandomInterceptResult<T: Real & Sendable>: Sendable where T: FloatingPoint {
 	/// Fixed-effects coefficients (beta), including intercept at index 0.
 	public let beta: [T]
 

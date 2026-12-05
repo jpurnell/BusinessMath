@@ -362,7 +362,7 @@ struct Phase4StatementsAndSeriesTests {
 
 	// MARK: - 4. A covenant has three outcomes, not two
 
-	private func covenant() -> FinancialCovenant {
+	private func covenant() -> FinancialCovenant<Double> {
 		FinancialCovenant(
 			name: "Max Leverage",
 			requirement: .maximumRatio(metric: .debtToEBITDA, threshold: 3.0)
@@ -393,7 +393,7 @@ struct Phase4StatementsAndSeriesTests {
 		// certified from data that is not there.
 		#expect(untested.isCompliant == false, "nothing is certified from an absent period")
 
-		let results: [CovenantComplianceResult] = [passed, breached, untested]
+		let results: [CovenantComplianceResult<Double>] = [passed, breached, untested]
 		#expect(results.allCompliant == false)
 		#expect(results.breaches.count == 1, "one measured breach")
 		#expect(results.untestable.count == 1, "one covenant nobody could test")

@@ -35,7 +35,7 @@ public enum GroupResampling {
 	/// The weights are whole numbers (as `T`), and sum to `groups`.
 	///
 	/// - Returns: An empty array when `groups` is not positive.
-	public static func bootstrapWeights<T: BinaryFloatingPoint, G: RandomNumberGenerator>(
+	public static func bootstrapWeights<T: FloatingPoint, G: RandomNumberGenerator>(
 		groups: Int, using generator: inout G
 	) -> [T] {
 		guard groups > 0 else { return [] }

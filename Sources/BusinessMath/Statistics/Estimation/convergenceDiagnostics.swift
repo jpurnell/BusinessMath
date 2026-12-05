@@ -18,7 +18,7 @@ import Numerics
 /// - Parameter chains: Array of chains, where each chain is an array of posterior samples.
 ///   All chains must have the same length and contain at least 2 samples.
 /// - Returns: The R-hat statistic, or `nil` if fewer than 2 chains are provided.
-public func rHatStatistic<T: Real>(_ chains: [[T]]) -> T? where T: BinaryFloatingPoint {
+public func rHatStatistic<T: Real>(_ chains: [[T]]) -> T? where T: FloatingPoint {
     let m = chains.count
     guard m >= 2 else { return nil }
 

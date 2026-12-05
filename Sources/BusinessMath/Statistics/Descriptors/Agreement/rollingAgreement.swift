@@ -21,7 +21,7 @@ import Numerics
 public func rollingCCC<T: Real>(
 	_ x: [T], _ y: [T],
 	windowSize: Int, step: Int = 1
-) throws -> [(startIndex: Int, ccc: CCCResult<T>)] where T: BinaryFloatingPoint {
+) throws -> [(startIndex: Int, ccc: CCCResult<T>)] where T: FloatingPoint {
 	guard x.count == y.count else {
 		throw BusinessMathError.mismatchedDimensions(
 			message: "Arrays must have equal length",

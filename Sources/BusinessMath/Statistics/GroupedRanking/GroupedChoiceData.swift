@@ -52,7 +52,7 @@ public enum GroupedChoiceError: Error, Sendable, Equatable {
 ///
 /// Features are stored sparsely (only non-zero entries), so a wide, mostly-zero feature matrix costs memory in
 /// proportion to what is present.
-public struct GroupedChoiceData<T: Real & Sendable & BinaryFloatingPoint>: Sendable {
+public struct GroupedChoiceData<T: Real & Sendable>: Sendable {
 
 	/// How many groups, including any with no candidates.
 	public let groupCount: Int

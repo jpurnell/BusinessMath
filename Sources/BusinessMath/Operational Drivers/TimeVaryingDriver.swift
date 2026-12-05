@@ -158,7 +158,7 @@ import Numerics
 /// - For deterministic time variation, return a fixed value
 /// - For probabilistic time variation, sample from appropriate distribution
 /// - The period parameter provides full date/time context for logic
-public struct TimeVaryingDriver<T>: Driver, Sendable where T: Real, T: BinaryFloatingPoint, T: Sendable {
+public struct TimeVaryingDriver<T>: Driver, Sendable where T: Real, T: Sendable {
 	// MARK: - Properties
 
 	/// The name of this driver.
@@ -235,21 +235,22 @@ extension TimeVaryingDriver {
 	public static func withGrowth(
 		name: String,
 		baseValue: T,
-		annualGrowthRate: Double,
+		annualGrowthRate: T,
 		baseYear: Int,
-		stdDevPercentage: Double? = nil
+		stdDevPercentage: T? = nil
 	) -> TimeVaryingDriver<T> {
 		return TimeVaryingDriver(name: name) { period in
-			let yearsSinceBase = Double(period.year - baseYear)
-			let growthMultiplier = pow(1.0 + annualGrowthRate, yearsSinceBase)
-			let adjustedValue = T(Double(baseValue) * growthMultiplier)
+			let yearsSinceBase = T(period.year - baseYear)
+			let annualFactor: T = 1 + annualGrowthRate
+			let growthMultiplier: T = T.pow(annualFactor, yearsSinceBase)
+			let adjustedValue: T = baseValue * growthMultiplier
 
 			if let stdDevPct = stdDevPercentage {
-				let stdDev = T(Double(adjustedValue) * stdDevPct)
+				let stdDev: T = adjustedValue * stdDevPct
 				return ProbabilisticDriver.normal(
 					name: name,
-					mean: Double(adjustedValue),
-					stdDev: Double(stdDev)
+					mean: adjustedValue,
+					stdDev: stdDev
 				).sample(for: period)
 			} else {
 				return adjustedValue
@@ -284,36 +285,39 @@ extension TimeVaryingDriver {
 	public static func withSeasonality(
 		name: String,
 		baseValue: T,
-		q1Multiplier: Double = 1.0,
-		q2Multiplier: Double = 1.0,
-		q3Multiplier: Double = 1.0,
-		q4Multiplier: Double = 1.0,
-		stdDevPercentage: Double? = nil
+		q1Multiplier: T = 1,
+		q2Multiplier: T = 1,
+		q3Multiplier: T = 1,
+		q4Multiplier: T = 1,
+		stdDevPercentage: T? = nil
 	) -> TimeVaryingDriver<T> {
 		return TimeVaryingDriver(name: name) { period in
 			// Determine seasonal multiplier
-			let multiplier: Double
+			let multiplier: T
 			if period.type == .quarterly {
 				switch period.quarter {
 				case 1: multiplier = q1Multiplier
 				case 2: multiplier = q2Multiplier
 				case 3: multiplier = q3Multiplier
 				case 4: multiplier = q4Multiplier
-				default: multiplier = 1.0
+				default: multiplier = 1
 				}
 			} else {
 				// For non-quarterly periods, use average
-				multiplier = (q1Multiplier + q2Multiplier + q3Multiplier + q4Multiplier) / 4.0
+				let firstHalf: T = q1Multiplier + q2Multiplier
+				let firstThree: T = firstHalf + q3Multiplier
+				let total: T = firstThree + q4Multiplier
+				multiplier = total / 4
 			}
 
-			let adjustedValue = T(Double(baseValue) * multiplier)
+			let adjustedValue: T = baseValue * multiplier
 
 			if let stdDevPct = stdDevPercentage {
-				let stdDev = T(Double(adjustedValue) * stdDevPct)
+				let stdDev: T = adjustedValue * stdDevPct
 				return ProbabilisticDriver.normal(
 					name: name,
-					mean: Double(adjustedValue),
-					stdDev: Double(stdDev)
+					mean: adjustedValue,
+					stdDev: stdDev
 				).sample(for: period)
 			} else {
 				return adjustedValue

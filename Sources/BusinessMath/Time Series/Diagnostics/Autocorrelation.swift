@@ -12,7 +12,7 @@
 import Foundation
 import Numerics
 
-public extension TimeSeries where T: BinaryFloatingPoint {
+public extension TimeSeries where T: FloatingPoint {
 
     /// Sample autocorrelation function for lags `1...maxLag` (index 0 holds lag 1).
     ///

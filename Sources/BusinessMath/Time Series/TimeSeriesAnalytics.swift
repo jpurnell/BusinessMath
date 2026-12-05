@@ -379,7 +379,7 @@ extension TimeSeries {
 	/// - MAPE calculation skips periods where actual value is zero to avoid division by zero,
 	///   and is `.nan` — not `0` — when that leaves nothing to average
 	/// - RMSE ≥ MAE always (equality only when all errors are identical)
-	public func forecastError(against forecast: TimeSeries<T>) -> ForecastErrorMetrics<T> where T: BinaryFloatingPoint {
+	public func forecastError(against forecast: TimeSeries<T>) -> ForecastErrorMetrics<T> where T: FloatingPoint {
 		var actualValues: [T] = []
 		var forecastValues: [T] = []
 

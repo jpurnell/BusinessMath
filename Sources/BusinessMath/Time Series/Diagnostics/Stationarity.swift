@@ -22,7 +22,7 @@ import Numerics
 public enum KPSSRegression: Sendable { case level, trend }
 
 /// Outcome of a unit-root / stationarity test.
-public struct StationarityTestResult<T: BinaryFloatingPoint & Sendable>: Sendable {
+public struct StationarityTestResult<T: FloatingPoint & Sendable>: Sendable {
     /// The test statistic.
     public let statistic: T
     /// Approximate p-value (interpolated between standard critical values).

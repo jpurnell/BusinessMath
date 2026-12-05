@@ -71,7 +71,7 @@ public struct Kurtosis {
 	/// let returns = [-0.10, -0.02, 0.01, 0.03, 0.15]
 	/// let kurt = Kurtosis.calculate(values: returns)
 	/// ```
-	public static func calculate<T: Real & Sendable & BinaryFloatingPoint>(
+	public static func calculate<T: Real & Sendable>(
 		values: [T]
 	) -> T {
 		// There was a `guard !values.isEmpty else { return T(0) }` here, and it made the
@@ -94,7 +94,7 @@ public struct Kurtosis {
 	///
 	/// - Parameter returns: Time series of return values.
 	/// - Returns: Excess kurtosis value.
-	public static func calculate<T: Real & Sendable & BinaryFloatingPoint>(
+	public static func calculate<T: Real & Sendable>(
 		returns: TimeSeries<T>
 	) -> T {
 		return calculate(values: returns.valuesArray)

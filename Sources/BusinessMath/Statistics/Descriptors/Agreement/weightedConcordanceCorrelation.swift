@@ -28,7 +28,7 @@ import Numerics
 ///   variance or if sum of weights is zero.
 public func concordanceCorrelationCoefficient<T: Real>(
 	_ x: [T], _ y: [T], weights: [T], confidence: T = T(95) / T(100)
-) throws -> CCCResult<T> where T: BinaryFloatingPoint {
+) throws -> CCCResult<T> where T: FloatingPoint {
 	guard x.count == y.count else {
 		throw BusinessMathError.mismatchedDimensions(
 			message: "Arrays must have equal length",
@@ -131,7 +131,7 @@ public func concordanceCorrelationCoefficient<T: Real>(
 /// Uses effective sample size instead of raw n.
 private func weightedCCCConfidenceInterval<T: Real>(
 	ccc: T, nEff: T, confidence: T
-) -> (lower: T, upper: T) where T: BinaryFloatingPoint {
+) -> (lower: T, upper: T) where T: FloatingPoint {
 	guard nEff > T(2) else {
 		return (lower: T(-1), upper: T(1))
 	}

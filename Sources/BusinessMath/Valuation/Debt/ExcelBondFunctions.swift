@@ -47,7 +47,7 @@ import Numerics
 /// - Returns: The clean price per 100 of face value.
 /// - Throws: `BusinessMathError.invalidInput` for a settlement at or after maturity, a
 ///   negative rate or yield, or a non-positive redemption.
-public func bondPrice<T: Real & BinaryFloatingPoint & Sendable>(
+public func bondPrice<T: Real & Sendable>(
 	settlement: Date,
 	maturity: Date,
 	rate: T,
@@ -118,7 +118,7 @@ public func bondPrice<T: Real & BinaryFloatingPoint & Sendable>(
 /// - Returns: The annual yield to maturity.
 /// - Throws: `BusinessMathError.invalidInput` for invalid arguments, or when no yield in
 ///   `[0, 100]` produces the given price.
-public func bondYield<T: Real & BinaryFloatingPoint & Sendable>(
+public func bondYield<T: Real & Sendable>(
 	settlement: Date,
 	maturity: Date,
 	rate: T,
@@ -187,7 +187,7 @@ public func bondYield<T: Real & BinaryFloatingPoint & Sendable>(
 ///   - basis: The day count.
 /// - Returns: Macaulay duration, in years.
 /// - Throws: `BusinessMathError.invalidInput` for invalid arguments.
-public func bondDuration<T: Real & BinaryFloatingPoint & Sendable>(
+public func bondDuration<T: Real & Sendable>(
 	settlement: Date,
 	maturity: Date,
 	rate: T,
@@ -244,7 +244,7 @@ public func bondDuration<T: Real & BinaryFloatingPoint & Sendable>(
 ///
 /// - Returns: Modified duration, in years.
 /// - Throws: `BusinessMathError.invalidInput` for invalid arguments.
-public func bondModifiedDuration<T: Real & BinaryFloatingPoint & Sendable>(
+public func bondModifiedDuration<T: Real & Sendable>(
 	settlement: Date,
 	maturity: Date,
 	rate: T,

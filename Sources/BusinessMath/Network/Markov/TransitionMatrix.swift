@@ -36,7 +36,7 @@ import Numerics
 /// may mean something different from the first — and it is what makes the model tractable
 /// enough to answer counterfactuals at all. The removal effect is a counterfactual, and
 /// no amount of data makes it observable; it is only ever as good as the assumption.
-public struct TransitionMatrix<T: Real & Sendable & BinaryFloatingPoint>: Sendable {
+public struct TransitionMatrix<T: Real & Sendable>: Sendable {
 
 	/// The state names, sorted. Sorted rather than in first-seen order so the matrix does
 	/// not depend on the order the journeys arrived in.

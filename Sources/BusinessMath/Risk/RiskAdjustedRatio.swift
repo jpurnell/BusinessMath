@@ -44,7 +44,7 @@ import Numerics
 ///     or portfolio volatility.
 /// - Returns: `excessReturn / risk`; `±infinity` when `risk` is zero and the excess return is
 ///   non-zero, and `0` when neither is present.
-internal func riskAdjustedRatio<T: Real & BinaryFloatingPoint>(
+internal func riskAdjustedRatio<T: Real>(
     excessReturn: T,
     risk: T
 ) -> T {

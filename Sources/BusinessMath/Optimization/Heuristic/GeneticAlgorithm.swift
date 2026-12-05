@@ -138,7 +138,7 @@ import Metal
 /// ### Configuration
 /// - ``GeneticAlgorithmConfig``
 /// - ``GeneticAlgorithmResult``
-public struct GeneticAlgorithm<V: VectorSpace>: MultivariateOptimizer where V.Scalar: Real {
+public struct GeneticAlgorithm<V: VectorSpace>: MultivariateOptimizer where V.Scalar: Real & BinaryFloatingPoint {
 
     // MARK: - Properties
 

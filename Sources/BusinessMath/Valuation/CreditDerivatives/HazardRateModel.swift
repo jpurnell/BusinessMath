@@ -390,7 +390,7 @@ public struct CoxProcess<T: Real & Sendable>: Sendable {
 /// `simulateDefaultTime`, diagnosed by the compiler at the call site. Constraining to
 /// `T == Double` would also have worked, but needlessly: `Float` can carry a uniform
 /// perfectly well, and the arithmetic below is all `Real` operations in `T`.
-extension CoxProcess where T: BinaryFloatingPoint {
+extension CoxProcess where T: Real {
 
     /// The width of the intensity grid, in years.
     ///
@@ -502,7 +502,7 @@ extension CoxProcess where T: BinaryFloatingPoint {
     /// - Returns: A draw from Exponential(1), in `[0, ∞)`.
     private static func exponentialUnitDraw<G: RandomNumberGenerator>(using generator: inout G) -> T {
         let u = openUnitUniform(Double.self, using: &generator)
-        return T(-Double.log(u))
+        return realValue(of: -Double.log(u))
     }
 
     /// One standard normal draw, by Box–Muller.
@@ -526,6 +526,6 @@ extension CoxProcess where T: BinaryFloatingPoint {
         // The shared transform, which draws the same two uniforms this used to draw
         // for itself and takes the same cosine branch, so the output is bit-identical.
         let (_, z): (Double, Double) = boxMullerSeed(using: &generator)
-        return T(z)
+        return realValue(of: z)
     }
 }

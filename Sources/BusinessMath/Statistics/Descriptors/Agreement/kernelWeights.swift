@@ -124,7 +124,7 @@ public func kernelWeights<T: Real>(
 /// - Throws: `BusinessMathError.insufficientData` if fewer than 2 values.
 public func selectBandwidth<T: Real>(
 	_ values: [T], method: BandwidthMethod = .silverman
-) throws -> T where T: BinaryFloatingPoint {
+) throws -> T where T: Real {
 	guard values.count >= 2 else {
 		throw BusinessMathError.insufficientData(
 			required: 2, actual: values.count,
@@ -181,7 +181,7 @@ public func selectBandwidth<T: Real>(
 /// picks the bandwidth that minimizes the integrated squared error proxy.
 private func crossValidationBandwidth<T: Real>(
 	_ sorted: [T], silverman: T
-) -> T where T: BinaryFloatingPoint {
+) -> T where T: FloatingPoint {
 	let n = sorted.count
 	let gridSize = 20
 	let hMin = silverman / T(10)

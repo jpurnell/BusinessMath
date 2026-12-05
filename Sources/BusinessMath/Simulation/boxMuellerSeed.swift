@@ -101,7 +101,7 @@ import Numerics
 ///   holds, and is only needed on the entry points that accept one. A caller with a generator
 ///   wants the other function, which cannot produce an endpoint in the first place.
 @usableFromInline
-internal func openedUnitSeed<T>(seed: T) -> T where T: BinaryFloatingPoint {
+internal func openedUnitSeed<T>(seed: T) -> T where T: Real {
 	guard seed > 0 else { return T(1) }
 	return seed <= T(1) ? seed : T(1)
 }
@@ -111,7 +111,7 @@ internal func openedUnitSeed<T>(seed: T) -> T where T: BinaryFloatingPoint {
 /// - Parameter uniform: A uniform on `(0, 1]`. Callers holding a seed on the closed
 ///   `[0, 1]` should pass it through ``openedUnitSeed(seed:)`` first.
 @usableFromInline
-internal func boxMullerRadius<T: Real>(uniform: T) -> T where T: BinaryFloatingPoint {
+internal func boxMullerRadius<T: Real>(uniform: T) -> T where T: Real {
 	T.sqrt(T(-2) * T.log(uniform))
 }
 
@@ -122,7 +122,7 @@ internal func boxMullerRadius<T: Real>(uniform: T) -> T where T: BinaryFloatingP
 ///   - angleUniform: A uniform on `[0, 1]`, setting the angle. Any finite value is
 ///     safe here; the angle is periodic.
 @usableFromInline
-internal func boxMullerPair<T: Real>(uniform: T, angleUniform: T) -> (z1: T, z2: T) where T: BinaryFloatingPoint {
+internal func boxMullerPair<T: Real>(uniform: T, angleUniform: T) -> (z1: T, z2: T) where T: Real {
 	// The two variates share a radius and differ only in the angle: sin and cos of the
 	// same 2πu₂. Writing `T.cos(2 * T.pi) * u2` instead — cos of a full turn, which is
 	// the constant 1, scaled by u₂ — made z2 equal to the radius times a uniform, which

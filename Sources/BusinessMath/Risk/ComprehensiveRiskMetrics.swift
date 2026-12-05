@@ -45,7 +45,7 @@ import Numerics
 /// let sharpe = SharpeRatio.calculate(values: returns, riskFreeRate: 0.03)
 /// let maxDD = MaxDrawdown.calculate(values: returns)
 /// ```
-public struct ComprehensiveRiskMetrics<T: Real & Sendable & BinaryFloatingPoint>: Sendable {
+public struct ComprehensiveRiskMetrics<T: Real & Sendable>: Sendable {
 
 	/// Value at Risk (95% confidence level).
 	public let var95: T
@@ -103,7 +103,7 @@ public struct ComprehensiveRiskMetrics<T: Real & Sendable & BinaryFloatingPoint>
 		self.maxDrawdown = MaxDrawdown.calculate(values: valuesArray)
 		self.sharpeRatio = SharpeRatio.calculate(values: valuesArray, riskFreeRate: riskFreeRate)
 		self.sortinoRatio = SortinoRatio.calculate(values: valuesArray, riskFreeRate: riskFreeRate)
-		self.tailRisk = TailRisk.calculate(values: valuesArray, confidenceLevel: T(0.95))
+		self.tailRisk = TailRisk.calculate(values: valuesArray, confidenceLevel: T(95) / T(100))
 		self.skewness = Skewness.calculate(values: valuesArray)
 		self.kurtosis = Kurtosis.calculate(values: valuesArray)
 	}
@@ -116,6 +116,10 @@ public struct ComprehensiveRiskMetrics<T: Real & Sendable & BinaryFloatingPoint>
 	public init(returns: TimeSeries<T>, riskFreeRate: T = T(0)) {
 		self.init(valuesArray: returns.valuesArray, riskFreeRate: riskFreeRate)
 	}
+}
+
+/// The formatted report needs percent formatting, which today requires a binary floating-point type.
+extension ComprehensiveRiskMetrics where T: BinaryFloatingPoint {
 
 	// MARK: - Description
 

@@ -56,7 +56,7 @@ public func fitRandomSlope<T: Real>(
 	_ model: RandomSlopeModel<T>,
 	maxIterations: Int = 100,
 	tolerance: T = T(1) / T(1_000_000_000)
-) throws -> RandomSlopeResult<T> where T: BinaryFloatingPoint {
+) throws -> RandomSlopeResult<T> where T: FloatingPoint {
 
 	let y = model.response
 	let grouping = model.grouping

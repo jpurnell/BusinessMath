@@ -104,7 +104,7 @@ import Numerics
 /// Constraints are applied at sample time, so there's minimal overhead.
 /// The constraint function runs once per sample, which is typically negligible
 /// compared to distribution sampling.
-public struct ConstrainedDriver<Base: Driver>: Driver, Sendable where Base.Value: BinaryFloatingPoint {
+public struct ConstrainedDriver<Base: Driver>: Driver, Sendable where Base.Value: FloatingPoint {
 	// MARK: - Properties
 
 	/// The name of this driver.
@@ -199,7 +199,7 @@ extension ConstrainedDriver: SeedableDriver where Base: SeedableDriver {
 
 // MARK: - Convenience Extensions
 
-extension Driver where Value: BinaryFloatingPoint {
+extension Driver where Value: FloatingPoint {
 	/// Clamps values to a specified range.
 	///
 	/// Values below `min` are set to `min`, values above `max` are set to `max`.
@@ -412,7 +412,7 @@ extension Driver where Value: BinaryFloatingPoint {
 ///     print("Invalid price: \(error)")
 /// }
 /// ```
-public struct ValidatedDriver<Base: Driver>: Sendable where Base.Value: BinaryFloatingPoint {
+public struct ValidatedDriver<Base: Driver>: Sendable where Base.Value: FloatingPoint {
 	// MARK: - Type Aliases
 
 	/// The value type of this validated driver (matches the base driver).
@@ -491,7 +491,7 @@ public struct ValidatedDriver<Base: Driver>: Sendable where Base.Value: BinaryFl
 	}
 }
 
-extension Driver where Value: BinaryFloatingPoint {
+extension Driver where Value: FloatingPoint {
 	/// Validates values with a throwing function.
 	///
 	/// Returns a `ValidatedDriver` that throws errors when validation fails.

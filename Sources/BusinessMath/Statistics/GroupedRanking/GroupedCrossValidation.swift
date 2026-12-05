@@ -17,7 +17,7 @@ public enum GroupedCrossValidation {
 	/// How many candidates carry each feature, and how many of those were chosen, over the informative groups with positive weight.
 	///
 	/// Offered so a caller can apply its own evidence rule (for example, "do not refit a feature too few chosen candidates carry").
-	public static func featureCounts<T: Real & Sendable & BinaryFloatingPoint>(
+	public static func featureCounts<T: Real & Sendable>(
 		model: GroupedChoiceModel<T>, groupWeights: [T]
 	) -> (carrying: [Int], chosenCarrying: [Int])? {
 		let data = model.data
@@ -37,7 +37,7 @@ public enum GroupedCrossValidation {
 	}
 
 	/// The features fewer than `minimumChosen` chosen candidates carry, judged on the weighted groups only.
-	static func thinFeatures<T: Real & Sendable & BinaryFloatingPoint>(
+	static func thinFeatures<T: Real & Sendable>(
 		model: GroupedChoiceModel<T>, groupWeights: [T], minimumChosen: Int
 	) -> Set<Int> {
 		guard let counts = featureCounts(model: model, groupWeights: groupWeights) else { return [] }
@@ -62,7 +62,7 @@ public enum GroupedCrossValidation {
 	/// - Returns: The best candidate, or ``PenaltyChoice/reference`` when there are fewer than `2 × folds` groups to cross-validate
 	///   or no candidate could be scored.
 	@_specialize(exported: true, where T == Double)
-	public static func choosePenalty<T: Real & Sendable & BinaryFloatingPoint>(
+	public static func choosePenalty<T: Real & Sendable>(
 		model: GroupedChoiceModel<T>, groupWeights: [T], penalties: [PenaltyChoice<T>], frozen: Set<Int> = [], folds: Int, seed: UInt64
 	) -> PenaltyChoice<T> {
 		let slots = model.data.informativeGroups.filter { groupWeights.count == model.data.groupCount && groupWeights[$0] > T.zero }
@@ -106,14 +106,14 @@ public enum GroupedCrossValidation {
 		return found ? best : .reference
 	}
 
-	private static func finite<T: Real & Sendable & BinaryFloatingPoint>(_ penalties: [PenaltyChoice<T>]) -> [T] {
+	private static func finite<T: Real & Sendable>(_ penalties: [PenaltyChoice<T>]) -> [T] {
 		penalties.compactMap { choice -> T? in
 			guard case .penalty(let value) = choice, value.isFinite, value >= T.zero else { return nil }
 			return value
 		}
 	}
 
-	private static func fit<T: Real & Sendable & BinaryFloatingPoint>(
+	private static func fit<T: Real & Sendable>(
 		model: GroupedChoiceModel<T>, weights: [T], choice: PenaltyChoice<T>, frozen: Set<Int>
 	) throws -> GroupedChoiceFit<T> {
 		switch choice {
@@ -139,7 +139,7 @@ public enum GroupedCrossValidation {
 	///   - seed: Seeds the resampling.
 	/// - Returns: `nil` when no resample could be fitted.
 	@_specialize(exported: true, where T == Double)
-	public static func bootstrapIntervals<T: Real & Sendable & BinaryFloatingPoint>(
+	public static func bootstrapIntervals<T: Real & Sendable>(
 		model: GroupedChoiceModel<T>, full: GroupedChoiceFit<T>, penalty: T, frozen: Set<Int> = [], groupWeights: [T],
 		resamples: Int, level: T, seed: UInt64
 	) -> BootstrapIntervals<T>? {
@@ -193,7 +193,7 @@ public enum GroupedCrossValidation {
 	///   - seed: Seeds everything that is random; the fold assignment, each inner assignment and the bootstrap use derived seeds.
 	/// - Returns: `nil` when there are fewer than `2 × folds` informative groups, or no held-out group could be compared.
 	@_specialize(exported: true, where T == Double)
-	public static func heldOutComparison<T: Real & Sendable & BinaryFloatingPoint>(
+	public static func heldOutComparison<T: Real & Sendable>(
 		model: GroupedChoiceModel<T>, penalties: [PenaltyChoice<T>], minimumChosen: Int, folds: Int, innerFolds: Int,
 		resamples: Int, level: T, seed: UInt64
 	) -> HeldOutComparison<T>? {
@@ -269,7 +269,7 @@ public enum GroupedCrossValidation {
 	// MARK: - Quantiles
 
 	/// The probability left in each tail of an interval that covers `level` of the resamples.
-	static func tailProbability<T: Real & BinaryFloatingPoint>(level: T) -> T {
+	static func tailProbability<T: Real>(level: T) -> T {
 		let clamped: T = Swift.min(Swift.max(level, T.zero), T(1))
 		return (T(1) - clamped) / T(2)
 	}

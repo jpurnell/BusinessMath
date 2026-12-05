@@ -37,7 +37,7 @@ import Numerics
 /// the same estimator; the reason this lives in `Statistics/Survival/` rather than under
 /// marketing is that all three want it and none of them should have to import another's
 /// domain to get it.
-public struct KaplanMeier<T: Real & Sendable & BinaryFloatingPoint>: Sendable {
+public struct KaplanMeier<T: Real & Sendable>: Sendable {
 
 	/// Observation times, one per subject.
 	public let times: [T]

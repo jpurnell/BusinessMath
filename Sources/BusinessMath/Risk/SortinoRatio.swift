@@ -62,7 +62,7 @@ public struct SortinoRatio {
 	/// let returns = [0.10, 0.15, -0.02, 0.08]
 	/// let sortino = SortinoRatio.calculate(values: returns, riskFreeRate: 0.03)
 	/// ```
-	public static func calculate<T: Real & Sendable & BinaryFloatingPoint>(
+	public static func calculate<T: Real & Sendable>(
 		values: [T],
 		riskFreeRate: T = T(0)
 	) -> T {
@@ -102,7 +102,7 @@ public struct SortinoRatio {
 	///   - returns: Time series of return values.
 	///   - riskFreeRate: Minimum acceptable return (default: 0).
 	/// - Returns: Sortino ratio value.
-	public static func calculate<T: Real & Sendable & BinaryFloatingPoint>(
+	public static func calculate<T: Real & Sendable>(
 		returns: TimeSeries<T>,
 		riskFreeRate: T = T(0)
 	) -> T {

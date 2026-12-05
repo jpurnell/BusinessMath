@@ -482,7 +482,7 @@ public struct LinearTrend<T: Real & Sendable>: TrendModel, Sendable {
 	public func projectWithConfidence(
 		periods: Int,
 		confidenceLevel: T
-	) throws -> ForecastWithConfidence<T> where T: BinaryFloatingPoint {
+	) throws -> ForecastWithConfidence<T> where T: FloatingPoint {
 		// Generate point forecast
 		guard let forecast = try project(periods: periods) else {
 			throw TrendModelError.modelNotFitted
@@ -957,7 +957,7 @@ public struct ExponentialTrend<T: Real & Sendable>: TrendModel, Sendable {
 	public func projectWithConfidence(
 		periods: Int,
 		confidenceLevel: T
-	) throws -> ForecastWithConfidence<T> where T: BinaryFloatingPoint {
+	) throws -> ForecastWithConfidence<T> where T: FloatingPoint {
 		// Generate point forecast
 		guard let forecast = try project(periods: periods) else {
 			throw TrendModelError.modelNotFitted
@@ -1383,7 +1383,7 @@ public struct LogisticTrend<T: Real & Sendable>: TrendModel, Sendable {
 	public func projectWithConfidence(
 		periods: Int,
 		confidenceLevel: T
-	) throws -> ForecastWithConfidence<T> where T: BinaryFloatingPoint {
+	) throws -> ForecastWithConfidence<T> where T: FloatingPoint {
 		// Generate point forecast
 		guard let forecast = try project(periods: periods) else {
 			throw TrendModelError.modelNotFitted

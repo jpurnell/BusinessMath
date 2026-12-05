@@ -91,7 +91,7 @@ public enum XNPVError: Error, Sendable {
 /// - Uses 365 days per year (not accounting for leap years in fractional calculation)
 /// - First date is used as the reference point (time 0)
 /// - Dates should generally be in chronological order
-public func xnpv<T: Real & BinaryFloatingPoint>(
+public func xnpv<T: Real>(
 	rate: T,
 	dates: [Date],
 	cashFlows: [T]
@@ -116,12 +116,9 @@ public func xnpv<T: Real & BinaryFloatingPoint>(
 		// as a few parts in a hundred thousand on the discounted total, growing with the
 		// rate. ``DayCountConvention/actual365`` already counts civil days midnight to
 		// midnight, so this reuses it rather than repeating the arithmetic.
-		let yearsDouble: Double = DayCountConvention.actual365
+		// Built in `T` from integer day counts, so the fractional part of the offset survives.
+		let years: T = DayCountConvention.actual365
 			.yearFraction(from: baseDate, to: date)
-
-		// Convert to T type. Exact for Double, correctly rounded for narrower scalars —
-		// crucially the fractional part of the offset survives.
-		let years = T(yearsDouble)
 
 		// Discount cash flow: CF / (1 + r)^years
 		let discountFactor = T.pow(T(1) + rate, years)
@@ -230,7 +227,7 @@ public func xnpv<T: Real & BinaryFloatingPoint>(
 /// - Throws `.insufficientData` if fewer than 2 cash flows provided.
 /// - Throws `.mismatchedArrays` if dates and cash flows have different lengths.
 /// - Throws `.convergenceFailed` if Newton-Raphson doesn't converge.
-public func xirr<T: Real & BinaryFloatingPoint>(
+public func xirr<T: Real>(
 	dates: [Date],
 	cashFlows: [T],
 	guess: T? = nil,
@@ -306,7 +303,7 @@ public func xirr<T: Real & BinaryFloatingPoint>(
 /// ```
 /// dXNPV/dr = -Σ(years_i × CF_i / (1+r)^(years_i+1))
 /// ```
-private func calculateXNPVDerivative<T: Real & BinaryFloatingPoint>(
+private func calculateXNPVDerivative<T: Real>(
 	rate: T,
 	dates: [Date],
 	cashFlows: [T]
@@ -321,11 +318,9 @@ private func calculateXNPVDerivative<T: Real & BinaryFloatingPoint>(
 		// as a few parts in a hundred thousand on the discounted total, growing with the
 		// rate. ``DayCountConvention/actual365`` already counts civil days midnight to
 		// midnight, so this reuses it rather than repeating the arithmetic.
-		let yearsDouble: Double = DayCountConvention.actual365
+		// In `T` (see `xnpv` — the fractional part must survive).
+		let years: T = DayCountConvention.actual365
 			.yearFraction(from: baseDate, to: date)
-
-		// Convert to T type (see `xnpv` — the fractional part must survive).
-		let years = T(yearsDouble)
 
 		// Skip zero years (derivative term is 0)
 		let minYears = T(1) / T(10000)  // 0.0001

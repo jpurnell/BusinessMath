@@ -48,6 +48,6 @@ import Numerics
 /// which this function inherits (`p ≤ 0` gives `-infinity`, `p ≥ 1` gives
 /// `+infinity`, NaN gives NaN) rather than the large-finite-value convention
 /// ``erfInv(y:)`` uses.
-public func zScore<T: Real>(percentile: T) -> T where T: BinaryFloatingPoint {
+public func zScore<T: Real>(percentile: T) -> T where T: FloatingPoint {
     return inverseNormalCDF(p: percentile)
 }

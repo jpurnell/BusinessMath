@@ -7,7 +7,7 @@ import Foundation
 import Numerics
 
 /// One of the penalties a cross-validation may choose: keep the reference weights, or refit with a pull toward them.
-public enum PenaltyChoice<T: Real & Sendable & BinaryFloatingPoint>: Sendable, Equatable {
+public enum PenaltyChoice<T: Real & Sendable>: Sendable, Equatable {
 	/// The reference weights unchanged: no refit.
 	case reference
 	/// Refit with this penalty (finite, not negative).
@@ -19,7 +19,7 @@ public enum PenaltyChoice<T: Real & Sendable & BinaryFloatingPoint>: Sendable, E
 /// It states a fact about held-out groups: the two mean percentiles, their paired difference, and a bootstrap interval for
 /// the difference over groups. It does **not** say whether to adopt anything. A caller's own policy (how big a move counts,
 /// how many chosen candidates must carry a feature) sits on top of these figures and is deliberately not here.
-public struct HeldOutComparison<T: Real & Sendable & BinaryFloatingPoint>: Sendable, Equatable {
+public struct HeldOutComparison<T: Real & Sendable>: Sendable, Equatable {
 
 	/// How many groups sat in each fold.
 	public let foldSizes: [Int]
@@ -68,7 +68,7 @@ public struct HeldOutComparison<T: Real & Sendable & BinaryFloatingPoint>: Senda
 }
 
 /// The fitted multipliers' bootstrap intervals, from refitting on resamples of groups.
-public struct BootstrapIntervals<T: Real & Sendable & BinaryFloatingPoint>: Sendable, Equatable {
+public struct BootstrapIntervals<T: Real & Sendable>: Sendable, Equatable {
 
 	/// The lower end of the interval for each feature's multiplier.
 	public let lower: [T]

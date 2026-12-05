@@ -7,7 +7,7 @@ import Foundation
 import Numerics
 
 /// How well a set of scores ranked one group's chosen candidates among its unchosen ones.
-public struct GroupRanking<T: Real & Sendable & BinaryFloatingPoint>: Sendable, Equatable {
+public struct GroupRanking<T: Real & Sendable>: Sendable, Equatable {
 
 	/// The average, over the group's chosen candidates, of the share of unchosen candidates scored below them, with a tie
 	/// counting half. `0.5` is chance; `1` ranks every chosen candidate above every unchosen one.
@@ -28,7 +28,7 @@ public struct GroupRanking<T: Real & Sendable & BinaryFloatingPoint>: Sendable, 
 }
 
 /// Ranking figures averaged over groups, each group counting once.
-public struct GroupRankingSummary<T: Real & Sendable & BinaryFloatingPoint>: Sendable, Equatable {
+public struct GroupRankingSummary<T: Real & Sendable>: Sendable, Equatable {
 
 	/// How many groups were compared.
 	public let groups: Int
@@ -77,7 +77,7 @@ public enum GroupRankingMetrics {
 	///   - k: The cut-off for ``GroupRanking/topK``; at least `1`.
 	/// - Returns: `nil` when `scores` is not one per row or `k` is below `1`.
 	@_specialize(exported: true, where T == Double)
-	public static func perGroup<T: Real & Sendable & BinaryFloatingPoint>(
+	public static func perGroup<T: Real & Sendable>(
 		scores: [T], data: GroupedChoiceData<T>, k: Int
 	) -> [GroupRanking<T>?]? {
 		guard scores.count == data.rowCount, k >= 1 else { return nil }
@@ -85,7 +85,7 @@ public enum GroupRankingMetrics {
 	}
 
 	/// The mean of the per-group results that exist, each group counting once.
-	public static func summary<T: Real & Sendable & BinaryFloatingPoint>(_ rankings: [GroupRanking<T>?]) -> GroupRankingSummary<T> {
+	public static func summary<T: Real & Sendable>(_ rankings: [GroupRanking<T>?]) -> GroupRankingSummary<T> {
 		let present = rankings.compactMap { $0 }
 		guard !present.isEmpty else { return GroupRankingSummary(groups: 0, meanPercentile: nil, topOwnShare: nil, topKShare: nil) }
 		let count: T = T(present.count)
@@ -101,7 +101,7 @@ public enum GroupRankingMetrics {
 	///
 	/// - Returns: `nil` when `scores` is not one per row, no group is comparable, or a score is not finite.
 	@_specialize(exported: true, where T == Double)
-	public static func pooledEvaluation<T: Real & Sendable & BinaryFloatingPoint>(
+	public static func pooledEvaluation<T: Real & Sendable>(
 		scores: [T], data: GroupedChoiceData<T>
 	) -> ClassifierEvaluation<T>? {
 		guard scores.count == data.rowCount else { return nil }
@@ -116,7 +116,7 @@ public enum GroupRankingMetrics {
 		return ClassifierEvaluation(scores: pooledScores, outcomes: outcomes)
 	}
 
-	static func ranking<T: Real & Sendable & BinaryFloatingPoint>(
+	static func ranking<T: Real & Sendable>(
 		group: Int, scores: [T], data: GroupedChoiceData<T>, k: Int
 	) -> GroupRanking<T>? {
 		var all: [T] = []
@@ -157,7 +157,7 @@ public enum GroupRankingMetrics {
 		return GroupRanking(percentile: percentile / own, topOwn: topOwn / own, topK: topK / own)
 	}
 
-	private static func clamp<T: Real & BinaryFloatingPoint>(_ value: T) -> T {
+	private static func clamp<T: Real>(_ value: T) -> T {
 		Swift.min(Swift.max(value, T.zero), T(1))
 	}
 

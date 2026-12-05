@@ -69,7 +69,7 @@ public enum ETSSeasonality: Sendable, Equatable {
 
 // MARK: - Detection and resolution
 
-public extension TimeSeries where T: BinaryFloatingPoint {
+public extension TimeSeries where T: FloatingPoint {
 
 	/// The dominant seasonal cycle length this series shows, or `nil` when it shows none.
 	///

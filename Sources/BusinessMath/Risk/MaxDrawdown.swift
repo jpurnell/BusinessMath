@@ -63,7 +63,7 @@ public struct MaxDrawdown {
 	/// - A single return is a valid one-period equity curve: `[-0.08]` is an 8% drawdown
 	///   and `[0.05]` is 0%
 	/// - Handles extreme return values that cause portfolio bankruptcy
-	public static func calculate<T: Real & Sendable & BinaryFloatingPoint>(
+	public static func calculate<T: Real & Sendable>(
 		values: [T]
 	) -> T {
 		// This was `guard values.count > 1 else { return T(0) }`, and it was wrong twice over.
@@ -116,7 +116,7 @@ public struct MaxDrawdown {
 	///
 	/// - Parameter returns: Time series of return values.
 	/// - Returns: Maximum drawdown value.
-	public static func calculate<T: Real & Sendable & BinaryFloatingPoint>(
+	public static func calculate<T: Real & Sendable>(
 		returns: TimeSeries<T>
 	) -> T {
 		return calculate(values: returns.valuesArray)

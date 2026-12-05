@@ -280,7 +280,7 @@ public struct ReciprocalParameterRecoveryCheck {
 		n: Int = 100,
 		xRange: ClosedRange<T> = T(0)...T(10),
 		tolerance: T = T(0.1)
-	) throws -> [ParameterRecoveryReport<T>] where T: BinaryFloatingPoint {
+	) throws -> [ParameterRecoveryReport<T>] where T: Real {
 		var reports: [ParameterRecoveryReport<T>] = []
 
 		for _ in 0..<replicates {
