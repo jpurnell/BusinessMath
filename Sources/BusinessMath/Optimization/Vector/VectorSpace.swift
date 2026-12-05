@@ -37,10 +37,9 @@ public protocol VectorSpace: AdditiveArithmetic, Hashable, Codable, Sendable {
 	/// The scalar type over which the vector space is defined.
 	///
 	/// Must conform to `Real` for mathematical operations and to
-	/// `BinaryFloatingPoint` so that scalars convert to and from the concrete
-	/// floating-point types (`Double`, `Float`) used by GPU kernels, reporting
-	/// and interop — a total, exact conversion rather than a runtime cast.
-	associatedtype Scalar: Real & BinaryFloatingPoint & Sendable & Codable
+	/// Code that has to leave `Real`, such as a GPU kernel packing `Float` buffers, adds
+	/// `BinaryFloatingPoint` where it needs it, so that vectors can hold other types.
+	associatedtype Scalar: Real & Sendable & Codable
 	
 	/// The zero vector of the vector space.
 	/// - Returns: The additive identity element.
@@ -222,7 +221,7 @@ public extension VectorSpace {
 /// let dot = v1.dot(v2)       // 1.25
 /// let norm = v1.norm         // 2.5  (|2.5|)
 /// ```
-public struct Vector1D<T: Real & BinaryFloatingPoint & Sendable & Codable>: VectorSpace {
+public struct Vector1D<T: Real & Sendable & Codable>: VectorSpace {
     /// The scalar type over which this 1D vector space is defined.
     ///
     /// Must conform to `Real`, `BinaryFloatingPoint`, `Sendable`, and `Codable` for
@@ -305,7 +304,7 @@ public struct Vector1D<T: Real & BinaryFloatingPoint & Sendable & Codable>: Vect
 /// # Performance
 /// Faster than `VectorN` for 2D operations due to compile-time optimization
 /// and avoidance of array bounds checking.
-public struct Vector2D<T: Real & BinaryFloatingPoint & Sendable & Codable>: VectorSpace {
+public struct Vector2D<T: Real & Sendable & Codable>: VectorSpace {
 	/// The scalar type over which this 2D vector space is defined.
 	///
 	/// Must conform to `Real`, `BinaryFloatingPoint`, `Sendable`, and `Codable` for
@@ -451,7 +450,7 @@ public struct Vector2D<T: Real & BinaryFloatingPoint & Sendable & Codable>: Vect
 ///
 /// # Performance
 /// Faster than `VectorN` for 3D operations due to compile-time optimization.
-public struct Vector3D<T: Real & BinaryFloatingPoint & Sendable & Codable>: VectorSpace {
+public struct Vector3D<T: Real & Sendable & Codable>: VectorSpace {
 	/// The scalar type over which this 3D vector space is defined.
 	///
 	/// Must conform to `Real`, `BinaryFloatingPoint`, `Sendable`, and `Codable` for
@@ -611,7 +610,7 @@ public struct Vector3D<T: Real & BinaryFloatingPoint & Sendable & Codable>: Vect
 /// # Performance
 /// More flexible than fixed-dimension vectors but has array bounds checking overhead.
 /// Use `Vector2D` or `Vector3D` when dimension is known at compile time.
-public struct VectorN<T: Real & BinaryFloatingPoint & Sendable & Codable>: VectorSpace {
+public struct VectorN<T: Real & Sendable & Codable>: VectorSpace {
 	/// The scalar type over which this vector space is defined.
 	///
 	/// Must conform to `Real`, `BinaryFloatingPoint`, `Sendable`, and `Codable` for
@@ -1400,11 +1399,11 @@ extension VectorN {
         // `r / 1000`: the requested range cancelled algebraically, and every component
         // came back on [0, 0.999] regardless of what was asked for.
         //
-        // One path now serves both. `T` is `BinaryFloatingPoint`, so the fraction converts
-        // exactly when `T` is `Double` and is correctly rounded otherwise.
+        // One path now serves both. The fraction converts exactly when `T` is `Double`
+        // and is correctly rounded for other binary types.
         let span = range.upperBound - range.lowerBound
         let values: [T] = (0..<dimension).map { _ in
-            let fraction = T(openUnitUniform(Double.self, using: &generator))
+            let fraction: T = realValue(of: openUnitUniform(Double.self, using: &generator))
             return range.lowerBound + fraction * span
         }
         return VectorN<T>(values)

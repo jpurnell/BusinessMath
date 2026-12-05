@@ -16,7 +16,7 @@ Build DCF models, optimize portfolios, run Monte Carlo simulations, and value se
 **The breaking set shipped first, in alpha.1 and alpha.2** — the items that had been waiting
 for a major since August. Everything since has been correctness work and one protocol
 requirement. **alpha.8 is source-breaking again**, in a handful of signatures listed below;
-alpha.9 through alpha.20 are source-compatible; **alpha.21 is source-breaking** for debt covenants (now generic), two error payloads and one description, as listed in the CHANGELOG; alpha.11 changes four *answers*, alpha.12
+alpha.9 through alpha.20 are source-compatible; **alpha.21 is source-breaking** for debt covenants (now generic), the operational driver parameters, `VectorSpace` generic code, two error payloads and one description, as listed in the CHANGELOG; alpha.11 changes four *answers*, alpha.12
 adds a validating form of one optimiser and bounds its table, alpha.13 adds
 `ConcordanceResult.friedmanCorrected` and changes what an all-tied panel answers (`nan`, as in
 SciPy and R, where it was a χ² of 0 and p = 1), and alpha.14 adds exact, tie-aware rank-sum

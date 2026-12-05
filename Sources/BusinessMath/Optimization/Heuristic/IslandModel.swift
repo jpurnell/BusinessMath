@@ -128,7 +128,7 @@ import Metal
 /// - ``IslandModelConfig``
 /// - ``MigrationTopology``
 /// - ``IslandModelResult``
-public struct IslandModel<V: VectorSpace>: MultivariateOptimizer where V.Scalar: Real {
+public struct IslandModel<V: VectorSpace>: MultivariateOptimizer where V.Scalar: Real & BinaryFloatingPoint {
 
     // MARK: - Properties
 

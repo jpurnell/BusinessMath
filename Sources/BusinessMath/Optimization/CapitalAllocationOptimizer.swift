@@ -68,7 +68,7 @@ private let logger = Logger(subsystem: "com.businessmath", category: "CapitalAll
 /// ``optimizeIntegerProjects(validating:budget:)`` throws a ``BusinessMathError`` naming the
 /// argument, and ``optimizeIntegerProjects(projects:budget:)`` answers with `nan` totals. See
 /// ``maximumAmount`` and ``maximumTableCells`` for the two stated limits.
-public struct CapitalAllocationOptimizer<T> where T: Real & Sendable & Codable & Comparable & BinaryFloatingPoint {
+public struct CapitalAllocationOptimizer<T> where T: Real & Sendable & Codable & Comparable {
 
 	// MARK: - Project
 
@@ -509,12 +509,13 @@ public struct CapitalAllocationOptimizer<T> where T: Real & Sendable & Codable &
 			)
 		}
 		guard amount >= 0 else {
-			throw BusinessMathError.negativeValue(name: name, value: Double(amount), context: site)
+			throw BusinessMathError.negativeValue(name: name, value: approximateDouble(of: amount), context: site)
 		}
 		guard amount <= limit else {
 			throw BusinessMathError.outOfRange(
-				value: Double(amount), min: 0, max: Double(limit), context: "\(name) of \(site)")
+				value: approximateDouble(of: amount), min: 0, max: approximateDouble(of: limit), context: "\(name) of \(site)")
 		}
-		return Int(amount)
+		// A whole number no larger than `maximumAmount` is exact in Double for any scalar.
+		return Int(approximateDouble(of: amount.rounded(.towardZero)))
 	}
 }

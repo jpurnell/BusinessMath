@@ -11,10 +11,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### [Unreleased]
 
-### [3.0.0-alpha.21] - 2026-12-04
+### [3.0.0-alpha.21] - 2026-12-05
 
-**Source-breaking in a few places, listed first.** The aim of the release is to stop money code requiring
-`BinaryFloatingPoint`, which no radix-10 type can satisfy.
+**Source-breaking in a few places, listed first.** The release removes `BinaryFloatingPoint` from money paths,
+which no radix-10 type can satisfy. It does not finish the job: statistics, sampling, forecasting, text formatting
+and the randomised optimizers still require it. `project/plans/proposals/BinaryFloatingPointSites.md` lists them.
+
+**Breaking: the operational drivers work in the money type.** `TimeVaryingDriver.withGrowth` and `withSeasonality`
+take their rates, multipliers and `stdDevPercentage` as `T`, and `ProbabilisticDriver.normal`, `uniform` and
+`triangular` take their parameters as `T`. All were `Double`. Literals still work; a `Double` variable passed to a
+driver of another type needs converting. Growth, seasonality and location-scale arithmetic now happen in `T` rather
+than in `Double`, and only the random draw starts as `Double`.
+
+**Breaking for some: `DriverProjection` and `ProjectionResults` need only `Real`.** `expected()`, `median()`,
+`percentile(_:)` and `standardDeviation()` are computed in `T` from the stored draws, so a projection now retains
+them. `statistics` and `percentiles` are `Double` analytics and are filled only for binary types; for any other they
+are empty. A series for a period with a non-finite draw is `nan` (the percentile path previously read the unsorted
+sample).
+
+**Breaking for generic callers: `VectorSpace.Scalar` no longer implies `BinaryFloatingPoint`.** Interpolators,
+`Vector1D`, `Vector2D`, `Vector3D`, `VectorN`, `RiskParityOptimizer`, `CapitalAllocationOptimizer` and `CoxProcess`
+need only `Real`. The GPU-backed heuristic optimizers (genetic, differential evolution, particle swarm, island
+model, Nelder-Mead, simulated annealing) now state `V.Scalar: BinaryFloatingPoint` themselves. Generic code that
+converted a `VectorSpace` scalar to `Double` or `Float` must add the constraint.
+
+For `Double` the results above are unchanged, bit for bit where the new tests compare them. A test-only type that is
+`Real` but not binary exercises these paths; no decimal type exists in the package yet.
 
 **Breaking: debt covenants are generic over the number type.** `FinancialCovenant<T>`, `CovenantMonitor<T>` and
 `CovenantComplianceResult<T>`; thresholds, principal payments, `actualValue`, `requiredValue`, `headroom` and

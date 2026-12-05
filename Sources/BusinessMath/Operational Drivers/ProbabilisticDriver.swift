@@ -103,14 +103,14 @@ import Numerics
 /// - The same period can produce different values on different samples
 /// - This enables Monte Carlo simulation with proper uncertainty propagation
 /// - For correlated variables across periods, see time series modeling approaches
-public struct ProbabilisticDriver<T>: Driver, Sendable where T: Real, T: BinaryFloatingPoint, T: Sendable {
+public struct ProbabilisticDriver<T>: Driver, Sendable where T: Real, T: Sendable {
 	// MARK: - Properties
 
 	/// The name of this driver.
 	public let name: String
 
 	/// The underlying distribution from which values are sampled.
-	private let sampleFunction: @Sendable () -> Double
+	private let sampleFunction: @Sendable () -> T
 
 	/// The seeded sampling function, when the underlying distribution supports one.
 	///
@@ -119,7 +119,7 @@ public struct ProbabilisticDriver<T>: Driver, Sendable where T: Real, T: BinaryF
 	/// caller's generator, so a seeded ``Xoshiro256StarStar`` reproduces the identical
 	/// stream. `nil` for distributions that own their randomness, which is what makes
 	/// ``supportsSeeding`` a run-time question rather than a type-level one.
-	private let seededSampleFunction: (@Sendable (inout Xoshiro256StarStar) -> Double)?
+	private let seededSampleFunction: (@Sendable (inout Xoshiro256StarStar) -> T)?
 
 	// MARK: - Initialization
 
@@ -138,7 +138,7 @@ public struct ProbabilisticDriver<T>: Driver, Sendable where T: Real, T: BinaryF
 	/// ```
 	public init<D: DistributionRandom & Sendable>(name: String, distribution: D) where D.T == Double {
 		self.name = name
-		self.sampleFunction = { distribution.next() }
+		self.sampleFunction = { realValue(of: distribution.next()) }
 		// Only the SeedableDistribution overload can honor a seed
 		self.seededSampleFunction = nil
 	}
@@ -166,9 +166,20 @@ public struct ProbabilisticDriver<T>: Driver, Sendable where T: Real, T: BinaryF
 	/// ```
 	public init<D: SeedableDistribution & Sendable>(name: String, distribution: D) where D.T == Double {
 		self.name = name
-		self.sampleFunction = { distribution.next() }
+		self.sampleFunction = { realValue(of: distribution.next()) }
 		// Seeded sampling: every draw flows from the caller's generator
-		self.seededSampleFunction = { generator in distribution.next(using: &generator) }
+		self.seededSampleFunction = { generator in realValue(of: distribution.next(using: &generator)) }
+	}
+
+	/// Builds a driver from samplers that already work in `T`.
+	private init(
+		name: String,
+		sample: @escaping @Sendable () -> T,
+		seededSample: @escaping @Sendable (inout Xoshiro256StarStar) -> T
+	) {
+		self.name = name
+		self.sampleFunction = sample
+		self.seededSampleFunction = seededSample
 	}
 
 	// MARK: - Driver Protocol
@@ -193,8 +204,7 @@ public struct ProbabilisticDriver<T>: Driver, Sendable where T: Real, T: BinaryF
 	/// let sample2 = driver.sample(for: q1)  // e.g., 987.3 (different!)
 	/// ```
 	public func sample(for period: Period) -> T {
-		let doubleValue = sampleFunction()
-		return T(doubleValue)
+		return sampleFunction()
 	}
 }
 
@@ -242,7 +252,7 @@ extension ProbabilisticDriver: SeedableDriver {
 				details: "Driver uses a distribution that does not conform to SeedableDistribution"
 			)
 		}
-		return T(seededSampleFunction(&generator))
+		return seededSampleFunction(&generator)
 	}
 }
 
@@ -266,10 +276,20 @@ extension ProbabilisticDriver {
 	///     stdDev: 100.0
 	/// )
 	/// ```
-	public static func normal(name: String, mean: Double, stdDev: Double) -> ProbabilisticDriver<T> {
+	public static func normal(name: String, mean: T, stdDev: T) -> ProbabilisticDriver<T> {
+		// Only the standard variate is drawn in Double. Location and scale are applied in T.
+		let transform: @Sendable (Double) -> T = { standard in
+			guard stdDev.isFinite, stdDev >= 0, mean.isFinite else { return T.nan }
+			if stdDev == 0 { return mean }
+			let z: T = realValue(of: standard)
+			let offset: T = stdDev * z
+			return offset + mean
+		}
+		let unit = DistributionNormal(0, 1)
 		return ProbabilisticDriver(
 			name: name,
-			distribution: DistributionNormal(mean, stdDev)
+			sample: { transform(unit.next()) },
+			seededSample: { generator in transform(unit.next(using: &generator)) }
 		)
 	}
 
@@ -293,10 +313,14 @@ extension ProbabilisticDriver {
 	///     base: 100.0
 	/// )
 	/// ```
-	public static func triangular(name: String, low: Double, high: Double, base: Double) -> ProbabilisticDriver<T> {
+	public static func triangular(name: String, low: T, high: T, base: T) -> ProbabilisticDriver<T> {
+		let transform: @Sendable (Double) -> T = { uniform in
+			triangularDistribution(low: low, high: high, base: base, uniform)
+		}
 		return ProbabilisticDriver(
 			name: name,
-			distribution: DistributionTriangular(low: low, high: high, base: base)
+			sample: { transform(openUnitUniform()) },
+			seededSample: { generator in transform(openUnitUniform(Double.self, using: &generator)) }
 		)
 	}
 
@@ -317,10 +341,19 @@ extension ProbabilisticDriver {
 	///     max: 55.0
 	/// )
 	/// ```
-	public static func uniform(name: String, min: Double, max: Double) -> ProbabilisticDriver<T> {
+	public static func uniform(name: String, min: T, max: T) -> ProbabilisticDriver<T> {
+		let lower = T.minimum(min, max)
+		let upper = T.maximum(min, max)
+		let transform: @Sendable (Double) -> T = { draw in
+			let fraction: T = realValue(of: draw)
+			let span: T = upper - lower
+			let offset: T = span * fraction
+			return offset + lower
+		}
 		return ProbabilisticDriver(
 			name: name,
-			distribution: DistributionUniform(min, max)
+			sample: { transform(openUnitUniform()) },
+			seededSample: { generator in transform(openUnitUniform(Double.self, using: &generator)) }
 		)
 	}
 }

@@ -152,15 +152,14 @@ public struct DriverProjection<T: Real & Sendable>: Sendable {
 	/// ## Memory
 	///
 	/// The returned ``ProjectionResults`` retains every sampled value, not just
-	/// the summary statistics: the ``Percentiles`` held for each period keeps
-	/// the period's whole sample so that ``ProjectionResults/percentile(_:)``
-	/// can answer any probability exactly rather than rounding to a stored
-	/// summary. Retained memory is therefore **linear in
-	/// `iterations × periods.count`** — roughly 16 bytes per sample per period,
-	/// because the sample is kept in both the sampled order and sorted order.
-	/// That is about 640 KB for 10,000 iterations over four quarters, 9.6 MB
-	/// for 10,000 over 60 monthly periods, and 96 MB for 100,000 over 60. Peak
-	/// memory during the run is unchanged; only what survives the call grows.
+	/// the summary statistics. It keeps each period's draws in `T`, from which the
+	/// series are computed, and for a binary `T` the ``Percentiles`` for each period
+	/// also keeps them in `Double`, in sampled and sorted order. Retained memory is
+	/// therefore **linear in `iterations × periods.count`**: roughly 24 bytes per
+	/// sample per period when `T` is `Double`. That is about 960 KB for 10,000
+	/// iterations over four quarters, 14 MB for 10,000 over 60 monthly periods, and
+	/// 144 MB for 100,000 over 60. ``ProjectionResults/percentile(_:)`` sorts a
+	/// period's draws each time it is called.
 	/// Size `iterations` with that in mind before reaching for millions.
 	///
 	/// ## Example
@@ -179,7 +178,7 @@ public struct DriverProjection<T: Real & Sendable>: Sendable {
 	/// let worstCase = results.percentile(0.05)
 	/// let bestCase = results.percentile(0.95)
 	/// ```
-	public func projectMonteCarlo(iterations: Int) -> ProjectionResults<T> where T: BinaryFloatingPoint {
+	public func projectMonteCarlo(iterations: Int) -> ProjectionResults<T> {
 		guard iterations > 0 else {
 			preconditionFailure("iterations must be positive")
 		}
@@ -238,7 +237,7 @@ public struct DriverProjection<T: Real & Sendable>: Sendable {
 	/// let again = try projection.projectMonteCarlo(iterations: 10_000, seed: 42)
 	/// // results.statistics == again.statistics, exactly
 	/// ```
-	public func projectMonteCarlo(iterations: Int, seed: UInt64) throws -> ProjectionResults<T> where T: BinaryFloatingPoint {
+	public func projectMonteCarlo(iterations: Int, seed: UInt64) throws -> ProjectionResults<T> {
 		guard iterations > 0 else {
 			preconditionFailure("iterations must be positive")
 		}
@@ -274,16 +273,23 @@ public struct DriverProjection<T: Real & Sendable>: Sendable {
 	///
 	/// - Parameter allSamples: Samples indexed by period index, then by iteration.
 	/// - Returns: Projection results over ``periods``.
-	private func summarize(_ allSamples: [[T]]) -> ProjectionResults<T> where T: BinaryFloatingPoint {
+	private func summarize(_ allSamples: [[T]]) -> ProjectionResults<T> {
+		var samples: [Period: [T]] = [:]
 		var statistics: [Period: SimulationStatistics] = [:]
 		var percentiles: [Period: Percentiles] = [:]
 
 		for (periodIndex, period) in periods.enumerated() {
-			let samples = allSamples[periodIndex]
-			// Convert to Double for SimulationResults
-			let doubleSamples = samples.map { sample in
-				Double(sample)
+			let periodSamples = allSamples[periodIndex]
+			samples[period] = periodSamples
+
+			// `SimulationStatistics` and `Percentiles` are Double analytics. They exist when T
+			// is a binary type, which converts to Double. For any other type they are left out,
+			// and the series on `ProjectionResults`, computed in T, are the answer.
+			let doubleSamples: [Double] = periodSamples.compactMap { sample in
+				guard let binary = sample as? any BinaryFloatingPoint else { return nil }
+				return Double(binary)
 			}
+			guard doubleSamples.count == periodSamples.count else { continue }
 			let results = SimulationResults(values: doubleSamples)
 			statistics[period] = results.statistics
 			percentiles[period] = results.percentiles
@@ -292,6 +298,7 @@ public struct DriverProjection<T: Real & Sendable>: Sendable {
 		return ProjectionResults(
 			driver: driver,
 			periods: periods,
+			samples: samples,
 			statistics: statistics,
 			percentiles: percentiles
 		)
@@ -328,7 +335,13 @@ public struct ProjectionResults<T: Real & Sendable>: Sendable {
 	/// The periods in the projection.
 	public let periods: [Period]
 
-	/// Statistics for each period.
+	/// Every draw for each period, in `T`. The series below are computed from these.
+	private let samples: [Period: [T]]
+
+	/// Statistics for each period, in `Double`.
+	///
+	/// Filled only when `T` is a binary floating-point type. For any other type this is empty,
+	/// and ``expected()`` and ``standardDeviation()``, computed in `T`, are the answer.
 	public let statistics: [Period: SimulationStatistics]
 
 	/// Percentiles for each period.
@@ -345,11 +358,13 @@ public struct ProjectionResults<T: Real & Sendable>: Sendable {
 	internal init(
 		driver: AnyDriver<T>,
 		periods: [Period],
+		samples: [Period: [T]],
 		statistics: [Period: SimulationStatistics],
 		percentiles: [Period: Percentiles]
 	) {
 		self.driver = driver
 		self.periods = periods
+		self.samples = samples
 		self.statistics = statistics
 		self.percentiles = percentiles
 	}
@@ -366,15 +381,12 @@ public struct ProjectionResults<T: Real & Sendable>: Sendable {
 	/// let results = projection.projectMonteCarlo(iterations: 10_000)
 	/// let expectedRevenue = results.expected()
 	/// ```
-	public func expected() -> TimeSeries<T> where T: BinaryFloatingPoint {
+	public func expected() -> TimeSeries<T> {
 		let values = periods.map { period in
-			// Total by construction: `summarize(_:)` is the only place a `ProjectionResults`
-			// is built, and it writes an entry for every element of `periods` before
-			// handing both over. The fallback is unreachable rather than benign — were a
-			// period ever missing, a zero here would be a measured value in a series the
-			// caller indexes by period, not a gap, so it would have to be left out instead.
-			guard let stats = statistics[period] else { return T(0) }
-			return T(stats.mean)
+			// Total by construction: `summarize(_:)` stores samples for every period, and
+			// `iterations` is positive, so the fallback is unreachable.
+			guard let draws = samples[period] else { return T.nan }
+			return mean(draws)
 		}
 
 		let metadata = TimeSeriesMetadata(
@@ -409,15 +421,12 @@ public struct ProjectionResults<T: Real & Sendable>: Sendable {
 	/// let bestCase = results.percentile(0.95)  // 95th percentile (upside potential)
 	/// let p30 = results.percentile(0.30)  // Exact, not rounded to p25
 	/// ```
-	public func percentile(_ p: Double) -> TimeSeries<T> where T: BinaryFloatingPoint {
+	public func percentile(_ p: Double) -> TimeSeries<T> {
 		let values = periods.map { period -> T in
-			// Total by construction: `summarize(_:)` is the only place a `ProjectionResults`
-			// is built, and it writes an entry for every element of `periods` before
-			// handing both over. The fallback is unreachable rather than benign — were a
-			// period ever missing, a zero here would be a measured value in a series the
-			// caller indexes by period, not a gap, so it would have to be left out instead.
-			guard let pctiles = percentiles[period] else { return T(0) }
-			return T(pctiles.percentile(p))
+			// Total by construction: `summarize(_:)` stores samples for every period, and
+			// `iterations` is positive, so the fallback is unreachable.
+			guard let draws = samples[period], draws.allSatisfy(\.isFinite) else { return T.nan }
+			return quantile(sorted: draws.sorted(), p: realValue(of: p))
 		}
 
 		let metadata = TimeSeriesMetadata(
@@ -438,7 +447,7 @@ public struct ProjectionResults<T: Real & Sendable>: Sendable {
 	/// let results = projection.projectMonteCarlo(iterations: 1_000)
 	/// let medianRevenue = results.median()
 	/// ```
-	public func median() -> TimeSeries<T> where T: BinaryFloatingPoint {
+	public func median() -> TimeSeries<T> {
 		return percentile(0.50)
 	}
 
@@ -457,15 +466,13 @@ public struct ProjectionResults<T: Real & Sendable>: Sendable {
 	/// let uncertainty = results.standardDeviation()
 	/// // Higher values indicate more uncertain periods
 	/// ```
-	public func standardDeviation() -> TimeSeries<T> where T: BinaryFloatingPoint {
+	public func standardDeviation() -> TimeSeries<T> {
 		let values = periods.map { period in
-			// Total by construction: `summarize(_:)` is the only place a `ProjectionResults`
-			// is built, and it writes an entry for every element of `periods` before
-			// handing both over. The fallback is unreachable rather than benign — were a
-			// period ever missing, a zero here would be a measured value in a series the
-			// caller indexes by period, not a gap, so it would have to be left out instead.
-			guard let stats = statistics[period] else { return T(0) }
-			return T(stats.stdDev)
+			// Total by construction: `summarize(_:)` stores samples for every period, and
+			// `iterations` is positive, so the fallback is unreachable.
+			guard let draws = samples[period] else { return T.nan }
+			guard draws.count > 1 else { return T.zero }
+			return stdDev(draws, .sample)
 		}
 
 		let metadata = TimeSeriesMetadata(

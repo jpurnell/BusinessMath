@@ -57,7 +57,7 @@ public protocol CentroidInitialization {
 		k: Int,
 		distanceMetric: DistanceMetric,
 		seed: UInt64?
-	) -> [V] where V.Scalar: BinaryFloatingPoint
+	) -> [V] where V.Scalar: Real
 }
 
 // MARK: - Random Initialization
@@ -113,7 +113,7 @@ public struct RandomInitialization: CentroidInitialization {
 		k: Int,
 		distanceMetric: DistanceMetric,
 		seed: UInt64?
-	) -> [V] where V.Scalar: BinaryFloatingPoint {
+	) -> [V] where V.Scalar: Real {
 		var rng: any RandomNumberGenerator
 		if let seed = seed {
 			rng = SeededRandomNumberGenerator(seed: seed)
@@ -189,7 +189,7 @@ public struct ForgyInitialization: CentroidInitialization {
 		k: Int,
 		distanceMetric: DistanceMetric,
 		seed: UInt64?
-	) -> [V] where V.Scalar: BinaryFloatingPoint {
+	) -> [V] where V.Scalar: Real {
 		var rng: any RandomNumberGenerator
 		if let seed = seed {
 			rng = SeededRandomNumberGenerator(seed: seed)
@@ -292,7 +292,7 @@ public struct KMeansPlusPlusInitialization: CentroidInitialization {
 		k: Int,
 		distanceMetric: DistanceMetric,
 		seed: UInt64?
-	) -> [V] where V.Scalar: BinaryFloatingPoint {
+	) -> [V] where V.Scalar: Real {
 		var rng: any RandomNumberGenerator
 		if let seed = seed {
 			rng = SeededRandomNumberGenerator(seed: seed)
@@ -321,7 +321,7 @@ public struct KMeansPlusPlusInitialization: CentroidInitialization {
 
 			// Select next centroid with probability proportional to squared distance
 			// Convert to Double for random number generation
-			let totalDistanceDouble = Double(totalDistance)
+			let totalDistanceDouble = approximateDouble(of: totalDistance)
 
 			// Handle edge case: if totalDistance is 0 (all remaining points are already centroids),
 			// just pick a random point
@@ -335,7 +335,7 @@ public struct KMeansPlusPlusInitialization: CentroidInitialization {
 
 				for (index, distance) in distances.enumerated() {
 					cumulativeDistance = cumulativeDistance + distance
-					if Double(cumulativeDistance) >= threshold {
+					if approximateDouble(of: cumulativeDistance) >= threshold {
 						selectedIndex = index
 						break
 					}

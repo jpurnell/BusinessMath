@@ -67,7 +67,7 @@ import Numerics
 /// ### Related Types
 /// - ``NelderMeadConfig``
 /// - ``NelderMeadResult``
-public struct NelderMead<V: VectorSpace>: MultivariateOptimizer where V.Scalar: Real {
+public struct NelderMead<V: VectorSpace>: MultivariateOptimizer where V.Scalar: Real & BinaryFloatingPoint {
 
     // MARK: - Properties
 

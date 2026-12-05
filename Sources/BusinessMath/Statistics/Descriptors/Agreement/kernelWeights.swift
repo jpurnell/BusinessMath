@@ -124,7 +124,7 @@ public func kernelWeights<T: Real>(
 /// - Throws: `BusinessMathError.insufficientData` if fewer than 2 values.
 public func selectBandwidth<T: Real>(
 	_ values: [T], method: BandwidthMethod = .silverman
-) throws -> T where T: BinaryFloatingPoint {
+) throws -> T where T: Real {
 	guard values.count >= 2 else {
 		throw BusinessMathError.insufficientData(
 			required: 2, actual: values.count,

@@ -87,7 +87,7 @@ internal func vectorChannels<T: Real & Sendable & Codable, C>(
 /// Vector-output nearest-neighbor interpolation, returning the vector at the closest knot.
 ///
 /// Each output channel is interpolated independently using ``NearestNeighborInterpolator``.
-public struct VectorNearestNeighborInterpolator<T: Real & BinaryFloatingPoint & Sendable & Codable>: Interpolator {
+public struct VectorNearestNeighborInterpolator<T: Real & Sendable & Codable>: Interpolator {
     /// The scalar type for coordinates.
     public typealias Scalar = T
     /// Input point type (1D scalar wrapped in ``Vector1D``).
@@ -151,7 +151,7 @@ public struct VectorNearestNeighborInterpolator<T: Real & BinaryFloatingPoint & 
 /// Vector-output step interpolation holding the previous known vector value.
 ///
 /// Each output channel is interpolated independently using ``PreviousValueInterpolator``.
-public struct VectorPreviousValueInterpolator<T: Real & BinaryFloatingPoint & Sendable & Codable>: Interpolator {
+public struct VectorPreviousValueInterpolator<T: Real & Sendable & Codable>: Interpolator {
     /// The scalar type for coordinates.
     public typealias Scalar = T
     /// Input point type (1D scalar wrapped in ``Vector1D``).
@@ -215,7 +215,7 @@ public struct VectorPreviousValueInterpolator<T: Real & BinaryFloatingPoint & Se
 /// Vector-output step interpolation holding the next known vector value.
 ///
 /// Each output channel is interpolated independently using ``NextValueInterpolator``.
-public struct VectorNextValueInterpolator<T: Real & BinaryFloatingPoint & Sendable & Codable>: Interpolator {
+public struct VectorNextValueInterpolator<T: Real & Sendable & Codable>: Interpolator {
     /// The scalar type for coordinates.
     public typealias Scalar = T
     /// Input point type (1D scalar wrapped in ``Vector1D``).
@@ -279,7 +279,7 @@ public struct VectorNextValueInterpolator<T: Real & BinaryFloatingPoint & Sendab
 /// Vector-output piecewise-linear interpolation between knot vectors.
 ///
 /// Each output channel is interpolated independently using ``LinearInterpolator``.
-public struct VectorLinearInterpolator<T: Real & BinaryFloatingPoint & Sendable & Codable>: Interpolator {
+public struct VectorLinearInterpolator<T: Real & Sendable & Codable>: Interpolator {
     /// The scalar type for coordinates.
     public typealias Scalar = T
     /// Input point type (1D scalar wrapped in ``Vector1D``).
@@ -343,7 +343,7 @@ public struct VectorLinearInterpolator<T: Real & BinaryFloatingPoint & Sendable 
 /// Vector-output cubic spline interpolation with configurable boundary conditions.
 ///
 /// Each output channel is interpolated independently using ``CubicSplineInterpolator``.
-public struct VectorCubicSplineInterpolator<T: Real & BinaryFloatingPoint & Sendable & Codable>: Interpolator {
+public struct VectorCubicSplineInterpolator<T: Real & Sendable & Codable>: Interpolator {
     /// The scalar type for coordinates.
     public typealias Scalar = T
     /// Input point type (1D scalar wrapped in ``Vector1D``).
@@ -427,7 +427,7 @@ public struct VectorCubicSplineInterpolator<T: Real & BinaryFloatingPoint & Send
 /// Vector-output monotone cubic (PCHIP) interpolation preserving per-channel monotonicity.
 ///
 /// Each output channel is interpolated independently using ``PCHIPInterpolator``.
-public struct VectorPCHIPInterpolator<T: Real & BinaryFloatingPoint & Sendable & Codable>: Interpolator {
+public struct VectorPCHIPInterpolator<T: Real & Sendable & Codable>: Interpolator {
     /// The scalar type for coordinates.
     public typealias Scalar = T
     /// Input point type (1D scalar wrapped in ``Vector1D``).
@@ -495,7 +495,7 @@ public struct VectorPCHIPInterpolator<T: Real & BinaryFloatingPoint & Sendable &
 /// Vector-output Akima spline interpolation with optional modified ("makima") variant.
 ///
 /// Each output channel is interpolated independently using ``AkimaInterpolator``.
-public struct VectorAkimaInterpolator<T: Real & BinaryFloatingPoint & Sendable & Codable>: Interpolator {
+public struct VectorAkimaInterpolator<T: Real & Sendable & Codable>: Interpolator {
     /// The scalar type for coordinates.
     public typealias Scalar = T
     /// Input point type (1D scalar wrapped in ``Vector1D``).
@@ -568,7 +568,7 @@ public struct VectorAkimaInterpolator<T: Real & BinaryFloatingPoint & Sendable &
 /// Vector-output Catmull-Rom (cardinal) spline interpolation with configurable tension.
 ///
 /// Each output channel is interpolated independently using ``CatmullRomInterpolator``.
-public struct VectorCatmullRomInterpolator<T: Real & BinaryFloatingPoint & Sendable & Codable>: Interpolator {
+public struct VectorCatmullRomInterpolator<T: Real & Sendable & Codable>: Interpolator {
     /// The scalar type for coordinates.
     public typealias Scalar = T
     /// Input point type (1D scalar wrapped in ``Vector1D``).
@@ -641,7 +641,7 @@ public struct VectorCatmullRomInterpolator<T: Real & BinaryFloatingPoint & Senda
 /// Vector-output interpolating B-spline of configurable degree (1--5).
 ///
 /// Each output channel is interpolated independently using ``BSplineInterpolator``.
-public struct VectorBSplineInterpolator<T: Real & BinaryFloatingPoint & Sendable & Codable>: Interpolator {
+public struct VectorBSplineInterpolator<T: Real & Sendable & Codable>: Interpolator {
     /// The scalar type for coordinates.
     public typealias Scalar = T
     /// Input point type (1D scalar wrapped in ``Vector1D``).
@@ -724,7 +724,7 @@ public struct VectorBSplineInterpolator<T: Real & BinaryFloatingPoint & Sendable
 ///
 /// Each output channel is interpolated independently using ``BarycentricLagrangeInterpolator``.
 /// Best for small datasets (N <= 20); larger datasets risk Runge-phenomenon oscillation.
-public struct VectorBarycentricLagrangeInterpolator<T: Real & BinaryFloatingPoint & Sendable & Codable>: Interpolator {
+public struct VectorBarycentricLagrangeInterpolator<T: Real & Sendable & Codable>: Interpolator {
     /// The scalar type for coordinates.
     public typealias Scalar = T
     /// Input point type (1D scalar wrapped in ``Vector1D``).

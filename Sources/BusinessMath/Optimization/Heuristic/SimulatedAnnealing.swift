@@ -69,7 +69,7 @@ import Numerics
 /// ### Related Types
 /// - ``SimulatedAnnealingConfig``
 /// - ``SimulatedAnnealingResult``
-public struct SimulatedAnnealing<V: VectorSpace>: MultivariateOptimizer where V.Scalar: Real {
+public struct SimulatedAnnealing<V: VectorSpace>: MultivariateOptimizer where V.Scalar: Real & BinaryFloatingPoint {
 
     // MARK: - Properties
 
