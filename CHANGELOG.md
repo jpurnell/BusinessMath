@@ -11,6 +11,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### [Unreleased]
 
+**Fixed: the geometric distribution answered 1 for very small success probabilities.** Below about 5.5e-17 in
+`Double` (3e-8 in `Float`), `1 - p` rounds to 1, so `distributionGeometric` and `DistributionGeometric.quantile`
+returned 1 where the typical answer is near `1/p`, and `cdf` returned 0. All four paths now use `log(1 + (-p))`.
+A quantile past `Int.max` saturates there. For ordinary `p`, `pmf` and `cdf` can differ in the last digits.
+
 ### [3.0.0-alpha.21] - 2026-12-05
 
 **Source-breaking in a few places, listed first.** The release removes `BinaryFloatingPoint` from many money paths,
