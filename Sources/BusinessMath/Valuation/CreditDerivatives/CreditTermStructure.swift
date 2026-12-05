@@ -29,7 +29,7 @@ import Numerics
 /// let default5yr = curve.defaultProbability(time: 5.0)
 /// let spread4yr = curve.cdsSpread(maturity: 4.0, recoveryRate: 0.40)
 /// ```
-public struct HazardRateCurve<T: Real & BinaryFloatingPoint & Sendable>: Sendable {
+public struct HazardRateCurve<T: Real & Sendable>: Sendable {
 
     /// Time series of hazard rates (piecewise constant)
     public let hazardRates: TimeSeries<T>
@@ -137,19 +137,18 @@ public struct HazardRateCurve<T: Real & BinaryFloatingPoint & Sendable>: Sendabl
         // leg, silently dropping the last two coupons. The `t <= maturity` filter below is
         // what the count has always been checked against, and it is what makes the corrected
         // count safe. For whole-year maturities the two expressions agree exactly.
-        let quarterlyDates: T = maturity * T(4)
-        let numPeriods = Int(quarterlyDates)
         var discountTimes: [T] = []
         var discountFactors: [T] = []
 
-        // A half-open range: `1...numPeriods` traps when `numPeriods` is zero, which it is for
-        // every maturity shorter than one quarter.
-        for i in 1..<(numPeriods + 1) {
-            let t = T(i) / T(4)
-            if t <= maturity {
-                discountTimes.append(t)
-                discountFactors.append(T.exp(-riskFreeRate * t))
-            }
+        // Counted in `T`, so no conversion to `Int` is needed. The guard above bounds
+        // `maturity`, so this runs at most four thousand times.
+        var quarter = 1
+        var time: T = T(quarter) / T(4)
+        while time <= maturity {
+            discountTimes.append(time)
+            discountFactors.append(T.exp(-riskFreeRate * time))
+            quarter += 1
+            time = T(quarter) / T(4)
         }
 
         // A maturity shorter than one quarter has no premium payment date at all, so the risky
@@ -157,11 +156,6 @@ public struct HazardRateCurve<T: Real & BinaryFloatingPoint & Sendable>: Sendabl
         // `T.zero` and was unreachable while the loop above trapped first; zero here would say
         // the same thing the annuity guard below refuses to say, that protection is free.
         guard !discountTimes.isEmpty else { return T.nan }
-
-        let periods = discountTimes.map { time -> Period in
-            Period.year(Int(time) + 2024)
-        }
-        _ = TimeSeries<T>(periods: periods, values: discountFactors)  // Discount curve (for reference)
 
         // Calculate premium leg (risky annuity)
         let accrualPeriod = T(1) / T(4)  // Quarterly
@@ -360,7 +354,7 @@ public func bootstrapCreditCurve<T: Real & Sendable>(
 ///
 /// Uses iterative search to find the hazard rate that produces a CDS
 /// spread matching the market quote, given previously bootstrapped rates.
-private func bootstrapHazardRate<T: Real & BinaryFloatingPoint & Sendable>(
+private func bootstrapHazardRate<T: Real & Sendable>(
     targetTenor: T,
     targetSpread: T,
     previousTenors: [T],

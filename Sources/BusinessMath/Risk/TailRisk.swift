@@ -64,9 +64,9 @@ public struct TailRisk {
 	/// let returns = [-0.10, -0.05, -0.02, 0.01, 0.03]
 	/// let tailRisk = TailRisk.calculate(values: returns, confidenceLevel: 0.95)
 	/// ```
-	public static func calculate<T: Real & Sendable & BinaryFloatingPoint>(
+	public static func calculate<T: Real & Sendable>(
 		values: [T],
-		confidenceLevel: T = T(0.95)
+		confidenceLevel: T = T(95) / T(100)
 	) -> T {
 		let varValue = ValueAtRisk.calculate(values: values, confidenceLevel: confidenceLevel)
 		let cvarValue = ConditionalValueAtRisk.calculate(values: values, confidenceLevel: confidenceLevel)
@@ -95,9 +95,9 @@ public struct TailRisk {
 	///   - returns: Time series of return values.
 	///   - confidenceLevel: Confidence level (default: 0.95).
 	/// - Returns: Tail risk ratio.
-	public static func calculate<T: Real & Sendable & BinaryFloatingPoint>(
+	public static func calculate<T: Real & Sendable>(
 		returns: TimeSeries<T>,
-		confidenceLevel: T = T(0.95)
+		confidenceLevel: T = T(95) / T(100)
 	) -> T {
 		return calculate(values: returns.valuesArray, confidenceLevel: confidenceLevel)
 	}

@@ -36,7 +36,7 @@ public enum UpliftError: Error, Sendable, Equatable {
 	case emptyArm(treated: Int, control: Int)
 
 	/// Class transformation was asked for on a design that is not near one-half treated.
-	case unbalancedAllocation(treatedShare: Double)
+	case unbalancedAllocation(treatedShare: String)
 
 	/// An arm's regression refused. The arm is named so the other one is not blamed.
 	case arm(UpliftArm, LogisticRegressionError)
@@ -250,7 +250,7 @@ public struct UpliftModel<T: Real & Sendable & Codable & BinaryFloatingPoint>: S
 			let half: T = T(1) / T(2)
 			let deviation: T = share > half ? share - half : half - share
 			guard deviation <= balanceTolerance else {
-				throw UpliftError.unbalancedAllocation(treatedShare: Double(share))
+				throw UpliftError.unbalancedAllocation(treatedShare: "\(share)")
 			}
 			// z is one for a treated responder and for an untreated non-responder, which
 			// is exactly "the arm and the outcome agree".

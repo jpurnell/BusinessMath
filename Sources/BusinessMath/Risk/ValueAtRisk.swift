@@ -67,7 +67,7 @@ public struct ValueAtRisk {
 	/// let returns = [-0.05, -0.02, 0.01, 0.03, 0.04]
 	/// let var95 = ValueAtRisk.calculate(values: returns, confidenceLevel: 0.95)
 	/// ```
-	public static func calculate<T: Real & Sendable & BinaryFloatingPoint>(
+	public static func calculate<T: Real & Sendable>(
 		values: [T],
 		confidenceLevel: T
 	) -> T {
@@ -112,10 +112,10 @@ public struct ValueAtRisk {
 	/// let returns = [0.10, 0.05, -0.15, -0.10, 0.20, 0.05]
 	/// let var95 = ValueAtRisk.var95(values: returns)
 	/// ```
-	public static func var95<T: Real & Sendable & BinaryFloatingPoint>(
+	public static func var95<T: Real & Sendable>(
 		values: [T]
 	) -> T {
-		return calculate(values: values, confidenceLevel: T(0.95))
+		return calculate(values: values, confidenceLevel: T(95) / T(100))
 	}
 
 	/// Calculate VaR at 99% confidence level (conservative standard).
@@ -129,10 +129,10 @@ public struct ValueAtRisk {
 	/// let returns = [0.10, 0.05, -0.15, -0.10, 0.20, 0.05]
 	/// let var99 = ValueAtRisk.var99(values: returns)
 	/// ```
-	public static func var99<T: Real & Sendable & BinaryFloatingPoint>(
+	public static func var99<T: Real & Sendable>(
 		values: [T]
 	) -> T {
-		return calculate(values: values, confidenceLevel: T(0.99))
+		return calculate(values: values, confidenceLevel: T(99) / T(100))
 	}
 
 	// MARK: - TimeSeries Convenience Methods
@@ -143,7 +143,7 @@ public struct ValueAtRisk {
 	///   - returns: Time series of return values.
 	///   - confidenceLevel: Confidence level (e.g., 0.95 for 95%, 0.99 for 99%).
 	/// - Returns: VaR value.
-	public static func calculate<T: Real & Sendable & BinaryFloatingPoint>(
+	public static func calculate<T: Real & Sendable>(
 		returns: TimeSeries<T>,
 		confidenceLevel: T
 	) -> T {
@@ -151,14 +151,14 @@ public struct ValueAtRisk {
 	}
 
 	/// Calculate VaR₉₅ from a time series (convenience method).
-	public static func var95<T: Real & Sendable & BinaryFloatingPoint>(
+	public static func var95<T: Real & Sendable>(
 		returns: TimeSeries<T>
 	) -> T {
 		return var95(values: returns.valuesArray)
 	}
 
 	/// Calculate VaR₉₉ from a time series (convenience method).
-	public static func var99<T: Real & Sendable & BinaryFloatingPoint>(
+	public static func var99<T: Real & Sendable>(
 		returns: TimeSeries<T>
 	) -> T {
 		return var99(values: returns.valuesArray)

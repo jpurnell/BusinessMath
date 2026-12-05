@@ -143,7 +143,7 @@ struct CustomerValueTests {
 		// plausible-looking CLV for an infinitely valuable customer.
 		let cohort = [CustomerHistory<Double>(margins: [100], isActive: true,
 											  acquisitionCost: nil)]
-		#expect(throws: CLVError.divergentPerpetuity(retention: 1.0, discountRate: 0.0)) {
+		#expect(throws: CLVError.divergentPerpetuity(retention: "1.0", discountRate: "0.0")) {
 			_ = try customerLifetimeValue(cohort: cohort, definition: .perpetuity,
 										  discountRate: 0, horizon: 5,
 										  retention: 1.0, marginPerPeriod: 100)

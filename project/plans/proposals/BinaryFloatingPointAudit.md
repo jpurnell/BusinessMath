@@ -1,6 +1,7 @@
 # Audit: `BinaryFloatingPoint` constraints in BusinessMath
 
-**Status:** audit and proposed plan, 2026-12-04. Rerun with the same result on `9f9a1f06` (`v3.0.0-alpha.20`) before step 1 was applied.
+**Status:** audit and proposed plan, 2026-12-04. Rerun with the same result on `9f9a1f06` (`v3.0.0-alpha.20`) before step 1 was applied. Steps 1-4 shipped in `alpha.21`,
+together with debt covenants made generic; the counts and lists below describe the code before that work.
 
 ## Why it matters
 `BinaryFloatingPoint` requires radix 2, so no decimal type can ever satisfy it. Every function

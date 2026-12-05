@@ -74,7 +74,7 @@ import Numerics
 /// quantile(sorted: sample, p: 0.50)  // 5.5
 /// quantile(sorted: sample, p: 0.90)  // 9.1
 /// ```
-public func quantile<T: Real & BinaryFloatingPoint>(sorted: [T], p: T) -> T {
+public func quantile<T: Real>(sorted: [T], p: T) -> T {
 	let n = sorted.count
 	guard n > 0 else { return T.nan }
 	guard !p.isNaN else { return T.nan }
@@ -86,7 +86,18 @@ public func quantile<T: Real & BinaryFloatingPoint>(sorted: [T], p: T) -> T {
 
 	let position = clamped * T(n - 1)
 	let lowerPosition = position.rounded(.down)
-	let lowerIndex = Int(lowerPosition)
+	// The largest index not above `position`, found by bisection: `FloatingPoint` has no
+	// conversion to `Int`, and requiring one would shut out every radix-10 type.
+	var lowerIndex = 0
+	var upperBound = n - 1
+	while lowerIndex < upperBound {
+		let middle = lowerIndex + (upperBound - lowerIndex + 1) / 2
+		if T(middle) <= position {
+			lowerIndex = middle
+		} else {
+			upperBound = middle - 1
+		}
+	}
 
 	// clamped <= 1 puts lowerIndex in 0...n-1; at the top there is no
 	// neighbour to interpolate towards.

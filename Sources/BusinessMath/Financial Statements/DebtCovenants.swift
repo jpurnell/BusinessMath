@@ -43,7 +43,7 @@ import OSLog
 /// - ``CovenantMonitor``
 /// - ``headroom(incomeStatement:balanceSheet:period:)``
 @available(macOS 11.0, *)
-public struct FinancialCovenant {
+public struct FinancialCovenant<T: Real & Sendable & Codable> {
 //	let logger = Logger(subsystem: "\(#file)", category: "\(#function)")
     /// Types of financial covenant requirements.
     ///
@@ -60,11 +60,11 @@ public struct FinancialCovenant {
     /// `minimumValue` and `maximumValue` carry no `principalPayment` at all and pass
     /// `nil`, so a DSCR expressed as a value covenant is always interest-only coverage.
     public enum Requirement {
-        case minimumRatio(metric: FinancialMetric, threshold: Double, principalPayment: Double? = nil)
-        case maximumRatio(metric: FinancialMetric, threshold: Double, principalPayment: Double? = nil)
-        case minimumValue(metric: FinancialMetric, threshold: Double)
-        case maximumValue(metric: FinancialMetric, threshold: Double)
-        case custom((IncomeStatement<Double>, BalanceSheet<Double>, Period) -> Bool)
+        case minimumRatio(metric: FinancialMetric, threshold: T, principalPayment: T? = nil)
+        case maximumRatio(metric: FinancialMetric, threshold: T, principalPayment: T? = nil)
+        case minimumValue(metric: FinancialMetric, threshold: T)
+        case maximumValue(metric: FinancialMetric, threshold: T)
+        case custom((IncomeStatement<T>, BalanceSheet<T>, Period) -> Bool)
     }
 
     /// Financial metrics that can be used in covenants
@@ -96,8 +96,8 @@ public struct FinancialCovenant {
         ///
         /// ## Example
         /// ```swift
-        /// let metric: FinancialCovenant.FinancialMetric = "Current Ratio"  // Maps to .currentRatio
-        /// let custom: FinancialCovenant.FinancialMetric = "Custom Metric"  // Maps to .custom("Custom Metric")
+        /// let metric: FinancialCovenant<Double>.FinancialMetric = "Current Ratio"  // Maps to .currentRatio
+        /// let custom: FinancialCovenant<Double>.FinancialMetric = "Custom Metric"  // Maps to .custom("Custom Metric")
         /// ```
         ///
         /// - Parameter value: String representation of the metric
@@ -164,11 +164,11 @@ public struct FinancialCovenant {
     }
 
     /// Check if this covenant is compliant for a given period
-    public func isCompliant<T: Real & BinaryFloatingPoint & Sendable>(
+    public func isCompliant(
         incomeStatement: IncomeStatement<T>,
         balanceSheet: BalanceSheet<T>,
         period: Period
-    ) -> [CovenantComplianceResult] where T: Codable {
+    ) -> [CovenantComplianceResult<T>] {
         let monitor = CovenantMonitor(covenants: [self])
         return monitor.checkCompliance(
             incomeStatement: incomeStatement,
@@ -181,18 +181,18 @@ public struct FinancialCovenant {
     ///
     /// Returns a positive number indicating how much the metric can deteriorate before
     /// violating the covenant. Negative headroom indicates the covenant is already violated.
-    public func headroom<T: Real & BinaryFloatingPoint & Sendable>(
+    public func headroom(
         incomeStatement: IncomeStatement<T>,
         balanceSheet: BalanceSheet<T>,
         period: Period
-    ) -> Double where T: Codable {
+    ) -> T {
         let results = isCompliant(
             incomeStatement: incomeStatement,
             balanceSheet: balanceSheet,
             period: period
         )
 
-        guard let result = results.first else { return 0.0 }
+        guard let result = results.first else { return T.zero }
 
         switch requirement {
         case .minimumRatio, .minimumValue:
@@ -205,7 +205,7 @@ public struct FinancialCovenant {
 
         case .custom:
             // For custom covenants, headroom is binary (1.0 if compliant, -1.0 if not)
-            return result.isCompliant ? 1.0 : -1.0
+            return result.isCompliant ? T(1) : T(-1)
         }
     }
 
@@ -262,11 +262,11 @@ public struct FinancialCovenant {
 /// print("Headroom: \(result.actualValue - result.requiredValue)")  // 0.6
 /// ```
 @available(macOS 11.0, *)
-public struct CovenantComplianceResult {
+public struct CovenantComplianceResult<T: Real & Sendable & Codable> {
 //	let logger = Logger(subsystem: "\(#file)", category: "\(#function)")
 
     /// The covenant that was evaluated.
-    public let covenant: FinancialCovenant
+    public let covenant: FinancialCovenant<T>
 
     /// Whether the covenant requirement is **affirmatively satisfied**.
     ///
@@ -303,10 +303,10 @@ public struct CovenantComplianceResult {
     /// The actual value of the metric (e.g., current ratio = 2.1).
     ///
     /// `.nan` when the metric could not be computed for this period — see ``status``.
-    public let actualValue: Double
+    public let actualValue: T
 
     /// The required threshold value (e.g., minimum = 1.5).
-    public let requiredValue: Double
+    public let requiredValue: T
 
     /// Create a covenant compliance result.
     /// - Parameters:
@@ -314,7 +314,7 @@ public struct CovenantComplianceResult {
     ///   - isCompliant: Whether the covenant is affirmatively satisfied
     ///   - actualValue: The calculated metric value, or `.nan` if it could not be computed
     ///   - requiredValue: The covenant's threshold value
-    public init(covenant: FinancialCovenant, isCompliant: Bool, actualValue: Double, requiredValue: Double) {
+    public init(covenant: FinancialCovenant<T>, isCompliant: Bool, actualValue: T, requiredValue: T) {
         self.covenant = covenant
         self.isCompliant = isCompliant
         self.actualValue = actualValue
@@ -360,24 +360,24 @@ public enum CovenantStatus: String, Sendable, Hashable, CaseIterable {
 /// let results = monitor.checkCompliance(incomeStatement: income, balanceSheet: balance, period: q1)
 /// ```
 @available(macOS 11.0, *)
-public struct CovenantMonitor {
+public struct CovenantMonitor<T: Real & Sendable & Codable> {
 //	let logger = Logger(subsystem: "\(#file)", category: "\(#function)")
 
     /// The financial covenants to monitor for compliance.
-    public let covenants: [FinancialCovenant]
+    public let covenants: [FinancialCovenant<T>]
 
     /// Create a covenant monitor with a list of covenants to check.
     /// - Parameter covenants: Array of financial covenants to monitor
-    public init(covenants: [FinancialCovenant]) {
+    public init(covenants: [FinancialCovenant<T>]) {
         self.covenants = covenants
     }
 
     /// Check compliance for all covenants
-    public func checkCompliance<T: Real & BinaryFloatingPoint & Sendable>(
+    public func checkCompliance(
         incomeStatement: IncomeStatement<T>,
         balanceSheet: BalanceSheet<T>,
         period: Period
-    ) -> [CovenantComplianceResult] where T: Codable {
+    ) -> [CovenantComplianceResult<T>] {
         return covenants.map { covenant in
             checkCovenant(
                 covenant,
@@ -388,12 +388,12 @@ public struct CovenantMonitor {
         }
     }
 
-    private func checkCovenant<T: Real & BinaryFloatingPoint & Sendable>(
-        _ covenant: FinancialCovenant,
+    private func checkCovenant(
+        _ covenant: FinancialCovenant<T>,
         incomeStatement: IncomeStatement<T>,
         balanceSheet: BalanceSheet<T>,
         period: Period
-    ) -> CovenantComplianceResult where T: Codable {
+    ) -> CovenantComplianceResult<T> {
         switch covenant.requirement {
         case .minimumRatio(let metric, let threshold, let principalPayment):
             let actualValue = calculateMetric(
@@ -460,26 +460,23 @@ public struct CovenantMonitor {
             )
 
         case .custom(let customCheck):
-            // Convert to Double-based financial statements for custom check
-            let doubleIncomeStatement = convertToDoubleIncomeStatement(incomeStatement)
-            let doubleBalanceSheet = convertToDoubleBalanceSheet(balanceSheet)
-            let isCompliant = customCheck(doubleIncomeStatement, doubleBalanceSheet, period)
+            let isCompliant = customCheck(incomeStatement, balanceSheet, period)
             return CovenantComplianceResult(
                 covenant: covenant,
                 isCompliant: isCompliant,
-                actualValue: isCompliant ? 1.0 : 0.0,
-                requiredValue: 1.0
+                actualValue: isCompliant ? T(1) : T.zero,
+                requiredValue: T(1)
             )
         }
     }
 
-    private func calculateMetric<T: Real & BinaryFloatingPoint & Sendable>(
-        _ metric: FinancialCovenant.FinancialMetric,
+    private func calculateMetric(
+        _ metric: FinancialCovenant<T>.FinancialMetric,
         incomeStatement: IncomeStatement<T>,
         balanceSheet: BalanceSheet<T>,
         period: Period,
-        principalPayment: Double?
-    ) -> Double where T: Codable {
+        principalPayment: T?
+    ) -> T {
         // A balance sheet ratio series omits any period whose denominator is zero,
         // because the ratio has no value there, and it omits any period its operands do
         // not both cover. Absence therefore means three different things, and `?? 0.0`
@@ -503,8 +500,8 @@ public struct CovenantMonitor {
             _ ratio: TimeSeries<T>,
             _ numerator: TimeSeries<T>,
             over denominator: TimeSeries<T>
-        ) -> Double {
-            if let value = ratio[period] { return Double(value) }
+        ) -> T {
+            if let value = ratio[period] { return value }
             // The ratio series omits a period for two unrelated reasons, and the guard
             // below separates them.
             //
@@ -529,7 +526,7 @@ public struct CovenantMonitor {
             }
             // Zero underneath. With nothing on top either, the entity is empty and
             // there is nothing to report; with something on top the figure is unbounded.
-            return top == T(0) ? 0.0 : .infinity
+            return top == T(0) ? T.zero : T.infinity
         }
 
         switch metric {
@@ -566,7 +563,7 @@ public struct CovenantMonitor {
             // maximum debt/EBITDA covenant reads as a breach and a minimum one as
             // boundless coverage. Zero EBITDA is a measurement and keeps its `.infinity`.
             guard !totalDebt.isNaN, !ebitda.isNaN else { return .nan }
-            guard abs(ebitda) > 0.001 else { return Double.infinity }
+            guard abs(ebitda) > T(1) / T(1000) else { return T.infinity }
             return totalDebt / ebitda
 
         case .debtServiceCoverage:
@@ -580,7 +577,7 @@ public struct CovenantMonitor {
                 return hasInterestCategory || hasInterestName
             }
 
-            let interestExpense: Double = interestAccounts.reduce(0.0) { sum, account in
+            let interestExpense: T = interestAccounts.reduce(T.zero) { sum, account in
                 let value = covenantReading(account.timeSeries[period])
                 return sum + value
             }
@@ -588,15 +585,15 @@ public struct CovenantMonitor {
             // Omitted means no scheduled amortisation, which is a real term sheet
             // (bullet, interest-only) and not a gap to refuse. See `Requirement` for
             // why the conflation with "not supplied" is documented rather than closed:
-            // `Double?` cannot carry the difference and widening it is source-breaking.
-            let principal = principalPayment ?? 0.0
+            // an optional cannot carry the difference and widening it is source-breaking.
+            let principal = principalPayment ?? T.zero
             let debtService = interestExpense + principal
 
             // As above: an unanswerable EBITDA or interest expense must not fall
             // through the zero-debt-service exit and be reported as infinite coverage,
             // which is the passing end of a minimum DSCR covenant.
             guard !ebitda.isNaN, !debtService.isNaN else { return .nan }
-            guard abs(debtService) > 0.001 else { return Double.infinity }
+            guard abs(debtService) > T(1) / T(1000) else { return T.infinity }
             return ebitda / debtService
 
         case .quickRatio:
@@ -622,28 +619,9 @@ public struct CovenantMonitor {
                 return covenantReading(balanceSheet.totalEquity[period])
             default:
                 // Unknown custom metric, return 0
-                return 0.0
+                return T.zero
             }
         }
-    }
-
-    // Helper methods to convert generic financial statements to Double-based ones
-    private func convertToDoubleIncomeStatement<T: Real & Sendable>(_ incomeStatement: IncomeStatement<T>) -> IncomeStatement<Double> where T: Codable {
-        // Safe cast: if T is already Double, return directly; otherwise this custom check requires Double
-        if let doubleStatement = incomeStatement as? IncomeStatement<Double> {
-            return doubleStatement
-        }
-        // For non-Double types, custom covenants may not work correctly
-        preconditionFailure("Custom covenants require IncomeStatement<Double>. Use Double-typed financial statements for custom covenant checks.")
-    }
-
-    private func convertToDoubleBalanceSheet<T: Real & Sendable>(_ balanceSheet: BalanceSheet<T>) -> BalanceSheet<Double> where T: Codable {
-        // Safe cast: if T is already Double, return directly
-        if let doubleSheet = balanceSheet as? BalanceSheet<Double> {
-            return doubleSheet
-        }
-        // For non-Double types, custom covenants may not work correctly
-        preconditionFailure("Custom covenants require BalanceSheet<Double>. Use Double-typed financial statements for custom covenant checks.")
     }
 }
 
@@ -673,7 +651,7 @@ public struct CovenantMonitor {
 /// `TimeSeries.+` intersects sets that all contain those periods — so every aggregated
 /// accessor spans at least `statement.periods`.
 ///
-/// `.nan` rather than a throw: `calculateMetric` returns `Double` into a
+/// `.nan` rather than a throw: `calculateMetric` returns a number into a
 /// ``CovenantComplianceResult`` whose `isCompliant` is a `Bool`, and neither has room
 /// for "not answerable". Widening them is a deliberate API decision, not a guard to add
 /// in passing. What `.nan` buys is that no *plausible* figure is reported —
@@ -684,18 +662,18 @@ public struct CovenantMonitor {
 /// decision.
 ///
 /// - Parameter value: The result of a `series[period]` lookup.
-/// - Returns: The value as a `Double`, or `.nan` if the period is not covered.
-private func covenantReading<T: BinaryFloatingPoint>(_ value: T?) -> Double {
+/// - Returns: The value, or `.nan` if the period is not covered.
+private func covenantReading<T: Real>(_ value: T?) -> T {
     guard let val = value else { return .nan }
-    return Double(val)
+    return val
 }
 
 /// Calculate interest coverage ratio
-public func calculateInterestCoverage<T: Real & BinaryFloatingPoint & Sendable>(
+public func calculateInterestCoverage<T: Real & Sendable & Codable>(
     incomeStatement: IncomeStatement<T>,
     balanceSheet: BalanceSheet<T>,
     period: Period
-) -> Double where T: Codable {
+) -> T {
     let operatingIncome = covenantReading(incomeStatement.operatingIncome[period])
 
     // Find interest expense from income statement
@@ -705,7 +683,7 @@ public func calculateInterestCoverage<T: Real & BinaryFloatingPoint & Sendable>(
         return hasInterestCategory || hasInterestName
     }
 
-    let interestExpense: Double = interestAccounts.reduce(0.0) { sum, account in
+    let interestExpense: T = interestAccounts.reduce(T.zero) { sum, account in
         let value = covenantReading(account.timeSeries[period])
         return sum + value
     }
@@ -716,8 +694,8 @@ public func calculateInterestCoverage<T: Real & BinaryFloatingPoint & Sendable>(
     // passing end of a minimum interest-coverage covenant. A genuinely zero interest
     // expense is a measurement and keeps its `.infinity`.
     guard !operatingIncome.isNaN, !interestExpense.isNaN else { return .nan }
-    guard abs(interestExpense) > 0.001 else { return Double.infinity }
-    let ratio: Double = operatingIncome / interestExpense // fp-safety:disable — guarded above: abs(interestExpense) > 0.001
+    guard abs(interestExpense) > T(1) / T(1000) else { return T.infinity }
+    let ratio: T = operatingIncome / interestExpense // fp-safety:disable — guarded above: abs(interestExpense) > 0.001
     return ratio
 }
 
@@ -759,8 +737,19 @@ public func bs(
 
 // MARK: - Array Extensions for Covenant Compliance
 
+/// What the array helpers need from a covenant result, whatever its number type.
+public protocol CovenantOutcome {
+    /// Whether the requirement is affirmatively satisfied.
+    var isCompliant: Bool { get }
+    /// Whether the covenant passed, failed, or could not be tested.
+    var status: CovenantStatus { get }
+}
+
 @available(macOS 11.0, *)
-extension Array where Element == CovenantComplianceResult {
+extension CovenantComplianceResult: CovenantOutcome {}
+
+@available(macOS 11.0, *)
+extension Array where Element: CovenantOutcome {
     /// Returns true if every covenant was tested **and** passed.
     ///
     /// A covenant that could not be tested makes this `false`, deliberately: the alternative is
@@ -775,12 +764,12 @@ extension Array where Element == CovenantComplianceResult {
     /// Both belong on the same exception report, which is why this is not narrowed to
     /// ``breaches``: a covenant nobody could test is a thing a credit officer must chase, not a
     /// thing to filter away. Use ``breaches`` and ``untestable`` to separate them.
-    public var violations: [CovenantComplianceResult] {
+    public var violations: [Element] {
         return filter { !$0.isCompliant }
     }
 
     /// Returns only the covenants whose metric was computed and **failed** the requirement.
-    public var breaches: [CovenantComplianceResult] {
+    public var breaches: [Element] {
         return filter { $0.status == .breach }
     }
 
@@ -789,17 +778,22 @@ extension Array where Element == CovenantComplianceResult {
     /// These are a data problem rather than a credit event — most often a `period` the supplied
     /// statements do not cover. Reporting them as breaches was the conflation this exists to
     /// end.
-    public var untestable: [CovenantComplianceResult] {
+    public var untestable: [Element] {
         return filter { $0.status == .notAnswerable }
     }
 
     /// Returns only the compliant covenants
-    public var compliant: [CovenantComplianceResult] {
+    public var compliant: [Element] {
         return filter { $0.isCompliant }
     }
+}
 
+/// The text report formats numbers, which today needs a binary floating-point type.
+@available(macOS 11.0, *)
+extension Array {
     /// Generate a text report of covenant compliance status
-    public func generateReport() -> String {
+    public func generateReport<Number: BinaryFloatingPoint & Real & Sendable & Codable>() -> String
+    where Element == CovenantComplianceResult<Number> {
         var report = "Covenant Compliance Report\n"
         report += "===========================\n\n"
 

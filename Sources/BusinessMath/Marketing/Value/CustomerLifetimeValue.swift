@@ -75,7 +75,7 @@ public enum CLVError: Error, Sendable, Equatable {
 	///
 	/// The closed form still returns a number there — a negative one — and nothing about
 	/// its shape says it is the wrong side of a division by zero.
-	case divergentPerpetuity(retention: Double, discountRate: Double)
+	case divergentPerpetuity(retention: String, discountRate: String)
 
 	/// A projecting definition was asked for without the margin it projects.
 	case missingMargin
@@ -159,7 +159,7 @@ public struct CLVResult<T: Real & Sendable>: Sendable {
 ///   - marginPerPeriod: Margin to project. The cohort's mean when omitted.
 /// - Returns: The value and what produced it.
 /// - Throws: ``CLVError``.
-public func customerLifetimeValue<T: Real & Sendable & BinaryFloatingPoint>(
+public func customerLifetimeValue<T: Real & Sendable>(
 	cohort: [CustomerHistory<T>],
 	definition: CLVDefinition,
 	discountRate: T,
@@ -287,7 +287,7 @@ private func Self_estimatedRetention<T: Real & Sendable>(
 ///   - due: Whether the first margin arrives now.
 /// - Returns: The present value.
 /// - Throws: ``CLVError/invalidRetention`` or ``CLVError/divergentPerpetuity(retention:discountRate:)``.
-private func Self_perpetuity<T: Real & Sendable & BinaryFloatingPoint>(
+private func Self_perpetuity<T: Real & Sendable>(
 	margin: T,
 	retention: T,
 	discountRate: T,
@@ -296,8 +296,8 @@ private func Self_perpetuity<T: Real & Sendable & BinaryFloatingPoint>(
 	guard retention >= T.zero, retention <= T(1) else { throw CLVError.invalidRetention }
 	let denominator: T = 1 + discountRate - retention
 	guard denominator > T.zero else {
-		throw CLVError.divergentPerpetuity(retention: Double(retention),
-										   discountRate: Double(discountRate))
+		throw CLVError.divergentPerpetuity(retention: "\(retention)",
+										   discountRate: "\(discountRate)")
 	}
 	let factor: T = due ? 1 + discountRate : retention
 	let numerator: T = margin * factor
@@ -336,7 +336,7 @@ private func Self_perpetuity<T: Real & Sendable & BinaryFloatingPoint>(
 ///   - horizon: Periods to project, used only by ``CLVDefinition/finiteHorizon``.
 /// - Returns: The value, carrying the parameters it was given and a cohort size of zero.
 /// - Throws: ``CLVError``.
-public func customerLifetimeValue<T: Real & Sendable & BinaryFloatingPoint>(
+public func customerLifetimeValue<T: Real & Sendable>(
 	marginPerPeriod: T,
 	retention: T,
 	definition: CLVDefinition = .perpetuityDue,

@@ -11,6 +11,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### [Unreleased]
 
+### [3.0.0-alpha.21] - 2026-12-04
+
+**Source-breaking in a few places, listed first.** The aim of the release is to stop money code requiring
+`BinaryFloatingPoint`, which no radix-10 type can satisfy.
+
+**Breaking: debt covenants are generic over the number type.** `FinancialCovenant<T>`, `CovenantMonitor<T>` and
+`CovenantComplianceResult<T>`; thresholds, principal payments, `actualValue`, `requiredValue`, `headroom` and
+`calculateInterestCoverage` are `T`, not `Double`. A covenant written with a literal still infers `Double`; code that
+names these types needs `<Double>`. The array helpers (`violations`, `breaches` and so on) now apply to any
+`CovenantOutcome`, a new protocol. `generateReport()` requires binary floating point, which its formatting needs.
+
+**Fixed: a custom covenant on statements that were not `Double` ended the process** (`preconditionFailure`). The
+custom closure now receives statements of the covenant's own type.
+
+**Breaking: two error payloads are text.** `CLVError.divergentPerpetuity(retention:discountRate:)` and
+`UpliftError.unbalancedAllocation(treatedShare:)` carry `String` rather than `Double`.
+
+**Breaking for generic callers: `ComprehensiveRiskMetrics.description`** exists only where `T: BinaryFloatingPoint`.
+
+**Generics: `quantile`, value at risk, conditional value at risk, tail risk and the CDS spread** no longer require
+`BinaryFloatingPoint`. `quantile` finds its index by bisection, and the spread counts its quarterly dates, instead
+of converting to `Int`. Results are unchanged.
+
 **Generics: the dated money functions need only `Real`.** `xnpv`, `xirr`, `accruedInterest`, `CouponPeriod`,
 `bondPrice`, `bondYield` and `bondDuration` no longer require `BinaryFloatingPoint`. They required it because day
 counts and year fractions passed through `Double`; they are now built in `T` from whole-day counts. `Double` and
