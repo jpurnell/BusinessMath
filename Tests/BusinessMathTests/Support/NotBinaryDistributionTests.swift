@@ -17,44 +17,48 @@ struct NotBinaryDistributionTests {
 		other.value.bitPattern == double.bitPattern
 	}
 
-	private static func agree<A: ContinuousDistribution, B: ContinuousDistribution>(
+	/// Every call whose answer differs between the two distributions.
+	private static func disagreements<A: ContinuousDistribution, B: ContinuousDistribution>(
 		_ other: A, _ double: B
-	) where A.T == NotBinary, B.T == Double {
+	) -> [String] where A.T == NotBinary, B.T == Double {
+		var found: [String] = []
 		for x in points {
-			let density = same(other.pdf(NotBinary(x)), double.pdf(x))
-			#expect(density, "pdf(\(x))")
-			let cumulative = same(other.cdf(NotBinary(x)), double.cdf(x))
-			#expect(cumulative, "cdf(\(x))")
+			if !same(other.pdf(NotBinary(x)), double.pdf(x)) { found.append("pdf(\(x))") }
+			if !same(other.cdf(NotBinary(x)), double.cdf(x)) { found.append("cdf(\(x))") }
 		}
-		for p in probabilities {
-			let quantile = same(other.quantile(NotBinary(p)), double.quantile(p))
-			#expect(quantile, "quantile(\(p))")
+		for p in probabilities where !same(other.quantile(NotBinary(p)), double.quantile(p)) {
+			found.append("quantile(\(p))")
 		}
 		var first = DeterministicRNG(seed: 42)
 		var second = DeterministicRNG(seed: 42)
 		for index in 0..<50 {
 			let drawn: NotBinary = other.next(using: &first)
 			let expected: Double = double.next(using: &second)
-			let matches = same(drawn, expected)
-			#expect(matches, "draw \(index)")
+			if !same(drawn, expected) { found.append("draw \(index)") }
 		}
+		return found
 	}
 
 	@Test("Normal agrees with Double, built from a standard deviation or a variance")
 	func normal() {
 		let mean = NotBinary(2.0)
 		let spread = NotBinary(3.0)
-		Self.agree(DistributionNormal(mean, spread), DistributionNormal(2.0, 3.0))
-		Self.agree(DistributionNormal(mean: mean, variance: spread), DistributionNormal(mean: 2.0, variance: 3.0))
+		let deviation = Self.disagreements(DistributionNormal(mean, spread), DistributionNormal(2.0, 3.0))
+		#expect(deviation == [])
+		let variance = Self.disagreements(DistributionNormal(mean: mean, variance: spread),
+										  DistributionNormal(mean: 2.0, variance: 3.0))
+		#expect(variance == [])
 	}
 
 	@Test("Log-normal agrees with Double, built from a standard deviation or a variance")
 	func logNormal() {
 		let location = NotBinary(0.5)
 		let spread = NotBinary(0.4)
-		Self.agree(DistributionLogNormal(location, spread), DistributionLogNormal(0.5, 0.4))
-		Self.agree(DistributionLogNormal(logMean: location, logVariance: spread),
-				   DistributionLogNormal(logMean: 0.5, logVariance: 0.4))
+		let deviation = Self.disagreements(DistributionLogNormal(location, spread), DistributionLogNormal(0.5, 0.4))
+		#expect(deviation == [])
+		let variance = Self.disagreements(DistributionLogNormal(logMean: location, logVariance: spread),
+										  DistributionLogNormal(logMean: 0.5, logVariance: 0.4))
+		#expect(variance == [])
 	}
 
 	@Test("A Float distribution answers in Float")
