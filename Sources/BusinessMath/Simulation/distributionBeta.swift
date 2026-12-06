@@ -52,7 +52,8 @@ import Numerics
 /// // The same value on every run
 /// let reproducible: Double = distributionBeta(alpha: 8.0, beta: 2.0, seed: 42)
 /// ```
-public func distributionBeta<T: Real>(alpha: T, beta: T, seed: UInt64? = nil) -> T where T: BinaryFloatingPoint {
+@inlinable
+public func distributionBeta<T: Real>(alpha: T, beta: T, seed: UInt64? = nil) -> T {
 	if let seed {
 		var generator = DeterministicRNG(seed: seed)
 		return distributionBeta(alpha: alpha, beta: beta, using: &generator)
@@ -78,7 +79,8 @@ public func distributionBeta<T: Real>(alpha: T, beta: T, seed: UInt64? = nil) ->
 ///   - beta: The second shape parameter (β > 0)
 ///   - generator: The random source. Advanced by a data-dependent number of draws.
 /// - Returns: A random value sampled from the Beta(α, β) distribution, in [0, 1]
-public func distributionBeta<T: Real, G: RandomNumberGenerator>(alpha: T, beta: T, using generator: inout G) -> T where T: BinaryFloatingPoint {
+@inlinable
+public func distributionBeta<T: Real, G: RandomNumberGenerator>(alpha: T, beta: T, using generator: inout G) -> T {
 	// Special case: Beta(1, 1) is Uniform(0, 1)
 	if alpha == T(1) && beta == T(1) {
 		return distributionUniform(min: T(0), max: T(1), openUnitUniform(Double.self, using: &generator))
@@ -127,11 +129,12 @@ public func distributionBeta<T: Real, G: RandomNumberGenerator>(alpha: T, beta: 
 /// saturates to `+infinity` and the quotient goes to zero; as it falls the exponential goes to
 /// zero and the quotient goes to one. Both are the right answers, reached without either
 /// operand ever underflowing.
-private func logSpaceBeta<T: Real, G: RandomNumberGenerator>(
+@inlinable
+func logSpaceBeta<T: Real, G: RandomNumberGenerator>(
 	alpha: T,
 	beta: T,
 	using generator: inout G
-) -> T where T: BinaryFloatingPoint {
+) -> T {
 	let logX: T = logGammaVariate(shape: alpha, using: &generator)
 	let logY: T = logGammaVariate(shape: beta, using: &generator)
 	let difference: T = logY - logX
@@ -153,10 +156,11 @@ private func logSpaceBeta<T: Real, G: RandomNumberGenerator>(
 /// ``gammaVariate(shape:scale:using:)`` already uses — written so the `pow` that underflows
 /// never happens. The boosted shape is at least 1, so the draw itself takes the
 /// Marsaglia–Tsang path and cannot underflow.
-private func logGammaVariate<T: Real, G: RandomNumberGenerator>(
+@inlinable
+func logGammaVariate<T: Real, G: RandomNumberGenerator>(
 	shape: T,
 	using generator: inout G
-) -> T where T: BinaryFloatingPoint {
+) -> T {
 	guard shape < T(1) else {
 		return T.log(gammaVariate(shape: shape, scale: T(1), using: &generator))
 	}

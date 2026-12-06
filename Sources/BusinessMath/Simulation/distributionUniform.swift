@@ -27,8 +27,9 @@ import Numerics
 ///   let randomValue: Double = distributionUniform()
 ///   // randomValue will be a uniform random number between 0.0 and 1.0
 ///   ```
-public func distributionUniform<T: Real>(_ randomSeed: Double = openUnitUniform()) -> T where T: BinaryFloatingPoint { // stochastic:exempt — the uniform arguments default to fresh draws; pass them explicitly for reproducibility
-	return T(randomSeed)
+@inlinable
+public func distributionUniform<T: Real>(_ randomSeed: Double = openUnitUniform()) -> T { // stochastic:exempt — the uniform arguments default to fresh draws; pass them explicitly for reproducibility
+	return realValue(of: randomSeed)
 }
 
 /// Generates a random number from a uniform distribution over a specified interval [l, h).
@@ -51,7 +52,8 @@ public func distributionUniform<T: Real>(_ randomSeed: Double = openUnitUniform(
 ///   let randomValue: Double = distributionUniform(min: lowerBound, max: upperBound)
 ///   // randomValue will be a uniform random number between 5.0 and 10.0
 ///   ```
-public func distributionUniform<T: Real>(min l: T, max h: T, _ randomSeed: Double = openUnitUniform()) -> T where T: BinaryFloatingPoint { // stochastic:exempt — the uniform arguments default to fresh draws; pass them explicitly for reproducibility
+@inlinable
+public func distributionUniform<T: Real>(min l: T, max h: T, _ randomSeed: Double = openUnitUniform()) -> T { // stochastic:exempt — the uniform arguments default to fresh draws; pass them explicitly for reproducibility
     let lower = T.minimum(l, h)
     let upper = T.maximum(l, h)
     return ((upper - lower) * distributionUniform(randomSeed)) + lower
@@ -61,32 +63,32 @@ public func distributionUniform<T: Real>(min l: T, max h: T, _ randomSeed: Doubl
 ///
 /// `DistributionUniform` generates random values uniformly distributed between minimum and maximum bounds.
 /// All values in the interval have equal probability of being selected.
-public struct DistributionUniform: DistributionRandom, Sendable {
-	/// The numeric type produced by this distribution (Double).
-	public typealias T = Double
-
-	let min: Double
-	let max: Double
+public struct DistributionUniform<T: Real & Sendable>: DistributionRandom, Sendable {
+	@usableFromInline let min: T
+	@usableFromInline let max: T
 
 	/// Creates a uniform distribution generator over the specified interval.
 	/// - Parameters:
 	///   - min: Lower bound of the distribution (default: 0.0)
 	///   - max: Upper bound of the distribution (default: 1.0)
-	public init (_ min: Double = 0.0, _ max: Double = 1.0) {
+	@inlinable
+	public init (_ min: T = 0, _ max: T = 1) {
 		self.min = min
 		self.max = max
 	}
 
 	/// Generates a random value from the uniform distribution with an optional seed.
 	/// - Parameter randomSeed: Random seed value in [0, 1] (default: newly generated random value)
-	/// - Returns: A random Double uniformly distributed between min and max
-	public func random(_ randomSeed: Double = openUnitUniform()) -> Double { // stochastic:exempt — the uniform arguments default to fresh draws; pass them explicitly for reproducibility
+	/// - Returns: A random value uniformly distributed between min and max
+	@inlinable
+	public func random(_ randomSeed: Double = openUnitUniform()) -> T { // stochastic:exempt — the uniform arguments default to fresh draws; pass them explicitly for reproducibility
 		distributionUniform(min: min, max: max, randomSeed)
 	}
 
 	/// Generates the next random value from the uniform distribution.
-	/// - Returns: A random Double between min and max using a new random seed
-	public func next() -> Double {
+	/// - Returns: A random value between min and max using a new random seed
+	@inlinable
+	public func next() -> T {
 		return random()
 	}
 }
@@ -98,8 +100,9 @@ extension DistributionUniform: SeedableDistribution {
 	/// stream fully reproducible.
 	///
 	/// - Parameter generator: The random source for the uniform draw.
-	/// - Returns: A random Double uniformly distributed between min and max
-	public func next<G: RandomNumberGenerator>(using generator: inout G) -> Double {
+	/// - Returns: A random value uniformly distributed between min and max
+	@inlinable
+	public func next<G: RandomNumberGenerator>(using generator: inout G) -> T {
 		return distributionUniform(min: min, max: max, openUnitUniform(Double.self, using: &generator))
 	}
 }
@@ -114,35 +117,38 @@ extension DistributionUniform: ContinuousDistribution {
 	///
 	/// - Parameter x: Any finite value.
 	/// - Returns: The density, zero outside the support.
-	public func pdf(_ x: Double) -> Double {
+	@inlinable
+	public func pdf(_ x: T) -> T {
 		guard x.isFinite else { return 0 }
-		let lower = Swift.min(min, max)
-		let upper = Swift.max(min, max)
-		let span = upper - lower
-		guard span > 0 else { return x == lower ? Double.infinity : 0 }
+		let lower: T = T.minimum(min, max)
+		let upper: T = T.maximum(min, max)
+		let span: T = upper - lower
+		guard span > 0 else { return x == lower ? T.infinity : 0 }
 		guard x >= lower, x <= upper else { return 0 }
 		return 1 / span
 	}
 
 	/// P(X ≤ x): zero below the lower bound, one above the upper, linear between.
-	public func cdf(_ x: Double) -> Double {
-		guard !x.isNaN else { return Double.nan } // NaN in, NaN out — no point on the line, so no probability. ``ContinuousDistribution/cdf(_:)``
-		let lower = Swift.min(min, max)
-		let upper = Swift.max(min, max)
+	@inlinable
+	public func cdf(_ x: T) -> T {
+		guard !x.isNaN else { return T.nan } // NaN in, NaN out — no point on the line, so no probability. ``ContinuousDistribution/cdf(_:)``
+		let lower: T = T.minimum(min, max)
+		let upper: T = T.maximum(min, max)
 		if x <= lower { return 0 }
 		if x >= upper { return 1 }
 
-		let span = upper - lower
+		let span: T = upper - lower
 		guard span > 0 else { return 1 }
 		return (x - lower) / span
 	}
 
 	/// The value at which the CDF equals `p`.
-	public func quantile(_ p: Double) -> Double {
-		guard !p.isNaN else { return Double.nan } // NaN in, NaN out — no probability, so no value. ``ContinuousDistribution/quantile(_:)``
-		let lower = Swift.min(min, max)
-		let upper = Swift.max(min, max)
-		let span = upper - lower
+	@inlinable
+	public func quantile(_ p: T) -> T {
+		guard !p.isNaN else { return T.nan } // NaN in, NaN out — no probability, so no value. ``ContinuousDistribution/quantile(_:)``
+		let lower: T = T.minimum(min, max)
+		let upper: T = T.maximum(min, max)
+		let span: T = upper - lower
 		return lower + p * span
 	}
 }

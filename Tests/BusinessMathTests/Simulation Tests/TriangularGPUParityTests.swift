@@ -43,7 +43,7 @@ struct TriangularGPUParityTests {
 
     /// A model that simply returns its single input, so the results are the samples.
     private func passthroughSimulation(
-        _ distribution: DistributionTriangular
+        _ distribution: DistributionTriangular<Double>
     ) throws -> SimulationResults {
         let model = try MonteCarloExpressionModel { builder in builder[0] }
         var simulation = MonteCarloSimulation(

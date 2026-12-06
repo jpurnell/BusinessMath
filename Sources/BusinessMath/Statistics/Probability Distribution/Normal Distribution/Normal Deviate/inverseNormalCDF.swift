@@ -109,6 +109,7 @@ import Numerics
 /// - Acklam, P.J. (2000) "An algorithm for computing the inverse normal cumulative
 ///   distribution function."
 /// - Moro, B. (1995) "The full Monte." *Risk* 8(2), 57-58.
+@inlinable
 public func inverseNormalCDF<T: Real>(p: T, mean: T = 0, stdDev: T = 1) -> T {
     // Asked before the scale is examined, so the point-mass shortcut below cannot answer
     // `mean` to a question that was never posed.
@@ -128,7 +129,8 @@ public func inverseNormalCDF<T: Real>(p: T, mean: T = 0, stdDev: T = 1) -> T {
 ///
 /// Splits at `0.5` and evaluates only the lower tail; see the note on exact
 /// mirroring in ``inverseNormalCDF(p:mean:stdDev:)``.
-private func standardNormalQuantile<T: Real>(_ p: T) -> T {
+@inlinable
+func standardNormalQuantile<T: Real>(_ p: T) -> T {
     if p.isNaN { return p }
     if p <= 0 { return -T.infinity }
     if p >= 1 { return T.infinity }
@@ -142,7 +144,8 @@ private func standardNormalQuantile<T: Real>(_ p: T) -> T {
 }
 
 /// Quantile for a lower-tail probability `q` in `(0, 0.5)`.
-private func refinedLowerQuantile<T: Real>(_ q: T) -> T {
+@inlinable
+func refinedLowerQuantile<T: Real>(_ q: T) -> T {
     return halleyRefined(seed: acklamSeed(q), toward: q)
 }
 
@@ -151,7 +154,8 @@ private func refinedLowerQuantile<T: Real>(_ q: T) -> T {
 /// Every call site below establishes a strictly positive lower bound on the
 /// divisor, so `fallback` is unreachable; it exists so the function is total
 /// rather than producing an infinity or NaN from an unchecked division.
-private func guardedQuotient<T: Real>(_ numerator: T, _ denominator: T, fallback: T) -> T {
+@inlinable
+func guardedQuotient<T: Real>(_ numerator: T, _ denominator: T, fallback: T) -> T {
     guard denominator != 0 else { return fallback }
     return numerator / denominator
 }
@@ -168,7 +172,8 @@ private func guardedQuotient<T: Real>(_ numerator: T, _ denominator: T, fallback
 /// here rather than a disposable starting guess — there is nothing to derive them
 /// from. Where a fitted constant is only seeding a bracketed root-finder, prefer
 /// deriving the start instead; see ``inverseRegularizedLowerIncompleteGamma(p:a:)``.
-private func decimal<T: Real>(_ mantissa: Int, over scale: Int) -> T {
+@inlinable
+func decimal<T: Real>(_ mantissa: Int, over scale: Int) -> T {
     return T(mantissa) / T(scale)
 }
 
@@ -177,7 +182,8 @@ private func decimal<T: Real>(_ mantissa: Int, over scale: Int) -> T {
 /// Relative error below `1.15e-9` as published; measured worst case `8.4e-9`
 /// absolute. Used only as a seed — the refinement step below carries it the
 /// rest of the way.
-private func acklamSeed<T: Real>(_ q: T) -> T {
+@inlinable
+func acklamSeed<T: Real>(_ q: T) -> T {
     let a1: T = decimal(-3_969_683_028_665_376, over: 100_000_000_000_000)
     let a2: T = decimal(2_209_460_984_245_205, over: 10_000_000_000_000)
     let a3: T = decimal(-2_759_285_104_469_687, over: 10_000_000_000_000)
@@ -256,7 +262,8 @@ private func acklamSeed<T: Real>(_ q: T) -> T {
 /// precision in a single step. Working in the lower tail lets the residual be
 /// formed from `erfc` directly, avoiding the cancellation that would occur if a
 /// near-one CDF value were subtracted from a near-one probability.
-private func halleyRefined<T: Real>(seed z: T, toward q: T) -> T {
+@inlinable
+func halleyRefined<T: Real>(seed z: T, toward q: T) -> T {
     let half = T(1) / T(2)
     // sqrt(1/2) == 1/sqrt(2) and sqrt(1/(2*pi)) == 1/sqrt(2*pi), computed this
     // way so the values carry the full precision of `T` rather than a truncated

@@ -11,6 +11,44 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### [Unreleased]
 
+**Breaking: seven distribution types are generic over the number type.** `DistributionNormal`,
+`DistributionLogNormal`, `DistributionUniform`, `DistributionTriangular`, `DistributionExponential`,
+`DistributionPareto` and `DistributionWeibull` are now `<T: Real & Sendable>`. A call with a value to infer from,
+such as `DistributionNormal(0, 1)` or `DistributionPareto(scale: 2, shape: 1.5)`, still infers `Double`. Code that
+names one of them without an initial value (a parameter, return type, property or `as?` cast) needs `<Double>`, as
+does a static member such as `DistributionNormal<Double>.fitting(_:)`, and `DistributionNormal()` with no arguments
+has nothing to infer from. Percentile fitting and the Monte Carlo engine remain `Double`. Beta, gamma and PERT are
+not converted yet. `Double` values from `pdf`, `cdf`, `quantile` and seeded draws are unchanged, apart from the
+triangular fix below.
+
+**Breaking for generic callers: `DistributionRandom.T` no longer implies `BinaryFloatingPoint`.** Generic code
+that converts a drawn value to `Double` or `Float` must add the constraint.
+
+**Generics: the sampling functions need only `Real`.** The uniform helpers, Box-Muller, and the normal, log-normal,
+uniform, exponential, gamma, beta, t, F, chi-squared, inverse-gamma, geometric, logistic, Pareto, Rayleigh and
+Weibull samplers, with the default inverse-transform sampler. The uniform is still drawn as a `Double`; it is then
+built exactly in `T` and the rest is computed in `T`. Seeded `Double` and `Float` streams were compared before and
+after and are identical. The ready-made `Distribution…` types are still `Double`. No decimal type exists in the
+package, so nothing here shows that one would be accurate.
+
+**Fixed: the triangular sampler rounded its uniform down to a millionth.** `triangularDistribution` and
+`ProbabilisticDriver.triangular` could return at most about a million distinct values, and every uniform below 1e-6
+became exactly zero, so the draw was the lower bound. The uniform is now used at full precision, and a draw agrees
+with `DistributionTriangular.quantile` at the same point. Seeded triangular streams change in the sixth significant
+digit; no other stream is affected.
+
+**Performance: sampling and the normal functions are `@inlinable`.** A generic function that is not inlinable runs
+unspecialized when called from another package, which made exponential, gamma and beta draws from outside the
+library far slower than their arithmetic, and would have done the same to the newly generic types. The samplers for
+uniform, normal, log-normal, exponential, gamma and beta, Box-Muller, `normalCDF`, `logNormalCDF`,
+`inverseNormalCDF` and the two generic types can now be specialized by the caller. Seeded `Double` and `Float`
+outputs are unchanged. Their implementations are now part of what client packages compile against.
+
+**Fixed: the geometric distribution answered 1 for very small success probabilities.** Below about 5.5e-17 in
+`Double` (3e-8 in `Float`), `1 - p` rounds to 1, so `distributionGeometric` and `DistributionGeometric.quantile`
+returned 1 where the typical answer is near `1/p`, and `cdf` returned 0. All four paths now use `log(1 + (-p))`.
+A quantile past `Int.max` saturates there. For ordinary `p`, `pmf` and `cdf` can differ in the last digits.
+
 ### [3.0.0-alpha.21] - 2026-12-05
 
 **Source-breaking in a few places, listed first.** The release removes `BinaryFloatingPoint` from many money paths,

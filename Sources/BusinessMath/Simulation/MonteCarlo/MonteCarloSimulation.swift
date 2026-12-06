@@ -997,11 +997,11 @@ public struct MonteCarloSimulation: Sendable {
 				return false  // Custom sampler, not GPU-compatible
 			}
 			// Check if distribution is one of the supported types
-			if !(dist is DistributionNormal ||
-				 dist is DistributionUniform ||
-				 dist is DistributionTriangular ||
-				 dist is DistributionExponential ||
-				 dist is DistributionLogNormal) {
+			if !(dist is DistributionNormal<Double> ||
+				 dist is DistributionUniform<Double> ||
+				 dist is DistributionTriangular<Double> ||
+				 dist is DistributionExponential<Double> ||
+				 dist is DistributionLogNormal<Double>) {
 				return false
 			}
 
@@ -1021,7 +1021,7 @@ public struct MonteCarloSimulation: Sendable {
 			// states the requirement in one place and not the other. Declining here routes the
 			// model to the CPU sampler, which refuses it loudly, instead of to a kernel that
 			// answers quietly and wrongly.
-			if let triangular = dist as? DistributionTriangular {
+			if let triangular = dist as? DistributionTriangular<Double> {
 				guard triangular.low.isFinite, triangular.high.isFinite, triangular.base.isFinite,
 					  triangular.low <= triangular.high,
 					  triangular.base >= triangular.low,
@@ -1053,19 +1053,19 @@ public struct MonteCarloSimulation: Sendable {
 				return nil  // Custom sampler
 			}
 
-			if let normal = dist as? DistributionNormal {
+			if let normal = dist as? DistributionNormal<Double> {
 				// Normal distribution: type = 0
 				configs.append((type: 0, params: (Float(normal.mean), Float(normal.stdDev), 0.0)))
-			} else if let uniform = dist as? DistributionUniform {
+			} else if let uniform = dist as? DistributionUniform<Double> {
 				// Uniform distribution: type = 1
 				configs.append((type: 1, params: (Float(uniform.min), Float(uniform.max), 0.0)))
-			} else if let triangular = dist as? DistributionTriangular {
+			} else if let triangular = dist as? DistributionTriangular<Double> {
 				// Triangular distribution: type = 2
 				configs.append((type: 2, params: (Float(triangular.low), Float(triangular.high), Float(triangular.base))))
-			} else if let exponential = dist as? DistributionExponential {
+			} else if let exponential = dist as? DistributionExponential<Double> {
 				// Exponential distribution: type = 3
 				configs.append((type: 3, params: (Float(exponential.λ), 0.0, 0.0)))
-			} else if let lognormal = dist as? DistributionLogNormal {
+			} else if let lognormal = dist as? DistributionLogNormal<Double> {
 				// Lognormal distribution: type = 4
 				configs.append((type: 4, params: (Float(lognormal.logMean), Float(lognormal.logStdDev), 0.0)))
 			} else {

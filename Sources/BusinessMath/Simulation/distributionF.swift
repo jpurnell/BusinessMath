@@ -69,7 +69,7 @@ import OSLog
 /// print(invalid.isNaN)  // true
 /// ```
 @available(macOS 11.0, *)
-public func distributionF<T: Real>(df1: Int, df2: Int, seed: UInt64? = nil) -> T where T: BinaryFloatingPoint {
+public func distributionF<T: Real>(df1: Int, df2: Int, seed: UInt64? = nil) -> T {
 	if let seed {
 		var generator = DeterministicRNG(seed: seed)
 		return distributionF(df1: df1, df2: df2, using: &generator)
@@ -96,7 +96,7 @@ public func distributionF<T: Real>(df1: Int, df2: Int, seed: UInt64? = nil) -> T
 ///   - generator: The random source. Advanced by a data-dependent number of draws.
 /// - Returns: A random value sampled from the F(df1, df2) distribution, or NaN if df1 ≤ 0 or df2 ≤ 0
 @available(macOS 11.0, *)
-public func distributionF<T: Real, G: RandomNumberGenerator>(df1: Int, df2: Int, using generator: inout G) -> T where T: BinaryFloatingPoint {
+public func distributionF<T: Real, G: RandomNumberGenerator>(df1: Int, df2: Int, using generator: inout G) -> T {
 	// F-distribution is undefined for df1 ≤ 0 or df2 ≤ 0
 	guard df1 > 0, df2 > 0 else {
 		return T.nan

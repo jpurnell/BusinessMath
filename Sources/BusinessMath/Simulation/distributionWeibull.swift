@@ -54,7 +54,8 @@ import Numerics
 /// // Model exponential failure (constant rate)
 /// let constantRate: Double = distributionWeibull(shape: 1.0, scale: 500.0)
 /// ```
-public func distributionWeibull<T: Real>(shape: T, scale: T, quantileAt u: Double) -> T where T: BinaryFloatingPoint {
+@inlinable
+public func distributionWeibull<T: Real>(shape: T, scale: T, quantileAt u: Double) -> T {
 	// Validate parameters - return NaN for invalid inputs
 	guard shape > T(0), !shape.isNaN, shape.isFinite else { return T.nan }
 	guard scale > T(0), !scale.isNaN, scale.isFinite else { return T.nan }
@@ -118,19 +119,19 @@ public func distributionWeibull<T: Real>(shape: T, scale: T, quantileAt u: Doubl
 /// let constantRate = DistributionWeibull(shape: 1.0, scale: 5000.0)
 /// let mtbf = constantRate.random()  // Mean time between failures
 /// ```
-public struct DistributionWeibull: DistributionRandom, Sendable {
+public struct DistributionWeibull<T: Real & Sendable>: DistributionRandom, Sendable {
 	/// The shape parameter k (k > 0)
 	///
 	/// Controls the failure rate behavior:
 	/// - k < 1: Decreasing failure rate
 	/// - k = 1: Constant failure rate
 	/// - k > 1: Increasing failure rate
-	let shape: Double
+	@usableFromInline let shape: T
 
 	/// The scale parameter λ (λ > 0)
 	///
 	/// Controls the spread of the distribution
-	let scale: Double
+	@usableFromInline let scale: T
 
 	/// Creates a new instance of `DistributionWeibull` with the specified shape and scale parameters.
 	///
@@ -139,7 +140,8 @@ public struct DistributionWeibull: DistributionRandom, Sendable {
 	///   - scale: The scale parameter λ (λ > 0)
 	///
 	/// - Precondition: Both shape and scale must be positive
-	public init(shape: Double, scale: Double) {
+	@inlinable
+	public init(shape: T, scale: T) {
 		guard shape > 0 else {
 			preconditionFailure("Weibull distribution shape parameter must be positive")
 		}
@@ -153,7 +155,8 @@ public struct DistributionWeibull: DistributionRandom, Sendable {
 	/// Generates a random value from the Weibull distribution.
 	///
 	/// - Returns: A random value sampled from Weibull(k, λ), a non-negative value
-	public func random() -> Double {
+	@inlinable
+	public func random() -> T {
 		return distributionWeibull(shape: shape, scale: scale)
 	}
 
@@ -162,7 +165,8 @@ public struct DistributionWeibull: DistributionRandom, Sendable {
 	/// This is an alias for `random()` to conform to the `DistributionRandom` protocol.
 	///
 	/// - Returns: The next random value sampled from Weibull(k, λ), a non-negative value
-	public func next() -> Double {
+	@inlinable
+	public func next() -> T {
 		return random()
 	}
 }
@@ -175,7 +179,8 @@ extension DistributionWeibull: SeedableDistribution {
 	///
 	/// - Parameter generator: The random source for the single uniform draw.
 	/// - Returns: A random value sampled from Weibull(k, λ), a non-negative value
-	public func next<G: RandomNumberGenerator>(using generator: inout G) -> Double {
+	@inlinable
+	public func next<G: RandomNumberGenerator>(using generator: inout G) -> T {
 		return distributionWeibull(shape: shape, scale: scale, using: &generator)
 	}
 }
@@ -189,40 +194,43 @@ extension DistributionWeibull: ContinuousDistribution {
 	///
 	/// - Parameter x: Any finite value.
 	/// - Returns: The density, zero outside the support.
-	public func pdf(_ x: Double) -> Double {
+	@inlinable
+	public func pdf(_ x: T) -> T {
 		guard x.isFinite else { return 0 }
-		guard shape > 0, scale > 0 else { return Double.nan }
+		guard shape > 0, scale > 0 else { return T.nan }
 		guard x > 0 else {
 			if shape > 1 { return 0 }
-			return shape == 1 ? 1 / scale : Double.infinity
+			return shape == 1 ? 1 / scale : T.infinity
 		}
 		let ratio = x / scale
-		let logDensity = Double.log(shape / scale) + (shape - 1) * Double.log(ratio)
-			- Double.pow(ratio, shape)
-		return Double.exp(logDensity)
+		let logDensity = T.log(shape / scale) + (shape - 1) * T.log(ratio)
+			- T.pow(ratio, shape)
+		return T.exp(logDensity)
 	}
 
 	/// P(X ≤ x) = 1 − exp(−(x/scale)^shape).
-	public func cdf(_ x: Double) -> Double {
-		guard !x.isNaN else { return Double.nan } // NaN in, NaN out — no point on the line, so no probability. ``ContinuousDistribution/cdf(_:)``
-		guard shape > 0, scale > 0 else { return Double.nan }
+	@inlinable
+	public func cdf(_ x: T) -> T {
+		guard !x.isNaN else { return T.nan } // NaN in, NaN out — no point on the line, so no probability. ``ContinuousDistribution/cdf(_:)``
+		guard shape > 0, scale > 0 else { return T.nan }
 		guard x > 0 else { return 0 }
 		let ratio = x / scale
-		let raised = Double.pow(ratio, shape)
+		let raised = T.pow(ratio, shape)
 		// expMinusOne, not `1 - exp`: see ``exponentialCDF(_:λ:)``.
-		return -Double.expMinusOne(-raised)
+		return -T.expMinusOne(-raised)
 	}
 
 	/// The value at which the CDF equals `p`: scale · (−ln(1 − p))^(1/shape).
-	public func quantile(_ p: Double) -> Double {
-		guard !p.isNaN else { return Double.nan } // NaN in, NaN out — no probability, so no value. ``ContinuousDistribution/quantile(_:)``
-		guard shape > 0, scale > 0 else { return Double.nan }
-		guard p < 1 else { return Double.infinity }
+	@inlinable
+	public func quantile(_ p: T) -> T {
+		guard !p.isNaN else { return T.nan } // NaN in, NaN out — no probability, so no value. ``ContinuousDistribution/quantile(_:)``
+		guard shape > 0, scale > 0 else { return T.nan }
+		guard p < 1 else { return T.infinity }
 		// log(onePlus: -p), not log(1 - p): for small p the subtraction rounds the
 		// argument to 1 and the log to zero.
-		let negativeLog = -Double.log(onePlus: -p)
+		let negativeLog = -T.log(onePlus: -p)
 		let exponent = 1 / shape
-		return scale * Double.pow(negativeLog, exponent)
+		return scale * T.pow(negativeLog, exponent)
 	}
 }
 
@@ -244,7 +252,8 @@ extension DistributionWeibull: ContinuousDistribution {
 ///   - scale: The scale parameter.
 ///   - seed: The stream to draw from, or `nil` to draw unseeded.
 /// - Returns: A value distributed as Weibull.
-public func distributionWeibull<T: Real>(shape: T, scale: T, seed: UInt64? = nil) -> T where T: BinaryFloatingPoint {
+@inlinable
+public func distributionWeibull<T: Real>(shape: T, scale: T, seed: UInt64? = nil) -> T {
 	if let seed {
 		var generator = DeterministicRNG(seed: seed)
 		return distributionWeibull(shape: shape, scale: scale, using: &generator)
@@ -267,7 +276,8 @@ public func distributionWeibull<T: Real>(shape: T, scale: T, seed: UInt64? = nil
 ///   - scale: The scale parameter.
 ///   - generator: The random source. Advanced by exactly one draw.
 /// - Returns: A value distributed as Weibull.
-public func distributionWeibull<T: Real, G: RandomNumberGenerator>(shape: T, scale: T, using generator: inout G) -> T where T: BinaryFloatingPoint {
+@inlinable
+public func distributionWeibull<T: Real, G: RandomNumberGenerator>(shape: T, scale: T, using generator: inout G) -> T {
 	let u: Double = openUnitUniform(Double.self, using: &generator)
 	return distributionWeibull(shape: shape, scale: scale, quantileAt: u)
 }

@@ -40,13 +40,14 @@ import OSLog
 ///   let randomValue: Double = triangularDistribution(low: lowerBound, high: upperBound, base: mode)
 ///   // randomValue will be a random number generated from the triangular distribution with parameters a = 0.0, b = 10.0, and c = 5.0
 
+@inlinable
 public func triangularDistribution<T: Real>(low a: T, high b: T, base c: T, _ uSeed: Double = openUnitUniform()) -> T { // stochastic:exempt — the uniform arguments default to fresh draws; pass them explicitly for reproducibility
 	// Validate parameters - return NaN for invalid inputs
 	guard !a.isNaN, !b.isNaN, !c.isNaN else { return T.nan }
 	guard a.isFinite, b.isFinite, c.isFinite else { return T.nan }
 	guard a <= b else { return T.nan }  // low must be < high
 	// `uSeed` is the public fourth parameter and was the only one of the four not screened
-	// in this block — and it is the one that reaches `Int(uSeed * 1_000_000)` below, where a
+	// in this block — and it is the one that reached an `Int(uSeed * 1_000_000)` conversion (since removed), where a
 	// `nan`, an infinity, or simply `1e300` **traps**: the caller is told nothing at all
 	// because the process ends. Screened against its documented domain rather than merely
 	// for finiteness, because a finite `uSeed` outside [0, 1] is the worse failure — a
@@ -56,16 +57,17 @@ public func triangularDistribution<T: Real>(low a: T, high b: T, base c: T, _ uS
 	guard b > a else { return a }  // degenerate case: single point
 
     let fc = (c - a) / (b - a) // fp-safety:disable — guarded by b > a above
-	// Convert Double seed to type T with high precision (6 decimal places)
-	let uInt = Int(uSeed * 1_000_000)
-	let u = T(uInt) / T(1_000_000) // fp-safety:disable — constant 1_000_000
+	// The seed is used at full precision. It used to be rounded down to a millionth here,
+	// which limited the sampler to about a million distinct values and sent every draw below
+	// 1e-6 to exactly zero.
+	let u: T = realValue(of: uSeed)
 	// `u > 0` was the whole defect and it guarded nothing. `uSeed` is screened to [0, 1]
 	// three guards above, so `u` is never negative and the only value the extra clause
 	// excluded was exactly zero — which then fell to the `else` arm and returned
 	// `high − √((high−low)(high−base))`: **2.9289 for [0, 10] with a mode of 5**, where the
 	// inverse CDF at zero is the lower bound, 0. A plausible interior value, inside the
 	// support, with nothing to mark it wrong. Reachable twice over — `uSeed` is public and
-	// documented as accepting 0, and the quantisation on the line above sends every draw
+	// documented as accepting 0, and the quantisation that used to sit below sent every draw
 	// below 1e-6 to exactly zero, so an unseeded run hits it about once per million.
 	//
 	// Written as `u < fc` alone, both arms answer `a` at zero, which is why no third branch
@@ -86,17 +88,18 @@ public func triangularDistribution<T: Real>(low a: T, high b: T, base c: T, _ uS
 ///
 /// The triangular distribution is useful in simulation when you know the minimum, maximum,
 /// and most likely value but don't have enough data for more complex distributions.
-public struct DistributionTriangular: DistributionRandom, Sendable {
-	let low: Double
-	let high: Double
-	let base: Double
+public struct DistributionTriangular<T: Real & Sendable>: DistributionRandom, Sendable {
+	@usableFromInline let low: T
+	@usableFromInline let high: T
+	@usableFromInline let base: T
 
 	/// Creates a triangular distribution generator.
 	/// - Parameters:
 	///   - low: Lower bound of the distribution
 	///   - high: Upper bound of the distribution
 	///   - base: Mode (most likely value) within [low, high]
-	public init(low: Double, high: Double, base: Double) {
+	@inlinable
+	public init(low: T, high: T, base: T) {
 		self.low = low
 		self.high = high
 		self.base = base
@@ -104,13 +107,15 @@ public struct DistributionTriangular: DistributionRandom, Sendable {
 
 	/// Generates a random value from the triangular distribution.
 	/// - Returns: A random Double from the triangular distribution
-	public func random() -> Double {
+	@inlinable
+	public func random() -> T {
 		triangularDistribution(low: low, high: high, base: base)
 	}
 
 	/// Generates the next random value from the triangular distribution.
 	/// - Returns: A random Double from the triangular distribution
-	public func next() -> Double {
+	@inlinable
+	public func next() -> T {
 		return random()
 	}
 }
@@ -123,7 +128,8 @@ extension DistributionTriangular: SeedableDistribution {
 	///
 	/// - Parameter generator: The random source for the uniform draw.
 	/// - Returns: A random Double from the triangular distribution
-	public func next<G: RandomNumberGenerator>(using generator: inout G) -> Double {
+	@inlinable
+	public func next<G: RandomNumberGenerator>(using generator: inout G) -> T {
 		return triangularDistribution(low: low, high: high, base: base, openUnitUniform(Double.self, using: &generator))
 	}
 }
@@ -137,10 +143,11 @@ extension DistributionTriangular: ContinuousDistribution {
 	///
 	/// - Parameter x: Any finite value.
 	/// - Returns: The density, zero outside the support.
-	public func pdf(_ x: Double) -> Double {
+	@inlinable
+	public func pdf(_ x: T) -> T {
 		guard x.isFinite else { return 0 }
 		let a = low, b = high, c = base
-		guard b > a, c >= a, c <= b else { return Double.nan }
+		guard b > a, c >= a, c <= b else { return T.nan }
 		guard x >= a, x <= b else { return 0 }
 		let span = b - a
 		if x < c {
@@ -160,10 +167,11 @@ extension DistributionTriangular: ContinuousDistribution {
 	///
 	/// Two parabolic arcs meeting at the mode, where the CDF equals
 	/// `(base − low) / (high − low)`.
-	public func cdf(_ x: Double) -> Double {
-		guard !x.isNaN else { return Double.nan } // NaN in, NaN out — no point on the line, so no probability. ``ContinuousDistribution/cdf(_:)``
+	@inlinable
+	public func cdf(_ x: T) -> T {
+		guard !x.isNaN else { return T.nan } // NaN in, NaN out — no point on the line, so no probability. ``ContinuousDistribution/cdf(_:)``
 		let a = low, b = high, c = base
-		guard b > a, c >= a, c <= b else { return Double.nan }
+		guard b > a, c >= a, c <= b else { return T.nan }
 		if x <= a { return 0 }
 		if x >= b { return 1 }
 
@@ -194,14 +202,13 @@ extension DistributionTriangular: ContinuousDistribution {
 
 	/// The value at which the CDF equals `p`.
 	///
-	/// Exact, where ``next(using:)`` quantises its uniform to a millionth. The two
-	/// therefore differ in the last few digits — both are correct triangular draws,
-	/// and this one is the better of the two. The sampler keeps its quantisation so
-	/// that existing seeded streams are unchanged.
-	public func quantile(_ p: Double) -> Double {
-		guard !p.isNaN else { return Double.nan } // NaN in, NaN out — no probability, so no value. ``ContinuousDistribution/quantile(_:)``
+	/// ``next(using:)`` inverts the same function at a uniform it draws, so a draw and
+	/// this method agree at the same point.
+	@inlinable
+	public func quantile(_ p: T) -> T {
+		guard !p.isNaN else { return T.nan } // NaN in, NaN out — no probability, so no value. ``ContinuousDistribution/quantile(_:)``
 		let a = low, b = high, c = base
-		guard b > a, c >= a, c <= b else { return Double.nan }
+		guard b > a, c >= a, c <= b else { return T.nan }
 
 		let width = b - a
 		let modeFraction = (c - a) / width

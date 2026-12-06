@@ -153,7 +153,7 @@ public struct DistributionMVLogNormal: Sendable {
 	///
 	/// - Parameter index: Which component, in `0..<dimension`.
 	/// - Returns: The margin, or `nil` if the index is out of range.
-	public func marginal(_ index: Int) -> DistributionLogNormal? {
+	public func marginal(_ index: Int) -> DistributionLogNormal<Double>? {
 		guard index >= 0, index < logMeans.count else { return nil }
 		return DistributionLogNormal(logMeans[index], logStandardDeviations[index])
 	}

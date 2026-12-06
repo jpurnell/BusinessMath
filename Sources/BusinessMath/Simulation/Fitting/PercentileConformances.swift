@@ -15,7 +15,7 @@ import Numerics
 
 // MARK: - Normal — PsiNormalAlt
 
-extension DistributionNormal: PercentileParameterisable {
+extension DistributionNormal: PercentileParameterisable where T == Double {
 
 	/// `mean` and `stdDev`, matching the initialiser's order.
 	public static var parameterNames: [String] { ["mean", "stdDev"] }
@@ -76,7 +76,7 @@ extension DistributionNormal: PercentileParameterisable {
 
 // MARK: - Lognormal — PsiLogNormalAlt
 
-extension DistributionLogNormal: PercentileParameterisable {
+extension DistributionLogNormal: PercentileParameterisable where T == Double {
 
 	/// The parameters are those of the **log**, which is the parameterisation every
 	/// reference uses and the one the initialiser takes.
@@ -126,7 +126,7 @@ extension DistributionLogNormal: PercentileParameterisable {
 
 // MARK: - Exponential — PsiExponentialAlt
 
-extension DistributionExponential: PercentileParameterisable {
+extension DistributionExponential: PercentileParameterisable where T == Double {
 
 	/// The canonical parameters, in the order ``make(parameters:)`` takes them.
 	public static var parameterNames: [String] { ["rate"] }
@@ -136,7 +136,7 @@ extension DistributionExponential: PercentileParameterisable {
 	/// - Parameter parameters: One value per ``parameterNames`` entry.
 	/// - Returns: The distribution, or `nil` if the parameters fall outside the
 	///   family's support — which the solve reads as a step to back out of.
-	public static func make(parameters: [Double]) -> DistributionExponential? {
+	public static func make(parameters: [Double]) -> DistributionExponential<Double>? {
 		guard parameters.count == 1, parameters[0] > 0, parameters[0].isFinite else { return nil }
 		return DistributionExponential(parameters[0])
 	}
@@ -160,7 +160,7 @@ extension DistributionExponential: PercentileParameterisable {
 
 // MARK: - Weibull — PsiWeibullAlt
 
-extension DistributionWeibull: PercentileParameterisable {
+extension DistributionWeibull: PercentileParameterisable where T == Double {
 
 	/// The canonical parameters, in the order ``make(parameters:)`` takes them.
 	public static var parameterNames: [String] { ["shape", "scale"] }
@@ -170,7 +170,7 @@ extension DistributionWeibull: PercentileParameterisable {
 	/// - Parameter parameters: One value per ``parameterNames`` entry.
 	/// - Returns: The distribution, or `nil` if the parameters fall outside the
 	///   family's support — which the solve reads as a step to back out of.
-	public static func make(parameters: [Double]) -> DistributionWeibull? {
+	public static func make(parameters: [Double]) -> DistributionWeibull<Double>? {
 		guard parameters.count == 2 else { return nil }
 		guard parameters[0] > 0, parameters[0].isFinite else { return nil }
 		guard parameters[1] > 0, parameters[1].isFinite else { return nil }
@@ -274,7 +274,7 @@ extension DistributionCauchy: PercentileParameterisable {
 
 // MARK: - Pareto — PsiParetoAlt
 
-extension DistributionPareto: PercentileParameterisable {
+extension DistributionPareto: PercentileParameterisable where T == Double {
 
 	/// The canonical parameters, in the order ``make(parameters:)`` takes them.
 	public static var parameterNames: [String] { ["scale", "shape"] }
@@ -284,7 +284,7 @@ extension DistributionPareto: PercentileParameterisable {
 	/// - Parameter parameters: One value per ``parameterNames`` entry.
 	/// - Returns: The distribution, or `nil` if the parameters fall outside the
 	///   family's support — which the solve reads as a step to back out of.
-	public static func make(parameters: [Double]) -> DistributionPareto? {
+	public static func make(parameters: [Double]) -> DistributionPareto<Double>? {
 		guard parameters.count == 2 else { return nil }
 		guard parameters[0] > 0, parameters[0].isFinite else { return nil }
 		guard parameters[1] > 0, parameters[1].isFinite else { return nil }
@@ -532,7 +532,7 @@ extension DistributionPareto2: PercentileParameterisable {
 
 // MARK: PsiTriangularAlt
 
-extension DistributionTriangular: PercentileParameterisable {
+extension DistributionTriangular: PercentileParameterisable where T == Double {
 
 	/// Minimum, maximum, then the mode — the initialiser's own order.
 	public static var parameterNames: [String] { ["min", "max", "likely"] }
@@ -541,7 +541,7 @@ extension DistributionTriangular: PercentileParameterisable {
 	///
 	/// - Parameter parameters: `min`, `max`, `likely`.
 	/// - Returns: The distribution, or `nil` unless `min < likely < max`.
-	public static func make(parameters: [Double]) -> DistributionTriangular? {
+	public static func make(parameters: [Double]) -> DistributionTriangular<Double>? {
 		guard parameters.count == 3 else { return nil }
 		let low = parameters[0], high = parameters[1], mode = parameters[2]
 		guard low.isFinite, high.isFinite, mode.isFinite else { return nil }
@@ -585,7 +585,7 @@ extension DistributionTriangular: PercentileParameterisable {
 
 // MARK: PsiUniformAlt
 
-extension DistributionUniform: PercentileParameterisable {
+extension DistributionUniform: PercentileParameterisable where T == Double {
 
 	/// The two bounds.
 	public static var parameterNames: [String] { ["min", "max"] }
@@ -594,7 +594,7 @@ extension DistributionUniform: PercentileParameterisable {
 	///
 	/// - Parameter parameters: `min` then `max`.
 	/// - Returns: The distribution, or `nil` if the range has no width.
-	public static func make(parameters: [Double]) -> DistributionUniform? {
+	public static func make(parameters: [Double]) -> DistributionUniform<Double>? {
 		guard parameters.count == 2 else { return nil }
 		guard parameters[0].isFinite, parameters[1].isFinite else { return nil }
 		guard parameters[1] > parameters[0] else { return nil }
@@ -886,7 +886,7 @@ extension DistributionInverseGaussian: PercentileParameterisable {
 
 // MARK: - PsiTriangGen
 
-public extension DistributionTriangular {
+public extension DistributionTriangular where T == Double {
 
 	/// A triangular distribution stated by two percentiles and its mode, rather than
 	/// by its bounds.
@@ -927,7 +927,7 @@ public extension DistributionTriangular {
 	///   reached by a distribution with that mode.
 	static func generalised(lowerPercentile: (p: Double, value: Double),
 							mode: Double,
-							upperPercentile: (p: Double, value: Double)) throws -> DistributionTriangular {
+							upperPercentile: (p: Double, value: Double)) throws -> DistributionTriangular<Double> {
 		guard lowerPercentile.p > 0, lowerPercentile.p < 1,
 			  upperPercentile.p > 0, upperPercentile.p < 1 else {
 			throw ParameterFitError.invalidConstraint("percentiles must lie strictly inside (0, 1)")

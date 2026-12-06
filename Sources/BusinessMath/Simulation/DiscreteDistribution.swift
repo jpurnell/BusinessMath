@@ -72,7 +72,7 @@ extension DiscreteDistribution {
 	/// - Returns: The drawn outcome, as an exactly-representable integral value.
 	public func next<G: RandomNumberGenerator>(using generator: inout G) -> T {
 		let uniform = Double.openUnitRandom(using: &generator)
-		let outcome = quantile(T(uniform))
+		let outcome = quantile(realValue(of: uniform))
 		return T(outcome)
 	}
 
@@ -82,7 +82,7 @@ extension DiscreteDistribution {
 	/// same law as `next(using:)` and differs only in where the randomness comes
 	/// from; prefer the seeded form anywhere the result has to be reproducible.
 	public func next() -> T {
-		let outcome = quantile(T(Double.openUnitRandom()))
+		let outcome = quantile(realValue(of: Double.openUnitRandom()))
 		return T(outcome)
 	}
 }

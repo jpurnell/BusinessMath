@@ -33,7 +33,7 @@ import Numerics
 ///   let randomValue: Double = distributionGeometric(probabilityOfSuccess, seed: 42)
 ///   // The same value on every run.
 ///   ```
-public func distributionGeometric<T: Real>(_ p: T, seed: UInt64? = nil) -> T where T: BinaryFloatingPoint {
+public func distributionGeometric<T: Real>(_ p: T, seed: UInt64? = nil) -> T {
 	if let seed {
 		var generator = DeterministicRNG(seed: seed)
 		return distributionGeometric(p, using: &generator)
@@ -53,7 +53,7 @@ public func distributionGeometric<T: Real>(_ p: T, seed: UInt64? = nil) -> T whe
 ///   - p: The probability of success on each trial (0 < p ≤ 1).
 ///   - generator: The random source. Advanced by exactly one draw.
 /// - Returns: The number of trials until the first success, or `NaN` if `p` is out of range.
-public func distributionGeometric<T: Real, G: RandomNumberGenerator>(_ p: T, using generator: inout G) -> T where T: BinaryFloatingPoint {
+public func distributionGeometric<T: Real, G: RandomNumberGenerator>(_ p: T, using generator: inout G) -> T {
 	// Validate parameters - return NaN for invalid inputs
 	guard p > T(0), p <= T(1), !p.isNaN, p.isFinite else { return T.nan }
 
@@ -71,8 +71,9 @@ public func distributionGeometric<T: Real, G: RandomNumberGenerator>(_ p: T, usi
 	// was reachable until `distributionUniform` stopped rounding the draw down onto a
 	// lattice, which sent one draw in ten million to zero. The comment here used to claim
 	// the code passed `1-U` to avoid `log(0)`; it never did.
-	let oneMinusP = T(1) - p
-	let logOneMinusP = T.log(oneMinusP)
+	// `log(onePlus:)`, not `log(1 - p)`: below about half the type's epsilon `1 - p` is 1,
+	// its log is 0, and every draw came out as 1.
+	let logOneMinusP = T.log(onePlus: -p)
 
 	// Prevent division by zero for p very close to 1
 	guard logOneMinusP < T(0) else { return T(1) }
@@ -80,7 +81,8 @@ public func distributionGeometric<T: Real, G: RandomNumberGenerator>(_ p: T, usi
 	// ceil(ln(1-U) / ln(1-p)), with ln(U) in place of ln(1-U): U and 1-U have the same
 	// distribution, so the substitution is a free one.
 	let result = T.log(u) / logOneMinusP
-	return T(max(1, Int(result.rounded(.up))))
+	let trials: T = result.rounded(.up)
+	return trials > T(1) ? trials : T(1)
 }
 
 /// A geometric distribution generator for modeling number of trials until first success.
@@ -163,7 +165,8 @@ extension DistributionGeometric: DiscreteDistribution {
 		guard k >= 1 else { return 0 }
 		if p == 1 { return k == 1 ? 1 : 0 }
 		let failures = Double(k - 1)
-		let survival = Double.pow(1 - p, failures)
+		let logSurvival: Double = failures * Double.log(onePlus: -p)
+		let survival = Double.exp(logSurvival)
 		return survival * p
 	}
 
@@ -172,8 +175,8 @@ extension DistributionGeometric: DiscreteDistribution {
 		guard p > 0, p <= 1 else { return Double.nan } // unreachable: `init(_:)` refuses every `p` outside (0, 1]
 		guard k >= 1 else { return 0 }
 		if p == 1 { return 1 }
-		let survival = Double.pow(1 - p, Double(k))
-		return 1 - survival
+		let logSurvival: Double = Double(k) * Double.log(onePlus: -p)
+		return -Double.expMinusOne(logSurvival)
 	}
 
 	/// The smallest `k` with `cdf(k) >= q`: ⌈ln(1 − q) / ln(1 − p)⌉.
@@ -218,9 +221,11 @@ extension DistributionGeometric: DiscreteDistribution {
 		guard complement > 0 else { return Int.max }
 
 		let numerator = Double.log(complement)
-		let denominator = Double.log(1 - p)
+		let denominator = Double.log(onePlus: -p)
 		guard denominator < 0 else { return 1 }
 		let raw = numerator / denominator
+		// `Double(Int.max)` is 2^63, one past the largest Int, so this must be strict.
+		guard raw < Double(Int.max) else { return Int.max }
 		return Swift.max(1, Int(raw.rounded(.up)))
 	}
 

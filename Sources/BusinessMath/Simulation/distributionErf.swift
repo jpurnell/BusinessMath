@@ -39,7 +39,7 @@ public struct DistributionErf: ContinuousDistribution, Sendable {
 	public let h: Double
 
 	/// The equivalent normal, which owns the mathematics.
-	private let normal: DistributionNormal
+	private let normal: DistributionNormal<Double>
 
 	/// Creates an error-function distribution.
 	///
