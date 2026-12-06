@@ -32,6 +32,7 @@ import Numerics
 ///   let randomValue: Double = distributionGamma(r: shapeParameter, λ: rateParameter, seed: 42)
 ///   // Same value on every run.
 ///   ```
+@inlinable
 public func distributionGamma<T: Real>(r: Int, λ: T, seed: UInt64? = nil) -> T {
 	if let seed {
 		var generator = DeterministicRNG(seed: seed)
@@ -53,6 +54,7 @@ public func distributionGamma<T: Real>(r: Int, λ: T, seed: UInt64? = nil) -> T 
 ///   - λ: The rate parameter (λ > 0).
 ///   - generator: The random source. Advanced by exactly `r` draws.
 /// - Returns: A Gamma(r, λ) variate, or `NaN` if `r <= 0` or `λ` is not a positive finite value.
+@inlinable
 public func distributionGamma<T: Real, G: RandomNumberGenerator>(r: Int, λ: T, using generator: inout G) -> T {
 	// Validate parameters - return NaN for invalid inputs
 	guard r > 0 else { return T.nan }
@@ -88,6 +90,7 @@ public func distributionGamma<T: Real, G: RandomNumberGenerator>(r: Int, λ: T, 
 ///     (the default) draws from system entropy and is non-reproducible by contract — use
 ///     `seed:` or ``gammaVariate(shape:scale:using:)`` when reproducibility matters.
 /// - Returns: A random value from Gamma(shape, scale)
+@inlinable
 public func gammaVariate<T: Real>(shape: T, scale: T, seed: UInt64? = nil) -> T {
 	if let seed {
 		var generator = DeterministicRNG(seed: seed)
@@ -111,6 +114,7 @@ public func gammaVariate<T: Real>(shape: T, scale: T, seed: UInt64? = nil) -> T 
 ///   - generator: The random source for every uniform draw; a seeded generator makes the
 ///     returned stream fully reproducible.
 /// - Returns: A random value from Gamma(shape, scale)
+@inlinable
 public func gammaVariate<T: Real, G: RandomNumberGenerator>(shape: T, scale: T, using generator: inout G) -> T {
 	guard shape > T(0) && scale > T(0) else {
 		preconditionFailure("Gamma shape and scale must be positive")

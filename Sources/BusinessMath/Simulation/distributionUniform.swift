@@ -27,6 +27,7 @@ import Numerics
 ///   let randomValue: Double = distributionUniform()
 ///   // randomValue will be a uniform random number between 0.0 and 1.0
 ///   ```
+@inlinable
 public func distributionUniform<T: Real>(_ randomSeed: Double = openUnitUniform()) -> T { // stochastic:exempt — the uniform arguments default to fresh draws; pass them explicitly for reproducibility
 	return realValue(of: randomSeed)
 }
@@ -51,6 +52,7 @@ public func distributionUniform<T: Real>(_ randomSeed: Double = openUnitUniform(
 ///   let randomValue: Double = distributionUniform(min: lowerBound, max: upperBound)
 ///   // randomValue will be a uniform random number between 5.0 and 10.0
 ///   ```
+@inlinable
 public func distributionUniform<T: Real>(min l: T, max h: T, _ randomSeed: Double = openUnitUniform()) -> T { // stochastic:exempt — the uniform arguments default to fresh draws; pass them explicitly for reproducibility
     let lower = T.minimum(l, h)
     let upper = T.maximum(l, h)

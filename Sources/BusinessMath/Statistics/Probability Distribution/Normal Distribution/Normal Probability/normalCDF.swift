@@ -82,6 +82,7 @@ import Numerics
 ///
 /// Absolute accuracy is unchanged at `≤ 4.4e-16`; only the relative accuracy in the
 /// tail moves, which is the accuracy a tail-risk figure is read at.
+@inlinable
 public func normalCDF<T: Real>(x: T, mean: T = 0, stdDev: T = 1) -> T {
     // The argument is formed exactly as the sum form formed it, so the two differ
     // only in the final combination and nothing else can shift underneath.

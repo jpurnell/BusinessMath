@@ -30,6 +30,7 @@ import Numerics
 ///
 /// - Requires: Appropriate implementation of the function `boxMullerSeed` to generate standard normal values.
 
+@inlinable
 public func boxMuller<T: Real>(mean: T = T(0), stdDev: T = T(1), _ u1Seed: Double = openUnitUniform(), _ u2Seed: Double = openUnitUniform()) -> T { // stochastic:exempt — the uniform arguments default to fresh draws; pass them explicitly for reproducibility
 	// Validate parameters - return NaN for invalid inputs
 	guard !stdDev.isNaN, stdDev.isFinite else { return T.nan }
@@ -63,6 +64,7 @@ public func boxMuller<T: Real>(mean: T = T(0), stdDev: T = T(1), _ u1Seed: Doubl
 ///   ```
 ///
 /// - Requires: Appropriate implementation of the function `boxMullerSeed` to generate standard normal values.
+@inlinable
 public func boxMuller<T: Real>(mean: T, variance: T, _ u1Seed: Double = openUnitUniform(), _ u2Seed: Double = openUnitUniform()) -> T { // stochastic:exempt — the uniform arguments default to fresh draws; pass them explicitly for reproducibility
 	// Validate parameters - return NaN for invalid inputs
 	guard !variance.isNaN, variance.isFinite else { return T.nan }

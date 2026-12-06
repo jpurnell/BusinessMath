@@ -22,6 +22,7 @@ import Numerics
 /// - Note: The function computes the random number using the inverse transform sampling method:
 ///   \[ X = -\frac{1}{\lambda} \
 ///
+@inlinable
 public func distributionExponential<T: Real>(λ: T, quantileAt u: Double) -> T {
 	// Validate parameters - return NaN for invalid inputs
 	guard λ > T(0), !λ.isNaN, λ.isFinite else { return T.nan }
@@ -116,6 +117,7 @@ extension DistributionExponential: ContinuousDistribution {
 ///   - λ: The rate parameter.
 ///   - seed: The stream to draw from, or `nil` to draw unseeded.
 /// - Returns: A value distributed as exponential.
+@inlinable
 public func distributionExponential<T: Real>(λ: T, seed: UInt64? = nil) -> T {
 	if let seed {
 		var generator = DeterministicRNG(seed: seed)
@@ -138,6 +140,7 @@ public func distributionExponential<T: Real>(λ: T, seed: UInt64? = nil) -> T {
 ///   - λ: The rate parameter.
 ///   - generator: The random source. Advanced by exactly one draw.
 /// - Returns: A value distributed as exponential.
+@inlinable
 public func distributionExponential<T: Real, G: RandomNumberGenerator>(λ: T, using generator: inout G) -> T {
 	let u: Double = openUnitUniform(Double.self, using: &generator)
 	return distributionExponential(λ: λ, quantileAt: u)

@@ -101,6 +101,7 @@ import Numerics
 /// - ``logNormalPDF(_:mean:stdDev:)``
 /// - ``distributionLogNormal(logMean:logStdDev:_:_:)``
 /// - ``normalCDF(x:mean:stdDev:)``
+@inlinable
 public func logNormalCDF<T: Real>(_ x: T, mean μ: T = T(0), stdDev σ: T = T(1)) -> T {
 	// `nan > 0` is false, so a contaminated argument was answered by the support guard:
 	// `P(X ≤ x) = 0`, a definite cumulative probability at the bottom of the scale, from an

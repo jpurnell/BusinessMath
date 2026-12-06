@@ -97,6 +97,7 @@ import Numerics
 ///   - type: The floating-point type to produce. Usually inferred.
 ///   - generator: The random source. Advanced by exactly one draw.
 /// - Returns: A value strictly between 0 and 1.
+@inlinable
 public func openUnitUniform<T: Real, G: RandomNumberGenerator>(
 	_ type: T.Type = T.self,
 	using generator: inout G
@@ -116,6 +117,7 @@ public func openUnitUniform<T: Real, G: RandomNumberGenerator>(
 ///
 /// - Parameter type: The floating-point type to produce. Usually inferred.
 /// - Returns: A value strictly between 0 and 1.
+@inlinable
 public func openUnitUniform<T: Real>(
 	_ type: T.Type = T.self
 ) -> T {
