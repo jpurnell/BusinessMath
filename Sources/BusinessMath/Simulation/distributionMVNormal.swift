@@ -184,7 +184,7 @@ public struct DistributionMVNormal: Sendable {
 	///
 	/// - Parameter index: Which component, in `0..<dimension`.
 	/// - Returns: The margin, or `nil` if the index is out of range.
-	public func marginal(_ index: Int) -> DistributionNormal? {
+	public func marginal(_ index: Int) -> DistributionNormal<Double>? {
 		guard index >= 0, index < means.count else { return nil }
 		return DistributionNormal(means[index], standardDeviations[index])
 	}

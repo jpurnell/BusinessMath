@@ -11,6 +11,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### [Unreleased]
 
+**Breaking: `DistributionNormal` and `DistributionLogNormal` are generic over the number type.** Both are now
+`<T: Real & Sendable>`. `DistributionNormal(0, 1)` still infers `Double`. Code that names either type without an
+initial value to infer from (a parameter, return type, property or `as?` cast) needs `<Double>`, as does calling a
+static member such as `DistributionNormal<Double>.fitting(_:)`, and `DistributionNormal()` with no arguments has
+nothing to infer from. Percentile fitting and the Monte Carlo engine remain `Double`. `Double` values from `pdf`,
+`cdf`, `quantile` and seeded draws are unchanged.
+
 **Breaking for generic callers: `DistributionRandom.T` no longer implies `BinaryFloatingPoint`.** Generic code
 that converts a drawn value to `Double` or `Float` must add the constraint.
 

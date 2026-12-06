@@ -65,16 +65,16 @@ public func distributionNormal<T: Real>(mean: T = T(0), variance: T = T(1), _ u1
 /// `DistributionNormal` uses the Box-Muller transform to generate random values from a
 /// normal distribution with specified mean and standard deviation. The normal distribution
 /// is the bell curve used throughout statistics and probability theory.
-public struct DistributionNormal: DistributionRandom, Sendable {
+public struct DistributionNormal<T: Real & Sendable>: DistributionRandom, Sendable {
 
-	var mean: Double = 0.0
-	var stdDev: Double = 1.0
+	var mean: T = 0
+	var stdDev: T = 1
 
 	/// Creates a normal distribution generator using mean and standard deviation.
 	/// - Parameters:
 	///   - mean: The mean of the distribution (default: 0.0)
 	///   - stdDev: The standard deviation of the distribution (default: 1.0)
-	public init(_ mean: Double = 0.0, _ stdDev: Double = 1.0) {
+	public init(_ mean: T = 0, _ stdDev: T = 1) {
 		self.mean = mean
 		self.stdDev = stdDev
 	}
@@ -83,21 +83,21 @@ public struct DistributionNormal: DistributionRandom, Sendable {
 	/// - Parameters:
 	///   - mean: The mean of the distribution (default: 0.0)
 	///   - variance: The variance of the distribution (default: 1.0)
-	public init(mean: Double = 0.0, variance: Double = 1.0) {
+	public init(mean: T = 0, variance: T = 1) {
 		self.mean = mean
-		self.stdDev = Double.sqrt(variance)
+		self.stdDev = T.sqrt(variance)
 	}
 
 
 	/// Generates a random value from the normal distribution.
 	/// - Returns: A random Double from the normal distribution with configured mean and standard deviation
-	public func random() -> Double {
+	public func random() -> T {
 		return distributionNormal(mean: mean, stdDev: stdDev)
 	}
 
 	/// Generates the next random value from the normal distribution.
 	/// - Returns: A random Double from the normal distribution with configured mean and standard deviation
-	public func next() -> Double {
+	public func next() -> T {
 		return random()
 	}
 }
@@ -110,7 +110,7 @@ extension DistributionNormal: SeedableDistribution {
 	///
 	/// - Parameter generator: The random source for the two uniform draws.
 	/// - Returns: A random Double from the normal distribution with configured mean and standard deviation
-	public func next<G: RandomNumberGenerator>(using generator: inout G) -> Double {
+	public func next<G: RandomNumberGenerator>(using generator: inout G) -> T {
 		return distributionNormal(mean: mean, stdDev: stdDev,
 								  openUnitUniform(Double.self, using: &generator),
 								  openUnitUniform(Double.self, using: &generator))
@@ -123,22 +123,22 @@ extension DistributionNormal: ContinuousDistribution {
 	///
 	/// - Parameter x: Any finite value.
 	/// - Returns: The density, strictly positive everywhere.
-	public func pdf(_ x: Double) -> Double {
+	public func pdf(_ x: T) -> T {
 		guard x.isFinite else { return 0 }
-		guard stdDev > 0 else { return Double.nan }
+		guard stdDev > 0 else { return T.nan }
 		let z = (x - mean) / stdDev
-		return Double.exp(-z * z / 2) / (stdDev * (2 * Double.pi).squareRoot())
+		return T.exp(-z * z / 2) / (stdDev * (2 * T.pi).squareRoot())
 	}
 
 	/// P(X ≤ x) for this normal.
-	public func cdf(_ x: Double) -> Double {
-		guard !x.isNaN else { return Double.nan } // NaN in, NaN out — no point on the line, so no probability. ``ContinuousDistribution/cdf(_:)``
+	public func cdf(_ x: T) -> T {
+		guard !x.isNaN else { return T.nan } // NaN in, NaN out — no point on the line, so no probability. ``ContinuousDistribution/cdf(_:)``
 		return normalCDF(x: x, mean: mean, stdDev: stdDev)
 	}
 
 	/// The value at which the CDF equals `p`.
-	public func quantile(_ p: Double) -> Double {
-		guard !p.isNaN else { return Double.nan } // NaN in, NaN out — no probability, so no value. ``ContinuousDistribution/quantile(_:)``
+	public func quantile(_ p: T) -> T {
+		guard !p.isNaN else { return T.nan } // NaN in, NaN out — no probability, so no value. ``ContinuousDistribution/quantile(_:)``
 		return inverseNormalCDF(p: p, mean: mean, stdDev: stdDev)
 	}
 

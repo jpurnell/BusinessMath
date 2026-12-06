@@ -15,7 +15,7 @@ import Numerics
 /// twenty-eight root-finds able to disagree about the same distribution.
 ///
 /// ```swift
-/// extension DistributionNormal: PercentileParameterisable {
+/// extension DistributionNormal: PercentileParameterisable where T == Double {
 ///     public static var parameterNames: [String] { ["mean", "stdDev"] }
 ///     public static func make(parameters: [Double]) -> DistributionNormal? {
 ///         guard parameters[1] > 0 else { return nil }
@@ -23,7 +23,7 @@ import Numerics
 ///     }
 /// }
 ///
-/// let fitted = try DistributionNormal.fitting([
+/// let fitted = try DistributionNormal<Double>.fitting([
 ///     .quantile(p: 0.10, value: 5),
 ///     .quantile(p: 0.90, value: 15),
 /// ])

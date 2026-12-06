@@ -141,7 +141,7 @@ func runReproducibly(
                 name: name,
                 distribution: DistributionUniform(fixedValue, fixedValue)
             ))
-        } else if let normal = scenario.inputDistributions[name] as? DistributionNormal {
+        } else if let normal = scenario.inputDistributions[name] as? DistributionNormal<Double> {
             simulation.addInput(SimulationInput(name: name, distribution: normal))
         }
     }

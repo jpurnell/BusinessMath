@@ -997,11 +997,11 @@ public struct MonteCarloSimulation: Sendable {
 				return false  // Custom sampler, not GPU-compatible
 			}
 			// Check if distribution is one of the supported types
-			if !(dist is DistributionNormal ||
+			if !(dist is DistributionNormal<Double> ||
 				 dist is DistributionUniform ||
 				 dist is DistributionTriangular ||
 				 dist is DistributionExponential ||
-				 dist is DistributionLogNormal) {
+				 dist is DistributionLogNormal<Double>) {
 				return false
 			}
 
@@ -1053,7 +1053,7 @@ public struct MonteCarloSimulation: Sendable {
 				return nil  // Custom sampler
 			}
 
-			if let normal = dist as? DistributionNormal {
+			if let normal = dist as? DistributionNormal<Double> {
 				// Normal distribution: type = 0
 				configs.append((type: 0, params: (Float(normal.mean), Float(normal.stdDev), 0.0)))
 			} else if let uniform = dist as? DistributionUniform {
@@ -1065,7 +1065,7 @@ public struct MonteCarloSimulation: Sendable {
 			} else if let exponential = dist as? DistributionExponential {
 				// Exponential distribution: type = 3
 				configs.append((type: 3, params: (Float(exponential.λ), 0.0, 0.0)))
-			} else if let lognormal = dist as? DistributionLogNormal {
+			} else if let lognormal = dist as? DistributionLogNormal<Double> {
 				// Lognormal distribution: type = 4
 				configs.append((type: 4, params: (Float(lognormal.logMean), Float(lognormal.logStdDev), 0.0)))
 			} else {

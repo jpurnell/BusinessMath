@@ -15,7 +15,7 @@ import Numerics
 
 // MARK: - Normal — PsiNormalAlt
 
-extension DistributionNormal: PercentileParameterisable {
+extension DistributionNormal: PercentileParameterisable where T == Double {
 
 	/// `mean` and `stdDev`, matching the initialiser's order.
 	public static var parameterNames: [String] { ["mean", "stdDev"] }
@@ -76,7 +76,7 @@ extension DistributionNormal: PercentileParameterisable {
 
 // MARK: - Lognormal — PsiLogNormalAlt
 
-extension DistributionLogNormal: PercentileParameterisable {
+extension DistributionLogNormal: PercentileParameterisable where T == Double {
 
 	/// The parameters are those of the **log**, which is the parameterisation every
 	/// reference uses and the one the initialiser takes.

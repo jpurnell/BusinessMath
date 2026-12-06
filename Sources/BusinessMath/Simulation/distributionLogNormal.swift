@@ -78,17 +78,17 @@ public func distributionLogNormal<T: Real>(mean: T = T(0), variance: T = T(1), _
 ///
 /// The log-normal distribution is useful for modeling quantities that are always positive
 /// and have multiplicative rather than additive variation (e.g., stock prices, incomes).
-public struct DistributionLogNormal: DistributionRandom, Sendable {
+public struct DistributionLogNormal<T: Real & Sendable>: DistributionRandom, Sendable {
 	/// The mean of `log(X)`. Not the mean of `X`, which is `exp(logMean + logStdDev²/2)`.
-	let logMean: Double
+	let logMean: T
 	/// The standard deviation of `log(X)`. Not the standard deviation of `X`.
-	let logStdDev: Double
+	let logStdDev: T
 
 	/// Creates a log-normal generator from the mean and standard deviation of its logarithm.
 	/// - Parameters:
 	///   - logMean: Mean of the underlying normal (default: 0)
 	///   - logStdDev: Standard deviation of the underlying normal (default: 1.0)
-	public init(_ logMean: Double = 0, _ logStdDev: Double = 1.0) {
+	public init(_ logMean: T = 0, _ logStdDev: T = 1) {
 		self.logMean = logMean
 		self.logStdDev = logStdDev
 	}
@@ -97,7 +97,7 @@ public struct DistributionLogNormal: DistributionRandom, Sendable {
 	/// - Parameters:
 	///   - logMean: Mean of the underlying normal (default: 0)
 	///   - logStdDev: Standard deviation of the underlying normal (default: 1.0)
-	public init(logMean: Double = 0, logStdDev: Double = 1.0) {
+	public init(logMean: T = 0, logStdDev: T = 1) {
 		self.logMean = logMean
 		self.logStdDev = logStdDev
 	}
@@ -106,9 +106,9 @@ public struct DistributionLogNormal: DistributionRandom, Sendable {
 	/// - Parameters:
 	///   - logMean: Mean of the underlying normal (default: 0)
 	///   - logVariance: Variance of the underlying normal (default: 1.0)
-	public init(logMean: Double = 0, logVariance: Double = 1.0) {
+	public init(logMean: T = 0, logVariance: T = 1) {
 		self.logMean = logMean
-		self.logStdDev = Double.sqrt(logVariance)
+		self.logStdDev = T.sqrt(logVariance)
 	}
 
 	/// Deprecated spelling of ``init(logMean:logVariance:)``.
@@ -117,20 +117,20 @@ public struct DistributionLogNormal: DistributionRandom, Sendable {
 	///   - mean: Mean of the underlying normal, despite the name. Use `logMean:` instead.
 	///   - variance: Variance of the underlying normal, despite the name. Use `logVariance:` instead.
 	@available(*, deprecated, renamed: "init(logMean:logVariance:)", message: "`mean` and `variance` describe log(X), not X.")
-	public init(mean: Double = 0, variance: Double = 1.0) {
+	public init(mean: T = 0, variance: T = 1) {
 		self.logMean = mean
-		self.logStdDev = Double.sqrt(variance)
+		self.logStdDev = T.sqrt(variance)
 	}
 
 	/// Generates a random value from the log-normal distribution.
 	/// - Returns: A random positive Double from the log-normal distribution
-	public func random() -> Double {
+	public func random() -> T {
 		return distributionLogNormal(logMean: logMean, logStdDev: logStdDev)
 	}
 
 	/// Generates the next random value from the log-normal distribution.
 	/// - Returns: A random positive Double from the log-normal distribution
-	public func next() -> Double {
+	public func next() -> T {
 		return random()
 	}
 }
@@ -143,7 +143,7 @@ extension DistributionLogNormal: SeedableDistribution {
 	///
 	/// - Parameter generator: The random source for the two uniform draws.
 	/// - Returns: A random positive Double from the log-normal distribution
-	public func next<G: RandomNumberGenerator>(using generator: inout G) -> Double {
+	public func next<G: RandomNumberGenerator>(using generator: inout G) -> T {
 		return distributionLogNormal(logMean: logMean, logStdDev: logStdDev,
 									 openUnitUniform(Double.self, using: &generator),
 									 openUnitUniform(Double.self, using: &generator))
@@ -159,12 +159,12 @@ extension DistributionLogNormal: ContinuousDistribution {
 	///
 	/// - Parameter x: Any finite value.
 	/// - Returns: The density, zero outside the support.
-	public func pdf(_ x: Double) -> Double {
+	public func pdf(_ x: T) -> T {
 		guard x.isFinite else { return 0 }
-		guard logStdDev > 0 else { return Double.nan }
+		guard logStdDev > 0 else { return T.nan }
 		guard x > 0 else { return 0 }
-		let z = (Double.log(x) - logMean) / logStdDev
-		return Double.exp(-z * z / 2) / (x * logStdDev * (2 * Double.pi).squareRoot())
+		let z = (T.log(x) - logMean) / logStdDev
+		return T.exp(-z * z / 2) / (x * logStdDev * (2 * T.pi).squareRoot())
 	}
 
 	/// P(X ≤ x) for this log-normal.
@@ -175,15 +175,15 @@ extension DistributionLogNormal: ContinuousDistribution {
 	/// existed to undo them. Frontline's `PsiLogNormal` states its parameters the other
 	/// way; a binding must convert, and this is the side of that conversion the
 	/// mathematics lives on.
-	public func cdf(_ x: Double) -> Double {
-		guard !x.isNaN else { return Double.nan } // NaN in, NaN out — no point on the line, so no probability. ``ContinuousDistribution/cdf(_:)``
+	public func cdf(_ x: T) -> T {
+		guard !x.isNaN else { return T.nan } // NaN in, NaN out — no point on the line, so no probability. ``ContinuousDistribution/cdf(_:)``
 		return logNormalCDF(x, mean: logMean, stdDev: logStdDev)
 	}
 
 	/// The value at which the CDF equals `p`: `exp` of the normal quantile.
-	public func quantile(_ p: Double) -> Double {
-		guard !p.isNaN else { return Double.nan } // NaN in, NaN out — no probability, so no value. ``ContinuousDistribution/quantile(_:)``
-		return Double.exp(inverseNormalCDF(p: p, mean: logMean, stdDev: logStdDev))
+	public func quantile(_ p: T) -> T {
+		guard !p.isNaN else { return T.nan } // NaN in, NaN out — no probability, so no value. ``ContinuousDistribution/quantile(_:)``
+		return T.exp(inverseNormalCDF(p: p, mean: logMean, stdDev: logStdDev))
 	}
 
 	// Keeps its own `next(using:)`: `exp` of a Box–Muller draw, two uniforms.
