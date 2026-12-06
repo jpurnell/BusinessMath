@@ -61,6 +61,53 @@ struct NotBinaryDistributionTests {
 		#expect(variance == [])
 	}
 
+	@Test("Uniform agrees with Double")
+	func uniform() {
+		let forward = Self.disagreements(DistributionUniform(NotBinary(2), NotBinary(5)), DistributionUniform(2.0, 5.0))
+		#expect(forward == [])
+		let reversed = Self.disagreements(DistributionUniform(NotBinary(5), NotBinary(2)), DistributionUniform(5.0, 2.0))
+		#expect(reversed == [])
+	}
+
+	@Test("Triangular agrees with Double, with the mode inside and at either end")
+	func triangular() {
+		let inside = Self.disagreements(
+			DistributionTriangular(low: NotBinary(2), high: NotBinary(9), base: NotBinary(4)),
+			DistributionTriangular(low: 2.0, high: 9.0, base: 4.0))
+		#expect(inside == [])
+		let atLow = Self.disagreements(
+			DistributionTriangular(low: NotBinary(2), high: NotBinary(9), base: NotBinary(2)),
+			DistributionTriangular(low: 2.0, high: 9.0, base: 2.0))
+		#expect(atLow == [])
+		let atHigh = Self.disagreements(
+			DistributionTriangular(low: NotBinary(2), high: NotBinary(9), base: NotBinary(9)),
+			DistributionTriangular(low: 2.0, high: 9.0, base: 9.0))
+		#expect(atHigh == [])
+	}
+
+	@Test("Exponential agrees with Double")
+	func exponential() {
+		let found = Self.disagreements(DistributionExponential(NotBinary(2.5)), DistributionExponential(2.5))
+		#expect(found == [])
+	}
+
+	@Test("Pareto agrees with Double")
+	func pareto() {
+		let found = Self.disagreements(DistributionPareto(scale: NotBinary(2), shape: NotBinary(1.5)),
+									   DistributionPareto(scale: 2.0, shape: 1.5))
+		#expect(found == [])
+	}
+
+	@Test("Weibull agrees with Double, including shape one")
+	func weibull() {
+		let curved = Self.disagreements(DistributionWeibull(shape: NotBinary(1.5), scale: NotBinary(2)),
+										DistributionWeibull(shape: 1.5, scale: 2.0))
+		#expect(curved == [])
+		let flat = Self.disagreements(DistributionWeibull(shape: NotBinary(1), scale: NotBinary(2)),
+									  DistributionWeibull(shape: 1.0, scale: 2.0))
+		#expect(flat == [])
+	}
+
 	@Test("A Float distribution answers in Float")
 	func float() {
 		let mean: Float = 2

@@ -69,6 +69,7 @@ import Numerics
 /// let sales: Double = distributionPareto(scale: 1000, shape: 2.0)
 /// print("Customer value: $\(sales)")
 /// ```
+@inlinable
 public func distributionPareto<T: Real>(scale: T, shape: T, quantileAt u: Double) -> T {
 	// Validate parameters - return NaN for invalid inputs
 	guard scale > T(0), !scale.isNaN, scale.isFinite else { return T.nan }
@@ -133,19 +134,20 @@ public func distributionPareto<T: Real>(scale: T, shape: T, quantileAt u: Double
 /// let value = customerValue.next()
 /// print("Customer LTV: $\(value)")
 /// ```
-public struct DistributionPareto: DistributionRandom, Sendable {
+public struct DistributionPareto<T: Real & Sendable>: DistributionRandom, Sendable {
 	/// The scale parameter xₘ (minimum value, xₘ > 0)
-	let scale: Double
+	@usableFromInline let scale: T
 
 	/// The shape parameter α (α > 0, controls inequality)
-	let shape: Double
+	@usableFromInline let shape: T
 
 	/// Creates a new instance of `DistributionPareto` with the specified scale and shape parameters.
 	///
 	/// - Parameters:
 	///   - scale: The scale parameter xₘ (minimum value, xₘ > 0)
 	///   - shape: The shape parameter α (α > 0)
-	public init(scale: Double, shape: Double) {
+	@inlinable
+	public init(scale: T, shape: T) {
 		guard scale > 0 else {
 			preconditionFailure("Pareto scale parameter must be positive")
 		}
@@ -159,7 +161,8 @@ public struct DistributionPareto: DistributionRandom, Sendable {
 	/// Generates a random value from the Pareto distribution.
 	///
 	/// - Returns: A random value sampled from Pareto(xₘ, α), always >= scale
-	public func random() -> Double {
+	@inlinable
+	public func random() -> T {
 		return distributionPareto(scale: scale, shape: shape)
 	}
 
@@ -168,7 +171,8 @@ public struct DistributionPareto: DistributionRandom, Sendable {
 	/// This is an alias for `random()` to conform to the `DistributionRandom` protocol.
 	///
 	/// - Returns: The next random value sampled from Pareto(xₘ, α), always >= scale
-	public func next() -> Double {
+	@inlinable
+	public func next() -> T {
 		return random()
 	}
 }
@@ -181,7 +185,8 @@ extension DistributionPareto: SeedableDistribution {
 	///
 	/// - Parameter generator: The random source for the single uniform draw.
 	/// - Returns: A random value sampled from Pareto(xₘ, α), always >= scale
-	public func next<G: RandomNumberGenerator>(using generator: inout G) -> Double {
+	@inlinable
+	public func next<G: RandomNumberGenerator>(using generator: inout G) -> T {
 		return distributionPareto(scale: scale, shape: shape, using: &generator)
 	}
 }
@@ -195,22 +200,24 @@ extension DistributionPareto: ContinuousDistribution {
 	///
 	/// - Parameter x: Any finite value.
 	/// - Returns: The density, zero outside the support.
-	public func pdf(_ x: Double) -> Double {
+	@inlinable
+	public func pdf(_ x: T) -> T {
 		guard x.isFinite else { return 0 }
-		guard scale > 0, shape > 0 else { return Double.nan }
+		guard scale > 0, shape > 0 else { return T.nan }
 		guard x >= scale else { return 0 }
-		let logDensity = Double.log(shape) + shape * Double.log(scale)
-			- (shape + 1) * Double.log(x)
-		return Double.exp(logDensity)
+		let logDensity = T.log(shape) + shape * T.log(scale)
+			- (shape + 1) * T.log(x)
+		return T.exp(logDensity)
 	}
 
 	/// P(X ≤ x) = 1 − (scale/x)^shape, zero below `scale`.
 	///
 	/// `scale` is the minimum of the support — Pareto's *x*ₘ — and `shape` is the
 	/// tail index α.
-	public func cdf(_ x: Double) -> Double {
-		guard !x.isNaN else { return Double.nan } // NaN in, NaN out — no point on the line, so no probability. ``ContinuousDistribution/cdf(_:)``
-		guard scale > 0, shape > 0 else { return Double.nan }
+	@inlinable
+	public func cdf(_ x: T) -> T {
+		guard !x.isNaN else { return T.nan } // NaN in, NaN out — no point on the line, so no probability. ``ContinuousDistribution/cdf(_:)``
+		guard scale > 0, shape > 0 else { return T.nan }
 		guard x > scale else { return 0 }
 		// Just above the lower bound the power is within an ulp of 1, so the same
 		// cancellation applies as in ``exponentialCDF(_:λ:)``. Going through the log
@@ -218,17 +225,18 @@ extension DistributionPareto: ContinuousDistribution {
 		// (x − scale)/scale is exact for x near scale, where scale/x is not: the
 		// ratio lands within an ulp of 1 and takes the answer's digits with it.
 		let relative = (x - scale) / scale
-		let exponent = -shape * Double.log(onePlus: relative)
-		return -Double.expMinusOne(exponent)
+		let exponent = -shape * T.log(onePlus: relative)
+		return -T.expMinusOne(exponent)
 	}
 
 	/// The value at which the CDF equals `p`: scale / (1 − p)^(1/shape).
-	public func quantile(_ p: Double) -> Double {
-		guard !p.isNaN else { return Double.nan } // NaN in, NaN out — no probability, so no value. ``ContinuousDistribution/quantile(_:)``
-		guard scale > 0, shape > 0 else { return Double.nan }
-		guard p < 1 else { return Double.infinity }
-		let logComplement = Double.log(onePlus: -p)
-		return scale * Double.exp(-logComplement / shape)
+	@inlinable
+	public func quantile(_ p: T) -> T {
+		guard !p.isNaN else { return T.nan } // NaN in, NaN out — no probability, so no value. ``ContinuousDistribution/quantile(_:)``
+		guard scale > 0, shape > 0 else { return T.nan }
+		guard p < 1 else { return T.infinity }
+		let logComplement = T.log(onePlus: -p)
+		return scale * T.exp(-logComplement / shape)
 	}
 }
 
@@ -250,6 +258,7 @@ extension DistributionPareto: ContinuousDistribution {
 ///   - shape: The shape parameter (α).
 ///   - seed: The stream to draw from, or `nil` to draw unseeded.
 /// - Returns: A value distributed as Pareto.
+@inlinable
 public func distributionPareto<T: Real>(scale: T, shape: T, seed: UInt64? = nil) -> T {
 	if let seed {
 		var generator = DeterministicRNG(seed: seed)
@@ -273,6 +282,7 @@ public func distributionPareto<T: Real>(scale: T, shape: T, seed: UInt64? = nil)
 ///   - shape: The shape parameter (α).
 ///   - generator: The random source. Advanced by exactly one draw.
 /// - Returns: A value distributed as Pareto.
+@inlinable
 public func distributionPareto<T: Real, G: RandomNumberGenerator>(scale: T, shape: T, using generator: inout G) -> T {
 	let u: Double = openUnitUniform(Double.self, using: &generator)
 	return distributionPareto(scale: scale, shape: shape, quantileAt: u)

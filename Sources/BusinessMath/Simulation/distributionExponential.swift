@@ -35,24 +35,27 @@ public func distributionExponential<T: Real>(λ: T, quantileAt u: Double) -> T {
 ///
 /// The exponential distribution is memoryless and commonly used for modeling waiting times,
 /// lifetimes, and inter-arrival times in Poisson processes.
-public struct DistributionExponential: DistributionRandom, Sendable {
-	let λ: Double
+public struct DistributionExponential<T: Real & Sendable>: DistributionRandom, Sendable {
+	@usableFromInline let λ: T
 
 	/// Creates an exponential distribution generator.
 	/// - Parameter λ: Rate parameter (λ > 0, mean = 1/λ)
-	public init(_ λ: Double) {
+	@inlinable
+	public init(_ λ: T) {
 		self.λ = λ
 	}
 
 	/// Generates a random value from the exponential distribution.
-	/// - Returns: A random positive Double from the exponential distribution
-	public func random() -> Double {
+	/// - Returns: A random positive value from the exponential distribution
+	@inlinable
+	public func random() -> T {
 		distributionExponential(λ: λ)
 	}
 
 	/// Generates the next random value from the exponential distribution.
-	/// - Returns: A random positive Double from the exponential distribution
-	public func next() -> Double {
+	/// - Returns: A random positive value from the exponential distribution
+	@inlinable
+	public func next() -> T {
 		return random()
 	}
 }
@@ -64,8 +67,9 @@ extension DistributionExponential: SeedableDistribution {
 	/// stream fully reproducible.
 	///
 	/// - Parameter generator: The random source for the uniform draw.
-	/// - Returns: A random positive Double from the exponential distribution
-	public func next<G: RandomNumberGenerator>(using generator: inout G) -> Double {
+	/// - Returns: A random positive value from the exponential distribution
+	@inlinable
+	public func next<G: RandomNumberGenerator>(using generator: inout G) -> T {
 		return distributionExponential(λ: λ, using: &generator)
 	}
 }
@@ -76,27 +80,30 @@ extension DistributionExponential: ContinuousDistribution {
 	///
 	/// - Parameter x: Any finite value.
 	/// - Returns: The density, zero outside the support.
-	public func pdf(_ x: Double) -> Double {
+	@inlinable
+	public func pdf(_ x: T) -> T {
 		guard x.isFinite else { return 0 }
-		guard λ > 0 else { return Double.nan }
+		guard λ > 0 else { return T.nan }
 		guard x >= 0 else { return 0 }
-		return λ * Double.exp(-λ * x)
+		return λ * T.exp(-λ * x)
 	}
 
 	/// P(X ≤ x) = 1 − e^(−λx), zero for negative `x`.
-	public func cdf(_ x: Double) -> Double {
-		guard !x.isNaN else { return Double.nan } // NaN in, NaN out — no point on the line, so no probability. ``ContinuousDistribution/cdf(_:)``
+	@inlinable
+	public func cdf(_ x: T) -> T {
+		guard !x.isNaN else { return T.nan } // NaN in, NaN out — no point on the line, so no probability. ``ContinuousDistribution/cdf(_:)``
 		return exponentialCDF(x, λ: λ)
 	}
 
 	/// The value at which the CDF equals `p`: −ln(1 − p) / λ.
-	public func quantile(_ p: Double) -> Double {
-		guard !p.isNaN else { return Double.nan } // NaN in, NaN out — no probability, so no value. ``ContinuousDistribution/quantile(_:)``
-		guard λ > 0 else { return Double.nan }
-		guard p < 1 else { return Double.infinity }
+	@inlinable
+	public func quantile(_ p: T) -> T {
+		guard !p.isNaN else { return T.nan } // NaN in, NaN out — no probability, so no value. ``ContinuousDistribution/quantile(_:)``
+		guard λ > 0 else { return T.nan }
+		guard p < 1 else { return T.infinity }
 		// log(onePlus: -p), not log(1 - p): for small p the subtraction rounds the
 		// argument to 1 and the log to zero.
-		return -Double.log(onePlus: -p) / λ
+		return -T.log(onePlus: -p) / λ
 	}
 }
 

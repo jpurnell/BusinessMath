@@ -88,17 +88,18 @@ public func triangularDistribution<T: Real>(low a: T, high b: T, base c: T, _ uS
 ///
 /// The triangular distribution is useful in simulation when you know the minimum, maximum,
 /// and most likely value but don't have enough data for more complex distributions.
-public struct DistributionTriangular: DistributionRandom, Sendable {
-	let low: Double
-	let high: Double
-	let base: Double
+public struct DistributionTriangular<T: Real & Sendable>: DistributionRandom, Sendable {
+	@usableFromInline let low: T
+	@usableFromInline let high: T
+	@usableFromInline let base: T
 
 	/// Creates a triangular distribution generator.
 	/// - Parameters:
 	///   - low: Lower bound of the distribution
 	///   - high: Upper bound of the distribution
 	///   - base: Mode (most likely value) within [low, high]
-	public init(low: Double, high: Double, base: Double) {
+	@inlinable
+	public init(low: T, high: T, base: T) {
 		self.low = low
 		self.high = high
 		self.base = base
@@ -106,13 +107,15 @@ public struct DistributionTriangular: DistributionRandom, Sendable {
 
 	/// Generates a random value from the triangular distribution.
 	/// - Returns: A random Double from the triangular distribution
-	public func random() -> Double {
+	@inlinable
+	public func random() -> T {
 		triangularDistribution(low: low, high: high, base: base)
 	}
 
 	/// Generates the next random value from the triangular distribution.
 	/// - Returns: A random Double from the triangular distribution
-	public func next() -> Double {
+	@inlinable
+	public func next() -> T {
 		return random()
 	}
 }
@@ -125,7 +128,8 @@ extension DistributionTriangular: SeedableDistribution {
 	///
 	/// - Parameter generator: The random source for the uniform draw.
 	/// - Returns: A random Double from the triangular distribution
-	public func next<G: RandomNumberGenerator>(using generator: inout G) -> Double {
+	@inlinable
+	public func next<G: RandomNumberGenerator>(using generator: inout G) -> T {
 		return triangularDistribution(low: low, high: high, base: base, openUnitUniform(Double.self, using: &generator))
 	}
 }
@@ -139,10 +143,11 @@ extension DistributionTriangular: ContinuousDistribution {
 	///
 	/// - Parameter x: Any finite value.
 	/// - Returns: The density, zero outside the support.
-	public func pdf(_ x: Double) -> Double {
+	@inlinable
+	public func pdf(_ x: T) -> T {
 		guard x.isFinite else { return 0 }
 		let a = low, b = high, c = base
-		guard b > a, c >= a, c <= b else { return Double.nan }
+		guard b > a, c >= a, c <= b else { return T.nan }
 		guard x >= a, x <= b else { return 0 }
 		let span = b - a
 		if x < c {
@@ -162,10 +167,11 @@ extension DistributionTriangular: ContinuousDistribution {
 	///
 	/// Two parabolic arcs meeting at the mode, where the CDF equals
 	/// `(base − low) / (high − low)`.
-	public func cdf(_ x: Double) -> Double {
-		guard !x.isNaN else { return Double.nan } // NaN in, NaN out — no point on the line, so no probability. ``ContinuousDistribution/cdf(_:)``
+	@inlinable
+	public func cdf(_ x: T) -> T {
+		guard !x.isNaN else { return T.nan } // NaN in, NaN out — no point on the line, so no probability. ``ContinuousDistribution/cdf(_:)``
 		let a = low, b = high, c = base
-		guard b > a, c >= a, c <= b else { return Double.nan }
+		guard b > a, c >= a, c <= b else { return T.nan }
 		if x <= a { return 0 }
 		if x >= b { return 1 }
 
@@ -198,10 +204,11 @@ extension DistributionTriangular: ContinuousDistribution {
 	///
 	/// ``next(using:)`` inverts the same function at a uniform it draws, so a draw and
 	/// this method agree at the same point.
-	public func quantile(_ p: Double) -> Double {
-		guard !p.isNaN else { return Double.nan } // NaN in, NaN out — no probability, so no value. ``ContinuousDistribution/quantile(_:)``
+	@inlinable
+	public func quantile(_ p: T) -> T {
+		guard !p.isNaN else { return T.nan } // NaN in, NaN out — no probability, so no value. ``ContinuousDistribution/quantile(_:)``
 		let a = low, b = high, c = base
-		guard b > a, c >= a, c <= b else { return Double.nan }
+		guard b > a, c >= a, c <= b else { return T.nan }
 
 		let width = b - a
 		let modeFraction = (c - a) / width
