@@ -40,13 +40,14 @@ import OSLog
 ///   let randomValue: Double = triangularDistribution(low: lowerBound, high: upperBound, base: mode)
 ///   // randomValue will be a random number generated from the triangular distribution with parameters a = 0.0, b = 10.0, and c = 5.0
 
+@inlinable
 public func triangularDistribution<T: Real>(low a: T, high b: T, base c: T, _ uSeed: Double = openUnitUniform()) -> T { // stochastic:exempt — the uniform arguments default to fresh draws; pass them explicitly for reproducibility
 	// Validate parameters - return NaN for invalid inputs
 	guard !a.isNaN, !b.isNaN, !c.isNaN else { return T.nan }
 	guard a.isFinite, b.isFinite, c.isFinite else { return T.nan }
 	guard a <= b else { return T.nan }  // low must be < high
 	// `uSeed` is the public fourth parameter and was the only one of the four not screened
-	// in this block — and it is the one that reaches `Int(uSeed * 1_000_000)` below, where a
+	// in this block — and it is the one that reached an `Int(uSeed * 1_000_000)` conversion (since removed), where a
 	// `nan`, an infinity, or simply `1e300` **traps**: the caller is told nothing at all
 	// because the process ends. Screened against its documented domain rather than merely
 	// for finiteness, because a finite `uSeed` outside [0, 1] is the worse failure — a
@@ -56,16 +57,17 @@ public func triangularDistribution<T: Real>(low a: T, high b: T, base c: T, _ uS
 	guard b > a else { return a }  // degenerate case: single point
 
     let fc = (c - a) / (b - a) // fp-safety:disable — guarded by b > a above
-	// Convert Double seed to type T with high precision (6 decimal places)
-	let uInt = Int(uSeed * 1_000_000)
-	let u = T(uInt) / T(1_000_000) // fp-safety:disable — constant 1_000_000
+	// The seed is used at full precision. It used to be rounded down to a millionth here,
+	// which limited the sampler to about a million distinct values and sent every draw below
+	// 1e-6 to exactly zero.
+	let u: T = realValue(of: uSeed)
 	// `u > 0` was the whole defect and it guarded nothing. `uSeed` is screened to [0, 1]
 	// three guards above, so `u` is never negative and the only value the extra clause
 	// excluded was exactly zero — which then fell to the `else` arm and returned
 	// `high − √((high−low)(high−base))`: **2.9289 for [0, 10] with a mode of 5**, where the
 	// inverse CDF at zero is the lower bound, 0. A plausible interior value, inside the
 	// support, with nothing to mark it wrong. Reachable twice over — `uSeed` is public and
-	// documented as accepting 0, and the quantisation on the line above sends every draw
+	// documented as accepting 0, and the quantisation that used to sit below sent every draw
 	// below 1e-6 to exactly zero, so an unseeded run hits it about once per million.
 	//
 	// Written as `u < fc` alone, both arms answer `a` at zero, which is why no third branch
@@ -194,10 +196,8 @@ extension DistributionTriangular: ContinuousDistribution {
 
 	/// The value at which the CDF equals `p`.
 	///
-	/// Exact, where ``next(using:)`` quantises its uniform to a millionth. The two
-	/// therefore differ in the last few digits — both are correct triangular draws,
-	/// and this one is the better of the two. The sampler keeps its quantisation so
-	/// that existing seeded streams are unchanged.
+	/// ``next(using:)`` inverts the same function at a uniform it draws, so a draw and
+	/// this method agree at the same point.
 	public func quantile(_ p: Double) -> Double {
 		guard !p.isNaN else { return Double.nan } // NaN in, NaN out — no probability, so no value. ``ContinuousDistribution/quantile(_:)``
 		let a = low, b = high, c = base

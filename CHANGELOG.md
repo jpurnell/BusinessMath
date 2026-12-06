@@ -28,6 +28,12 @@ built exactly in `T` and the rest is computed in `T`. Seeded `Double` and `Float
 after and are identical. The ready-made `Distribution…` types are still `Double`. No decimal type exists in the
 package, so nothing here shows that one would be accurate.
 
+**Fixed: the triangular sampler rounded its uniform down to a millionth.** `triangularDistribution` and
+`ProbabilisticDriver.triangular` could return at most about a million distinct values, and every uniform below 1e-6
+became exactly zero, so the draw was the lower bound. The uniform is now used at full precision, and a draw agrees
+with `DistributionTriangular.quantile` at the same point. Seeded triangular streams change in the sixth significant
+digit; no other stream is affected.
+
 **Performance: sampling and the normal functions are `@inlinable`.** A generic function that is not inlinable runs
 unspecialized when called from another package, which made exponential, gamma and beta draws from outside the
 library far slower than their arithmetic, and would have done the same to the newly generic types. The samplers for
