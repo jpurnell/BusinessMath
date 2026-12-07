@@ -11,6 +11,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### [Unreleased]
 
+**Generics: seven more utilities need only `Real`.** `integrate` (Monte Carlo), `erfInv`, `hypergeometric`,
+`percentRank`, `ComprehensiveRiskMetrics.description` and `[CovenantComplianceResult].generateReport` no longer
+require `BinaryFloatingPoint`. The `currency()`, `percent()` and `number()` formatters moved from
+`extension BinaryFloatingPoint` to `extension Real`; they read the value through `approximateDouble(of:)`, so a
+decimal type is formatted through its nearest `Double`. Code that called them on a `BinaryFloatingPoint` that is
+not `Real` must convert first. Percent-rank rounding now runs in `T` rather than `Double`
+and gives the same `Double` result. `hypergeometric` still computes in `Double` and converts. `erfInv` at ±1 returns
+`y * 1e308` in `T`, which a decimal type narrower than `Double` cannot hold. `Double` output is bit-identical.
+
 **Breaking: sixteen distribution types are generic over the number type.** `DistributionNormal`,
 `DistributionLogNormal`, `DistributionUniform`, `DistributionTriangular`, `DistributionExponential`,
 `DistributionPareto`, `DistributionWeibull`, `DistributionGamma`, `DistributionBeta`,

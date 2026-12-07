@@ -68,12 +68,15 @@ import Numerics
 /// Unchanged, because callers depend on them: `abs(y) == 1` returns `y * 1e308`
 /// rather than an infinity, `abs(y) > 1` returns NaN, NaN returns NaN, and the sign
 /// of a zero argument is preserved.
-public func erfInv<T: Real>(y: T) -> T where T: BinaryFloatingPoint {
+public func erfInv<T: Real>(y: T) -> T {
     if y.isNaN { return y }
     if abs(y) > T(1) { return .nan }
     // Use a large finite value instead of Int.max to avoid 32-bit overflow
     // This represents infinity in practical terms for the inverse error function
-    if abs(y) == T(1) { return y * T(1e308) }
+    if abs(y) == T(1) {
+        let large: T = realValue(of: 1e308)
+        return y * large
+    }
     // Returned directly so erfInv(-0) is -0 rather than the +0 the general branch
     // would produce from negating Φ⁻¹(0.5).
     if y == T(0) { return y }
