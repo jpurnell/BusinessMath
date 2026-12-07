@@ -60,7 +60,7 @@ import Numerics
 /// is zero. There the comparison did succeed and RMSE and MAE are real measurements; it is
 /// MAPE's own domain that is empty. The same rewrite used to report that case as `0.0` too —
 /// a perfect forecast of a series nobody could express a percentage error against.
-public struct ForecastErrorMetrics<T: Real & Sendable & Codable>: Sendable where T: BinaryFloatingPoint {
+public struct ForecastErrorMetrics<T: Real & Sendable & Codable>: Sendable {
 	/// Root Mean Squared Error - sqrt(mean((actual - forecast)²))
 	///
 	/// RMSE penalizes larger errors more heavily due to squaring.

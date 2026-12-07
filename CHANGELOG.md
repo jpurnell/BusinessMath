@@ -20,6 +20,14 @@ not `Real` must convert first. Percent-rank rounding now runs in `T` rather than
 and gives the same `Double` result. `hypergeometric` still computes in `Double` and converts. `erfInv` at ±1 returns
 `y * 1e308` in `T`, which a decimal type narrower than `Double` cannot hold. `Double` output is bit-identical.
 
+**Generics: forecast evaluation, ETS fitting and stationarity tests need only `Real`.** `fitETS`, `backtest`,
+`mase`, `forecastability`, `requireForecastable`, `augmentedDickeyFuller`, `kpss`, `BacktestReport.empiricalIntervals`,
+`BacktestFold`, `BacktestReport` and `ForecastErrorMetrics` no longer require `BinaryFloatingPoint`. The ETS parameter
+search, the spectral-entropy measure and the two stationarity tests already computed in `Double`; they now read their
+input through `approximateDouble(of:)` and build their `T` results with `realValue(of:)`, so a decimal series is
+analysed through its nearest `Double`. Tests run each of them on a `Real` that is not `BinaryFloatingPoint` and
+require bit-identical agreement with `Double`.
+
 **Breaking: sixteen distribution types are generic over the number type.** `DistributionNormal`,
 `DistributionLogNormal`, `DistributionUniform`, `DistributionTriangular`, `DistributionExponential`,
 `DistributionPareto`, `DistributionWeibull`, `DistributionGamma`, `DistributionBeta`,

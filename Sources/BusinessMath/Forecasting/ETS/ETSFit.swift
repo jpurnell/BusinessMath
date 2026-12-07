@@ -157,7 +157,7 @@ public struct ETSFit<T: Real & Sendable & Codable>: Sendable {
 
 // MARK: - Fitting
 
-public extension TimeSeries where T: BinaryFloatingPoint & Codable {
+public extension TimeSeries where T: Codable {
 
 	/// Searches for the smoothing parameters that best fit this series, and reports how
 	/// well they did.
@@ -204,9 +204,9 @@ public extension TimeSeries where T: BinaryFloatingPoint & Codable {
 
 		let search = searchETSParameters(
 			values: observations, seasonLength: cycle, config: config)
-		let alpha: T = T(search.alpha)
-		let beta: T = T(search.beta)
-		let gamma: T = T(search.gamma)
+		let alpha: T = realValue(of: search.alpha)
+		let beta: T = realValue(of: search.beta)
+		let gamma: T = realValue(of: search.gamma)
 
 		var model = HoltWintersModel<T>(
 			alpha: alpha, beta: beta, gamma: gamma, seasonalPeriods: cycle)

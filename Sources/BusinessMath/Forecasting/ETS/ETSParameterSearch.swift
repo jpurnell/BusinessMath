@@ -36,7 +36,7 @@ import Numerics
 ///   - gamma: Seasonal smoothing.
 ///   - seasonLength: Cycle length; `1` for a non-seasonal fit.
 /// - Returns: The residual sum of squares, or `.infinity` if it cannot be computed.
-func etsSumSquaredResiduals<T: Real & Sendable & Codable & BinaryFloatingPoint>(
+func etsSumSquaredResiduals<T: Real & Sendable & Codable>(
 	values: [T],
 	alpha: T,
 	beta: T,
@@ -52,7 +52,7 @@ func etsSumSquaredResiduals<T: Real & Sendable & Codable & BinaryFloatingPoint>(
 	guard model.trainIfSufficient(values: values) else { return Double.infinity }
 	var sum = 0.0
 	for residual in model.residuals {
-		let scaled = Double(residual)
+		let scaled: Double = approximateDouble(of: residual)
 		sum += scaled * scaled
 	}
 	return sum.isFinite ? sum : Double.infinity
@@ -163,7 +163,7 @@ struct ETSParameterSearchResult: Sendable {
 ///   - seasonLength: Cycle length; `1` for a non-seasonal fit.
 ///   - config: Search bounds and budget.
 /// - Returns: The best feasible parameters found, and what the search spent finding them.
-func searchETSParameters<T: Real & Sendable & Codable & BinaryFloatingPoint>(
+func searchETSParameters<T: Real & Sendable & Codable>(
 	values: [T],
 	seasonLength: Int,
 	config: ETSFitConfig
@@ -178,9 +178,9 @@ func searchETSParameters<T: Real & Sendable & Codable & BinaryFloatingPoint>(
 	}
 
 	func objective(alpha: Double, beta: Double, gamma: Double) -> Double {
-		let a: T = T(alpha)
-		let b: T = T(beta)
-		let g: T = T(gamma)
+		let a: T = realValue(of: alpha)
+		let b: T = realValue(of: beta)
+		let g: T = realValue(of: gamma)
 		return etsSumSquaredResiduals(
 			values: values, alpha: a, beta: b, gamma: g, seasonLength: seasonLength)
 	}
