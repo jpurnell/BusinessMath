@@ -239,11 +239,11 @@ public struct DifferentialEvolution<V: VectorSpace>: MultivariateOptimizer where
         var bestIndex = initialBestIndex
         var bestSolution = population[bestIndex]
         var bestFitness = fitness[bestIndex]
+        let startingBest = bestFitness
 
         // Convergence tracking
         var convergenceHistory: [V.Scalar] = []
         var generationsWithoutImprovement = 0
-        let improvementThreshold = V.Scalar(1) / V.Scalar(1_000_000)  // 1e-6
         let maxGenerationsWithoutImprovement = 10
 
         // Evolution loop
@@ -339,11 +339,13 @@ public struct DifferentialEvolution<V: VectorSpace>: MultivariateOptimizer where
 
             // Check for convergence
             let improvement = previousBest - bestFitness
-            if improvement < improvementThreshold {
+            // Relative to the progress made, so the exit does not depend on the objective's units.
+            let improvementThreshold = stallThreshold(start: startingBest, current: bestFitness)
+            if improvement <= improvementThreshold {
                 generationsWithoutImprovement += 1
                 if generationsWithoutImprovement >= maxGenerationsWithoutImprovement {
                     converged = true
-                    convergenceReason = "Fitness improvement < \(improvementThreshold) for \(maxGenerationsWithoutImprovement) generations"
+                    convergenceReason = "Fitness improvement ≤ \(improvementThreshold) for \(maxGenerationsWithoutImprovement) generations"
                     break
                 }
             } else {

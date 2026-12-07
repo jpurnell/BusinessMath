@@ -68,9 +68,20 @@ collapsed to a single point and never moved. A simulated-annealing step below 1e
 search froze once cooling shrank the step that far. Coefficients and mutation strengths lost every digit past the
 sixth, and about 1.2% of six-decimal values lost a millionth as well, because `x * 1_000_000` landed just below
 the integer. Settings are now converted directly. Results change only where a setting was altered; the defaults and
-the usual choices (0.5, 0.7, 0.729, 0.8, 1.49445, 1.5, 2.0) came through unchanged, so their runs are identical. Nelder-Mead also stops when its best value improves
-by less than 1e-6 (absolute) over 50 iterations; that rule is unchanged, and on steep objectives it can still end a
-run before a tolerance below about 1e-7 is reached.
+the usual choices (0.5, 0.7, 0.729, 0.8, 1.49445, 1.5, 2.0) came through unchanged, so their runs are identical.
+
+**Changed: the heuristics' "no further improvement" exits no longer depend on the objective's units.** All five
+heuristics decide by comparing objective values, so multiplying the objective by a constant should not change the
+run. Their stall exits broke that by comparing improvement with an absolute 1e-6. The same problem stated in smaller
+units stopped early, and in larger units it ran on. Measured with Nelder-Mead's `highPrecision` preset on a bowl, the
+objective scaled by 1e-4 stopped 1.1e-8 from the minimum against 1.3e-10 unscaled. The threshold is now a millionth of
+the progress the run has made since it began, which equals the old 1e-6 when that progress is about 1. Particle swarm's
+"diversity collapsed" exit compared a distance in the problem's coordinates with an absolute 1e-6, so a small search
+space collapsed at once. It now uses a millionth of the search space's diagonal. Runs whose progress is far from 1, or
+whose search space is far from unit size, now stop at different points. Tests now require bit-identical runs with the
+objective (and for annealing, the temperatures) scaled by 2⁻³⁰ and 2²⁰, and particle swarm's search space likewise.
+One limit remains and is not a units question: an objective whose minimum is large (1e6, say) cannot resolve position
+finer than about √(ε·|f|/curvature), so a run there can reach a 1e-10 simplex tolerance 4e-6 from the true minimum.
 
 ### [3.0.0-alpha.21] - 2026-12-05
 

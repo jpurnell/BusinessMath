@@ -269,11 +269,12 @@ public struct ParticleSwarmOptimization<V: VectorSpace>: MultivariateOptimizer w
         var globalBestIndex = globalBestIndex_initial
         var globalBest = positions[globalBestIndex]
         var globalBestFitness = fitness[globalBestIndex]
+        let startingBest = globalBestFitness
+        let diversityThreshold: V.Scalar = collapseThreshold(searchSpace: searchSpace)
 
         // Convergence tracking
         var convergenceHistory: [V.Scalar] = []
         var iterationsWithoutImprovement = 0
-        let improvementThreshold = V.Scalar(1) / V.Scalar(1_000_000)  // 1e-6
         let maxIterationsWithoutImprovement = 10
 
         // Calculate velocity clamp limits
@@ -377,11 +378,13 @@ public struct ParticleSwarmOptimization<V: VectorSpace>: MultivariateOptimizer w
 
             // Check for convergence
             let improvement = previousBest - globalBestFitness
-            if improvement < improvementThreshold {
+            // Relative to the progress made, so the exit does not depend on the objective's units.
+            let improvementThreshold = stallThreshold(start: startingBest, current: globalBestFitness)
+            if improvement <= improvementThreshold {
                 iterationsWithoutImprovement += 1
                 if iterationsWithoutImprovement >= maxIterationsWithoutImprovement {
                     converged = true
-                    convergenceReason = "Fitness improvement < \(improvementThreshold) for \(maxIterationsWithoutImprovement) iterations"
+                    convergenceReason = "Fitness improvement ≤ \(improvementThreshold) for \(maxIterationsWithoutImprovement) iterations"
                     break
                 }
             } else {
@@ -391,7 +394,8 @@ public struct ParticleSwarmOptimization<V: VectorSpace>: MultivariateOptimizer w
             // Check swarm diversity (detect premature convergence)
             if iteration % 10 == 0 {
                 let diversity = calculateSwarmDiversity(positions: positions, globalBest: globalBest)
-                if diversity < V.Scalar(1) / V.Scalar(1_000_000) {  // 1e-6
+                // Relative to the search space, so the exit does not depend on the coordinates' units.
+                if diversity <= diversityThreshold {
                     converged = true
                     convergenceReason = "Swarm diversity collapsed (all particles converged)"
                     break

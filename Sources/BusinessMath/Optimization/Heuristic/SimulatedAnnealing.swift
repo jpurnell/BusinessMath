@@ -195,6 +195,7 @@ public struct SimulatedAnnealing<V: VectorSpace>: MultivariateOptimizer where V.
 
         var bestSolution = currentSolution
         var bestEnergy = currentEnergy
+        let startingEnergy = currentEnergy
 
         // Temperature state
         var temperature = config.initialTemperature
@@ -284,8 +285,9 @@ public struct SimulatedAnnealing<V: VectorSpace>: MultivariateOptimizer where V.
             // exploration, and without the temperature condition a run that has barely begun can
             // report that it finished.
             let improvement = levelEntryBest - bestEnergy
-            let meaningful = V.Scalar(1) / V.Scalar(1_000_000)  // 1e-6
-            quietLevels = improvement < meaningful ? quietLevels + 1 : 0
+            // Relative to the progress made, so the exit does not depend on the objective's units.
+            let meaningful = stallThreshold(start: startingEnergy, current: bestEnergy)
+            quietLevels = improvement <= meaningful ? quietLevels + 1 : 0
 
             // A thousandth of the starting temperature, not a tenth. At a tenth the schedule is
             // barely a third run: measured at `T₀/10`, seeds exited at T = 5.95 and T = 2.90 with

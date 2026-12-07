@@ -140,6 +140,12 @@ public struct NelderMeadConfig: Sendable {
     /// - Initial simplex: 0.5
     /// - Tolerance: 1e-10
     /// - Max iterations: 2000
+    ///
+    /// The tolerance bounds the simplex, not the answer's accuracy. Near a minimum the objective
+    /// changes by about curvature × step², and `Double` cannot tell values apart closer than about
+    /// `ε × |f|`, so position is only resolvable to about `√(ε × |f| / curvature)`. With a
+    /// minimum near zero this preset lands within about 1e-10 on a unit bowl. With a minimum of
+    /// 1e6 it still reaches the 1e-10 tolerance, but about 4e-6 from the true minimum.
     public static let highPrecision = NelderMeadConfig(
         initialSimplexSize: 0.5,
         tolerance: 1e-10,

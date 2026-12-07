@@ -264,9 +264,10 @@ public struct NelderMead<V: VectorSpace>: MultivariateOptimizer where V.Scalar: 
             if convergenceHistory.count >= 50 {
                 let recent = convergenceHistory.suffix(50)
                 // Safe: count check above guarantees at least 50 elements
-                if let first = recent.first, let last = recent.last {
+                if let first = recent.first, let last = recent.last, let start = convergenceHistory.first {
                     let improvement = first - last
-                    if improvement < V.Scalar(1) / V.Scalar(1_000_000) {  // 1e-6
+                    // Relative to the progress made, so the exit does not depend on the objective's units.
+                    if improvement <= stallThreshold(start: start, current: last) {
                         converged = true
                         convergenceReason = "No improvement in last 50 iterations"
                         break

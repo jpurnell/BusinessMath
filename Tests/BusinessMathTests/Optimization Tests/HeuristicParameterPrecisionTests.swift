@@ -12,10 +12,9 @@ import Numerics
 @Suite("Heuristic optimizer settings below 1e-6")
 struct HeuristicParameterPrecisionTests {
 
-	/// A steep bowl: its value falls fast enough that the 50-iteration stall rule
-	/// (improvement below 1e-6) does not stop the run before the simplex is 5e-7 wide.
-	/// Measured: it stops on the stall rule at about 2.6e-8, so a tolerance of 1e-8 is
-	/// still decided by that rule rather than by the tolerance.
+	/// A steep bowl. It was chosen when the 50-iteration stall rule compared improvement with an
+	/// absolute 1e-6, so that rule could not stop the run before the simplex was 5e-7 wide. The
+	/// rule is now relative to the progress made, so the bowl's scale no longer matters to it.
 	private static let steepBowl: @Sendable (Vector2D<Double>) -> Double = { point in
 		let dx = point.x - 1.0
 		let dy = point.y + 2.0
