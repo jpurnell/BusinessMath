@@ -108,6 +108,59 @@ struct NotBinaryDistributionTests {
 		#expect(flat == [])
 	}
 
+	@Test("Gamma agrees with Double: whole shape, fractional shape, shape below one, scale form")
+	func gamma() throws {
+		let whole = Self.disagreements(DistributionGamma(r: 3, λ: NotBinary(2)), DistributionGamma(r: 3, λ: 2.0))
+		#expect(whole == [])
+		let fractional = Self.disagreements(
+			try #require(DistributionGamma(shape: NotBinary(3.7), rate: NotBinary(0.8))),
+			try #require(DistributionGamma(shape: 3.7, rate: 0.8)))
+		#expect(fractional == [])
+		let small = Self.disagreements(
+			try #require(DistributionGamma(shape: NotBinary(0.5), rate: NotBinary(1.5))),
+			try #require(DistributionGamma(shape: 0.5, rate: 1.5)))
+		#expect(small == [])
+		let byScale = Self.disagreements(
+			try #require(DistributionGamma(shape: NotBinary(2.5), scale: NotBinary(4))),
+			try #require(DistributionGamma(shape: 2.5, scale: 4.0)))
+		#expect(byScale == [])
+	}
+
+	@Test("Beta agrees with Double, including shapes below one and equal to one")
+	func beta() {
+		let skewed = Self.disagreements(DistributionBeta(alpha: NotBinary(2), beta: NotBinary(5)),
+										DistributionBeta(alpha: 2.0, beta: 5.0))
+		#expect(skewed == [])
+		let uShaped = Self.disagreements(DistributionBeta(alpha: NotBinary(0.5), beta: NotBinary(0.5)),
+										 DistributionBeta(alpha: 0.5, beta: 0.5))
+		#expect(uShaped == [])
+		let flat = Self.disagreements(DistributionBeta(alpha: NotBinary(1), beta: NotBinary(1)),
+									  DistributionBeta(alpha: 1.0, beta: 1.0))
+		#expect(flat == [])
+		let wide = Self.disagreements(DistributionBeta(alpha: NotBinary(20), beta: NotBinary(30)),
+									  DistributionBeta(alpha: 20.0, beta: 30.0))
+		#expect(wide == [])
+	}
+
+	@Test("Float gamma and beta quantiles stay within Float's accuracy of the Double answer")
+	func floatAccuracy() throws {
+		let gammaFloat = try #require(DistributionGamma(shape: Float(3.7), rate: Float(0.8)))
+		let gammaDouble = try #require(DistributionGamma(shape: 3.7, rate: 0.8))
+		let betaFloat = DistributionBeta(alpha: Float(2), beta: Float(5))
+		let betaDouble = DistributionBeta(alpha: 2.0, beta: 5.0)
+		var worst = 0.0
+		for p in [0.05, 0.25, 0.5, 0.75, 0.95] {
+			let gf: Float = gammaFloat.quantile(Float(p))
+			let gd: Double = gammaDouble.quantile(p)
+			let bf: Float = betaFloat.quantile(Float(p))
+			let bd: Double = betaDouble.quantile(p)
+			let gammaGap: Double = abs(Double(gf) - gd) / gd
+			let betaGap: Double = abs(Double(bf) - bd) / bd
+			worst = max(worst, max(gammaGap, betaGap))
+		}
+		#expect(worst < 1e-5, "worst relative gap \(worst)")
+	}
+
 	@Test("A Float distribution answers in Float")
 	func float() {
 		let mean: Float = 2

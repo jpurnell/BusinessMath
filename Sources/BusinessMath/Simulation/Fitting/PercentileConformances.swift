@@ -961,7 +961,7 @@ public extension DistributionTriangular where T == Double {
 // zero almost everywhere and undefined at the steps. The distributions are continuous
 // now, so these are ordinary conformances.
 
-extension DistributionGamma: PercentileParameterisable {
+extension DistributionGamma: PercentileParameterisable where T == Double {
 
 	/// Shape then rate, matching the continuous initialiser.
 	public static var parameterNames: [String] { ["shape", "rate"] }
@@ -970,7 +970,7 @@ extension DistributionGamma: PercentileParameterisable {
 	///
 	/// - Parameter parameters: `shape` then `rate`.
 	/// - Returns: The distribution, or `nil` if either is not positive.
-	public static func make(parameters: [Double]) -> DistributionGamma? {
+	public static func make(parameters: [Double]) -> DistributionGamma<Double>? {
 		guard parameters.count == 2 else { return nil }
 		return DistributionGamma(shape: parameters[0], rate: parameters[1])
 	}

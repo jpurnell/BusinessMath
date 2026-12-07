@@ -203,19 +203,20 @@ func logGammaVariate<T: Real, G: RandomNumberGenerator>(
 /// let symmetric = DistributionBeta(alpha: 5.0, beta: 5.0)
 /// let value = symmetric.next()
 /// ```
-public struct DistributionBeta: DistributionRandom, Sendable {
+public struct DistributionBeta<T: Real & Sendable>: DistributionRandom, Sendable {
 	/// The first shape parameter (α > 0)
-	let alpha: Double
+	@usableFromInline let alpha: T
 
 	/// The second shape parameter (β > 0)
-	let beta: Double
+	@usableFromInline let beta: T
 
 	/// Creates a new instance of `DistributionBeta` with the specified shape parameters.
 	///
 	/// - Parameters:
 	///   - alpha: The first shape parameter (α > 0)
 	///   - beta: The second shape parameter (β > 0)
-	public init(alpha: Double, beta: Double) {
+	@inlinable
+	public init(alpha: T, beta: T) {
 		guard alpha > 0 else {
 			preconditionFailure("Beta distribution alpha parameter must be positive")
 		}
@@ -229,7 +230,8 @@ public struct DistributionBeta: DistributionRandom, Sendable {
 	/// Generates a random value from the Beta distribution.
 	///
 	/// - Returns: A random value sampled from Beta(α, β), in the range [0, 1]
-	public func random() -> Double {
+	@inlinable
+	public func random() -> T {
 		return distributionBeta(alpha: alpha, beta: beta)
 	}
 
@@ -238,7 +240,8 @@ public struct DistributionBeta: DistributionRandom, Sendable {
 	/// This is an alias for `random()` to conform to the `DistributionRandom` protocol.
 	///
 	/// - Returns: The next random value sampled from Beta(α, β), in the range [0, 1]
-	public func next() -> Double {
+	@inlinable
+	public func next() -> T {
 		return random()
 	}
 }
@@ -252,8 +255,9 @@ extension DistributionBeta: SeedableDistribution {
 	/// makes the stream fully reproducible.
 	///
 	/// - Parameter generator: The random source for every uniform draw.
-	/// - Returns: A random Double sampled from Beta(α, β), in the range [0, 1]
-	public func next<G: RandomNumberGenerator>(using generator: inout G) -> Double {
+	/// - Returns: A random value sampled from Beta(α, β), in the range [0, 1]
+	@inlinable
+	public func next<G: RandomNumberGenerator>(using generator: inout G) -> T {
 		return distributionBeta(alpha: alpha, beta: beta, using: &generator)
 	}
 }
@@ -267,16 +271,22 @@ extension DistributionBeta: ContinuousDistribution {
 	///
 	/// - Parameter x: Any finite value.
 	/// - Returns: The density, zero outside the support.
-	public func pdf(_ x: Double) -> Double {
+	@inlinable
+	public func pdf(_ x: T) -> T {
 		guard x.isFinite else { return 0 }
-		guard alpha > 0, beta > 0 else { return Double.nan }
+		guard alpha > 0, beta > 0 else { return T.nan }
 		guard x >= 0, x <= 1 else { return 0 }
-		if x <= 0 { return alpha < 1 ? Double.infinity : (alpha == 1 ? beta : 0) }
-		if x >= 1 { return beta < 1 ? Double.infinity : (beta == 1 ? alpha : 0) }
-		let logBeta = Double.logGamma(alpha) + Double.logGamma(beta)
-			- Double.logGamma(alpha + beta)
-		let logDensity = (alpha - 1) * Double.log(x) + (beta - 1) * Double.log(1 - x) - logBeta
-		return Double.exp(logDensity)
+		if x <= 0 { return alpha < 1 ? T.infinity : (alpha == 1 ? beta : 0) }
+		if x >= 1 { return beta < 1 ? T.infinity : (beta == 1 ? alpha : 0) }
+		// Each sum is formed in the order the `Double` version always used, so a `Double`
+		// beta returns the same bits it did before the type was generic.
+		let gammaSum: T = T.logGamma(alpha) + T.logGamma(beta)
+		let logBeta: T = gammaSum - T.logGamma(alpha + beta)
+		let leftTerm: T = (alpha - 1) * T.log(x)
+		let rightTerm: T = (beta - 1) * T.log(1 - x)
+		let combined: T = leftTerm + rightTerm
+		let logDensity: T = combined - logBeta
+		return T.exp(logDensity)
 	}
 
 	/// P(X ≤ x) = I_x(α, β), the regularized incomplete beta.
@@ -285,8 +295,9 @@ extension DistributionBeta: ContinuousDistribution {
 	/// ``ContinuousDistribution/cdf(_:)``'s contract: 0 below the support, 1 above it, and the
 	/// same two answers at `-infinity` and `+infinity`, which are ordered points on the line
 	/// and not contamination (contract §3.6).
-	public func cdf(_ x: Double) -> Double {
-		guard !x.isNaN else { return Double.nan } // NaN in, NaN out — no point on the line, so no probability. ``ContinuousDistribution/cdf(_:)``
+	@_specialize(exported: true, where T == Double)
+	public func cdf(_ x: T) -> T {
+		guard !x.isNaN else { return T.nan } // NaN in, NaN out — no point on the line, so no probability. ``ContinuousDistribution/cdf(_:)``
 		// Outside `[0, 1]` the answer had to be given here, because `regularizedIncompleteBeta`
 		// cannot: its `guard x >= 0 && x <= 1` **throws**, `totalizedResult` turns a throw into
 		// `nan`, and a caller asking P(X ≤ 1.5) of a Beta was told the probability could not be
@@ -306,8 +317,9 @@ extension DistributionBeta: ContinuousDistribution {
 	/// The value at which the CDF equals `p`.
 	///
 	/// Root-found, through ``inverseRegularizedIncompleteBeta(p:a:b:)``.
-	public func quantile(_ p: Double) -> Double {
-		guard !p.isNaN else { return Double.nan } // NaN in, NaN out — no probability, so no value. ``ContinuousDistribution/quantile(_:)``
+	@_specialize(exported: true, where T == Double)
+	public func quantile(_ p: T) -> T {
+		guard !p.isNaN else { return T.nan } // NaN in, NaN out — no probability, so no value. ``ContinuousDistribution/quantile(_:)``
 		return totalizedResult { try inverseRegularizedIncompleteBeta(p: p, a: alpha, b: beta) }
 	}
 

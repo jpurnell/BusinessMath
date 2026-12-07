@@ -191,31 +191,39 @@ public func gammaVariate<T: Real, G: RandomNumberGenerator>(shape: T, scale: T, 
 ///
 /// The Gamma distribution is useful for modeling waiting times and is a generalization
 /// of the exponential distribution. Common in queuing theory and reliability analysis.
-public struct DistributionGamma: DistributionRandom, Sendable {
+///
+/// Generic over the number type: sampling, density, distribution function and quantile all
+/// compute in `T`. A bare `DistributionGamma(shape:rate:)` with literal arguments is a
+/// `DistributionGamma<Double>`.
+public struct DistributionGamma<T: Real & Sendable>: DistributionRandom, Sendable {
 
 	/// The shape, `k`. Any positive real — an integer makes this an Erlang, which is
 	/// the special case, not the general one.
-	public let shape: Double
+	@usableFromInline let shape: T
 
 	/// The rate, `λ`. The scale is its reciprocal.
-	public let rate: Double
+	@usableFromInline let rate: T
 
 	/// The scale, `θ = 1/λ`.
-	public var scale: Double {
+	@inlinable
+	public var scale: T {
 		// `rate` is positive by construction in every initialiser.
-		guard rate > 0 else { return .nan }
+		guard rate > 0 else { return T.nan }
 		return 1 / rate
 	}
 
 	/// The shape when it is exactly a positive integer, which is what decides whether
 	/// the sampler can take the exact Erlang route.
+	@usableFromInline
 	var integerShape: Int? {
 		guard shape > 0, shape <= 1_000_000 else { return nil }
 		// Deliberate exact IEEE comparison: the question is whether this shape *is* a
 		// whole number, not whether it is near one. A tolerance here would route a
 		// shape of 3.0000001 down the Erlang path and silently fit the wrong family.
 		guard shape.isEqual(to: shape.rounded()) else { return nil }
-		return Int(shape)
+		// A whole number no larger than a million is exact in a `Double`, so the
+		// conversion cannot change it, whatever radix `T` has.
+		return Int(exactly: approximateDouble(of: shape))
 	}
 
 	/// Creates an Erlang — a Gamma whose shape is a whole number.
@@ -223,8 +231,9 @@ public struct DistributionGamma: DistributionRandom, Sendable {
 	/// - Parameters:
 	///   - r: Shape parameter (integer number of exponential variables to sum)
 	///   - λ: Rate parameter (inverse of scale parameter)
-	public init(r: Int, λ: Double) {
-		self.shape = Double(r)
+	@inlinable
+	public init(r: Int, λ: T) {
+		self.shape = T(r)
 		self.rate = λ
 	}
 
@@ -239,7 +248,8 @@ public struct DistributionGamma: DistributionRandom, Sendable {
 	///   - shape: `k`, strictly positive.
 	///   - rate: `λ`, strictly positive. The scale is `1/λ`.
 	/// - Returns: `nil` unless both are positive and finite.
-	public init?(shape: Double, rate: Double) {
+	@inlinable
+	public init?(shape: T, rate: T) {
 		guard shape > 0, shape.isFinite else { return nil }
 		guard rate > 0, rate.isFinite else { return nil }
 		self.shape = shape
@@ -257,15 +267,17 @@ public struct DistributionGamma: DistributionRandom, Sendable {
 	///   - shape: `k`, strictly positive.
 	///   - scale: `θ`, strictly positive.
 	/// - Returns: `nil` unless both are positive and finite.
-	public init?(shape: Double, scale: Double) {
+	@inlinable
+	public init?(shape: T, scale: T) {
 		guard scale > 0, scale.isFinite else { return nil }
-		let derivedRate: Double = 1 / scale
+		let derivedRate: T = 1 / scale
 		self.init(shape: shape, rate: derivedRate)
 	}
 
 	/// Generates a random value from the Gamma distribution.
-	/// - Returns: A random Double from the Gamma distribution
-	public func random() -> Double {
+	/// - Returns: A random value from the Gamma distribution
+	@inlinable
+	public func random() -> T {
 		guard let whole = integerShape else {
 			return gammaVariate(shape: shape, scale: scale)
 		}
@@ -273,8 +285,9 @@ public struct DistributionGamma: DistributionRandom, Sendable {
 	}
 
 	/// Generates the next random value from the Gamma distribution.
-	/// - Returns: A random Double from the Gamma distribution
-	public func next() -> Double {
+	/// - Returns: A random value from the Gamma distribution
+	@inlinable
+	public func next() -> T {
 		return random()
 	}
 }
@@ -287,8 +300,9 @@ extension DistributionGamma: SeedableDistribution {
 	/// a seeded generator makes the stream fully reproducible.
 	///
 	/// - Parameter generator: The random source for the `r` uniform draws.
-	/// - Returns: A random Double from the Gamma distribution with configured shape and rate, or NaN for invalid parameters
-	public func next<G: RandomNumberGenerator>(using generator: inout G) -> Double {
+	/// - Returns: A random value from the Gamma distribution with configured shape and rate, or NaN for invalid parameters
+	@inlinable
+	public func next<G: RandomNumberGenerator>(using generator: inout G) -> T {
 		// Whole shapes keep the exponential-summation route. That is not compatibility
 		// theatre: summing `k` exponentials is the exact construction of an Erlang, it
 		// consumes exactly `k` uniforms where Marsaglia–Tsang consumes an unbounded
@@ -310,26 +324,33 @@ extension DistributionGamma: ContinuousDistribution {
 	///
 	/// - Parameter x: Any finite value.
 	/// - Returns: The density, zero outside the support.
-	public func pdf(_ x: Double) -> Double {
+	@inlinable
+	public func pdf(_ x: T) -> T {
 		guard x.isFinite else { return 0 }
-		guard rate > 0, shape > 0 else { return Double.nan }
-		let theta = scale
+		guard rate > 0, shape > 0 else { return T.nan }
+		let theta: T = scale
 		guard x > 0 else {
 			if shape > 1 { return 0 }
-			return shape == 1 ? 1 / theta : Double.infinity
+			return shape == 1 ? 1 / theta : T.infinity
 		}
-		let logDensity = (shape - 1) * Double.log(x) - x / theta
-			- Double.logGamma(shape) - shape * Double.log(theta)
-		return Double.exp(logDensity)
+		// Subtracted left to right, as the `Double` version always was, so a `Double`
+		// gamma returns the same bits it did before the type was generic.
+		let logX: T = T.log(x)
+		let powerTerm: T = (shape - 1) * logX
+		let afterRate: T = powerTerm - x / theta
+		let afterGamma: T = afterRate - T.logGamma(shape)
+		let logDensity: T = afterGamma - shape * T.log(theta)
+		return T.exp(logDensity)
 	}
 
 	/// P(X ≤ x) for Gamma(shape `r`, **rate** `λ`).
 	///
 	/// This type is rate-parameterised, so the scale handed to
 	/// ``gammaCDF(_:shape:scale:)`` is `1/λ`.
-	public func cdf(_ x: Double) -> Double {
-		guard !x.isNaN else { return Double.nan } // NaN in, NaN out — no point on the line, so no probability. ``ContinuousDistribution/cdf(_:)``
-		guard rate > 0 else { return Double.nan }
+	@_specialize(exported: true, where T == Double)
+	public func cdf(_ x: T) -> T {
+		guard !x.isNaN else { return T.nan } // NaN in, NaN out — no point on the line, so no probability. ``ContinuousDistribution/cdf(_:)``
+		guard rate > 0 else { return T.nan }
 		return gammaCDF(x, shape: shape, scale: scale)
 	}
 
@@ -337,9 +358,10 @@ extension DistributionGamma: ContinuousDistribution {
 	///
 	/// Root-found, through ``inverseRegularizedLowerIncompleteGamma(p:a:)``, so it is
 	/// held to a relative rather than absolute tolerance in the conformance battery.
-	public func quantile(_ p: Double) -> Double {
-		guard !p.isNaN else { return Double.nan } // NaN in, NaN out — no probability, so no value. ``ContinuousDistribution/quantile(_:)``
-		guard rate > 0 else { return Double.nan }
+	@_specialize(exported: true, where T == Double)
+	public func quantile(_ p: T) -> T {
+		guard !p.isNaN else { return T.nan } // NaN in, NaN out — no probability, so no value. ``ContinuousDistribution/quantile(_:)``
+		guard rate > 0 else { return T.nan }
 		return totalizedResult { try gammaQuantile(p: p, shape: shape, scale: scale) }
 	}
 

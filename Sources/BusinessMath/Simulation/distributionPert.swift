@@ -63,7 +63,7 @@ public struct DistributionPert: ContinuousDistribution, Sendable {
 	public let lambda: Double
 
 	/// The underlying Beta on `[0, 1]`, which owns the mathematics.
-	private let beta: DistributionBeta
+	private let beta: DistributionBeta<Double>
 
 	/// `max - min`, and its reciprocal, formed once beside the guard proving it
 	/// positive so the hot paths multiply rather than divide.

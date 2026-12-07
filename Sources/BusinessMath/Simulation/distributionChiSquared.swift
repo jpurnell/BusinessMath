@@ -206,7 +206,7 @@ public struct DistributionChiSquared: DistributionRandom, Sendable {
 	/// The equivalent Gamma: shape `ν/2`, scale `2`.
 	///
 	/// The identity every other member here is computed through, written once.
-	var asGamma: DistributionGamma? {
+	var asGamma: DistributionGamma<Double>? {
 		let halfDegrees: Double = degreesOfFreedom / 2
 		return DistributionGamma(shape: halfDegrees, scale: 2)
 	}
