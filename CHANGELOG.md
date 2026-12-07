@@ -11,15 +11,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### [Unreleased]
 
-**Breaking: seven distribution types are generic over the number type.** `DistributionNormal`,
+**Breaking: nine distribution types are generic over the number type.** `DistributionNormal`,
 `DistributionLogNormal`, `DistributionUniform`, `DistributionTriangular`, `DistributionExponential`,
-`DistributionPareto` and `DistributionWeibull` are now `<T: Real & Sendable>`. A call with a value to infer from,
+`DistributionPareto`, `DistributionWeibull`, `DistributionGamma` and `DistributionBeta` are now
+`<T: Real & Sendable>`. A call with a value to infer from,
 such as `DistributionNormal(0, 1)` or `DistributionPareto(scale: 2, shape: 1.5)`, still infers `Double`. Code that
 names one of them without an initial value (a parameter, return type, property or `as?` cast) needs `<Double>`, as
 does a static member such as `DistributionNormal<Double>.fitting(_:)`, and `DistributionNormal()` with no arguments
-has nothing to infer from. Percentile fitting and the Monte Carlo engine remain `Double`. Beta, gamma and PERT are
-not converted yet. `Double` values from `pdf`, `cdf`, `quantile` and seeded draws are unchanged, apart from the
+has nothing to infer from. Percentile fitting and the Monte Carlo engine remain `Double`. PERT is not converted yet, and
+`DistributionBetaGeneralised`, `DistributionBetaSubjective`, `DistributionPert` and the chi-squared type hold
+their gamma or beta as `Double`. `Double` values from `pdf`, `cdf`, `quantile` and seeded draws are unchanged, apart from the
 triangular fix below.
+
+**Gamma and beta: `cdf` and `quantile` are pre-specialized for `Double`.** Both types' `cdf` and `quantile` carry
+`@_specialize(exported: true, where T == Double)`. Without it, a client calling them on a `Double` distribution
+reached the unspecialized generic and ran about 15 times slower (gamma `quantile` 840 ns to 13,400 ns, beta `cdf`
+78 ns to 1,270 ns, measured in a scratch build). With it they match the old `Double`-only types. Gamma draws are
+about seven times faster than before, because the sampler is now inlinable. Outputs for `Double` are bit-identical
+to the previous release across `pdf`, `cdf`, `quantile` and seeded draws. In `Float` the incomplete gamma and
+beta functions agree with `Double` to about 3e-6 relative error with no non-convergence; that was measured for
+`Float` only, not for a decimal type.
 
 **Breaking for generic callers: `DistributionRandom.T` no longer implies `BinaryFloatingPoint`.** Generic code
 that converts a drawn value to `Double` or `Float` must add the constraint.
