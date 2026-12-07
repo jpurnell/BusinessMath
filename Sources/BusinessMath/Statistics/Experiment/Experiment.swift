@@ -71,7 +71,7 @@ public enum ExperimentError: Error, Equatable, Sendable {
 /// reports `n = 1564.672`, rounded up to whole observations.
 ///
 /// - SeeAlso: ``sampleSizePerArm(power:alpha:tails:)``, ``analyze(_:alpha:)``
-public struct Experiment<T: Real & BinaryFloatingPoint & Sendable>: Sendable {
+public struct Experiment<T: Real & Sendable>: Sendable {
 
 	/// What the two arms are being compared on.
 	public enum Kind: Sendable {

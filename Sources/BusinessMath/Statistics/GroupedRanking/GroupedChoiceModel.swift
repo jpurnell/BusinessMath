@@ -31,7 +31,7 @@ import Numerics
 /// let nll = model.negativeLogLikelihood(multipliers: [1], scale: 1, groupWeights: [1])
 /// // nll.total == log(1 + e^-1), the chance the chosen candidate was the one with the feature
 /// ```
-public struct GroupedChoiceModel<T: Real & Sendable & BinaryFloatingPoint>: Sendable {
+public struct GroupedChoiceModel<T: Real & Sendable>: Sendable {
 
 	/// The candidates and which were chosen.
 	public let data: GroupedChoiceData<T>

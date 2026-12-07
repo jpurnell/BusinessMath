@@ -49,7 +49,7 @@ import Numerics
 /// checking a model against its own training data catches the gross failures cheaply,
 /// not because the number is an estimate of field performance. For that, fit on one part
 /// of the cohort and build a ``ClassifierEvaluation`` on the other.
-public struct ResponseModel<T: Real & Sendable & Codable & BinaryFloatingPoint>: Sendable {
+public struct ResponseModel<T: Real & Sendable & Codable>: Sendable {
 
 	/// The fitted regression.
 	public let fit: LogisticFit<T>

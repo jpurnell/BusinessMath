@@ -43,7 +43,7 @@ import Numerics
 /// print("Recovered b: \(result.parameters.b) (true: \(trueB))")
 /// print("Recovered sigma: \(result.parameters.sigma) (true: \(trueSigma))")
 /// ```
-public struct ReciprocalRegressionModel<T: Real & Sendable & Codable> where T: BinaryFloatingPoint {
+public struct ReciprocalRegressionModel<T: Real & Sendable & Codable> {
 	/// Parameters for the reciprocal regression model
 	public struct Parameters: Sendable, Codable {
 		/// Intercept parameter (must be > 0 for identifiability)
@@ -108,7 +108,11 @@ public struct ReciprocalRegressionModel<T: Real & Sendable & Codable> where T: B
 		let log2Pi = T.log(T(2) * T.pi)
 		let squaredError = (residual * residual) / (params.sigma * params.sigma)
 
-		return -logSigma - T(0.5) * log2Pi - T(0.5) * squaredError
+		let half: T = T(1) / T(2)
+		let halfLog: T = half * log2Pi
+		let halfSquared: T = half * squaredError
+		let leading: T = -logSigma - halfLog
+		return leading - halfSquared
 	}
 
 	/// Total log-likelihood across all data points
@@ -171,7 +175,7 @@ public struct ReciprocalRegressionModel<T: Real & Sendable & Codable> where T: B
 /// let data = simulator.simulate(n: 100, xRange: 0.0...10.0)
 /// // data now contains 100 (x, y) pairs generated from the model
 /// ```
-public struct ReciprocalRegressionSimulator<T: Real & Sendable & Codable> where T: BinaryFloatingPoint {
+public struct ReciprocalRegressionSimulator<T: Real & Sendable & Codable> {
 	/// Data point type (x, y coordinate pair).
 	public typealias DataPoint = ReciprocalRegressionModel<T>.DataPoint
 
@@ -229,7 +233,7 @@ public struct ReciprocalRegressionSimulator<T: Real & Sendable & Codable> where 
 
 		for _ in 0..<n {
 			// Generate x uniformly
-			let u = T(openUnitUniform(Double.self, using: &generator))
+			let u: T = realValue(of: openUnitUniform(Double.self, using: &generator))
 			let x = xRange.lowerBound + u * (xRange.upperBound - xRange.lowerBound)
 
 			// Compute mean response
@@ -241,17 +245,11 @@ public struct ReciprocalRegressionSimulator<T: Real & Sendable & Codable> where 
 			let u2 = openUnitUniform(Double.self, using: &generator)
 
 			// Generate y from Normal(mu, sigma)
-			let y: T
-			if T.self == Double.self {
-				y = T(distributionNormal(mean: Double(mu), stdDev: Double(parameters.sigma), u1, u2))
-			} else if T.self == Float.self {
-				y = T(Float(distributionNormal(mean: Double(mu), stdDev: Double(parameters.sigma), u1, u2)))
-			} else {
-				// Fallback for other Real types
-				let doubleMean = Double(mu)
-				let doubleSigma = Double(parameters.sigma)
-				y = T(distributionNormal(mean: doubleMean, stdDev: doubleSigma, u1, u2))
-			}
+			// Drawn in Double and built in T; for Double and Float this is the same value the
+			// per-type branches produced.
+			let doubleMean: Double = approximateDouble(of: mu)
+			let doubleSigma: Double = approximateDouble(of: parameters.sigma)
+			let y: T = realValue(of: distributionNormal(mean: doubleMean, stdDev: doubleSigma, u1, u2))
 
 			data.append(DataPoint(x: x, y: y))
 		}
@@ -292,7 +290,9 @@ public struct ReciprocalRegressionSimulator<T: Real & Sendable & Codable> where 
 			let mu = ReciprocalRegressionModel.predictedMean(x: x, params: parameters)
 			let u1 = openUnitUniform(Double.self, using: &generator)
 			let u2 = openUnitUniform(Double.self, using: &generator)
-			let y = T(distributionNormal(mean: Double(mu), stdDev: Double(parameters.sigma), u1, u2))
+			let doubleMean: Double = approximateDouble(of: mu)
+			let doubleSigma: Double = approximateDouble(of: parameters.sigma)
+			let y: T = realValue(of: distributionNormal(mean: doubleMean, stdDev: doubleSigma, u1, u2))
 			data.append(DataPoint(x: x, y: y))
 		}
 
@@ -326,7 +326,7 @@ public struct ReciprocalRegressionSimulator<T: Real & Sendable & Codable> where 
 /// print("  sigma = \(result.parameters.sigma)")
 /// print("  log-likelihood = \(result.logLikelihood)")
 /// ```
-public struct ReciprocalRegressionFitter<T: Real & Sendable & Codable> where T: BinaryFloatingPoint {
+public struct ReciprocalRegressionFitter<T: Real & Sendable & Codable> {
 	/// Data point type (x, y coordinate pair).
 	public typealias DataPoint = ReciprocalRegressionModel<T>.DataPoint
 
@@ -490,10 +490,10 @@ public struct ReciprocalRegressionFitter<T: Real & Sendable & Codable> where T: 
 	///   error raised by the underlying optimizer.
 	public func fit(
 		data: [DataPoint],
-		initialGuess: Parameters = Parameters(a: T(0.5), b: T(0.5), sigma: T(0.5)),
-		learningRate: T = T(0.1),
+		initialGuess: Parameters = Parameters(a: T(1) / T(2), b: T(1) / T(2), sigma: T(1) / T(2)),
+		learningRate: T = T(1) / T(10),
 		maxIterations: Int = 1000,
-		tolerance: T = T(1e-6)
+		tolerance: T = T(1) / T(1_000_000)
 	) throws -> FitResult {
 		guard !data.isEmpty else {
 			throw OptimizationError.invalidInput(message: "Cannot fit a reciprocal regression to no data")
@@ -520,7 +520,7 @@ public struct ReciprocalRegressionFitter<T: Real & Sendable & Codable> where T: 
 
 		// Numerical gradient (now computed in log-space where objective is smooth)
 		let gradient: (VectorN<T>) throws -> VectorN<T> = { logParams in
-			try numericalGradient(objective, at: logParams, h: T(1e-6))
+			try numericalGradient(objective, at: logParams, h: T(1) / T(1_000_000))
 		}
 
 		// Create optimizer
