@@ -100,7 +100,8 @@ struct NotBinaryDriverTests {
         #expect(spreads.map { $0.bitPattern } == expectedSpreads.map { $0.bitPattern })
         #expect(upper.map { $0.bitPattern } == expectedUpper.map { $0.bitPattern })
         #expect(middle.map { $0.bitPattern } == expectedMiddle.map { $0.bitPattern })
-        let doubleSummaries = moneyResults.statistics.count
-        #expect(doubleSummaries == 0, "Double summaries exist only for binary types")
+        // The Double summaries exist for every type, and here read the same samples exactly.
+        let summaryMeans = quarters.map { moneyResults.statistics[$0]?.mean ?? .nan }
+        #expect(summaryMeans.map { $0.bitPattern } == expectedMeans.map { $0.bitPattern })
     }
 }

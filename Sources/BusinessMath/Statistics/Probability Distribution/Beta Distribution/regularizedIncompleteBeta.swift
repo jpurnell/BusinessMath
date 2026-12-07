@@ -63,8 +63,8 @@ public func regularizedIncompleteBeta<T: Real>(x: T, a: T, b: T) throws -> T {
 /// where the first term d₁ = -(a+b)x/(a+1) is handled in initialization.
 private func continuedFractionBeta<T: Real>(x: T, a: T, b: T) -> T {
 	let maxIterations = 200
-	let epsilon = T(sign: .plus, exponent: -52, significand: T(1))
-	let tiny = T(sign: .plus, exponent: -100, significand: T(1))
+	let epsilon = powerOfTwo(-52) as T
+	let tiny = powerOfTwo(-100) as T
 
 	let shapeSum = a + b
 	let shapePlusOne = a + T(1)

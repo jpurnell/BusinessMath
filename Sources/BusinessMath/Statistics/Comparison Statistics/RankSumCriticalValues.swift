@@ -293,30 +293,64 @@ private func rankSumNormalCriticalValues<T: Real & Sendable>(
 /// `alpha` is decomposed exactly as `M / 2^k` (doubling is exact in binary floating point, so
 /// `alpha · 2^k` is computed without rounding until it is an integer), and then
 /// `C ≤ α·total/2 ⇔ C ≤ ⌊M·total / 2^(k+1)⌋`, the right shift of an exact product.
+///
+/// The same holds in any radix `r`: `α = M / r^k` exactly, so the count is
+/// `⌊M·total / (2·r^k)⌋`. Working in `T`'s own radix is what keeps it exact: a decimal 0.3 is
+/// 3/10, and its count over twenty outcomes is 3, where the binary 0.3 (slightly less) gives 2.
 internal func exactHalfAlphaCount<T: Real>(_ alpha: T, total: [UInt64]) throws -> [UInt64] {
+    let radix: Int = T.radix
+    let radixT: T = T(radix)
     var scaled: T = alpha
-    var exponent: Int = 0
+    var places: Int = 0
     while scaled.rounded(.towardZero) != scaled {
-        guard exponent < 100_000 else { break }
-        scaled = scaled * T(2)
-        exponent += 1
+        guard places < 100_000 else { break }
+        // Multiplying by the radix shifts the exponent: exact in T's own radix.
+        scaled = scaled * radixT
+        places += 1
     }
-    let limit: T = T(sign: .plus, exponent: T.Exponent(64), significand: T(1))
-    guard scaled.rounded(.towardZero) == scaled, scaled < limit else {
+    guard scaled.rounded(.towardZero) == scaled,
+          let mantissa = wholeNumber(scaled, radix: radix) else {
         throw BusinessMathError.invalidInput(
-            message: "The significance level has more than 64 significant bits",
-            value: "\(alpha)", expectedRange: "a Float, Double or Float80 value in (0, 1)")
-    }
-    var mantissa: UInt64 = 0
-    for bit in stride(from: 63, through: 0, by: -1) {
-        let power: T = T(sign: .plus, exponent: T.Exponent(bit), significand: T(1))
-        if scaled >= power {
-            scaled -= power
-            mantissa |= UInt64(1) << UInt64(bit)
-        }
+            message: "The significance level has more significant digits than fit in 64 bits",
+            value: "\(alpha)", expectedRange: "a value in (0, 1) with at most 64 bits of significand")
     }
     let product: [UInt64] = MultiLimb.product(total, mantissa)
-    return MultiLimb.shiftedRight(product, by: exponent + 1)
+    if radix == 2 { return MultiLimb.shiftedRight(product, by: places + 1) }
+    // ⌊⌊x/a⌋/b⌋ = ⌊x/(ab)⌋ for whole numbers, so dividing step by step is exact.
+    var count: [UInt64] = MultiLimb.shiftedRight(product, by: 1)
+    for _ in 0..<places {
+        count = MultiLimb.quotient(count, dividingBy: UInt64(radix))
+    }
+    return count
+}
+
+/// A whole number held in `T`, as a `UInt64`, or `nil` if it does not fit.
+///
+/// Read digit by digit in `T`'s radix: dividing by the radix and rounding toward zero is exact
+/// for a whole number, so each digit is exact too.
+private func wholeNumber<T: Real>(_ value: T, radix: Int) -> UInt64? {
+    guard value >= T.zero, value.isFinite else { return nil }
+    let radixT: T = T(radix)
+    var remaining: T = value
+    var digits: [Int] = []
+    while remaining > T.zero {
+        guard digits.count < 128 else { return nil }
+        let shifted: T = remaining / radixT
+        let higher: T = shifted.rounded(.towardZero)
+        let lowest: T = remaining - higher * radixT
+        var digit: Int = 0
+        while digit + 1 < radix, T(digit + 1) <= lowest { digit += 1 }
+        digits.append(digit)
+        remaining = higher
+    }
+    var result: UInt64 = 0
+    for digit in digits.reversed() {
+        let (multiplied, overflowed) = result.multipliedReportingOverflow(by: UInt64(radix))
+        let (added, carried) = multiplied.addingReportingOverflow(UInt64(digit))
+        guard !overflowed, !carried else { return nil }
+        result = added
+    }
+    return result
 }
 
 /// Refuses a level outside the open interval (0, 1), and `nan`.

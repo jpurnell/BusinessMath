@@ -56,7 +56,7 @@ public func nonCentralChiSquaredCDF<T: Real>(x: T, df: Int, lambda: T) throws ->
 	// Poisson-weighted sum of central chi-squared CDFs
 	let halfLambda = lambda / T(2)
 	let maxIterations = 500
-	let epsilon = T(sign: .plus, exponent: -50, significand: T(1))
+	let epsilon = powerOfTwo(-50) as T
 
 	// Start with j=0: weight = exp(-halfLambda)
 	var logWeight = -halfLambda

@@ -384,10 +384,10 @@ struct IterativeCycleSolver<T: Real & Sendable & LosslessStringConvertible> {
 	/// Widens a change magnitude for reporting.
 	///
 	/// The diagnostic is a magnitude, not a figure in the model, so it is carried as a `Double`
-	/// rather than making every `catch` site name the model's numeric type. Every floating-point
-	/// type this can be used with round-trips through its own description; one that did not
-	/// would report an unbounded change rather than a flattering small one.
+	/// rather than making every `catch` site name the model's numeric type. It is read from the
+	/// value's digits rather than only its printed form, which `Real` does not specify: a type
+	/// whose description does not parse used to report every change as unbounded.
 	private func reportable(_ change: T) -> Double {
-		Double(change.description) ?? .infinity
+		approximateDouble(of: change)
 	}
 }
