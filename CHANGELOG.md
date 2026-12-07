@@ -11,19 +11,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### [Unreleased]
 
-**Breaking: nine distribution types are generic over the number type.** `DistributionNormal`,
+**Breaking: ten distribution types are generic over the number type.** `DistributionNormal`,
 `DistributionLogNormal`, `DistributionUniform`, `DistributionTriangular`, `DistributionExponential`,
-`DistributionPareto`, `DistributionWeibull`, `DistributionGamma` and `DistributionBeta` are now
-`<T: Real & Sendable>`. A call with a value to infer from,
+`DistributionPareto`, `DistributionWeibull`, `DistributionGamma`, `DistributionBeta` and
+`DistributionPert` are now `<T: Real & Sendable>`. A call with a value to infer from,
 such as `DistributionNormal(0, 1)` or `DistributionPareto(scale: 2, shape: 1.5)`, still infers `Double`. Code that
 names one of them without an initial value (a parameter, return type, property or `as?` cast) needs `<Double>`, as
 does a static member such as `DistributionNormal<Double>.fitting(_:)`, and `DistributionNormal()` with no arguments
-has nothing to infer from. Percentile fitting and the Monte Carlo engine remain `Double`. PERT is not converted yet, and
-`DistributionBetaGeneralised`, `DistributionBetaSubjective`, `DistributionPert` and the chi-squared type hold
-their gamma or beta as `Double`. `Double` values from `pdf`, `cdf`, `quantile` and seeded draws are unchanged, apart from the
+has nothing to infer from. Percentile fitting and the Monte Carlo engine remain `Double`. `DistributionBetaGeneralised`,
+`DistributionBetaSubjective` and the chi-squared type hold their gamma or beta as `Double`. `Double` values from `pdf`, `cdf`, `quantile` and seeded draws are unchanged, apart from the
 triangular fix below.
 
-**Gamma and beta: `cdf` and `quantile` are pre-specialized for `Double`.** Both types' `cdf` and `quantile` carry
+**Gamma, beta and PERT: `cdf` and `quantile` are pre-specialized for `Double`.** Each type's `cdf` and `quantile` carry
 `@_specialize(exported: true, where T == Double)`. Without it, a client calling them on a `Double` distribution
 reached the unspecialized generic and ran about 15 times slower (gamma `quantile` 840 ns to 13,400 ns, beta `cdf`
 78 ns to 1,270 ns, measured in a scratch build). With it they match the old `Double`-only types. Gamma draws are

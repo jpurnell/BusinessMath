@@ -142,6 +142,42 @@ struct NotBinaryDistributionTests {
 		#expect(wide == [])
 	}
 
+	@Test("PERT agrees with Double: central, skewed either way, and a non-default lambda")
+	func pert() throws {
+		let central = Self.disagreements(
+			try #require(DistributionPert(min: NotBinary(0), likely: NotBinary(5), max: NotBinary(10))),
+			try #require(DistributionPert(min: 0.0, likely: 5.0, max: 10.0)))
+		#expect(central == [])
+		let low = Self.disagreements(
+			try #require(DistributionPert(min: NotBinary(0), likely: NotBinary(1), max: NotBinary(10))),
+			try #require(DistributionPert(min: 0.0, likely: 1.0, max: 10.0)))
+		#expect(low == [])
+		let high = Self.disagreements(
+			try #require(DistributionPert(min: NotBinary(0), likely: NotBinary(9), max: NotBinary(10))),
+			try #require(DistributionPert(min: 0.0, likely: 9.0, max: 10.0)))
+		#expect(high == [])
+		let sharper = Self.disagreements(
+			try #require(DistributionPert(min: NotBinary(0), likely: NotBinary(3), max: NotBinary(10), lambda: NotBinary(6))),
+			try #require(DistributionPert(min: 0.0, likely: 3.0, max: 10.0, lambda: 6.0)))
+		#expect(sharper == [])
+	}
+
+	@Test("PERT keeps its shapes and mean in the number type, and refuses what Double refuses")
+	func pertShapes() throws {
+		let inFloat = try #require(DistributionPert(min: Float(4), likely: Float(6), max: Float(16)))
+		let inDouble = try #require(DistributionPert(min: 4.0, likely: 6.0, max: 16.0))
+		let floatAlpha: Float = inFloat.alpha
+		let floatMean: Float = inFloat.mean
+		let alphaGap: Double = abs(Double(floatAlpha) - inDouble.alpha)
+		let meanGap: Double = abs(Double(floatMean) - inDouble.mean)
+		#expect(alphaGap < 1e-6, "alpha gap \(alphaGap)")
+		#expect(meanGap < 1e-6, "mean gap \(meanGap)")
+		let reversed = DistributionPert(min: Float(16), likely: Float(6), max: Float(4))
+		let badLambda = DistributionPert(min: Float(4), likely: Float(6), max: Float(16), lambda: Float(0))
+		#expect(reversed == nil)
+		#expect(badLambda == nil)
+	}
+
 	@Test("Float gamma and beta quantiles stay within Float's accuracy of the Double answer")
 	func floatAccuracy() throws {
 		let gammaFloat = try #require(DistributionGamma(shape: Float(3.7), rate: Float(0.8)))
