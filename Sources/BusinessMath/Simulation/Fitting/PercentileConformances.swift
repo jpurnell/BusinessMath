@@ -180,7 +180,7 @@ extension DistributionWeibull: PercentileParameterisable where T == Double {
 
 // MARK: - Logistic — PsiLogisticAlt
 
-extension DistributionLogistic: PercentileParameterisable {
+extension DistributionLogistic: PercentileParameterisable where T == Double {
 
 	/// The canonical parameters, in the order ``make(parameters:)`` takes them.
 	public static var parameterNames: [String] { ["mean", "stdDev"] }
@@ -190,7 +190,7 @@ extension DistributionLogistic: PercentileParameterisable {
 	/// - Parameter parameters: One value per ``parameterNames`` entry.
 	/// - Returns: The distribution, or `nil` if the parameters fall outside the
 	///   family's support — which the solve reads as a step to back out of.
-	public static func make(parameters: [Double]) -> DistributionLogistic? {
+	public static func make(parameters: [Double]) -> DistributionLogistic<Double>? {
 		guard parameters.count == 2 else { return nil }
 		guard parameters[0].isFinite, parameters[1] > 0, parameters[1].isFinite else { return nil }
 		return DistributionLogistic(parameters[0], parameters[1])
@@ -316,7 +316,7 @@ extension DistributionPareto: PercentileParameterisable where T == Double {
 
 // MARK: - Rayleigh — PsiRayleighAlt
 
-extension DistributionRayleigh: PercentileParameterisable {
+extension DistributionRayleigh: PercentileParameterisable where T == Double {
 
 	/// The canonical parameters, in the order ``make(parameters:)`` takes them.
 	public static var parameterNames: [String] { ["scale"] }
@@ -326,7 +326,7 @@ extension DistributionRayleigh: PercentileParameterisable {
 	/// - Parameter parameters: One value per ``parameterNames`` entry.
 	/// - Returns: The distribution, or `nil` if the parameters fall outside the
 	///   family's support — which the solve reads as a step to back out of.
-	public static func make(parameters: [Double]) -> DistributionRayleigh? {
+	public static func make(parameters: [Double]) -> DistributionRayleigh<Double>? {
 		guard parameters.count == 1, parameters[0] > 0, parameters[0].isFinite else { return nil }
 		return DistributionRayleigh(scale: parameters[0])
 	}
@@ -398,7 +398,7 @@ extension DistributionErf: PercentileParameterisable {
 
 // MARK: PsiHypSecantAlt
 
-extension DistributionHypSecant: PercentileParameterisable {
+extension DistributionHypSecant: PercentileParameterisable where T == Double {
 
 	/// Location then scale.
 	public static var parameterNames: [String] { ["loc", "scale"] }
@@ -407,7 +407,7 @@ extension DistributionHypSecant: PercentileParameterisable {
 	///
 	/// - Parameter parameters: `loc` then `scale`.
 	/// - Returns: The distribution, or `nil` if the scale is not positive.
-	public static func make(parameters: [Double]) -> DistributionHypSecant? {
+	public static func make(parameters: [Double]) -> DistributionHypSecant<Double>? {
 		guard parameters.count == 2 else { return nil }
 		return DistributionHypSecant(loc: parameters[0], scale: parameters[1])
 	}

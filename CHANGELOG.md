@@ -11,10 +11,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### [Unreleased]
 
-**Breaking: ten distribution types are generic over the number type.** `DistributionNormal`,
+**Breaking: sixteen distribution types are generic over the number type.** `DistributionNormal`,
 `DistributionLogNormal`, `DistributionUniform`, `DistributionTriangular`, `DistributionExponential`,
-`DistributionPareto`, `DistributionWeibull`, `DistributionGamma`, `DistributionBeta` and
-`DistributionPert` are now `<T: Real & Sendable>`. A call with a value to infer from,
+`DistributionPareto`, `DistributionWeibull`, `DistributionGamma`, `DistributionBeta`,
+`DistributionPert`, `DistributionRayleigh`, `DistributionLogistic`, `DistributionKumaraswamy`,
+`DistributionHypSecant`, `DistributionDoubleTriangular` and `DistributionGeometric` are now
+`<T: Real & Sendable>`. A call with a value to infer from,
 such as `DistributionNormal(0, 1)` or `DistributionPareto(scale: 2, shape: 1.5)`, still infers `Double`. Code that
 names one of them without an initial value (a parameter, return type, property or `as?` cast) needs `<Double>`, as
 does a static member such as `DistributionNormal<Double>.fitting(_:)`, and `DistributionNormal()` with no arguments

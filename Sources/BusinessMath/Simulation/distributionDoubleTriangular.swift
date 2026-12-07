@@ -42,23 +42,22 @@ import Numerics
 ///
 /// Both branches agree at the mode, which is what keeps the CDF continuous: the first
 /// gives `p` and the second gives `p` too.
-public struct DistributionDoubleTriangular: ContinuousDistribution, Sendable {
+public struct DistributionDoubleTriangular<T: Real & Sendable>: ContinuousDistribution, Sendable {
 
 	/// The numeric type produced by this distribution.
-	public typealias T = Double
 
 	/// The lower bound of the support.
-	public let min: Double
+	public let min: T
 
 	/// The mode, where the two triangles meet. Strictly inside the support.
-	public let likely: Double
+	public let likely: T
 
 	/// The upper bound of the support.
-	public let max: Double
+	public let max: T
 
 	/// The probability mass below the mode — equivalently, the percentile the mode
 	/// sits at. Strictly between zero and one.
-	public let p: Double
+	public let p: T
 
 	/// Creates a double triangular distribution.
 	///
@@ -73,7 +72,8 @@ public struct DistributionDoubleTriangular: ContinuousDistribution, Sendable {
 	///   asks for a triangle with no area but a real base. Both divide by zero in the
 	///   quantile, so they are refused at construction rather than producing an
 	///   infinity later, far from the cause.
-	public init?(min: Double, likely: Double, max: Double, p: Double) {
+	@inlinable
+	public init?(min: T, likely: T, max: T, p: T) {
 		guard min.isFinite, likely.isFinite, max.isFinite, p.isFinite else { return nil }
 		guard min < likely, likely < max else { return nil }
 		guard p > 0, p < 1 else { return nil }
@@ -92,16 +92,16 @@ public struct DistributionDoubleTriangular: ContinuousDistribution, Sendable {
 	}
 
 	/// `1/(likely − min)`, positive because the mode is strictly above `min`.
-	private let inverseLowerSpan: Double
+	@usableFromInline let inverseLowerSpan: T
 
 	/// `1/(max − likely)`, positive because the mode is strictly below `max`.
-	private let inverseUpperSpan: Double
+	@usableFromInline let inverseUpperSpan: T
 
 	/// `1/p`, finite because `p` is strictly positive.
-	private let inverseP: Double
+	@usableFromInline let inverseP: T
 
 	/// `1/(1 − p)`, finite because `p` is strictly below one.
-	private let inverseComplement: Double
+	@usableFromInline let inverseComplement: T
 
 	/// The density: two quadratic arms meeting at the mode, zero outside `[min, max]`.
 	///
@@ -111,30 +111,33 @@ public struct DistributionDoubleTriangular: ContinuousDistribution, Sendable {
 	///
 	/// - Parameter x: Any finite value.
 	/// - Returns: The density, zero outside the support.
-	public func pdf(_ x: Double) -> Double {
+	@inlinable
+	public func pdf(_ x: T) -> T {
 		guard x.isFinite else { return 0 }
-		guard max > min, likely >= min, likely <= max else { return Double.nan }
+		guard max > min, likely >= min, likely <= max else { return T.nan }
 		guard x >= min, x <= max else { return 0 }
 		if x <= likely {
-			let fraction: Double = (x - min) * inverseLowerSpan
+			let fraction: T = (x - min) * inverseLowerSpan
 			return 2 * p * fraction * inverseLowerSpan
 		}
-		let fraction: Double = (max - x) * inverseUpperSpan
-		return 2 * (1 - p) * fraction * inverseUpperSpan
+		let fraction: T = (max - x) * inverseUpperSpan
+		let upperWeight: T = 2 * (1 - p)
+		return upperWeight * fraction * inverseUpperSpan
 	}
 
 	/// P(X ≤ x), zero below the support and one above it.
-	public func cdf(_ x: Double) -> Double {
-		guard !x.isNaN else { return Double.nan } // NaN in, NaN out — no point on the line, so no probability. ``ContinuousDistribution/cdf(_:)``
+	@inlinable
+	public func cdf(_ x: T) -> T {
+		guard !x.isNaN else { return T.nan } // NaN in, NaN out — no point on the line, so no probability. ``ContinuousDistribution/cdf(_:)``
 		guard x > min else { return 0 }
 		guard x < max else { return 1 }
 
 		if x <= likely {
-			let fraction: Double = (x - min) * inverseLowerSpan
+			let fraction: T = (x - min) * inverseLowerSpan
 			return p * fraction * fraction
 		}
-		let remaining: Double = (max - x) * inverseUpperSpan
-		let filled: Double = 1 - remaining * remaining
+		let remaining: T = (max - x) * inverseUpperSpan
+		let filled: T = 1 - remaining * remaining
 		return p + (1 - p) * filled
 	}
 
@@ -142,16 +145,17 @@ public struct DistributionDoubleTriangular: ContinuousDistribution, Sendable {
 	///
 	/// - Parameter pr: A probability. Values at or outside the endpoints clamp to the
 	///   support, which is finite here.
-	public func quantile(_ pr: Double) -> Double {
-		guard !pr.isNaN else { return Double.nan } // NaN in, NaN out — no probability, so no value. ``ContinuousDistribution/quantile(_:)``
+	@inlinable
+	public func quantile(_ pr: T) -> T {
+		guard !pr.isNaN else { return T.nan } // NaN in, NaN out — no probability, so no value. ``ContinuousDistribution/quantile(_:)``
 		guard pr > 0 else { return min }
 		guard pr < 1 else { return max }
 
 		if pr <= p {
-			let fraction: Double = pr * inverseP
+			let fraction: T = pr * inverseP
 			return min + (likely - min) * fraction.squareRoot()
 		}
-		let fraction: Double = (1 - pr) * inverseComplement
+		let fraction: T = (1 - pr) * inverseComplement
 		return max - (max - likely) * fraction.squareRoot()
 	}
 }
