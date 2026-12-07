@@ -727,7 +727,7 @@ extension DistributionLogLogistic: PercentileParameterisable {
 
 // MARK: PsiPertAlt
 
-extension DistributionPert: PercentileParameterisable {
+extension DistributionPert: PercentileParameterisable where T == Double {
 
 	/// The three points. Lambda stays at the classical four; a PERT whose weight is
 	/// also free is `DistributionBetaSubjective`, which has its own row.
@@ -737,7 +737,7 @@ extension DistributionPert: PercentileParameterisable {
 	///
 	/// - Parameter parameters: `min`, `likely`, `max`.
 	/// - Returns: The distribution, or `nil` unless the points are ordered.
-	public static func make(parameters: [Double]) -> DistributionPert? {
+	public static func make(parameters: [Double]) -> DistributionPert<Double>? {
 		guard parameters.count == 3 else { return nil }
 		return DistributionPert(min: parameters[0], likely: parameters[1], max: parameters[2])
 	}
