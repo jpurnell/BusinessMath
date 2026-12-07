@@ -192,8 +192,7 @@ public struct NelderMead<V: VectorSpace>: MultivariateOptimizer where V.Scalar: 
 
             // Check convergence (simplex size)
             let simplexSize = computeSimplexSize(simplex)
-            let toleranceInt = Int(config.tolerance * 1_000_000)
-            let toleranceScalar = V.Scalar(toleranceInt) / V.Scalar(1_000_000)
+            let toleranceScalar = V.Scalar(config.tolerance)
             if simplexSize < toleranceScalar {
                 converged = true
                 convergenceReason = "Simplex size below tolerance (\(config.tolerance))"
@@ -323,9 +322,7 @@ public struct NelderMead<V: VectorSpace>: MultivariateOptimizer where V.Scalar: 
         let centerArray = center.toArray()
         for d in 0..<dimension {
             var components = centerArray
-            // Convert size to V.Scalar via Int
-            let sizeInt = Int(size * 1_000_000)
-            let displacement = V.Scalar(sizeInt) / V.Scalar(1_000_000)
+            let displacement = V.Scalar(size)
             components[d] += displacement
             guard let vertex = V.fromArray(components) else { continue }
             simplex.append(vertex)
@@ -378,8 +375,7 @@ public struct NelderMead<V: VectorSpace>: MultivariateOptimizer where V.Scalar: 
         var result = [V.Scalar]()
         result.reserveCapacity(pointArray.count)
 
-        let alphaInt = Int(coefficient * 1_000_000)
-        let alpha = V.Scalar(alphaInt) / V.Scalar(1_000_000)
+        let alpha = V.Scalar(coefficient)
 
         for d in 0..<pointArray.count {
             result.append(centroidArray[d] + alpha * (centroidArray[d] - pointArray[d]))
@@ -404,8 +400,7 @@ public struct NelderMead<V: VectorSpace>: MultivariateOptimizer where V.Scalar: 
         var result = [V.Scalar]()
         result.reserveCapacity(pointArray.count)
 
-        let gammaInt = Int(coefficient * 1_000_000)
-        let gamma = V.Scalar(gammaInt) / V.Scalar(1_000_000)
+        let gamma = V.Scalar(coefficient)
 
         for d in 0..<pointArray.count {
             result.append(centroidArray[d] + gamma * (pointArray[d] - centroidArray[d]))
@@ -430,8 +425,7 @@ public struct NelderMead<V: VectorSpace>: MultivariateOptimizer where V.Scalar: 
         var result = [V.Scalar]()
         result.reserveCapacity(pointArray.count)
 
-        let rhoInt = Int(coefficient * 1_000_000)
-        let rho = V.Scalar(rhoInt) / V.Scalar(1_000_000)
+        let rho = V.Scalar(coefficient)
 
         for d in 0..<pointArray.count {
             result.append(centroidArray[d] + rho * (pointArray[d] - centroidArray[d]))
@@ -456,8 +450,7 @@ public struct NelderMead<V: VectorSpace>: MultivariateOptimizer where V.Scalar: 
         var result = [V.Scalar]()
         result.reserveCapacity(pointArray.count)
 
-        let sigmaInt = Int(coefficient * 1_000_000)
-        let sigma = V.Scalar(sigmaInt) / V.Scalar(1_000_000)
+        let sigma = V.Scalar(coefficient)
 
         for d in 0..<pointArray.count {
             result.append(targetArray[d] + sigma * (pointArray[d] - targetArray[d]))

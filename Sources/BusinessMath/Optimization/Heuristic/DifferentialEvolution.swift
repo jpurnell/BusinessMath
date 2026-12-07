@@ -401,9 +401,7 @@ public struct DifferentialEvolution<V: VectorSpace>: MultivariateOptimizer where
         dimension: Int
     ) -> V {
         let popSize = population.count
-        // Convert mutation factor to V.Scalar
-        let FInt = Int(config.mutationFactor * 1_000_000)
-        let F = V.Scalar(FInt) / V.Scalar(1_000_000)
+        let F = V.Scalar(config.mutationFactor)
 
         switch config.strategy {
         case .rand1:

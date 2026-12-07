@@ -59,6 +59,19 @@ outputs are unchanged. Their implementations are now part of what client package
 returned 1 where the typical answer is near `1/p`, and `cdf` returned 0. All four paths now use `log(1 + (-p))`.
 A quantile past `Int.max` saturates there. For ordinary `p`, `pmf` and `cdf` can differ in the last digits.
 
+**Fixed: heuristic optimizers truncated their settings to a multiple of 1e-6.** `NelderMead`,
+`ParticleSwarmOptimization`, `GeneticAlgorithm`, `DifferentialEvolution` and `SimulatedAnnealing` converted each
+`Double` setting to the scalar type through `Int(x * 1_000_000) / 1_000_000`. A Nelder-Mead tolerance below 1e-6
+became zero, so the simplex-size test never passed and the run ended on the stall rule or the iteration limit; the
+documented `tolerance: 1e-8` and the `highPrecision` preset's 1e-10 were both affected. An initial simplex below 1e-6
+collapsed to a single point and never moved. A simulated-annealing step below 1e-6 of the range became zero, so the
+search froze once cooling shrank the step that far. Coefficients and mutation strengths lost every digit past the
+sixth, and about 1.2% of six-decimal values lost a millionth as well, because `x * 1_000_000` landed just below
+the integer. Settings are now converted directly. Results change only where a setting was altered; the defaults and
+the usual choices (0.5, 0.7, 0.729, 0.8, 1.49445, 1.5, 2.0) came through unchanged, so their runs are identical. Nelder-Mead also stops when its best value improves
+by less than 1e-6 (absolute) over 50 iterations; that rule is unchanged, and on steep objectives it can still end a
+run before a tolerance below about 1e-7 is reached.
+
 ### [3.0.0-alpha.21] - 2026-12-05
 
 **Source-breaking in a few places, listed first.** The release removes `BinaryFloatingPoint` from many money paths,
