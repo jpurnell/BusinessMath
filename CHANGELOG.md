@@ -11,6 +11,33 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### [Unreleased]
 
+**A decimal number type: `RealDecimal128`, in the new `BusinessMathDecimal` module.** It wraps `Decimal128` from
+[DecimalAnnex](https://github.com/xwu/DecimalAnnex) (IEEE 754 decimal128, 34 significant digits) and conforms to
+`Real`, so every `Real`-generic API in the package accepts it: `let rate: RealDecimal128 = 3 / 100` is exactly 0.03,
+and `payment(presentValue: 250_000, rate: rate / 12, periods: 360)` is the correctly rounded 34-digit payment.
+- **Only on Swift 6.4 and later, and Apple OS 26 and later.** DecimalAnnex declares tools 6.4 and marks its API
+  `@available(anyAppleOS 26.0, *)`. The dependency, module and tests are behind `#if compiler(>=6.4)` in
+  `Package.swift`; an older toolchain builds the rest of the package exactly as before and does not resolve the
+  dependency. Linux has no availability gate. BusinessMath itself still declares tools 6.2 and macOS 14.
+- **A wrapper, not a retroactive conformance.** BusinessMath does not own `Decimal128`. A retroactive `Real`
+  conformance would be replaced silently if DecimalAnnex added its own (`project/plans/DECIMAL_READINESS.md`). A test
+  fails on the day it does, which is the signal to switch to the official conformance.
+- **Accuracy, measured against mpmath.** `+ − × ÷`, `sqrt`, comparison and rounding are DecimalAnnex's and are
+  correctly rounded. DecimalAnnex has no elementary functions, so this module supplies them. Computed in decimal:
+  `exp`, `expMinusOne`, `log`, `log(onePlus:)`, `log10`, `log2`, `exp10`, `sinh` and `cosh` within 1 unit in the last
+  place; `pow`, `exp2`, `root` and `tanh` within 2; `asinh`, `acosh` and `atanh` within 5. A whole-number power is
+  exact when the result fits in 34 digits. **Computed in `Double`, with about 16 of the 34 digits:** `sin`, `cos`,
+  `tan`, `asin`, `acos`, `atan`, `atan2`, `erf`, `erfc`, `gamma` and `logGamma`. Those results are converted with the
+  shortest decimal that reads back as the `Double`, so they print at most 17 digits. Anything in the package built on
+  `erf` or `gamma` (the normal, Student's t, chi-squared and beta families) therefore has `Double`'s accuracy in
+  `RealDecimal128` for now.
+- **Measured through the package's own functions:** a 30-year mortgage payment, present value, NPV and both annuity
+  values are the correctly rounded 34-digit results; `futureValue` of a short rate is exact; `irr` converges to within
+  5 units in the 34th digit; `numberOfPeriods` recovers 360 to within 2.
+- The readiness battery passes on the real type. It found one fault, in its own step-bound check, which read the
+  type's largest value (9.99e6144) as a `Double` and got infinity. It now counts from exponents in the type's radix.
+- DecimalAnnex is at 0.4.2 and is pinned to its 0.4 minor. A 0.x package may break its API in a minor release.
+
 **Generics: seven more utilities need only `Real`.** `integrate` (Monte Carlo), `erfInv`, `hypergeometric`,
 `percentRank`, `ComprehensiveRiskMetrics.description` and `[CovenantComplianceResult].generateReport` no longer
 require `BinaryFloatingPoint`. The `currency()`, `percent()` and `number()` formatters moved from

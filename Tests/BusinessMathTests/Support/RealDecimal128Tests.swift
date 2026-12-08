@@ -65,15 +65,15 @@ struct RealDecimal128Tests {
 		#expect(grown.description == "1.34391637934412192049")
 	}
 
-	@Test("Thirty years of monthly compounding stays within 2 units in the 33rd place")
+	@Test("Thirty years of monthly compounding is the correctly rounded value")
 	@available(anyAppleOS 26.0, *)
 	func compoundsOverManyPeriods() throws {
 		let rate: RealDecimal128 = 25 / 10_000
 		let grown: RealDecimal128 = Self.growth(rate: rate, periods: 360)
 		let expected: RealDecimal128 = try #require(RealDecimal128("2.456842211495727545375418984349966"))
-		let gap: RealDecimal128 = (grown - expected).magnitude
-		let allowance: RealDecimal128 = try #require(RealDecimal128("2e-32"))
-		#expect(gap <= allowance, "1.0025^360 is \(grown)")
+		// 1.0025^360 does not fit in 34 digits, so repeated squaring would round at every
+		// step past the fourth; the result comes through the logarithm instead.
+		#expect(grown == expected, "1.0025^360 is \(grown)")
 	}
 
 	@Test("A whole-number power handles zero and negative exponents")
@@ -173,13 +173,16 @@ struct RealDecimal128Tests {
 	@Test("A function computed in Double is right to Double's precision and prints no more digits than it has")
 	@available(anyAppleOS 26.0, *)
 	func doubleFunctionsAreHonest() throws {
-		let e: RealDecimal128 = RealDecimal128.exp(1)
-		let reference: RealDecimal128 = try #require(RealDecimal128("2.718281828459045235360287471352662"))
-		let gap: RealDecimal128 = (e - reference).magnitude
+		let sine: RealDecimal128 = RealDecimal128.sin(1)
+		// mpmath: sin(1) to 34 digits.
+		let reference: RealDecimal128 = try #require(RealDecimal128("0.841470984807896506652502321630299"))
+		let gap: RealDecimal128 = (sine - reference).magnitude
 		let allowance: RealDecimal128 = try #require(RealDecimal128("1e-15"))
 		#expect(gap <= allowance)
-		let digits: Int = e.description.filter { $0.isNumber }.count
-		#expect(digits <= 17, "e printed as \(e)")
+		let digits: Int = sine.description.filter { $0.isNumber }.count
+		#expect(digits <= 18, "sin(1) printed as \(sine)")
+		// It is not the 34-digit value, and the test would not notice if it claimed to be.
+		#expect(sine != reference)
 	}
 }
 #endif

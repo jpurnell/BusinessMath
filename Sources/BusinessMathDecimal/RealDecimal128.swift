@@ -9,13 +9,16 @@ import Numerics
 /// one the owner adds later (see `project/plans/DECIMAL_READINESS.md`).
 ///
 /// ```swift
-/// let rate: RealDecimal128 = 3 / 100          // exactly 0.03
-/// let payment = try payment(presentValue: 250_000, rate: rate / 12, periods: 360)
+/// let rate: RealDecimal128 = 3 / 100                      // exactly 0.03
+/// let growth: RealDecimal128 = RealDecimal128.pow(1 + rate, 10)
+/// print(growth)                                           // 1.34391637934412192049, exactly
 /// ```
 ///
-/// Arithmetic, comparison, rounding, square roots and whole-number powers are computed in
-/// decimal, to 34 significant digits. See <doc:RealDecimal128/exp(_:)> and its neighbours for
-/// the accuracy of each mathematical function.
+/// Arithmetic, comparison, rounding and square roots are correctly rounded to 34 significant
+/// digits. The exponential, logarithmic, power, root and hyperbolic functions are computed
+/// in decimal too, each within a few units in the last place. The trigonometric functions,
+/// `erf`, `erfc`, `gamma` and `logGamma` are computed in `Double` and carry about 16 digits.
+/// Each function's documentation states its accuracy.
 ///
 /// Build values from integers, from quotients of integers, or from text. A `Double` that
 /// passes through ``init(shortest:)`` brings at most 17 significant digits with it.
