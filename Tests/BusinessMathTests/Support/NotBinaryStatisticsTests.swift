@@ -114,8 +114,11 @@ struct NotBinaryStatisticsTests {
 
 	@Test("Effective sample size and Q-Q data agree with Double")
 	func diagnostics() {
-		let chain: [Double] = (0..<200).map { index in
-			sin(Double(index) / 5.0) + Double((index * 13) % 11) / 11.0
+		let chain: [Double] = (0..<200).map { (index: Int) -> Double in
+			let wave: Double = sin(Double(index) / 5.0)
+			let residue: Int = (index * 13) % 11
+			let jitter: Double = Double(residue) / 11.0
+			return wave + jitter
 		}
 		let moneyEffective = effectiveSampleSize(chain.map { NotBinary($0) })
 		let plainEffective = effectiveSampleSize(chain)

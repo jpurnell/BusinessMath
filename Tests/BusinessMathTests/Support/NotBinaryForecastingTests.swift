@@ -11,11 +11,15 @@ import Numerics
 struct NotBinaryForecastingTests {
 
 	/// A trending, seasonal series with a deterministic wobble. No random values.
-	private static let values: [Double] = (0..<36).map { index in
-		let trend = 100.0 + 1.5 * Double(index)
-		let season = 8.0 * sin(Double(index) * .pi / 2.0)
-		let wobble = Double((index * 7) % 5) - 2.0
-		return trend + season + wobble
+	private static let values: [Double] = (0..<36).map { (index: Int) -> Double in
+		let step: Double = Double(index)
+		let trend: Double = 100.0 + 1.5 * step
+		let angle: Double = step * Double.pi / 2.0
+		let season: Double = 8.0 * sin(angle)
+		let residue: Int = (index * 7) % 5
+		let wobble: Double = Double(residue) - 2.0
+		let level: Double = trend + season
+		return level + wobble
 	}
 
 	private static func series<T: Real & Sendable & Codable>(_ type: T.Type) -> TimeSeries<T> {
