@@ -72,6 +72,28 @@ dependencies.append(
 	)
 )
 
+// A decimal number type for the package's generic APIs. DecimalAnnex declares Swift tools 6.4,
+// and a toolchain refuses to resolve a dependency whose manifest is newer than itself, even one
+// no target uses. So the dependency, its target and its product exist only when the compiler
+// building this manifest is 6.4 or later; older toolchains build the rest of the package as
+// before. `traits: []` turns off DecimalAnnex's literal macro, which would otherwise raise
+// swift-syntax to 604 for every client of this package.
+#if compiler(>=6.4)
+	dependencies.append(
+		.package(
+			url: "https://github.com/xwu/DecimalAnnex.git",
+			.upToNextMinor(from: "0.4.2"),
+			traits: []
+		)
+	)
+	products.append(
+		.library(
+			name: "BusinessMathDecimal",
+			targets: ["BusinessMathDecimal"]
+		)
+	)
+#endif
+
 // MARK: - Targets
 
 // Prepare BusinessMath dependencies
@@ -91,6 +113,15 @@ businessMathDeps.append(
 		condition: .when(platforms: [.linux, .android])
 	)
 )
+
+var testDeps: [Target.Dependency] = [
+	"BusinessMath",
+	"BusinessMathDSL",
+	"TestSupport"
+]
+#if compiler(>=6.4)
+	testDeps.append("BusinessMathDecimal")
+#endif
 
 var targets: [Target] = [
 
@@ -145,11 +176,7 @@ var targets: [Target] = [
 	// Tests (core)
 	.testTarget(
 		name: "BusinessMathTests",
-		dependencies: [
-			"BusinessMath",
-			"BusinessMathDSL",
-			"TestSupport"
-		],
+		dependencies: testDeps,
 		exclude: [
 			"DocumentationExamples/README.md"
 		],
@@ -163,6 +190,25 @@ var targets: [Target] = [
 		]
 	)
 ]
+
+// MARK: - Decimal Target (Swift 6.4 and later)
+
+#if compiler(>=6.4)
+	targets.append(
+		// Depends on swift-numerics and DecimalCore only, not on BusinessMath: the type is a
+		// number, and any `Real`-generic code can use it.
+		.target(
+			name: "BusinessMathDecimal",
+			dependencies: [
+				.product(name: "Numerics", package: "swift-numerics"),
+				.product(name: "DecimalCore", package: "DecimalAnnex")
+			],
+			swiftSettings: [
+				.enableUpcomingFeature("StrictConcurrency")
+			]
+		)
+	)
+#endif
 
 // MARK: - Macro Targets (non-Linux only)
 
