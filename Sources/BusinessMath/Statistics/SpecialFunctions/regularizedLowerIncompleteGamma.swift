@@ -122,7 +122,7 @@ public func regularizedUpperIncompleteGamma<T: Real>(a: T, x: T) -> T {
 /// before the division by `Γ(a)` brings it back into range.
 private func gammaSeries<T: Real>(a: T, x: T) -> T {
 	let maxIterations = 200
-	let epsilon = T(sign: .plus, exponent: -52, significand: T(1))
+	let epsilon = powerOfTwo(-52) as T
 
 	var sum: T = T(1) / a
 	var term: T = T(1) / a
@@ -144,8 +144,8 @@ private func gammaSeries<T: Real>(a: T, x: T) -> T {
 /// used where `x ≥ a + 1`. Evaluated by Lentz's algorithm.
 private func gammaContinuedFraction<T: Real>(a: T, x: T) -> T {
 	let maxIterations = 200
-	let epsilon = T(sign: .plus, exponent: -52, significand: T(1))
-	let tiny = T(sign: .plus, exponent: -100, significand: T(1))
+	let epsilon = powerOfTwo(-52) as T
+	let tiny = powerOfTwo(-100) as T
 
 	var b: T = x + T(1) - a
 	var c: T = T(1) / tiny

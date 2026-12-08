@@ -98,7 +98,7 @@ public func concordanceCorrelationCoefficient<T: Real>(
 
 	// Bias correction factor: Cb = CCC / r
 	let cb: T
-	if abs(r) < T(sign: .plus, exponent: -50, significand: T(1)) {
+	if abs(r) < (powerOfTwo(-50) as T) {
 		cb = T.zero
 	} else {
 		cb = ccc / r
@@ -137,8 +137,14 @@ private func weightedCCCConfidenceInterval<T: Real>(
 	}
 
 	// Fisher z-transform
-	let clampedCCC = min(max(ccc, T(-1) + T(sign: .plus, exponent: -50, significand: T(1))),
-						  T(1) - T(sign: .plus, exponent: -50, significand: T(1)))
+	// A NaN coefficient has no interval; clamping it would report a bound for it.
+	guard !ccc.isNaN else { return (lower: T.nan, upper: T.nan) }
+	let margin: T = powerOfTwo(-50)
+	let floor: T = T(-1) + margin
+	let ceiling: T = T(1) - margin
+	var clampedCCC: T = ccc
+	if clampedCCC < floor { clampedCCC = floor }
+	if clampedCCC > ceiling { clampedCCC = ceiling }
 	let z = T.atanh(clampedCCC)
 
 	// Approximate SE in z-space using effective sample size

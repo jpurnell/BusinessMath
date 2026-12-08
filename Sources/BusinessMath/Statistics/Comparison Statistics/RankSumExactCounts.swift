@@ -248,6 +248,20 @@ internal enum MultiLimb {
         return out
     }
 
+    /// `value / divisor`, rounded down, same width.
+    static func quotient(_ value: [UInt64], dividingBy divisor: UInt64) -> [UInt64] {
+        var out: [UInt64] = Array(repeating: 0, count: value.count)
+        guard divisor > 0 else { return out }
+        var remainder: UInt64 = 0
+        for limb in stride(from: value.count - 1, through: 0, by: -1) {
+            // `remainder < divisor`, so the full-width quotient fits in one limb.
+            let (digit, rest) = divisor.dividingFullWidth((high: remainder, low: value[limb]))
+            out[limb] = digit
+            remainder = rest
+        }
+        return out
+    }
+
     /// `a ≤ b`, for numbers of any widths.
     static func lessThanOrEqual(_ a: [UInt64], _ b: [UInt64]) -> Bool {
         let width: Int = Swift.max(a.count, b.count)
@@ -279,7 +293,8 @@ internal enum MultiLimb {
         guard let top = leading(numerator), let bottom = leading(denominator) else { return T(0) }
         let quotient: T = real(top.top, as: T.self) / real(bottom.top, as: T.self)
         let scale: Int = top.exponent - bottom.exponent
-        return T(sign: .plus, exponent: T.Exponent(scale), significand: quotient)
+        // `scale` counts bits; `T(sign:exponent:significand:)` counts powers of T's radix.
+        return scaledByPowerOfTwo(quotient, scale)
     }
 
     /// A `UInt64` as `T`, through two exact 32-bit halves.

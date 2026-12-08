@@ -282,14 +282,11 @@ public struct DriverProjection<T: Real & Sendable>: Sendable {
 			let periodSamples = allSamples[periodIndex]
 			samples[period] = periodSamples
 
-			// `SimulationStatistics` and `Percentiles` are Double analytics. They exist when T
-			// is a binary type, which converts to Double. For any other type they are left out,
-			// and the series on `ProjectionResults`, computed in T, are the answer.
-			let doubleSamples: [Double] = periodSamples.compactMap { sample in
-				guard let binary = sample as? any BinaryFloatingPoint else { return nil }
-				return Double(binary)
-			}
-			guard doubleSamples.count == periodSamples.count else { continue }
+			// `SimulationStatistics` and `Percentiles` are Double analytics, so they exist for
+			// every number type: switching to a decimal type must not silently empty them. For a
+			// non-binary type they summarise the samples as read into Double; the series on
+			// `ProjectionResults`, computed in T, are the exact answer.
+			let doubleSamples: [Double] = periodSamples.map { approximateDouble(of: $0) }
 			let results = SimulationResults(values: doubleSamples)
 			statistics[period] = results.statistics
 			percentiles[period] = results.percentiles

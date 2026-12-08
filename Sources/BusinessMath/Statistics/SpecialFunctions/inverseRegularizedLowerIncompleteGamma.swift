@@ -183,10 +183,13 @@ private func gammaResidual<T: Real>(a: T, x: T, target: T, useUpperTail: Bool) -
 /// A backstop, not a tuning parameter. The bracket search stops the moment the
 /// residual changes sign; this bound exists only so the loop is provably finite, and
 /// reaching it would mean no finite value of `T` satisfies the equation.
-internal func exponentRangeInDoublings<T: Real>(of _: T.Type) -> Int {
+///
+/// `exponent` counts powers of `T`'s radix, so the range is converted to bits: each decimal
+/// exponent spans more than three doublings, and counting it as one undercounts by 3.3×.
+internal func exponentRangeInDoublings<T: Real>(of type: T.Type) -> Int {
 	let top = T.greatestFiniteMagnitude.exponent
 	let bottom = T.leastNormalMagnitude.exponent
-	return Int(top - bottom)
+	return Int(top - bottom) * bitsPerDigit(of: type)
 }
 
 /// The most bisection steps needed to close a bracket to the last representable bit.
@@ -199,6 +202,6 @@ internal func exponentRangeInDoublings<T: Real>(of _: T.Type) -> Int {
 /// approached; like the doubling bound, it is here to make the loop finite rather than
 /// to describe its behaviour.
 internal func bisectionStepsToFullPrecision<T: Real>(of type: T.Type) -> Int {
-	let significandBits = -Int(T.ulpOfOne.exponent)
+	let significandBits = -Int(T.ulpOfOne.exponent) * bitsPerDigit(of: type)
 	return exponentRangeInDoublings(of: type) + significandBits
 }

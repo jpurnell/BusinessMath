@@ -54,7 +54,7 @@ public func nonCentralFCDF<T: Real>(f: T, df1: Int, df2: Int, lambda: T) throws 
 	// Poisson-weighted sum of regularized incomplete beta terms
 	let halfLambda = lambda / T(2)
 	let maxIterations = 500
-	let epsilon = T(sign: .plus, exponent: -50, significand: T(1))
+	let epsilon = powerOfTwo(-50) as T
 
 	var logWeight = -halfLambda
 	var sum = T.zero

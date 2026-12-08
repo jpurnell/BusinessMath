@@ -39,12 +39,13 @@ func besselEulerGamma<T: Real>() -> T {
 	return numerator / denominator
 }
 
-/// A power of two to divide by when a recurrence's running value grows too large.
+/// A power of the radix to divide by when a recurrence's running value grows too large.
 ///
-/// Being a power of two is the point: every value in flight is divided **exactly**,
-/// so the ratio the algorithm is really computing is untouched. A decimal factor
-/// rounds each of them independently and spends an ulp per rescale. Half the
-/// exponent range leaves room for one more recurrence step above the threshold.
+/// Being a power of the type's own radix is the point: every value in flight is divided
+/// **exactly**, so the ratio the algorithm is really computing is untouched. That is a
+/// power of two for binary types and a power of ten for decimal ones; any other factor
+/// rounds each value independently and spends an ulp per rescale. Half the exponent
+/// range leaves room for one more recurrence step above the threshold.
 func besselRescaleFactor<T: Real>() -> T {
 	let halfRange: T.Exponent = T.greatestFiniteMagnitude.exponent / 2
 	return T(sign: .plus, exponent: halfRange, significand: T(1))
@@ -54,8 +55,9 @@ func besselRescaleFactor<T: Real>() -> T {
 func besselLogRescaleFactor<T: Real>() -> T {
 	let halfRange: T.Exponent = T.greatestFiniteMagnitude.exponent / 2
 	let exponent: T = T(halfRange)
-	let logTwo: T = T.log(T(2))
-	return exponent * logTwo
+	// The factor is radix^halfRange, so its logarithm uses the radix, not 2.
+	let logRadix: T = logOfRadix(T.self)
+	return exponent * logRadix
 }
 
 /// log(x/2), formed as log(x) − log 2.

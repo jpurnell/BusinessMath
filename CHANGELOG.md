@@ -116,6 +116,32 @@ objective (and for annealing, the temperatures) scaled by 2⁻³⁰ and 2²⁰, 
 One limit remains and is not a units question: an objective whose minimum is large (1e6, say) cannot resolve position
 finer than about √(ε·|f|/curvature), so a run there can reach a 1e-10 simplex tolerance 4e-6 from the true minimum.
 
+**Fixed: code that assumed a radix-2 number type.** `Real` admits decimal types, whose `exponent`, `significand`
+and `T(sign:exponent:significand:)` count powers of ten. Code that wrote a power of two through them gave wrong
+answers for any such type. The exact rank-sum and Spearman probabilities read 1/3 as 0.0667. Bessel K rescaled by
+10¹⁵³ but added the logarithm of 2¹⁵³ (K₁₅₀(1) was off by 100%). The bisection step bounds of the TVM, bond and
+inverse-gamma solvers counted decimal exponents as bits (630 steps where about 2,093 are needed). The
+critical-value counts read powers of ten as the bits of α. Those counts now work in the type's own radix, so a
+decimal α is used exactly: with α = 0.3 and twenty outcomes the count is 3, where binary 0.3 (slightly less)
+gives 2. Tolerances written as 2⁻⁵⁰, 2⁻⁵² and 2⁻¹⁰⁰ in five special functions and the concordance coefficients
+now mean what they say; no wrong value from them was found. Results for `Double` and `Float` are unchanged.
+
+**Fixed: reading a non-binary value as `Double` depended on how the type prints.** `approximateDouble(of:)` parsed
+`description`, so a type printing `Decimal64(1.5)` was read as NaN and one printing six significant digits lost the
+rest. It now reads the value from its own digits and uses the printed form only when the two agree. The cycle
+solver's change reports, which parsed `description` directly, now use it too.
+
+**Changed: `DriverProjection`'s `Double` summaries exist for every number type.** `statistics` and `percentiles`
+were left out for any non-binary type, so switching to a decimal type emptied them silently. They are now computed
+from the samples as read into `Double`. The `T` series remain the exact answer.
+
+**Added: a readiness battery for new number types.** `DecimalReadinessTests.check(_:)` runs a type through every
+assumption above and compares it with `Double`. `DecimalLayoutProbe`, a radix-10 stand-in in four printing styles,
+fails it on the old code and passes it now. `project/plans/DECIMAL_READINESS.md` records the assumptions, and
+what happens if an official decimal type's conformance ever clashes with an adapter's: measured, a retroactive
+conformance is silently replaced with no build error, so adapters must wrap the official type instead, and test
+for the day it conforms on its own.
+
 ### [3.0.0-alpha.21] - 2026-12-05
 
 **Source-breaking in a few places, listed first.** The release removes `BinaryFloatingPoint` from many money paths,
