@@ -44,7 +44,7 @@ public struct StationarityTestResult<T: FloatingPoint & Sendable>: Sendable {
     }
 }
 
-public extension TimeSeries where T: BinaryFloatingPoint {
+public extension TimeSeries {
 
     /// Augmented Dickey–Fuller test with a constant term.
     ///
@@ -80,7 +80,7 @@ public extension TimeSeries where T: BinaryFloatingPoint {
     /// variation in its increments is tested normally, including the 60-point mean-reverting
     /// and random-walk fixtures pinned in `StationarityTests`.
     func augmentedDickeyFuller(lag: Int? = nil) throws -> StationarityTestResult<T> {
-        let y = valuesArray.map { Double($0) }
+        let y = valuesArray.map { approximateDouble(of: $0) }
         let n = y.count
         let p = Self.resolveLag(lag, n: n, base: 12.0)
         guard n >= p + 4 else {
@@ -134,7 +134,7 @@ public extension TimeSeries where T: BinaryFloatingPoint {
             ? "stationary (ADF rejects the unit root)"
             : "non-stationary — difference (d=1) before fitting a trend model"
         return StationarityTestResult(
-            statistic: T(stat), pValue: T(pValue), usedLag: p,
+            statistic: realValue(of: stat), pValue: realValue(of: pValue), usedLag: p,
             isStationary: stationary, recommendation: recommendation)
     }
 
@@ -152,7 +152,7 @@ public extension TimeSeries where T: BinaryFloatingPoint {
     ///   non-finite observation, for the reason given on ``augmentedDickeyFuller(lag:)`` —
     ///   the verdict and its recommendation have no "not answerable" value between them.
     func kpss(regression: KPSSRegression = .level, lag: Int? = nil) throws -> StationarityTestResult<T> {
-        let y = valuesArray.map { Double($0) }
+        let y = valuesArray.map { approximateDouble(of: $0) }
         let n = y.count
         guard n >= 8 else { throw ForecastError.insufficientData(required: 8, got: n) }
         // The same reasoning as ADF above, and the same wrong diagnosis without this guard.
@@ -214,7 +214,7 @@ public extension TimeSeries where T: BinaryFloatingPoint {
             ? "stationary (KPSS fails to reject stationarity)"
             : "non-stationary — difference or detrend before fitting"
         return StationarityTestResult(
-            statistic: T(stat), pValue: T(pValue), usedLag: L,
+            statistic: realValue(of: stat), pValue: realValue(of: pValue), usedLag: L,
             isStationary: stationary, recommendation: recommendation)
     }
 

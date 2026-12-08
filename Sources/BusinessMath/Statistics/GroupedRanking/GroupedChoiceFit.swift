@@ -260,7 +260,7 @@ extension GroupedChoiceModel {
 			let norm = projectedGradientNorm(at: current, free: free, objective: { objective($0, gradient: true) })
 			let accepted: T = T(1) / T(100_000)
 			guard stalled, norm <= accepted else {
-				throw GroupedChoiceError.didNotConverge(iterations: iterations, gradientNorm: Double(norm))
+				throw GroupedChoiceError.didNotConverge(iterations: iterations, gradientNorm: approximateDouble(of: norm))
 			}
 			converged = true
 		}

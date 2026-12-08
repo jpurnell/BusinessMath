@@ -190,7 +190,7 @@ public func rank<T: Real>(
 /// - Returns: The proportion of the set at or below `value`, in `[0, 1]`.
 /// - Throws: `BusinessMathError.invalidInput` for a set of fewer than two values, a
 ///   `value` outside their range, or fewer than one significant digit.
-public func percentRank<T: Real & BinaryFloatingPoint>(
+public func percentRank<T: Real>(
 	_ value: T,
 	in values: [T],
 	significantDigits: Int = 3
@@ -244,12 +244,13 @@ public func percentRank<T: Real & BinaryFloatingPoint>(
 
 private enum Self_ {
 	/// Rounds to nearest at a number of significant digits, as the spreadsheet does.
-	static func rounded<T: Real & BinaryFloatingPoint>(_ value: T, toSignificantDigits digits: Int) -> T {
+	static func rounded<T: Real>(_ value: T, toSignificantDigits digits: Int) -> T {
 		guard value != T.zero, value.isFinite else { return value }
-		let magnitude = Double(abs(value))
-		let exponent = Foundation.floor(Foundation.log10(magnitude))
-		let scale = Foundation.pow(10.0, Double(digits) - 1 - exponent)
-		let scaled = Double(value) * scale
-		return T(scaled.rounded(.toNearestOrAwayFromZero) / scale)
+		let magnitude: T = abs(value)
+		let exponent: T = T.log10(magnitude).rounded(.down)
+		let shift: T = T(digits) - T(1) - exponent
+		let scale: T = T.pow(T(10), shift)
+		let scaled: T = value * scale
+		return scaled.rounded(.toNearestOrAwayFromZero) / scale
 	}
 }

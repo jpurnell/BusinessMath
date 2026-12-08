@@ -38,7 +38,7 @@ public struct DistributionBetaGeneralised: ContinuousDistribution, Sendable {
 	public let max: Double
 
 	/// The unit-interval Beta this scales.
-	private let beta: DistributionBeta
+	private let beta: DistributionBeta<Double>
 
 	/// `max - min`, and its reciprocal, formed beside the guard proving it positive.
 	private let width: Double

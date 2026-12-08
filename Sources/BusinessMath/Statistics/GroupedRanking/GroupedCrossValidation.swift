@@ -275,11 +275,12 @@ public enum GroupedCrossValidation {
 	}
 
 	/// The value at quantile `q` of an ascending list, interpolating linearly.
-	static func percentile<T: Real & BinaryFloatingPoint>(_ sorted: [T], _ q: T) -> T {
+	static func percentile<T: Real>(_ sorted: [T], _ q: T) -> T {
 		guard sorted.count > 1, q.isFinite else { return sorted.first ?? T.zero }
 		let clamped: T = Swift.min(Swift.max(q, T.zero), T(1))
 		let position: T = clamped * T(sorted.count - 1)
-		let below = Int(position.rounded(.down))
+		let floor: Double = approximateDouble(of: position.rounded(.down))
+		let below = Int(exactly: floor) ?? 0
 		let above = Swift.min(below + 1, sorted.count - 1)
 		let weight: T = position - T(below)
 		let near: T = sorted[below] * (T(1) - weight)

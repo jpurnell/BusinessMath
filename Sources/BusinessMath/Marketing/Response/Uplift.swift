@@ -141,7 +141,7 @@ public struct UpliftBucket<T: Real & Sendable>: Sendable {
 ///
 /// On a balanced design with a saturated model the two methods are algebraically the same
 /// number, which is the identity the tests are built on.
-public struct UpliftModel<T: Real & Sendable & Codable & BinaryFloatingPoint>: Sendable {
+public struct UpliftModel<T: Real & Sendable & Codable>: Sendable {
 
 	/// How uplift was estimated.
 	public let method: UpliftMethod

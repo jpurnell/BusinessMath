@@ -25,13 +25,13 @@ extension Experiment {
 			// argument that was unusable, which is what the other four refusals do.
 			// Same shape as the baseline check in `minimumDetectableEffect(perArm:power:alpha:)`.
 			guard power > T(0), power < T(1) else {
-				throw ExperimentError.invalidPower(Double(power))
+				throw ExperimentError.invalidPower(approximateDouble(of: power))
 			}
 		}
 		// Same reason: a `nan` alpha reached `normSInv` unchallenged and poisoned the
 		// critical value, so the refusal arrived as a crash rather than as this error.
 		guard alpha > T(0), alpha < T(1) else {
-			throw ExperimentError.invalidAlpha(Double(alpha))
+			throw ExperimentError.invalidAlpha(approximateDouble(of: alpha))
 		}
 	}
 
@@ -39,7 +39,7 @@ extension Experiment {
 	/// proportion design, or the baseline and standard deviation for a mean design.
 	private func validatedEffect() throws -> T {
 		guard minimumDetectableEffect > T(0) else {
-			throw ExperimentError.nonPositiveEffect(Double(minimumDetectableEffect))
+			throw ExperimentError.nonPositiveEffect(approximateDouble(of: minimumDetectableEffect))
 		}
 		return minimumDetectableEffect
 	}
@@ -49,11 +49,11 @@ extension Experiment {
 		let belowZero = baseline < T(0)
 		let aboveOne = baseline > T(1)
 		guard !belowZero, !aboveOne else {
-			throw ExperimentError.invalidProportion(Double(baseline))
+			throw ExperimentError.invalidProportion(approximateDouble(of: baseline))
 		}
 		let treatment = baseline + effect
 		guard treatment <= T(1) else {
-			throw ExperimentError.invalidProportion(Double(treatment))
+			throw ExperimentError.invalidProportion(approximateDouble(of: treatment))
 		}
 		return (baseline, treatment)
 	}
@@ -104,7 +104,7 @@ extension Experiment {
 			)
 		case let .mean(_, standardDeviation):
 			guard standardDeviation > T(0) else {
-				throw ExperimentError.nonPositiveStandardDeviation(Double(standardDeviation))
+				throw ExperimentError.nonPositiveStandardDeviation(approximateDouble(of: standardDeviation))
 			}
 			exact = Self.meanSampleSize(
 				effect: effect, standardDeviation: standardDeviation,
@@ -121,9 +121,13 @@ extension Experiment {
 		let rounded = exact.rounded(.up)
 		let largestCount: T = T(Int.max)
 		guard rounded.isFinite, rounded < largestCount else {
-			throw ExperimentError.unrepresentableSampleSize(Double(exact))
+			throw ExperimentError.unrepresentableSampleSize(approximateDouble(of: exact))
 		}
-		return Int(rounded)
+		let roundedDouble: Double = approximateDouble(of: rounded)
+		guard let size = Int(exactly: roundedDouble) else {
+			throw ExperimentError.unrepresentableSampleSize(approximateDouble(of: exact))
+		}
+		return size
 	}
 
 	/// Per-arm size for two proportions. The pooled term uses the average of the two
@@ -199,7 +203,7 @@ extension Experiment {
 
 		case let .mean(_, standardDeviation):
 			guard standardDeviation > T(0) else {
-				throw ExperimentError.nonPositiveStandardDeviation(Double(standardDeviation))
+				throw ExperimentError.nonPositiveStandardDeviation(approximateDouble(of: standardDeviation))
 			}
 			let half = armSize / T(2)
 			let scale = T.sqrt(half)
@@ -232,7 +236,7 @@ extension Experiment {
 		switch kind {
 		case let .mean(_, standardDeviation):
 			guard standardDeviation > T(0) else {
-				throw ExperimentError.nonPositiveStandardDeviation(Double(standardDeviation))
+				throw ExperimentError.nonPositiveStandardDeviation(approximateDouble(of: standardDeviation))
 			}
 			let zSum = zAlpha + zBeta
 			let ratio = T(2) / armSize
@@ -250,7 +254,7 @@ extension Experiment {
 			// `achievedPower` and `sampleSizePerArm` on the same object already refuse it, via
 			// `validatedProportions`; this is the entry point that did not.
 			guard baseline >= T(0), baseline <= T(1) else {
-				throw ExperimentError.invalidProportion(Double(baseline))
+				throw ExperimentError.invalidProportion(approximateDouble(of: baseline))
 			}
 			return Self.bisectEffect(
 				baseline: baseline, target: armSize, zAlpha: zAlpha, zBeta: zBeta
@@ -268,7 +272,7 @@ extension Experiment {
 		var high = T(1) - baseline
 		guard high > T(0) else { return T(0) }
 
-		let tolerance = T(1e-12)
+		let tolerance: T = T(1) / T(1_000_000_000_000)
 		for _ in 0..<200 {
 			let width = high - low
 			guard width > tolerance else { break }

@@ -788,11 +788,10 @@ extension Array where Element: CovenantOutcome {
     }
 }
 
-/// The text report formats numbers, which today needs a binary floating-point type.
 @available(macOS 11.0, *)
 extension Array {
     /// Generate a text report of covenant compliance status
-    public func generateReport<Number: BinaryFloatingPoint & Real & Sendable & Codable>() -> String
+    public func generateReport<Number: Real & Sendable & Codable>() -> String
     where Element == CovenantComplianceResult<Number> {
         var report = "Covenant Compliance Report\n"
         report += "===========================\n\n"

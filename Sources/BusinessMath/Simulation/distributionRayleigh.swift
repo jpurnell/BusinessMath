@@ -94,29 +94,32 @@ public func distributionRayleigh<T: Real>(scale: T, quantileAt u: Double) -> T {
 /// The parameter is the scale σ, not the mean; the mean is `σ√(π/2)`. See
 /// ``distributionRayleigh(scale:seed:)`` for the conversion and for why the parameter
 /// was renamed.
-public struct DistributionRayleigh: DistributionRandom, Sendable {
+public struct DistributionRayleigh<T: Real & Sendable>: DistributionRandom, Sendable {
     /// The scale parameter σ of the Rayleigh distribution. The mean is `σ√(π/2)`.
-    let scale: Double
+    @usableFromInline let scale: T
 
     /// Creates a new instance of `DistributionRayleigh` with the specified scale.
     ///
     /// - Parameter scale: The scale parameter σ (σ > 0). Not the mean — for a target
     ///   mean `m`, pass `m / 1.2533141373155003`.
-    public init(scale: Double) {
+    @inlinable
+    public init(scale: T) {
         self.scale = scale
     }
 
     /// Generates a random value from the Rayleigh distribution.
     ///
     /// - Returns: A random value sampled from the Rayleigh distribution.
-    public func random() -> Double {
+    @inlinable
+    public func random() -> T {
         return distributionRayleigh(scale: scale)
     }
     
     /// Generates the next random value from the Rayleigh distribution.
     ///
     /// - Returns: The next random value sampled from the Rayleigh distribution.
-    public func next() -> Double {
+    @inlinable
+    public func next() -> T {
         return random()
     }
 }
@@ -129,7 +132,8 @@ extension DistributionRayleigh: SeedableDistribution {
     ///
     /// - Parameter generator: The random source for the uniform draw.
     /// - Returns: A random value sampled from the Rayleigh distribution
-    public func next<G: RandomNumberGenerator>(using generator: inout G) -> Double {
+    @inlinable
+    public func next<G: RandomNumberGenerator>(using generator: inout G) -> T {
         // Straight to the shared radius rather than through the seed form: the
         // generator path draws `1 - Double.random(in: 0..<1)`, which is exact on
         // (0, 1] and never has to remap anything.
@@ -143,33 +147,41 @@ extension DistributionRayleigh: ContinuousDistribution {
     ///
     /// - Parameter x: Any finite value.
     /// - Returns: The density, zero outside the support.
-    public func pdf(_ x: Double) -> Double {
+    @inlinable
+    public func pdf(_ x: T) -> T {
         guard x.isFinite else { return 0 }
-        guard scale > 0 else { return Double.nan }
+        guard scale > 0 else { return T.nan }
         guard x >= 0 else { return 0 }
-        let ratio = x / scale
-        return (ratio / scale) * Double.exp(-ratio * ratio / 2)
+        let ratio: T = x / scale
+        let density: T = ratio / scale
+        let negated: T = -ratio
+        let squared: T = negated * ratio
+        let exponent: T = squared / 2
+        return density * T.exp(exponent)
     }
 
     /// P(X ≤ x) = 1 − exp(−x² / 2σ²).
-    public func cdf(_ x: Double) -> Double {
-        guard !x.isNaN else { return Double.nan } // NaN in, NaN out — no point on the line, so no probability. ``ContinuousDistribution/cdf(_:)``
-        guard scale > 0 else { return Double.nan }
+    @inlinable
+    public func cdf(_ x: T) -> T {
+        guard !x.isNaN else { return T.nan } // NaN in, NaN out — no point on the line, so no probability. ``ContinuousDistribution/cdf(_:)``
+        guard scale > 0 else { return T.nan }
         guard x > 0 else { return 0 }
-        let ratio = x / scale
-        let exponent = ratio * ratio / 2
+        let ratio: T = x / scale
+        let squared: T = ratio * ratio
+        let exponent: T = squared / 2
         // expMinusOne, not `1 - exp`: see ``exponentialCDF(_:λ:)``.
-        return -Double.expMinusOne(-exponent)
+        return -T.expMinusOne(-exponent)
     }
 
     /// The value at which the CDF equals `p`: σ·√(−2 ln(1 − p)).
-    public func quantile(_ p: Double) -> Double {
-        guard !p.isNaN else { return Double.nan } // NaN in, NaN out — no probability, so no value. ``ContinuousDistribution/quantile(_:)``
-        guard scale > 0 else { return Double.nan }
-        guard p < 1 else { return Double.infinity }
+    @inlinable
+    public func quantile(_ p: T) -> T {
+        guard !p.isNaN else { return T.nan } // NaN in, NaN out — no probability, so no value. ``ContinuousDistribution/quantile(_:)``
+        guard scale > 0 else { return T.nan }
+        guard p < 1 else { return T.infinity }
         // log(onePlus: -p), not log(1 - p): for small p the subtraction rounds the
         // argument to 1 and the log to zero.
-        let negativeLog = -Double.log(onePlus: -p)
+        let negativeLog = -T.log(onePlus: -p)
         return scale * (2 * negativeLog).squareRoot()
     }
 }

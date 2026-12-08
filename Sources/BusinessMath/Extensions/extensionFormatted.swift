@@ -6,6 +6,7 @@
 //
 
 import Foundation
+import Numerics
 
 /// Number sign display options for formatting.
 /// Controls how positive/negative signs are displayed for numbers and percentages.
@@ -49,7 +50,7 @@ public enum BMNumberPresentation {
 	case fullName
 }
 
-extension BinaryFloatingPoint {
+extension Real {
 
 	/// Formats the number as currency with specified precision, currency code, and styling options.
 	/// - Parameters:
@@ -64,7 +65,7 @@ extension BinaryFloatingPoint {
 	/// - Returns: Formatted currency string (e.g., "$1,234.56")
 	public func currency(_ decimals: Int = 2, _ currency: String = "usd", _ significantDigitsRange: ClosedRange<Int> = (1...3), signStrategy: BMCurrencySignDisplay = .automatic, _ roundingRule: FloatingPointRoundingRule = .toNearestOrAwayFromZero, _ locale: Locale = .autoupdatingCurrent, _ grouping: BMNumberGrouping = .automatic, _ presentation: BMNumberPresentation = .standard) -> String {
 		let code = currency.uppercased()
-		let value = Double(self)
+		let value = approximateDouble(of: self)
 
 		// One definition of what a non-finite value looks like to a reader, shared with
 		// `FloatingPointFormatter`. Without it these fell through to ICU, whose spelling is
@@ -140,7 +141,7 @@ extension BinaryFloatingPoint {
 	///   - notation: Notation style - decimal, scientific, or compact (default: .automatic)
 	/// - Returns: Formatted percentage string (e.g., "12.50%")
 	public func percent(_ decimals: Int = 2, _ signStrategy: BMNumberSignDisplay = .automatic, _ significantDigitsRange: ClosedRange<Int> = (1...3), _ roundingRule: FloatingPointRoundingRule = .toNearestOrAwayFromZero, _ locale: Locale = .autoupdatingCurrent, _ grouping: BMNumberGrouping = .automatic, _ notation: BMNumberNotation = .automatic) -> String {
-		let value = Double(self)
+		let value = approximateDouble(of: self)
 		// `if value.isInfinite { return "∞" }` dropped the sign, so a negative infinity rendered
 		// as a positive one — a change of value, not of presentation. `number()` gave `-∞` for
 		// the same input, so the two disagreed about the magnitude's direction.
@@ -202,7 +203,7 @@ extension BinaryFloatingPoint {
 	///   - notation: Notation style - decimal, scientific, or compact (default: .automatic)
 	/// - Returns: Formatted number string (e.g., "1,234.56")
 	public func number(_ decimals: Int = 2, _ roundingRule: FloatingPointRoundingRule = .toNearestOrAwayFromZero, _ locale: Locale = .autoupdatingCurrent, _ signStrategy: BMNumberSignDisplay = .automatic, _ grouping: BMNumberGrouping = .automatic, _ notation: BMNumberNotation = .automatic) -> String {
-		let value = Double(self)
+		let value = approximateDouble(of: self)
 
 		// One definition of what a non-finite value looks like to a reader, shared with
 		// `FloatingPointFormatter`. Without it these fell through to ICU, whose spelling is

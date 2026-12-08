@@ -35,7 +35,7 @@ import Numerics
 /// are no such pairs — zero pairs, not an AUC of zero. Returning `nil` refuses the
 /// question rather than answering a different one, which for an all-positive sample
 /// would otherwise report a perfect or worthless model depending on the convention.
-public struct ClassifierEvaluation<T: Real & Sendable & BinaryFloatingPoint>: Sendable {
+public struct ClassifierEvaluation<T: Real & Sendable>: Sendable {
 
 	/// The scores, in the order supplied.
 	public let scores: [T]
@@ -195,7 +195,9 @@ public struct ClassifierEvaluation<T: Real & Sendable & BinaryFloatingPoint>: Se
 			let topSlot: T = T(buckets - 1)
 			let floored: T = Swift.max(scaled, T.zero)
 			let bounded: T = Swift.min(floored, topSlot)
-			let slot = Int(bounded)
+			// `bounded` is a whole-number bucket index in [0, buckets - 1] after flooring.
+			let slotValue: Double = approximateDouble(of: bounded.rounded(.down))
+			let slot: Int = Int(exactly: slotValue) ?? 0
 			totals[slot] += score
 			if outcome { hits[slot] += 1 }
 			counts[slot] += 1

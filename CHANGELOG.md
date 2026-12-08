@@ -11,15 +11,58 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### [Unreleased]
 
-**Breaking: seven distribution types are generic over the number type.** `DistributionNormal`,
+**Generics: seven more utilities need only `Real`.** `integrate` (Monte Carlo), `erfInv`, `hypergeometric`,
+`percentRank`, `ComprehensiveRiskMetrics.description` and `[CovenantComplianceResult].generateReport` no longer
+require `BinaryFloatingPoint`. The `currency()`, `percent()` and `number()` formatters moved from
+`extension BinaryFloatingPoint` to `extension Real`; they read the value through `approximateDouble(of:)`, so a
+decimal type is formatted through its nearest `Double`. Code that called them on a `BinaryFloatingPoint` that is
+not `Real` must convert first. Percent-rank rounding now runs in `T` rather than `Double`
+and gives the same `Double` result. `hypergeometric` still computes in `Double` and converts. `erfInv` at ±1 returns
+`y * 1e308` in `T`, which a decimal type narrower than `Double` cannot hold. `Double` output is bit-identical.
+
+**Generics: regression, classification, experiment design and diagnostics need only `Real`.** `LogisticRegression`,
+`LogisticFit`, `PenalisedLogisticFit`, the reciprocal regression model, simulator and fitter, `ParameterRecoveryReport`,
+`ClassifierEvaluation`, `Concentration`, `Experiment` (power and sample size), `GroupedChoiceModel`, `ResponseModel`,
+`UpliftModel`, the Bayesian ICC functions, `GibbsICCSweep`, `kernelWeightedCCC`, `effectiveSampleSize`, the mixed-model
+Q-Q diagnostics and `[T].descriptiveStatistics` no longer require `BinaryFloatingPoint`. The only constraint left in
+the library is on the heuristic optimizers (`NelderMead`, `SimulatedAnnealing`, `ParticleSwarmOptimization`,
+`GeneticAlgorithm`, `DifferentialEvolution`, `IslandModel`, `KMeans`), which are still `Double`-or-`Float`.
+Default arguments such as `T(0.1)` are now written `T(1) / T(10)`; for `Double` the quotient is the same value as the
+literal. Seeded simulation draws still come from `Double` normals and are built in `T`. Conversions of a `T` to an
+`Int` (a bucket index, a credible-interval position, an effective sample size) now clamp instead of trapping when
+the value is not a representable integer. Tests compare each against `Double` on a `Real` that is not
+`BinaryFloatingPoint` and require bit-identical agreement. They show the code is type-generic, not that it is
+accurate in a decimal type.
+
+**Generics: forecast evaluation, ETS fitting and stationarity tests need only `Real`.** `fitETS`, `backtest`,
+`mase`, `forecastability`, `requireForecastable`, `augmentedDickeyFuller`, `kpss`, `BacktestReport.empiricalIntervals`,
+`BacktestFold`, `BacktestReport` and `ForecastErrorMetrics` no longer require `BinaryFloatingPoint`. The ETS parameter
+search, the spectral-entropy measure and the two stationarity tests already computed in `Double`; they now read their
+input through `approximateDouble(of:)` and build their `T` results with `realValue(of:)`, so a decimal series is
+analysed through its nearest `Double`. Tests run each of them on a `Real` that is not `BinaryFloatingPoint` and
+require bit-identical agreement with `Double`.
+
+**Breaking: sixteen distribution types are generic over the number type.** `DistributionNormal`,
 `DistributionLogNormal`, `DistributionUniform`, `DistributionTriangular`, `DistributionExponential`,
-`DistributionPareto` and `DistributionWeibull` are now `<T: Real & Sendable>`. A call with a value to infer from,
+`DistributionPareto`, `DistributionWeibull`, `DistributionGamma`, `DistributionBeta`,
+`DistributionPert`, `DistributionRayleigh`, `DistributionLogistic`, `DistributionKumaraswamy`,
+`DistributionHypSecant`, `DistributionDoubleTriangular` and `DistributionGeometric` are now
+`<T: Real & Sendable>`. A call with a value to infer from,
 such as `DistributionNormal(0, 1)` or `DistributionPareto(scale: 2, shape: 1.5)`, still infers `Double`. Code that
 names one of them without an initial value (a parameter, return type, property or `as?` cast) needs `<Double>`, as
 does a static member such as `DistributionNormal<Double>.fitting(_:)`, and `DistributionNormal()` with no arguments
-has nothing to infer from. Percentile fitting and the Monte Carlo engine remain `Double`. Beta, gamma and PERT are
-not converted yet. `Double` values from `pdf`, `cdf`, `quantile` and seeded draws are unchanged, apart from the
+has nothing to infer from. Percentile fitting and the Monte Carlo engine remain `Double`. `DistributionBetaGeneralised`,
+`DistributionBetaSubjective` and the chi-squared type hold their gamma or beta as `Double`. `Double` values from `pdf`, `cdf`, `quantile` and seeded draws are unchanged, apart from the
 triangular fix below.
+
+**Gamma, beta and PERT: `cdf` and `quantile` are pre-specialized for `Double`.** Each type's `cdf` and `quantile` carry
+`@_specialize(exported: true, where T == Double)`. Without it, a client calling them on a `Double` distribution
+reached the unspecialized generic and ran about 15 times slower (gamma `quantile` 840 ns to 13,400 ns, beta `cdf`
+78 ns to 1,270 ns, measured in a scratch build). With it they match the old `Double`-only types. Gamma draws are
+about seven times faster than before, because the sampler is now inlinable. Outputs for `Double` are bit-identical
+to the previous release across `pdf`, `cdf`, `quantile` and seeded draws. In `Float` the incomplete gamma and
+beta functions agree with `Double` to about 3e-6 relative error with no non-convergence; that was measured for
+`Float` only, not for a decimal type.
 
 **Breaking for generic callers: `DistributionRandom.T` no longer implies `BinaryFloatingPoint`.** Generic code
 that converts a drawn value to `Double` or `Float` must add the constraint.

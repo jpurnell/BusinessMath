@@ -36,7 +36,7 @@ import Numerics
 ///
 /// - Important:
 ///   - Ensure that the number of iterations `n` is sufficiently large to obtain a reliable estimation of the integral.
-public func integrate<T: Real>(_ f: (T) -> T, iterations n: Int = 10000, seed: UInt64? = nil) -> T where T: BinaryFloatingPoint {
+public func integrate<T: Real>(_ f: (T) -> T, iterations n: Int = 10000, seed: UInt64? = nil) -> T {
 	if let seed {
 		var generator = DeterministicRNG(seed: seed)
 		return integrate(f, iterations: n, using: &generator)
@@ -64,7 +64,8 @@ public func integrate<T: Real>(_ f: (T) -> T, iterations n: Int = 10000, seed: U
 ///   var rng = SplitMix64(seed: 42)
 ///   let result: Double = integrate({ $0 * $0 }, iterations: 100_000, using: &rng)
 ///   ```
-public func integrate<T: Real, G: RandomNumberGenerator>(_ f: (T) -> T, iterations n: Int = 10000, using generator: inout G) -> T where T: BinaryFloatingPoint {
+@inlinable
+public func integrate<T: Real, G: RandomNumberGenerator>(_ f: (T) -> T, iterations n: Int = 10000, using generator: inout G) -> T {
 	guard n > 0 else { return T(0) }
 	// Welford running mean: m starts at zero so the estimate is the plain average of the
 	// samples. Seeding m with a random value — as this once did — biases the result by
@@ -73,7 +74,7 @@ public func integrate<T: Real, G: RandomNumberGenerator>(_ f: (T) -> T, iteratio
 	for i in 0..<n {
 		// The draw goes straight in. Routing it through `distributionUniform` added nothing
 		// but a conversion, and until it was fixed, a downward bias of about 5e-8 per sample.
-		let sample: T = T(openUnitUniform(Double.self, using: &generator))
+		let sample: T = realValue(of: openUnitUniform(Double.self, using: &generator))
 		m += (f(sample) - m) / T(i + 1) // fp-safety:disable — i + 1 >= 1
 	}
 	return m

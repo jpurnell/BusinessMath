@@ -31,7 +31,7 @@ public enum LogisticRegressionError: Error, Sendable, Equatable {
 }
 
 /// A fitted binomial GLM.
-public struct LogisticFit<T: Real & Sendable & Codable & BinaryFloatingPoint>: Sendable, Codable {
+public struct LogisticFit<T: Real & Sendable & Codable>: Sendable, Codable {
 
 	/// The coefficients, intercept first when one was fitted.
 	public let coefficients: [T]
@@ -96,7 +96,7 @@ public struct LogisticFit<T: Real & Sendable & Codable & BinaryFloatingPoint>: S
 ///
 /// The same reasoning applies to a **rank-deficient** design, where two collinear columns
 /// can trade effect between them without changing the fit at all.
-public struct LogisticRegression<T: Real & Sendable & Codable & BinaryFloatingPoint>: Sendable {
+public struct LogisticRegression<T: Real & Sendable & Codable>: Sendable {
 
 	/// One row per observation, one column per predictor, without an intercept column.
 	public let predictors: [[T]]
@@ -431,6 +431,6 @@ extension LogisticRegression {
 	/// A `Double` view of a scalar, for an error payload that is reported rather than
 	/// computed with.
 	static func approximateDouble(_ value: T) -> Double {
-		Double(value)
+		BusinessMath.approximateDouble(of: value)
 	}
 }

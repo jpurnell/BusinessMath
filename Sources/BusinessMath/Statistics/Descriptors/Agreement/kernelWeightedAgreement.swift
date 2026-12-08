@@ -25,7 +25,7 @@ public func kernelWeightedCCC<T: Real>(
 	target: T, bandwidth: T,
 	kernel: KernelFunction = .gaussian,
 	confidence: T = T(95) / T(100)
-) throws -> CCCResult<T> where T: BinaryFloatingPoint {
+) throws -> CCCResult<T> {
 	let weights = try kernelWeights(x, y, target: target, bandwidth: bandwidth, kernel: kernel)
 
 	// Check that total weight is sufficient for meaningful estimation
@@ -46,7 +46,7 @@ public func kernelWeightedCCC<T: Real>(
 	let nEff = (totalWeight * totalWeight) / sumWSq
 	guard nEff >= T(2) else {
 		throw BusinessMathError.insufficientData(
-			required: 2, actual: Int(nEff),
+			required: 2, actual: Int(exactly: approximateDouble(of: nEff.rounded(.down))) ?? 0,
 			context: "Kernel-weighted effective sample size (\(nEff)) is too small for CCC estimation")
 	}
 
@@ -74,7 +74,7 @@ public func cccProfile<T: Real>(
 	_ x: [T], _ y: [T],
 	targets: [T], bandwidth: T,
 	kernel: KernelFunction = .gaussian
-) throws -> [(target: T, ccc: CCCResult<T>)] where T: BinaryFloatingPoint {
+) throws -> [(target: T, ccc: CCCResult<T>)] {
 	guard x.count == y.count else {
 		throw BusinessMathError.mismatchedDimensions(
 			message: "Arrays must have equal length",

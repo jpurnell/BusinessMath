@@ -51,7 +51,7 @@ public struct LorenzPoint<T: Real & Sendable>: Sendable {
 /// arrangement genuinely is `(n − 1)/n`, and reporting 1.0 would claim a concentration
 /// the data cannot exhibit. Multiply by `n/(n − 1)` for the population form if a
 /// comparison demands it, and say so where the number is published.
-public struct Concentration<T: Real & Sendable & BinaryFloatingPoint>: Sendable {
+public struct Concentration<T: Real & Sendable>: Sendable {
 
 	/// The values, sorted ascending — the order every calculation here needs.
 	public let sortedValues: [T]
@@ -134,7 +134,9 @@ public struct Concentration<T: Real & Sendable & BinaryFloatingPoint>: Sendable 
 		guard fraction > T.zero, fraction <= T(1) else { return nil }
 		let count: T = T(sortedValues.count)
 		let scaled: T = fraction * count
-		let rounded = Int(scaled.rounded())
+		// `scaled` is at most the population count, so the rounded value is a whole number that fits.
+		let roundedValue: Double = approximateDouble(of: scaled.rounded())
+		let rounded: Int = Int(exactly: roundedValue) ?? sortedValues.count
 		let taken = Swift.min(Swift.max(rounded, 1), sortedValues.count)
 		var held: T = T.zero
 		for value in sortedValues.suffix(taken) { held += value }

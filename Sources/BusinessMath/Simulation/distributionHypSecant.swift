@@ -6,21 +6,6 @@
 import Foundation
 import Numerics
 
-/// `π/2`, which needs no division by a variable.
-private let piOverTwo: Double = Double.pi / 2
-
-/// `2/π`, formed once at file scope.
-///
-/// The guard is not ceremony even though `Double.pi` is a constant: it is the one place
-/// the invariant behind every use of this value is stated, and it makes the division
-/// total rather than resting on a fact stated only in a comment. Naming the ratio here
-/// also keeps it out of the hot paths, which multiply by it.
-private let twoOverPi: Double = {
-	let halfTurn = Double.pi
-	guard halfTurn > 0 else { return 0 }
-	return 2 / halfTurn
-}()
-
 /// A hyperbolic secant distribution: symmetric, bell-shaped, and heavier in the tails
 /// than a normal.
 ///
@@ -63,16 +48,15 @@ private let twoOverPi: Double = {
 /// ```
 ///
 /// The second is the first rearranged, and the pair round-trips by construction.
-public struct DistributionHypSecant: ContinuousDistribution, Sendable {
+public struct DistributionHypSecant<T: Real & Sendable>: ContinuousDistribution, Sendable {
 
 	/// The numeric type produced by this distribution.
-	public typealias T = Double
 
 	/// The centre of the distribution, which is also its mean and median.
-	public let loc: Double
+	public let loc: T
 
 	/// The standard deviation — see the note on the type. Positive.
-	public let scale: Double
+	public let scale: T
 
 	/// Creates a hyperbolic secant distribution.
 	///
@@ -82,7 +66,8 @@ public struct DistributionHypSecant: ContinuousDistribution, Sendable {
 	///     parameter; the two differ by `π/2`.
 	/// - Returns: `nil` if `scale` is not positive and finite, or if `loc` is not
 	///   finite.
-	public init?(loc: Double, scale: Double) {
+	@inlinable
+	public init?(loc: T, scale: T) {
 		guard loc.isFinite, scale > 0, scale.isFinite else { return nil }
 		self.loc = loc
 		self.scale = scale
@@ -90,17 +75,29 @@ public struct DistributionHypSecant: ContinuousDistribution, Sendable {
 		// `spread` is the 2·scale/π of the quantile formula, which is just
 		// `scale · (2/π)`. Formed here, on the line after the guard proving `scale`
 		// positive, so `cdf` and `quantile` multiply rather than divide.
-		let widened: Double = scale * twoOverPi
+		let halfTurn: T = T.pi
+		guard halfTurn > 0 else { return nil }
+		let ratio: T = 2 / halfTurn
+		self.piOverTwo = halfTurn / 2
+		self.twoOverPi = ratio
+		let widened: T = scale * ratio
 		guard widened > 0 else { return nil }
 		self.spread = widened
 		self.inverseSpread = 1 / widened
 	}
 
 	/// `2·scale/π`, the multiplier in the quantile formula.
-	private let spread: Double
+	/// `π/2`, formed once so no hot path divides by a variable.
+	@usableFromInline let piOverTwo: T
+
+	/// `2/π`, formed once in `init`. Naming the ratio keeps the division out of the hot
+	/// paths, which multiply by it.
+	@usableFromInline let twoOverPi: T
+
+	@usableFromInline let spread: T
 
 	/// `1/spread`, used by ``cdf(_:)``.
-	private let inverseSpread: Double
+	@usableFromInline let inverseSpread: T
 
 	/// The density: sech(z) / (2s) scaled, for z = π(x − μ)/(2s).
 	///
@@ -110,24 +107,26 @@ public struct DistributionHypSecant: ContinuousDistribution, Sendable {
 	///
 	/// - Parameter x: Any finite value.
 	/// - Returns: The density, strictly positive on the finite range.
-	public func pdf(_ x: Double) -> Double {
+	@inlinable
+	public func pdf(_ x: T) -> T {
 		guard x.isFinite else { return 0 }
-		guard scale > 0 else { return Double.nan }
-		let exponent: Double = (x - loc) * inverseSpread
-		let cosine = Double.cosh(exponent)
+		guard scale > 0 else { return T.nan }
+		let exponent: T = (x - loc) * inverseSpread
+		let cosine = T.cosh(exponent)
 		guard cosine.isFinite, cosine > 0 else { return 0 }
-		let denominator: Double = Double.pi * cosine
+		let denominator: T = T.pi * cosine
 		guard denominator > 0 else { return 0 }
 		return inverseSpread / denominator
 	}
 
 	/// P(X ≤ x).
-	public func cdf(_ x: Double) -> Double {
-		guard !x.isNaN else { return Double.nan } // NaN in, NaN out — no point on the line, so no probability. ``ContinuousDistribution/cdf(_:)``
-		let exponent: Double = (x - loc) * inverseSpread
+	@inlinable
+	public func cdf(_ x: T) -> T {
+		guard !x.isNaN else { return T.nan } // NaN in, NaN out — no point on the line, so no probability. ``ContinuousDistribution/cdf(_:)``
+		let exponent: T = (x - loc) * inverseSpread
 		// `exp` overflows to infinity for an exponent past about 710, where `atan(∞)`
 		// is π/2 and the CDF is 1 — the correct limit, reached without a NaN.
-		let scaled: Double = Foundation.atan(Foundation.exp(exponent))
+		let scaled: T = T.atan(T.exp(exponent))
 		return scaled * twoOverPi
 	}
 
@@ -136,13 +135,14 @@ public struct DistributionHypSecant: ContinuousDistribution, Sendable {
 	/// - Parameter p: A probability in the open interval (0, 1). The support is
 	///   unbounded, so the endpoints are infinite; they return ∓`Double.infinity`
 	///   rather than a NaN, which is the honest answer to `quantile(0)`.
-	public func quantile(_ p: Double) -> Double {
-		guard !p.isNaN else { return Double.nan } // NaN in, NaN out — no probability, so no value. ``ContinuousDistribution/quantile(_:)``
+	@inlinable
+	public func quantile(_ p: T) -> T {
+		guard !p.isNaN else { return T.nan } // NaN in, NaN out — no probability, so no value. ``ContinuousDistribution/quantile(_:)``
 		guard p > 0 else { return -.infinity }
 		guard p < 1 else { return .infinity }
-		let angle: Double = p * piOverTwo
-		let tangent: Double = Foundation.tan(angle)
-		let standardised: Double = Foundation.log(tangent)
+		let angle: T = p * piOverTwo
+		let tangent: T = T.tan(angle)
+		let standardised: T = T.log(tangent)
 		return loc + spread * standardised
 	}
 }

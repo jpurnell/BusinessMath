@@ -24,14 +24,14 @@ import Numerics
 ///
 /// - Note: Returns 0 for invalid parameter combinations (negative values, x > r, n > total, etc.)
 
-public func hypergeometric<T: BinaryFloatingPoint>(total: Int, r: Int, n: Int, x: Int) -> T {
+public func hypergeometric<T: Real>(total: Int, r: Int, n: Int, x: Int) -> T {
     // Validate inputs
-    guard total >= 0, r >= 0, n >= 0, x >= 0 else { return 0 }
-    guard r <= total else { return 0 }
-    guard n <= total else { return 0 }
-    guard x <= r else { return 0 }
-    guard x <= n else { return 0 }
-    guard (n - x) <= (total - r) else { return 0 }
+    guard total >= 0, r >= 0, n >= 0, x >= 0 else { return T.zero }
+    guard r <= total else { return T.zero }
+    guard n <= total else { return T.zero }
+    guard x <= r else { return T.zero }
+    guard x <= n else { return T.zero }
+    guard (n - x) <= (total - r) else { return T.zero }
 
     // Use log-space computation to avoid overflow
     // Uses the public logCombination from combination.swift
@@ -40,5 +40,5 @@ public func hypergeometric<T: BinaryFloatingPoint>(total: Int, r: Int, n: Int, x
 
     let logResult = logNumerator - logDenominator
     let result = exp(logResult)
-    return T(result)
+    return realValue(of: result)
 }
