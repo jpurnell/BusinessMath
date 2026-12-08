@@ -360,15 +360,16 @@ public struct GeneticAlgorithm<V: VectorSpace>: MultivariateOptimizer where V.Sc
             let patience = Swift.max(20, config.generations / 4)
             if generation >= patience, let bestInd = bestIndividual {
                 let recentImprovement = convergenceHistory[generation - patience] - bestFitness
-                let threshold = V.Scalar(1) / V.Scalar(1_000_000)  // 1e-6
-                if recentImprovement < threshold {
+                // Relative to the progress made, so the exit does not depend on the objective's units.
+                let threshold = stallThreshold(start: convergenceHistory[0], current: bestFitness)
+                if recentImprovement <= threshold {
                     return GeneticAlgorithmResult(
                         solution: bestInd.genes,
                         fitness: bestFitness,
                         generations: generation + 1,
                         evaluations: evaluationCount,
                         converged: true,
-                        convergenceReason: "Fitness improvement < 1e-6 for \(patience) generations",
+                        convergenceReason: "Fitness improvement ≤ \(threshold) for \(patience) generations",
                         convergenceHistory: convergenceHistory,
                         diversityHistory: diversityHistory
                     )
@@ -848,9 +849,7 @@ public struct GeneticAlgorithm<V: VectorSpace>: MultivariateOptimizer where V.Sc
                 let u2 = Double(Int(rng.next() >> 32)) / Double(Int(1 << 32)) // fp-safety:disable — divisor is the constant 2^32
                 let (_, gaussian): (V.Scalar, V.Scalar) = boxMullerSeed(u1, u2)
 
-                // Convert mutation strength from Double to V.Scalar
-                let strengthInt = Int(strength * 1_000_000)
-                let mutationStrengthScalar = V.Scalar(strengthInt) / V.Scalar(1_000_000)
+                let mutationStrengthScalar = V.Scalar(strength)
                 let mutation = gaussian * mutationStrengthScalar * range
                 let newValue = genes[i] + mutation
 

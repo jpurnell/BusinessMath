@@ -195,6 +195,7 @@ public struct SimulatedAnnealing<V: VectorSpace>: MultivariateOptimizer where V.
 
         var bestSolution = currentSolution
         var bestEnergy = currentEnergy
+        let startingEnergy = currentEnergy
 
         // Temperature state
         var temperature = config.initialTemperature
@@ -284,8 +285,9 @@ public struct SimulatedAnnealing<V: VectorSpace>: MultivariateOptimizer where V.
             // exploration, and without the temperature condition a run that has barely begun can
             // report that it finished.
             let improvement = levelEntryBest - bestEnergy
-            let meaningful = V.Scalar(1) / V.Scalar(1_000_000)  // 1e-6
-            quietLevels = improvement < meaningful ? quietLevels + 1 : 0
+            // Relative to the progress made, so the exit does not depend on the objective's units.
+            let meaningful = stallThreshold(start: startingEnergy, current: bestEnergy)
+            quietLevels = improvement <= meaningful ? quietLevels + 1 : 0
 
             // A thousandth of the starting temperature, not a tenth. At a tenth the schedule is
             // barely a third run: measured at `T₀/10`, seeds exited at T = 5.95 and T = 2.90 with
@@ -413,7 +415,7 @@ public struct SimulatedAnnealing<V: VectorSpace>: MultivariateOptimizer where V.
             // [0, 1], and the guard that stood here, `log(u1 + 1e-10)`, turned
             // the upper endpoint into `sqrt(-2 · log(1 + 1e-10))`, the square
             // root of a negative number. The resulting NaN reached
-            // `Int(scaledGaussian * 1_000_000)` below, and converting NaN to Int
+            // the `Int(scaledGaussian * 1_000_000)` conversion that then stood below, and converting NaN to Int
             // in Swift traps rather than returning a wrong answer: one draw in
             // 2^32 took the process down. The shift also biased every other
             // draw, by 1.5e-02 in the radius at u1 = 1e-9.
@@ -421,19 +423,17 @@ public struct SimulatedAnnealing<V: VectorSpace>: MultivariateOptimizer where V.
             let u2 = Double(randRaw2 >> 32) / Double(UInt64(1) << 32) // fp-safety:disable — divisor is 2^32
             let (gaussian, _): (Double, Double) = boxMullerSeed(u1, u2)
 
-            // Scale perturbation (convert through Int for generic safety)
             let scaledGaussian = config.perturbationScale * coolingFactor * gaussian
-            // `Int(_:)` truncates toward zero and traps on a NaN, an infinity, or anything past
-            // Int.max — and nothing above bounds `perturbationScale`. The same truncation,
-            // spelled so an unrepresentable value is refused rather than fatal. Refused means
-            // this coordinate is not moved: the one perturbation guaranteed to stay inside the
-            // search space, and the acceptance test below treats the neighbour as usual.
-            let scaledMicros: Double = (scaledGaussian * 1_000_000).rounded(.towardZero)
-            guard let scaledInt = Int(exactly: scaledMicros) else {
+            // A non-finite step is refused rather than applied: this coordinate is not moved,
+            // the one perturbation guaranteed to stay inside the search space, and the
+            // acceptance test below treats the neighbour as usual. The step is converted
+            // directly; it used to pass through `Int(x * 1_000_000)`, which truncated every
+            // step to a multiple of 1e-6 and froze the search once the scale fell below that.
+            guard scaledGaussian.isFinite else {
                 neighborComponents.append(currentArray[d])
                 continue
             }
-            let perturbation = V.Scalar(scaledInt) / V.Scalar(1_000_000) * range
+            let perturbation = V.Scalar(scaledGaussian) * range
 
             // Apply perturbation and clamp
             let newValue = currentArray[d] + perturbation

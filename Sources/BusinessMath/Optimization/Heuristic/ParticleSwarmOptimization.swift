@@ -269,20 +269,19 @@ public struct ParticleSwarmOptimization<V: VectorSpace>: MultivariateOptimizer w
         var globalBestIndex = globalBestIndex_initial
         var globalBest = positions[globalBestIndex]
         var globalBestFitness = fitness[globalBestIndex]
+        let startingBest = globalBestFitness
+        let diversityThreshold: V.Scalar = collapseThreshold(searchSpace: searchSpace)
 
         // Convergence tracking
         var convergenceHistory: [V.Scalar] = []
         var iterationsWithoutImprovement = 0
-        let improvementThreshold = V.Scalar(1) / V.Scalar(1_000_000)  // 1e-6
         let maxIterationsWithoutImprovement = 10
 
         // Calculate velocity clamp limits
         let velocityLimits: [(lower: V.Scalar, upper: V.Scalar)]? = config.velocityClamp.map { clampFraction in
             searchSpace.map { (lower, upper) in
                 let range = upper - lower
-                // Convert Double to V.Scalar via integer (generic safe)
-                let clampInt = Int(clampFraction * 1_000_000)
-                let clampScalar = V.Scalar(clampInt) / V.Scalar(1_000_000)
+                let clampScalar = V.Scalar(clampFraction)
                 let maxVel = range * clampScalar
                 return (lower: -maxVel, upper: maxVel)
             }
@@ -379,11 +378,13 @@ public struct ParticleSwarmOptimization<V: VectorSpace>: MultivariateOptimizer w
 
             // Check for convergence
             let improvement = previousBest - globalBestFitness
-            if improvement < improvementThreshold {
+            // Relative to the progress made, so the exit does not depend on the objective's units.
+            let improvementThreshold = stallThreshold(start: startingBest, current: globalBestFitness)
+            if improvement <= improvementThreshold {
                 iterationsWithoutImprovement += 1
                 if iterationsWithoutImprovement >= maxIterationsWithoutImprovement {
                     converged = true
-                    convergenceReason = "Fitness improvement < \(improvementThreshold) for \(maxIterationsWithoutImprovement) iterations"
+                    convergenceReason = "Fitness improvement ≤ \(improvementThreshold) for \(maxIterationsWithoutImprovement) iterations"
                     break
                 }
             } else {
@@ -393,7 +394,8 @@ public struct ParticleSwarmOptimization<V: VectorSpace>: MultivariateOptimizer w
             // Check swarm diversity (detect premature convergence)
             if iteration % 10 == 0 {
                 let diversity = calculateSwarmDiversity(positions: positions, globalBest: globalBest)
-                if diversity < V.Scalar(1) / V.Scalar(1_000_000) {  // 1e-6
+                // Relative to the search space, so the exit does not depend on the coordinates' units.
+                if diversity <= diversityThreshold {
                     converged = true
                     convergenceReason = "Swarm diversity collapsed (all particles converged)"
                     break
@@ -582,12 +584,9 @@ public struct ParticleSwarmOptimization<V: VectorSpace>: MultivariateOptimizer w
         var dimensionInt = Int32(dimension)
         encoder.setBytes(&dimensionInt, length: MemoryLayout<Int32>.stride, index: 7)
 
-        let wInt = Int(config.inertiaWeight * 1_000_000)
-        let c1Int = Int(config.cognitiveCoefficient * 1_000_000)
-        let c2Int = Int(config.socialCoefficient * 1_000_000)
-        var inertiaFloat = Float(wInt) / 1_000_000.0
-        var cognitiveFloat = Float(c1Int) / 1_000_000.0
-        var socialFloat = Float(c2Int) / 1_000_000.0
+        var inertiaFloat = Float(config.inertiaWeight)
+        var cognitiveFloat = Float(config.cognitiveCoefficient)
+        var socialFloat = Float(config.socialCoefficient)
         encoder.setBytes(&inertiaFloat, length: MemoryLayout<Float>.stride, index: 8)
         encoder.setBytes(&cognitiveFloat, length: MemoryLayout<Float>.stride, index: 9)
         encoder.setBytes(&socialFloat, length: MemoryLayout<Float>.stride, index: 10)
@@ -746,14 +745,9 @@ public struct ParticleSwarmOptimization<V: VectorSpace>: MultivariateOptimizer w
         newVelocity.reserveCapacity(dimension)
 
         // PSO coefficients
-        let wInt = Int(config.inertiaWeight * 1_000_000)
-        let w = V.Scalar(wInt) / V.Scalar(1_000_000)
-
-        let c1Int = Int(config.cognitiveCoefficient * 1_000_000)
-        let c1 = V.Scalar(c1Int) / V.Scalar(1_000_000)
-
-        let c2Int = Int(config.socialCoefficient * 1_000_000)
-        let c2 = V.Scalar(c2Int) / V.Scalar(1_000_000)
+        let w = V.Scalar(config.inertiaWeight)
+        let c1 = V.Scalar(config.cognitiveCoefficient)
+        let c2 = V.Scalar(config.socialCoefficient)
 
         for d in 0..<dimension {
             // Random factors

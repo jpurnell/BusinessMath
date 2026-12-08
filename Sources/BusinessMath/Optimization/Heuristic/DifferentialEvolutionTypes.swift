@@ -296,13 +296,15 @@ public struct DifferentialEvolutionResult<V: VectorSpace> where V.Scalar: Real {
     /// Whether the algorithm converged before reaching maximum generations.
     ///
     /// Convergence is detected when the best fitness stops improving
-    /// (improvement < 1e-6 for 10 consecutive generations).
+    /// (for 10 consecutive generations, each improves on the last by no more than a millionth
+    /// of the progress made since the first generation, so the exit does not depend on the
+    /// objective's units).
     public let converged: Bool
 
     /// Human-readable explanation of why optimization stopped.
     ///
     /// Examples:
-    /// - "Fitness improvement < 1e-6 for 10 generations"
+    /// - "Fitness improvement ≤ 2.5e-07 for 10 generations"
     /// - "Maximum generations reached"
     public let convergenceReason: String
 

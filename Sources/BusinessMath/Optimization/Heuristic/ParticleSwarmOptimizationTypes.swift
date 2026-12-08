@@ -285,14 +285,18 @@ public struct ParticleSwarmResult<V: VectorSpace> where V.Scalar: Real {
     /// Whether the algorithm converged before reaching maximum iterations.
     ///
     /// Convergence is detected when:
-    /// - Global best fitness stops improving (improvement < 1e-6 for 10 iterations), OR
-    /// - Swarm diversity drops below threshold (all particles clustered)
+    /// - Global best fitness stops improving (for 10 iterations, each improves by no more than a
+    ///   millionth of the progress made since the start), OR
+    /// - The particles' mean distance from the best falls to a millionth of the search space's
+    ///   diagonal (all particles clustered).
+    ///
+    /// Both are relative, so the exits do not depend on the objective's or the coordinates' units.
     public let converged: Bool
 
     /// Human-readable explanation of why optimization stopped.
     ///
     /// Examples:
-    /// - "Fitness improvement < 1e-6 for 10 iterations"
+    /// - "Fitness improvement ≤ 2.5e-07 for 10 iterations"
     /// - "Swarm diversity collapsed"
     /// - "Maximum iterations reached"
     public let convergenceReason: String
