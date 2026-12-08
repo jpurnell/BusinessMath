@@ -112,7 +112,7 @@ public struct QQPoint<T: Real & Sendable>: Sendable where T: FloatingPoint {
 /// ```
 public func qqNormalData<T: Real>(
 	_ residuals: [T]
-) -> [QQPoint<T>] where T: BinaryFloatingPoint {
+) -> [QQPoint<T>] {
 	let n = residuals.count
 	guard n > 0 else { return [] }
 
@@ -130,7 +130,11 @@ public func qqNormalData<T: Real>(
 		let nT = T(n)
 		return (0..<n).map { i in
 			let rank = T(i + 1)
-			let p = (rank - T(0.375)) / (nT + T(0.25))
+			let blomOffset: T = T(3) / T(8)
+			let blomSpan: T = T(1) / T(4)
+			let shifted: T = rank - blomOffset
+			let widened: T = nT + blomSpan
+			let p: T = shifted / widened
 			return QQPoint(theoretical: inverseNormalCDF(p: p), observed: T.nan)
 		}
 	}
@@ -141,7 +145,11 @@ public func qqNormalData<T: Real>(
 	return sorted.enumerated().map { i, observed in
 		// Blom plotting position (1-indexed rank)
 		let rank = T(i + 1)
-		let p = (rank - T(0.375)) / (nT + T(0.25))
+		let blomOffset: T = T(3) / T(8)
+		let blomSpan: T = T(1) / T(4)
+		let shifted: T = rank - blomOffset
+		let widened: T = nT + blomSpan
+		let p: T = shifted / widened
 		let theoretical = inverseNormalCDF(p: p)
 		return QQPoint(theoretical: theoretical, observed: observed)
 	}

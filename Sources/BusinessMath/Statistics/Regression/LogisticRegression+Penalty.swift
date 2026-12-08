@@ -63,7 +63,7 @@ public struct LogisticPenalty<T: Real & Sendable & Codable>: Sendable, Codable, 
 /// This carries no standard errors. The classical ones, from `(XᵀWX)⁻¹`, describe the
 /// unpenalised estimator and are not valid for a penalised one, and a penalised estimate is
 /// biased by design. Resample the observations (a bootstrap) for intervals.
-public struct PenalisedLogisticFit<T: Real & Sendable & Codable & BinaryFloatingPoint>: Sendable, Codable {
+public struct PenalisedLogisticFit<T: Real & Sendable & Codable>: Sendable, Codable {
 
 	/// The coefficients, intercept first when one was fitted.
 	public let coefficients: [T]

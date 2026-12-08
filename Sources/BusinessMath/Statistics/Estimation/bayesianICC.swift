@@ -76,7 +76,7 @@ internal func sampledVariance<T: Real, G: RandomNumberGenerator>(
     prior: VariancePrior<T>,
     current: T,
     using rng: inout G
-) -> T where T: BinaryFloatingPoint {
+) -> T {
     let shape: T = prior.shape + count / T(2)
     let scale: T = prior.scale + sumOfSquares / T(2)
     // silent: MCMC sampling — retain the previous value on rare numerical failure
@@ -115,7 +115,7 @@ internal func summarisePosterior<T: Real>(
     allChainSigmaR: [[T]],
     allChainSigmaE: [[T]],
     allChainICC: [[T]]
-) throws -> BayesianICCResult<T> where T: BinaryFloatingPoint {
+) throws -> BayesianICCResult<T> {
     let mergedSigmaS = allChainSigmaS.flatMap { $0 }
     let mergedSigmaR = allChainSigmaR.flatMap { $0 }
     let mergedSigmaE = allChainSigmaE.flatMap { $0 }
@@ -144,8 +144,17 @@ internal func summarisePosterior<T: Real>(
     let sortedICC = mergedICC.sorted()
     let iccMedianVal = sortedICC[sortedICC.count / 2]
 
-    let lowerIdx = max(0, Int(Double(T(0.025) * T(sortedICC.count))))
-    let upperIdx = min(sortedICC.count - 1, Int(Double(T(0.975) * T(sortedICC.count))))
+    // 2.5% and 97.5% positions, truncated to a whole index: both are non-negative, so a
+    // floor is the same as the truncation `Int(_:)` performed.
+    let sampleCount: T = T(sortedICC.count)
+    let lowerTail: T = T(25) / T(1000)
+    let upperTail: T = T(975) / T(1000)
+    let lowerPosition: T = lowerTail * sampleCount
+    let upperPosition: T = upperTail * sampleCount
+    let lowerFloor: Double = approximateDouble(of: lowerPosition.rounded(.down))
+    let upperFloor: Double = approximateDouble(of: upperPosition.rounded(.down))
+    let lowerIdx: Int = max(0, Int(exactly: lowerFloor) ?? 0)
+    let upperIdx: Int = min(sortedICC.count - 1, Int(exactly: upperFloor) ?? sortedICC.count - 1)
     let credibleInterval = CredibleInterval(lower: sortedICC[lowerIdx], upper: sortedICC[upperIdx])
 
     let sigmaSubjectsMeanVal = mean(mergedSigmaS)
@@ -207,7 +216,7 @@ public func bayesianICC<T: Real>(
     model: ICCModel,
     priors: (subjects: VariancePrior<T>, raters: VariancePrior<T>, error: VariancePrior<T>)? = nil,
     config: GibbsConfig<T> = .default
-) throws -> BayesianICCResult<T> where T: BinaryFloatingPoint {
+) throws -> BayesianICCResult<T> {
     let n = ratings.count
     guard n >= 2 else {
         throw BusinessMathError.insufficientData(
@@ -307,7 +316,7 @@ public func bayesianICC<T: Real>(
     model: ICCModel,
     priors: (subjects: VariancePrior<T>, raters: VariancePrior<T>, error: VariancePrior<T>)? = nil,
     config: GibbsConfig<T> = .default
-) throws -> BayesianICCResult<T> where T: BinaryFloatingPoint {
+) throws -> BayesianICCResult<T> {
     let n = ratings.count
     guard n >= 2 else {
         throw BusinessMathError.insufficientData(

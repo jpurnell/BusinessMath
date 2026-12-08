@@ -12,7 +12,7 @@
 import Foundation
 import Numerics
 
-public extension TimeSeries where T: BinaryFloatingPoint & Codable {
+public extension TimeSeries where T: Codable {
 
     /// Evaluates a forecaster out-of-sample via rolling-origin cross-validation.
     ///

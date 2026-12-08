@@ -50,7 +50,7 @@ public struct ForecastabilityReport<T: FloatingPoint & Sendable>: Sendable {
 
 // MARK: - API
 
-public extension TimeSeries where T: BinaryFloatingPoint {
+public extension TimeSeries {
 
     /// Measures forecastability from the normalized spectral entropy of the series.
     ///
@@ -63,10 +63,10 @@ public extension TimeSeries where T: BinaryFloatingPoint {
         guard values.count >= 4 else {
             throw ForecastError.insufficientData(required: 4, got: values.count)
         }
-        let entropy = Self.normalizedSpectralEntropy(values.map { Double($0) })
+        let entropy = Self.normalizedSpectralEntropy(values.map { approximateDouble(of: $0) })
         let verdict = Self.classify(entropy)
-        let entropyT = T(entropy)
-        let forecastabilityT = T(1.0 - entropy)
+        let entropyT: T = realValue(of: entropy)
+        let forecastabilityT: T = realValue(of: 1.0 - entropy)
         return ForecastabilityReport(
             spectralEntropy: entropyT,
             forecastability: forecastabilityT,
@@ -86,7 +86,7 @@ public extension TimeSeries where T: BinaryFloatingPoint {
     @discardableResult
     func requireForecastable(maxSpectralEntropy: Double) throws -> ForecastabilityReport<T> {
         let report = try forecastability()
-        let entropy = Double(report.spectralEntropy)
+        let entropy: Double = approximateDouble(of: report.spectralEntropy)
         guard entropy <= maxSpectralEntropy else {
             throw BacktestError.unforecastableSeries(spectralEntropy: entropy, threshold: maxSpectralEntropy)
         }

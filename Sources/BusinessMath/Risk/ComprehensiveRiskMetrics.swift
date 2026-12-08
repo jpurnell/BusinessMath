@@ -118,8 +118,7 @@ public struct ComprehensiveRiskMetrics<T: Real & Sendable>: Sendable {
 	}
 }
 
-/// The formatted report needs percent formatting, which today requires a binary floating-point type.
-extension ComprehensiveRiskMetrics where T: BinaryFloatingPoint {
+extension ComprehensiveRiskMetrics {
 
 	// MARK: - Description
 

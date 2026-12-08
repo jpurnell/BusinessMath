@@ -58,15 +58,16 @@ public func descriptives<T: Real>(_ values: [T]) throws -> (mean: T, stdDev: T, 
     return (mu, stDev, skew, coVar)
 }
 
-extension Array where Element: Real & BinaryFloatingPoint {
+extension Array where Element: Real {
 	/// Returns a human-readable version of the descriptive statistics, or an error message if calculation fails
 	///
-	/// `BinaryFloatingPoint` gives an exact, total conversion of every element to
-	/// `Double`. The previous conditional-cast ladder silently *dropped* any element
-	/// it could not recognise, so the summary could describe a subset of the array
-	/// while claiming to describe all of it.
+	/// Every element is converted to `Double` through `approximateDouble(of:)`, which is
+	/// total: an element that cannot be read as a number becomes NaN, so it shows in the
+	/// summary. The previous conditional-cast ladder silently *dropped* any element it
+	/// could not recognise, so the summary could describe a subset of the array while
+	/// claiming to describe all of it.
     public var descriptiveStatistics: String {
-		let doubles = self.map { Double($0) }
+		let doubles = self.map { approximateDouble(of: $0) }
 		guard let desc = try? descriptives(doubles) else { // silent: empty collections have no summary
 			return "Unable to calculate descriptive statistics"
 		}

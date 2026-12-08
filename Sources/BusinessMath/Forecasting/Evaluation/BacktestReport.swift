@@ -81,7 +81,7 @@ public enum RefusalPolicy: Sendable, Equatable {
 // MARK: - Results
 
 /// One forecast origin's out-of-sample result.
-public struct BacktestFold<T: Real & Sendable & Codable & BinaryFloatingPoint>: Sendable {
+public struct BacktestFold<T: Real & Sendable & Codable>: Sendable {
     /// Index into the original series of the first forecast period.
     public let originIndex: Int
     /// The true future values for this fold.
@@ -104,7 +104,7 @@ public struct BacktestFold<T: Real & Sendable & Codable & BinaryFloatingPoint>: 
 ///
 /// All error figures are **out-of-sample** — every forecast was produced from data
 /// strictly before the values it is scored against.
-public struct BacktestReport<T: Real & Sendable & Codable & BinaryFloatingPoint>: Sendable {
+public struct BacktestReport<T: Real & Sendable & Codable>: Sendable {
     /// One entry per forecast origin.
     public let folds: [BacktestFold<T>]
     /// Root mean squared error pooled across all folds and horizons.

@@ -43,7 +43,7 @@ import Numerics
 /// print(report.summary)
 /// // Shows whether each parameter was recovered within tolerance
 /// ```
-public struct ParameterRecoveryReport<T: Real & Sendable & Codable>: Sendable where T: BinaryFloatingPoint {
+public struct ParameterRecoveryReport<T: Real & Sendable & Codable>: Sendable {
 	/// True parameter values used for simulation
 	public let trueParameters: [String: T]
 
@@ -203,10 +203,10 @@ public struct ReciprocalParameterRecoveryCheck {
 		trueSigma: T,
 		n: Int = 100,
 		xRange: ClosedRange<T> = T(0)...T(10),
-		tolerance: T = T(0.1),
-		learningRate: T = T(0.1),
+		tolerance: T = T(1) / T(10),
+		learningRate: T = T(1) / T(10),
 		maxIterations: Int = 1000
-	) throws -> ParameterRecoveryReport<T> where T: BinaryFloatingPoint {
+	) throws -> ParameterRecoveryReport<T> {
 		// Step 1: Simulate data with true parameters
 		let simulator = ReciprocalRegressionSimulator<T>(a: trueA, b: trueB, sigma: trueSigma)
 		let data = simulator.simulate(n: n, xRange: xRange)
@@ -215,7 +215,7 @@ public struct ReciprocalParameterRecoveryCheck {
 		let fitter = ReciprocalRegressionFitter<T>()
 		let fitResult = try fitter.fit(
 			data: data,
-			initialGuess: ReciprocalRegressionModel<T>.Parameters(a: T(0.5), b: T(0.5), sigma: T(0.5)),
+			initialGuess: ReciprocalRegressionModel<T>.Parameters(a: T(1) / T(2), b: T(1) / T(2), sigma: T(1) / T(2)),
 			learningRate: learningRate,
 			maxIterations: maxIterations
 		)
@@ -279,7 +279,7 @@ public struct ReciprocalParameterRecoveryCheck {
 		replicates: Int = 10,
 		n: Int = 100,
 		xRange: ClosedRange<T> = T(0)...T(10),
-		tolerance: T = T(0.1)
+		tolerance: T = T(1) / T(10)
 	) throws -> [ParameterRecoveryReport<T>] where T: Real {
 		var reports: [ParameterRecoveryReport<T>] = []
 
@@ -303,7 +303,7 @@ public struct ReciprocalParameterRecoveryCheck {
 	/// - Returns: Summary statistics across replicates
 	public static func summarizeReplicates<T: Real & Sendable & Codable>(
 		_ reports: [ParameterRecoveryReport<T>]
-	) -> String where T: BinaryFloatingPoint {
+	) -> String {
 		guard !reports.isEmpty else {
 			return "No reports to summarize"
 		}
@@ -325,7 +325,7 @@ public struct ReciprocalParameterRecoveryCheck {
 		for name in paramNames {
 			let avgRelError = reports.compactMap { $0.relativeErrors[name] }
 				.reduce(T(0), +) / T(reports.count)
-			summary += "\(name): \((Double(avgRelError) * 100).number(2))%\n"
+			summary += "\(name): \((approximateDouble(of: avgRelError) * 100).number(2))%\n"
 		}
 
 		return summary

@@ -155,7 +155,7 @@ internal func gibbsICCPosterior<T: Real>(
 	raterPrior: VariancePrior<T>,
 	errorPrior: VariancePrior<T>,
 	config: GibbsConfig<T>
-) throws -> BayesianICCResult<T> where T: BinaryFloatingPoint {
+) throws -> BayesianICCResult<T> {
 
 	let nT = T(n)
 	let kT = T(k)

@@ -11,6 +11,37 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### [Unreleased]
 
+**Generics: seven more utilities need only `Real`.** `integrate` (Monte Carlo), `erfInv`, `hypergeometric`,
+`percentRank`, `ComprehensiveRiskMetrics.description` and `[CovenantComplianceResult].generateReport` no longer
+require `BinaryFloatingPoint`. The `currency()`, `percent()` and `number()` formatters moved from
+`extension BinaryFloatingPoint` to `extension Real`; they read the value through `approximateDouble(of:)`, so a
+decimal type is formatted through its nearest `Double`. Code that called them on a `BinaryFloatingPoint` that is
+not `Real` must convert first. Percent-rank rounding now runs in `T` rather than `Double`
+and gives the same `Double` result. `hypergeometric` still computes in `Double` and converts. `erfInv` at ±1 returns
+`y * 1e308` in `T`, which a decimal type narrower than `Double` cannot hold. `Double` output is bit-identical.
+
+**Generics: regression, classification, experiment design and diagnostics need only `Real`.** `LogisticRegression`,
+`LogisticFit`, `PenalisedLogisticFit`, the reciprocal regression model, simulator and fitter, `ParameterRecoveryReport`,
+`ClassifierEvaluation`, `Concentration`, `Experiment` (power and sample size), `GroupedChoiceModel`, `ResponseModel`,
+`UpliftModel`, the Bayesian ICC functions, `GibbsICCSweep`, `kernelWeightedCCC`, `effectiveSampleSize`, the mixed-model
+Q-Q diagnostics and `[T].descriptiveStatistics` no longer require `BinaryFloatingPoint`. The only constraint left in
+the library is on the heuristic optimizers (`NelderMead`, `SimulatedAnnealing`, `ParticleSwarmOptimization`,
+`GeneticAlgorithm`, `DifferentialEvolution`, `IslandModel`, `KMeans`), which are still `Double`-or-`Float`.
+Default arguments such as `T(0.1)` are now written `T(1) / T(10)`; for `Double` the quotient is the same value as the
+literal. Seeded simulation draws still come from `Double` normals and are built in `T`. Conversions of a `T` to an
+`Int` (a bucket index, a credible-interval position, an effective sample size) now clamp instead of trapping when
+the value is not a representable integer. Tests compare each against `Double` on a `Real` that is not
+`BinaryFloatingPoint` and require bit-identical agreement. They show the code is type-generic, not that it is
+accurate in a decimal type.
+
+**Generics: forecast evaluation, ETS fitting and stationarity tests need only `Real`.** `fitETS`, `backtest`,
+`mase`, `forecastability`, `requireForecastable`, `augmentedDickeyFuller`, `kpss`, `BacktestReport.empiricalIntervals`,
+`BacktestFold`, `BacktestReport` and `ForecastErrorMetrics` no longer require `BinaryFloatingPoint`. The ETS parameter
+search, the spectral-entropy measure and the two stationarity tests already computed in `Double`; they now read their
+input through `approximateDouble(of:)` and build their `T` results with `realValue(of:)`, so a decimal series is
+analysed through its nearest `Double`. Tests run each of them on a `Real` that is not `BinaryFloatingPoint` and
+require bit-identical agreement with `Double`.
+
 **Breaking: sixteen distribution types are generic over the number type.** `DistributionNormal`,
 `DistributionLogNormal`, `DistributionUniform`, `DistributionTriangular`, `DistributionExponential`,
 `DistributionPareto`, `DistributionWeibull`, `DistributionGamma`, `DistributionBeta`,

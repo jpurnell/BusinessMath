@@ -29,7 +29,7 @@ func naiveScale<T: FloatingPoint>(_ values: [T], seasonLength: Int) -> T? {
     return scale > T.zero ? scale : nil
 }
 
-public extension TimeSeries where T: BinaryFloatingPoint & Codable {
+public extension TimeSeries where T: Codable {
 
     /// Mean Absolute Scaled Error of `forecast` against this series (the actuals).
     ///

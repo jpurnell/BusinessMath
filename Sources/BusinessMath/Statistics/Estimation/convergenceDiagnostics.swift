@@ -95,7 +95,7 @@ public func rHatStatistic<T: Real>(_ chains: [[T]]) -> T? where T: FloatingPoint
 ///
 /// - Parameter samples: Array of posterior samples from a single chain.
 /// - Returns: The effective sample size, bounded between 1 and `samples.count`.
-public func effectiveSampleSize<T: Real>(_ samples: [T]) -> Int where T: BinaryFloatingPoint {
+public func effectiveSampleSize<T: Real>(_ samples: [T]) -> Int {
     let n = samples.count
     guard n >= 2 else { return n }
 
@@ -147,7 +147,9 @@ public func effectiveSampleSize<T: Real>(_ samples: [T]) -> Int where T: BinaryF
     guard denominator > T.zero else { return 1 }
 
     let ess = nT / denominator
-    let essInt = Int(Double(ess))
+    // Floor of a non-negative effective sample size; one that cannot be an Int is clamped to n below.
+    let essFloor: Double = approximateDouble(of: ess.rounded(.down))
+    let essInt: Int = Int(exactly: essFloor) ?? n
 
     // Clamp to [1, n]
     return max(1, min(essInt, n))

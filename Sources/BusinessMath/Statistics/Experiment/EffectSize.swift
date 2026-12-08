@@ -72,7 +72,7 @@ extension Experiment {
 		let alphaTooLow = alpha <= T(0)
 		let alphaTooHigh = alpha >= T(1)
 		guard !alphaTooLow, !alphaTooHigh else {
-			throw ExperimentError.invalidAlpha(Double(alpha))
+			throw ExperimentError.invalidAlpha(approximateDouble(of: alpha))
 		}
 
 		try Self.validate(

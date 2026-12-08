@@ -34,7 +34,7 @@ public extension BacktestReport {
         around pointForecast: TimeSeries<T>,
         confidenceLevel: T
     ) throws -> ForecastWithConfidence<T> {
-        let clamped = Swift.min(Swift.max(Double(confidenceLevel), 0.0), 1.0)
+        let clamped = Swift.min(Swift.max(approximateDouble(of: confidenceLevel), 0.0), 1.0)
         let alphaLow = (1.0 - clamped) / 2.0
         let alphaHigh = 1.0 - alphaLow
 
@@ -53,10 +53,10 @@ public extension BacktestReport {
                 upperValues.append(point)
                 continue
             }
-            let samples = bucket.map { Double($0) }
+            let samples = bucket.map { approximateDouble(of: $0) }
             let percentiles = try Percentiles(values: samples)
-            let low = T(percentiles.percentile(alphaLow))
-            let high = T(percentiles.percentile(alphaHigh))
+            let low: T = realValue(of: percentiles.percentile(alphaLow))
+            let high: T = realValue(of: percentiles.percentile(alphaHigh))
             lowerValues.append(point + low)
             upperValues.append(point + high)
         }
