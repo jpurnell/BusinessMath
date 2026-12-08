@@ -108,7 +108,9 @@ struct DecimalLayoutProbe<Printing: ProbePrinting>: Real, Sendable, Codable, Cus
 	static var greatestFiniteMagnitude: DecimalLayoutProbe { DecimalLayoutProbe(9.999_999_999_999_999e307) }
 	static var pi: DecimalLayoutProbe { DecimalLayoutProbe(Double.pi) }
 	static var leastNormalMagnitude: DecimalLayoutProbe { DecimalLayoutProbe(1e-307) }
-	static var leastNonzeroMagnitude: DecimalLayoutProbe { DecimalLayoutProbe(1e-322) }
+	// Twenty of Double's smallest steps: the Double nearest 1e-322, which is what the literal
+	// `1e-322` rounded to, with a compiler warning that it had lost precision.
+	static var leastNonzeroMagnitude: DecimalLayoutProbe { DecimalLayoutProbe(20 * Double.leastNonzeroMagnitude) }
 
 	// MARK: Properties, in powers of ten
 
