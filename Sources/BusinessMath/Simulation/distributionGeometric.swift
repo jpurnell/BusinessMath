@@ -89,8 +89,8 @@ public func distributionGeometric<T: Real, G: RandomNumberGenerator>(_ p: T, usi
 ///
 /// The geometric distribution models scenarios like: number of coin flips until heads,
 /// number of attempts until success, or waiting time in discrete trials.
-public struct DistributionGeometric: DistributionRandom, Sendable {
-	let p: Double
+public struct DistributionGeometric<T: Real & Sendable>: DistributionRandom, Sendable {
+	@usableFromInline let p: T
 
 	/// Creates a geometric distribution generator.
 	///
@@ -113,20 +113,23 @@ public struct DistributionGeometric: DistributionRandom, Sendable {
 	///   exactly one is the degenerate distribution whose every draw is the first trial.
 	/// - Returns: `nil` if `p` is zero, negative, above one, infinite or `nan` — none of
 	///   which names a Bernoulli trial to count.
-	public init?(_ probabilityOfSuccess: Double) {
+	@inlinable
+	public init?(_ probabilityOfSuccess: T) {
 		guard probabilityOfSuccess > 0, probabilityOfSuccess <= 1 else { return nil }
 		self.p = probabilityOfSuccess
 	}
 
 	/// Generates a random value from the geometric distribution.
 	/// - Returns: A random positive integer (as Double) representing number of trials
-	public func random() -> Double {
+	@inlinable
+	public func random() -> T {
 		distributionGeometric(p)
 	}
 
 	/// Generates the next random value from the geometric distribution.
 	/// - Returns: A random positive integer (as Double) representing number of trials
-	public func next() -> Double {
+	@inlinable
+	public func next() -> T {
 		return random()
 	}
 }
@@ -139,7 +142,8 @@ extension DistributionGeometric: SeedableDistribution {
 	///
 	/// - Parameter generator: The random source for the single uniform draw.
 	/// - Returns: A random positive integer (as Double) representing number of trials until first success
-	public func next<G: RandomNumberGenerator>(using generator: inout G) -> Double {
+	@inlinable
+	public func next<G: RandomNumberGenerator>(using generator: inout G) -> T {
 		return distributionGeometric(p, using: &generator)
 	}
 }
@@ -160,23 +164,25 @@ extension DistributionGeometric: DiscreteDistribution {
 	///   where `cdf(_:)` four lines down was already saying `nan`. Since `init(_:)` became
 	///   failable the first guard is unreachable, and is kept so this stays total on its own
 	///   terms rather than by relying on a screen in another declaration.
-	public func pmf(_ k: Int) -> Double {
-		guard p > 0, p <= 1 else { return Double.nan } // unreachable: `init(_:)` refuses every `p` outside (0, 1]
+	@inlinable
+	public func pmf(_ k: Int) -> T {
+		guard p > 0, p <= 1 else { return T.nan } // unreachable: `init(_:)` refuses every `p` outside (0, 1]
 		guard k >= 1 else { return 0 }
 		if p == 1 { return k == 1 ? 1 : 0 }
-		let failures = Double(k - 1)
-		let logSurvival: Double = failures * Double.log(onePlus: -p)
-		let survival = Double.exp(logSurvival)
+		let failures = T(k - 1)
+		let logSurvival: T = failures * T.log(onePlus: -p)
+		let survival = T.exp(logSurvival)
 		return survival * p
 	}
 
 	/// P(X ≤ k) = 1 − (1 − p)^k.
-	public func cdf(_ k: Int) -> Double {
-		guard p > 0, p <= 1 else { return Double.nan } // unreachable: `init(_:)` refuses every `p` outside (0, 1]
+	@inlinable
+	public func cdf(_ k: Int) -> T {
+		guard p > 0, p <= 1 else { return T.nan } // unreachable: `init(_:)` refuses every `p` outside (0, 1]
 		guard k >= 1 else { return 0 }
 		if p == 1 { return 1 }
-		let logSurvival: Double = Double(k) * Double.log(onePlus: -p)
-		return -Double.expMinusOne(logSurvival)
+		let logSurvival: T = T(k) * T.log(onePlus: -p)
+		return -T.expMinusOne(logSurvival)
 	}
 
 	/// The smallest `k` with `cdf(k) >= q`: ⌈ln(1 − q) / ln(1 − p)⌉.
@@ -196,7 +202,8 @@ extension DistributionGeometric: DiscreteDistribution {
 	///   the family is worth more than a sentinel that is equally indistinguishable — but a
 	///   caller that needs to *know* must screen `q` before the call. ``cdf(_:)`` returning
 	///   `Double` has no such excuse and does return `nan`.
-	public func quantile(_ q: Double) -> Int {
+	@inlinable
+	public func quantile(_ q: T) -> Int {
 		// This guard is on the stored parameter, not on `q`. It has been unreachable since
 		// `init(_:)` became failable and screened `p` the way all three siblings do; it is
 		// kept so the arithmetic below is total on its own terms.
@@ -220,13 +227,19 @@ extension DistributionGeometric: DiscreteDistribution {
 		let complement = 1 - q
 		guard complement > 0 else { return Int.max }
 
-		let numerator = Double.log(complement)
-		let denominator = Double.log(onePlus: -p)
+		let numerator = T.log(complement)
+		let denominator = T.log(onePlus: -p)
 		guard denominator < 0 else { return 1 }
 		let raw = numerator / denominator
 		// `Double(Int.max)` is 2^63, one past the largest Int, so this must be strict.
-		guard raw < Double(Int.max) else { return Int.max }
-		return Swift.max(1, Int(raw.rounded(.up)))
+		let rawDouble: Double = approximateDouble(of: raw)
+		guard rawDouble < Double(Int.max) else { return Int.max }
+		let rounded: Double = approximateDouble(of: raw.rounded(.up))
+		// `Int(exactly:)` answers `nil` for a value no `Int` can hold, so nothing here can
+		// trap. The guard above already sent every non-finite or oversized count to
+		// `Int.max`; this is what keeps that true if the guard is ever edited.
+		guard let count = Int(exactly: rounded) else { return Int.max }
+		return Swift.max(1, count)
 	}
 
 	// Keeps its own `next(using:)`, which is already a one-uniform inverse transform.

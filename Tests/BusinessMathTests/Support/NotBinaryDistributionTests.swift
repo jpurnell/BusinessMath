@@ -39,6 +39,28 @@ struct NotBinaryDistributionTests {
 		return found
 	}
 
+	/// Every call whose answer differs between two discrete distributions.
+	private static func discreteDisagreements<A: DiscreteDistribution, B: DiscreteDistribution>(
+		_ other: A, _ double: B
+	) -> [String] where A.T == NotBinary, B.T == Double {
+		var found: [String] = []
+		for k in [-5, 0, 1, 2, 3, 7, 20, 1000] {
+			if !same(other.pmf(k), double.pmf(k)) { found.append("pmf(\(k))") }
+			if !same(other.cdf(k), double.cdf(k)) { found.append("cdf(\(k))") }
+		}
+		for q in [-1.0, 0, 1e-12, 0.25, 0.5, 0.75, 0.999, 1, 2] where other.quantile(NotBinary(q)) != double.quantile(q) {
+			found.append("quantile(\(q))")
+		}
+		var first = DeterministicRNG(seed: 42)
+		var second = DeterministicRNG(seed: 42)
+		for index in 0..<50 {
+			let drawn: NotBinary = other.next(using: &first)
+			let expected: Double = double.next(using: &second)
+			if !same(drawn, expected) { found.append("draw \(index)") }
+		}
+		return found
+	}
+
 	@Test("Normal agrees with Double, built from a standard deviation or a variance")
 	func normal() {
 		let mean = NotBinary(2.0)
@@ -176,6 +198,70 @@ struct NotBinaryDistributionTests {
 		let badLambda = DistributionPert(min: Float(4), likely: Float(6), max: Float(16), lambda: Float(0))
 		#expect(reversed == nil)
 		#expect(badLambda == nil)
+	}
+
+	@Test("Rayleigh agrees with Double, including a zero scale")
+	func rayleigh() {
+		let found = Self.disagreements(DistributionRayleigh(scale: NotBinary(2)), DistributionRayleigh(scale: 2.0))
+		#expect(found == [])
+		let degenerate = Self.disagreements(DistributionRayleigh(scale: NotBinary(0)), DistributionRayleigh(scale: 0.0))
+		#expect(degenerate == [])
+	}
+
+	@Test("Logistic agrees with Double, from a standard deviation, a variance, or no spread")
+	func logistic() {
+		let deviation = Self.disagreements(DistributionLogistic(NotBinary(2), NotBinary(3)), DistributionLogistic(2.0, 3.0))
+		#expect(deviation == [])
+		let variance = Self.disagreements(DistributionLogistic(mean: NotBinary(2), variance: NotBinary(9)),
+										  DistributionLogistic(mean: 2.0, variance: 9.0))
+		#expect(variance == [])
+		let flat = Self.disagreements(DistributionLogistic(NotBinary(2), NotBinary(0)), DistributionLogistic(2.0, 0.0))
+		#expect(flat == [])
+	}
+
+	@Test("Kumaraswamy agrees with Double, with shapes above, at and below one")
+	func kumaraswamy() throws {
+		let curved = Self.disagreements(
+			try #require(DistributionKumaraswamy(shape1: NotBinary(2), shape2: NotBinary(3), min: NotBinary(0), max: NotBinary(10))),
+			try #require(DistributionKumaraswamy(shape1: 2.0, shape2: 3.0, min: 0.0, max: 10.0)))
+		#expect(curved == [])
+		let flat = Self.disagreements(
+			try #require(DistributionKumaraswamy(shape1: NotBinary(1), shape2: NotBinary(1), min: NotBinary(0), max: NotBinary(10))),
+			try #require(DistributionKumaraswamy(shape1: 1.0, shape2: 1.0, min: 0.0, max: 10.0)))
+		#expect(flat == [])
+		let uShaped = Self.disagreements(
+			try #require(DistributionKumaraswamy(shape1: NotBinary(0.5), shape2: NotBinary(0.5), min: NotBinary(0), max: NotBinary(10))),
+			try #require(DistributionKumaraswamy(shape1: 0.5, shape2: 0.5, min: 0.0, max: 10.0)))
+		#expect(uShaped == [])
+	}
+
+	@Test("Hyperbolic secant agrees with Double")
+	func hyperbolicSecant() throws {
+		let found = Self.disagreements(
+			try #require(DistributionHypSecant(loc: NotBinary(3), scale: NotBinary(2))),
+			try #require(DistributionHypSecant(loc: 3.0, scale: 2.0)))
+		#expect(found == [])
+	}
+
+	@Test("Double triangular agrees with Double")
+	func doubleTriangular() throws {
+		let found = Self.disagreements(
+			try #require(DistributionDoubleTriangular(min: NotBinary(0), likely: NotBinary(4), max: NotBinary(10), p: NotBinary(0.7))),
+			try #require(DistributionDoubleTriangular(min: 0.0, likely: 4.0, max: 10.0, p: 0.7)))
+		#expect(found == [])
+	}
+
+	@Test("Geometric agrees with Double, including a certain success and a tiny probability")
+	func geometric() throws {
+		let ordinary = Self.discreteDisagreements(try #require(DistributionGeometric(NotBinary(0.3))),
+												  try #require(DistributionGeometric(0.3)))
+		#expect(ordinary == [])
+		let certain = Self.discreteDisagreements(try #require(DistributionGeometric(NotBinary(1))),
+												 try #require(DistributionGeometric(1.0)))
+		#expect(certain == [])
+		let tiny = Self.discreteDisagreements(try #require(DistributionGeometric(NotBinary(1e-17))),
+											  try #require(DistributionGeometric(1e-17)))
+		#expect(tiny == [])
 	}
 
 	@Test("Float gamma and beta quantiles stay within Float's accuracy of the Double answer")

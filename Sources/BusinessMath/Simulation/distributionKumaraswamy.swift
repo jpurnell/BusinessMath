@@ -37,22 +37,21 @@ import Numerics
 ///
 /// `a = b = 1` gives the uniform distribution, which is a useful thing to test against
 /// because it falls out of the algebra rather than being special-cased.
-public struct DistributionKumaraswamy: ContinuousDistribution, Sendable {
+public struct DistributionKumaraswamy<T: Real & Sendable>: ContinuousDistribution, Sendable {
 
 	/// The numeric type produced by this distribution.
-	public typealias T = Double
 
 	/// The first shape parameter, `a`. Positive.
-	public let shape1: Double
+	public let shape1: T
 
 	/// The second shape parameter, `b`. Positive.
-	public let shape2: Double
+	public let shape2: T
 
 	/// The lower bound of the support.
-	public let min: Double
+	public let min: T
 
 	/// The upper bound of the support.
-	public let max: Double
+	public let max: T
 
 	/// Creates a Kumaraswamy distribution.
 	///
@@ -66,7 +65,8 @@ public struct DistributionKumaraswamy: ContinuousDistribution, Sendable {
 	///   a distribution — every quantile would be the same point and the CDF would have
 	///   no interval to rise over — so it is refused rather than collapsed to a
 	///   constant that would then behave like a distribution everywhere else.
-	public init?(shape1: Double, shape2: Double, min: Double, max: Double) {
+	@inlinable
+	public init?(shape1: T, shape2: T, min: T, max: T) {
 		guard shape1 > 0, shape1.isFinite, shape2 > 0, shape2.isFinite else { return nil }
 		guard min.isFinite, max.isFinite, max > min else { return nil }
 		self.shape1 = shape1
@@ -74,7 +74,7 @@ public struct DistributionKumaraswamy: ContinuousDistribution, Sendable {
 		self.min = min
 		self.max = max
 
-		let span: Double = max - min
+		let span: T = max - min
 		guard span > 0 else { return nil }
 		self.width = span
 		self.inverseWidth = 1 / span
@@ -84,15 +84,15 @@ public struct DistributionKumaraswamy: ContinuousDistribution, Sendable {
 
 	/// The width of the support, `max - min`. Positive: the initialiser rejects
 	/// anything else.
-	public let width: Double
+	public let width: T
 
 	/// `1/width`, `1/shape1` and `1/shape2`, formed once in the initialiser where the
 	/// guards proving each divisor non-zero are on the adjacent lines. The hot paths
 	/// then multiply, which keeps the division and the proof of its safety together
 	/// instead of leaving a bare divide far from the invariant that justifies it.
-	private let inverseWidth: Double
-	private let inverseShape1: Double
-	private let inverseShape2: Double
+	@usableFromInline let inverseWidth: T
+	@usableFromInline let inverseShape1: T
+	@usableFromInline let inverseShape2: T
 
 	/// The density: abz^(a−1)(1 − z^a)^(b−1) / (max − min), for z the position in `[0, 1]`.
 	///
@@ -102,35 +102,41 @@ public struct DistributionKumaraswamy: ContinuousDistribution, Sendable {
 	///
 	/// - Parameter x: Any finite value.
 	/// - Returns: The density, zero outside the support.
-	public func pdf(_ x: Double) -> Double {
+	@inlinable
+	public func pdf(_ x: T) -> T {
 		guard x.isFinite else { return 0 }
-		guard shape1 > 0, shape2 > 0, max > min else { return Double.nan }
+		guard shape1 > 0, shape2 > 0, max > min else { return T.nan }
 		guard x >= min, x <= max else { return 0 }
-		let z: Double = (x - min) * inverseWidth
+		let z: T = (x - min) * inverseWidth
 		if z <= 0 {
-			return shape1 < 1 ? Double.infinity
+			return shape1 < 1 ? T.infinity
 				: (shape1.isEqual(to: 1) ? shape2 * inverseWidth : 0)
 		}
 		if z >= 1 {
-			return shape2 < 1 ? Double.infinity
+			return shape2 < 1 ? T.infinity
 				: (shape2.isEqual(to: 1) ? shape1 * inverseWidth : 0)
 		}
-		let inner = 1 - Double.pow(z, shape1)
+		let inner = 1 - T.pow(z, shape1)
 		guard inner > 0 else { return 0 }
-		let logDensity = Double.log(shape1) + Double.log(shape2)
-			+ (shape1 - 1) * Double.log(z)
-			+ (shape2 - 1) * Double.log(inner)
-		return Double.exp(logDensity) * inverseWidth
+		// Summed left to right, as the `Double` version always was, so a `Double`
+		// Kumaraswamy returns the same bits it did before the type was generic.
+		let shapeLogs: T = T.log(shape1) + T.log(shape2)
+		let firstTerm: T = (shape1 - 1) * T.log(z)
+		let secondTerm: T = (shape2 - 1) * T.log(inner)
+		let withFirst: T = shapeLogs + firstTerm
+		let logDensity: T = withFirst + secondTerm
+		return T.exp(logDensity) * inverseWidth
 	}
 
 	/// P(X ≤ x), zero below the support and one above it.
-	public func cdf(_ x: Double) -> Double {
-		guard !x.isNaN else { return Double.nan } // NaN in, NaN out — no point on the line, so no probability. ``ContinuousDistribution/cdf(_:)``
+	@inlinable
+	public func cdf(_ x: T) -> T {
+		guard !x.isNaN else { return T.nan } // NaN in, NaN out — no point on the line, so no probability. ``ContinuousDistribution/cdf(_:)``
 		guard x > min else { return 0 }
 		guard x < max else { return 1 }
-		let z: Double = (x - min) * inverseWidth
-		let inner: Double = 1 - Foundation.pow(z, shape1)
-		return 1 - Foundation.pow(inner, shape2)
+		let z: T = (x - min) * inverseWidth
+		let inner: T = 1 - T.pow(z, shape1)
+		return 1 - T.pow(inner, shape2)
 	}
 
 	/// The value at which the CDF equals `p`.
@@ -138,13 +144,14 @@ public struct DistributionKumaraswamy: ContinuousDistribution, Sendable {
 	/// - Parameter p: A probability in (0, 1). Values at or outside the endpoints are
 	///   clamped to the support, which is finite here, so unlike an unbounded
 	///   distribution there is a sensible answer to give.
-	public func quantile(_ p: Double) -> Double {
-		guard !p.isNaN else { return Double.nan } // NaN in, NaN out — no probability, so no value. ``ContinuousDistribution/quantile(_:)``
+	@inlinable
+	public func quantile(_ p: T) -> T {
+		guard !p.isNaN else { return T.nan } // NaN in, NaN out — no probability, so no value. ``ContinuousDistribution/quantile(_:)``
 		guard p > 0 else { return min }
 		guard p < 1 else { return max }
-		let complement: Double = 1 - p
-		let root: Double = Foundation.pow(complement, inverseShape2)
-		let z: Double = Foundation.pow(1 - root, inverseShape1)
+		let complement: T = 1 - p
+		let root: T = T.pow(complement, inverseShape2)
+		let z: T = T.pow(1 - root, inverseShape1)
 		return min + width * z
 	}
 }
