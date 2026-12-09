@@ -11,6 +11,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### [Unreleased]
 
+**`decimal-sweep bench`: `Double` against `RealDecimal128`, committed and rerunnable.** `swift run -c release
+decimal-sweep bench` times add, multiply, divide, `sqrt`, `hypot`, every elementary and special function and the
+package's own `payment`, `presentValue`, `npv` (20 cash flows), `irr` (20 cash flows), `normalCDF` and `bondPrice` on both
+types, with inputs drawn by the sweep's documented rules from a literal seed (a test pins that the inputs are deterministic,
+in range, and the same numbers for both types). It reports minimum and median nanoseconds per call and the ratio, subtracts
+the loop's own overhead, prints a checksum so the work cannot be removed, prints its build configuration and refuses to run
+in a debug build. `DecimalSweep` now depends on `BusinessMath` (for the whole-calculation rows) and on `DecimalCore`,
+`swift-numerics` directly. Measured on an Apple M1 Max, Swift 6.4.3, three runs: arithmetic 6 to 28 ns a call, tens to a hundred times `Double` (whose operation is under the harness's resolution);
+the sixteen 38-digit kernel functions 400 to 800 times (1 to 5 microseconds; `root` 2,100); the 100-digit functions and the seven
+trigonometric ones 9,000 to 35,000 times (40 to 260 microseconds); `npv` 18 times, `irr` 19, `payment` 63, `presentValue`
+110, `bondPrice` 9.8, `normalCDF` 11,800. The table, the spread (a median of 1.5% between runs), the machine and the command are in
+`project/plans/DECIMAL_READINESS.md`. Timings vary by machine; no test asserts one. All six whole-calculation functions
+accept `RealDecimal128`; none was left out.
+
 **`sin`, `cos`, `tan`, `asin`, `acos`, `atan` and `atan2` of `RealDecimal128` are computed in decimal, correctly
 rounded in every argument of the committed sweep, over the whole range of the type; no function goes through
 `Double` any more.** They were `Double`-routed (16 of 34 digits, `Double`'s range). Each is computed in `Wide` (100

@@ -309,6 +309,109 @@ values nearest to a multiple of π/2, found from the continued fraction of `10^e
 fixture exercises the retry: at least four of its arguments need a second attempt and none needs more than three. All
 ceilings are 0, and a second test fails if one is looser than measured.
 
+### Speed: `Double` against `RealDecimal128` (2026-12-09)
+
+`decimal-sweep bench` (`Sources/DecimalSweep/Benchmark.swift`) times the same operation on both types: the inputs are drawn
+by the sweep's documented rules from a literal seed (20261210, 64 rows per operation, a 34-digit numeral uniform on the
+range in `BenchOp.domains`), and each numeral is read as `RealDecimal128` and, once, outside the timed region, as `Double`
+(a test checks the two rows agree bit for bit). Each case is sized by a pilot pass to take about 50 ms per repetition, timed
+for 7 repetitions with `ContinuousClock`, and the minimum and median are reported in nanoseconds per call, with the
+loop-and-checksum overhead (an `identity` row of the same loop) subtracted. Every result is folded into a checksum, which is
+printed, so the work cannot be removed. It refuses to run in a debug build (exit 2) and prints its build configuration.
+The whole-calculation rows call the package's own generic `payment`, `presentValue`, `npv`, `irr`, `normalCDF` and
+`bondPrice` as a user does; all six accept `RealDecimal128`, so none was left out.
+
+- **Command:** `swift run -c release decimal-sweep bench` (three runs, one after another on a quiet machine).
+- **Machine:** Apple M1 Max, 10 logical cores, macOS 27.2.1 (26B131), `swift --version`: Apple Swift version 6.4.3
+  (swift-6.4.3-RELEASE), target arm64-apple-macosx27.2.0. **Timings vary by machine and toolchain**: an earlier set of three
+  runs under Xcode's 6.4.2 gave the same shape and ratios within a few percent for the decimal rows, but `Double`'s
+  `payment` and `presentValue` were 20 to 25% slower (68.6 and 39.5 ns), so read the ratios as orders of magnitude, not
+  constants. No test asserts a timing.
+- **Spread across the three runs:** the median relative spread (largest minus smallest of the three per-operation
+  minimums, over the smallest) is 1.5% for `RealDecimal128` and 1.6% for `Double` (rows over 1 ns); the largest is 3.9% for
+  `RealDecimal128` and 25.6% for `Double` (`logGamma`, whose `Double` time moved between 9 and 11 ns). The last column below
+  gives each ratio's range over the three runs. **The arithmetic ratios are not resolved:** a `Double` operation takes under
+  half a nanosecond, which is the size of the loop's own overhead being subtracted, so `add` read 16x in an earlier set of
+  three runs of the same code and 33x in these (the decimal time, 6 ns, did not move). Quote the decimal nanoseconds for
+  arithmetic, and read its ratio as tens to a hundred.
+
+**arithmetic**
+
+| Operation | `Double` ns/call | `RealDecimal128` ns/call | Ratio (run 1) | Ratio over 3 runs |
+|---|---:|---:|---:|---:|
+| add | 0.19 | 6.16 | 33x | 32–34x |
+| multiply | 0.17 | 15.8 | 94x | 86–94x |
+| divide | 0.26 | 27.9 | 108x | 106–108x |
+| sqrt | 0.19 | 22.3 | 115x | 111–128x |
+| hypot | 1.59 | 157.2 | 99x | 99–102x |
+
+**38-digit kernel functions**
+
+| Operation | `Double` ns/call | `RealDecimal128` ns/call | Ratio (run 1) | Ratio over 3 runs |
+|---|---:|---:|---:|---:|
+| exp | 2.31 | 1,970 | 854x | 845–864x |
+| expMinusOne | 2.66 | 1,558 | 586x | 574–588x |
+| log | 2.73 | 2,268 | 831x | 831–844x |
+| log(onePlus:) | 4.00 | 2,986 | 746x | 721–747x |
+| log2 | 2.69 | 2,307 | 857x | 856–857x |
+| log10 | 3.09 | 2,202 | 712x | 707–715x |
+| exp10 | 2.25 | 1,962 | 871x | 857–871x |
+| pow | 8.25 | 4,958 | 601x | 601–613x |
+| pow(x, 7) | 8.80 | 5,103 | 580x | 564–580x |
+| root(x, 3) | 2.36 | 5,113 | 2169x | 2113–2169x |
+| sinh | 3.51 | 1,607 | 457x | 449–461x |
+| cosh | 3.65 | 1,735 | 475x | 469–475x |
+| tanh | 3.92 | 2,134 | 544x | 529–544x |
+| asinh | 6.03 | 2,511 | 416x | 411–416x |
+| acosh | 4.52 | 2,415 | 534x | 528–535x |
+| atanh | 5.92 | 2,449 | 414x | 414–417x |
+
+**100-digit functions**
+
+| Operation | `Double` ns/call | `RealDecimal128` ns/call | Ratio (run 1) | Ratio over 3 runs |
+|---|---:|---:|---:|---:|
+| expMinusOne, x >= 0.5 | 2.71 | 39,224 | 14481x | 14265–14481x |
+| exp2 | 2.21 | 39,649 | 17923x | 17525–17923x |
+| erf | 10.9 | 166,137 | 15249x | 14998–15249x |
+| erfc | 10.4 | 175,116 | 16906x | 16752–16906x |
+| gamma | 25.4 | 223,889 | 8813x | 8635–8813x |
+| logGamma | 11.2 | 264,934 | 23746x | 23746–28721x |
+
+**trigonometric functions (100 digits)**
+
+| Operation | `Double` ns/call | `RealDecimal128` ns/call | Ratio (run 1) | Ratio over 3 runs |
+|---|---:|---:|---:|---:|
+| sin | 2.90 | 87,696 | 30196x | 29481–30196x |
+| cos | 2.87 | 87,649 | 30561x | 30356–30561x |
+| tan | 4.44 | 93,791 | 21121x | 20809–21121x |
+| sin, x about 1e20 | 6.02 | 87,564 | 14543x | 14322–14543x |
+| asin | 3.71 | 100,380 | 27050x | 26348–27050x |
+| acos | 3.49 | 121,285 | 34767x | 33280–34767x |
+| atan | 3.92 | 95,152 | 24282x | 24123–24334x |
+| atan2 | 5.81 | 103,948 | 17886x | 17886–18322x |
+
+**whole calculations**
+
+| Operation | `Double` ns/call | `RealDecimal128` ns/call | Ratio (run 1) | Ratio over 3 runs |
+|---|---:|---:|---:|---:|
+| payment, 360 periods | 56.9 | 3,589 | 63x | 63–64x |
+| presentValue, 10 periods | 33.2 | 3,661 | 110x | 110–110x |
+| npv, 20 cash flows | 3468 | 61,705 | 18x | 18–18x |
+| irr, 20 cash flows | 32497 | 611,247 | 19x | 19–19x |
+| normalCDF | 11.7 | 138,000 | 11798x | 11641–11868x |
+| bondPrice, 10 years semiannual | 6432 | 62,879 | 9.8x | 9.7–9.8x |
+
+**What it says.** Arithmetic (`+ − × ÷`, `sqrt`) takes 6 to 28 nanoseconds, tens to a hundred times `Double`'s: a 34-digit
+decimal against a hardware instruction. The sixteen 38-digit kernel functions cost 400 to 800 times (one to five microseconds), `root` 2,000 times
+because `Double`'s is a single libm call. The 100-digit functions are the expensive ones: 40 microseconds (`exp2`, and
+`expMinusOne` from 0.5) to 260 microseconds (`logGamma`), 9,000 to 28,000 times `Double`, because `Wide` is arrays of
+base-10^9 limbs on the heap with one allocation per operation. The seven trigonometric functions take 85 to 120
+microseconds (about 30,000 times `sin` in `Double`); an argument near 1e20 costs the same as one near 1, because the
+reduction uses only as many digits of 2/π as the exponent needs. Through the package's own functions the gap narrows,
+because the arithmetic around a function is cheap: `npv` and `irr` (arithmetic and `pow`) are 18 and 19 times, `payment` and
+`presentValue` (one `pow`) 63 and 110 times, `bondPrice` (twenty-one `pow`) 9.8 times, and `normalCDF`, which is one
+`erf`, 11,800 times (138 microseconds a call). Nothing here is tuned: the `Wide` functions are the obvious place to gain.
+
 ### What is not done
 
 - **Not all correctly rounded.** IEEE 754 recommends correct rounding. `erf`, `erfc`, `gamma`, `logGamma`, `exp2`, `expMinusOne`

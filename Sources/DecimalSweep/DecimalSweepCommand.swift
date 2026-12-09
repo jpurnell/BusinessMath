@@ -13,6 +13,7 @@ import Foundation
 /// ```
 /// decimal-sweep sweep <function> <seed> <count>
 /// decimal-sweep draws <seed>
+/// decimal-sweep bench [--quick] [--only name,name]
 /// ```
 ///
 /// `sweep` prints `count` lines, `function argument... result`, for arguments drawn from the
@@ -24,6 +25,9 @@ import Foundation
 /// itself. It reads one request per line from standard input and prints one answer per line:
 /// `integer LOW HIGH`, `coin` (0 or 1), `digits N` and `fraction N`. Its stream is labelled
 /// `fixture`.
+///
+/// `bench` times `Double` against `RealDecimal128` (see ``Benchmark``) and refuses to run in a debug
+/// build: `swift run -c release decimal-sweep bench`.
 @available(anyAppleOS 26.0, *)
 enum DecimalSweepCommand {
 	/// Runs the command; returns the process exit code.
@@ -46,6 +50,8 @@ enum DecimalSweepCommand {
 			return sweep(Array(arguments.dropFirst()), output: output)
 		case "draws":
 			return serve(Array(arguments.dropFirst()), input: input, output: output)
+		case "bench":
+			return Benchmark.run(arguments: Array(arguments.dropFirst()), output: output)
 		default:
 			output(usage)
 			return 2
@@ -56,6 +62,7 @@ enum DecimalSweepCommand {
 	static let usage = """
 		usage: decimal-sweep sweep <function> <seed> <count>
 		       decimal-sweep draws <seed>
+		       decimal-sweep bench [--quick] [--only name,name]   (release builds only)
 		functions: \(SweepCases.functionNames.joined(separator: " "))
 		"""
 

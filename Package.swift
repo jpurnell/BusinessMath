@@ -220,12 +220,17 @@ var targets: [Target] = [
 		// `decimal-sweep`: draws a function's arguments from SwiftDeterminism's generator by
 		// documented rules and prints the function's value at each, for
 		// `Scripts/reference-fixtures/sweep_decimal_functions.py` to check against mpmath. Not a
-		// library product; the tests import it only to pin its draws.
+		// library product; the tests import it only to pin its draws. Its `bench` command times
+		// `Double` against `RealDecimal128` through BusinessMath's own generic functions, which is why
+		// it depends on BusinessMath.
 		.executableTarget(
 			name: "DecimalSweep",
 			dependencies: [
+				"BusinessMath",
 				"BusinessMathDecimal",
-				.product(name: "SwiftDeterminism", package: "SwiftDeterminism")
+				.product(name: "DecimalCore", package: "DecimalAnnex"),
+				.product(name: "SwiftDeterminism", package: "SwiftDeterminism"),
+				.product(name: "Numerics", package: "swift-numerics")
 			],
 			swiftSettings: [
 				.enableUpcomingFeature("StrictConcurrency")

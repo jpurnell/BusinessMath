@@ -87,5 +87,41 @@ struct DecimalSweepDrawsTests {
 			}
 		}
 	}
+
+	@Test("The benchmark's inputs are a function of the seed and the operation, inside each range")
+	func benchmarkInputsAreDeterministic() throws {
+		guard #available(anyAppleOS 26.0, *) else { return }
+		for operation in BenchOp.allCases {
+			let first = BenchmarkInputs.numerals(for: operation)
+			let second = BenchmarkInputs.numerals(for: operation)
+			#expect(first == second, "\(operation.rawValue) differed between two draws")
+			#expect(first.count == BenchmarkInputs.rowCount)
+			let domains = operation.domains
+			for row in first {
+				#expect(row.count == domains.count)
+				for (text, domain) in zip(row, domains) {
+					let value = try #require(RealDecimal128(text), "\(text) is not a number")
+					let low = try #require(RealDecimal128(domain.low))
+					let high = try #require(RealDecimal128(domain.high))
+					#expect(value >= low && value <= high, "\(operation.rawValue): \(text) outside \(domain.low)...\(domain.high)")
+				}
+			}
+		}
+		// Two operations over one range still draw different numbers: the stream is labelled by operation.
+		#expect(BenchmarkInputs.numerals(for: .log2) != BenchmarkInputs.numerals(for: .log10))
+	}
+
+	@Test("Both types are given the same values: the Double rows are the decimal rows read once as Double")
+	func benchmarkRowsAgree() throws {
+		guard #available(anyAppleOS 26.0, *) else { return }
+		let numerals = BenchmarkInputs.numerals(for: .atan2)
+		let doubles: [BenchRow<Double>] = BenchmarkInputs.rows(for: .atan2, read: { $0.doubleValue }, numerals: numerals)
+		let decimals: [BenchRow<RealDecimal128>] = BenchmarkInputs.rows(for: .atan2, read: { $0 }, numerals: numerals)
+		#expect(doubles.count == decimals.count)
+		for (double, decimal) in zip(doubles, decimals) {
+			#expect(double.first.bitPattern == decimal.first.doubleValue.bitPattern)
+			#expect(double.second.bitPattern == decimal.second.doubleValue.bitPattern)
+		}
+	}
 }
 #endif
