@@ -11,6 +11,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### [Unreleased]
 
+**Fixed: `RealDecimal128.expMinusOne` is correctly rounded.** The committed sweep had found it up to 4.43 units in the
+last place off from 1.2 up, because it formed `e^x - 1` from a 34-digit `e^x`: where `e^x` is just above a power of ten
+the difference falls in the decade below, and the earlier rounding becomes several units. From 0.5 up it now takes `e^x`
+in 100 digits (`Wide`), subtracts one there, and rounds once. The cause was confirmed first: the fixture's
+`x = 2.386017967762821600159322524245570` is 4 integer units off before the change and 0 after. Re-measured by
+`sweep_decimal_functions.py --only expMinusOne` (seed 20261209, 10,000 arguments): worst 0.499999, none above 0.5. A
+first fix at 1.2 left 1 argument in 10,000 at 0.500842 (`-1.193213796`, in the series), which is why the hand-over moved
+to 0.5; the sweep gained a stratum beside 0.5 and the fixture four more arguments. The ceiling in
+`RealDecimal128FunctionTests` is 0 (was 4).
+
 **Reproducibility: the decimal accuracy sweeps are committed and rerunnable.** The accuracy figures for
 `RealDecimal128` used to rest on throwaway scripts that drew their arguments with Python's `random`, so nobody could
 reproduce them.
@@ -66,7 +76,7 @@ and `payment(presentValue: 250_000, rate: rate / 12, periods: 360)` is the corre
   Computed in decimal: `exp`, `log`, `log(onePlus:)`, `log10`, `log2`, `exp10`, `sinh` and `cosh` within 1 unit in
   the last place (worst 0.500001, 0.63, 0.84, 0.999, 0.74, 0.500023, 0.499973 and 0.499977); `pow`, whole-number
   `pow`, `root` and `tanh` within 2 (1.51, 1.33, 1.52 and 1.51); `asinh`, `acosh`, `atanh` and `expMinusOne` within
-  5 (4.54, 3.04, 3.49 and 4.43). **`expMinusOne` is within 1 unit only below 1.2:** from there it forms `e^x − 1`
+  5 (4.54, 3.04, 3.49 and 4.43). **`expMinusOne` was within 1 unit only below 1.2 (since fixed, see the first entry of Unreleased):** from there it forms `e^x − 1`
   from `e^x`, and where `e^x` lies just above a power of ten the subtraction falls in the decade below and the
   error is up to about 4.4 units; an earlier, unreproducible sweep had not reached it. `exp2` is not one of the
   twenty swept functions; its bound of 2 is inherited from `pow` and not measured on its own. A whole-number power is

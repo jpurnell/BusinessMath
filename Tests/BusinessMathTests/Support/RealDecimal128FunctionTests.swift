@@ -48,13 +48,14 @@ struct RealDecimal128FunctionTests {
 	///
 	/// The fixture was regenerated on 2026-12-09 from `decimal-sweep` draws, replacing arguments
 	/// drawn with Python's `random`. Its sweep found larger errors than the old fixture held for
-	/// `exp` and `exp10` (1 unit, were 0), `expMinusOne` (4, was 1), `pow`, `root` and `tanh`
+	/// `exp` and `exp10` (1 unit, were 0), `expMinusOne` (4, was 1; since fixed, see below), `pow`, `root` and `tanh`
 	/// (2, were 1) and `asinh` (5, was 4); each is now a ceiling. `expMinusOne` is the notable
 	/// one: for an argument of 1.2 or more it forms `exp(x) - 1`, and where `exp(x)` is just
 	/// above a power of ten the subtraction lands in the decade below, so the rounding error of
-	/// `exp(x)` is several units of the result.
+	/// `exp(x)` is several units of the result. It now takes `e^x` in 100 digits from 0.5 up and
+	/// subtracts there, and is correctly rounded in the sweep (ceiling 0).
 	static let ceilings: [(function: String, units: Int, cases: Int)] = [
-		("exp", 1, 100), ("expMinusOne", 4, 60), ("log", 1, 130), ("logOnePlus", 1, 64),
+		("exp", 1, 100), ("expMinusOne", 0, 60), ("log", 1, 130), ("logOnePlus", 1, 64),
 		("log10", 1, 48), ("log2", 1, 48), ("exp10", 1, 36), ("pow", 2, 80),
 		("wholePower", 1, 84), ("root", 2, 48), ("sinh", 1, 60), ("cosh", 0, 36),
 		("tanh", 2, 60), ("asinh", 5, 48), ("acosh", 3, 72), ("atanh", 4, 60),

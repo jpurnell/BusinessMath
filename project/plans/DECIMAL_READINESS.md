@@ -165,18 +165,18 @@ cannot be rerun; where its figures differ from these, these are the ones to trus
 | `log10` | 0.999 |
 | whole-number `pow`, `pow`, `root`, `tanh` | 1.33, 1.51, 1.52, 1.51 |
 | `acosh`, `atanh`, `asinh` | 3.04, 3.49, 4.54 |
-| `expMinusOne` | 4.43 (see below) |
+| `expMinusOne` | 0.499999: correctly rounded in every argument sampled (was 4.43 before 2026-12-09, see below) |
 | `erf`, `erfc`, `gamma`, `logGamma` | 0.499995, 0.499944, 0.499921, 0.499984: correctly rounded in every argument sampled (see below) |
 | `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `atan2` | 10^17 to 10^18: computed in `Double` |
 
 **What the committed sweep changed in what this document said before.** The sixteen older functions span 0.50 to
 4.54 units (the document said 0.50 to 4.2). `log(onePlus:)` reaches 0.84 and `log2` 0.74 (it said 0.60 to 0.70);
 the group of `pow`, whole-number `pow`, `root` and `tanh` reaches 1.52 (it said 1.23 to 1.29); the group of `acosh`,
-`atanh` and `asinh` reaches 4.54. **`expMinusOne` is not within 1 unit, which it was documented as:** `DecimalMath.expMinusOne`
-uses a series below 1.2 and forms `exp(x) - 1` from there up, and where `exp(x)` lies just above a power of ten the
+`atanh` and `asinh` reaches 4.54. **`expMinusOne` was not within 1 unit, which it was documented as, and is now fixed:** `DecimalMath.expMinusOne`
+used a series below 1.2 and formed `exp(x) - 1` from there up, and where `exp(x)` lies just above a power of ten the
 difference falls in the decade below, so the 34-digit rounding of `exp(x)` is several units of the result. The worst
 argument in the sweep is `x = 2.386017967762821600159322524245570` at 4.43 units, and 6 of 10,000 arguments exceed 1 unit.
-The public documentation, the fixture's ceiling (4, was 1) and the changelog now say so. `exp2` has no sweep of its
+The fix (2026-12-09) takes `e^x` in `Wide` from 0.5 up and subtracts there; the same sweep now gives worst 0.499999 and none above 0.5 (`sweep_decimal_functions.py --only expMinusOne`). Hand-over at 1.2 first left one argument (`-1.193213796`) at 0.500842, so it moved to 0.5. The fixture's ceiling is 0. `exp2` has no sweep of its
 own (it is not one of the twenty functions); its documented bound of 2 is inherited from `pow` and not separately measured.
 
 A whole-number power uses repeated squaring while every step is exact, which the decimal package reports

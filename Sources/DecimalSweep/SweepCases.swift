@@ -170,7 +170,8 @@ enum SweepCases {
 			return [
 				SweepStratum(label: "|x| < 0.1") { [$0.scientific(-30, -1, sign: .either)] },
 				SweepStratum(label: "1 <= |x| < 100") { [$0.scientific(0, 1, sign: .either)] },
-				SweepStratum(label: "beside 1.2") { [$0.near("1.2")] }
+				SweepStratum(label: "beside 1.2") { [$0.near("1.2")] },
+				SweepStratum(label: "beside 0.5, where the series gives way to Wide") { [$0.near("0.5")] }
 			]
 		case "log":
 			return [

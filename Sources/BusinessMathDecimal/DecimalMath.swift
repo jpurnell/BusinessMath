@@ -96,11 +96,26 @@ enum DecimalMath {
 		return Decimal128(sign: x.sign, exponent: x.exponent - 37, significand: Decimal128(product))
 	}
 
+	/// `e^x − 1` for `|x| ≥ 0.5`, with the subtraction done before the one rounding.
+	///
+	/// Forming `exp(x) − 1` from a 34-digit `exp(x)` loses digits where `e^x` lies just above a
+	/// power of ten: the difference falls in the decade below, so the rounding error of `e^x`
+	/// becomes several units of the result (4 units at `x = 2.386…`). Here `e^x` is taken in
+	/// ``Wide`` at 100 digits, one is subtracted there, and the difference is rounded once.
+	/// Above 14,150 the result overflows; below −100, `e^x < 4e-44` is under a thousandth of a
+	/// unit of 1, and the correctly rounded result is −1.
+	static func expMinusOneLarge(_ x: Decimal128) -> Decimal128 {
+		if x > 14_150 { return Decimal128.infinity }
+		if x < -100 { return -1 }
+		guard let wide = Wide(x), let power = Wide.exp(wide) else { return Decimal128.nan }
+		return (power - Wide.one).decimal128()
+	}
+
 	/// `e^x − 1`, without the cancellation of forming `e^x` first when `x` is small.
 	static func expMinusOne(_ x: Decimal128) -> Decimal128 {
 		if x.isNaN { return Decimal128.nan }
 		if x.isZero { return x }
-		if x.magnitude >= scaled(12, -1) { return exp(x) - 1 }
+		if x.magnitude >= scaled(5, -1) { return expMinusOneLarge(x) }
 		// e^x − 1 = x·s with s = 1 + x/2 + x²/6 + …
 		guard let xDigits = Fixed38.digits(of: x.magnitude),
 			  let series = Fixed38.exponentialQuotient(xDigits, negative: x.sign == .minus) else { return Decimal128.nan }

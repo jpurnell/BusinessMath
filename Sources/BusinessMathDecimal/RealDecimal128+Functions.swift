@@ -21,12 +21,15 @@ extension RealDecimal128 {
 	/// `e^x`, computed in decimal: within 1 unit in the last place.
 	public static func exp(_ x: RealDecimal128) -> RealDecimal128 { RealDecimal128(raw: DecimalMath.exp(x.raw)) }
 
-	/// `e^x − 1`, computed in decimal: within 1 unit in the last place for an argument below 1.2 in
-	/// magnitude, however small, and within 5 above it.
+	/// `e^x − 1`, computed in decimal: correctly rounded in each of 10,000 sampled arguments.
 	///
-	/// From 1.2 up it forms `e^x` and subtracts one. Where `e^x` lies just above a power of ten the
-	/// difference falls in the decade below, so the rounding error of `e^x` is several units of the
-	/// result: 4.43 units at `x = 2.386…` in the committed sweep of 10,000 arguments.
+	/// The worst error measured against mpmath (`Scripts/reference-fixtures/sweep_decimal_functions.py`,
+	/// seed 20261209) was 0.499999 of a unit in the last place. Below 0.5 in magnitude it is
+	/// `x` times a series, which keeps the digits of a tiny argument; from 0.5 up, `e^x` is taken
+	/// in 100 digits and one is subtracted there, before the single rounding. (Subtracting from a
+	/// 34-digit `e^x` was 4.43 units off at `x = 2.386…`, where `e^x` lies just above a power of
+	/// ten and the difference falls in the decade below; the series alone was 0.5008 off at
+	/// −1.193….)
 	public static func expMinusOne(_ x: RealDecimal128) -> RealDecimal128 {
 		RealDecimal128(raw: DecimalMath.expMinusOne(x.raw))
 	}
