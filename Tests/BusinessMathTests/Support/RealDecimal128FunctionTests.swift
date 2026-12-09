@@ -38,17 +38,26 @@ struct RealDecimal128FunctionTests {
 	/// The largest error each function may show, in units in the last place of the correctly
 	/// rounded value, and the fewest cases the fixture must hold for it.
 	///
-	/// Each ceiling is the largest error measured over the fixture on 2026-12-08 (2026-12-09 for
-	/// `erf`, `erfc`, `gamma` and `logGamma`, which all measured zero), not a chosen
-	/// margin, and ``ceilingsAreReached()`` fails if one is looser than that. The fixture
-	/// includes, for each function, the worst argument a sweep of 15,000 found. A ceiling of
-	/// zero means every case is the correctly rounded result. The documentation states wider
-	/// bounds than these, because a fixture is a sample.
+	/// Each ceiling is the largest error measured over the fixture, not a chosen margin, and
+	/// ``ceilingsAreReached()`` fails if one is looser than that. The fixture includes, for each
+	/// function, the worst arguments the sweeps found; its arguments are drawn by
+	/// `decimal-sweep` from a fixed seed, so regenerating it reproduces the same numbers. A
+	/// ceiling of zero means every case is the correctly rounded result. The documentation
+	/// states the bounds measured over the larger committed sweep
+	/// (`Scripts/reference-fixtures/sweep_decimal_functions.py`), because a fixture is a sample.
+	///
+	/// The fixture was regenerated on 2026-12-09 from `decimal-sweep` draws, replacing arguments
+	/// drawn with Python's `random`. Its sweep found larger errors than the old fixture held for
+	/// `exp` and `exp10` (1 unit, were 0), `expMinusOne` (4, was 1), `pow`, `root` and `tanh`
+	/// (2, were 1) and `asinh` (5, was 4); each is now a ceiling. `expMinusOne` is the notable
+	/// one: for an argument of 1.2 or more it forms `exp(x) - 1`, and where `exp(x)` is just
+	/// above a power of ten the subtraction lands in the decade below, so the rounding error of
+	/// `exp(x)` is several units of the result.
 	static let ceilings: [(function: String, units: Int, cases: Int)] = [
-		("exp", 0, 100), ("expMinusOne", 1, 60), ("log", 1, 130), ("logOnePlus", 1, 64),
-		("log10", 1, 48), ("log2", 1, 48), ("exp10", 0, 36), ("pow", 1, 80),
-		("wholePower", 1, 84), ("root", 1, 48), ("sinh", 1, 60), ("cosh", 0, 36),
-		("tanh", 1, 60), ("asinh", 4, 48), ("acosh", 3, 72), ("atanh", 4, 60),
+		("exp", 1, 100), ("expMinusOne", 4, 60), ("log", 1, 130), ("logOnePlus", 1, 64),
+		("log10", 1, 48), ("log2", 1, 48), ("exp10", 1, 36), ("pow", 2, 80),
+		("wholePower", 1, 84), ("root", 2, 48), ("sinh", 1, 60), ("cosh", 0, 36),
+		("tanh", 2, 60), ("asinh", 5, 48), ("acosh", 3, 72), ("atanh", 4, 60),
 		("erf", 0, 130), ("erfc", 0, 170), ("gamma", 0, 385), ("logGamma", 0, 435)
 	]
 

@@ -11,6 +11,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### [Unreleased]
 
+**Reproducibility: the decimal accuracy sweeps are committed and rerunnable.** The accuracy figures for
+`RealDecimal128` used to rest on throwaway scripts that drew their arguments with Python's `random`, so nobody could
+reproduce them.
+- **`decimal-sweep`**, an executable target (`Sources/DecimalSweep`, behind the same `#if compiler(>=6.4)` as
+  `BusinessMathDecimal`; not a library product). `decimal-sweep sweep <function> <seed> <count>` draws arguments from
+  SwiftDeterminism's `Xoshiro256StarStar` (`DeterministicContext.fixed(seed:).makeGenerator(for:)`, the function name
+  as the label) by rules written in `SweepDraws.swift`, not the standard library's `random(in:)`, whose mapping from
+  bits to values is not a stable contract. It evaluates the function and prints `function argument... result`.
+- **`Scripts/reference-fixtures/sweep_decimal_functions.py`** runs it for all twenty functions, computes each
+  reference with mpmath, and prints per function the cases, the worst error in ulps and its argument, and the counts
+  above 0.5 and 1 ulp. It imports no `random`; the seed (20261209) and the counts (10,000 each) are literals, so running
+  it with no arguments is the canonical run. Two runs print byte-identical reports, and two runs of the executable
+  print byte-identical arguments and results.
+- **`generate_decimal_functions.py` no longer uses Python's `random`.** It asks `decimal-sweep draws` for every
+  choice. Regenerating changed both fixtures (2,267 function cases, was 2,208), so the ceilings in
+  `RealDecimal128FunctionTests` changed with them: `exp` and `exp10` 1 (were 0), `expMinusOne` 4 (was 1), `pow`,
+  `root` and `tanh` 2 (were 1), `asinh` 5 (was 4). **`expMinusOne` was documented as within 1 unit and is not:** from
+  an argument of 1.2 up it is up to 4.43 units off where `e^x` is just above a power of ten. The documentation now says so.
+- **`DecimalSweepDrawsTests`** pins the stream, a bounded draw and the first argument against
+  `Scripts/reference-fixtures/pin_sweep_draws.py`, an independent implementation of the same rules.
+
 **Reproducibility: the operational-driver tests are seeded, and `TimeVaryingDriver` can honor a seed.** CI failed on
 2026-12-09 in `IntegrationExampleTests.validateSeasonality`: 100 unseeded draws, a boost floor of 0.10, and a draw of
 0.0943 (the statistic's standard error is 0.016, so the floor sat three standard errors under the true 0.15).
@@ -38,14 +59,21 @@ and `payment(presentValue: 250_000, rate: rate / 12, periods: 360)` is the corre
   conformance would be replaced silently if DecimalAnnex added its own (`project/plans/DECIMAL_READINESS.md`). A test
   fails on the day it does, which is the signal to switch to the official conformance.
 - **Accuracy, measured against mpmath.** `+ − × ÷`, `sqrt`, comparison and rounding are DecimalAnnex's and are
-  correctly rounded. DecimalAnnex has no elementary functions, so this module supplies them. Computed in decimal:
-  `exp`, `expMinusOne`, `log`, `log(onePlus:)`, `log10`, `log2`, `exp10`, `sinh` and `cosh` within 1 unit in the last
-  place; `pow`, `exp2`, `root` and `tanh` within 2; `asinh`, `acosh` and `atanh` within 5. A whole-number power is
+  correctly rounded. DecimalAnnex has no elementary functions, so this module supplies them. Every figure below is
+  from `Scripts/reference-fixtures/sweep_decimal_functions.py`, which anyone can rerun (`python
+  sweep_decimal_functions.py`, no arguments): 10,000 arguments per function, drawn by the `decimal-sweep` executable
+  from SwiftDeterminism's generator at seed 20261209, so the same arguments and the same worst errors every time.
+  Computed in decimal: `exp`, `log`, `log(onePlus:)`, `log10`, `log2`, `exp10`, `sinh` and `cosh` within 1 unit in
+  the last place (worst 0.500001, 0.63, 0.84, 0.999, 0.74, 0.500023, 0.499973 and 0.499977); `pow`, whole-number
+  `pow`, `root` and `tanh` within 2 (1.51, 1.33, 1.52 and 1.51); `asinh`, `acosh`, `atanh` and `expMinusOne` within
+  5 (4.54, 3.04, 3.49 and 4.43). **`expMinusOne` is within 1 unit only below 1.2:** from there it forms `e^x − 1`
+  from `e^x`, and where `e^x` lies just above a power of ten the subtraction falls in the decade below and the
+  error is up to about 4.4 units; an earlier, unreproducible sweep had not reached it. `exp2` is not one of the
+  twenty swept functions; its bound of 2 is inherited from `pow` and not measured on its own. A whole-number power is
   exact when the result fits in 34 digits. **`erf`, `erfc`, `gamma` and `logGamma` are computed in decimal at 100
   digits and rounded once to 34** (a small decimal floating-point type, `Wide`, carries the 100): each was correctly
-  rounded in every argument sampled against mpmath, 45,000 for `erf`, 72,000 for `erfc`, 178,000 for `gamma` and
-  214,000 for `logGamma`, with the worst error 0.4999996, 0.499996, 0.499997 and 0.499999 of a unit in the last
-  place. They keep the type's range, not `Double`'s: `gamma(200)` is 3.943…e372 and `gamma` overflows at 2124.55,
+  rounded in every one of the 10,000 arguments of the committed sweep, with the worst error 0.499995 (`erf`),
+  0.499944 (`erfc`), 0.499921 (`gamma`) and 0.499984 (`logGamma`) of a unit in the last place. They keep the type's range, not `Double`'s: `gamma(200)` is 3.943…e372 and `gamma` overflows at 2124.55,
   `erfc(30)` is 2.56…e-393 and underflows at 119.23, and `logGamma` is finite to about 10^6140. `erfc` is not
   `1 − erf` for large arguments; `gamma` of a negative number uses the reflection formula with `sin(πx)` computed in
   decimal. **Still computed in `Double`, with about 16 of the 34 digits:** `sin`, `cos`, `tan`, `asin`, `acos`,

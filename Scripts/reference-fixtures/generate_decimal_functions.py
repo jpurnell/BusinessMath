@@ -39,23 +39,38 @@ method, because that is where it can be wrong while a sample of ordinary values 
 A value below 1e-6143 is subnormal in decimal128, which keeps fewer than 34 digits, so it is
 rounded to a multiple of 1e-6176; a value that rounds to zero is left out.
 
-`WORST` holds the argument with the largest error that a sweep of 15,000 random arguments
-found for each function on 2026-12-08 (for `erf`, `erfc`, `gamma` and `logGamma`, on 2026-12-09). A random sample of a few dozen does not reach those,
-and the test's ceilings are only as honest as the worst case the fixture contains.
+`WORST` holds the arguments with the largest errors that sweeps have found for each function. The
+first entry of each function (and, for `erf`, `erfc`, `gamma` and `logGamma`, the first four) come
+from sweeps run on 2026-12-08 and 2026-12-09 with Python's `random`, which cannot be reproduced;
+they are kept because an argument is just a numeral and they are known to be hard. The later
+entries are the three largest errors of the committed, reproducible sweep
+(`sweep_decimal_functions.py --worst 3`, seed 20261209, 10,000 arguments per function). A random
+sample of a few dozen does not reach those, and the test's ceilings are only as honest as the worst
+case the fixture contains.
 
-The seed is fixed, so a regeneration that changes nothing produces no diff.
+Every random choice comes from the `decimal-sweep draws` executable (see `decimal_sweep_tool.py`),
+seeded with the literal `SEED` below, so a regeneration that changes nothing produces no diff.
 """
 
 import hashlib
 import json
-import random
+import sys
 from pathlib import Path
 
 import mpmath
 from mpmath import mp, mpf
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import decimal_sweep_tool  # noqa: E402
+
 mp.dps = 90
-random.seed(20261208)
+
+# Every random choice below is asked of the `decimal-sweep draws` executable, which draws from
+# SwiftDeterminism's Xoshiro256StarStar by documented rules (Sources/DecimalSweep/SweepDraws.swift).
+# This script imports no random module, so a regeneration with an unchanged generator and seed
+# writes identical files on any machine. The executable is built when the script starts.
+SEED = 20261208
+RNG = decimal_sweep_tool.DrawServer(decimal_sweep_tool.build_tool(), SEED)
 
 OUTPUT = (Path(__file__).resolve().parents[2]
           / "Tests" / "BusinessMathTests" / "Fixtures" / "decimalFunctions.json")
@@ -93,21 +108,21 @@ def _rounded(value):
 
 def _random(low, high, digits=34, sign=1):
     """A numeral with `digits` significant digits and a decimal exponent in [low, high]."""
-    body = str(random.randint(1, 9)) + "".join(str(random.randint(0, 9)) for _ in range(digits - 1))
-    exponent = random.randint(low, high)
-    negative = sign < 0 or (sign == 0 and random.random() < 0.5)
-    return f"{'-' if negative else ''}{body[0]}.{body[1:]}e{exponent}"
+    body = RNG.digits(digits)
+    exponent = RNG.integer(low, high)
+    negative = sign < 0 or (sign == 0 and RNG.coin())
+    return f"{'-' if negative else ''}{body[0]}.{body[1:] or '0'}e{exponent}"
 
 
 def _short(low, high, sign=1):
-    return _random(low, high, digits=random.randint(1, 6), sign=sign)
+    return _random(low, high, digits=RNG.integer(1, 6), sign=sign)
 
 
 def _near(center, sign=0):
     """A 34-digit numeral within a few percent of `center`, to straddle a method change."""
-    offset = mpf(random.randint(-10 ** 6, 10 ** 6)) / mpf(10) ** 8
+    offset = mpf(RNG.integer(-10 ** 6, 10 ** 6)) / mpf(10) ** 8
     value = mpf(center) * (1 + offset)
-    if sign < 0 or (sign == 0 and random.random() < 0.5):
+    if sign < 0 or (sign == 0 and RNG.coin()):
         value = -value
     return mpmath.nstr(value, 34, strip_zeros=False)
 
@@ -145,12 +160,12 @@ ARGUMENTS = {
             + [(_short(-1, 1), _short(-1, 1, 0)) for _ in range(N)]
             + [(_random(-2, 2), _random(1, 2, sign=0)) for _ in range(N)]
             + [(_random(-3000, 3000), _random(-1, 0, sign=0)) for _ in range(12)]),
-    "wholePower": ([(_random(0, 0), str(random.randint(2, 8))) for _ in range(N)]
-                   + [(f"1.{random.randint(1, 99999):06d}", str(n)) for n in (12, 60, 120, 360, 3650, 10950) for _ in range(4)]
-                   + [("1.000" + "".join(str(random.randint(0, 9)) for _ in range(30)), str(n)) for n in (12, 360, 10950) for _ in range(4)]
-                   + [(_random(-1, 1, sign=0), str(random.randint(-400, 400))) for _ in range(N)]),
-    "root": ([(_random(-5, 20), str(random.randint(3, 12))) for _ in range(N)]
-             + [(_short(0, 6), str(random.randint(3, 12))) for _ in range(N)]),
+    "wholePower": ([(_random(0, 0), str(RNG.integer(2, 8))) for _ in range(N)]
+                   + [(f"1.{RNG.integer(1, 99999):06d}", str(n)) for n in (12, 60, 120, 360, 3650, 10950) for _ in range(4)]
+                   + [("1.000" + "".join(str(RNG.integer(0, 9)) for _ in range(30)), str(n)) for n in (12, 360, 10950) for _ in range(4)]
+                   + [(_random(-1, 1, sign=0), str(RNG.integer(-400, 400))) for _ in range(N)]),
+    "root": ([(_random(-5, 20), str(RNG.integer(3, 12))) for _ in range(N)]
+             + [(_short(0, 6), str(RNG.integer(3, 12))) for _ in range(N)]),
     "sinh": ([(_random(-30, -1, sign=0),) for _ in range(N)] + [(_random(0, 1, sign=0),) for _ in range(N)]
              + [(_near("1.2"),) for _ in range(12)]),
     "cosh": ([(_random(-3, 1, sign=0),) for _ in range(N)] + [(_near("1.2"),) for _ in range(12)]),
@@ -158,17 +173,18 @@ ARGUMENTS = {
              + [(_near("0.6"),) for _ in range(12)]),
     "asinh": ([(_random(-30, 0, sign=0),) for _ in range(N)] + [(_random(1, 30, sign=0),) for _ in range(N)]),
     "acosh": ([(_random(0, 0),) for _ in range(N)]
-              + [(f"1.{random.randint(1, 10 ** 12):015d}",) for _ in range(N)]
+              + [(f"1.{RNG.integer(1, 10 ** 12):015d}",) for _ in range(N)]
               + [(_random(1, 30),) for _ in range(N)]),
     "atanh": ([(_random(-30, -1, sign=0),) for _ in range(N)]
-              + [(f"0.{random.randint(9 * 10 ** 11, 10 ** 12 - 1)}",) for _ in range(N)]
+              + [(f"0.{RNG.integer(9 * 10 ** 11, 10 ** 12 - 1)}",) for _ in range(N)]
               + [(_near("0.52"),) for _ in range(12)]),
 }
 
 
 def _between(low, high):
     """A 34-digit numeral uniform on [low, high]."""
-    return mpmath.nstr(mpf(low) + (mpf(high) - mpf(low)) * mpf(random.random()), 34, strip_zeros=False)
+    unit = mpf(int(RNG.fraction(34))) / mpf(10) ** 34
+    return mpmath.nstr(mpf(low) + (mpf(high) - mpf(low)) * unit, 34, strip_zeros=False)
 
 
 def _numeral(value):
@@ -259,32 +275,26 @@ ARGUMENTS.update({
 })
 
 WORST = {
-    "exp": [("8.e-2",)],
-    "expMinusOne": [("-3.146411554981382375817305864085574e0",)],
-    "log": [("1.3e1",)],
-    "logOnePlus": [("2.980473531798250928720007346784818e3",)],
-    "log10": [("4.73e0",)],
-    "log2": [("6.30e-2",)],
-    "exp10": [("2.672640689273514207261759976130096e2",)],
-    "pow": [("1.467e0", "-8.10e-1")],
-    "wholePower": [("9.620291139308355674154547297156224e0", "6")],
-    "root": [("8.85e5", "11")],
-    "sinh": [("-3.519223890387470264891437053064018e0",)],
-    "cosh": [("1.130427434916834826657696831879212e-1",)],
-    "tanh": [("-6.862409028432438870608734084090377e-1",)],
-    "asinh": [("9.796035397927225161252180259007792e-2",)],
-    "acosh": [("1.427494006819864588656744574736499e0",)],
-    "atanh": [("6.630143059498741925745846470059173e-1",)],
-    # The arguments closest to a rounding boundary in three sweeps of 15,000 (erf), 24,000 (erfc),
-    # 60,000 (gamma) and 72,000 (logGamma) arguments each, on 2026-12-09, seeds 7, 99 and 2026.
-    "erf": [("1.851719603725282310795683096644075e-1128",), ("7.447789754176042116768367593913552e0",),
-            ("-6.488817260324426011318506333578036e-4824",), ("6.144133866532064409381618740410991e0",)],
-    "erfc": [("1.140726377288833130248554598152610e2",), ("-7.951327143382751026222665292398895e0",),
-             ("1.224213775447647648421494989164997e1",), ("1.009578636193562115725989247274674e0",)],
-    "gamma": [("9.996035162110165392951588158869796e-2720",), ("-1.012000000000000000000000200000000e3",),
-              ("5.894550139867851118494277353610955e-1",), ("-3.455293525761910615845359091214051e1",)],
-    "logGamma": [("8.514027410452266446169299749969772e-2",), ("1.441001127168645340680295978686743e3",),
-                 ("-7.000000000000000000000100000000000e1",), ("-3.582287114365319872913104210654933e-1",)],
+    "exp": [("8.e-2",), ("17.15932019753392323290093418396527",), ("5.376480047439898991313214337245156e-12",), ("0.080",)],
+    "expMinusOne": [("-3.146411554981382375817305864085574e0",), ("2.386017967762821600159322524245570",), ("2.385341320297373947953587707921040",), ("2.379910907711968182042464458450755",)],
+    "log": [("1.3e1",), ("6.616740183274397021046285995090834e-5",), ("0.00492",), ("0.051203",)],
+    "logOnePlus": [("2.980473531798250928720007346784818e3",), ("9.830526742439897941645284516708554",), ("9.862749250908079407886046829744991",), ("9.921483653874556192441065985980696",)],
+    "log10": [("4.73e0",), ("0.2935386759928570824643784606065474",), ("3.59",), ("8.7",)],
+    "log2": [("6.30e-2",), ("0.00857668",), ("13",)],
+    "exp10": [("2.672640689273514207261759976130096e2",), ("-0.002491382553742885706818257494252917",), ("7.532788331815397306555113005454048",), ("959.0075207445472194584278314912923",)],
+    "pow": [("1.467e0", "-8.10e-1",), ("69.3", "-0.60",), ("0.04462764913814068480677474697555496", "994.6204827193247640567999041641271",), ("2.287513111453086708736873043879244e-2886", "-0.1437754512393013788789363815850795",)],
+    "wholePower": [("9.620291139308355674154547297156224e0", "6",), ("1.089304", "10950",), ("3.031299518782713645028122317974120", "8",), ("1.070697", "10950",)],
+    "root": [("8.85e5", "11",), ("3.2e+4", "9",), ("37577065.56950907188200526276853415", "10",), ("1.109161870048840569602833837183886e+17", "9",)],
+    "sinh": [("-3.519223890387470264891437053064018e0",), ("44.46870999776905181811933897010481",), ("-30.81563449215653041912924908237262",), ("6.159880618002001869976332804374017e-9",)],
+    "cosh": [("1.130427434916834826657696831879212e-1",), ("1.642968658643574966429104854489656",), ("54.90731285011031096637627082944679",), ("0.3539772585098553629126922930586658",)],
+    "tanh": [("-6.862409028432438870608734084090377e-1",), ("0.8711468307403909774078735778841948",), ("-0.6600997298890644391138937406908632",), ("-0.9313121098143264284296395160955412",)],
+    "asinh": [("9.796035397927225161252180259007792e-2",), ("0.09635551912573285390401586134334896",), ("-0.09610299548698045374677913597984862",), ("-0.09951981853135046351526508296419262",)],
+    "acosh": [("1.427494006819864588656744574736499e0",), ("1.447457964730452317962576367276786",), ("1.000049628425349",), ("1.313713905959524881762478099773035",)],
+    "atanh": [("6.630143059498741925745846470059173e-1",), ("0.7235978417151085780882661049063882",), ("-0.5242702972",), ("-0.5241770976",)],
+    "erf": [("1.851719603725282310795683096644075e-1128",), ("7.447789754176042116768367593913552e0",), ("-6.488817260324426011318506333578036e-4824",), ("6.144133866532064409381618740410991e0",), ("-6.128822461263403283725841087549152",), ("8.7312707388",), ("4.854435921255316376859005538533136",)],
+    "erfc": [("1.140726377288833130248554598152610e2",), ("-7.951327143382751026222665292398895e0",), ("1.224213775447647648421494989164997e1",), ("1.009578636193562115725989247274674e0",), ("-4.231470769264882423983531321521669",), ("-0.62932694901987045221543389499180",), ("-6.05173998",)],
+    "gamma": [("9.996035162110165392951588158869796e-2720",), ("-1.012000000000000000000000200000000e3",), ("5.894550139867851118494277353610955e-1",), ("-3.455293525761910615845359091214051e1",), ("80.58261680",), ("4.729361287826040490578219353770792e-879",), ("7.138825208107861601195545722633440e-1792",)],
+    "logGamma": [("8.514027410452266446169299749969772e-2",), ("1.441001127168645340680295978686743e3",), ("-7.000000000000000000000100000000000e1",), ("-3.582287114365319872913104210654933e-1",), ("-69.06277093668652543760337577291583",), ("-79.77658080",), ("60.86418417517195651391284614292079",)],
 }
 
 SINE_PI_OFFSETS = ["1e-33", "-1e-33", "1e-20", "-1e-20", "1e-9", "-1e-9", "0.001", "-0.001"]

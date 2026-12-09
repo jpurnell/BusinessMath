@@ -21,7 +21,12 @@ extension RealDecimal128 {
 	/// `e^x`, computed in decimal: within 1 unit in the last place.
 	public static func exp(_ x: RealDecimal128) -> RealDecimal128 { RealDecimal128(raw: DecimalMath.exp(x.raw)) }
 
-	/// `e^x − 1`, computed in decimal: within 1 unit in the last place, however small `x` is.
+	/// `e^x − 1`, computed in decimal: within 1 unit in the last place for an argument below 1.2 in
+	/// magnitude, however small, and within 5 above it.
+	///
+	/// From 1.2 up it forms `e^x` and subtracts one. Where `e^x` lies just above a power of ten the
+	/// difference falls in the decade below, so the rounding error of `e^x` is several units of the
+	/// result: 4.43 units at `x = 2.386…` in the committed sweep of 10,000 arguments.
 	public static func expMinusOne(_ x: RealDecimal128) -> RealDecimal128 {
 		RealDecimal128(raw: DecimalMath.expMinusOne(x.raw))
 	}
@@ -115,25 +120,26 @@ extension RealDecimal128 {
 	/// The inverse hyperbolic tangent, computed in decimal: within 5 units in the last place.
 	public static func atanh(_ x: RealDecimal128) -> RealDecimal128 { RealDecimal128(raw: DecimalMath.atanh(x.raw)) }
 
-	/// The error function, computed in decimal: correctly rounded in each of 45,000 sampled arguments.
+	/// The error function, computed in decimal: correctly rounded in each of 10,000 sampled arguments.
 	///
-	/// The worst error measured against mpmath was 0.4999996 of a unit in the last place, which is
-	/// the rounding itself, so a caller can rely on 1 unit. A tiny `x` keeps its relative accuracy:
+	/// The worst error measured against mpmath (`Scripts/reference-fixtures/sweep_decimal_functions.py`,
+	/// seed 20261209) was 0.499995 of a unit in the last place, which is the rounding itself, so a
+	/// caller can rely on 1 unit. A tiny `x` keeps its relative accuracy:
 	/// `erf(1e-6000)` is `2x/√π` to 34 digits. Past 9 the result is `±1`, to the last digit.
 	public static func erf(_ x: RealDecimal128) -> RealDecimal128 { RealDecimal128(raw: DecimalMath.erf(x.raw)) }
 
-	/// The complementary error function, computed in decimal: correctly rounded in each of 72,000
+	/// The complementary error function, computed in decimal: correctly rounded in each of 10,000
 	/// sampled arguments.
 	///
-	/// The worst error measured against mpmath was 0.499996 of a unit in the last place, so a caller
+	/// The worst error measured against mpmath (the same committed sweep) was 0.499944 of a unit in the last place, so a caller
 	/// can rely on 1 unit. It is not formed as `1 − erf(x)` for large `x`, which would lose every
 	/// digit; it keeps its 34 digits down to the smallest subnormal and is zero from about 119.23,
 	/// where `Double` gave up at about 27.
 	public static func erfc(_ x: RealDecimal128) -> RealDecimal128 { RealDecimal128(raw: DecimalMath.erfc(x.raw)) }
 
-	/// The gamma function, computed in decimal: correctly rounded in each of 178,000 sampled arguments.
+	/// The gamma function, computed in decimal: correctly rounded in each of 10,000 sampled arguments.
 	///
-	/// The worst error measured against mpmath was 0.499997 of a unit in the last place, so a caller
+	/// The worst error measured against mpmath (the same committed sweep) was 0.499921 of a unit in the last place, so a caller
 	/// can rely on 1 unit. Exact for a whole `x` while `(x − 1)!` fits in 34 digits. It overflows to
 	/// infinity from about 2124.55 where `Double` did at 171.6. A zero gives infinity of the zero's
 	/// sign, a negative whole number or `-infinity` gives NaN, and a negative non-integer uses the
@@ -141,9 +147,9 @@ extension RealDecimal128 {
 	public static func gamma(_ x: RealDecimal128) -> RealDecimal128 { RealDecimal128(raw: DecimalMath.gamma(x.raw)) }
 
 	/// The logarithm of the gamma function's magnitude, computed in decimal: correctly rounded in
-	/// each of 214,000 sampled arguments.
+	/// each of 10,000 sampled arguments.
 	///
-	/// The worst error measured against mpmath was 0.499999 of a unit in the last place, so a caller
+	/// The worst error measured against mpmath (the same committed sweep) was 0.499984 of a unit in the last place, so a caller
 	/// can rely on 1 unit. Zero at 1 and at 2, and infinity at zero and at the negative whole numbers.
 	/// It stays finite far past where `gamma` overflows, to about 10^6140.
 	public static func logGamma(_ x: RealDecimal128) -> RealDecimal128 {

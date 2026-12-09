@@ -92,6 +92,13 @@ dependencies.append(
 			targets: ["BusinessMathDecimal"]
 		)
 	)
+	// A tool, not a library: it draws the arguments the decimal accuracy sweeps run on.
+	products.append(
+		.executable(
+			name: "decimal-sweep",
+			targets: ["DecimalSweep"]
+		)
+	)
 #endif
 
 // MARK: - Targets
@@ -121,6 +128,7 @@ var testDeps: [Target.Dependency] = [
 ]
 #if compiler(>=6.4)
 	testDeps.append("BusinessMathDecimal")
+	testDeps.append("DecimalSweep")
 #endif
 
 var targets: [Target] = [
@@ -202,6 +210,22 @@ var targets: [Target] = [
 			dependencies: [
 				.product(name: "Numerics", package: "swift-numerics"),
 				.product(name: "DecimalCore", package: "DecimalAnnex")
+			],
+			swiftSettings: [
+				.enableUpcomingFeature("StrictConcurrency")
+			]
+		)
+	)
+	targets.append(
+		// `decimal-sweep`: draws a function's arguments from SwiftDeterminism's generator by
+		// documented rules and prints the function's value at each, for
+		// `Scripts/reference-fixtures/sweep_decimal_functions.py` to check against mpmath. Not a
+		// library product; the tests import it only to pin its draws.
+		.executableTarget(
+			name: "DecimalSweep",
+			dependencies: [
+				"BusinessMathDecimal",
+				.product(name: "SwiftDeterminism", package: "SwiftDeterminism")
 			],
 			swiftSettings: [
 				.enableUpcomingFeature("StrictConcurrency")
