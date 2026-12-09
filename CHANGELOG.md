@@ -11,6 +11,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### [Unreleased]
 
+**`decimal-sweep` measures the incomplete beta and gamma, their inverses and both yield-to-maturity solvers in
+`RealDecimal128`, and `bench` times them (measurement only; no library code changed in this entry).** `swift run -c release
+decimal-sweep sweep incompleteBeta|incompleteGamma|inverseBeta|inverseGamma|bondYield|amortizingYield <seed> <count>` prints
+drawn arguments and the function's result (`Sources/DecimalSweep/SolverCases.swift`; each solver has a stream keyed by its own
+name, so the existing sweeps' draws and tables are byte-identical), `decimal-sweep strata <name>` lists a function's regions, and
+`Scripts/reference-fixtures/sweep_decimal_solvers.py` (no arguments) checks them against mpmath at 120 digits and prints the
+table. Measured before any fix: the beta and gamma kernels agree to 15.5 to 16.3 digits whatever `T` is, the two inverses to 15.8
+and 17.0, and the yield-to-maturity solvers to 5.5 and 4.3 digits (worst relative errors 3e-6 and 5e-5); no call threw. See
+`project/plans/DECIMAL_READINESS.md`, "Solvers and special functions in decimal".
+
 **`decimal-sweep bench`: `Double` against `RealDecimal128`, committed and rerunnable.** `swift run -c release
 decimal-sweep bench` times add, multiply, divide, `sqrt`, `hypot`, every elementary and special function and the
 package's own `payment`, `presentValue`, `npv` (20 cash flows), `irr` (20 cash flows), `normalCDF` and `bondPrice` on both

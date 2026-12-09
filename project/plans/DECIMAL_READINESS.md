@@ -412,6 +412,51 @@ because the arithmetic around a function is cheap: `npv` and `irr` (arithmetic a
 `presentValue` (one `pow`) 63 and 110 times, `bondPrice` (twenty-one `pow`) 9.8 times, and `normalCDF`, which is one
 `erf`, 11,800 times (138 microseconds a call). Nothing here is tuned: the `Wide` functions are the obvious place to gain.
 
+### Solvers and special functions in decimal: measured before the fix (2026-12-09)
+
+The generic algorithms under the t, F, chi-squared, beta and gamma CDFs, their inverses and both
+yield-to-maturity solvers had tolerances and iteration caps written for `Double`. The survey that named
+them was by reading; this section is the measurement. **Command:** `Scripts/reference-fixtures/sweep_decimal_solvers.py`
+(no arguments; `mpmath==1.4.1` at 120 digits; a Swift 6.4 toolchain first on `PATH`). The arguments come from
+`decimal-sweep sweep <solver> 20261211 <count>` (`Sources/DecimalSweep/SolverCases.swift`; each solver draws a stream
+of its own, so the elementary functions' tables are unmoved), and the script draws nothing. Oracles: mpmath
+`betainc(a, b, 0, x, regularized=True)` and `gammainc(a, 0, x, regularized=True)`; for the inverses the root of the
+forward function by Newton's method at 120 digits, started from the answer and checked (residual under 1e-100 p, root
+within 1e-3 of the answer); for a yield the root of the exact price equation on the cash flows and year fractions the
+sweep printed, so the equation is the one the solver saw. Each case prices at a drawn yield and asks for it back, but the
+oracle is the equation's root, not the drawn yield, so the 34-digit rounding of the price is not counted against the solver.
+
+BEFORE, current code, `RealDecimal128` (worst over every region; relative error is `|got - exact| / |exact|`; "tail" is the
+relative error of `1 - result` where the result exceeds one half and its complement exceeds 1e-20):
+
+| Solver (cases) | Worst error, ulps of the result | Worst relative error | Digits right | Failed |
+|---|---:|---:|---:|---:|
+| `regularizedIncompleteBeta` (1,200) | 1.8e18 | 2.3e-16 | 15.65 | 0 |
+| `regularizedLowerIncompleteGamma` (1,200) | 1.8e18 | 2.9e-16 | 15.53 | 0 |
+| `inverseRegularizedIncompleteBeta` (400) | 8.1e16 | 1.1e-17 | 16.97 | 0 |
+| `inverseRegularizedLowerIncompleteGamma` (400) | 2.9e17 | 1.5e-16 | 15.83 | 0 |
+| `Bond.yieldToMaturity` (400) | 1.2e28 | 3.0e-6 | 5.52 | 0 |
+| `AmortizingBond.yieldToMaturity` (400) | 5.6e28 | 5.0e-5 | 4.30 | 0 |
+
+Region by region (digits right): beta 15.65 to 20.55 (the Student t shapes, `a = nu/2, b = 1/2`, are worst; the
+small-result left tail is best); gamma 15.53 to 18.49; inverse beta 16.97 to 18.83; inverse gamma 15.83 to 17.43, and 30.5 for
+the small-shape region, where the root is below 1e-80. Upper-tail complements: beta 1.7e-15, gamma 1.3e-15 relative.
+A yield is right to 6.4 digits at best (2 to 30 years) and to 4.3 worst (a 5 to 30 year bond at a yield under 0.5%).
+No call threw; **iterations are not reported**, because the solvers' loops are private and exposing a count would change
+a public signature; the time is the price instead (below).
+
+Speed, before (`swift run -c release decimal-sweep bench --only incompleteBeta,incompleteGamma,inverseBeta,inverseGamma,bondYield,amortizingYield`,
+three runs; the minimum of the three runs' minimums, ns per call, loop overhead subtracted; the range over runs was under 1.5%):
+
+| Operation | `Double` | `RealDecimal128` | Ratio |
+|---|---:|---:|---:|
+| `regularizedIncompleteBeta`, a, b in 1 to 20 | 2,179 | 785,403 | 360x |
+| `regularizedLowerIncompleteGamma`, a in 1 to 50 | 2,028 | 263,333 | 130x |
+| `inverseRegularizedIncompleteBeta` | 29,344 | 7,611,671 | 259x |
+| `inverseRegularizedLowerIncompleteGamma` | 22,199 | 3,133,610 | 141x |
+| `Bond.yieldToMaturity`, 10 years semiannual (price at a yield, then solve) | 1,011,768 | 1,725,571 | 1.7x |
+| `AmortizingBond.yieldToMaturity`, 10 annual instalments | 2,619,841 | 3,589,828 | 1.4x |
+
 ### What is not done
 
 - **Not all correctly rounded.** IEEE 754 recommends correct rounding. `erf`, `erfc`, `gamma`, `logGamma`, `exp2`, `expMinusOne`

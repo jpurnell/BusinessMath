@@ -59,6 +59,8 @@ enum BenchmarkInputs {
 			return values.map { BenchRow(first: $0[0], second: $0[0], list: flows) }
 		case .irr:
 			return values.map { BenchRow(first: $0[0], second: $0[0], list: $0) }
+		case .incompleteBeta, .inverseBeta:
+			return values.map { BenchRow(first: $0[0], second: $0[1], list: [$0[2]]) }
 		default:
 			return values.map { BenchRow(first: $0[0], second: $0.count > 1 ? $0[1] : $0[0], list: []) }
 		}

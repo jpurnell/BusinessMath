@@ -30,6 +30,10 @@ The previous handoff (2026-12-08 morning, the decimal-readiness merge and branch
 
 `swift run -c release decimal-sweep bench` times `Double` against `RealDecimal128` (table, spread and machine in `project/plans/DECIMAL_READINESS.md`, "Speed"). Arithmetic takes 6 to 28 ns (tens to a hundred times `Double`, whose figure is below the harness's resolution); the sixteen 38-digit functions 400 to 800 times; the 100-digit and trigonometric functions 40 to 260 microseconds a call (9,000 to 35,000 times); `normalCDF` is one `erf` (138 microseconds), `irr` 0.6 ms. The `Wide` functions are the place to gain, if speed matters. **`source ~/.swiftly/env.sh` did not put 6.4.3 first on `PATH`** (it only prepends when the directory is absent from `PATH`; here it was already present, later), so `swift` was Xcode's 6.4.2 until `PATH="$HOME/.swiftly/bin:$PATH"` was set explicitly; check `swift --version` after sourcing.
 
+## Solvers in decimal (2026-12-09, in progress on this branch)
+
+`decimal-sweep` now sweeps `incompleteBeta`, `incompleteGamma`, `inverseBeta`, `inverseGamma`, `bondYield` and `amortizingYield` in `RealDecimal128` (`Sources/DecimalSweep/SolverCases.swift`, checked by `Scripts/reference-fixtures/sweep_decimal_solvers.py`, seed 20261211). The BEFORE measurement is in `project/plans/DECIMAL_READINESS.md`: 15.5 to 17 digits for the special functions, 4.3 to 5.5 for yield to maturity. The fixes follow in later commits; this section is updated with each.
+
 ## Decisions in force
 
 - **No more alphas.** 3.0.0 is released only once a real Decimal is adopted and its accuracy measured.

@@ -25,6 +25,9 @@ enum BenchOp: String, CaseIterable, Sendable {
 	case sin, cos, tan, sinHuge, asin, acos, atan, atan2
 	// Whole calculations through the package's own generic functions
 	case payment, presentValue, npv, irr, normalCDF, bondPrice
+	// Solvers: the special functions under the t, F, chi-squared, beta and gamma families, their
+	// inverses, and a yield to maturity recovered from a price
+	case incompleteBeta, incompleteGamma, inverseBeta, inverseGamma, bondYield, amortizingYield
 
 	/// The heading the operation is listed under.
 	var group: String {
@@ -37,6 +40,8 @@ enum BenchOp: String, CaseIterable, Sendable {
 		case .expMinusOneLarge, .exp2, .erf, .erfc, .gamma, .logGamma: return "100-digit functions"
 		case .sin, .cos, .tan, .sinHuge, .asin, .acos, .atan, .atan2: return "trigonometric functions (100 digits)"
 		case .payment, .presentValue, .npv, .irr, .normalCDF, .bondPrice: return "whole calculations"
+		case .incompleteBeta, .incompleteGamma, .inverseBeta, .inverseGamma, .bondYield, .amortizingYield:
+			return "solvers and special functions"
 		}
 	}
 
@@ -53,6 +58,12 @@ enum BenchOp: String, CaseIterable, Sendable {
 		case .payment: return "payment, 360 periods"
 		case .presentValue: return "presentValue, 10 periods"
 		case .bondPrice: return "bondPrice, 10 years semiannual"
+		case .incompleteBeta: return "incompleteBeta, a, b in 1 to 20"
+		case .incompleteGamma: return "incompleteGamma, a in 1 to 50"
+		case .inverseBeta: return "inverseBeta, a, b in 1 to 20"
+		case .inverseGamma: return "inverseGamma, a in 1 to 50"
+		case .bondYield: return "Bond.yieldToMaturity, 10 y semi"
+		case .amortizingYield: return "AmortizingBond.yieldToMaturity"
 		case .normalCDF: return "normalCDF"
 		default: return rawValue
 		}
@@ -95,6 +106,11 @@ enum BenchOp: String, CaseIterable, Sendable {
 		case .irr: return [("-2000", "-1000")] + [(String, String)](repeating: ("50", "300"), count: 19)
 		case .normalCDF: return [("-3", "3")]
 		case .bondPrice: return [("0.01", "0.10"), ("0.02", "0.08")]
+		case .incompleteBeta: return [("0.05", "0.95"), ("1", "20"), ("1", "20")]
+		case .incompleteGamma: return [("1", "50"), ("0.2", "2")]
+		case .inverseBeta: return [("0.05", "0.95"), ("1", "20"), ("1", "20")]
+		case .inverseGamma: return [("0.05", "0.95"), ("1", "50")]
+		case .bondYield, .amortizingYield: return [("0.01", "0.10"), ("0.02", "0.08")]
 		}
 	}
 }
@@ -205,9 +221,46 @@ func benchEvaluate<T: Real & Sendable>(_ op: BenchOp, _ row: BenchRow<T>) -> T {
 		// A throw becomes NaN here and is counted by the benchmark as a non-finite result, which it prints.
 		return Result { try irr(cashFlows: row.list) }.value(orElse: T.nan)
 	case .normalCDF: return normalCDF(x: a)
+	case .incompleteBeta:
+		// `a` is the second drawn numeral, `b` the third; `x` the first.
+		let shapeB: T = row.list.first ?? T(1)
+		return Result { try regularizedIncompleteBeta(x: a, a: b, b: shapeB) }.value(orElse: T.nan)
+	case .incompleteGamma:
+		// The first numeral is the shape `a`; the second, a fraction of it, is the limit `x`.
+		let limit: T = a * b
+		return regularizedLowerIncompleteGamma(a: a, x: limit)
+	case .inverseBeta:
+		let shapeB: T = row.list.first ?? T(1)
+		return Result { try inverseRegularizedIncompleteBeta(p: a, a: b, b: shapeB) }.value(orElse: T.nan)
+	case .inverseGamma:
+		return Result { try inverseRegularizedLowerIncompleteGamma(p: a, a: b) }.value(orElse: T.nan)
+	case .bondYield:
+		// Price at the drawn yield `a` (coupon `b`), then ask the bond for the yield back.
+		let bond = Bond<T>(faceValue: T(1000), couponRate: b, maturityDate: BenchDates.maturity,
+						   paymentFrequency: .semiAnnual, issueDate: BenchDates.settlement)
+		let price: T = bond.price(yield: a, asOf: BenchDates.settlement)
+		return Result { try bond.yieldToMaturity(price: price, asOf: BenchDates.settlement) }.value(orElse: T.nan)
+	case .amortizingYield:
+		let bond = AmortizingBond<T>(faceValue: T(1000), couponRate: b, maturityDate: BenchDates.maturity,
+									 paymentFrequency: .semiAnnual, issueDate: BenchDates.settlement,
+									 amortizationSchedule: benchAmortization(T.self))
+		let price: T = bond.price(yield: a, asOf: BenchDates.settlement)
+		return Result { try bond.yieldToMaturity(price: price, asOf: BenchDates.settlement) }.value(orElse: T.nan)
 	case .bondPrice:
 		return Result {
 			try bondPrice(settlement: BenchDates.settlement, maturity: BenchDates.maturity, rate: b, yield: a)
 		}.value(orElse: T.nan)
 	}
+}
+
+/// Ten equal principal payments of 100, one on each anniversary of the bench settlement date.
+func benchAmortization<T: Real & Sendable>(_: T.Type) -> [AmortizationPayment<T>] {
+	var calendar = Calendar(identifier: .gregorian)
+	calendar.timeZone = TimeZone(identifier: "UTC") ?? TimeZone(secondsFromGMT: 0) ?? TimeZone.current
+	var payments: [AmortizationPayment<T>] = []
+	for year in 1...10 {
+		guard let date = calendar.date(byAdding: .year, value: year, to: BenchDates.settlement) else { continue }
+		payments.append(AmortizationPayment(date: date, principalAmount: T(100)))
+	}
+	return payments
 }

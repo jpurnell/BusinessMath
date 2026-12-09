@@ -12,6 +12,7 @@ import Foundation
 ///
 /// ```
 /// decimal-sweep sweep <function> <seed> <count>
+/// decimal-sweep strata <function>
 /// decimal-sweep draws <seed>
 /// decimal-sweep bench [--quick] [--only name,name]
 /// ```
@@ -48,6 +49,13 @@ enum DecimalSweepCommand {
 		switch command {
 		case "sweep":
 			return sweep(Array(arguments.dropFirst()), output: output)
+		case "strata":
+			guard arguments.count == 2 else { output(usage); return 2 }
+			let regions = SolverCases.functionNames.contains(arguments[1])
+				? SolverCases.strata(for: arguments[1]) : SweepCases.strata(for: arguments[1])
+			guard !regions.isEmpty else { output(usage); return 2 }
+			for region in regions { output(region.label) }
+			return 0
 		case "draws":
 			return serve(Array(arguments.dropFirst()), input: input, output: output)
 		case "bench":
@@ -61,9 +69,11 @@ enum DecimalSweepCommand {
 	/// The usage text.
 	static let usage = """
 		usage: decimal-sweep sweep <function> <seed> <count>
+		       decimal-sweep strata <function>
 		       decimal-sweep draws <seed>
 		       decimal-sweep bench [--quick] [--only name,name]   (release builds only)
 		functions: \(SweepCases.functionNames.joined(separator: " "))
+		solvers: \(SolverCases.functionNames.joined(separator: " "))
 		"""
 
 	private static func sweep(_ arguments: [String], output: (String) -> Void) -> Int32 {
@@ -72,7 +82,10 @@ enum DecimalSweepCommand {
 			output(usage)
 			return 2
 		}
-		guard let lines = SweepCases.lines(function: arguments[0], seed: seed, count: count) else {
+		let drawn = SolverCases.functionNames.contains(arguments[0])
+			? SolverCases.lines(function: arguments[0], seed: seed, count: count)
+			: SweepCases.lines(function: arguments[0], seed: seed, count: count)
+		guard let lines = drawn else {
 			output("unknown function or unparseable argument: \(arguments[0])")
 			return 2
 		}
