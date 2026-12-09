@@ -131,7 +131,10 @@ enum Fixed38 {
 		while term > 1e-42, n < 200 {
 			n += 1
 			let first: Double = sine ? Double(2 * n) : Double(2 * n - 1)
-			term *= ratio / (first * (first + 1))
+			let divisor: Double = first * (first + 1)
+			// `first` is at least one, so this never fires; it keeps the division visibly safe.
+			guard divisor > 0 else { return n }
+			term *= ratio / divisor
 		}
 		return n
 	}
