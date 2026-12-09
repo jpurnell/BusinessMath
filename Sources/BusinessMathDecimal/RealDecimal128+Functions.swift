@@ -3,14 +3,15 @@ import Numerics
 
 // The decimal package has no elementary functions, so `Real`'s are supplied here, in two groups.
 //
-// Computed in decimal: the exponential, logarithmic, power, root and hyperbolic functions.
+// Computed in decimal: the exponential, logarithmic, power, root and hyperbolic functions,
+// and `erf`, `erfc`, `gamma` and `logGamma`.
 // Each is within a few units in the last of its 34 digits; the bound stated on each function
 // is the largest error measured against mpmath, and `RealDecimal128FunctionTests` asserts it.
 //
-// Computed in `Double`: the trigonometric functions, `erf`, `erfc`, `gamma` and `logGamma`.
-// These carry `Double`'s accuracy, about 16 significant digits of the 34, and `Double`'s range:
-// `gamma(200)` is infinity here although the type could hold it. Such a result is converted
-// with `init(shortest:)`, so it prints at most 17 digits and never shows digits it does not have.
+// Computed in `Double`: the seven trigonometric functions.
+// These carry `Double`'s accuracy, about 16 significant digits of the 34, and `Double`'s range.
+// Such a result is converted with `init(shortest:)`, so it prints at most 17 digits and never
+// shows digits it does not have.
 
 // MARK: - Computed in decimal
 
@@ -113,6 +114,41 @@ extension RealDecimal128 {
 
 	/// The inverse hyperbolic tangent, computed in decimal: within 5 units in the last place.
 	public static func atanh(_ x: RealDecimal128) -> RealDecimal128 { RealDecimal128(raw: DecimalMath.atanh(x.raw)) }
+
+	/// The error function, computed in decimal: correctly rounded in each of 45,000 sampled arguments.
+	///
+	/// The worst error measured against mpmath was 0.4999996 of a unit in the last place, which is
+	/// the rounding itself, so a caller can rely on 1 unit. A tiny `x` keeps its relative accuracy:
+	/// `erf(1e-6000)` is `2x/√π` to 34 digits. Past 9 the result is `±1`, to the last digit.
+	public static func erf(_ x: RealDecimal128) -> RealDecimal128 { RealDecimal128(raw: DecimalMath.erf(x.raw)) }
+
+	/// The complementary error function, computed in decimal: correctly rounded in each of 72,000
+	/// sampled arguments.
+	///
+	/// The worst error measured against mpmath was 0.499996 of a unit in the last place, so a caller
+	/// can rely on 1 unit. It is not formed as `1 − erf(x)` for large `x`, which would lose every
+	/// digit; it keeps its 34 digits down to the smallest subnormal and is zero from about 119.23,
+	/// where `Double` gave up at about 27.
+	public static func erfc(_ x: RealDecimal128) -> RealDecimal128 { RealDecimal128(raw: DecimalMath.erfc(x.raw)) }
+
+	/// The gamma function, computed in decimal: correctly rounded in each of 178,000 sampled arguments.
+	///
+	/// The worst error measured against mpmath was 0.499997 of a unit in the last place, so a caller
+	/// can rely on 1 unit. Exact for a whole `x` while `(x − 1)!` fits in 34 digits. It overflows to
+	/// infinity from about 2124.55 where `Double` did at 171.6. A zero gives infinity of the zero's
+	/// sign, a negative whole number or `-infinity` gives NaN, and a negative non-integer uses the
+	/// reflection formula, with `sin(πx)` computed in decimal.
+	public static func gamma(_ x: RealDecimal128) -> RealDecimal128 { RealDecimal128(raw: DecimalMath.gamma(x.raw)) }
+
+	/// The logarithm of the gamma function's magnitude, computed in decimal: correctly rounded in
+	/// each of 214,000 sampled arguments.
+	///
+	/// The worst error measured against mpmath was 0.499999 of a unit in the last place, so a caller
+	/// can rely on 1 unit. Zero at 1 and at 2, and infinity at zero and at the negative whole numbers.
+	/// It stays finite far past where `gamma` overflows, to about 10^6140.
+	public static func logGamma(_ x: RealDecimal128) -> RealDecimal128 {
+		RealDecimal128(raw: DecimalMath.logGamma(x.raw))
+	}
 }
 
 // MARK: - Computed in Double
@@ -142,14 +178,4 @@ extension RealDecimal128 {
 	public static func atan2(y: RealDecimal128, x: RealDecimal128) -> RealDecimal128 {
 		RealDecimal128(shortest: Double.atan2(y: y.doubleValue, x: x.doubleValue))
 	}
-	/// The error function, computed in `Double`: about 16 significant digits.
-	public static func erf(_ x: RealDecimal128) -> RealDecimal128 { throughDouble(x) { Double.erf($0) } }
-	/// The complementary error function, computed in `Double`: about 16 significant digits,
-	/// and zero above about 27, where `Double` underflows although this type would not.
-	public static func erfc(_ x: RealDecimal128) -> RealDecimal128 { throughDouble(x) { Double.erfc($0) } }
-	/// The gamma function, computed in `Double`: about 16 significant digits, and infinity
-	/// above 171.6, where `Double` overflows although this type would not.
-	public static func gamma(_ x: RealDecimal128) -> RealDecimal128 { throughDouble(x) { Double.gamma($0) } }
-	/// The logarithm of the gamma function's magnitude, computed in `Double`: about 16 significant digits.
-	public static func logGamma(_ x: RealDecimal128) -> RealDecimal128 { throughDouble(x) { Double.logGamma($0) } }
 }

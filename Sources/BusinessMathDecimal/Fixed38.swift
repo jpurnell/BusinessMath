@@ -123,6 +123,54 @@ enum Fixed38 {
 		return sum
 	}
 
+	/// How many terms of an alternating series in `w` bring a term below one part in 10^42.
+	private static func alternatingTermCount(_ w: UInt128, sine: Bool) -> Int {
+		let ratio: Double = Double(w) / 1e38
+		var term: Double = 1
+		var n: Int = 0
+		while term > 1e-42, n < 200 {
+			n += 1
+			let first: Double = sine ? Double(2 * n) : Double(2 * n - 1)
+			term *= ratio / (first * (first + 1))
+		}
+		return n
+	}
+
+	/// The alternating series `1 − w/(a(a+1))·(1 − w/((a+2)(a+3))·(1 − …))`, innermost term first.
+	///
+	/// Every inner sum stays between zero and one when `w` is small enough that the series for
+	/// the function does not cancel, so none of the subtractions leaves the unsigned range.
+	private static func alternatingSeries(_ w: UInt128, sine: Bool) -> UInt128? {
+		var sum: UInt128 = one
+		var n: Int = alternatingTermCount(w, sine: sine)
+		while n >= 1 {
+			let first: Int = sine ? 2 * n : 2 * n - 1
+			guard let product = multiply(w, sum) else { return nil }
+			let term: UInt128 = product / UInt128(first * (first + 1))
+			guard term <= one else { return nil }
+			sum = one - term
+			n -= 1
+		}
+		return sum
+	}
+
+	/// `sin(t)/t = 1 − w/3! + w²/5! − …` for `w = t²` up to 2.47, which covers `t ≤ π/2`.
+	///
+	/// The caller reduces its argument to that range and multiplies by `t`; keeping the factor
+	/// out is what preserves the relative accuracy of a small argument.
+	static func sineSeries(_ w: UInt128) -> UInt128? {
+		alternatingSeries(w, sine: true)
+	}
+
+	/// `cos(t) = 1 − w/2! + w²/4! − …` for `w = t²` up to 1, that is `t ≤ 1`.
+	///
+	/// Past that the sum approaches zero near `t = π/2` and loses its relative accuracy, so a
+	/// caller reduces to `|t| ≤ π/4` first.
+	static func cosineSeries(_ w: UInt128) -> UInt128? {
+		guard w <= one else { return nil }
+		return alternatingSeries(w, sine: false)
+	}
+
 	/// `atanh(z)/z = 1 + w/3 + w²/5 + …` for `w = z²` up to about 0.28.
 	static func inverseTangentSeries(_ w: UInt128) -> UInt128? {
 		var count: Int = 1

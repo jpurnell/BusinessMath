@@ -14,8 +14,9 @@ The previous handoff (2026-12-08 morning, the decimal-readiness merge and branch
 - **`BusinessMathDecimal`, a new library target**, with `RealDecimal128`: a wrapper BusinessMath owns around `Decimal128` from xwu/DecimalAnnex 0.4.2, conforming to `Real`. A test fails the day upstream adds its own conformance.
 - **`Package.swift` gates the dependency, target and product on `#if compiler(>=6.4)`.** DecimalAnnex declares tools 6.4, and an older toolchain refuses to resolve it. `traits: []` keeps swift-syntax at 600.
 - **Sixteen elementary functions computed in decimal** (`DecimalMath.swift`), with the inner work in 38-digit fixed point on `UInt128` (`Fixed38.swift`). Measured against mpmath: 1 to 5 units in the 34th digit.
-- **Eleven functions still computed in `Double`:** `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `atan2`, `erf`, `erfc`, `gamma`, `logGamma`.
-- **Tests:** `RealDecimal128Tests` (the type), `RealDecimal128FunctionTests` (1,055 mpmath cases, with ceilings that a second test holds tight), `RealDecimal128FinanceTests` (the package's own TVM functions in decimal).
+- **`erf`, `erfc`, `gamma` and `logGamma` computed in decimal** (`DecimalMath+Special.swift`), at 100 digits in `Wide` (`Wide.swift`, `WideFunctions.swift`, constants in `WideConstants.swift`). Correctly rounded in every sampled argument against mpmath (45,000 to 214,000 each); worst error 0.4999996, 0.499996, 0.499997 and 0.499999 of a unit in the last place. Method per range is in `project/plans/DECIMAL_READINESS.md`.
+- **Seven functions still computed in `Double`:** `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `atan2`. `Fixed38` now has `sineSeries` and `cosineSeries`, and `DecimalMath.sinPi` (internal) does the exact reduction; `DecimalKernelTests` tests them against mpmath. Moving `sin` and `cos` onto them is the next step.
+- **Tests:** `RealDecimal128Tests` (the type), `RealDecimal128FunctionTests` (2,208 mpmath cases, with ceilings that a second test holds tight), `DecimalKernelTests` (282 cases for the internal sine kernels), `RealDecimal128FinanceTests` (the package's own TVM functions in decimal).
 - **`project/plans/DECIMAL_READINESS.md`** has a new "Adoption" section: what the plan predicted, three things it did not, how the functions are computed, and what is not done.
 - **Fixture generator:** `Scripts/reference-fixtures/generate_decimal_functions.py`, needing `mpmath==1.4.1` (`requirements-decimal.txt`).
 
@@ -38,11 +39,11 @@ These were made overnight to keep the work moving. Each is reversible.
 
 ## What is not done (the remaining distance to 3.0.0)
 
-1. **Decimal implementations of the eleven `Double`-routed functions.** `erf` and `gamma` first: the normal, t, chi-squared and beta families are built on them. The `Fixed38` kernel and the fixture generator are the pattern to follow. They also have `Double`'s range: `gamma(200)` returns infinity.
+1. **Decimal implementations of the seven `Double`-routed trigonometric functions.** `sin` and `cos` first: `Fixed38.sineSeries`/`cosineSeries` and `DecimalMath.sinPi` are the start (the reduction for `sin(x)` itself, modulo π, needs π to more digits than `sinPi`'s exact reduction by 2). Accuracy of the distribution families in decimal (now that `erf` and `gamma` are) is unmeasured.
 2. **macOS CI does not exercise the module.** It needs a runner with Swift 6.4 and macOS 26.
 3. **Accuracy in decimal is unmeasured** for statistics, simulation, optimisation and every solver but `irr`.
 4. **`approximateDouble(of:)` returns infinity or zero outside `Double`'s range.** The battery's own check tripped on it. Its other callers have not been swept for the same thing.
-5. **The functions are not correctly rounded**, which IEEE 754 recommends.
+5. **The sixteen older functions are not correctly rounded** (1 to 5 units); the four special functions were, in every sampled argument.
 6. **README's test and documentation counts are stale** (7,908 tests; the suite has about 10,000). Reconcile before tagging.
 
 ## Things learned this session

@@ -26,11 +26,17 @@ and `payment(presentValue: 250_000, rate: rate / 12, periods: 360)` is the corre
   correctly rounded. DecimalAnnex has no elementary functions, so this module supplies them. Computed in decimal:
   `exp`, `expMinusOne`, `log`, `log(onePlus:)`, `log10`, `log2`, `exp10`, `sinh` and `cosh` within 1 unit in the last
   place; `pow`, `exp2`, `root` and `tanh` within 2; `asinh`, `acosh` and `atanh` within 5. A whole-number power is
-  exact when the result fits in 34 digits. **Computed in `Double`, with about 16 of the 34 digits:** `sin`, `cos`,
-  `tan`, `asin`, `acos`, `atan`, `atan2`, `erf`, `erfc`, `gamma` and `logGamma`. Those results are converted with the
-  shortest decimal that reads back as the `Double`, so they print at most 17 digits. Anything in the package built on
-  `erf` or `gamma` (the normal, Student's t, chi-squared and beta families) therefore has `Double`'s accuracy in
-  `RealDecimal128` for now.
+  exact when the result fits in 34 digits. **`erf`, `erfc`, `gamma` and `logGamma` are computed in decimal at 100
+  digits and rounded once to 34** (a small decimal floating-point type, `Wide`, carries the 100): each was correctly
+  rounded in every argument sampled against mpmath, 45,000 for `erf`, 72,000 for `erfc`, 178,000 for `gamma` and
+  214,000 for `logGamma`, with the worst error 0.4999996, 0.499996, 0.499997 and 0.499999 of a unit in the last
+  place. They keep the type's range, not `Double`'s: `gamma(200)` is 3.943…e372 and `gamma` overflows at 2124.55,
+  `erfc(30)` is 2.56…e-393 and underflows at 119.23, and `logGamma` is finite to about 10^6140. `erfc` is not
+  `1 − erf` for large arguments; `gamma` of a negative number uses the reflection formula with `sin(πx)` computed in
+  decimal. **Still computed in `Double`, with about 16 of the 34 digits:** `sin`, `cos`, `tan`, `asin`, `acos`,
+  `atan` and `atan2`. Those results are converted with the shortest decimal that reads back as the `Double`, so they
+  print at most 17 digits. The normal, Student's t, chi-squared and beta families, built on `erf` and `gamma`, can now
+  reach 34 digits in `RealDecimal128`; the accuracy of those families themselves is not yet measured in decimal.
 - **Measured through the package's own functions:** a 30-year mortgage payment, present value, NPV and both annuity
   values are the correctly rounded 34-digit results; `futureValue` of a short rate is exact; `irr` converges to within
   5 units in the 34th digit; `numberOfPeriods` recovers 360 to within 2.
