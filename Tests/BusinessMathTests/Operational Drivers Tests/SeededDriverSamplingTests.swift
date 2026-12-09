@@ -344,13 +344,102 @@ struct SeededDriverSamplingTests {
 
 	// MARK: - TimeVaryingDriver
 
-	@Test("TimeVaryingDriver does not claim to be seedable")
-	func timeVaryingDoesNotConform() {
+	@Test("A TimeVaryingDriver built from a bare closure reports that it cannot be seeded")
+	func timeVaryingFromClosureRefusesSeed() {
 		let driver = TimeVaryingDriver<Double>(name: "Opaque") { _ in 0.5 }
 
 		// Its sampler is a caller-supplied closure that owns its randomness; there is
-		// nothing to thread a generator into, so it does not conform at all.
-		#expect(driver as? any SeedableDriver<Double> == nil)
+		// nothing to thread a generator into, so it says so and throws rather than
+		// returning a draw the generator did not produce.
+		#expect(!driver.supportsSeeding)
+		var generator = Xoshiro256StarStar(seed: 1)
+		#expect {
+			_ = try driver.sample(for: q1, using: &generator)
+		} throws: { error in
+			guard case let SimulationError.seedingUnsupported(inputName, _) = error else { return false }
+			return inputName == "Opaque"
+		}
+	}
+
+	@Test("A TimeVaryingDriver given a seeded sampler reproduces under a seed")
+	func timeVaryingWithSeededSamplerReproduces() throws {
+		let law = { @Sendable (period: Period) -> ProbabilisticDriver<Double> in
+			ProbabilisticDriver<Double>.normal(name: "Sales", mean: 100.0, stdDev: 10.0)
+		}
+		let driver = TimeVaryingDriver<Double>(
+			name: "Sales",
+			sampler: { period in law(period).sample(for: period) },
+			seededSampler: { period, generator in try law(period).sample(for: period, using: &generator) }
+		)
+		#expect(driver.supportsSeeding)
+
+		var a = Xoshiro256StarStar(seed: 31)
+		var b = Xoshiro256StarStar(seed: 31)
+		var c = Xoshiro256StarStar(seed: 32)
+		var first: [Double] = []
+		var second: [Double] = []
+		var other: [Double] = []
+		for _ in 0..<64 {
+			first.append(try driver.sample(for: q1, using: &a))
+			second.append(try driver.sample(for: q1, using: &b))
+			other.append(try driver.sample(for: q1, using: &c))
+		}
+		#expect(isBitIdentical(first, second))
+		#expect(!isBitIdentical(first, other))
+
+		// The seeded draw is the wrapped driver's own draw, not a stand-in.
+		var replay = Xoshiro256StarStar(seed: 31)
+		let direct = try ProbabilisticDriver<Double>.normal(name: "Sales", mean: 100.0, stdDev: 10.0)
+			.sample(for: q1, using: &replay)
+		#expect(first[0].bitPattern == direct.bitPattern)
+	}
+
+	@Test("withGrowth and withSeasonality reproduce under a seed, with and without uncertainty")
+	func timeVaryingFactoriesAreSeedable() throws {
+		let growing = TimeVaryingDriver<Double>.withGrowth(
+			name: "Growing", baseValue: 100.0, annualGrowthRate: 0.10, baseYear: 2025, stdDevPercentage: 0.05
+		)
+		let flat = TimeVaryingDriver<Double>.withGrowth(
+			name: "Flat", baseValue: 100.0, annualGrowthRate: 0.10, baseYear: 2025
+		)
+		let seasonal = TimeVaryingDriver<Double>.withSeasonality(
+			name: "Seasonal", baseValue: 100.0, q1Multiplier: 0.9, q4Multiplier: 1.3, stdDevPercentage: 0.05
+		)
+		#expect(growing.supportsSeeding && flat.supportsSeeding && seasonal.supportsSeeding)
+
+		var a = Xoshiro256StarStar(seed: 5)
+		var b = Xoshiro256StarStar(seed: 5)
+		let g1 = try growing.sample(for: q1, using: &a)
+		let g2 = try growing.sample(for: q1, using: &b)
+		#expect(g1.bitPattern == g2.bitPattern)
+		#expect(!g1.isEqual(to: 100.0))
+
+		// No uncertainty: the value is the mean, and the generator is left untouched.
+		var untouched = Xoshiro256StarStar(seed: 5)
+		let value = try flat.sample(for: Period.quarter(year: 2026, quarter: 1), using: &untouched)
+		#expect(abs(value - 110.0) < 1e-12)
+		#expect(untouched == Xoshiro256StarStar(seed: 5))
+
+		let s1 = try seasonal.sample(for: q1, using: &a)
+		let s2 = try seasonal.sample(for: q1, using: &b)
+		#expect(s1.bitPattern == s2.bitPattern)
+	}
+
+	@Test("The SaaS model's drivers all honor a seed, and a seeded projection reproduces")
+	func saasModelIsSeedable() throws {
+		let model = SaaSFinancialModel()
+		#expect(model.users.supportsSeeding)
+		#expect(model.profit.supportsSeeding)
+
+		let quarters = Period.year(2025).quarters()
+		let first = try model.projectMonteCarlo(periods: quarters, iterations: 200, seed: 77)
+		let second = try model.projectMonteCarlo(periods: quarters, iterations: 200, seed: 77)
+		let other = try model.projectMonteCarlo(periods: quarters, iterations: 200, seed: 78)
+		let a = try #require(first["profit"]?.statistics[quarters[0]]).mean
+		let b = try #require(second["profit"]?.statistics[quarters[0]]).mean
+		let c = try #require(other["profit"]?.statistics[quarters[0]]).mean
+		#expect(a.bitPattern == b.bitPattern)
+		#expect(a.bitPattern != c.bitPattern)
 	}
 
 	@Test("A composite containing a TimeVaryingDriver refuses the seed")

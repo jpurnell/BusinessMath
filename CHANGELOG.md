@@ -11,6 +11,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### [Unreleased]
 
+**Reproducibility: the operational-driver tests are seeded, and `TimeVaryingDriver` can honor a seed.** CI failed on
+2026-12-09 in `IntegrationExampleTests.validateSeasonality`: 100 unseeded draws, a boost floor of 0.10, and a draw of
+0.0943 (the statistic's standard error is 0.016, so the floor sat three standard errors under the true 0.15).
+- **`TimeVaryingDriver` conforms to `SeedableDriver`.** The new `init(name:sampler:seededSampler:)` takes the same
+  law twice, once unseeded and once drawing only from the caller's generator; `supportsSeeding` is `true` for it, for
+  `withGrowth` and for `withSeasonality`, and `false` for a driver built from a bare closure (which throws
+  `seedingUnsupported` rather than return a draw the generator did not produce). Until now a model containing one,
+  `SaaSFinancialModel.users` among them, could not be seeded at all.
+- **`SaaSFinancialModel.projectMonteCarlo(periods:iterations:seed:)`** reproduces every statistic of every component.
+- **Tests:** `IntegrationExampleTests` and the stochastic tests of `DriverTests`, `ConstrainedDriverTests`,
+  `TimeVaryingDriverTests`, `ScenarioTests` and `ScenarioRunnerTests` run on a seeded `Xoshiro256StarStar`. Each bound
+  is now an expected value from the model's stated parameters plus four standard errors at the sample size, with the
+  derivation in a comment (`Support/SeededSampleChecks.swift` holds the shared check). A seed makes a run repeatable;
+  it does not make a guessed bound correct, so the loose bounds are gone.
+
 **A decimal number type: `RealDecimal128`, in the new `BusinessMathDecimal` module.** It wraps `Decimal128` from
 [DecimalAnnex](https://github.com/xwu/DecimalAnnex) (IEEE 754 decimal128, 34 significant digits) and conforms to
 `Real`, so every `Real`-generic API in the package accepts it: `let rate: RealDecimal128 = 3 / 100` is exactly 0.03,

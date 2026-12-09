@@ -150,7 +150,7 @@ struct FinancialScenarioTests {
 	}
 
 	@Test("Override with probabilistic driver")
-	func overrideWithProbabilisticDriver() {
+	func overrideWithProbabilisticDriver() throws {
 		let period = Period.quarter(year: 2025, quarter: 1)
 		let uncertain = ProbabilisticDriver<Double>(
 			name: "Sales Volume",
@@ -166,10 +166,11 @@ struct FinancialScenarioTests {
 			driverOverrides: overrides
 		)
 
-		// Sample multiple times to verify randomness
+		// Sample multiple times to verify randomness, from a seeded generator
+		var generator = Xoshiro256StarStar(seed: 2026120970)
 		var samples: [Double] = []
 		for _ in 0..<100 {
-			if let value = scenario.driverOverrides["Sales Volume"]?.sample(for: period) {
+			if let value = try scenario.driverOverrides["Sales Volume"]?.sample(for: period, using: &generator) {
 				samples.append(value)
 			}
 		}
@@ -178,8 +179,8 @@ struct FinancialScenarioTests {
 		#expect(samples.count == 100)
 
 		// Verify statistical properties (approximate)
-		let sampleMean = samples.reduce(0.0, +) / Double(samples.count)
-		#expect(abs(sampleMean - 1000.0) < 50.0)  // Within 50 of expected mean
+		// N(1000, 100), 100 draws: standard error 10.
+		#expect(meanIsNear(mean(samples), 1000.0, perDrawSD: 100.0, draws: samples.count), "sample mean")
 
 		// Verify variance exists (not all same value)
 		let allSame = samples.allSatisfy { $0 == samples[0] }

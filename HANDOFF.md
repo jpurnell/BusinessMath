@@ -20,6 +20,11 @@ The previous handoff (2026-12-08 morning, the decimal-readiness merge and branch
 - **`project/plans/DECIMAL_READINESS.md`** has a new "Adoption" section: what the plan predicted, three things it did not, how the functions are computed, and what is not done.
 - **Fixture generator:** `Scripts/reference-fixtures/generate_decimal_functions.py`, needing `mpmath==1.4.1` (`requirements-decimal.txt`).
 
+## Reproducibility fixes (2026-12-09)
+
+- **Part 1, committed:** the operational-driver tests are seeded (`IntegrationExampleTests`, `DriverTests`, `ConstrainedDriverTests`, `TimeVaryingDriverTests`, `ScenarioTests`, `ScenarioRunnerTests`). Closing it needed a library change: `TimeVaryingDriver` had no seeded path, so `SaaSFinancialModel.users` could not be seeded. It now conforms to `SeedableDriver` through `init(name:sampler:seededSampler:)`, and `SaaSFinancialModel.projectMonteCarlo(periods:iterations:seed:)` exists. Bounds are derived (expected value from the parameters, four standard errors); `Support/SeededSampleChecks.swift` is the shared check. `SeededDriverSamplingTests.timeVaryingDoesNotConform` was a deliberate contract and was changed on purpose: a bare-closure `TimeVaryingDriver` now reports `supportsSeeding == false` instead of not conforming.
+- **Still unseeded in `Tests/` (inventory, not fixed):** `DriverProjectionTests` (12 `projectMonteCarlo(iterations:)`), `ProjectionResultsPercentileTests` (1), `FinancialSimulationTests` (15 `runFinancialSimulation` calls), `MonteCarloSimulationTests` (9), `MultiVariableMonteCarloTests` (12), `QuasiRandomSamplingTests` (1), `SimulationSeedTests` (1) constructions of `MonteCarloSimulation` with no seed, and 7 `distribution.next()` calls (`RayleighDistributionTests` 2, `LogNormalDistributionTests` 1, `GPU/MonteCarloDistributionTests` 3, `Simulation Tests.swift` 1). Seeded APIs exist for all of them. The quality gate's `stochastic-determinism` rule `stochastic-unseeded-test-call` only knows callables that declare a *defaulted `seed:` parameter*; a driver's seeded path is a separate overload (`sample(for:using:)`, `projectMonteCarlo(iterations:seed:)` with a required seed), so omitting it is invisible to the rule.
+
 ## Decisions in force
 
 - **No more alphas.** 3.0.0 is released only once a real Decimal is adopted and its accuracy measured.

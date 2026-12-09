@@ -307,53 +307,56 @@ struct ScenarioRunnerTests {
 			driverOverrides: overrides
 		)
 
-		let runner = ScenarioRunner()
-
-		// Run scenario multiple times to verify probabilistic behavior
-		var revenues: [Double] = []
-		for _ in 0..<10 {
-			let projection = try runner.run(
-				scenario: scenario,
-				entity: entity,
-				periods: periods
-			) { drivers, periods in
-				let revenueValues = try periods.map { try #require(drivers["Revenue"]).sample(for: $0) }
-				let revenueSeries = TimeSeries<Double>(periods: periods, values: revenueValues)
-				let revenueAccount = try Account(entity: entity, name: "Revenue", incomeStatementRole: .revenue, timeSeries: revenueSeries)
-
-				let incomeStatement = try IncomeStatement(
-					entity: entity,
-					periods: periods,
-					accounts: [revenueAccount]
-				)
-
-				let balanceSheet = try self.createBalancedBalanceSheet(
-					entity: entity,
-					periods: periods,
-					values: revenueSeries
-				)
-
-				let cashAccount = try Account(entity: entity, name: "Cash", cashFlowRole: .otherOperatingActivities, timeSeries: revenueSeries)
-				let cashFlowStatement = try CashFlowStatement(
-					entity: entity,
-					periods: periods,
-					accounts: [cashAccount]
-				)
-
-				return (incomeStatement, balanceSheet, cashFlowStatement)
+		// `StatementBuilder` is `@Sendable` and so cannot carry a mutable generator; the seeded
+		// simulation hands the builder one instead, and the ten runs are ten draws from it.
+		let builder: ScenarioRunner.SeededStatementBuilder = { drivers, periods, generator in
+			let revenueValues = try periods.map { period -> Double in
+				guard let driver = drivers["Revenue"] else { return 0.0 }
+				return try driver.sample(for: period, using: &generator)
 			}
+			let revenueSeries = TimeSeries<Double>(periods: periods, values: revenueValues)
+			let revenueAccount = try Account(entity: entity, name: "Revenue", incomeStatementRole: .revenue, timeSeries: revenueSeries)
 
-			let q1 = Period.quarter(year: 2025, quarter: 1)
+			let incomeStatement = try IncomeStatement(
+				entity: entity,
+				periods: periods,
+				accounts: [revenueAccount]
+			)
+
+			let balanceSheet = try self.createBalancedBalanceSheet(
+				entity: entity,
+				periods: periods,
+				values: revenueSeries
+			)
+
+			let cashAccount = try Account(entity: entity, name: "Cash", cashFlowRole: .otherOperatingActivities, timeSeries: revenueSeries)
+			let cashFlowStatement = try CashFlowStatement(
+				entity: entity,
+				periods: periods,
+				accounts: [cashAccount]
+			)
+
+			return (incomeStatement, balanceSheet, cashFlowStatement)
+		}
+
+		let runs = 10
+		let simulation = try runFinancialSimulation(
+			scenario: scenario, entity: entity, periods: periods,
+			iterations: runs, seed: 2_026_120_971, builder: builder
+		)
+		let q1 = Period.quarter(year: 2025, quarter: 1)
+		var revenues: [Double] = []
+		for projection in simulation.projections {
 			revenues.append(try #require(projection.incomeStatement.totalRevenue[q1]))
 		}
+		#expect(revenues.count == runs)
 
 		// Verify we got different values (probabilistic)
 		let allSame = revenues.allSatisfy { $0 == revenues[0] }
 		#expect(!allSame)
 
-		// Verify mean is roughly correct (within reasonable bounds)
-		let mean = revenues.reduce(0.0, +) / Double(revenues.count)
-		#expect(abs(mean - 1000.0) < 200.0)  // Within 200 of expected mean
+		// Q1 revenue ~ N(1000, 100), 10 runs: standard error 31.6.
+		#expect(meanIsNear(mean(revenues), 1000.0, perDrawSD: 100.0, draws: revenues.count), "mean revenue")
 	}
 
 	/// A seeded simulation reproduces itself, and different seeds diverge.
