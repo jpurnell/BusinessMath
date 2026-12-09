@@ -1,17 +1,14 @@
 import DecimalCore
 import Numerics
 
-// The decimal package has no elementary functions, so `Real`'s are supplied here, in two groups.
+// The decimal package has no elementary functions, so `Real`'s are supplied here, and every one of
+// them is computed in decimal: none goes through `Double`.
 //
-// Computed in decimal: the exponential, logarithmic, power, root and hyperbolic functions,
-// and `erf`, `erfc`, `gamma` and `logGamma`.
-// Each is within a few units in the last of its 34 digits; the bound stated on each function
-// is the largest error measured against mpmath, and `RealDecimal128FunctionTests` asserts it.
-//
-// Computed in `Double`: the seven trigonometric functions.
-// These carry `Double`'s accuracy, about 16 significant digits of the 34, and `Double`'s range.
-// Such a result is converted with `init(shortest:)`, so it prints at most 17 digits and never
-// shows digits it does not have.
+// Sixteen are computed in 38-digit fixed point (`Fixed38`) and are within a few units in the last of
+// their 34 digits. The special functions (`erf`, `erfc`, `gamma`, `logGamma`), the seven
+// trigonometric functions and `expMinusOne` from 0.5 up are computed in `Wide`, 100 digits, and rounded
+// once; each was correctly rounded in every argument of its committed sweep. The bound stated on each
+// function is the largest error measured against mpmath, and `RealDecimal128FunctionTests` asserts it.
 
 // MARK: - Computed in decimal
 
@@ -53,9 +50,14 @@ extension RealDecimal128 {
 	/// `10^x`, computed in decimal: within 1 unit in the last place, and exact for a whole `x`.
 	public static func exp10(_ x: RealDecimal128) -> RealDecimal128 { RealDecimal128(raw: DecimalMath.exp10(x.raw)) }
 
-	/// `2^x`, computed in decimal: within 2 units in the last place, and exact for a whole `x`
-	/// whose power fits in 34 digits.
-	public static func exp2(_ x: RealDecimal128) -> RealDecimal128 { RealDecimal128(raw: DecimalMath.pow(2, x.raw)) }
+	/// `2^x`, computed in decimal: correctly rounded in each sampled argument, and exact for a
+	/// whole `x` whose power fits in 34 digits.
+	///
+	/// A whole `x` is formed exactly (`2^n` by squaring, `2^-n` as `5^n × 10^-n`), a fractional one
+	/// as `e^(x·ln 2)` in 100 digits; either way one rounding to 34 digits. Before 2026-12-09 this
+	/// was `pow(2, x)`, documented as within 2 units and measured at up to 8.94 near the overflow
+	/// edge, where `x·ln 2` is a 5-digit number held to 38 places.
+	public static func exp2(_ x: RealDecimal128) -> RealDecimal128 { RealDecimal128(raw: DecimalMath.exp2(x.raw)) }
 
 	/// `x^y`, computed in decimal: within 2 units in the last place.
 	///
@@ -160,31 +162,57 @@ extension RealDecimal128 {
 	}
 }
 
-// MARK: - Computed in Double
+// MARK: - Trigonometric functions
 
 @available(anyAppleOS 26.0, *)
 extension RealDecimal128 {
 
-	/// Applies a `Double` function and converts the result without inventing digits.
-	@inlinable
-	static func throughDouble(_ x: RealDecimal128, _ function: (Double) -> Double) -> RealDecimal128 {
-		RealDecimal128(shortest: function(x.doubleValue))
-	}
+	/// The cosine, computed in decimal: correctly rounded in each sampled argument, over the
+	/// whole range of the type.
+	///
+	/// The argument is reduced modulo π/2 with as many digits of 2/π as its exponent needs (up to
+	/// 6,900 are stored), and the reduction is redone with more digits if the argument lies so
+	/// near a multiple of π/2 that leading digits were lost. The cosine of zero is exactly 1,
+	/// and of an infinity NaN.
+	public static func cos(_ x: RealDecimal128) -> RealDecimal128 { RealDecimal128(raw: DecimalMath.cos(x.raw)) }
 
-	/// The cosine, computed in `Double`: about 16 significant digits.
-	public static func cos(_ x: RealDecimal128) -> RealDecimal128 { throughDouble(x) { Double.cos($0) } }
-	/// The sine, computed in `Double`: about 16 significant digits.
-	public static func sin(_ x: RealDecimal128) -> RealDecimal128 { throughDouble(x) { Double.sin($0) } }
-	/// The tangent, computed in `Double`: about 16 significant digits.
-	public static func tan(_ x: RealDecimal128) -> RealDecimal128 { throughDouble(x) { Double.tan($0) } }
-	/// The inverse cosine, computed in `Double`: about 16 significant digits.
-	public static func acos(_ x: RealDecimal128) -> RealDecimal128 { throughDouble(x) { Double.acos($0) } }
-	/// The inverse sine, computed in `Double`: about 16 significant digits.
-	public static func asin(_ x: RealDecimal128) -> RealDecimal128 { throughDouble(x) { Double.asin($0) } }
-	/// The inverse tangent, computed in `Double`: about 16 significant digits.
-	public static func atan(_ x: RealDecimal128) -> RealDecimal128 { throughDouble(x) { Double.atan($0) } }
-	/// The angle of the point `(x, y)`, computed in `Double`: about 16 significant digits.
+	/// The sine, computed in decimal: correctly rounded in each sampled argument, over the whole
+	/// range of the type.
+	///
+	/// Reduced as ``cos(_:)`` is. The sine of a signed zero is that zero, of an infinity NaN, and a
+	/// tiny argument keeps all its digits.
+	public static func sin(_ x: RealDecimal128) -> RealDecimal128 { RealDecimal128(raw: DecimalMath.sin(x.raw)) }
+
+	/// The tangent, computed in decimal: correctly rounded in each sampled argument, over the whole
+	/// range of the type.
+	///
+	/// Formed from one reduction, as the quotient of a sine and a cosine kept to 100 digits, so it
+	/// stays right where the cosine is tiny. It is never infinite for a finite argument.
+	public static func tan(_ x: RealDecimal128) -> RealDecimal128 { RealDecimal128(raw: DecimalMath.tan(x.raw)) }
+
+	/// The inverse cosine, computed in decimal: correctly rounded in each sampled argument.
+	///
+	/// NaN outside `[-1, 1]`. Near ±1 it keeps its digits, because `1 − x²` and `1 + x` are formed
+	/// exactly in 100 digits.
+	public static func acos(_ x: RealDecimal128) -> RealDecimal128 { RealDecimal128(raw: DecimalMath.acos(x.raw)) }
+
+	/// The inverse sine, computed in decimal: correctly rounded in each sampled argument.
+	///
+	/// NaN outside `[-1, 1]`; a tiny argument keeps all its digits.
+	public static func asin(_ x: RealDecimal128) -> RealDecimal128 { RealDecimal128(raw: DecimalMath.asin(x.raw)) }
+
+	/// The inverse tangent, computed in decimal: correctly rounded in each sampled argument.
+	///
+	/// The limit at ±infinity is ±π/2, correctly rounded; a tiny argument keeps all its digits.
+	public static func atan(_ x: RealDecimal128) -> RealDecimal128 { RealDecimal128(raw: DecimalMath.atan(x.raw)) }
+
+	/// The angle of the point `(x, y)` in `(−π, π]`, computed in decimal: correctly rounded in each
+	/// sampled argument.
+	///
+	/// Every combination of signed zeros, infinities and NaN follows IEEE 754 and C99, for example
+	/// `atan2(±0, −0)` is `±π` and `atan2(±∞, −∞)` is `±3π/4`. The quotient `y/x` is never formed in
+	/// 34 digits, so a ratio of 10^12000 or 10^-12000 does not overflow or underflow on the way.
 	public static func atan2(y: RealDecimal128, x: RealDecimal128) -> RealDecimal128 {
-		RealDecimal128(shortest: Double.atan2(y: y.doubleValue, x: x.doubleValue))
+		RealDecimal128(raw: DecimalMath.atan2(y: y.raw, x: x.raw))
 	}
 }

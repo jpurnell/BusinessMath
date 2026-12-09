@@ -168,21 +168,21 @@ struct RealDecimal128Tests {
 		#expect(decoded == [third])
 	}
 
-	// MARK: - Functions computed in Double
+	// MARK: - No function goes through Double
 
-	@Test("A function computed in Double is right to Double's precision and prints no more digits than it has")
+	@Test("sin(1) is the 34-digit value, not a Double's 16 digits")
 	@available(anyAppleOS 26.0, *)
-	func doubleFunctionsAreHonest() throws {
+	func sineIsComputedInDecimal() throws {
+		// This replaces a test that asserted the opposite. `sin` was computed in `Double`, so that
+		// test required the result to be within 1e-15 of the true value, to print at most 18 digits
+		// and to differ from it. Every function is computed in decimal now, so the premise is gone.
+		// mpmath: sin(1) = 0.84147098480789650665250232163029899962…, rounded to 34 digits.
 		let sine: RealDecimal128 = RealDecimal128.sin(1)
-		// mpmath: sin(1) to 34 digits.
-		let reference: RealDecimal128 = try #require(RealDecimal128("0.841470984807896506652502321630299"))
-		let gap: RealDecimal128 = (sine - reference).magnitude
-		let allowance: RealDecimal128 = try #require(RealDecimal128("1e-15"))
-		#expect(gap <= allowance)
+		let reference: RealDecimal128 = try #require(RealDecimal128("0.8414709848078965066525023216302990"))
+		#expect(sine == reference)
+		// A Double result converted with `init(shortest:)` prints at most 17 digits.
 		let digits: Int = sine.description.filter { $0.isNumber }.count
-		#expect(digits <= 18, "sin(1) printed as \(sine)")
-		// It is not the 34-digit value, and the test would not notice if it claimed to be.
-		#expect(sine != reference)
+		#expect(digits >= 33, "sin(1) printed as \(sine)")
 	}
 }
 #endif

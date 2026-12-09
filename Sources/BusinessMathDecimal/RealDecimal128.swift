@@ -15,9 +15,10 @@ import Numerics
 /// ```
 ///
 /// Arithmetic, comparison, rounding and square roots are correctly rounded to 34 significant
-/// digits. The exponential, logarithmic, power, root and hyperbolic functions are computed
-/// in decimal too, each within a few units in the last place. The trigonometric functions,
-/// `erf`, `erfc`, `gamma` and `logGamma` are computed in `Double` and carry about 16 digits.
+/// digits. Every elementary function of `Real` is computed in decimal too, none through `Double`:
+/// the exponential, logarithmic, power, root and hyperbolic functions each within a few units in
+/// the last place, and `erf`, `erfc`, `gamma`, `logGamma` and the seven trigonometric functions
+/// correctly rounded in every argument their committed sweeps sampled.
 /// Each function's documentation states its accuracy.
 ///
 /// Build values from integers, from quotients of integers, or from text. A `Double` that

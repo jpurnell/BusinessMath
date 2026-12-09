@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Sweep RealDecimal128's twenty math functions against mpmath, and report the worst errors.
+"""Sweep RealDecimal128's twenty-eight math functions against mpmath, and report the worst errors.
 
     python3 -m venv .venv && .venv/bin/pip install -r requirements-decimal.txt
     source ~/.swiftly/env.sh                        # a Swift 6.4 toolchain on PATH
@@ -51,7 +51,8 @@ COUNT = {
     "log10": 10000, "log2": 10000, "exp10": 10000, "pow": 10000, "wholePower": 10000,
     "root": 10000, "sinh": 10000, "cosh": 10000, "tanh": 10000, "asinh": 10000,
     "acosh": 10000, "atanh": 10000, "erf": 10000, "erfc": 10000, "gamma": 10000,
-    "logGamma": 10000,
+    "logGamma": 10000, "exp2": 10000, "sin": 10000, "cos": 10000, "tan": 10000,
+    "asin": 10000, "acos": 10000, "atan": 10000, "atan2": 10000,
 }
 """Arguments per function."""
 
@@ -76,7 +77,18 @@ FUNCTIONS = {
     "erfc": mpmath.erfc,
     "gamma": mpmath.gamma,
     "logGamma": lambda x: mpmath.loggamma(x) if x > 0 else mpmath.log(fabs(mpmath.gamma(x))),
+    "exp2": lambda x: mpf(2) ** x,
+    "sin": mpmath.sin,
+    "cos": mpmath.cos,
+    "tan": mpmath.tan,
+    "asin": mpmath.asin,
+    "acos": mpmath.acos,
+    "atan": mpmath.atan,
+    "atan2": mpmath.atan2,
 }
+
+CIRCULAR = ("sin", "cos", "tan")
+"""Functions whose argument has to be read exactly at a precision that grows with its exponent."""
 
 MAXIMUM = mpf("9.999999999999999999999999999999999e6144")
 OVERFLOW_EDGE = MAXIMUM + mpf("0.5e6111")   # at or above this the correctly rounded result is infinity
@@ -94,8 +106,31 @@ def parse(text):
     return ("finite", mpf(text))
 
 
+def digits_before_point(numeral):
+    """How many digits the numeral has before its decimal point (0 if it is below 1)."""
+    text = numeral.lower().lstrip("-")
+    if "e" in text:
+        mantissa, exponent = text.split("e")
+        return max(int(exponent) + 1, 0)
+    return max(len(text.split(".")[0].lstrip("0")), 0)
+
+
 def reference(name, arguments):
-    """The exact value as ('nan',), ('inf', sign), ('zero',) or ('finite', value)."""
+    """The exact value as ('nan',), ('inf', sign), ('zero',) or ('finite', value).
+
+    The argument of a sine, cosine or tangent is read at a precision that grows with its size:
+    `mpf("9.99e6144")` at 120 digits is the nearest binary number of 400 bits, which is off from
+    the decimal by about 10^6024, and every digit of `sin` of it is wrong. Read at its own size
+    plus 130 digits it is exact to 10^-130 absolute, and mpmath's reduction then needs no help
+    (measured: sin, cos and tan agree to better than 10^-130 relative between precisions of size+130,
+    size+330 and size+700 for eight arguments up to 9.99e6144, and sin² + cos² − 1 is below 10^-6800).
+    """
+    extra = max(digits_before_point(a) for a in arguments) if name in CIRCULAR else 0
+    with mp.workdps(mp.dps + extra):
+        return reference_at_precision(name, arguments)
+
+
+def reference_at_precision(name, arguments):
     try:
         value = FUNCTIONS[name](*[mpf(a) for a in arguments])
     except (ValueError, ZeroDivisionError):
@@ -159,7 +194,7 @@ def sweep(binary, name):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    parser.add_argument("--only", help="comma-separated function names (default: all twenty)")
+    parser.add_argument("--only", help="comma-separated function names (default: all twenty-eight)")
     parser.add_argument("--bin", help="a built decimal-sweep (default: build it)")
     parser.add_argument("--worst", type=int, default=0,
                         help="also print the N largest-error arguments per function")

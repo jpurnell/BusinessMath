@@ -63,7 +63,7 @@ struct DecimalSweepDrawsTests {
 	@Test("The same seed and count give byte-identical lines, and another seed does not")
 	func sweepsRepeat() throws {
 		guard #available(anyAppleOS 26.0, *) else { return }
-		for function in ["exp", "pow", "gamma", "logGamma", "wholePower"] {
+		for function in ["exp", "pow", "gamma", "logGamma", "wholePower", "sin", "atan2", "exp2"] {
 			let first = try #require(SweepCases.lines(function: function, seed: 11, count: 60))
 			let second = try #require(SweepCases.lines(function: function, seed: 11, count: 60))
 			let other = try #require(SweepCases.lines(function: function, seed: 12, count: 60))
@@ -72,10 +72,10 @@ struct DecimalSweepDrawsTests {
 		}
 	}
 
-	@Test("Every one of the twenty functions has regions and evaluates")
+	@Test("Every one of the twenty-eight functions has regions and evaluates")
 	func everyFunctionIsCovered() throws {
 		guard #available(anyAppleOS 26.0, *) else { return }
-		#expect(SweepCases.functionNames.count == 20)
+		#expect(SweepCases.functionNames.count == 28)
 		for function in SweepCases.functionNames {
 			let regions = SweepCases.strata(for: function)
 			#expect(!regions.isEmpty, "\(function) has no regions")

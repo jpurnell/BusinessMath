@@ -36,6 +36,18 @@ method, because that is where it can be wrong while a sample of ordinary values 
   negative integers, where the reflection formula meets a pole; out to 2124.5, where `gamma`
   overflows, and to 1e6140 for `logGamma`.
 
+- `sin`, `cos`, `tan`: arguments from 1e-6100 to 9.99e6144, either side of 0.5 (where the reduction
+  starts) and of odd multiples of pi/4, and, at every one of 19 exponents from 1e-33 to 1e6111, the
+  decimal128 values nearest to a multiple of pi/2: 34-digit mantissas M for which M * 10^e * 2/pi is
+  closest to a whole number, found from the continued fraction of 10^e * 2/pi (`near_half_pi`). Those
+  lose every digit but a few in the reduction, and the first reduction attempt does not carry enough.
+  Their references are computed at a precision that grows with the exponent: an argument of 6000
+  digits read at 90 would not be the argument.
+- `asin`, `acos`: down to 1e-6100, within 1e-33 of 1 and of -1, and where the inverse tangent's own
+  argument crosses 0.05. `atan`: tiny to 1e6144, either side of 1. `atan2`: the four quadrants and
+  ratios from 1e-12000 to 1e12000; its first argument is the y coordinate and its second the x.
+- `exp2`: out to the overflow edge near 20409 and the underflow edge near -22000.
+
 A value below 1e-6143 is subnormal in decimal128, which keeps fewer than 34 digits, so it is
 rounded to a multiple of 1e-6176; a value that rounds to zero is left out.
 
@@ -48,11 +60,16 @@ entries are the three largest errors of the committed, reproducible sweep
 sample of a few dozen does not reach those, and the test's ceilings are only as honest as the worst
 case the fixture contains.
 
+`exp2`, `sin`, `cos`, `tan`, `asin`, `acos`, `atan` and `atan2` have `WORST` entries from the same sweep run after they
+were computed in decimal (`WORST.update` below), except that `exp2`'s are the old `pow(2, x)` implementation's worst
+arguments, kept because they are known to be hard.
+
 Every random choice comes from the `decimal-sweep draws` executable (see `decimal_sweep_tool.py`),
 seeded with the literal `SEED` below, so a regeneration that changes nothing produces no diff.
 """
 
 import hashlib
+from fractions import Fraction
 import json
 import sys
 from pathlib import Path
@@ -79,6 +96,16 @@ OUTPUT = (Path(__file__).resolve().parents[2]
 KERNEL_OUTPUT = OUTPUT.with_name("decimalKernels.json")
 
 
+def _exact_scaled(magnitude, quantum):
+    """`magnitude / 10^quantum` as an exact fraction, if `magnitude` is a binary number whose
+    digits all fit (always true of an mpf); `None` for a value mpmath could only approximate."""
+    sign, mantissa, exponent, _ = magnitude._mpf_
+    if not mantissa:
+        return None
+    exact = Fraction(mantissa) * (Fraction(2) ** exponent)
+    return exact / (Fraction(10) ** quantum)
+
+
 def _rounded(value):
     """`value` rounded half to even to 34 significant digits, or to a multiple of 1e-6176 if
     that is coarser, as `<digits>e<exponent>`; `None` if it rounds to zero."""
@@ -95,7 +122,16 @@ def _rounded(value):
     fraction = scaled - whole
     distance = abs(fraction - mpf("0.5"))
     if distance < mpf(10) ** -20:
-        raise ValueError(f"{value} is too close to a rounding boundary to settle at 90 digits")
+        # Either a transcendental value that happens to sit near a boundary, which 90 digits cannot
+        # settle, or an exact tie (2^-50 has 35 digits and ends in 5), which is settled exactly: the
+        # value is a binary fraction, and half to even is the rule.
+        exact = _exact_scaled(magnitude, quantum)
+        if exact is None or exact - int(exact) != Fraction(1, 2):
+            raise ValueError(f"{value} is too close to a rounding boundary to settle at 90 digits")
+        whole = int(exact)
+        if whole % 2 == 1:
+            whole += 1
+        fraction = mpf(0)
     if fraction > mpf("0.5"):
         whole += 1
     if whole == 0:
@@ -297,6 +333,17 @@ WORST = {
     "logGamma": [("8.514027410452266446169299749969772e-2",), ("1.441001127168645340680295978686743e3",), ("-7.000000000000000000000100000000000e1",), ("-3.582287114365319872913104210654933e-1",), ("-69.06277093668652543760337577291583",), ("-79.77658080",), ("60.86418417517195651391284614292079",)],
 }
 
+WORST.update({
+    "exp2": [("-50",), ("20413.24128405977929127813609047235",), ("20409.90812239135652319741825015943",)],
+    "sin": [("-2.878947510660085217441343649552762e+2438",), ("-3.15e+3",), ("633.0427979265043127533028456126096",), ("-9.491010104020454276386693332402059e+2428",)],
+    "cos": [("5242.372814091605718604594821454769",), ("80700042.99259522497288762511916326",), ("739208.9514631786251227370216428267",), ("594.5464096918683703790552602856461",)],
+    "tan": [("-17915335.80175178223076436634282610",), ("1266.061839396686675100445283461640",), ("0.393748",), ("19448.40553886858278574781707680987",)],
+    "asin": [("0.7048783341656381198776951010976756",), ("-0.7052362362629356909071705884715549",), ("0.7080068220529808214172779768511542",), ("0.100298823354",)],
+    "acos": [("-0.7071139441782409441272665426582371",), ("0.7082910365526109423292356522340586",), ("-0.7007666142990555240054328512586902",), ("-0.1703630621155493250632560625797127",)],
+    "atan": [("0.100427979791",), ("-539.11",), ("7.244237244484585575658146332512771",), ("-451.93",)],
+    "atan2": [("-1.450696045295728458561290915548552", "3.416835049441061589942555381049760",), ("-0.696", "-5.0e+2",), ("-9.285300626057267411522781943460313", "5.204388973718255585228024242624021",), ("-41.73020901955906077099184275792400", "1232.778507121138002687319813941356",)],
+})
+
 SINE_PI_OFFSETS = ["1e-33", "-1e-33", "1e-20", "-1e-20", "1e-9", "-1e-9", "0.001", "-0.001"]
 
 KERNEL_ARGUMENTS = {
@@ -313,6 +360,217 @@ KERNEL_ARGUMENTS = {
     "cosineSeries": ([(_random(-30, -2),) for _ in range(N)] + [(_between("0.01", "1"),) for _ in range(2 * N)]
                      + [("1",), ("0.5",), ("0.9999999999999999999999999999999999",)]),
 }
+
+# The functions below were added after the ones above, and their draws come after the kernels' so that
+# adding them moved no earlier argument: the stream is shared, and each draw advances it.
+
+HALF_PI = "1.570796326794896619231321691639751"
+QUARTER_PI = "0.7853981633974483096156608458198757"
+
+
+def _just_under_one(k_low, k_high):
+    """`1 - d * 10^-k`, a point just under 1, signed by a coin."""
+    k = RNG.integer(k_low, k_high)
+    d = RNG.integer(1, 9)
+    value = 1 - mpf(d) * mpf(10) ** -k
+    text = mpmath.nstr(value, 34, strip_zeros=False)
+    return "-" + text if RNG.coin() else text
+
+
+def _beside_multiple(unit, k_low, k_high, odd=False):
+    """`k * unit` for k in [k_low, k_high] (odd if asked), moved by -3..3 units in the last place,
+    and signed by a coin, as a 34-digit numeral."""
+    k = RNG.integer(k_low, k_high)
+    if odd and k % 2 == 0:
+        k += 1
+    j = RNG.integer(-3, 3)
+    product = mpf(k) * mpf(unit)
+    exponent = int(mpmath.floor(mpmath.log10(product)))
+    ulp = mpf(10) ** (exponent - 33)
+    value = mpf(mpmath.nstr(product, 34, strip_zeros=False)) + j * ulp
+    text = mpmath.nstr(value, 34, strip_zeros=False)
+    return "-" + text if RNG.coin() else text
+
+
+def near_half_pi(exponent):
+    """The 34-digit mantissas M for which M * 10^exponent lies nearest a multiple of pi/2.
+
+    M * 10^exponent / (pi/2) = M * alpha with alpha = 10^exponent * 2/pi, so M * 10^exponent is near a
+    multiple of pi/2 exactly when M * alpha is near a whole number. The convergents p/q of alpha's
+    continued fraction are the best such approximations (|q * alpha - p| < 1/q_next), and a convergent
+    below 10^34 is scaled up by the largest whole factor that keeps it below 10^34, which multiplies
+    its distance by the same factor. The three nearest are returned, nearest first, as
+    (numeral, distance from the multiple in units of pi/2). Deterministic: no random draw.
+    """
+    candidates = []
+    with mp.workdps(max(exponent, 0) + 400):
+        alpha = mpf(10) ** exponent * 2 / mp.pi
+        numerator, denominator = int(mpmath.floor(alpha * mpf(10) ** 300)), 10 ** 300
+        h1, k1, h2, k2 = 1, 0, 0, 1
+        for _ in range(400):
+            if denominator == 0:
+                break
+            quotient, remainder = divmod(numerator, denominator)
+            h1, k1, h2, k2 = quotient * h1 + h2, quotient * k1 + k2, h1, k1
+            if k1 >= 10 ** 34:
+                break
+            numerator, denominator = denominator, remainder
+            factor = (10 ** 34 - 1) // k1
+            mantissa = k1 * factor
+            if mantissa >= 10 ** 33:
+                distance = abs(mpf(mantissa) * alpha - mpf(h1) * factor)
+                candidates.append((distance, mantissa))
+    candidates.sort()
+    seen, out = set(), []
+    for distance, mantissa in candidates:
+        if mantissa in seen:
+            continue
+        seen.add(mantissa)
+        out.append((f"{mantissa}e{exponent}", distance))
+        if len(out) == 3:
+            break
+    return out
+
+
+def hardest_exponents(count=6):
+    """The exponents e, from -33 to 6111, at which some 34-digit M puts M * 10^e nearest to a multiple
+    of pi/2, found by scanning every exponent with exact integer arithmetic (no random draw).
+
+    For each exponent the continued fraction of alpha = 10^e * 2/pi is expanded as `near_half_pi`
+    does, but on the integer `10^e * 2/pi * 10^300`; a convergent p/q below 10^34, scaled by the
+    largest factor that keeps it below 10^34, is at distance factor * |q * alpha - p| from a whole
+    number. Returns [(distance, exponent)] nearest first: the exponents for which a reduction that
+    carries only a fixed margin of extra digits fails soonest.
+    """
+    scale = 10 ** 300
+    with mp.workdps(6800):
+        big = int(mpmath.floor(2 / mp.pi * mpf(10) ** 6700))
+    found = []
+    for exponent in range(-33, 6112):
+        if exponent >= 0:
+            alpha = (big * 10 ** exponent * scale) // 10 ** 6700
+        else:
+            alpha = (big * scale) // (10 ** 6700 * 10 ** -exponent)
+        numerator, denominator = alpha, scale
+        h1, k1, h2, k2 = 1, 0, 0, 1
+        best = None
+        for _ in range(400):
+            if denominator == 0:
+                break
+            quotient, remainder = divmod(numerator, denominator)
+            h1, k1, h2, k2 = quotient * h1 + h2, quotient * k1 + k2, h1, k1
+            if k1 >= 10 ** 34:
+                break
+            numerator, denominator = denominator, remainder
+            factor = (10 ** 34 - 1) // k1
+            if k1 * factor < 10 ** 33:
+                continue
+            distance = Fraction(factor * abs(k1 * alpha - h1 * scale), scale)
+            if best is None or distance < best:
+                best = distance
+        if best is not None:
+            found.append((best, exponent))
+    found.sort()
+    return found[:count]
+
+
+NEAR_HALF_PI_EXPONENTS = [-33, -30, -20, -10, -1, 0, 1, 2, 5, 10, 20, 40, 100, 300, 1000, 2500, 4000, 6000, 6111]
+
+
+def _near_half_pi_arguments():
+    """Every near-multiple above, the first of each exponent also negated, at the chosen exponents
+    and at the six exponents (of all 6,145) where the nearest one is nearest."""
+    arguments = []
+    for exponent in NEAR_HALF_PI_EXPONENTS + [e for _, e in hardest_exponents(6)]:
+        for position, (numeral, _) in enumerate(near_half_pi(exponent)):
+            digits, power = numeral.split("e")
+            text = f"{digits[0]}.{digits[1:]}e{int(power) + 33}"
+            arguments.append((text,))
+            if position == 0:
+                arguments.append(("-" + text,))
+    return arguments
+
+
+def _circular_arguments():
+    return ([(_random(-6100, -20, sign=0),) for _ in range(N)]
+            + [(_random(-20, -1, sign=0),) for _ in range(N)]
+            + [(_between("0.5", "10") if RNG.coin() else "-" + _between("0.5", "10"),) for _ in range(N)]
+            + [(_random(1, 5, sign=0),) for _ in range(12)]
+            + [(_random(6, 299, sign=0),) for _ in range(12)]
+            + [(_random(300, 6144, sign=0),) for _ in range(N)]
+            + [(_short(-2, 3, 0),) for _ in range(12)]
+            + [(_near("0.5"),) for _ in range(12)]
+            + [(_beside_multiple(QUARTER_PI, 1, 999, odd=True),) for _ in range(N)]
+            + [(_beside_multiple(HALF_PI, 1, 1000),) for _ in range(N)]
+            + [(_beside_multiple(HALF_PI, 1, 100000000),) for _ in range(N)]
+            + [("0.5",), ("1",), ("2",), ("3",), ("10",), ("100",), ("1e22",), ("6.283185307179586476925286766559006",),
+               ("1.570796326794896619231321691639751",), ("3.141592653589793238462643383279503",),
+               ("1e-6176",), ("-1e-6176",), ("9.999999999999999999999999999999999e6144",),
+               ("-9.999999999999999999999999999999999e6144",)]
+            + _near_half_pi_arguments())
+
+
+def _inverse_circular_arguments():
+    return {
+        "exp2": ([(_random(-30, 0, sign=0),) for _ in range(N)]
+                 + [(_between("-22000", "20500"),) for _ in range(N)]
+                 + [(_short(-2, 3, 0),) for _ in range(12)]
+                 + [(str(RNG.integer(-400, 400)),) for _ in range(12)]
+                 + [(_between("20400", "20420"),) for _ in range(12)]
+                 + [("0.5",), ("-0.5",), ("20409",), ("-1074",), ("20409.5",)]),
+        "asin": ([(_random(-6100, -5, sign=0),) for _ in range(N)]
+                 + [(_between("-0.5", "0.5"),) for _ in range(N)]
+                 + [(_between("0.5", "1"),) for _ in range(12)]
+                 + [(_just_under_one(1, 33),) for _ in range(N)]
+                 + [(_near("0.0998"),) for _ in range(12)]
+                 + [(_near("0.7071067811865475244008443621048490"),) for _ in range(12)]
+                 + [(_short(-2, 0, 0),) for _ in range(12)]
+                 + [("1",), ("-1",), ("0.5",), ("-0.5",), ("0.9999999999999999999999999999999999",),
+                    ("-0.9999999999999999999999999999999999",)]),
+        "acos": ([(_random(-6100, -5, sign=0),) for _ in range(N)]
+                 + [(_between("-0.5", "0.5"),) for _ in range(N)]
+                 + [(_between("0.5", "1"),) for _ in range(12)]
+                 + [(_just_under_one(1, 33),) for _ in range(N)]
+                 + [(_near("0.0998"),) for _ in range(12)]
+                 + [(_near("0.7071067811865475244008443621048490"),) for _ in range(12)]
+                 + [(_short(-2, 0, 0),) for _ in range(12)]
+                 + [("1",), ("-1",), ("0.5",), ("-0.5",), ("0.9999999999999999999999999999999999",),
+                    ("-0.9999999999999999999999999999999999",)]),
+        "atan": ([(_random(-6100, -20, sign=0),) for _ in range(N)]
+                 + [(_between("-1", "1"),) for _ in range(N)]
+                 + [(_random(0, 1, sign=0),) for _ in range(12)]
+                 + [(_random(2, 29, sign=0),) for _ in range(12)]
+                 + [(_random(30, 6144, sign=0),) for _ in range(N)]
+                 + [(_short(-3, 3, 0),) for _ in range(12)]
+                 + [(_near("1"),) for _ in range(12)]
+                 + [(_near("0.05"),) for _ in range(6)] + [(_near("0.1003"),) for _ in range(6)]
+                 + [(_near("0.4142135623730950488016887242096981"),) for _ in range(6)]
+                 + [("1",), ("-1",), ("0.05",), ("1e6144",), ("-9.999999999999999999999999999999999e6144",)]),
+    }
+
+
+ARGUMENTS.update(_inverse_circular_arguments())
+ARGUMENTS.update({name: _circular_arguments() for name in ("sin", "cos", "tan")})
+
+
+def _atan2_arguments():
+    pairs = ([(_random(-3, 3, sign=0), _random(-3, 3, sign=0)) for _ in range(N)]
+             + [(_random(-6000, 6000, sign=0), _random(-6000, 6000, sign=0)) for _ in range(N)]
+             + [(_random(0, 0, sign=0), _random(0, 0, sign=0)) for _ in range(12)])
+    for _ in range(12):
+        x = _random(-5, 5, sign=0)
+        pairs.append((_numeral(mpf(x) * (1 + mpf(RNG.integer(-10 ** 6, 10 ** 6)) / mpf(10) ** 8)), x))
+    pairs += ([(_random(-6170, -100, sign=0), _random(0, 3, sign=0)) for _ in range(12)]
+              + [(_random(0, 3, sign=0), _random(-6170, -100, sign=0)) for _ in range(12)]
+              + [(_short(-2, 2, 0), _short(-2, 2, 0)) for _ in range(12)]
+              + [("1", "1"), ("1", "-1"), ("-1", "1"), ("-1", "-1"), ("1", "1e6144"), ("1e6144", "1"),
+                 ("1e-6176", "1"), ("1", "1e-6176"), ("1e-6176", "-1e6144"), ("-1e-6176", "-1e6144"),
+                 ("3", "4"), ("-3", "4"), ("3", "-4"), ("-3", "-4")])
+    return pairs
+
+
+ARGUMENTS["atan2"] = _atan2_arguments()
+
 
 KERNELS = {
     "sinPi": mpmath.sinpi,
@@ -341,7 +599,25 @@ FUNCTIONS = {
     "erfc": mpmath.erfc,
     "gamma": mpmath.gamma,
     "logGamma": lambda x: mpmath.loggamma(x) if x > 0 else mpmath.log(abs(mpmath.gamma(x))),
+    "exp2": lambda x: mpf(2) ** x,
+    "sin": mpmath.sin,
+    "cos": mpmath.cos,
+    "tan": mpmath.tan,
+    "asin": mpmath.asin,
+    "acos": mpmath.acos,
+    "atan": mpmath.atan,
+    "atan2": mpmath.atan2,
 }
+
+CIRCULAR = ("sin", "cos", "tan")
+
+
+def _digits_before_point(numeral):
+    """How many digits the numeral has before its decimal point (0 if it is below 1)."""
+    text = numeral.lower().lstrip("-")
+    if "e" in text:
+        return max(int(text.split("e")[1]) + 1, 0)
+    return max(len(text.split(".")[0].lstrip("0")), 0)
 
 
 def kernels():
@@ -366,16 +642,18 @@ def kernels():
 def main():
     cases = []
     for name, arguments in ARGUMENTS.items():
-        for argument in arguments + WORST[name]:
-            try:
-                value = FUNCTIONS[name](*[mpf(a) for a in argument])
-            except (ValueError, ZeroDivisionError):
-                continue
-            if isinstance(value, mpmath.mpc) or not mpmath.isfinite(value) or value == 0:
-                continue
-            if abs(value) > mpf("9.999999999999999999999999999999999e6144"):
-                continue
-            rounded = _rounded(value)
+        for argument in arguments + WORST.get(name, []):
+            extra = max(_digits_before_point(a) for a in argument) if name in CIRCULAR else 0
+            with mp.workdps(90 + extra):
+                try:
+                    value = FUNCTIONS[name](*[mpf(a) for a in argument])
+                except (ValueError, ZeroDivisionError):
+                    continue
+                if isinstance(value, mpmath.mpc) or not mpmath.isfinite(value) or value == 0:
+                    continue
+                if abs(value) > mpf("9.999999999999999999999999999999999e6144"):
+                    continue
+                rounded = _rounded(value)
             if rounded is None:
                 continue
             case = {"function": name, "x": argument[0], "value": rounded}

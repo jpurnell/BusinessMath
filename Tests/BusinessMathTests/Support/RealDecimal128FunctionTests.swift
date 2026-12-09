@@ -59,7 +59,9 @@ struct RealDecimal128FunctionTests {
 		("log10", 1, 48), ("log2", 1, 48), ("exp10", 1, 36), ("pow", 2, 80),
 		("wholePower", 1, 84), ("root", 2, 48), ("sinh", 1, 60), ("cosh", 0, 36),
 		("tanh", 2, 60), ("asinh", 5, 48), ("acosh", 3, 72), ("atanh", 4, 60),
-		("erf", 0, 130), ("erfc", 0, 170), ("gamma", 0, 385), ("logGamma", 0, 435)
+		("erf", 0, 130), ("erfc", 0, 170), ("gamma", 0, 385), ("logGamma", 0, 435),
+		("exp2", 0, 87), ("sin", 0, 334), ("cos", 0, 334), ("tan", 0, 334),
+		("asin", 0, 128), ("acos", 0, 125), ("atan", 0, 147), ("atan2", 0, 125)
 	]
 
 	@available(anyAppleOS 26.0, *)
@@ -84,6 +86,17 @@ struct RealDecimal128FunctionTests {
 		case "erfc": return RealDecimal128.erfc(x)
 		case "gamma": return RealDecimal128.gamma(x)
 		case "logGamma": return RealDecimal128.logGamma(x)
+		case "exp2": return RealDecimal128.exp2(x)
+		case "sin": return RealDecimal128.sin(x)
+		case "cos": return RealDecimal128.cos(x)
+		case "tan": return RealDecimal128.tan(x)
+		case "asin": return RealDecimal128.asin(x)
+		case "acos": return RealDecimal128.acos(x)
+		case "atan": return RealDecimal128.atan(x)
+		case "atan2":
+			// `x` holds the y coordinate and `y` the x coordinate, the order mpmath's atan2 takes.
+			guard let horizontal = RealDecimal128(second) else { return nil }
+			return RealDecimal128.atan2(y: x, x: horizontal)
 		case "pow":
 			guard let y = RealDecimal128(second) else { return nil }
 			return RealDecimal128.pow(x, y)

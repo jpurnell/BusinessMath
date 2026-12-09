@@ -123,6 +123,36 @@ extension DecimalMath {
 		return (wide.negative ? two - tail : tail).decimal128()
 	}
 
+	// MARK: exp2
+
+	/// The largest `|x|` for which `2^x` can be a finite nonzero value: 2^20414 is above the type's
+	/// largest value, and 2^-22000 is under half its smallest subnormal.
+	static let exp2Limit: Int = 22_000
+
+	/// `2^x`, correctly rounded.
+	///
+	/// A whole `x` is formed exactly: `2^n` by repeated squaring, and `2^-n` as `5^n × 10^-n`, which
+	/// is exact while it has 100 digits or fewer, so the cases where the exact value is a tie at
+	/// 35 digits (`2^-50` ends in a 5 there) round half to even and not by a stray digit. A
+	/// fractional `x` is `e^(x·ln 2)` in 100 digits, whose value is never a tie. Either way the
+	/// result is rounded once, to 34 digits, and overflow and underflow are the rounding's own.
+	static func exp2(_ x: Decimal128) -> Decimal128 {
+		if x.isNaN { return x }
+		if x.isInfinite { return x.sign == .minus ? 0 : Decimal128.infinity }
+		if x.isZero { return 1 }
+		if x > Decimal128(exp2Limit) { return Decimal128.infinity }
+		if x < Decimal128(-exp2Limit) { return 0 }
+		guard let wide = Wide(x) else { return Decimal128.nan }
+		if isWhole(x), let n = Int(exactly: x) {
+			let exponent: Int = Swift.abs(n)
+			let base: Wide = n < 0 ? Wide(Int(5)) : Wide(Int(2))
+			let power: Wide = Wide.power(base, exponent)
+			return (n < 0 ? power.scaled(byPowerOfTen: -exponent) : power).decimal128()
+		}
+		guard let value = Wide.exp(wide * WideConstants.ln2) else { return Decimal128.nan }
+		return value.decimal128()
+	}
+
 	// MARK: sin(πx)
 
 	/// The exact reduction behind `sin(πx)` for a finite non-integer `x`: the sign of `sin(πx)`,
@@ -151,9 +181,10 @@ extension DecimalMath {
 	/// The reduction is exact (``reduceSinPi(_:)``), the product with π is formed in 100 digits,
 	/// and the sine is ``Fixed38/sineSeries(_:)``, which gives `sin(t)/t` to 38 digits. So the
 	/// result is relative-accurate to about 10^-37 however close `x` is to an integer, which is
-	/// within one unit in the last place of 34 digits. Internal: the public `sin` of
-	/// `RealDecimal128` stays in `Double`; this is the groundwork for moving it, and it is
-	/// tested directly against mpmath.
+	/// within one unit in the last place of 34 digits. Internal, and called by no production
+	/// code: the public `sin` is computed in `Wide` (see `WideTrigonometry.swift`), whose 100-digit
+	/// series this 38-digit one was too coarse to match. It is kept, and tested directly against
+	/// mpmath, because `Fixed38.sineSeries` underneath it is the only 38-digit sine.
 	static func sinPi(_ x: Decimal128) -> Decimal128 {
 		if x.isNaN || x.isInfinite { return Decimal128.nan }
 		guard let parts = reduceSinPi(x) else { return x.isFinite ? 0 : Decimal128.nan }
