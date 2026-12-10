@@ -457,6 +457,42 @@ three runs; the minimum of the three runs' minimums, ns per call, loop overhead 
 | `Bond.yieldToMaturity`, 10 years semiannual (price at a yield, then solve) | 1,011,768 | 1,725,571 | 1.7x |
 | `AmortizingBond.yieldToMaturity`, 10 annual instalments | 2,619,841 | 3,589,828 | 1.4x |
 
+#### After: `regularizedIncompleteBeta` and `regularizedLowerIncompleteGamma` (commit 2)
+
+**What was wrong.** Each expansion stopped at a tolerance of `powerOfTwo(-52)` (2.2e-16, `Double`'s epsilon, whatever `T` is)
+and at the literal 200 terms. In decimal, 15.5 to 16.3 digits. The cap is also a silent hazard in `Double`: for `P(3000, 3000)`
+the series needs 466 terms for 16 digits and the old code returned its 200-term sum, a probability wrong in the third
+digit (the new test `IncompleteFunctionConvergenceTests` fails on the old code for this reason; the continued fraction for `I_x(a, b)` was less sensitive,
+and the beta cases there pass before and after).
+
+**What changed.** The tolerance is `T.ulpOfOne` (identical to `powerOfTwo(-52)` for `Double`, so `Double` stops where it did); the
+tiny-denominator guard is `ulpOfOne²`; the cap is `(200 + 16 sqrt(shape)) × ceil(bits of T / 52)`
+(`iterationBudget.swift`: 360 up to a shape of 100 in `Double`, 1,080 in `RealDecimal128`, and the square-root growth
+beyond, clamped at ten million). The growth is the series' own: its terms fall like `exp(-n²/2a)`, so `10^-D` takes
+`sqrt(2 a D ln 10)` terms, `8.6 sqrt(a)` at 16 digits and `12.5 sqrt(a)` at 34, against the budget's 16 and 48. Running into the cap
+no longer returns the partial value: `regularizedIncompleteBeta` throws `BusinessMathError.calculationFailed` naming the function, and
+`regularizedLowerIncompleteGamma` and `regularizedUpperIncompleteGamma` return NaN (their existing convention for an unanswerable call). Nothing
+else changed: **no remedy was needed for slow convergence in decimal.** The beta's continued fraction already works on the smaller of the two
+tails by the symmetry `I_x(a, b) = 1 - I_{1-x}(b, a)` at `x > (a+1)/(a+b+2)`, and the gamma already switches between series
+and continued fraction at `x = a + 1`; both are the method of Numerical Recipes (§6.2 `gser`/`gcf`, §6.4 `betacf`/`betai`). Boost's `ibeta` and `gamma_p`
+use more expansions (and a Lanczos approximation for the prefactor); they were not followed, and the table says why that was not needed.
+
+AFTER, `RealDecimal128`, same seed and arguments as BEFORE (`sweep_decimal_solvers.py`; "ulps" are of the result):
+
+| Solver (cases) | Worst error, ulps | Worst relative error | Digits right | Failed | Before |
+|---|---:|---:|---:|---:|---:|
+| `regularizedIncompleteBeta` (1,200) | 1.0e4 | 1.1e-30 | 29.95 | 0 | 15.65 |
+| `regularizedLowerIncompleteGamma` (1,200) | 2.0e3 | 4.6e-31 | 30.34 | 0 | 15.53 |
+
+By region, digits right (before in brackets): beta 31.7 for a, b under 10 (16.3), 30.1 for shapes of 10 to 200 near the mean (16.4), 30.8 in the
+left tail (19.4), 33.6 in the right tail (20.6), 30.0 for Student t shapes (15.7), 31.0 for shapes under 0.5 (16.3); gamma 31.9 (16.3), 30.3 (15.5), 30.9 (16.3), 34.2 (18.5), 30.9 for
+chi-squared shapes (15.7), 30.8 at the hand-over (15.6). **Nothing reaches 34 digits, and the reason is measured, not guessed:** the worst regions are the ones with the largest shapes and
+the smallest `x`, where the log-space prefactor `a log x + b log(1-x) - log B(a, b)` (or `a log x - x - log Γ(a)`) is a quantity of a few hundred formed from
+correctly rounded 34-digit logarithms, and an error of one unit in the last place of a quantity of size `M` is `M × 1e-34` relative in the result: 1e-31 at `M` of 1,000. The fixture adds shapes of 100,000, where that is 9.5e-28. A fix would form the prefactor with
+guard digits (as `erf` and `gamma` here do in `Wide`) or by Boost's Lanczos-based power terms; not done. The upper-tail complement of a result near one
+(`1 - result`) is limited by the rounding of the result itself (`1e-34 / (1 - result)`: 1e-15 when `1 - result` is 1e-19), not by the algorithm; `regularizedUpperIncompleteGamma` is
+the function to call for it, and the beta has no counterpart (call it with the arguments swapped).
+
 ### What is not done
 
 - **Not all correctly rounded.** IEEE 754 recommends correct rounding. `erf`, `erfc`, `gamma`, `logGamma`, `exp2`, `expMinusOne`

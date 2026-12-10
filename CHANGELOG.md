@@ -11,6 +11,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### [Unreleased]
 
+**`regularizedIncompleteBeta`, `regularizedLowerIncompleteGamma` and `regularizedUpperIncompleteGamma` iterate to the precision of their type, and an expansion that does not converge no longer returns its last partial value.** They
+stopped at `powerOfTwo(-52)` and at 200 terms whatever `T` was, so `RealDecimal128` agreed with mpmath to 15.5 to 16.3 digits. The tolerance is now `T.ulpOfOne`
+(the same number for `Double`) and the cap is derived from the type and the shape (`200 + 16 sqrt(shape)` terms, times the precision ratio to `Double`; clamped at ten million). Measured by the committed sweep
+(`sweep_decimal_solvers.py`, 1,200 cases each, seed 20261211): beta 29.95 digits worst (was 15.65), gamma 30.34 (was 15.53); the missing four are the log-space prefactor's rounding, see
+`project/plans/DECIMAL_READINESS.md`. **Behaviour changes.** (1) A shape too large for the cap now throws `BusinessMathError.calculationFailed` from the beta and returns NaN from the gamma; before, both returned the 200-term value, which for
+`P(3000, 3000)` was wrong in the third digit. (2) A call that needs more than 200 terms and fewer than the new cap (shapes of a few hundred and up) now returns the converged value. (3) For every `Double` result that converged in under 200 terms
+the arithmetic is the same operations in the same order, so those results are bit-identical; only the tiny-denominator guard moved from 2^-100 to 2^-104, which changes a result only if a Lentz denominator falls between them. Speed in `Double` is 6 to 8% slower for the beta and the gamma, in `RealDecimal128` 4%.
+
 **`decimal-sweep` measures the incomplete beta and gamma, their inverses and both yield-to-maturity solvers in
 `RealDecimal128`, and `bench` times them (measurement only; no library code changed in this entry).** `swift run -c release
 decimal-sweep sweep incompleteBeta|incompleteGamma|inverseBeta|inverseGamma|bondYield|amortizingYield <seed> <count>` prints
