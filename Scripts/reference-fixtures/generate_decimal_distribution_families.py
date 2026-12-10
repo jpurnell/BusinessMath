@@ -320,7 +320,7 @@ CONTINUOUS = {
     "MaxExtreme": (["location", "scale"], [("1", "2"), ("-4", "0.6")], max_extreme),
     "MinExtreme": (["location", "scale"], [("1", "2"), ("-4", "0.6")], min_extreme),
     "Frechet": (["location", "scale", "shape"], [("-1", "2", "3"), ("0", "0.5", "1.4")], frechet),
-    "InverseGaussian": (["mu", "lambda"], [("2", "3"), ("0.5", "10")], inverse_gaussian),
+    "InverseGaussian": (["mu", "lambda"], [("2", "3"), ("0.5", "10"), ("1", "400"), ("2", "5000")], inverse_gaussian),
     "JohnsonSB": (["shape1", "shape2", "min", "max"], [("0.5", "1.2", "-1", "10"), ("-0.7", "0.8", "2", "3")], johnson_sb),
     "JohnsonSU": (["shape1", "shape2", "location", "scale"], [("0.3", "1.4", "1", "2"), ("-1.1", "0.9", "-5", "0.5")], johnson_su),
     "FatigueLife": (["location", "scale", "shape"], [("-1", "2", "0.7"), ("0", "5", "1.8")], fatigue_life),
@@ -538,16 +538,32 @@ TABULATED = {
 }
 
 
+# Further parameter sets for a tabulated family, each there to reach something the first two do not.
+TABULATED_EXTRA = {
+    # A density that is nearly flat across a segment: the weights differ by 1e-10 and 1e-25, so the quadratic that
+    # inverts a segment's CDF is within 1e-10 (and 1e-25) of a line.
+    "General": [{"lower": "0", "upper": "6", "values": "1,3,5", "weights": "1,1.0000000001,1.0000000002"},
+                {"lower": "0", "upper": "6", "values": "1,3,5", "weights": "2,2.0000000000000000000000001,2"}],
+}
+
+
+# Quantile arguments beyond QUANTILE_PROBABILITIES, for the first parameter set only: the exact value of the uniform that the
+# fifth seeded draw of `DoubleSamplingPinTests` (seed 20261210) gives `DistributionGeneral`, whose `Double` answer moved by one
+# unit in the last place when its quantile stopped cancelling (bit pattern 0x3fe738d30e83cb92, printed exactly).
+PIN_QUANTILES = {"General": ["0.7256865771763492123369587716297246515750885009765625"]}
+
+
 def tabulated_cases(name, first, second, builder):
     cases = []
-    for parameters in (first, second):
+    for parameters in (first, second, *TABULATED_EXTRA.get(name, [])):
         pdf, cdf, quantile = builder(parameters)
         points = [eight(quantile(num(q))) for q in TABULATED_PROBABILITIES]
         for text in points:
             x = num(text)
             cases.append({"family": name, "parameters": parameters, "function": "pdf", "argument": text, "value": forty(pdf(x))})
             cases.append({"family": name, "parameters": parameters, "function": "cdf", "argument": text, "value": forty(cdf(x))})
-        for q in QUANTILE_PROBABILITIES:
+        extra = PIN_QUANTILES.get(name, []) if parameters is first else []
+        for q in QUANTILE_PROBABILITIES + extra:
             cases.append({"family": name, "parameters": parameters, "function": "quantile", "argument": q,
                           "value": forty(quantile(num(q)))})
     return cases

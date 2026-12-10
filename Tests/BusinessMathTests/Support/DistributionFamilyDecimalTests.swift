@@ -360,7 +360,7 @@ enum DistributionFamilyDecimal {
 		("Cumul", "quantile", "1e-33"),
 		("General", "pdf", "1e-33"),
 		("General", "cdf", "1e-33"),
-		("General", "quantile", "1e-27"),
+		("General", "quantile", "1e-31"),
 		("Histogram", "pdf", "1e-33"),
 		("Histogram", "cdf", "1e-33"),
 		("Histogram", "quantile", "0"),

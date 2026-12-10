@@ -20,6 +20,11 @@ import Numerics
 /// alone and runs everywhere. What this leaves unproven: that the conversion moved no bit *on Linux*; no
 /// pre-conversion recording exists there.
 ///
+/// **`General` changed on purpose** when its quantile stopped cancelling (see `DistributionGeneral.quantile` and
+/// `Scripts/reference-fixtures/general_quantile_pin_change.py`): the fifth draw moved from `0x401b2940db7ffbbd` to
+/// `...bbe` (0.43 to 0.57 of a unit in the last place from the oracle: one unit apart, the oracle between them) and
+/// `quantile(0.5)` moved by one unit (0.935 to 0.065 of a unit from the oracle). No other pinned value moved.
+///
 /// The values were captured from the code **before** each conversion (the commit that adds this row, with the
 /// type still `Double`-only) and are unchanged by it. A NaN counts as one value, whatever its payload.
 @Suite("Double draws and values of the converted distributions are pinned bit for bit")
@@ -233,7 +238,7 @@ struct DoubleSamplingPinTests {
 	]
 	static let tabulatedRecorded: [String: Pin] = [
 		"Cumul": Pin(first: [0x400312bc26e95e60, 0x40209c4fdb962bfa, 0x400d921c7e732c33, 0x40224699b9ef4cc4, 0x4012376b17afa57a, 0x3ff1748bdaebfa2a], draws: 0xff5d5dd6745fc091, functions: 0x26435cb23847dba2),
-		"General": Pin(first: [0x40122827f6f70d7c, 0x4020f6b44f76e74e, 0x40175da178ac4c43, 0x4021d59a894e4c89, 0x401b2940db7ffbbd, 0x400b34906d6037be], draws: 0xa33437c3c65e2873, functions: 0x17a93d191a13651d),
+		"General": Pin(first: [0x40122827f6f70d7c, 0x4020f6b44f76e74e, 0x40175da178ac4c43, 0x4021d59a894e4c89, 0x401b2940db7ffbbe, 0x400b34906d6037be], draws: 0x5e490866da042546, functions: 0x723c1eddd42a901c),
 		"Histogram": Pin(first: [0x4010ae4fba2b2817, 0x40231162c2c94c18, 0x401c0cc0a6394d50, 0x4023869d7988351c, 0x40203a6ab03ca179, 0x400600156f017d52], draws: 0xd8ffba33a16e1d47, functions: 0xa7d51cba78bc1f48),
 		"Discrete": Pin(first: [0x4000000000000000, 0x4014000000000000, 0x4000000000000000, 0x4014000000000000, 0x4014000000000000, 0x4000000000000000], draws: 0x1175002919a202a5, functions: 0xd09eea499e0f397f),
 		"DiscreteUniform": Pin(first: [0x4000000000000000, 0x4010000000000000, 0x4008000000000000, 0x4010000000000000, 0x4008000000000000, 0x3ff0000000000000], draws: 0xfc53a07a3fca024d, functions: 0x989e694c383047a5),

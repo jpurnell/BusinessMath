@@ -1220,3 +1220,20 @@ the first measurement tripped on one (a relative error of 0.67 in `DistributionH
 | `PercentileParameterisable` fitting for all 51 conformers | `where T == Double` | The fitter's solver and the Monte Carlo engine's `SimulationInput` are `Double` (HANDOFF, "Decisions in force"). |
 
 After this pass `grep -rn "typealias T = Double" Sources/` finds `DistributionMetalog` and `DistributionMomentFit` (rows above) and three documentation examples (`ContinuousDistribution.swift`, `DistributionRandom.swift`, `AsyncOptimization.swift`) that show how to write a conformer.
+
+
+### Defects the conversion left, fixed (2026-12-10)
+
+Three defects noticed (and not changed, because `Double` answers were pinned) while the structs were made generic. Each is fixed; each moves `Double` answers, and the figures are measured by committed tools (`generate_decimal_distribution_families.py` and `generate_decimal_distributions.py` against mpmath at 120 digits; `general_quantile_pin_change.py` for the pin).
+
+| Defect | Cause | Before | After |
+|---|---|---|---|
+| `DistributionInverseGaussian.cdf` for `2λ/μ >= 700` | returned the first term only (a guard against `exp` overflow), dropping `exp(2λ/μ)·Φ(−z)`, which is `exp(−λ(x−μ)²/(2μ²x)) · Φ(−z)e^{z²/2}` and not negligible | worst relative error 5.7e-2 (`Double` and decimal; the "1%" estimate was the value near the median only); quantile 1.3e-3 in `Double` | cdf 6.2e-15 `Double`, 5.0e-33 decimal; quantile 5.4e-13 `Double`, 2.1e-30 decimal (the quantile is a bisection on the cdf, as before) |
+| `DistributionGeneral.quantile` | a fixed `1e-15` flatness threshold, and `(√(s² + 2·rise·target) − s) / rise`, which cancels when the density is nearly flat | `Double` 6.3e-11, decimal 2.0e-28 on near-flat segments | `Double` 1.7e-14, decimal 6.7e-32; the stable form `2·target / (s + √(…))` needs no threshold (at `rise = 0` it is `target / s`) |
+| `nonCentralFCDF` | summed from `j = 0` with `2^-50` and a 500-term cap that ended silently; for `lambda` above about 1,400 the first weight underflows and the answer was 0 | relative error 1.0 | `Double` 6.8e-13, decimal 1.0e-29 over 12 cases (fixture-level; the seeded sweep of the non-central F is not done): mode-first Poisson series, `ulpOfOne / 16`, derived cap, cap reached throws |
+
+The Mills-ratio continued fraction that supplies `Φ(−z)e^{z²/2}` for `z >= 3` had its depth set from the asymptotic error `exp(−2z√(2n))` alone; the first measurement left 1e-29 at `z = 40` in decimal, because at large `z` with few terms the error is `n!/z^(2n)`; the depth now takes both (`L/2` more terms, `L = ln(1/ulpOfOne)`).
+
+**The pinned `Double` values that moved** (`DoubleSamplingPinTests`, `General`): the fifth seeded draw, `0x401b2940db7ffbbd` to `0x401b2940db7ffbbe` (0.43 unit in the last place from the oracle before, 0.57 after: **one unit apart with the oracle between them, and the new value is not the nearer**) and `quantile(0.5)` (0.94 before, 0.07 after). The pin's other quantiles did not move; two of them are far from the oracle for a reason this change does not touch (`needed = p − cumulative[i−1]` subtracts a rounded running sum: 13.9 units at `p = 0.01`, 855 units at `p = 1 − 1e-9`). No inverse Gaussian pin moved (its pinned parameters have `2λ/μ = 3`).
+
+**Two overloads, one label, in other converted types** (the `DistributionChiSquared` shape, found by listing every `init` of the converted distributions): `DistributionStudentT.init?(degreesOfFreedom: T)` and `init?(degreesOfFreedom: Int)`, and `DistributionCumulativeDiscrete.init?(values: [Int], cumulative:)` and `init?(values: [T], cumulative:)`. Unlike the chi-squared, both overloads of each are failable, so the optionality of the result cannot change; what changes is only that an integer literal needs `<Double>` (or a typed array) to pick `T`. `DistributionGamma(r: Int, λ:)` and `DistributionErlang(stages: Int, …)` differ in label from their `T` initialisers.
