@@ -70,25 +70,22 @@ import Numerics
 /// branch rather than dividing by a zero coefficient.
 ///
 /// - SeeAlso: ``DistributionCumul``
-public struct DistributionGeneral: ContinuousDistribution, Sendable {
-
-	/// The numeric type produced by this distribution.
-	public typealias T = Double
+public struct DistributionGeneral<T: Real & Sendable>: ContinuousDistribution, Sendable {
 
 	/// The lower bound of the support.
-	public let lower: Double
+	public let lower: T
 
 	/// The upper bound of the support.
-	public let upper: Double
+	public let upper: T
 
 	/// Knot abscissae, spanning `lower` to `upper`.
-	private let xs: [Double]
+	@usableFromInline let xs: [T]
 
 	/// Normalised density at each knot, so the area under the curve is one.
-	private let densities: [Double]
+	@usableFromInline let densities: [T]
 
 	/// Cumulative probability at each knot. First entry 0, last exactly 1.
-	private let cumulative: [Double]
+	@usableFromInline let cumulative: [T]
 
 	/// Creates a distribution from the shape of its density.
 	///
@@ -101,7 +98,8 @@ public struct DistributionGeneral: ContinuousDistribution, Sendable {
 	/// - Returns: `nil` if the arrays differ in length or are empty, if anything is
 	///   non-finite, if `values` is not strictly increasing or strays outside the
 	///   bounds, if any weight is negative, or if the resulting curve encloses no area.
-	public init?(lower: Double, upper: Double, values: [Double], weights: [Double]) {
+	@inlinable
+	public init?(lower: T, upper: T, values: [T], weights: [T]) {
 		guard lower.isFinite, upper.isFinite, upper > lower else { return nil }
 		guard !values.isEmpty, values.count == weights.count else { return nil }
 		guard values.allSatisfy({ $0.isFinite }), weights.allSatisfy({ $0.isFinite }) else {
@@ -125,40 +123,40 @@ public struct DistributionGeneral: ContinuousDistribution, Sendable {
 		}
 
 		// Trapezoidal area under the unnormalised curve.
-		var area = 0.0
+		var area: T = 0
 		for i in 1..<knotX.count {
-			let span: Double = knotX[i] - knotX[i - 1]
-			let averageHeight: Double = (knotW[i] + knotW[i - 1]) / 2
+			let span: T = knotX[i] - knotX[i - 1]
+			let averageHeight: T = (knotW[i] + knotW[i - 1]) / 2
 			area += span * averageHeight
 		}
 		guard area > 0, area.isFinite else { return nil }
 
 		// `area` is positive, guarded on the line above.
-		let inverseArea: Double = 1 / area
-		let normalised = knotW.map { $0 * inverseArea }
+		let inverseArea: T = 1 / area
+		let normalised: [T] = knotW.map { $0 * inverseArea }
 
 		// One reciprocal per segment; each span is positive because the abscissae
 		// strictly increase and the anchors sit outside them.
-		var spanReciprocals: [Double] = []
+		var spanReciprocals: [T] = []
 		spanReciprocals.reserveCapacity(knotX.count - 1)
 		for i in 1..<knotX.count {
-			let span: Double = knotX[i] - knotX[i - 1]
+			let span: T = knotX[i] - knotX[i - 1]
 			guard span > 0 else { return nil }
 			spanReciprocals.append(1 / span)
 		}
 
-		var running = 0.0
-		var sums: [Double] = [0.0]
+		var running: T = 0
+		var sums: [T] = [0]
 		sums.reserveCapacity(knotX.count)
 		for i in 1..<knotX.count {
-			let span: Double = knotX[i] - knotX[i - 1]
-			let averageHeight: Double = (normalised[i] + normalised[i - 1]) / 2
+			let span: T = knotX[i] - knotX[i - 1]
+			let averageHeight: T = (normalised[i] + normalised[i - 1]) / 2
 			running += span * averageHeight
 			sums.append(running)
 		}
 		// Pin the top. The trapezoids sum to one only to within rounding, and both
 		// `cdf` and `quantile` rely on the last entry being exactly the upper limit.
-		sums[sums.count - 1] = 1.0
+		sums[sums.count - 1] = 1
 
 		self.lower = lower
 		self.upper = upper
@@ -170,33 +168,36 @@ public struct DistributionGeneral: ContinuousDistribution, Sendable {
 
 	/// `1/(xs[i] − xs[i−1])` for each segment, formed in the initialiser beside the
 	/// guard proving each span positive.
-	private let inverseSpans: [Double]
+	@usableFromInline let inverseSpans: [T]
 
 	/// The normalised probability density at `x`, zero outside the support.
-	public func pdf(_ x: Double) -> Double {
+	@inlinable
+	public func pdf(_ x: T) -> T {
 		guard x >= lower, x <= upper else { return 0 }
 		for i in 1..<xs.count where x <= xs[i] {
-			let position: Double = (x - xs[i - 1]) * inverseSpans[i - 1]
-			let rise: Double = densities[i] - densities[i - 1]
+			let position: T = (x - xs[i - 1]) * inverseSpans[i - 1]
+			let rise: T = densities[i] - densities[i - 1]
 			return densities[i - 1] + position * rise
 		}
 		return densities[densities.count - 1]
 	}
 
 	/// P(X ≤ x). Quadratic within each segment, because the density is linear there.
-	public func cdf(_ x: Double) -> Double {
-		guard !x.isNaN else { return Double.nan } // NaN in, NaN out — no point on the line, so no probability. ``ContinuousDistribution/cdf(_:)``
+	@inlinable
+	public func cdf(_ x: T) -> T {
+		guard !x.isNaN else { return T.nan } // NaN in, NaN out — no point on the line, so no probability. ``ContinuousDistribution/cdf(_:)``
 		guard x > lower else { return 0 }
 		guard x < upper else { return 1 }
 
 		for i in 1..<xs.count where x <= xs[i] {
-			let span: Double = xs[i] - xs[i - 1]
-			let t: Double = (x - xs[i - 1]) * inverseSpans[i - 1]
-			let base: Double = densities[i - 1] * t
-			let rise: Double = densities[i] - densities[i - 1]
-			let curve: Double = rise * t * t / 2
-			let added: Double = (base + curve) * span
-			return Swift.min(cumulative[i - 1] + added, 1.0)
+			let span: T = xs[i] - xs[i - 1]
+			let t: T = (x - xs[i - 1]) * inverseSpans[i - 1]
+			let base: T = densities[i - 1] * t
+			let rise: T = densities[i] - densities[i - 1]
+			let riseTimesT: T = rise * t
+			let curve: T = riseTimesT * t / 2
+			let added: T = (base + curve) * span
+			return Swift.min(cumulative[i - 1] + added, 1)
 		}
 		return 1
 	}
@@ -209,38 +210,43 @@ public struct DistributionGeneral: ContinuousDistribution, Sendable {
 	///
 	/// - Parameter p: A probability. Values at or outside the endpoints clamp to the
 	///   bounds, which are finite here.
-	public func quantile(_ p: Double) -> Double {
-		guard !p.isNaN else { return Double.nan } // NaN in, NaN out — no probability, so no value. ``ContinuousDistribution/quantile(_:)``
+	@inlinable
+	public func quantile(_ p: T) -> T {
+		guard !p.isNaN else { return T.nan } // NaN in, NaN out — no probability, so no value. ``ContinuousDistribution/quantile(_:)``
 		guard p > 0 else { return lower }
 		guard p < 1 else { return upper }
 
 		for i in 1..<cumulative.count where p <= cumulative[i] {
-			let needed: Double = p - cumulative[i - 1]
-			let span: Double = xs[i] - xs[i - 1]
-			let startDensity: Double = densities[i - 1]
-			let rise: Double = densities[i] - densities[i - 1]
+			let needed: T = p - cumulative[i - 1]
+			let span: T = xs[i] - xs[i - 1]
+			let startDensity: T = densities[i - 1]
+			let rise: T = densities[i] - densities[i - 1]
 
 			// Solve  startDensity·t + rise·t²/2 = needed/span  for t in [0, 1].
-			let target: Double = needed * inverseSpans[i - 1]
+			let target: T = needed * inverseSpans[i - 1]
 			guard target > 0 else { return xs[i - 1] }
 
-			if abs(rise) < 1e-15 {
+			let flatTolerance: T = T(1) / T(1_000_000_000_000_000)
+			if Swift.abs(rise) < flatTolerance {
 				// Constant density: the segment is a rectangle. The guard makes the
 				// division safe and also catches a zero-density segment, which carries
 				// no mass and so is first reached at its left edge.
 				guard startDensity > 0 else { return xs[i - 1] }
-				let t: Double = target / startDensity
-				return xs[i - 1] + span * Swift.min(t, 1.0)
+				let t: T = target / startDensity
+				return xs[i - 1] + span * Swift.min(t, 1)
 			}
 
 			// (rise/2)·t² + startDensity·t − target = 0
-			let a: Double = rise / 2
-			let discriminant: Double = startDensity * startDensity + 4 * a * target
-			let root: Double = Swift.max(discriminant, 0).squareRoot()
+			let a: T = rise / 2
+			let squaredDensity: T = startDensity * startDensity
+			let scaledA: T = 4 * a
+			let curvature: T = scaledA * target
+			let discriminant: T = squaredDensity + curvature
+			let root: T = Swift.max(discriminant, 0).squareRoot()
 			// `rise` is non-zero: the branch above handles the degenerate case.
 			guard rise != 0 else { return xs[i - 1] }
-			let t: Double = (root - startDensity) / rise
-			let clamped: Double = Swift.min(Swift.max(t, 0), 1)
+			let t: T = (root - startDensity) / rise
+			let clamped: T = Swift.min(Swift.max(t, 0), 1)
 			return xs[i - 1] + span * clamped
 		}
 		return upper

@@ -17,7 +17,7 @@ import Numerics
 ///
 /// ```swift
 /// // Ten horses, four of them diseased; draw three.
-/// if let diseased = DistributionHyperGeometric(draws: 3, successes: 4, population: 10) {
+/// if let diseased = DistributionHyperGeometric<Double>(draws: 3, successes: 4, population: 10) {
 ///     print(diseased.pmf(2))   // 0.3 — exactly two diseased in the sample
 /// }
 /// ```
@@ -53,10 +53,7 @@ import Numerics
 /// are forced: the lower edge is `max(0, draws - (population - successes))`.
 ///
 /// - SeeAlso: ``hypergeometric(total:r:n:x:)``
-public struct DistributionHyperGeometric: DiscreteDistribution, Sendable {
-
-	/// The numeric type produced by this distribution.
-	public typealias T = Double
+public struct DistributionHyperGeometric<T: Real & Sendable>: DiscreteDistribution, Sendable {
 
 	/// The number of items drawn, without replacement. Frontline's `n`.
 	public let draws: Int
@@ -85,6 +82,7 @@ public struct DistributionHyperGeometric: DiscreteDistribution, Sendable {
 	///   than edge cases — you cannot draw eleven items from ten — so they are refused
 	///   at construction instead of producing a distribution that quietly means
 	///   something else.
+	@inlinable
 	public init?(draws: Int, successes: Int, population: Int) {
 		guard population > 0 else { return nil }
 		guard draws >= 0, successes >= 0 else { return nil }
@@ -101,9 +99,11 @@ public struct DistributionHyperGeometric: DiscreteDistribution, Sendable {
 	}
 
 	/// P(X = k) = C(D, k)·C(M−D, n−k) / C(M, n), zero outside the support.
-	public func pmf(_ k: Int) -> Double {
+	@inlinable
+	public func pmf(_ k: Int) -> T {
 		guard k >= supportLowerBound, k <= supportUpperBound else { return 0 }
-		return hypergeometric(total: population, r: successes, n: draws, x: k)
+		let mass: T = hypergeometric(total: population, r: successes, n: draws, x: k)
+		return mass
 	}
 
 	/// P(X ≤ k).
@@ -111,12 +111,13 @@ public struct DistributionHyperGeometric: DiscreteDistribution, Sendable {
 	/// Summed from the lower edge of the support. There is no closed form — the
 	/// cumulative hypergeometric is a hypergeometric function — and the support spans
 	/// at most `draws + 1` outcomes, so the sum is the direct route.
-	public func cdf(_ k: Int) -> Double {
+	@inlinable
+	public func cdf(_ k: Int) -> T {
 		guard k >= supportLowerBound else { return 0 }
 		guard k < supportUpperBound else { return 1 }
-		var total = 0.0
+		var total: T = 0
 		for i in supportLowerBound...k { total += pmf(i) }
-		return Swift.min(total, 1.0)
+		return Swift.min(total, 1)
 	}
 
 	/// The smallest `k` for which `cdf(k) >= p`.
@@ -125,9 +126,10 @@ public struct DistributionHyperGeometric: DiscreteDistribution, Sendable {
 	///
 	/// - Parameter p: A probability. At or below zero gives the lower edge of the
 	///   support; at or above one gives the upper edge.
-	public func quantile(_ p: Double) -> Int {
+	@inlinable
+	public func quantile(_ p: T) -> Int {
 		guard p > 0 else { return supportLowerBound }
-		var cumulative = 0.0
+		var cumulative: T = 0
 		for k in supportLowerBound...supportUpperBound {
 			cumulative += pmf(k)
 			if cumulative >= p { return k }

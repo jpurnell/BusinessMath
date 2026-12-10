@@ -22,11 +22,19 @@ import Numerics
 ///
 /// ## Method
 ///
-/// A closed-form rational approximation (Acklam, 2000) supplies a seed accurate
-/// to roughly `1e-9`, which one Halley refinement step against `erfc` polishes to
-/// the precision of the floating-point type. There is no iteration and no
-/// convergence tolerance: the cost is fixed at one `log`, one `exp`, one `erfc`
-/// and two short polynomials.
+/// A closed-form rational approximation (Acklam, 2000) supplies a seed accurate to roughly `1e-9`,
+/// and Halley's method on `normalCDF(z) = p` then **runs to convergence for the type**: each step triples
+/// the number of correct bits, so `Double` takes one or two and a 34-digit decimal two or three. The iteration
+/// stops when a step is under `4 × T.ulpOfOne` of `|z|`, or, once a step is under `1024 × T.ulpOfOne` of `|z|`, when
+/// it has stopped shrinking by half (the noise floor of the residual); its cap is derived from the type's precision
+/// (`quantileIterationCap`: the steps the seed needs, plus four), and reaching it returns NaN. (Before, one
+/// Halley step was taken whatever the type: about 27 digits in `RealDecimal128`, 8.9 next to the median.)
+///
+/// The residual is formed so that nothing cancels. In the tails it is `erfc(-z/√2)/2 - p`, relatively accurate
+/// however small `p` is; from `p = 1/4` to `1/2` it is `erf(z/√2)/2 + (1/2 - p)`, because the tail form subtracts two
+/// numbers near 1/2 and keeps the absolute error of one of them, which for `p = 1/2 - 1e-15` was most of the
+/// answer (`1/2 - p` is exact). A probability that is subnormal has too few significant bits to refine against,
+/// and returns the seed's 1e-9. The cost is a few `exp`, `erf` or `erfc` evaluations, not one.
 ///
 /// Two structural details matter:
 ///
@@ -73,6 +81,12 @@ import Numerics
 /// The old bisection also failed outright below about `p = 1e-16`, where the true
 /// quantile leaves its hard-coded `[-10, 10]` bracket: at `p = 1e-20` it returned
 /// `-8.33` against a true `-9.26`.
+///
+/// **Measured against mpmath at 120 digits** (`Scripts/reference-fixtures/sweep_decimal_distributions.py`,
+/// 600 draws from `p = 0.001` to `p = 1e-3000`, tables in `project/plans/DECIMAL_READINESS.md`): `RealDecimal128` 33.1 to
+/// 33.3 digits in every region (3.2 units in the last place worst), including next to the median and down to
+/// `p = 1e-3000`; `Double` 15.4 to 15.8 digits (2.4 ulps worst) over `p` from 0.001 to 1e-300. The probabilities between
+/// `Double`'s smallest normal number and smallest subnormal return the seed's 1e-9 and were not swept.
 ///
 /// ## Domain edges
 ///
@@ -146,7 +160,7 @@ func standardNormalQuantile<T: Real>(_ p: T) -> T {
 /// Quantile for a lower-tail probability `q` in `(0, 0.5)`.
 @inlinable
 func refinedLowerQuantile<T: Real>(_ q: T) -> T {
-    return halleyRefined(seed: acklamSeed(q), toward: q)
+    return halleyIterated(seed: acklamSeed(q), toward: q)
 }
 
 /// Divides `numerator` by `denominator`, falling back when the divisor is zero.
@@ -256,33 +270,93 @@ func acklamSeed<T: Real>(_ q: T) -> T {
     return guardedQuotient(numerator, denominator, fallback: 0)
 }
 
-/// One Halley step of `normalCDF(z) - q = 0`, taken entirely in the lower tail.
+/// The most Halley steps `halleyIterated` may take, for the precision of `T`.
 ///
-/// Halley converges cubically here, so a seed good to `1e-9` lands at full
-/// precision in a single step. Working in the lower tail lets the residual be
-/// formed from `erfc` directly, avoiding the cancellation that would occur if a
-/// near-one CDF value were subtracted from a near-one probability.
+/// The seed is good to about `2^-29` relative (Acklam's published bound is `1.15e-9`), and a Halley step
+/// triples the number of correct bits, so a type of `b` bits needs `ceil(log3(b / 29))` steps: one for
+/// `Double`, two for a 34-digit decimal. The cap is that count plus four, a backstop and not a tuning
+/// constant: a quantile that is still moving then is not converging, and the function says so with NaN.
 @inlinable
-func halleyRefined<T: Real>(seed z: T, toward q: T) -> T {
+func quantileIterationCap<T: Real>(_: T.Type) -> Int {
+    let digits: Int = -Int(T.ulpOfOne.exponent)
+    let bits: Int = digits * bitsPerDigit(of: T.self)
+    var reach = 29
+    var steps = 0
+    while reach < bits {
+        reach *= 3
+        steps += 1
+    }
+    return steps + 4
+}
+
+/// Halley's method for `normalCDF(z) = q`, taken entirely in the lower tail and run to convergence.
+///
+/// Each step is `z - n / (1 + z n / 2)` with `n = (Φ(z) - q) / φ(z)` the Newton step, which converges
+/// cubically here. It stops when a step is under `4 × ulpOfOne` of `|z|` (the strict test), or, once a step is
+/// under `1024 × ulpOfOne` of `|z|`, when it has stopped shrinking by half (the noise floor of the
+/// residual); the same two tests, for the same reason, as ``inverseRegularizedIncompleteBeta(p:a:b:)``. Running past
+/// ``quantileIterationCap(_:)`` without meeting either returns NaN.
+///
+/// The residual `Φ(z) - q` is formed so that nothing cancels where the answer is small or the
+/// probability is tiny:
+///
+/// - for `q` below 1/4, in `erfc`: `erfc(-z/√2)/2 - q`, relatively accurate however small `q` is;
+/// - for `q` from 1/4 to 1/2, in `erf`: `erf(z/√2)/2 + (1/2 - q)`. The old residual subtracted two numbers near
+///   1/2 and kept the absolute error of one of them, which for `q = 1/2 - 10^-15` (a `z` of `2.5e-15`)
+///   was most of the answer. `1/2 - q` is exact here (Sterbenz's lemma in binary; a decimal `q` of at most
+///   `p` digits has `1/2 - q` of at most `p` digits), and `erf` is relatively accurate near zero.
+///
+/// - Returns: The quantile, the seed unrefined if `q` is subnormal (its significand has too few bits to refine against) or if `φ(z)` underflows (below about `1e-308` in `Double` and `1e-6176` in
+///   `RealDecimal128`, where the seed's 1e-9 is all the type can resolve), or NaN if the iteration does not converge.
+@inlinable
+func halleyIterated<T: Real>(seed: T, toward q: T) -> T {
     let half = T(1) / T(2)
+    let quarter = T(1) / T(4)
     // sqrt(1/2) == 1/sqrt(2) and sqrt(1/(2*pi)) == 1/sqrt(2*pi), computed this
     // way so the values carry the full precision of `T` rather than a truncated
     // decimal, and so neither needs a reciprocal.
     let invSqrt2 = T.sqrt(half)
     let invSqrt2Pi = T.sqrt(half / T.pi)
+    // A subnormal probability has fewer significant bits than the type's precision, so `Φ(z)` is quantised
+    // to a handful of values there and the residual below would be noise of the size of `q` itself; the
+    // seed (good to about 1e-9 relative, of the *exact* value of `q`) is the better answer.
+    guard q >= T.leastNormalMagnitude else { return seed }
+    let central = q >= quarter
+    let offset: T = half - q
+    let tolerance: T = T.ulpOfOne * T(4)
+    let noiseCeiling: T = T.ulpOfOne * T(1024)
+    var z = seed
+    var previous = T.infinity
+    for _ in 0..<quantileIterationCap(T.self) {
+        // Standard normal density at the iterate: exp(-z²/2) / sqrt(2π).
+        let squared: T = z * z
+        let exponent: T = -squared * half
+        let density: T = T.exp(exponent) * invSqrt2Pi
+        // Underflows once |z| passes about 38 for Double; the iterate is already at the limit of
+        // what the type can express there, so return it unrefined.
+        guard density > 0, density.isFinite else { return z }
 
-    // Standard normal density at the seed.
-    let density = T.exp(-z * z * half) * invSqrt2Pi
-    // Underflows once |z| passes about 38 for Double; the seed is already at the
-    // limit of what the type can express there, so return it unrefined.
-    guard density > 0, density.isFinite else { return z }
+        let argument: T = z * invSqrt2
+        let residual: T
+        if central {
+            residual = T.erf(argument) * half + offset
+        } else {
+            residual = T.erfc(-argument) * half - q
+        }
+        let newtonStep: T = guardedQuotient(residual, density, fallback: 0)
+        let halleyDenominator: T = 1 + z * newtonStep * half
+        let step: T = guardedQuotient(newtonStep, halleyDenominator, fallback: newtonStep)
+        guard step.isFinite else { return z }
 
-    let residual = T.erfc(-z * invSqrt2) * half - q
-    let newtonStep = guardedQuotient(residual, density, fallback: 0)
-
-    let halleyDenominator = 1 + z * newtonStep * half
-    let step = guardedQuotient(newtonStep, halleyDenominator, fallback: newtonStep)
-    guard step.isFinite else { return z }
-
-    return z - step
+        z = z - step
+        let size: T = abs(step)
+        let scale: T = abs(z)
+        let strict: T = tolerance * scale
+        if size <= strict { return z }
+        let floor: T = noiseCeiling * scale
+        let halfPrevious: T = previous / T(2)
+        if size < floor, size >= halfPrevious { return z }
+        previous = size
+    }
+    return T.nan
 }

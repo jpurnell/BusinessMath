@@ -28,6 +28,8 @@ enum BenchOp: String, CaseIterable, Sendable {
 	// Solvers: the special functions under the t, F, chi-squared, beta and gamma families, their
 	// inverses, and a yield to maturity recovered from a price
 	case incompleteBeta, incompleteGamma, inverseBeta, inverseGamma, bondYield, amortizingYield
+	// Distributions: the quantile, the two non-central CDFs and the two discrete mass functions
+	case inverseNormal, nonCentralChi2, nonCentralT, hypergeometric, binomial, binomialLarge
 
 	/// The heading the operation is listed under.
 	var group: String {
@@ -42,6 +44,8 @@ enum BenchOp: String, CaseIterable, Sendable {
 		case .payment, .presentValue, .npv, .irr, .normalCDF, .bondPrice: return "whole calculations"
 		case .incompleteBeta, .incompleteGamma, .inverseBeta, .inverseGamma, .bondYield, .amortizingYield:
 			return "solvers and special functions"
+		case .inverseNormal, .nonCentralChi2, .nonCentralT, .hypergeometric, .binomial, .binomialLarge:
+			return "distributions"
 		}
 	}
 
@@ -65,6 +69,12 @@ enum BenchOp: String, CaseIterable, Sendable {
 		case .bondYield: return "Bond.yieldToMaturity, 10 y semi"
 		case .amortizingYield: return "AmortizingBond.yieldToMaturity"
 		case .normalCDF: return "normalCDF"
+		case .inverseNormal: return "inverseNormalCDF, p in 0.001 to 0.999"
+		case .nonCentralChi2: return "nonCentralChiSquaredCDF, df 10"
+		case .nonCentralT: return "nonCentralTCDF, df 20"
+		case .hypergeometric: return "hypergeometric, N 1000, n 200"
+		case .binomial: return "binomialPMF, n 60, k 25"
+		case .binomialLarge: return "binomialPMF, n 1000, k 480 (unfixed code traps)"
 		default: return rawValue
 		}
 	}
@@ -111,6 +121,11 @@ enum BenchOp: String, CaseIterable, Sendable {
 		case .inverseBeta: return [("0.05", "0.95"), ("1", "20"), ("1", "20")]
 		case .inverseGamma: return [("0.05", "0.95"), ("1", "50")]
 		case .bondYield, .amortizingYield: return [("0.01", "0.10"), ("0.02", "0.08")]
+		case .inverseNormal: return [("0.001", "0.999")]
+		case .nonCentralChi2: return [("5", "60"), ("1", "40")]
+		case .nonCentralT: return [("-3", "5"), ("0", "3")]
+		case .hypergeometric: return [("0", "1")]
+		case .binomial, .binomialLarge: return [("0.3", "0.7")]
 		}
 	}
 }
@@ -246,6 +261,19 @@ func benchEvaluate<T: Real & Sendable>(_ op: BenchOp, _ row: BenchRow<T>) -> T {
 									 amortizationSchedule: benchAmortization(T.self))
 		let price: T = bond.price(yield: a, asOf: BenchDates.settlement)
 		return Result { try bond.yieldToMaturity(price: price, asOf: BenchDates.settlement) }.value(orElse: T.nan)
+	case .inverseNormal: return inverseNormalCDF(p: a)
+	case .nonCentralChi2:
+		// `a` is the statistic, `b` the non-centrality; ten degrees of freedom.
+		return Result { try nonCentralChiSquaredCDF(x: a, df: 10, lambda: b) }.value(orElse: T.nan)
+	case .nonCentralT:
+		// `a` is the statistic, `b` the non-centrality; twenty degrees of freedom.
+		return Result { try nonCentralTCDF(t: a, df: 20, delta: b) }.value(orElse: T.nan)
+	case .hypergeometric:
+		// A fixed population; the drawn number is added as zero times itself so the row varies in nothing the function reads.
+		let probability: T = hypergeometric(total: 1000, r: 300, n: 200, x: 60)
+		return probability + a * T.zero
+	case .binomial: return binomialPMF(n: 60, k: 25, p: a)
+	case .binomialLarge: return binomialPMF(n: 1000, k: 480, p: a)
 	case .bondPrice:
 		return Result {
 			try bondPrice(settlement: BenchDates.settlement, maturity: BenchDates.maturity, rate: b, yield: a)

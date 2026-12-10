@@ -154,7 +154,7 @@ struct RiskSolverDiscreteSamplerTests {
 		// (draws, successesInPopulation, population)
 		let cases = [(3, 4, 10), (10, 20, 50), (5, 5, 5), (1, 1, 2)]
 		for (draws, successes, population) in cases {
-			guard let dist = DistributionHyperGeometric(draws: draws,
+			guard let dist = DistributionHyperGeometric<Double>(draws: draws,
 													   successes: successes,
 													   population: population) else {
 				Issue.record("n=\(draws) D=\(successes) M=\(population) should be valid")
@@ -174,8 +174,8 @@ struct RiskSolverDiscreteSamplerTests {
 	func hyperGeoSupport() {
 		// 10 draws from a population of 50 holding 20 successes: at least 0 successes,
 		// at most 10. With 45 successes in 50, at least 5 must appear in 10 draws.
-		guard let wide = DistributionHyperGeometric(draws: 10, successes: 20, population: 50),
-			  let forced = DistributionHyperGeometric(draws: 10, successes: 45, population: 50) else {
+		guard let wide = DistributionHyperGeometric<Double>(draws: 10, successes: 20, population: 50),
+			  let forced = DistributionHyperGeometric<Double>(draws: 10, successes: 45, population: 50) else {
 			Issue.record("both parameter sets should be valid"); return
 		}
 		#expect(wide.pmf(-1) == 0)
@@ -192,7 +192,7 @@ struct RiskSolverDiscreteSamplerTests {
 	func hyperGeoKnownValues() {
 		// The stable in hyperGeometric.swift's own comment: 10 horses, 4 diseased,
 		// draw 3, want exactly 2. C(4,2)·C(6,1)/C(10,3) = 6·6/120 = 0.3.
-		guard let dist = DistributionHyperGeometric(draws: 3, successes: 4, population: 10) else {
+		guard let dist = DistributionHyperGeometric<Double>(draws: 3, successes: 4, population: 10) else {
 			Issue.record("should be valid"); return
 		}
 		#expect(abs(dist.pmf(2) - 0.3) < 1e-12, "got \(dist.pmf(2))")
@@ -204,7 +204,7 @@ struct RiskSolverDiscreteSamplerTests {
 
 	@Test("HyperGeometric: samples follow the distribution")
 	func hyperGeoSampling() {
-		guard let dist = DistributionHyperGeometric(draws: 10, successes: 20, population: 50) else {
+		guard let dist = DistributionHyperGeometric<Double>(draws: 10, successes: 20, population: 50) else {
 			Issue.record("should be valid"); return
 		}
 		var rng = DeterministicRNG(seed: 20_002)
@@ -220,17 +220,17 @@ struct RiskSolverDiscreteSamplerTests {
 
 	@Test("HyperGeometric: invalid parameters are rejected")
 	func hyperGeoInvalid() {
-		#expect(DistributionHyperGeometric(draws: 11, successes: 5, population: 10) == nil,
+		#expect(DistributionHyperGeometric<Double>(draws: 11, successes: 5, population: 10) == nil,
 				"cannot draw more than the population")
-		#expect(DistributionHyperGeometric(draws: 3, successes: 11, population: 10) == nil,
+		#expect(DistributionHyperGeometric<Double>(draws: 3, successes: 11, population: 10) == nil,
 				"cannot hold more successes than the population")
-		#expect(DistributionHyperGeometric(draws: -1, successes: 5, population: 10) == nil)
-		#expect(DistributionHyperGeometric(draws: 3, successes: 5, population: 0) == nil,
+		#expect(DistributionHyperGeometric<Double>(draws: -1, successes: 5, population: 10) == nil)
+		#expect(DistributionHyperGeometric<Double>(draws: 3, successes: 5, population: 0) == nil,
 				"an empty population defines nothing")
 
 		// No successes in the population is degenerate, not invalid: every draw finds
 		// zero. Assert that, rather than merely that the type constructed.
-		guard let empty = DistributionHyperGeometric(draws: 3, successes: 0, population: 10) else {
+		guard let empty = DistributionHyperGeometric<Double>(draws: 3, successes: 0, population: 10) else {
 			Issue.record("zero successes should construct"); return
 		}
 		#expect(empty.pmf(0).isEqual(to: 1.0))
@@ -331,7 +331,7 @@ struct RiskSolverDiscreteSamplerTests {
 	func discreteInvalid() {
 		#expect(DistributionDiscrete(values: [1.0, 2.0], weights: [0.5]) == nil,
 				"lengths must match")
-		#expect(DistributionDiscrete(values: [], weights: []) == nil,
+		#expect(DistributionDiscrete<Double>(values: [], weights: []) == nil,
 				"an empty distribution has no draw")
 		#expect(DistributionDiscrete(values: [1.0, 2.0], weights: [-1.0, 2.0]) == nil,
 				"a negative weight is not a probability")

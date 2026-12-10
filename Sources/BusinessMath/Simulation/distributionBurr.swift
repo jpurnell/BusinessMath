@@ -29,26 +29,23 @@ import Numerics
 ///
 /// - SeeAlso: ``DistributionDagum``, which is Burr type **III** — a different
 ///   distribution reached through the same argument slots.
-public struct DistributionBurr12: ContinuousDistribution, Sendable {
-
-	/// The numeric type produced by this distribution.
-	public typealias T = Double
+public struct DistributionBurr12<T: Real & Sendable>: ContinuousDistribution, Sendable {
 
 	/// The lower bound of the support; no mass at or below it.
-	public let location: Double
+	public let location: T
 
 	/// The scale. Positive.
-	public let scale: Double
+	public let scale: T
 
 	/// The first shape parameter, SciPy's `c`. Positive.
-	public let shape1: Double
+	public let shape1: T
 
 	/// The second shape parameter, SciPy's `d`. Positive.
-	public let shape2: Double
+	public let shape2: T
 
-	private let inverseScale: Double
-	private let inverseShape1: Double
-	private let negativeInverseShape2: Double
+	@usableFromInline let inverseScale: T
+	@usableFromInline let inverseShape1: T
+	@usableFromInline let negativeInverseShape2: T
 
 	/// Creates a Burr type XII distribution.
 	///
@@ -59,7 +56,8 @@ public struct DistributionBurr12: ContinuousDistribution, Sendable {
 	///   - shape2: SciPy's `d`, positive and finite.
 	/// - Returns: `nil` if any of `scale`, `shape1`, `shape2` is not positive and
 	///   finite, or if `location` is not finite.
-	public init?(location: Double, scale: Double, shape1: Double, shape2: Double) {
+	@inlinable
+	public init?(location: T, scale: T, shape1: T, shape2: T) {
 		guard location.isFinite, scale > 0, scale.isFinite else { return nil }
 		guard shape1 > 0, shape1.isFinite, shape2 > 0, shape2.isFinite else { return nil }
 		self.location = location
@@ -79,26 +77,33 @@ public struct DistributionBurr12: ContinuousDistribution, Sendable {
 	///
 	/// - Parameter x: Any finite value.
 	/// - Returns: The density, zero outside the support.
-	public func pdf(_ x: Double) -> Double {
+	@inlinable
+	public func pdf(_ x: T) -> T {
 		guard x.isFinite else { return 0 }
-		guard scale > 0, shape1 > 0, shape2 > 0 else { return Double.nan }
+		guard scale > 0, shape1 > 0, shape2 > 0 else { return T.nan }
 		guard x > location else { return 0 }
-		let z: Double = (x - location) * inverseScale
+		let z: T = (x - location) * inverseScale
 		guard z > 0 else { return 0 }
-		let raised: Double = Double.pow(z, shape1)
-		let logDensity = Double.log(shape1 * shape2 * inverseScale)
-			+ (shape1 - 1) * Double.log(z)
-			- (shape2 + 1) * Foundation.log1p(raised)
-		return Double.exp(logDensity)
+		let raised: T = T.pow(z, shape1)
+		let scaleProduct: T = shape1 * shape2 * inverseScale
+		let logScale: T = T.log(scaleProduct)
+		let shapeTerm: T = (shape1 - 1) * T.log(z)
+		let afterShape: T = logScale + shapeTerm
+		let tailTerm: T = (shape2 + 1) * T.log(onePlus: raised)
+		let logDensity: T = afterShape - tailTerm
+		return T.exp(logDensity)
 	}
 
 	/// P(X ≤ x), zero at or below `location`.
-	public func cdf(_ x: Double) -> Double {
-		guard !x.isNaN else { return Double.nan } // NaN in, NaN out — no point on the line, so no probability. ``ContinuousDistribution/cdf(_:)``
+	@inlinable
+	public func cdf(_ x: T) -> T {
+		guard !x.isNaN else { return T.nan } // NaN in, NaN out — no point on the line, so no probability. ``ContinuousDistribution/cdf(_:)``
 		guard x > location else { return 0 }
-		let standardised: Double = (x - location) * inverseScale
-		let raised: Double = Foundation.pow(standardised, shape1)
-		return 1 - Foundation.pow(1 + raised, -shape2)
+		let standardised: T = (x - location) * inverseScale
+		let raised: T = T.pow(standardised, shape1)
+		let base: T = 1 + raised
+		let tail: T = T.pow(base, -shape2)
+		return 1 - tail
 	}
 
 	/// The value at which the CDF equals `p`.
@@ -116,13 +121,14 @@ public struct DistributionBurr12: ContinuousDistribution, Sendable {
 	///
 	/// - Parameter p: A probability in (0, 1). At or below zero the answer is
 	///   `location`; at or above one it is infinite.
-	public func quantile(_ p: Double) -> Double {
-		guard !p.isNaN else { return Double.nan } // NaN in, NaN out — no probability, so no value. ``ContinuousDistribution/quantile(_:)``
+	@inlinable
+	public func quantile(_ p: T) -> T {
+		guard !p.isNaN else { return T.nan } // NaN in, NaN out — no probability, so no value. ``ContinuousDistribution/quantile(_:)``
 		guard p > 0 else { return location }
 		guard p < 1 else { return .infinity }
-		let logComplement: Double = Foundation.log1p(-p)
-		let inner: Double = Foundation.expm1(logComplement * negativeInverseShape2)
-		let raised: Double = Foundation.pow(inner, inverseShape1)
+		let logComplement: T = T.log(onePlus: -p)
+		let inner: T = T.expMinusOne(logComplement * negativeInverseShape2)
+		let raised: T = T.pow(inner, inverseShape1)
 		return location + scale * raised
 	}
 }
@@ -154,26 +160,23 @@ public struct DistributionBurr12: ContinuousDistribution, Sendable {
 /// ```
 ///
 /// - SeeAlso: ``DistributionBurr12``
-public struct DistributionDagum: ContinuousDistribution, Sendable {
-
-	/// The numeric type produced by this distribution.
-	public typealias T = Double
+public struct DistributionDagum<T: Real & Sendable>: ContinuousDistribution, Sendable {
 
 	/// The lower bound of the support; no mass at or below it.
-	public let location: Double
+	public let location: T
 
 	/// The scale. Positive.
-	public let scale: Double
+	public let scale: T
 
 	/// The first shape parameter, SciPy's `c`. Positive.
-	public let shape1: Double
+	public let shape1: T
 
 	/// The second shape parameter, SciPy's `d`. Positive.
-	public let shape2: Double
+	public let shape2: T
 
-	private let inverseScale: Double
-	private let negativeInverseShape1: Double
-	private let negativeInverseShape2: Double
+	@usableFromInline let inverseScale: T
+	@usableFromInline let negativeInverseShape1: T
+	@usableFromInline let negativeInverseShape2: T
 
 	/// Creates a Dagum (Burr type III) distribution.
 	///
@@ -184,7 +187,8 @@ public struct DistributionDagum: ContinuousDistribution, Sendable {
 	///   - shape2: SciPy's `d`, positive and finite.
 	/// - Returns: `nil` if any of `scale`, `shape1`, `shape2` is not positive and
 	///   finite, or if `location` is not finite.
-	public init?(location: Double, scale: Double, shape1: Double, shape2: Double) {
+	@inlinable
+	public init?(location: T, scale: T, shape1: T, shape2: T) {
 		guard location.isFinite, scale > 0, scale.isFinite else { return nil }
 		guard shape1 > 0, shape1.isFinite, shape2 > 0, shape2.isFinite else { return nil }
 		self.location = location
@@ -203,42 +207,49 @@ public struct DistributionDagum: ContinuousDistribution, Sendable {
 	///
 	/// - Parameter x: Any finite value.
 	/// - Returns: The density, zero outside the support.
-	public func pdf(_ x: Double) -> Double {
+	@inlinable
+	public func pdf(_ x: T) -> T {
 		guard x.isFinite else { return 0 }
-		guard scale > 0, shape1 > 0, shape2 > 0 else { return Double.nan }
+		guard scale > 0, shape1 > 0, shape2 > 0 else { return T.nan }
 		guard x > location else { return 0 }
-		let z: Double = (x - location) * inverseScale
+		let z: T = (x - location) * inverseScale
 		guard z > 0 else { return 0 }
-		let raised: Double = Double.pow(z, -shape1)
-		let logDensity = Double.log(shape1 * shape2 * inverseScale)
-			- (shape1 + 1) * Double.log(z)
-			- (shape2 + 1) * Foundation.log1p(raised)
-		return Double.exp(logDensity)
+		let raised: T = T.pow(z, -shape1)
+		let scaleProduct: T = shape1 * shape2 * inverseScale
+		let logScale: T = T.log(scaleProduct)
+		let shapeTerm: T = (shape1 + 1) * T.log(z)
+		let afterShape: T = logScale - shapeTerm
+		let tailTerm: T = (shape2 + 1) * T.log(onePlus: raised)
+		let logDensity: T = afterShape - tailTerm
+		return T.exp(logDensity)
 	}
 
 	/// P(X ≤ x), zero at or below `location`.
-	public func cdf(_ x: Double) -> Double {
-		guard !x.isNaN else { return Double.nan } // NaN in, NaN out — no point on the line, so no probability. ``ContinuousDistribution/cdf(_:)``
+	@inlinable
+	public func cdf(_ x: T) -> T {
+		guard !x.isNaN else { return T.nan } // NaN in, NaN out — no point on the line, so no probability. ``ContinuousDistribution/cdf(_:)``
 		guard x > location else { return 0 }
-		let standardised: Double = (x - location) * inverseScale
-		let raised: Double = Foundation.pow(standardised, -shape1)
-		return Foundation.pow(1 + raised, -shape2)
+		let standardised: T = (x - location) * inverseScale
+		let raised: T = T.pow(standardised, -shape1)
+		let base: T = 1 + raised
+		return T.pow(base, -shape2)
 	}
 
 	/// The value at which the CDF equals `p`.
 	///
 	/// - Parameter p: A probability in (0, 1). At or below zero the answer is
 	///   `location`; at or above one it is infinite.
-	public func quantile(_ p: Double) -> Double {
-		guard !p.isNaN else { return Double.nan } // NaN in, NaN out — no probability, so no value. ``ContinuousDistribution/quantile(_:)``
+	@inlinable
+	public func quantile(_ p: T) -> T {
+		guard !p.isNaN else { return T.nan } // NaN in, NaN out — no probability, so no value. ``ContinuousDistribution/quantile(_:)``
 		guard p > 0 else { return location }
 		guard p < 1 else { return .infinity }
 		// `expm1` for the same reason as ``DistributionBurr12/quantile(_:)``: as `p`
 		// approaches one the power approaches one, and `pow(p, -1/d) - 1` cancels away
 		// the digits that carry the answer.
-		let logP: Double = Foundation.log(p)
-		let inner: Double = Foundation.expm1(logP * negativeInverseShape2)
-		let raised: Double = Foundation.pow(inner, negativeInverseShape1)
+		let logP: T = T.log(p)
+		let inner: T = T.expMinusOne(logP * negativeInverseShape2)
+		let raised: T = T.pow(inner, negativeInverseShape1)
 		return location + scale * raised
 	}
 }

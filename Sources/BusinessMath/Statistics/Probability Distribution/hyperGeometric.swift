@@ -23,6 +23,16 @@ import Numerics
 /// - Returns: The probability of getting exactly x successes, or 0 if parameters are invalid
 ///
 /// - Note: Returns 0 for invalid parameter combinations (negative values, x > r, n > total, etc.)
+///
+/// ## Method
+///
+/// `P = C(r, x) C(N - r, n - x) / C(N, n)`, formed in the logarithm of `T` from `logGamma` (`ln k! =
+/// logGamma(k + 1)`) so that nothing overflows, and exponentiated once. The previous version took the
+/// logarithms in `Double` whatever `T` was (`logCombination` returns a `Double`), so `RealDecimal128` agreed with the exact value to 13 digits
+/// at best and 8 for populations of a million, and any probability under 1e-308 was exactly zero. The error now is
+/// the rounding of the log-factorials, a quantity of size `N ln N` formed to the precision of `T`: one unit in
+/// the last place of `N ln N`, so about 28 digits in decimal for a population of a hundred thousand, and
+/// 9 to 13 in `Double` for populations of 1e5 to 1e6 (measured in `project/plans/DECIMAL_READINESS.md`).
 
 public func hypergeometric<T: Real>(total: Int, r: Int, n: Int, x: Int) -> T {
     // Validate inputs
@@ -33,12 +43,28 @@ public func hypergeometric<T: Real>(total: Int, r: Int, n: Int, x: Int) -> T {
     guard x <= n else { return T.zero }
     guard (n - x) <= (total - r) else { return T.zero }
 
-    // Use log-space computation to avoid overflow
-    // Uses the public logCombination from combination.swift
-    let logNumerator = logCombination(r, c: x) + logCombination(total - r, c: n - x)
-    let logDenominator = logCombination(total, c: n)
+    // P = C(r, x) C(N - r, n - x) / C(N, n), in the log of T so that nothing overflows, and every
+    // factorial is T's own: `ln k! = logGamma(k + 1)`. Each binomial coefficient is bound to a name
+    // so the sum is three terms, not nine.
+    let logSuccesses: T = logBinomialCoefficient(r, x)
+    let logFailures: T = logBinomialCoefficient(total - r, n - x)
+    let logAll: T = logBinomialCoefficient(total, n)
+    let logNumerator: T = logSuccesses + logFailures
+    let logResult: T = logNumerator - logAll
+    let probability: T = T.exp(logResult)
+    return Swift.min(probability, T(1))
+}
 
-    let logResult = logNumerator - logDenominator
-    let result = exp(logResult)
-    return realValue(of: result)
+/// `ln C(n, k)` in `T`, for `0 <= k <= n`: `ln n! - ln k! - ln (n - k)!`, each factorial from `logGamma`.
+///
+/// Zero when `k` is 0 or `n`, exactly, so a certain outcome has probability exactly one.
+@usableFromInline
+func logBinomialCoefficient<T: Real>(_ n: Int, _ k: Int) -> T {
+    guard k > 0, k < n else { return T.zero }
+    let one: T = 1
+    let top: T = T.logGamma(T(n) + one)
+    let chosen: T = T.logGamma(T(k) + one)
+    let rest: T = T.logGamma(T(n - k) + one)
+    let difference: T = top - chosen
+    return difference - rest
 }

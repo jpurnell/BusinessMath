@@ -36,22 +36,19 @@ import Numerics
 ///
 /// - SeeAlso: ``DistributionGeneral``, which states the same kind of custom
 ///   distribution by its *density* instead of its cumulative curve.
-public struct DistributionCumul: ContinuousDistribution, Sendable {
-
-	/// The numeric type produced by this distribution.
-	public typealias T = Double
+public struct DistributionCumul<T: Real & Sendable>: ContinuousDistribution, Sendable {
 
 	/// The lower bound of the support.
-	public let lower: Double
+	public let lower: T
 
 	/// The upper bound of the support.
-	public let upper: Double
+	public let upper: T
 
 	/// Knot abscissae, including `lower` first and `upper` last.
-	private let xs: [Double]
+	@usableFromInline let xs: [T]
 
 	/// Cumulative probability at each knot, from 0 to 1.
-	private let ps: [Double]
+	@usableFromInline let ps: [T]
 
 	/// Creates a distribution from points on its cumulative curve.
 	///
@@ -70,14 +67,17 @@ public struct DistributionCumul: ContinuousDistribution, Sendable {
 	///   which would divide by zero in the interpolation. Probabilities of exactly 0 or
 	///   1 are excluded because `lower` and `upper` already carry them, and a duplicate
 	///   would create a flat at the boundary that says nothing the bounds do not.
-	public init?(lower: Double, upper: Double, values: [Double], probabilities: [Double]) {
+	@inlinable
+	public init?(lower: T, upper: T, values: [T], probabilities: [T]) {
 		guard Self.knotsAreWellFormed(lower: lower, upper: upper,
 									  values: values, probabilities: probabilities) else {
 			return nil
 		}
 
-		let knotX: [Double] = [lower] + values + [upper]
-		let knotP: [Double] = [0.0] + probabilities + [1.0]
+		let knotX: [T] = [lower] + values + [upper]
+		let leading: [T] = [0]
+		let trailing: [T] = [1]
+		let knotP: [T] = leading + probabilities + trailing
 		guard let reciprocals = Self.segmentReciprocals(xs: knotX, ps: knotP) else { return nil }
 
 		self.lower = lower
@@ -93,9 +93,10 @@ public struct DistributionCumul: ContinuousDistribution, Sendable {
 	/// Split out of the initialiser because seven conditions in a row is the whole of
 	/// its branching, and reading them together — rather than interleaved with the
 	/// arithmetic that follows — is the point of stating them.
-	private static func knotsAreWellFormed(lower: Double, upper: Double,
-										   values: [Double],
-										   probabilities: [Double]) -> Bool {
+	@usableFromInline
+	static func knotsAreWellFormed(lower: T, upper: T,
+										   values: [T],
+										   probabilities: [T]) -> Bool {
 		guard lower.isFinite, upper.isFinite, upper > lower else { return false }
 		guard !values.isEmpty, values.count == probabilities.count else { return false }
 		guard values.allSatisfy({ $0.isFinite }) else { return false }
@@ -117,29 +118,30 @@ public struct DistributionCumul: ContinuousDistribution, Sendable {
 	///
 	/// - Returns: `nil` if any span is non-positive, which would mean the invariant is
 	///   broken rather than that the caller passed something odd.
-	private static func segmentReciprocals(xs: [Double], ps: [Double])
-		-> (spans: [Double], rises: [Double])? {
-		var spans: [Double] = []
-		var rises: [Double] = []
+	@usableFromInline
+	static func segmentReciprocals(xs: [T], ps: [T])
+		-> (spans: [T], rises: [T])? {
+		var spans: [T] = []
+		var rises: [T] = []
 		spans.reserveCapacity(xs.count - 1)
 		rises.reserveCapacity(xs.count - 1)
 		for i in 1..<xs.count {
-			let span: Double = xs[i] - xs[i - 1]
+			let span: T = xs[i] - xs[i - 1]
 			guard span > 0 else { return nil }
 			spans.append(1 / span)
 			// A flat segment has no rise; `quantile` takes a separate branch for it and
 			// never reads this entry, so zero is a placeholder and not a reciprocal.
-			let rise: Double = ps[i] - ps[i - 1]
+			let rise: T = ps[i] - ps[i - 1]
 			rises.append(rise > 0 ? 1 / rise : 0)
 		}
 		return (spans, rises)
 	}
 
 	/// `1/(xs[i] − xs[i−1])` for each segment.
-	private let inverseSpans: [Double]
+	@usableFromInline let inverseSpans: [T]
 
 	/// `1/(ps[i] − ps[i−1])` for each segment, or zero where the segment is flat.
-	private let inverseRises: [Double]
+	@usableFromInline let inverseRises: [T]
 
 	/// The density: piecewise **constant**, and exactly so.
 	///
@@ -153,25 +155,27 @@ public struct DistributionCumul: ContinuousDistribution, Sendable {
 	///
 	/// - Parameter x: Any finite value.
 	/// - Returns: The density, zero outside the support.
-	public func pdf(_ x: Double) -> Double {
+	@inlinable
+	public func pdf(_ x: T) -> T {
 		guard x.isFinite else { return 0 }
 		guard x >= lower, x <= upper else { return 0 }
 		for i in 1..<xs.count where x <= xs[i] {
-			let rise: Double = ps[i] - ps[i - 1]
+			let rise: T = ps[i] - ps[i - 1]
 			return rise * inverseSpans[i - 1]
 		}
 		return 0
 	}
 
 	/// P(X ≤ x), by linear interpolation between the knots.
-	public func cdf(_ x: Double) -> Double {
-		guard !x.isNaN else { return Double.nan } // NaN in, NaN out — no point on the line, so no probability. ``ContinuousDistribution/cdf(_:)``
+	@inlinable
+	public func cdf(_ x: T) -> T {
+		guard !x.isNaN else { return T.nan } // NaN in, NaN out — no point on the line, so no probability. ``ContinuousDistribution/cdf(_:)``
 		guard x > lower else { return 0 }
 		guard x < upper else { return 1 }
 
 		for i in 1..<xs.count where x <= xs[i] {
-			let position: Double = (x - xs[i - 1]) * inverseSpans[i - 1]
-			let rise: Double = ps[i] - ps[i - 1]
+			let position: T = (x - xs[i - 1]) * inverseSpans[i - 1]
+			let rise: T = ps[i] - ps[i - 1]
 			return ps[i - 1] + position * rise
 		}
 		return 1
@@ -181,8 +185,9 @@ public struct DistributionCumul: ContinuousDistribution, Sendable {
 	///
 	/// - Parameter p: A probability. Values at or outside the endpoints clamp to the
 	///   bounds, which are finite here.
-	public func quantile(_ p: Double) -> Double {
-		guard !p.isNaN else { return Double.nan } // NaN in, NaN out — no probability, so no value. ``ContinuousDistribution/quantile(_:)``
+	@inlinable
+	public func quantile(_ p: T) -> T {
+		guard !p.isNaN else { return T.nan } // NaN in, NaN out — no probability, so no value. ``ContinuousDistribution/quantile(_:)``
 		guard p > 0 else { return lower }
 		guard p < 1 else { return upper }
 
@@ -191,8 +196,8 @@ public struct DistributionCumul: ContinuousDistribution, Sendable {
 			// reached at the segment's left edge. Its reciprocal is a placeholder zero
 			// and must not be used.
 			guard ps[i] > ps[i - 1] else { return xs[i - 1] }
-			let position: Double = (p - ps[i - 1]) * inverseRises[i - 1]
-			let span: Double = xs[i] - xs[i - 1]
+			let position: T = (p - ps[i - 1]) * inverseRises[i - 1]
+			let span: T = xs[i] - xs[i - 1]
 			return xs[i - 1] + position * span
 		}
 		return upper

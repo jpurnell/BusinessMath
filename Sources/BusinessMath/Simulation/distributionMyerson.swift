@@ -60,56 +60,53 @@ import Numerics
 /// duration, cost. For a right-skewed elicitation (`b > 1`) the lower bound is
 /// `mode − (high − mode)/(b − 1)`; for a left-skewed one the bound is above. A
 /// symmetric elicitation is unbounded both ways, being a normal.
-public struct DistributionMyerson: ContinuousDistribution, Sendable {
-
-	/// The numeric type produced by this distribution.
-	public typealias T = Double
+public struct DistributionMyerson<T: Real & Sendable>: ContinuousDistribution, Sendable {
 
 	/// The low case, returned exactly by `quantile((1 − probability)/2)`.
-	public let low: Double
+	public let low: T
 
 	/// The most likely case, which is also the median.
-	public let mode: Double
+	public let mode: T
 
 	/// The high case, returned exactly by `quantile(1 − (1 − probability)/2)`.
-	public let high: Double
+	public let high: T
 
 	/// The confidence that a draw falls between `low` and `high`.
-	public let probability: Double
+	public let probability: T
 
 	/// `Φ⁻¹` at the upper confidence point — the `z` in the formulas above.
-	private let z: Double
+	@usableFromInline let z: T
 
 	/// `(high − mode)/(mode − low)`, the asymmetry of the elicitation.
 	///
 	/// Greater than one means the upper arm is longer, which is the usual shape for a
 	/// quantity with a floor and no ceiling.
-	public let asymmetry: Double
+	public let asymmetry: T
 
 	/// Whether the two arms are equal to working precision, in which case the
 	/// distribution is normal and the general formula is `0/0`.
-	private let isSymmetric: Bool
+	@usableFromInline let isSymmetric: Bool
 
 	/// `high − mode`, and `1/(b − 1)` and `1/log(b)` for the asymmetric branch —
 	/// formed once here, beside the guards that prove each divisor non-zero.
-	private let upperArm: Double
-	private let inverseAsymmetryLessOne: Double
-	private let inverseLogAsymmetry: Double
+	@usableFromInline let upperArm: T
+	@usableFromInline let inverseAsymmetryLessOne: T
+	@usableFromInline let inverseLogAsymmetry: T
 	/// `b − 1`, kept alongside its reciprocal so the CDF can use `log1p` on it.
-	private let asymmetryLessOne: Double
+	@usableFromInline let asymmetryLessOne: T
 	/// `log b`, computed as `log1p(b − 1)` so it stays exact as `b` approaches 1.
-	private let logAsymmetry: Double
+	@usableFromInline let logAsymmetry: T
 
 	/// The standard deviation of the normal branch, `(high − low)/(2z)`.
-	private let symmetricScale: Double
+	@usableFromInline let symmetricScale: T
 
 	/// `1/z`, `1/symmetricScale` and `1/upperArm`, formed once in the initialiser
 	/// where the guards proving each divisor non-zero sit on the adjacent lines. The
 	/// hot paths then multiply, keeping each division beside the invariant that makes
 	/// it safe instead of leaving a bare divide far from its proof.
-	private let inverseZ: Double
-	private let inverseSymmetricScale: Double
-	private let inverseUpperArm: Double
+	@usableFromInline let inverseZ: T
+	@usableFromInline let inverseSymmetricScale: T
+	@usableFromInline let inverseUpperArm: T
 
 	/// Creates a Myerson distribution from a three-point elicitation.
 	///
@@ -126,7 +123,8 @@ public struct DistributionMyerson: ContinuousDistribution, Sendable {
 	///   nudged: `mode == low` means the elicitation says the median is also the
 	///   lower confidence bound, which is not a statement this family can represent,
 	///   and inventing a small positive width would answer a question nobody asked.
-	public init?(low: Double, mode: Double, high: Double, probability: Double = 0.9) {
+	@inlinable
+	public init?(low: T, mode: T, high: T, probability: T = T(9) / T(10)) {
 		guard low.isFinite, mode.isFinite, high.isFinite else { return nil }
 		guard low < mode, mode < high else { return nil }
 		guard probability > 0, probability < 1 else { return nil }
@@ -137,18 +135,18 @@ public struct DistributionMyerson: ContinuousDistribution, Sendable {
 		self.probability = probability
 
 		// The upper confidence point. For probability 0.9 this is Φ⁻¹(0.95) ≈ 1.6449.
-		let upperTail: Double = (1 - probability) / 2
-		let quantilePoint: Double = 1 - upperTail
-		let zValue: Double = inverseNormalCDF(p: quantilePoint, mean: 0, stdDev: 1)
+		let upperTail: T = (1 - probability) / 2
+		let quantilePoint: T = 1 - upperTail
+		let zValue: T = inverseNormalCDF(p: quantilePoint, mean: 0, stdDev: 1)
 		guard zValue.isFinite, zValue > 0 else { return nil }
 		self.z = zValue
 
-		let lowerArm: Double = mode - low
-		let upper: Double = high - mode
+		let lowerArm: T = mode - low
+		let upper: T = high - mode
 		guard lowerArm > 0, upper > 0 else { return nil }
 		self.upperArm = upper
 
-		let ratio: Double = upper / lowerArm
+		let ratio: T = upper / lowerArm
 		guard ratio.isFinite, ratio > 0 else { return nil }
 		self.asymmetry = ratio
 
@@ -168,10 +166,10 @@ public struct DistributionMyerson: ContinuousDistribution, Sendable {
 		let symmetric = !(ratio - 1).isNormal
 		self.isSymmetric = symmetric
 
-		let span: Double = high - low
-		let twiceZ: Double = 2 * zValue
+		let span: T = high - low
+		let twiceZ: T = 2 * zValue
 		guard twiceZ > 0 else { return nil }
-		let scale: Double = span / twiceZ
+		let scale: T = span / twiceZ
 		guard scale > 0 else { return nil }
 		self.symmetricScale = scale
 		self.inverseZ = 1 / zValue
@@ -184,10 +182,10 @@ public struct DistributionMyerson: ContinuousDistribution, Sendable {
 			self.asymmetryLessOne = 0
 			self.logAsymmetry = 0
 		} else {
-			let offset: Double = ratio - 1
+			let offset: T = ratio - 1
 			// `log1p(b − 1)` rather than `log(b)`: the two agree away from 1, and only the
 			// first keeps its significant digits as `b` approaches it.
-			let logRatio: Double = Foundation.log1p(offset)
+			let logRatio: T = T.log(onePlus: offset)
 			guard offset != 0, logRatio != 0, logRatio.isFinite else { return nil }
 			self.inverseAsymmetryLessOne = 1 / offset
 			self.inverseLogAsymmetry = 1 / logRatio
@@ -201,21 +199,23 @@ public struct DistributionMyerson: ContinuousDistribution, Sendable {
 	/// - Parameter p: A probability in the open interval (0, 1).
 	/// - Returns: The quantile. Exactly `low`, `mode` and `high` at the three
 	///   elicited probabilities.
-	public func quantile(_ p: Double) -> Double {
-		guard !p.isNaN else { return Double.nan } // NaN in, NaN out — no probability, so no value. ``ContinuousDistribution/quantile(_:)``
-		guard p > 0, p < 1 else { return p <= 0 ? -Double.infinity : Double.infinity }
-		let standard: Double = inverseNormalCDF(p: p, mean: 0, stdDev: 1)
-		guard standard.isFinite else { return standard > 0 ? Double.infinity : -Double.infinity }
+	@inlinable
+	public func quantile(_ p: T) -> T {
+		guard !p.isNaN else { return T.nan } // NaN in, NaN out — no probability, so no value. ``ContinuousDistribution/quantile(_:)``
+		guard p > 0, p < 1 else { return p <= 0 ? -T.infinity : T.infinity }
+		let standard: T = inverseNormalCDF(p: p, mean: 0, stdDev: 1)
+		guard standard.isFinite else { return standard > 0 ? T.infinity : -T.infinity }
 
 		if isSymmetric {
 			return mode + symmetricScale * standard
 		}
-		let exponent: Double = standard * inverseZ
+		let exponent: T = standard * inverseZ
 		// `bʳ − 1` written so the subtraction never happens. `pow(b, r) - 1` loses every
 		// significant digit when `bʳ` is near 1, which is the whole near-symmetric regime.
-		let scaled: Double = exponent * logAsymmetry
-		let shifted: Double = Foundation.expm1(scaled)
-		return mode + upperArm * shifted * inverseAsymmetryLessOne
+		let scaled: T = exponent * logAsymmetry
+		let shifted: T = T.expMinusOne(scaled)
+		let weighted: T = upperArm * shifted
+		return mode + weighted * inverseAsymmetryLessOne
 	}
 
 	/// The density, by the chain rule on `cdf(_:)`.
@@ -230,28 +230,31 @@ public struct DistributionMyerson: ContinuousDistribution, Sendable {
 	///
 	/// - Parameter x: Any finite value.
 	/// - Returns: The density, zero beyond the bounded end of the support.
-	public func pdf(_ x: Double) -> Double {
+	@inlinable
+	public func pdf(_ x: T) -> T {
 		guard x.isFinite else { return 0 }
 
 		if isSymmetric {
-			let standardised: Double = (x - mode) * inverseSymmetricScale
-			let normal = Double.exp(-standardised * standardised / 2)
-				/ (2 * Double.pi).squareRoot()
+			let standardised: T = (x - mode) * inverseSymmetricScale
+			let normal: T = johnsonKernel(standardised)
 			return normal * inverseSymmetricScale
 		}
 
-		let deviation: Double = x - mode
-		let scaled: Double = deviation * inverseUpperArm
-		let displacement: Double = scaled * asymmetryLessOne
-		let inner: Double = 1 + displacement
+		let deviation: T = x - mode
+		let scaled: T = deviation * inverseUpperArm
+		let displacement: T = scaled * asymmetryLessOne
+		let inner: T = 1 + displacement
 		// Past the bounded end there is no density, for the same reason `cdf(_:)` saturates.
 		guard inner > 0 else { return 0 }
 
-		let logInner: Double = Foundation.log1p(displacement)
-		let standard: Double = z * logInner * inverseLogAsymmetry
-		let normal = Double.exp(-standard * standard / 2) / (2 * Double.pi).squareRoot()
+		let logInner: T = T.log(onePlus: displacement)
+		let standard: T = z * logInner * inverseLogAsymmetry
+		let normal: T = johnsonKernel(standard)
 		// d(standard)/dx: the logarithm's derivative, then the scaling into `displacement`.
-		let chain = z * inverseLogAsymmetry / inner * asymmetryLessOne * inverseUpperArm
+		let slope: T = z * inverseLogAsymmetry
+		let slopeOverInner: T = slope / inner
+		let widened: T = slopeOverInner * asymmetryLessOne
+		let chain: T = widened * inverseUpperArm
 		return normal * Swift.abs(chain)
 	}
 
@@ -262,21 +265,22 @@ public struct DistributionMyerson: ContinuousDistribution, Sendable {
 	///   the 0 the `isFinite` guard below used to give it.
 	/// - Returns: A probability in [0, 1], or `nan` for a `nan` `x` — see
 	///   ``ContinuousDistribution/cdf(_:)``.
-	public func cdf(_ x: Double) -> Double {
-		guard !x.isNaN else { return Double.nan } // NaN in, NaN out — no point on the line, so no probability. ``ContinuousDistribution/cdf(_:)``
+	@inlinable
+	public func cdf(_ x: T) -> T {
+		guard !x.isNaN else { return T.nan } // NaN in, NaN out — no point on the line, so no probability. ``ContinuousDistribution/cdf(_:)``
 		guard x.isFinite else { return x > 0 ? 1 : 0 }
 
 		if isSymmetric {
-			let deviation: Double = x - mode
-			let standardised: Double = deviation * inverseSymmetricScale
+			let deviation: T = x - mode
+			let standardised: T = deviation * inverseSymmetricScale
 			return normalCDF(x: standardised, mean: 0, stdDev: 1)
 		}
 
 		// Invert the quantile: b^(Φ⁻¹(p)/z) = 1 + (x − mode)(b − 1)/(high − mode).
-		let deviation: Double = x - mode
-		let scaled: Double = deviation * inverseUpperArm
-		let displacement: Double = scaled * asymmetryLessOne
-		let inner: Double = 1 + displacement
+		let deviation: T = x - mode
+		let scaled: T = deviation * inverseUpperArm
+		let displacement: T = scaled * asymmetryLessOne
+		let inner: T = 1 + displacement
 
 		// Off the bounded end of the support. The bound is where `inner` reaches zero,
 		// and beyond it there is no `p` to solve for — the distribution simply does not
@@ -286,8 +290,8 @@ public struct DistributionMyerson: ContinuousDistribution, Sendable {
 		// `log1p` on the displacement, matching `expm1` in the quantile: the two are
 		// inverses of each other and both avoid forming a value near 1 only to take its
 		// logarithm.
-		let logInner: Double = Foundation.log1p(displacement)
-		let standard: Double = z * logInner * inverseLogAsymmetry
+		let logInner: T = T.log(onePlus: displacement)
+		let standard: T = z * logInner * inverseLogAsymmetry
 		return normalCDF(x: standard, mean: 0, stdDev: 1)
 	}
 }

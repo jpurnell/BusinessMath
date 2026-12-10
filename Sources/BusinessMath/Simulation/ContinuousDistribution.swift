@@ -304,6 +304,7 @@ extension Double {
 ///
 /// - Parameter compute: The throwing evaluation.
 /// - Returns: Its result, or `T.nan` if it threw.
+@usableFromInline
 internal func totalizedResult<T: Real>(_ compute: () throws -> T) -> T {
 	do {
 		return try compute()

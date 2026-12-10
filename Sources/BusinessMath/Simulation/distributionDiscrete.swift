@@ -44,24 +44,21 @@ import Numerics
 /// quasi-random sampling goes through ``quantile(_:)``, which is monotone.
 ///
 /// - SeeAlso: ``AliasTable``, ``meanDiscrete(_:)``, ``varianceDiscrete(_:)``
-public struct DistributionDiscrete: DiscreteDistribution, Sendable {
-
-	/// The numeric type produced by this distribution.
-	public typealias T = Double
+public struct DistributionDiscrete<T: Real & Sendable>: DiscreteDistribution, Sendable {
 
 	/// The outcomes, in the order supplied.
-	public let values: [Double]
+	public let values: [T]
 
 	/// The probability of each outcome, normalised to sum to one.
-	public let probabilities: [Double]
+	public let probabilities: [T]
 
 	/// Running sums of ``probabilities``, so ``cdf(_:)`` and ``quantile(_:)`` need not
 	/// re-add the prefix on every call. The last entry is exactly `1`.
-	private let cumulative: [Double]
+	@usableFromInline let cumulative: [T]
 
 	/// The O(1) sampler backing ``next(using:)``. Never used by ``quantile(_:)`` — see
 	/// the note above on monotonicity.
-	private let alias: AliasTable
+	@usableFromInline let alias: AliasTable<T>
 
 	/// Creates a discrete distribution over `values`, weighted by `weights`.
 	///
@@ -74,23 +71,24 @@ public struct DistributionDiscrete: DiscreteDistribution, Sendable {
 	///   weight is negative or non-finite, if any value is non-finite, or if the
 	///   weights sum to zero. Each of those describes no distribution at all, so the
 	///   type refuses to exist rather than inventing an interpretation.
-	public init?(values: [Double], weights: [Double]) {
+	@inlinable
+	public init?(values: [T], weights: [T]) {
 		guard !values.isEmpty, values.count == weights.count else { return nil }
 		guard values.allSatisfy({ $0.isFinite }) else { return nil }
 		guard weights.allSatisfy({ $0 >= 0 && $0.isFinite }) else { return nil }
 
-		let total = weights.reduce(0, +)
+		let total: T = weights.reduce(0, +)
 		guard total > 0, total.isFinite else { return nil }
 
 		guard let table = AliasTable(weights: weights) else { return nil }
 
 		self.values = values
 		self.alias = table
-		let normalised = weights.map { $0 / total }
+		let normalised: [T] = weights.map { $0 / total }
 		self.probabilities = normalised
 
-		var running = 0.0
-		var sums: [Double] = []
+		var running: T = 0
+		var sums: [T] = []
 		sums.reserveCapacity(normalised.count)
 		for p in normalised {
 			running += p
@@ -99,15 +97,17 @@ public struct DistributionDiscrete: DiscreteDistribution, Sendable {
 		// Pin the last entry. Floating-point addition of the normalised weights lands
 		// a few ulps either side of one, and `quantile` must not be able to fall off
 		// the end for a uniform arbitrarily close to 1.
-		sums[sums.count - 1] = 1.0
+		sums[sums.count - 1] = 1
 		self.cumulative = sums
 	}
 
 	/// The number of distinct outcomes.
+	@inlinable
 	public var outcomeCount: Int { values.count }
 
 	/// The outcome at `index`, or `nil` if the index is outside the support.
-	public func valueAt(_ index: Int) -> Double? {
+	@inlinable
+	public func valueAt(_ index: Int) -> T? {
 		guard index >= 0, index < values.count else { return nil }
 		return values[index]
 	}
@@ -116,7 +116,8 @@ public struct DistributionDiscrete: DiscreteDistribution, Sendable {
 	///
 	/// - Parameter k: A **position in ``values``**, not a value. See the note on the
 	///   type about why the protocol's `Int` means an index here.
-	public func pmf(_ k: Int) -> Double {
+	@inlinable
+	public func pmf(_ k: Int) -> T {
 		guard k >= 0, k < probabilities.count else { return 0 }
 		return probabilities[k]
 	}
@@ -124,7 +125,8 @@ public struct DistributionDiscrete: DiscreteDistribution, Sendable {
 	/// The probability that the drawn outcome is at a position at or before `k`.
 	///
 	/// - Parameter k: A **position in ``values``**, not a value.
-	public func cdf(_ k: Int) -> Double {
+	@inlinable
+	public func cdf(_ k: Int) -> T {
 		guard k >= 0 else { return 0 }
 		guard k < cumulative.count else { return 1 }
 		return cumulative[k]
@@ -137,7 +139,8 @@ public struct DistributionDiscrete: DiscreteDistribution, Sendable {
 	///
 	/// - Parameter p: A probability. At or below zero gives the first index; at or
 	///   above one gives the last.
-	public func quantile(_ p: Double) -> Int {
+	@inlinable
+	public func quantile(_ p: T) -> Int {
 		guard p > 0 else { return 0 }
 		for (index, bound) in cumulative.enumerated() where p <= bound {
 			return index
@@ -151,8 +154,9 @@ public struct DistributionDiscrete: DiscreteDistribution, Sendable {
 	/// default, which would return the index cast to `Double`.
 	///
 	/// - Parameter generator: The random source; seed it for a reproducible stream.
-	public func next<G: RandomNumberGenerator>(using generator: inout G) -> Double {
-		let index = alias.next(using: &generator)
+	@inlinable
+	public func next<G: RandomNumberGenerator>(using generator: inout G) -> T {
+		let index: Int = alias.next(using: &generator)
 		return values[index]
 	}
 
@@ -161,7 +165,8 @@ public struct DistributionDiscrete: DiscreteDistribution, Sendable {
 	/// Follows the same law as ``next(using:)`` and differs only in where the
 	/// randomness comes from. Prefer the seeded form wherever the result must be
 	/// reproducible.
-	public func next() -> Double {
+	@inlinable
+	public func next() -> T {
 		var generator = SystemRandomNumberGenerator() // stochastic:exempt — the documented unseeded path; use next(using:) for reproducibility
 		return next(using: &generator)
 	}

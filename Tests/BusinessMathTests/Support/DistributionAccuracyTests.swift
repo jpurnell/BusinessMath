@@ -1,0 +1,198 @@
+#if canImport(BusinessMathDecimal)
+import BusinessMathDecimal
+import Foundation
+import Numerics
+import Testing
+@testable import BusinessMath
+
+/// The inverse normal CDF, the non-central chi-squared and t CDFs, `hypergeometric` and `binomialPMF`
+/// in `RealDecimal128` and in `Double`, against `Fixtures/decimalDistributions.json`.
+///
+/// The fixture (from `Scripts/reference-fixtures/generate_decimal_distributions.py`) holds mpmath's
+/// value, or an exact-integer value, at 40 digits for arguments drawn by `decimal-sweep` from a fixed
+/// seed and for named hard arguments. For `Double` each case carries the arguments rounded to the nearest
+/// `Double` and the exact value *at those arguments*. An error here is a relative error,
+/// `|got - expected| / |expected|`. The full tables are in `project/plans/DECIMAL_READINESS.md`; this is
+/// the part that runs in CI.
+@Suite("Distributions in RealDecimal128 and Double against a 40-digit reference")
+struct DistributionAccuracyTests {
+
+	struct Case: Decodable {
+		let function: String
+		let arguments: [String]
+		let value: String
+		/// 1 where only the absolute error is held (the non-central t's alternating region); absent where it is relative.
+		let scale: String?
+		let doubleArguments: [String]?
+		let doubleValue: String?
+	}
+
+	struct Fixture: Decodable {
+		let reference: String
+		let cases: [Case]
+	}
+
+	struct FixtureMissing: Error {}
+
+	static func fixture() throws -> Fixture {
+		let nested: URL? = Bundle.module.url(forResource: "decimalDistributions", withExtension: "json", subdirectory: "Fixtures")
+		let flat: URL? = Bundle.module.url(forResource: "decimalDistributions", withExtension: "json")
+		guard let url = nested ?? flat else { throw FixtureMissing() }
+		return try JSONDecoder().decode(Fixture.self, from: Data(contentsOf: url))
+	}
+
+	/// The value of `body`, or `nil` if it threw.
+	static func number<T: Real>(_ body: () throws -> T) -> T? {
+		switch Result(catching: body) {
+		case .success(let value): return value
+		case .failure: return nil
+		}
+	}
+
+	/// One case evaluated in `T`; `parse` reads a numeral. `nil` when the function threw or the arguments do not parse.
+	static func evaluate<T: Real>(_ function: String, _ arguments: [String], parse: (String) -> T?) -> T? {
+		switch function {
+		case "inverseNormal":
+			guard arguments.count == 1, let p = parse(arguments[0]) else { return nil }
+			return inverseNormalCDF(p: p)
+		case "nonCentralChi2":
+			guard arguments.count == 3, let x = parse(arguments[0]), let df = Int(arguments[1]), let lambda = parse(arguments[2])
+			else { return nil }
+			return number { try nonCentralChiSquaredCDF(x: x, df: df, lambda: lambda) }
+		case "nonCentralT":
+			guard arguments.count == 3, let t = parse(arguments[0]), let df = Int(arguments[1]), let delta = parse(arguments[2])
+			else { return nil }
+			return number { try nonCentralTCDF(t: t, df: df, delta: delta) }
+		case "hypergeometric":
+			guard arguments.count == 4, let total = Int(arguments[0]), let r = Int(arguments[1]), let n = Int(arguments[2]),
+				let x = Int(arguments[3]) else { return nil }
+			let probability: T = hypergeometric(total: total, r: r, n: n, x: x)
+			return probability
+		case "binomial":
+			guard arguments.count == 3, let n = Int(arguments[0]), let k = Int(arguments[1]), let p = parse(arguments[2])
+			else { return nil }
+			return binomialPMF(n: n, k: k, p: p)
+		case "inverseBeta":
+			guard arguments.count == 3, let p = parse(arguments[0]), let a = parse(arguments[1]), let b = parse(arguments[2])
+			else { return nil }
+			return number { try inverseRegularizedIncompleteBeta(p: p, a: a, b: b) }
+		default:
+			return nil
+		}
+	}
+
+	// MARK: Decimal
+
+	/// The largest relative error each function may show on the fixture, in `RealDecimal128`.
+	///
+	/// Each is a power of ten above the error measured on the fixture, and ``ceilingsAreNotLoose()`` fails if
+	/// one is more than two decades above it.
+	static let decimalCeilings: [(function: String, relative: String)] = [
+		("inverseNormal", "1e-33"), ("nonCentralChi2", "1e-28"), ("nonCentralT", "1e-27"), ("hypergeometric", "1e-26"), ("binomial", "1e-27")
+	]
+
+	@available(anyAppleOS 26.0, *)
+	static func decimalError(_ item: Case) -> RealDecimal128? {
+		let got: RealDecimal128? = evaluate(item.function, item.arguments, parse: { RealDecimal128($0) })
+		guard let got, !got.isNaN, let expected = RealDecimal128(item.value), expected != 0 else { return nil }
+		let gap: RealDecimal128 = got - expected
+		let size: RealDecimal128 = gap < 0 ? -gap : gap
+		let magnitude: RealDecimal128 = expected < 0 ? -expected : expected
+		let floor: RealDecimal128 = item.scale.flatMap { RealDecimal128($0) } ?? 0
+		let scale: RealDecimal128 = magnitude > floor ? magnitude : floor
+		return size / scale
+	}
+
+	@available(anyAppleOS 26.0, *)
+	static func decimalWorst(_ function: String, in fixture: Fixture) -> (error: RealDecimal128, failed: Int, cases: Int) {
+		var worst: RealDecimal128 = 0
+		var failed = 0
+		var cases = 0
+		for item in fixture.cases where item.function == function {
+			cases += 1
+			guard let error = decimalError(item) else {
+				failed += 1
+				continue
+			}
+			if error > worst { worst = error }
+		}
+		return (worst, failed, cases)
+	}
+
+	@Test("Every function holds its decimal ceiling on every fixture case, and none fails to return")
+	@available(anyAppleOS 26.0, *)
+	func decimalFunctionsHoldTheirCeilings() throws {
+		let fixture = try Self.fixture()
+		for ceiling in Self.decimalCeilings {
+			let limit: RealDecimal128 = try #require(RealDecimal128(ceiling.relative))
+			let measured = Self.decimalWorst(ceiling.function, in: fixture)
+			#expect(measured.cases >= 10, "\(ceiling.function) has \(measured.cases) cases")
+			#expect(measured.failed == 0, "\(ceiling.function): \(measured.failed) cases threw or returned NaN")
+			#expect(measured.error <= limit, "\(ceiling.function): worst relative error \(measured.error) exceeds \(limit)")
+		}
+	}
+
+	@Test("A decimal ceiling is within two decades of what is measured")
+	@available(anyAppleOS 26.0, *)
+	func decimalCeilingsAreNotLoose() throws {
+		let fixture = try Self.fixture()
+		for ceiling in Self.decimalCeilings {
+			let limit: RealDecimal128 = try #require(RealDecimal128(ceiling.relative))
+			let measured = Self.decimalWorst(ceiling.function, in: fixture)
+			let floor: RealDecimal128 = limit / 100
+			#expect(measured.error >= floor, "\(ceiling.function): worst \(measured.error) is far below its ceiling \(limit)")
+		}
+	}
+
+	// MARK: Double
+
+	/// The largest relative error each function may show on the fixture, in `Double`.
+	static let doubleCeilings: [(function: String, relative: Double)] = [
+		("inverseBeta", 1e-13), ("inverseNormal", 1e-15), ("nonCentralChi2", 1e-10), ("nonCentralT", 1e-9), ("hypergeometric", 1e-8), ("binomial", 1e-9)
+	]
+
+	static func doubleError(_ item: Case) -> Double? {
+		guard let arguments = item.doubleArguments, let text = item.doubleValue, let expected = Double(text), expected != 0
+		else { return nil }
+		let got: Double? = evaluate(item.function, arguments, parse: { Double($0) })
+		guard let got, !got.isNaN else { return nil }
+		let gap: Double = got - expected
+		let floor: Double = item.scale.flatMap { Double($0) } ?? 0
+		return abs(gap) / Swift.max(abs(expected), floor)
+	}
+
+	@Test("Every function holds its Double ceiling on every fixture case, and none fails to return")
+	func doubleFunctionsHoldTheirCeilings() throws {
+		let fixture = try Self.fixture()
+		for ceiling in Self.doubleCeilings {
+			var worst: Double = 0
+			var failed = 0
+			var cases = 0
+			for item in fixture.cases where item.function == ceiling.function && item.doubleArguments != nil {
+				cases += 1
+				guard let error = Self.doubleError(item) else {
+					failed += 1
+					continue
+				}
+				worst = Swift.max(worst, error)
+			}
+			#expect(cases >= 10, "\(ceiling.function) has \(cases) Double cases")
+			#expect(failed == 0, "\(ceiling.function): \(failed) cases threw or returned NaN")
+			#expect(worst <= ceiling.relative, "\(ceiling.function): worst relative error \(worst) exceeds \(ceiling.relative)")
+		}
+	}
+
+	@Test("A Double ceiling is within two decades of what is measured")
+	func doubleCeilingsAreNotLoose() throws {
+		let fixture = try Self.fixture()
+		for ceiling in Self.doubleCeilings {
+			var worst: Double = 0
+			for item in fixture.cases where item.function == ceiling.function && item.doubleArguments != nil {
+				if let error = Self.doubleError(item) { worst = Swift.max(worst, error) }
+			}
+			let floor: Double = ceiling.relative / 100
+			#expect(worst >= floor, "\(ceiling.function): worst \(worst) is far below its ceiling \(ceiling.relative)")
+		}
+	}
+}
+#endif

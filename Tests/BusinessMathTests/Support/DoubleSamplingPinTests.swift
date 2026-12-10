@@ -1,0 +1,252 @@
+import Foundation
+import Testing
+import Numerics
+@testable import BusinessMath
+
+/// What a `Double` distribution returned before it was generic, pinned by bit pattern.
+///
+/// Seeded simulations are pinned by tests and by downstream users, so making a distribution generic over
+/// `Real` must not move a single bit of its `Double` answers. Each row records, for one distribution built with
+/// fixed parameters and a generator seeded with ``seed``:
+///
+/// - the bit patterns of the first six draws of `next(using:)`;
+/// - an FNV-1a digest over the bit patterns of 200 draws;
+/// - an FNV-1a digest over the bit patterns of `pdf` (or `pmf`), `cdf` and `quantile` on a fixed grid.
+///
+/// **The recorded values are Darwin's.** Four of the five tests go through `exp`, `log`, `pow` and the gamma
+/// function, and the C library that supplies those differs between platforms in the last bit: on Linux (glibc)
+/// the same code, unconverted or converted, gives other bit patterns, which CI run 48517634614 showed on
+/// 2026-12-10. So those four run only where their values were recorded. The tabulated test uses arithmetic
+/// alone and runs everywhere. What this leaves unproven: that the conversion moved no bit *on Linux*; no
+/// pre-conversion recording exists there.
+///
+/// The values were captured from the code **before** each conversion (the commit that adds this row, with the
+/// type still `Double`-only) and are unchanged by it. A NaN counts as one value, whatever its payload.
+@Suite("Double draws and values of the converted distributions are pinned bit for bit")
+struct DoubleSamplingPinTests {
+
+	struct Pin: Equatable, CustomStringConvertible {
+		let first: [UInt64]
+		let draws: UInt64
+		let functions: UInt64
+
+		var description: String {
+			let hex = first.map { "0x" + String($0, radix: 16) }.joined(separator: ", ")
+			return "Pin(first: [\(hex)], draws: 0x\(String(draws, radix: 16)), functions: 0x\(String(functions, radix: 16)))"
+		}
+	}
+
+	/// Whether this platform's C library is the one the transcendental rows were recorded with.
+	static var recordedOnThisPlatform: Bool {
+		#if canImport(Darwin)
+		return true
+		#else
+		return false
+		#endif
+	}
+
+	static let seed: UInt64 = 20261210
+	static let drawCount = 200
+	static let points: [Double] = [-2, -0.5, 0, 0.3, 0.5, 1, 2, 3.5, 7, 25]
+	static let probabilities: [Double] = [1e-9, 0.01, 0.1, 0.5, 0.9, 0.99, 1 - 1e-9]
+	static let counts: [Int] = [-1, 0, 1, 2, 3, 5, 8, 20]
+
+	static func digest(_ values: [Double]) -> UInt64 {
+		var hash: UInt64 = 0xcbf29ce484222325
+		for value in values {
+			var bits: UInt64 = value.isNaN ? 0x7ff8000000000000 : value.bitPattern
+			for _ in 0..<8 {
+				hash ^= bits & 0xff
+				hash = hash &* 0x100000001b3
+				bits >>= 8
+			}
+		}
+		return hash
+	}
+
+	static func draws<D: SeedableDistribution>(_ distribution: D) -> [Double] where D.T == Double {
+		var generator = DeterministicRNG(seed: seed)
+		var drawn: [Double] = []
+		for _ in 0..<drawCount { drawn.append(distribution.next(using: &generator)) }
+		return drawn
+	}
+
+	static func pin(draws drawn: [Double], functions values: [Double]) -> Pin {
+		Pin(first: drawn.prefix(6).map { $0.bitPattern }, draws: digest(drawn), functions: digest(values))
+	}
+
+	static func continuous<D: ContinuousDistribution>(_ distribution: D) -> Pin where D.T == Double {
+		var values: [Double] = []
+		for x in points { values.append(distribution.pdf(x)) }
+		for x in points { values.append(distribution.cdf(x)) }
+		for p in probabilities { values.append(distribution.quantile(p)) }
+		return pin(draws: draws(distribution), functions: values)
+	}
+
+	static func discrete<D: DiscreteDistribution>(_ distribution: D) -> Pin where D.T == Double {
+		var values: [Double] = []
+		for k in counts { values.append(distribution.pmf(k)) }
+		for k in counts { values.append(distribution.cdf(k)) }
+		for p in probabilities { values.append(Double(distribution.quantile(p))) }
+		return pin(draws: draws(distribution), functions: values)
+	}
+
+	/// Every row that differs from its recorded value, with the value it produced.
+	static func mismatches(_ rows: [(String, Pin)], recorded: [String: Pin]) -> [String] {
+		rows.compactMap { name, actual in
+			recorded[name] == actual ? nil : "\(name): \(actual)"
+		}
+	}
+
+	@Test("Heavy-tailed, Burr, log-logistic, Pareto II, extreme value, inverse Gaussian, Johnson and gamma-family distributions", .enabled(if: recordedOnThisPlatform, "recorded on Darwin; these pass through the platform's exp, log and pow"))
+	func closedForm() throws {
+		let rows: [(String, Pin)] = [
+			("Cauchy", Self.continuous(try #require(DistributionCauchy(location: 1, scale: 2)))),
+			("Laplace", Self.continuous(try #require(DistributionLaplace(location: 0.5, scale: 1.5)))),
+			("Levy", Self.continuous(try #require(DistributionLevy(location: -1, scale: 2)))),
+			("Burr12", Self.continuous(try #require(DistributionBurr12(location: -0.5, scale: 2, shape1: 3, shape2: 1.5)))),
+			("Dagum", Self.continuous(try #require(DistributionDagum(location: -0.5, scale: 2, shape1: 3, shape2: 1.5)))),
+			("LogLogistic", Self.continuous(try #require(DistributionLogLogistic(location: -1, scale: 2, shape: 3)))),
+			("Reciprocal", Self.continuous(try #require(DistributionReciprocal(min: 0.5, max: 20)))),
+			("Pareto2", Self.continuous(try #require(DistributionPareto2(scale: 2, shape: 3)))),
+			("MaxExtreme", Self.continuous(try #require(DistributionMaxExtreme(location: 1, scale: 2)))),
+			("MinExtreme", Self.continuous(try #require(DistributionMinExtreme(location: 1, scale: 2)))),
+			("Frechet", Self.continuous(try #require(DistributionFrechet(location: -1, scale: 2, shape: 3)))),
+			("InverseGaussian", Self.continuous(try #require(DistributionInverseGaussian(mu: 2, lambda: 3)))),
+			("JohnsonSB", Self.continuous(try #require(DistributionJohnsonSB(shape1: 0.5, shape2: 1.2, min: -1, max: 10)))),
+			("JohnsonSU", Self.continuous(try #require(DistributionJohnsonSU(shape1: 0.3, shape2: 1.4, location: 1, scale: 2)))),
+			("FatigueLife", Self.continuous(try #require(DistributionFatigueLife(location: -1, scale: 2, shape: 0.7)))),
+			("Erf", Self.continuous(try #require(DistributionErf(h: 0.5)))),
+			("Erlang", Self.continuous(try #require(DistributionErlang(stages: 3, scale: 2)))),
+			("Pearson5", Self.continuous(try #require(DistributionPearson5(alpha: 3, beta: 2)))),
+			("Pearson6", Self.continuous(try #require(DistributionPearson6(alpha1: 3, alpha2: 4, beta: 2)))),
+			("BetaGeneralised", Self.continuous(try #require(DistributionBetaGeneralised(shape1: 2, shape2: 3, min: -1, max: 9)))),
+			("BetaSubjective", Self.continuous(try #require(DistributionBetaSubjective(min: -1, likely: 3, mean: 3.5, max: 9))))
+		]
+		#expect(Self.mismatches(rows, recorded: Self.closedFormRecorded) == [])
+	}
+
+	@Test("Chi-squared, F, t, Student t, Poisson, hypergeometric, negative binomial and logarithmic", .enabled(if: recordedOnThisPlatform, "recorded on Darwin; these pass through the platform's exp, log and pow"))
+	func sampledAndCounting() throws {
+		let rows: [(String, Pin)] = [
+			("ChiSquaredWhole", Self.continuous(DistributionChiSquared<Double>(degreesOfFreedom: 5))),
+			("ChiSquaredFractional", Self.continuous(try #require(DistributionChiSquared<Double>(degreesOfFreedom: 2.5)))),
+			("F", Self.continuous(DistributionF<Double>(df1: 4, df2: 7))),
+			("T", Self.continuous(DistributionT<Double>(degreesOfFreedom: 5))),
+			("StudentT", Self.continuous(try #require(DistributionStudentT(degreesOfFreedom: 5.5)))),
+			("Poisson", Self.discrete(try #require(DistributionPoisson(lambda: 4.2)))),
+			("HyperGeometric", Self.discrete(try #require(DistributionHyperGeometric(draws: 10, successes: 12, population: 40)))),
+			("NegativeBinomial", Self.discrete(try #require(DistributionNegativeBinomial(successes: 3, p: 0.4)))),
+			("Logarithmic", Self.discrete(try #require(DistributionLogarithmic(p: 0.6))))
+		]
+		#expect(Self.mismatches(rows, recorded: Self.sampledAndCountingRecorded) == [])
+	}
+
+	@Test("Tabulated and discrete distributions, and the alias table behind the discrete one")
+	func tabulated() throws {
+		let discrete = try #require(DistributionDiscrete(values: [1, 2, 5], weights: [0.2, 0.5, 0.3]))
+		let uniform = try #require(DistributionDiscreteUniform(values: [1, 2, 3, 4]))
+		let cumulativeDiscrete = try #require(DistributionCumulativeDiscrete(values: [1, 2, 3], cumulative: [0.2, 0.7, 1.0]))
+		let rows: [(String, Pin)] = [
+			("Cumul", Self.continuous(try #require(DistributionCumul(lower: -1, upper: 10, values: [2, 5], probabilities: [0.3, 0.8])))),
+			("General", Self.continuous(try #require(DistributionGeneral(lower: -1, upper: 10, values: [2, 5, 8], weights: [1, 3, 2])))),
+			("Histogram", Self.continuous(try #require(DistributionHistogram(min: -1, max: 10, weights: [1, 3, 2, 4])))),
+			("Discrete", Self.discrete(discrete)),
+			("DiscreteUniform", Self.discrete(uniform)),
+			("CumulativeDiscrete", Self.discrete(cumulativeDiscrete))
+		]
+		#expect(Self.mismatches(rows, recorded: Self.tabulatedRecorded) == [])
+		let table = try #require(AliasTable(weights: [0.2, 0.5, 0.3, 0.0, 1.5]))
+		var generator = DeterministicRNG(seed: Self.seed)
+		var columns: [Double] = []
+		for _ in 0..<Self.drawCount { columns.append(Double(table.next(using: &generator))) }
+		#expect(Self.digest(columns) == Self.aliasDigest)
+	}
+
+	@Test("Myerson, metalog and moment-fit distributions", .enabled(if: recordedOnThisPlatform, "recorded on Darwin; these pass through the platform's exp, log and pow"))
+	func fitted() throws {
+		let myerson = try #require(DistributionMyerson(low: 1, mode: 3, high: 10))
+		let metalog = try DistributionMetalog(coefficients: [1, 0.5, 0.2, 0.05])
+		let momentFit = try DistributionMomentFit(mean: 1, standardDeviation: 2, skewness: 0.5, kurtosis: 4)
+		let rows: [(String, Pin)] = [
+			("Myerson", Self.continuous(myerson)),
+			("Metalog", Self.continuous(metalog)),
+			("MomentFit", Self.continuous(momentFit))
+		]
+		#expect(Self.mismatches(rows, recorded: Self.fittedRecorded) == [])
+	}
+
+	@Test("The multivariate normal and log-normal", .enabled(if: recordedOnThisPlatform, "recorded on Darwin; these pass through the platform's exp, log and pow"))
+	func multivariate() throws {
+		let normal = try DistributionMVNormal(means: [1, -2, 0.5],
+			covarianceMatrix: [[4, 1.2, 0.3], [1.2, 2, -0.4], [0.3, -0.4, 1]])
+		let logNormal = try DistributionMVLogNormal(logMeans: [0.1, -0.2], logStandardDeviations: [0.5, 0.3],
+			correlationMatrix: [[1, 0.4], [0.4, 1]])
+		var first = DeterministicRNG(seed: Self.seed)
+		var second = DeterministicRNG(seed: Self.seed)
+		var normalDraws: [Double] = []
+		var logNormalDraws: [Double] = []
+		for _ in 0..<100 {
+			normalDraws.append(contentsOf: normal.sample(using: &first))
+			logNormalDraws.append(contentsOf: logNormal.sample(using: &second))
+		}
+		let rows: [(String, Pin)] = [
+			("MVNormal", Self.pin(draws: normalDraws, functions: [])),
+			("MVLogNormal", Self.pin(draws: logNormalDraws, functions: []))
+		]
+		#expect(Self.mismatches(rows, recorded: Self.multivariateRecorded) == [])
+	}
+
+	static let closedFormRecorded: [String: Pin] = [
+		"Cauchy": Pin(first: [0x3fb6ee8d1dda5ca0, 0x40247f71273e9533, 0x3ff8823cee8ca647, 0x4033638b8f6b7cde, 0x4005b99f46f4cda8, 0xbff97f4441ee5212], draws: 0x8f2a9a7c71a7bbbe, functions: 0x27d0302465e5f2a6),
+		"Laplace": Pin(first: [0x3f987e8d07cd52a0, 0x400bfa88f06fab95, 0x3fe8ae68554ed7dc, 0x40120b6c0b1565ac, 0x3ff6687816a4a17d, 0xbfe9d8e52951e0cc], draws: 0x906717320a194d51, functions: 0xbf85cf992dcf529a),
+		"Levy": Pin(first: [0x3ff6d6386984efc2, 0x40713694df5b4a55, 0x401680c9fb932762, 0x4090b41e64504542, 0x402e7dd33d2761ee, 0x3fd121c11fabc790], draws: 0xa3094230bb0b1fd2, functions: 0xcbdf0324e94bce0d),
+		"Burr12": Pin(first: [0x3fed3265da031c56, 0x400763072ba6d8be, 0x3ff597910532f435, 0x400c93221bc8fdb6, 0x3ffb8764064c6c18, 0x3fe367489d3605b6], draws: 0xbcf6e7f117dea9e6, functions: 0x74cb14db41a2e789),
+		"Dagum": Pin(first: [0x3ff86c0707c09fb8, 0x401406da98022806, 0x4001249db3ba370d, 0x4019dcc0128f4542, 0x4005ce7f6fc59a7d, 0x3ff21ef1fdbb5039], draws: 0xb13f1558f6d1e421, functions: 0x5940793f8baeacc1),
+		"LogLogistic": Pin(first: [0x3fe5237b9ad0046a, 0x400e55444ef11746, 0x3ff3c4a5293e683e, 0x40144ad60287e270, 0x3ffc41d83917e2bc, 0x3fd226d80a965f84], draws: 0x51ba368d4d624aff, functions: 0xd36b9c7dae40763),
+		"Reciprocal": Pin(first: [0x3ffea3ab67e6059c, 0x402f266c773c909d, 0x401129ae90406a52, 0x40319c6a80e60f12, 0x401d14fa40bd141b, 0x3ff14d13d561a6cc], draws: 0x68655ed8e3501cdc, functions: 0x3a13337a02fbefa7),
+		"Pareto2": Pin(first: [0x3fd4d7efae23b2b4, 0x40073d96bd4650ba, 0x3fe5a54b6717896a, 0x4010940246c422e1, 0x3ff13fd8c998fa2d, 0x3fc4d21aa5650763], draws: 0x6d27754e5bff997a, functions: 0xcab8baa0d5c70896),
+		"MaxExtreme": Pin(first: [0x3fef5451a04f7620, 0x401940766fd9323f, 0x4001db94dbd16a1a, 0x401ecc4c4d4edc63, 0x400a32f9f83aa9a7, 0x3fbab1a7d8d43d58], draws: 0x38cc69724981ffa5, functions: 0x73b8d2f427d9ec45),
+		"MinExtreme": Pin(first: [0xbfe2bc85ddcb48f8, 0x4007d73e55f7d31b, 0x3fe7619eec60ff3a, 0x400b6cf05b4b5ef4, 0x3ff83c1fa752f3f2, 0xbffe6622791d3a10], draws: 0xc4ed1bb990efefd7, functions: 0x475f9274f72b5bfd),
+		"Frechet": Pin(first: [0x3fefc6df6e5ac128, 0x400ec96d854bad0e, 0x3ff74b9a3ffa2d86, 0x40146f6c249dd2af, 0x3ffec0d6d807cd34, 0x3fe71fe2fba21dce], draws: 0x6b0a3e58347d46f5, functions: 0xaeec52eb50d28132),
+		"InverseGaussian": Pin(first: [0x3ff2adfd017fe726, 0x4012945fa0d2c4aa, 0x3ffc572fbf1554dc, 0x401760f4e606a0a8, 0x400317c5d3102748, 0x3fead7a0f3e9cd42], draws: 0xb196c998898d80d3, functions: 0x98ce86494649c0ec),
+		"JohnsonSB": Pin(first: [0x400512f61e3133f6, 0x401a9cbac2cfead2, 0x400eb0472578ed54, 0x401d0082bbd80eae, 0x4012ea1b6656df8f, 0x3ffc3ddba4488118], draws: 0x7d543c50ed31cc94, functions: 0x84afce919a1e44ce),
+		"JohnsonSU": Pin(first: [0x3fa5278afe5d9f50, 0x4007564034ec3e83, 0x3febd4ba6b46d1c6, 0x400cf719d365ce0f, 0x3ff6e7cf80f4ffcb, 0xbfe833ca6c616056], draws: 0x426c7106b85a4082, functions: 0x4bc943f755938c8),
+		"FatigueLife": Pin(first: [0x3fe233f82ab56ace, 0x4011cb94892720fe, 0x3ff5087adc0b665a, 0x40168e0d72c2ef9f, 0x400046572f7a2404, 0x3fc25237a10104c0], draws: 0x87a0992fb3df8aa, functions: 0x3578ed1dca0da619),
+		"Erf": Pin(first: [0xbfdf78df9bb9c0fb, 0x4000e2a6d7d0788d, 0x3fd2e78b3217084e, 0x4004934ce7e6820f, 0x3feb250bc5bb1f89, 0xbff2517f0cefb7b7], draws: 0xd7bdecd7f41eb245, functions: 0x20f66d943538b548),
+		"Erlang": Pin(first: [0x4011348597d44a5e, 0x40277fea3ad06ab3, 0x4018364d1f97b145, 0x402b315b0ce9c530, 0x401e22414409339a, 0x4009218b2ae88889], draws: 0xd589f202ef10e592, functions: 0x9d6bf36a03ff90c7),
+		"Pearson5": Pin(first: [0x3fe3876157464f75, 0x40013709541393bd, 0x3feb3ac745bfb132, 0x4006c408baecd236, 0x3ff1990981c10043, 0x3fde69da79956e03], draws: 0xf317a5b012a0441b, functions: 0xae0d5988f6754069),
+		"Pearson6": Pin(first: [0x3ff1a664a928d2fd, 0x4012f96496fb49a3, 0x3ffb7cc7b61f3c2d, 0x4018cc02cf1623d4, 0x4002aebe9f39afba, 0x3fe8269d157be7d8], draws: 0x4807eda8491db0af, functions: 0x92d20b61aceaefb0),
+		"BetaGeneralised": Pin(first: [0x4000b6367118334a, 0x4018e4d9b2349cc4, 0x400ab9ddd6e93706, 0x401b4bd7babeccce, 0x40110beebb2639d8, 0x3ff2e2c16e3aed46], draws: 0xf5ea08adcb325752, functions: 0xe308895b4306aec5),
+		"BetaSubjective": Pin(first: [0x40041ae413b4604a, 0x401c095b6501c808, 0x400fb5fe7cca459c, 0x401e3bd78a53dcf6, 0x4013f8a2752488aa, 0x3ff70b04fa0b833c], draws: 0xe54120a32096a007, functions: 0xdb7c230c7de783)
+	]
+	static let sampledAndCountingRecorded: [String: Pin] = [
+		"ChiSquaredWhole": Pin(first: [0x3fff7720dac3dbea, 0x402b38017434f027, 0x4020be1e4ceb414d, 0x40161d53bffb3c6e, 0x400634a96aff18cc, 0x400a9238b6200e58], draws: 0x1fc745586d155a7c, functions: 0xa02794ad76713660),
+		"ChiSquaredFractional": Pin(first: [0x3fed88a105ca9347, 0x3ff6052dcd9011c7, 0x4011c5a6c24e577b, 0x3ff4588732057512, 0x401585e35772b39b, 0x3ff1a3a11bb897e0], draws: 0x6278e542bd6c38ad, functions: 0xe340af918d3250fc),
+		"F": Pin(first: [0x3fe4ecda4c838b73, 0x40019d8f63c88023, 0x3f72a653df505a55, 0x3ff3e0277d2a785c, 0x3fe546e599402809, 0x3ff23efd29f9c2e0], draws: 0xc01e455ccb559c4c, functions: 0x33dd9daab19eeab9),
+		"T": Pin(first: [0xbfe5d343f1b6182e, 0x3fdd659320b7309a, 0xbfdcfee2639762e3, 0x40009c22d3db8491, 0xbff5bf92bd7d2611, 0xbfc3dad23193df8a], draws: 0x10daba07a720b07d, functions: 0xae1a380a70116514),
+		"StudentT": Pin(first: [0xbfd76c022b2da6cf, 0x3ffbf6f053d7f070, 0x3fcc0803349a520d, 0x40020abaf2a34fba, 0x3fe470d19a3d619b, 0xbfebff2afdbc155f], draws: 0xbb4d573f410d80d3, functions: 0xa95c241892c9701b),
+		"Poisson": Pin(first: [0x4008000000000000, 0x401c000000000000, 0x4010000000000000, 0x4020000000000000, 0x4014000000000000, 0x4000000000000000], draws: 0x4e3b0764a6f4bbba, functions: 0x115e4cd5c2367801),
+		"HyperGeometric": Pin(first: [0x4008000000000000, 0x4014000000000000, 0x4008000000000000, 0x4014000000000000, 0x4010000000000000, 0x4000000000000000], draws: 0x4aeb85e279f24fc1, functions: 0x50939a4af117b909),
+		"NegativeBinomial": Pin(first: [0x4008000000000000, 0x4024000000000000, 0x4014000000000000, 0x4028000000000000, 0x4018000000000000, 0x4000000000000000], draws: 0xe4b75789fc034baa, functions: 0xb072942609f7e46b),
+		"Logarithmic": Pin(first: [0x3ff0000000000000, 0x4010000000000000, 0x3ff0000000000000, 0x4014000000000000, 0x4000000000000000, 0x3ff0000000000000], draws: 0x7d52ae1d47ab87b7, functions: 0x8e0cb39be5547254)
+	]
+	static let tabulatedRecorded: [String: Pin] = [
+		"Cumul": Pin(first: [0x400312bc26e95e60, 0x40209c4fdb962bfa, 0x400d921c7e732c33, 0x40224699b9ef4cc4, 0x4012376b17afa57a, 0x3ff1748bdaebfa2a], draws: 0xff5d5dd6745fc091, functions: 0x26435cb23847dba2),
+		"General": Pin(first: [0x40122827f6f70d7c, 0x4020f6b44f76e74e, 0x40175da178ac4c43, 0x4021d59a894e4c89, 0x401b2940db7ffbbd, 0x400b34906d6037be], draws: 0xa33437c3c65e2873, functions: 0x17a93d191a13651d),
+		"Histogram": Pin(first: [0x4010ae4fba2b2817, 0x40231162c2c94c18, 0x401c0cc0a6394d50, 0x4023869d7988351c, 0x40203a6ab03ca179, 0x400600156f017d52], draws: 0xd8ffba33a16e1d47, functions: 0xa7d51cba78bc1f48),
+		"Discrete": Pin(first: [0x4000000000000000, 0x4014000000000000, 0x4000000000000000, 0x4014000000000000, 0x4014000000000000, 0x4000000000000000], draws: 0x1175002919a202a5, functions: 0xd09eea499e0f397f),
+		"DiscreteUniform": Pin(first: [0x4000000000000000, 0x4010000000000000, 0x4008000000000000, 0x4010000000000000, 0x4008000000000000, 0x3ff0000000000000], draws: 0xfc53a07a3fca024d, functions: 0x989e694c383047a5),
+		"CumulativeDiscrete": Pin(first: [0x4000000000000000, 0x4008000000000000, 0x4000000000000000, 0x4008000000000000, 0x4008000000000000, 0x4000000000000000], draws: 0x5b1ec9fb150a969d, functions: 0x807125197b30fed4)
+	]
+	static let fittedRecorded: [String: Pin] = [
+		"Myerson": Pin(first: [0x4002c9cc26eb3592, 0x4021da2e0ac26f0c, 0x400bdcc816aacd58, 0x4026c605a14ca420, 0x40127c51136abc69, 0x3ffb61e1fcaca158], draws: 0x81758f403c5251de, functions: 0x299b00c5a9bd5fe8),
+		"Metalog": Pin(first: [0x3fe75749ca280b75, 0x4004786059a4a326, 0x3ff2d388f159e99e, 0x4007ff28501f49fb, 0x3ff8aa792be3efda, 0x3fd9735592b70031], draws: 0x879466d2a42ef924, functions: 0x76a6a3fb18cd46f7),
+		"MomentFit": Pin(first: [0x3fcd1b2e45fa0600, 0x40105555bc78d670, 0x3ff40d45af768164, 0x4013d7c37051ff86, 0x400040df97b1fec8, 0xbfe27ab804819723], draws: 0x3201ff7d4da64cb6, functions: 0x87ece512a7f46a53)
+	]
+	static let multivariateRecorded: [String: Pin] = [
+		"MVNormal": Pin(first: [0xbfc65df25cda7258, 0xc0051bbc776af289, 0x3ff3414f242bf8a4, 0x4007c5e1269d2488, 0xbff68b60e41ac084, 0x3fe286a2baee318c], draws: 0xd19a4a877bd37247, functions: 0xcbf29ce484222325),
+		"MVLogNormal": Pin(first: [0x3fea5d87246d2150, 0x3fe6f6270761064b, 0x3ffa0b952a87cc48, 0x3ff2d9eda16ad273, 0x3ff1addf11a127ae, 0x3fe9a869807b41e0], draws: 0x88a7a8e63837ccc4, functions: 0xcbf29ce484222325)
+	]
+	static let aliasDigest: UInt64 = 7240903885724325656
+}

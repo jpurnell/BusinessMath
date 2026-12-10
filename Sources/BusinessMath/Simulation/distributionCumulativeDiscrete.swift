@@ -38,16 +38,13 @@ import Numerics
 /// directly. This returns the smallest stated value whose cumulative probability
 /// reaches `p`, which satisfies that by construction: the values increase and the
 /// cumulative probabilities do not decrease.
-public struct DistributionCumulativeDiscrete: DiscreteDistribution, Sendable {
-
-	/// The numeric type used for probabilities.
-	public typealias T = Double
+public struct DistributionCumulativeDiscrete<T: Real & Sendable>: DiscreteDistribution, Sendable {
 
 	/// The values the distribution can take, strictly increasing.
 	public let values: [Int]
 
 	/// The cumulative probability at each value, non-decreasing and ending at 1.
-	public let cumulative: [Double]
+	public let cumulative: [T]
 
 	/// Creates a discrete distribution from a cumulative curve.
 	///
@@ -59,12 +56,16 @@ public struct DistributionCumulativeDiscrete: DiscreteDistribution, Sendable {
 	///   strictly increase, the probabilities do not decrease, and the last is 1. A
 	///   curve not reaching 1 is missing mass, and normalising it on the caller's
 	///   behalf would be inventing an outcome they did not state.
-	public init?(values: [Int], cumulative: [Double]) {
+	@inlinable
+	public init?(values: [Int], cumulative: [T]) {
 		guard !values.isEmpty, values.count == cumulative.count else { return nil }
 		guard cumulative.allSatisfy({ $0 > 0 && $0 <= 1 }) else { return nil }
 		guard zip(values, values.dropFirst()).allSatisfy({ $0 < $1 }) else { return nil }
 		guard zip(cumulative, cumulative.dropFirst()).allSatisfy({ $0 <= $1 }) else { return nil }
-		guard let last = cumulative.last, abs(last - 1) < 1e-12 else { return nil }
+		guard let last = cumulative.last else { return nil }
+		let shortfall: T = Swift.abs(last - 1)
+		let tolerance: T = T(1) / T(1_000_000_000_000)
+		guard shortfall < tolerance else { return nil }
 		self.values = values
 		self.cumulative = cumulative
 	}
@@ -78,15 +79,22 @@ public struct DistributionCumulativeDiscrete: DiscreteDistribution, Sendable {
 	///   value is not finite, or is finite but too large to round into an `Int`; or if
 	///   two values round to the same integer — which would silently merge two
 	///   outcomes the caller stated separately.
-	public init?(values doubleValues: [Double], cumulative: [Double]) {
+	@inlinable
+	public init?(values doubleValues: [T], cumulative: [T]) {
 		// `Int($0.rounded())` on the next line **traps** — it does not return a wrong
 		// answer — for anything outside `Int`'s range, and `isFinite` alone admits `1e300`.
 		// Without the magnitude half the caller is told nothing at all: the process ends,
 		// taking every other distribution being built alongside this one with it. Widened
 		// rather than paired with a second guard, and kept ahead of the `map` so the
 		// conversion is only ever reached for values it can actually perform.
-		guard doubleValues.allSatisfy({ $0.isFinite && $0.magnitude < Double(Int.max) }) else { return nil }
-		let rounded = doubleValues.map { Int($0.rounded()) }
+		let integerLimit: T = T(Int.max)
+		guard doubleValues.allSatisfy({ $0.isFinite && $0.magnitude < integerLimit }) else { return nil }
+		var rounded: [Int] = []
+		rounded.reserveCapacity(doubleValues.count)
+		for value in doubleValues {
+			guard let whole = truncatedInteger(of: value.rounded()) else { return nil }
+			rounded.append(whole)
+		}
 		guard Set(rounded).count == rounded.count else { return nil }
 		self.init(values: rounded, cumulative: cumulative)
 	}
@@ -95,9 +103,10 @@ public struct DistributionCumulativeDiscrete: DiscreteDistribution, Sendable {
 	///
 	/// - Parameter k: Any integer; zero outside the stated values.
 	/// - Returns: A probability in [0, 1].
-	public func pmf(_ k: Int) -> Double {
+	@inlinable
+	public func pmf(_ k: Int) -> T {
 		guard let index = values.firstIndex(of: k) else { return 0 }
-		let below: Double = index == 0 ? 0 : cumulative[index - 1]
+		let below: T = index == 0 ? 0 : cumulative[index - 1]
 		return cumulative[index] - below
 	}
 
@@ -105,9 +114,10 @@ public struct DistributionCumulativeDiscrete: DiscreteDistribution, Sendable {
 	///
 	/// - Parameter k: Any integer, inside the support or not.
 	/// - Returns: A probability in [0, 1], non-decreasing in `k`.
-	public func cdf(_ k: Int) -> Double {
+	@inlinable
+	public func cdf(_ k: Int) -> T {
 		guard let first = values.first, k >= first else { return 0 }
-		var answer = 0.0
+		var answer: T = 0
 		for (index, value) in values.enumerated() where value <= k {
 			answer = cumulative[index]
 		}
@@ -119,7 +129,8 @@ public struct DistributionCumulativeDiscrete: DiscreteDistribution, Sendable {
 	/// - Parameter p: A probability. Values at or below zero return the smallest
 	///   outcome; at or above one, the largest.
 	/// - Returns: The quantile, monotone non-decreasing in `p`.
-	public func quantile(_ p: Double) -> Int {
+	@inlinable
+	public func quantile(_ p: T) -> Int {
 		guard let first = values.first, let last = values.last else { return 0 }
 		guard p > 0 else { return first }
 		guard p < 1 else { return last }
@@ -130,11 +141,12 @@ public struct DistributionCumulativeDiscrete: DiscreteDistribution, Sendable {
 	}
 
 	/// The mean, `Σ value·P(value)`.
-	public var mean: Double {
-		var total = 0.0
+	@inlinable
+	public var mean: T {
+		var total: T = 0
 		for value in values {
-			let probability: Double = pmf(value)
-			total += Double(value) * probability
+			let probability: T = pmf(value)
+			total += T(value) * probability
 		}
 		return total
 	}

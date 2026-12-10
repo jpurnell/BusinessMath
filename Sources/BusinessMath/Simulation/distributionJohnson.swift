@@ -6,6 +6,19 @@
 import Foundation
 import Numerics
 
+/// The standard normal density's kernel, `exp(−z²/2) / √(2π)`, shared by the three families below.
+///
+/// One expression in one place, so the type-checker budget is spent once and the three densities cannot
+/// drift apart in how they round.
+@usableFromInline
+func johnsonKernel<T: Real>(_ z: T) -> T {
+	let negativeSquare: T = -z * z
+	let exponent: T = negativeSquare / 2
+	let twoPi: T = 2 * T.pi
+	let norming: T = twoPi.squareRoot()
+	return T.exp(exponent) / norming
+}
+
 // MARK: - Johnson SB, bounded
 
 /// A Johnson SB distribution: a normal variable squeezed onto a **bounded** interval by
@@ -31,28 +44,25 @@ import Numerics
 /// F(x) = Φ(a + b·ln(y/(1 − y)))            for y = (x − min)/(max − min) in (0, 1)
 /// Q(u) = min + (max − min)/(1 + exp(−(Φ⁻¹(u) − a)/b))
 /// ```
-public struct DistributionJohnsonSB: ContinuousDistribution, Sendable {
-
-	/// The numeric type produced by this distribution.
-	public typealias T = Double
+public struct DistributionJohnsonSB<T: Real & Sendable>: ContinuousDistribution, Sendable {
 
 	/// The first shape parameter, SciPy's `a`. Shifts the mass toward one bound; any
 	/// finite value.
-	public let shape1: Double
+	public let shape1: T
 
 	/// The second shape parameter, SciPy's `b`. Positive — larger values concentrate the
 	/// mass away from the bounds.
-	public let shape2: Double
+	public let shape2: T
 
 	/// The lower bound of the support.
-	public let min: Double
+	public let min: T
 
 	/// The upper bound of the support.
-	public let max: Double
+	public let max: T
 
-	private let width: Double
-	private let inverseWidth: Double
-	private let inverseShape2: Double
+	@usableFromInline let width: T
+	@usableFromInline let inverseWidth: T
+	@usableFromInline let inverseShape2: T
 
 	/// Creates a bounded Johnson distribution.
 	///
@@ -63,7 +73,8 @@ public struct DistributionJohnsonSB: ContinuousDistribution, Sendable {
 	///   - max: The upper bound, strictly greater than `min`.
 	/// - Returns: `nil` if `shape2` is not positive and finite, if `shape1` is not
 	///   finite, or if the bounds are not ordered and finite.
-	public init?(shape1: Double, shape2: Double, min: Double, max: Double) {
+	@inlinable
+	public init?(shape1: T, shape2: T, min: T, max: T) {
 		guard shape1.isFinite, shape2 > 0, shape2.isFinite else { return nil }
 		guard min.isFinite, max.isFinite, max > min else { return nil }
 		self.shape1 = shape1
@@ -71,7 +82,7 @@ public struct DistributionJohnsonSB: ContinuousDistribution, Sendable {
 		self.min = min
 		self.max = max
 
-		let span: Double = max - min
+		let span: T = max - min
 		guard span > 0 else { return nil }
 		self.width = span
 		self.inverseWidth = 1 / span
@@ -86,33 +97,39 @@ public struct DistributionJohnsonSB: ContinuousDistribution, Sendable {
 	///
 	/// - Parameter x: Any finite value.
 	/// - Returns: The density, zero outside the support.
-	public func pdf(_ x: Double) -> Double {
+	@inlinable
+	public func pdf(_ x: T) -> T {
 		guard x.isFinite else { return 0 }
-		guard shape2 > 0, max > min else { return Double.nan }
+		guard shape2 > 0, max > min else { return T.nan }
 		guard x > min, x < max else { return 0 }
-		let y: Double = (x - min) * inverseWidth
-		let complement: Double = 1 - y
+		let y: T = (x - min) * inverseWidth
+		let complement: T = 1 - y
 		guard y > 0, complement > 0 else { return 0 }
-		let z: Double = shape1 + shape2 * Double.log(y / complement)
-		let normal = Double.exp(-z * z / 2) / (2 * Double.pi).squareRoot()
-		let denominator: Double = y * complement
+		let ratio: T = y / complement
+		let z: T = shape1 + shape2 * T.log(ratio)
+		let normal: T = johnsonKernel(z)
+		let denominator: T = y * complement
 		guard denominator > 0 else { return 0 }
-		return normal * shape2 * inverseWidth / denominator
+		let weighted: T = normal * shape2
+		let scaledDensity: T = weighted * inverseWidth
+		return scaledDensity / denominator
 	}
 
 	/// P(X ≤ x), zero at or below `min` and one at or above `max`.
-	public func cdf(_ x: Double) -> Double {
-		guard !x.isNaN else { return Double.nan } // NaN in, NaN out — no point on the line, so no probability. ``ContinuousDistribution/cdf(_:)``
+	@inlinable
+	public func cdf(_ x: T) -> T {
+		guard !x.isNaN else { return T.nan } // NaN in, NaN out — no point on the line, so no probability. ``ContinuousDistribution/cdf(_:)``
 		guard x > min else { return 0 }
 		guard x < max else { return 1 }
-		let y: Double = (x - min) * inverseWidth
+		let y: T = (x - min) * inverseWidth
 		// `x < max` was checked above, but the scaled `y` can still round to exactly 1
 		// for an `x` within an ulp of the bound. The limit there is 1, so say so rather
 		// than dividing by zero and arriving at the same answer through an infinity.
-		let complement: Double = 1 - y
+		let complement: T = 1 - y
 		guard complement > 0 else { return 1 }
-		let odds: Double = y / complement
-		let z: Double = shape1 + shape2 * Foundation.log(odds)
+		let odds: T = y / complement
+		let logOdds: T = T.log(odds)
+		let z: T = shape1 + shape2 * logOdds
 		return normalCDF(x: z)
 	}
 
@@ -120,16 +137,19 @@ public struct DistributionJohnsonSB: ContinuousDistribution, Sendable {
 	///
 	/// - Parameter p: A probability. Values at or outside the endpoints clamp to the
 	///   bounds, which are finite here.
-	public func quantile(_ p: Double) -> Double {
-		guard !p.isNaN else { return Double.nan } // NaN in, NaN out — no probability, so no value. ``ContinuousDistribution/quantile(_:)``
+	@inlinable
+	public func quantile(_ p: T) -> T {
+		guard !p.isNaN else { return T.nan } // NaN in, NaN out — no probability, so no value. ``ContinuousDistribution/quantile(_:)``
 		guard p > 0 else { return min }
 		guard p < 1 else { return max }
-		let z: Double = inverseNormalCDF(p: p)
-		let standardised: Double = (z - shape1) * inverseShape2
+		let z: T = inverseNormalCDF(p: p)
+		let standardised: T = (z - shape1) * inverseShape2
 		// The logistic transform back onto (0, 1). `exp(-standardised)` overflows to
 		// infinity for a large negative argument, where `1/(1+∞)` is 0 — the correct
 		// limit, reached without a NaN.
-		let y: Double = 1 / (1 + Foundation.exp(-standardised))
+		let growth: T = T.exp(-standardised)
+		let denominator: T = 1 + growth
+		let y: T = 1 / denominator
 		return min + width * y
 	}
 }
@@ -152,25 +172,22 @@ public struct DistributionJohnsonSB: ContinuousDistribution, Sendable {
 /// F(x) = Φ(a + b·asinh(y))                 for y = (x − loc)/scale
 /// Q(u) = loc + scale·sinh((Φ⁻¹(u) − a)/b)
 /// ```
-public struct DistributionJohnsonSU: ContinuousDistribution, Sendable {
-
-	/// The numeric type produced by this distribution.
-	public typealias T = Double
+public struct DistributionJohnsonSU<T: Real & Sendable>: ContinuousDistribution, Sendable {
 
 	/// The first shape parameter, SciPy's `a`, which controls skewness. Any finite value.
-	public let shape1: Double
+	public let shape1: T
 
 	/// The second shape parameter, SciPy's `b`, which controls kurtosis. Positive.
-	public let shape2: Double
+	public let shape2: T
 
 	/// The location.
-	public let location: Double
+	public let location: T
 
 	/// The scale. Positive.
-	public let scale: Double
+	public let scale: T
 
-	private let inverseScale: Double
-	private let inverseShape2: Double
+	@usableFromInline let inverseScale: T
+	@usableFromInline let inverseShape2: T
 
 	/// Creates an unbounded Johnson distribution.
 	///
@@ -181,7 +198,8 @@ public struct DistributionJohnsonSU: ContinuousDistribution, Sendable {
 	///   - scale: The scale, positive and finite.
 	/// - Returns: `nil` if `shape2` or `scale` is not positive and finite, or if
 	///   `shape1` or `location` is not finite.
-	public init?(shape1: Double, shape2: Double, location: Double, scale: Double) {
+	@inlinable
+	public init?(shape1: T, shape2: T, location: T, scale: T) {
 		guard shape1.isFinite, shape2 > 0, shape2.isFinite else { return nil }
 		guard location.isFinite, scale > 0, scale.isFinite else { return nil }
 		self.shape1 = shape1
@@ -199,22 +217,30 @@ public struct DistributionJohnsonSU: ContinuousDistribution, Sendable {
 	///
 	/// - Parameter x: Any finite value.
 	/// - Returns: The density, strictly positive everywhere.
-	public func pdf(_ x: Double) -> Double {
+	@inlinable
+	public func pdf(_ x: T) -> T {
 		guard x.isFinite else { return 0 }
-		guard shape2 > 0, scale > 0 else { return Double.nan }
-		let y: Double = (x - location) * inverseScale
-		let z: Double = shape1 + shape2 * Double.asinh(y)
-		let normal = Double.exp(-z * z / 2) / (2 * Double.pi).squareRoot()
-		let stretch: Double = (1 + y * y).squareRoot()
+		guard shape2 > 0, scale > 0 else { return T.nan }
+		let y: T = (x - location) * inverseScale
+		let arcsine: T = T.asinh(y)
+		let z: T = shape1 + shape2 * arcsine
+		let normal: T = johnsonKernel(z)
+		let ySquared: T = y * y
+		let radicand: T = 1 + ySquared
+		let stretch: T = radicand.squareRoot()
 		guard stretch > 0 else { return 0 }
-		return normal * shape2 * inverseScale / stretch
+		let weighted: T = normal * shape2
+		let scaledDensity: T = weighted * inverseScale
+		return scaledDensity / stretch
 	}
 
 	/// P(X ≤ x).
-	public func cdf(_ x: Double) -> Double {
-		guard !x.isNaN else { return Double.nan } // NaN in, NaN out — no point on the line, so no probability. ``ContinuousDistribution/cdf(_:)``
-		let y: Double = (x - location) * inverseScale
-		let z: Double = shape1 + shape2 * Foundation.asinh(y)
+	@inlinable
+	public func cdf(_ x: T) -> T {
+		guard !x.isNaN else { return T.nan } // NaN in, NaN out — no point on the line, so no probability. ``ContinuousDistribution/cdf(_:)``
+		let y: T = (x - location) * inverseScale
+		let arcsine: T = T.asinh(y)
+		let z: T = shape1 + shape2 * arcsine
 		return normalCDF(x: z)
 	}
 
@@ -222,13 +248,15 @@ public struct DistributionJohnsonSU: ContinuousDistribution, Sendable {
 	///
 	/// - Parameter p: A probability in (0, 1). The support is unbounded, so the
 	///   endpoints return ∓infinity.
-	public func quantile(_ p: Double) -> Double {
-		guard !p.isNaN else { return Double.nan } // NaN in, NaN out — no probability, so no value. ``ContinuousDistribution/quantile(_:)``
+	@inlinable
+	public func quantile(_ p: T) -> T {
+		guard !p.isNaN else { return T.nan } // NaN in, NaN out — no probability, so no value. ``ContinuousDistribution/quantile(_:)``
 		guard p > 0 else { return -.infinity }
 		guard p < 1 else { return .infinity }
-		let z: Double = inverseNormalCDF(p: p)
-		let standardised: Double = (z - shape1) * inverseShape2
-		return location + scale * Foundation.sinh(standardised)
+		let z: T = inverseNormalCDF(p: p)
+		let standardised: T = (z - shape1) * inverseShape2
+		let hyperbolic: T = T.sinh(standardised)
+		return location + scale * hyperbolic
 	}
 }
 
@@ -252,22 +280,19 @@ public struct DistributionJohnsonSU: ContinuousDistribution, Sendable {
 /// The quantile is the positive root of the quadratic that inverts the CDF's
 /// `√y − 1/√y`, which is why it appears as a square of a sum rather than something
 /// simpler.
-public struct DistributionFatigueLife: ContinuousDistribution, Sendable {
-
-	/// The numeric type produced by this distribution.
-	public typealias T = Double
+public struct DistributionFatigueLife<T: Real & Sendable>: ContinuousDistribution, Sendable {
 
 	/// The lower bound of the support; no mass at or below it.
-	public let location: Double
+	public let location: T
 
 	/// The scale, which is also the median when `location` is zero. Positive.
-	public let scale: Double
+	public let scale: T
 
 	/// The shape, SciPy's `c`. Positive — larger values give a more dispersed lifetime.
-	public let shape: Double
+	public let shape: T
 
-	private let inverseScale: Double
-	private let inverseShape: Double
+	@usableFromInline let inverseScale: T
+	@usableFromInline let inverseShape: T
 
 	/// Creates a Birnbaum–Saunders distribution.
 	///
@@ -277,7 +302,8 @@ public struct DistributionFatigueLife: ContinuousDistribution, Sendable {
 	///   - shape: SciPy's `c`, positive and finite.
 	/// - Returns: `nil` if `scale` or `shape` is not positive and finite, or if
 	///   `location` is not finite.
-	public init?(location: Double, scale: Double, shape: Double) {
+	@inlinable
+	public init?(location: T, scale: T, shape: T) {
 		guard location.isFinite, scale > 0, scale.isFinite else { return nil }
 		guard shape > 0, shape.isFinite else { return nil }
 		self.location = location
@@ -294,30 +320,37 @@ public struct DistributionFatigueLife: ContinuousDistribution, Sendable {
 	///
 	/// - Parameter x: Any finite value.
 	/// - Returns: The density, zero outside the support.
-	public func pdf(_ x: Double) -> Double {
+	@inlinable
+	public func pdf(_ x: T) -> T {
 		guard x.isFinite else { return 0 }
-		guard scale > 0, shape > 0 else { return Double.nan }
+		guard scale > 0, shape > 0 else { return T.nan }
 		guard x > location else { return 0 }
-		let y: Double = (x - location) * inverseScale
-		let root: Double = y.squareRoot()
+		let y: T = (x - location) * inverseScale
+		let root: T = y.squareRoot()
 		guard root > 0 else { return 0 }
-		let difference: Double = (root - 1 / root) * inverseShape
-		let normal = Double.exp(-difference * difference / 2) / (2 * Double.pi).squareRoot()
+		let reciprocalRoot: T = 1 / root
+		let gap: T = root - reciprocalRoot
+		let difference: T = gap * inverseShape
+		let normal: T = johnsonKernel(difference)
 		// d/dx of (√y − 1/√y)/γ, with dy/dx = 1/β folded in.
-		let twiceY: Double = 2 * y
+		let twiceY: T = 2 * y
 		guard twiceY > 0 else { return 0 }
-		let innerDerivative = (root + 1 / root) * inverseShape * inverseScale / twiceY
+		let rootSum: T = root + reciprocalRoot
+		let weighted: T = rootSum * inverseShape
+		let scaledSum: T = weighted * inverseScale
+		let innerDerivative: T = scaledSum / twiceY
 		return normal * innerDerivative
 	}
 
 	/// P(X ≤ x), zero at or below `location`.
-	public func cdf(_ x: Double) -> Double {
-		guard !x.isNaN else { return Double.nan } // NaN in, NaN out — no point on the line, so no probability. ``ContinuousDistribution/cdf(_:)``
+	@inlinable
+	public func cdf(_ x: T) -> T {
+		guard !x.isNaN else { return T.nan } // NaN in, NaN out — no point on the line, so no probability. ``ContinuousDistribution/cdf(_:)``
 		guard x > location else { return 0 }
-		let y: Double = (x - location) * inverseScale
-		let root: Double = y.squareRoot()
+		let y: T = (x - location) * inverseScale
+		let root: T = y.squareRoot()
 		guard root > 0 else { return 0 }
-		let difference: Double = root - 1 / root
+		let difference: T = root - 1 / root
 		return normalCDF(x: difference * inverseShape)
 	}
 
@@ -325,14 +358,19 @@ public struct DistributionFatigueLife: ContinuousDistribution, Sendable {
 	///
 	/// - Parameter p: A probability in (0, 1). At or below zero the answer is
 	///   `location`; at or above one it is infinite.
-	public func quantile(_ p: Double) -> Double {
-		guard !p.isNaN else { return Double.nan } // NaN in, NaN out — no probability, so no value. ``ContinuousDistribution/quantile(_:)``
+	@inlinable
+	public func quantile(_ p: T) -> T {
+		guard !p.isNaN else { return T.nan } // NaN in, NaN out — no probability, so no value. ``ContinuousDistribution/quantile(_:)``
 		guard p > 0 else { return location }
 		guard p < 1 else { return .infinity }
-		let z: Double = inverseNormalCDF(p: p)
-		let half: Double = shape * z / 2
-		let root: Double = (half * half + 1).squareRoot()
-		let y: Double = (half + root) * (half + root)
+		let z: T = inverseNormalCDF(p: p)
+		let scaledZ: T = shape * z
+		let half: T = scaledZ / 2
+		let halfSquared: T = half * half
+		let radicand: T = halfSquared + 1
+		let root: T = radicand.squareRoot()
+		let sum: T = half + root
+		let y: T = sum * sum
 		return location + scale * y
 	}
 }

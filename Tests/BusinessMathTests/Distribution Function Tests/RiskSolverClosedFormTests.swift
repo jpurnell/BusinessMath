@@ -309,7 +309,7 @@ struct RiskSolverClosedFormTests {
 
 	@Test("DisUniform: invalid input is rejected")
 	func disUniformInvalid() {
-		#expect(DistributionDiscreteUniform(values: []) == nil)
+		#expect(DistributionDiscreteUniform<Double>(values: []) == nil)
 		#expect(DistributionDiscreteUniform(values: [1.0, Double.nan]) == nil)
 		#expect(DistributionDiscreteUniform(values: [1.0, Double.infinity]) == nil)
 	}

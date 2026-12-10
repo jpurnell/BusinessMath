@@ -24,19 +24,16 @@ import Numerics
 /// ```
 ///
 /// - SeeAlso: ``DistributionGamma``, which is the same law with a real-valued shape.
-public struct DistributionErlang: ContinuousDistribution, Sendable {
-
-	/// The numeric type produced by this distribution.
-	public typealias T = Double
+public struct DistributionErlang<T: Real & Sendable>: ContinuousDistribution, Sendable {
 
 	/// The number of stages, `k`. A positive whole number.
 	public let stages: Int
 
 	/// The scale of each stage, Frontline's `beta`. Positive; the mean is `k·β`.
-	public let scale: Double
+	public let scale: T
 
-	private let shape: Double
-	private let inverseScale: Double
+	@usableFromInline let shape: T
+	@usableFromInline let inverseScale: T
 
 	/// Creates an Erlang distribution.
 	///
@@ -47,11 +44,12 @@ public struct DistributionErlang: ContinuousDistribution, Sendable {
 	///   - scale: Frontline's `beta`, positive and finite.
 	/// - Returns: `nil` if `stages` is not positive, or `scale` is not positive and
 	///   finite.
-	public init?(stages: Int, scale: Double) {
+	@inlinable
+	public init?(stages: Int, scale: T) {
 		guard stages > 0, scale > 0, scale.isFinite else { return nil }
 		self.stages = stages
 		self.scale = scale
-		self.shape = Double(stages)
+		self.shape = T(stages)
 		self.inverseScale = 1 / scale
 	}
 
@@ -63,21 +61,27 @@ public struct DistributionErlang: ContinuousDistribution, Sendable {
 	///
 	/// - Parameter x: Any finite value.
 	/// - Returns: The density, zero outside the support.
-	public func pdf(_ x: Double) -> Double {
+	@inlinable
+	public func pdf(_ x: T) -> T {
 		guard x.isFinite else { return 0 }
-		guard scale > 0, shape > 0 else { return Double.nan }
+		guard scale > 0, shape > 0 else { return T.nan }
 		guard x > 0 else {
 			if shape > 1 { return 0 }
-			return shape.isEqual(to: 1) ? inverseScale : Double.infinity
+			return shape.isEqual(to: 1) ? inverseScale : T.infinity
 		}
-		let logDensity = (shape - 1) * Double.log(x) - x * inverseScale
-			- Double.logGamma(shape) + shape * Double.log(inverseScale)
-		return Double.exp(logDensity)
+		let powerTerm: T = (shape - 1) * T.log(x)
+		let rateTerm: T = x * inverseScale
+		let afterRate: T = powerTerm - rateTerm
+		let afterGamma: T = afterRate - T.logGamma(shape)
+		let normaliser: T = shape * T.log(inverseScale)
+		let logDensity: T = afterGamma + normaliser
+		return T.exp(logDensity)
 	}
 
 	/// P(X ≤ x), zero at or below the origin.
-	public func cdf(_ x: Double) -> Double {
-		guard !x.isNaN else { return Double.nan } // NaN in, NaN out — no point on the line, so no probability. ``ContinuousDistribution/cdf(_:)``
+	@inlinable
+	public func cdf(_ x: T) -> T {
+		guard !x.isNaN else { return T.nan } // NaN in, NaN out — no point on the line, so no probability. ``ContinuousDistribution/cdf(_:)``
 		guard x > 0 else { return 0 }
 		return regularizedLowerIncompleteGamma(a: shape, x: x * inverseScale)
 	}
@@ -86,8 +90,9 @@ public struct DistributionErlang: ContinuousDistribution, Sendable {
 	///
 	/// - Parameter p: A probability in (0, 1). At or below zero the answer is zero, the
 	///   lower bound of the support; at or above one it is infinite.
-	public func quantile(_ p: Double) -> Double {
-		guard !p.isNaN else { return Double.nan } // NaN in, NaN out — no probability, so no value. ``ContinuousDistribution/quantile(_:)``
+	@inlinable
+	public func quantile(_ p: T) -> T {
+		guard !p.isNaN else { return T.nan } // NaN in, NaN out — no probability, so no value. ``ContinuousDistribution/quantile(_:)``
 		guard p > 0 else { return 0 }
 		guard p < 1 else { return .infinity }
 		// `ContinuousDistribution` declares `quantile` non-throwing, so an error has to
@@ -126,16 +131,13 @@ public struct DistributionErlang: ContinuousDistribution, Sendable {
 /// a monotone function on the right support that round-trips against its own inverse.
 ///
 /// The mean exists only for `α > 1` and the variance only for `α > 2`.
-public struct DistributionPearson5: ContinuousDistribution, Sendable {
-
-	/// The numeric type produced by this distribution.
-	public typealias T = Double
+public struct DistributionPearson5<T: Real & Sendable>: ContinuousDistribution, Sendable {
 
 	/// The shape, Frontline's `alpha`. Positive.
-	public let alpha: Double
+	public let alpha: T
 
 	/// The scale, Frontline's `beta`. Positive.
-	public let beta: Double
+	public let beta: T
 
 	/// Creates a Pearson type V distribution.
 	///
@@ -143,7 +145,8 @@ public struct DistributionPearson5: ContinuousDistribution, Sendable {
 	///   - alpha: The shape, positive and finite.
 	///   - beta: The scale, positive and finite.
 	/// - Returns: `nil` if either is not positive and finite.
-	public init?(alpha: Double, beta: Double) {
+	@inlinable
+	public init?(alpha: T, beta: T) {
 		guard alpha > 0, alpha.isFinite, beta > 0, beta.isFinite else { return nil }
 		self.alpha = alpha
 		self.beta = beta
@@ -156,18 +159,24 @@ public struct DistributionPearson5: ContinuousDistribution, Sendable {
 	///
 	/// - Parameter x: Any finite value.
 	/// - Returns: The density, zero outside the support.
-	public func pdf(_ x: Double) -> Double {
+	@inlinable
+	public func pdf(_ x: T) -> T {
 		guard x.isFinite else { return 0 }
-		guard alpha > 0, beta > 0 else { return Double.nan }
+		guard alpha > 0, beta > 0 else { return T.nan }
 		guard x > 0 else { return 0 }
-		let logDensity = alpha * Double.log(beta) - (alpha + 1) * Double.log(x)
-			- beta / x - Double.logGamma(alpha)
-		return Double.exp(logDensity)
+		let head: T = alpha * T.log(beta)
+		let powerTerm: T = (alpha + 1) * T.log(x)
+		let afterPower: T = head - powerTerm
+		let rateTerm: T = beta / x
+		let afterRate: T = afterPower - rateTerm
+		let logDensity: T = afterRate - T.logGamma(alpha)
+		return T.exp(logDensity)
 	}
 
 	/// P(X ≤ x), zero at or below the origin.
-	public func cdf(_ x: Double) -> Double {
-		guard !x.isNaN else { return Double.nan } // NaN in, NaN out — no point on the line, so no probability. ``ContinuousDistribution/cdf(_:)``
+	@inlinable
+	public func cdf(_ x: T) -> T {
+		guard !x.isNaN else { return T.nan } // NaN in, NaN out — no point on the line, so no probability. ``ContinuousDistribution/cdf(_:)``
 		guard x > 0 else { return 0 }
 		return regularizedUpperIncompleteGamma(a: alpha, x: beta / x)
 	}
@@ -176,8 +185,9 @@ public struct DistributionPearson5: ContinuousDistribution, Sendable {
 	///
 	/// - Parameter p: A probability in (0, 1). At or below zero the answer is zero; at
 	///   or above one it is infinite.
-	public func quantile(_ p: Double) -> Double {
-		guard !p.isNaN else { return Double.nan } // NaN in, NaN out — no probability, so no value. ``ContinuousDistribution/quantile(_:)``
+	@inlinable
+	public func quantile(_ p: T) -> T {
+		guard !p.isNaN else { return T.nan } // NaN in, NaN out — no probability, so no value. ``ContinuousDistribution/quantile(_:)``
 		guard p > 0 else { return 0 }
 		guard p < 1 else { return .infinity }
 		// Inverting `Q(α, β/x) = p` means solving `P(α, β/x) = 1 − p`, so the inverse of
@@ -210,21 +220,18 @@ public struct DistributionPearson5: ContinuousDistribution, Sendable {
 /// ```
 ///
 /// The mean exists only for `α₂ > 1`.
-public struct DistributionPearson6: ContinuousDistribution, Sendable {
-
-	/// The numeric type produced by this distribution.
-	public typealias T = Double
+public struct DistributionPearson6<T: Real & Sendable>: ContinuousDistribution, Sendable {
 
 	/// The first shape, Frontline's `alpha1`. Positive.
-	public let alpha1: Double
+	public let alpha1: T
 
 	/// The second shape, Frontline's `alpha2`. Positive; controls the tail.
-	public let alpha2: Double
+	public let alpha2: T
 
 	/// The scale, Frontline's `beta`. Positive.
-	public let beta: Double
+	public let beta: T
 
-	private let inverseBeta: Double
+	@usableFromInline let inverseBeta: T
 
 	/// Creates a Pearson type VI distribution.
 	///
@@ -233,7 +240,8 @@ public struct DistributionPearson6: ContinuousDistribution, Sendable {
 	///   - alpha2: The second shape, positive and finite.
 	///   - beta: The scale, positive and finite.
 	/// - Returns: `nil` if any of the three is not positive and finite.
-	public init?(alpha1: Double, alpha2: Double, beta: Double) {
+	@inlinable
+	public init?(alpha1: T, alpha2: T, beta: T) {
 		guard alpha1 > 0, alpha1.isFinite, alpha2 > 0, alpha2.isFinite else { return nil }
 		guard beta > 0, beta.isFinite else { return nil }
 		self.alpha1 = alpha1
@@ -249,25 +257,29 @@ public struct DistributionPearson6: ContinuousDistribution, Sendable {
 	///
 	/// - Parameter x: Any finite value.
 	/// - Returns: The density, zero outside the support.
-	public func pdf(_ x: Double) -> Double {
+	@inlinable
+	public func pdf(_ x: T) -> T {
 		guard x.isFinite else { return 0 }
-		guard alpha1 > 0, alpha2 > 0, beta > 0 else { return Double.nan }
+		guard alpha1 > 0, alpha2 > 0, beta > 0 else { return T.nan }
 		guard x > 0 else {
 			if alpha1 > 1 { return 0 }
-			return alpha1.isEqual(to: 1) ? alpha2 * inverseBeta : Double.infinity
+			return alpha1.isEqual(to: 1) ? alpha2 * inverseBeta : T.infinity
 		}
-		let y: Double = x * inverseBeta
-		let logBeta = Double.logGamma(alpha1) + Double.logGamma(alpha2)
-			- Double.logGamma(alpha1 + alpha2)
-		let logDensity = (alpha1 - 1) * Double.log(y)
-			- (alpha1 + alpha2) * Foundation.log1p(y)
-			- logBeta + Double.log(inverseBeta)
-		return Double.exp(logDensity)
+		let y: T = x * inverseBeta
+		let gammaSum: T = T.logGamma(alpha1) + T.logGamma(alpha2)
+		let logBeta: T = gammaSum - T.logGamma(alpha1 + alpha2)
+		let powerTerm: T = (alpha1 - 1) * T.log(y)
+		let tailTerm: T = (alpha1 + alpha2) * T.log(onePlus: y)
+		let afterTail: T = powerTerm - tailTerm
+		let afterBeta: T = afterTail - logBeta
+		let logDensity: T = afterBeta + T.log(inverseBeta)
+		return T.exp(logDensity)
 	}
 
 	/// P(X ≤ x), zero at or below the origin and one at `+infinity`.
-	public func cdf(_ x: Double) -> Double {
-		guard !x.isNaN else { return Double.nan } // NaN in, NaN out — no point on the line, so no probability. ``ContinuousDistribution/cdf(_:)``
+	@inlinable
+	public func cdf(_ x: T) -> T {
+		guard !x.isNaN else { return T.nan } // NaN in, NaN out — no point on the line, so no probability. ``ContinuousDistribution/cdf(_:)``
 		guard x > 0 else { return 0 } // Below the support, including -infinity: no mass there. ``ContinuousDistribution/cdf(_:)``
 		// `+infinity` is the upper limit of the support and its CDF is 1. Without this the map
 		// below formed `y = inf`, `denominator = inf`, `mapped = inf/inf` = `nan`;
@@ -275,12 +287,12 @@ public struct DistributionPearson6: ContinuousDistribution, Sendable {
 		// `catch` — annotated "unreachable" — returned `nan` where the protocol promises 1. The
 		// screen is against `+infinity` specifically, not `isFinite`: `-infinity` is a genuine
 		// observation below the support and was already answered 0 on the line above (§3.6).
-		guard x < Double.infinity else { return 1 }
-		let y: Double = x * inverseBeta
+		guard x < T.infinity else { return 1 }
+		let y: T = x * inverseBeta
 		// `1 + y` exceeds one for any positive `y`, and `x > 0` was checked above.
-		let denominator: Double = 1 + y
+		let denominator: T = 1 + y
 		guard denominator > 0 else { return 0 }
-		let mapped: Double = y / denominator
+		let mapped: T = y / denominator
 		do {
 			return try regularizedIncompleteBeta(x: mapped, a: alpha1, b: alpha2)
 		} catch { // logging: unreachable — mapped lies in (0,1) and both shapes are positive
@@ -292,13 +304,14 @@ public struct DistributionPearson6: ContinuousDistribution, Sendable {
 	///
 	/// - Parameter p: A probability in (0, 1). At or below zero the answer is zero; at
 	///   or above one it is infinite.
-	public func quantile(_ p: Double) -> Double {
-		guard !p.isNaN else { return Double.nan } // NaN in, NaN out — no probability, so no value. ``ContinuousDistribution/quantile(_:)``
+	@inlinable
+	public func quantile(_ p: T) -> T {
+		guard !p.isNaN else { return T.nan } // NaN in, NaN out — no probability, so no value. ``ContinuousDistribution/quantile(_:)``
 		guard p > 0 else { return 0 }
 		guard p < 1 else { return .infinity }
 		do {
 			let z = try inverseRegularizedIncompleteBeta(p: p, a: alpha1, b: alpha2)
-			let complement: Double = 1 - z
+			let complement: T = 1 - z
 			guard complement > 0 else { return .infinity }
 			return beta * z / complement
 		} catch { // logging: unreachable — p lies in (0,1) and both shapes are positive

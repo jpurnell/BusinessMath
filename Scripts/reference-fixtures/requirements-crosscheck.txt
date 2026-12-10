@@ -1,0 +1,4 @@
+# The independent cross-check of the non-central oracles (crosscheck_noncentral.py); not needed to run a sweep.
+-r requirements-decimal.txt
+scipy==1.18.1
+numpy==2.5.5

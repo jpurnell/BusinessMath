@@ -34,13 +34,10 @@ import Numerics
 /// internal and unreferenced, so nothing depended on the behaviour.
 ///
 /// - SeeAlso: ``poisson(_:µ:)``, ``poissonCDF(_:µ:)``
-public struct DistributionPoisson: DiscreteDistribution, Sendable {
-
-	/// The numeric type produced by this distribution.
-	public typealias T = Double
+public struct DistributionPoisson<T: Real & Sendable>: DiscreteDistribution, Sendable {
 
 	/// The rate parameter λ, which is both the mean and the variance.
-	public let lambda: Double
+	public let lambda: T
 
 	/// Creates a Poisson distribution with rate `lambda`.
 	///
@@ -50,7 +47,8 @@ public struct DistributionPoisson: DiscreteDistribution, Sendable {
 	/// - Returns: `nil` if `lambda` is negative, infinite, NaN, or too large to name a
 	///   distinct count. Rejecting these at construction means every other method on the
 	///   type can assume a usable rate, rather than each having to describe its own failure.
-	public init?(lambda: Double) {
+	@inlinable
+	public init?(lambda: T) {
 		// The magnitude bound is not decoration, and it is why this guard screens more than
 		// finiteness. `quantile(_:)` forms `Int(lambda + 10 * sqrt(lambda)) + 40`, and
 		// `Int(_:)` *traps* above `Int.max` — so `lambda: 1e19` did not give a bad count, it
@@ -58,20 +56,22 @@ public struct DistributionPoisson: DiscreteDistribution, Sendable {
 		// 2^53 rather than `Int.max` because 2^53 is where a `Double` stops being able to
 		// tell this rate from the next integer count: beyond it λ can no longer name a point
 		// in the distribution's own support, so there is nothing to sample or invert.
-		let largestDistinctCount = 0x1p53
+		let largestDistinctCount: T = T(9_007_199_254_740_992) // 2^53, exact in a binary or a decimal type
 		guard lambda.isFinite, lambda >= 0, lambda <= largestDistinctCount else { return nil }
 		self.lambda = lambda
 	}
 
 	/// P(X = k) = e^(−λ)·λ^k / k!, zero below the support.
-	public func pmf(_ k: Int) -> Double {
+	@inlinable
+	public func pmf(_ k: Int) -> T {
 		poisson(k, µ: lambda)
 	}
 
 	/// P(X ≤ k), zero below the support and approaching one above it.
-	public func cdf(_ k: Int) -> Double {
+	@inlinable
+	public func cdf(_ k: Int) -> T {
 		guard k >= 0 else { return 0 }
-		return poissonCDF(Double(k), µ: lambda)
+		return poissonCDF(T(k), µ: lambda)
 	}
 
 	/// The smallest `k` for which `cdf(k) >= p`.
@@ -111,7 +111,8 @@ public struct DistributionPoisson: DiscreteDistribution, Sendable {
 	///   ``DistributionGeometric/quantile(_:)`` does with its own, and it is a real count —
 	///   a caller cannot tell it from the answer to `p = 1e-300`. Prefer screening `p`
 	///   before the call; the type cannot do it for you.
-	public func quantile(_ p: Double) -> Int {
+	@inlinable
+	public func quantile(_ p: T) -> Int {
 		guard p > 0 else { return 0 }
 		// The degenerate distribution has every quantile at zero.
 		guard lambda > 0 else { return 0 }
@@ -119,14 +120,18 @@ public struct DistributionPoisson: DiscreteDistribution, Sendable {
 		// Ten standard deviations past the mean, plus a floor for small rates. The
 		// Poisson tail beyond this is far below the resolution of a Double, so the
 		// bound costs nothing and guarantees termination for p >= 1.
-		let spread: Double = 10.0 * lambda.squareRoot()
-		let ceiling: Int = Int(lambda + spread) + 40
+		let spread: T = 10 * lambda.squareRoot()
+		let upper: T = lambda + spread
+		// `init(lambda:)` bounds `lambda` by 2^53, so `upper` is far inside an `Int` and the conversion
+		// has an answer; the fallback is the support's own largest representable count and is not reached.
+		let whole: Int = truncatedInteger(of: upper) ?? (1 << 53)
+		let ceiling: Int = whole + 40
 		// The documented answer for a probability at or above one, reached without walking
 		// the whole support to discover that the mass never gets there.
 		guard p < 1 else { return ceiling }
 
 		let start: Int = Self.firstCountWithRepresentableMass(lambda)
-		var cumulative = 0.0
+		var cumulative: T = 0
 		for k in start...ceiling {
 			cumulative += pmf(k)
 			if cumulative >= p { return k }
@@ -147,9 +152,10 @@ public struct DistributionPoisson: DiscreteDistribution, Sendable {
 	/// - Parameter lambda: The rate. `init(lambda:)` has already established that it is
 	///   non-negative and no larger than 2^53.
 	/// - Returns: Zero for any rate below about 144, where the whole support is in range.
-	private static func firstCountWithRepresentableMass(_ lambda: Double) -> Int {
-		let deviations: Double = 12.0 * lambda.squareRoot()
-		let lowered: Double = lambda - deviations - 40
+	@usableFromInline
+	static func firstCountWithRepresentableMass(_ lambda: T) -> Int {
+		let deviations: T = 12 * lambda.squareRoot()
+		let lowered: T = lambda - deviations - 40
 
 		// The upper bound is redundant against `init(lambda:)`, which already refuses a rate
 		// above 2^53 — and `lowered` is strictly below `lambda`. It is stated here anyway so
@@ -158,7 +164,8 @@ public struct DistributionPoisson: DiscreteDistribution, Sendable {
 		// `InventorySimulator.boundedLeadTimePeriods` carries its own bound. `Int(_:)` traps
 		// rather than answering, so the cost of the redundancy is one comparison and the cost
 		// of omitting it is the process.
-		guard lowered > 0, lowered < 0x1p53 else { return 0 }
-		return Int(lowered)
+		let largestDistinctCount: T = T(9_007_199_254_740_992) // 2^53
+		guard lowered > 0, lowered < largestDistinctCount else { return 0 }
+		return truncatedInteger(of: lowered) ?? 0
 	}
 }

@@ -145,7 +145,12 @@ public func inverseRegularizedIncompleteBeta<T: Real>(p: T, a: T, b: T) throws -
 
 		let candidate: T = x - step
 		let insideBracket = candidate > low && candidate < high
-		let scale: T = Swift.max(x, T.ulpOfOne)
+		// Relative to the estimate, with the smallest normal number as the floor that keeps the scale
+		// positive. The floor used to be `ulpOfOne`, an absolute 2.2e-16 in `Double`: for a root below
+		// that (a lower-tail probability of 1e-20 with a shape under one has a root near 1e-29) the
+		// tolerance was 9e-16 *absolute*, a step of that size was accepted as converged, and the answer
+		// was right to 2e-10 relative instead of 1e-15.
+		let scale: T = Swift.max(x, T.leastNormalMagnitude)
 		let tolerance: T = relativeTolerance * scale
 		let size: T = abs(step)
 

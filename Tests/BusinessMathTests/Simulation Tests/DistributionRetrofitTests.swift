@@ -103,7 +103,7 @@ struct DistributionRetrofitTests {
 
 	@Test("ChiSquared conforms")
 	func chiSquared() {
-		let report15 = assertConformance(DistributionChiSquared(degreesOfFreedom: 5), name: "ChiSquared",
+		let report15 = assertConformance(DistributionChiSquared<Double>(degreesOfFreedom: 5), name: "ChiSquared",
 						  roundTripTolerance: Self.rootFoundTolerance)
 		#expect(report15.samplerMatchesCDF, "\(report15.description)")
 	}
@@ -122,13 +122,13 @@ struct DistributionRetrofitTests {
 	// longer stops short of the tail either — see `TAndFQuantileTests`.
 	@Test("Student's t conforms")
 	func studentT() {
-		let report = assertConformance(DistributionT(degreesOfFreedom: 8), name: "StudentT")
+		let report = assertConformance(DistributionT<Double>(degreesOfFreedom: 8), name: "StudentT")
 		#expect(report.samplerMatchesCDF, "\(report.description)")
 	}
 
 	@Test("F conforms")
 	func fDistribution() {
-		let report = assertConformance(DistributionF(df1: 5, df2: 9), name: "F")
+		let report = assertConformance(DistributionF<Double>(df1: 5, df2: 9), name: "F")
 		#expect(report.samplerMatchesCDF, "\(report.description)")
 	}
 

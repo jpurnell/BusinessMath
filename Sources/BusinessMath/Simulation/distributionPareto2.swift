@@ -40,20 +40,17 @@ import Numerics
 /// The mean is `b/(q − 1)` and exists only for `q > 1`; the variance needs `q > 2`.
 /// Both report `nil` outside those ranges rather than an infinity, because an
 /// infinity propagates silently into a risk measure and a `nil` does not.
-public struct DistributionPareto2: ContinuousDistribution, Sendable {
-
-	/// The numeric type produced by this distribution.
-	public typealias T = Double
+public struct DistributionPareto2<T: Real & Sendable>: ContinuousDistribution, Sendable {
 
 	/// The scale, `b`. Positive.
-	public let scale: Double
+	public let scale: T
 
 	/// The shape, `q`. Positive; larger means a lighter tail.
-	public let shape: Double
+	public let shape: T
 
 	/// `1/shape` and `1/scale`, formed beside the guards proving them non-zero.
-	private let inverseShape: Double
-	private let inverseScale: Double
+	@usableFromInline let inverseShape: T
+	@usableFromInline let inverseScale: T
 
 	/// Creates a Pareto Type II.
 	///
@@ -61,7 +58,8 @@ public struct DistributionPareto2: ContinuousDistribution, Sendable {
 	///   - scale: `b`, strictly positive.
 	///   - shape: `q`, strictly positive.
 	/// - Returns: `nil` unless both are positive and finite.
-	public init?(scale: Double, shape: Double) {
+	@inlinable
+	public init?(scale: T, shape: T) {
 		guard scale > 0, scale.isFinite, shape > 0, shape.isFinite else { return nil }
 		self.scale = scale
 		self.shape = shape
@@ -70,21 +68,23 @@ public struct DistributionPareto2: ContinuousDistribution, Sendable {
 	}
 
 	/// The mean, `b/(q − 1)`, or `nil` when `q ≤ 1` and it does not exist.
-	public var mean: Double? {
-		let excess: Double = shape - 1
+	@inlinable
+	public var mean: T? {
+		let excess: T = shape - 1
 		guard excess > 0 else { return nil }
 		return scale / excess
 	}
 
 	/// The variance, or `nil` when `q ≤ 2` and it does not exist.
-	public var variance: Double? {
-		let excess: Double = shape - 2
+	@inlinable
+	public var variance: T? {
+		let excess: T = shape - 2
 		guard excess > 0 else { return nil }
-		let onePast: Double = shape - 1
+		let onePast: T = shape - 1
 		guard onePast > 0 else { return nil }
-		let squared: Double = scale * scale
-		let numerator: Double = squared * shape
-		let denominator: Double = onePast * onePast * excess
+		let squared: T = scale * scale
+		let numerator: T = squared * shape
+		let denominator: T = onePast * onePast * excess
 		guard denominator > 0 else { return nil }
 		return numerator / denominator
 	}
@@ -97,13 +97,16 @@ public struct DistributionPareto2: ContinuousDistribution, Sendable {
 	///
 	/// - Parameter x: Any finite value.
 	/// - Returns: The density, zero outside the support.
-	public func pdf(_ x: Double) -> Double {
+	@inlinable
+	public func pdf(_ x: T) -> T {
 		guard x.isFinite else { return 0 }
-		guard scale > 0, shape > 0 else { return Double.nan }
+		guard scale > 0, shape > 0 else { return T.nan }
 		guard x >= 0 else { return 0 }
-		let logDensity = Double.log(shape * inverseScale)
-			- (shape + 1) * Foundation.log1p(x * inverseScale)
-		return Double.exp(logDensity)
+		let logScale: T = T.log(shape * inverseScale)
+		let scaled: T = x * inverseScale
+		let tailTerm: T = (shape + 1) * T.log(onePlus: scaled)
+		let logDensity: T = logScale - tailTerm
+		return T.exp(logDensity)
 	}
 
 	/// The probability that a draw falls at or below `x`.
@@ -111,31 +114,33 @@ public struct DistributionPareto2: ContinuousDistribution, Sendable {
 	/// - Parameter x: Any value; negative returns 0, since the support starts at zero.
 	/// - Returns: A probability in [0, 1], or `nan` for a `nan` `x` — see
 	///   ``ContinuousDistribution/cdf(_:)``.
-	public func cdf(_ x: Double) -> Double {
-		guard !x.isNaN else { return Double.nan } // NaN in, NaN out — no point on the line, so no probability. ``ContinuousDistribution/cdf(_:)``
+	@inlinable
+	public func cdf(_ x: T) -> T {
+		guard !x.isNaN else { return T.nan } // NaN in, NaN out — no point on the line, so no probability. ``ContinuousDistribution/cdf(_:)``
 		guard x > 0 else { return 0 }
 		guard x.isFinite else { return 1 }
-		let scaled: Double = x * inverseScale
+		let scaled: T = x * inverseScale
 		// `log1p`/`expm1` rather than `1 − (1 + z)^-q`: for a small `x` the power is a
 		// hair under one and the subtraction loses most of its significant digits.
-		let logTerm: Double = Foundation.log1p(scaled)
-		let exponent: Double = -shape * logTerm
-		return -Foundation.expm1(exponent)
+		let logTerm: T = T.log(onePlus: scaled)
+		let exponent: T = -shape * logTerm
+		return -T.expMinusOne(exponent)
 	}
 
 	/// The value below which a draw falls with probability `p`.
 	///
 	/// - Parameter p: A probability in the open interval (0, 1).
 	/// - Returns: The quantile, non-negative; `nan` for a `nan` `p`.
-	public func quantile(_ p: Double) -> Double {
-		guard !p.isNaN else { return Double.nan } // NaN in, NaN out — no probability, so no value. ``ContinuousDistribution/quantile(_:)``
+	@inlinable
+	public func quantile(_ p: T) -> T {
+		guard !p.isNaN else { return T.nan } // NaN in, NaN out — no probability, so no value. ``ContinuousDistribution/quantile(_:)``
 		guard p > 0 else { return 0 }
 		guard p < 1 else { return .infinity }
 		// Same cancellation, mirrored: `(1 − p)^(−1/q) − 1` for a small `p` is a small
 		// difference of numbers near one.
-		let survival: Double = Foundation.log1p(-p)
-		let exponent: Double = -survival * inverseShape
-        let growth: Double = Foundation.expm1(exponent)
+		let survival: T = T.log(onePlus: -p)
+		let exponent: T = -survival * inverseShape
+		let growth: T = T.expMinusOne(exponent)
 		return scale * growth
 	}
 }

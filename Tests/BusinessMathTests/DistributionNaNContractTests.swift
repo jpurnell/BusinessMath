@@ -85,15 +85,15 @@ struct DistributionNaNContractTests {
 		// integer literal satisfies either.
 		[
 			entry("Beta", DistributionBeta(alpha: 2, beta: 3)),
-			entry("ChiSquared", DistributionChiSquared(degreesOfFreedom: 5 as Int)),
+			entry("ChiSquared", DistributionChiSquared<Double>(degreesOfFreedom: 5 as Int)),
 			entry("Exponential", DistributionExponential(0.5)),
-			entry("F", DistributionF(df1: 5, df2: 9)),
+			entry("F", DistributionF<Double>(df1: 5, df2: 9)),
 			entry("LogNormal", DistributionLogNormal(logMean: 0, logStdDev: 1)),
 			entry("Logistic", DistributionLogistic(0, 1)),
 			entry("Normal", DistributionNormal(0, 1)),
 			entry("Pareto", DistributionPareto(scale: 2, shape: 3)),
 			entry("Rayleigh", DistributionRayleigh(scale: 1)),
-			entry("T", DistributionT(degreesOfFreedom: 5)),
+			entry("T", DistributionT<Double>(degreesOfFreedom: 5)),
 			entry("Triangular", DistributionTriangular(low: 0, high: 10, base: 5)),
 			entry("Uniform", DistributionUniform(0, 1)),
 			entry("Weibull", DistributionWeibull(shape: 2, scale: 1))
@@ -195,7 +195,7 @@ struct DistributionNaNContractTests {
 		if let d = DistributionReciprocal(min: 1, max: 10) {
 			built.append(entry("Reciprocal", d))
 		}
-		if let d = DistributionStudentT(degreesOfFreedom: 5 as Int) {
+		if let d = DistributionStudentT<Double>(degreesOfFreedom: 5 as Int) {
 			built.append(entry("StudentT", d))
 		}
 		return built
@@ -337,7 +337,7 @@ struct DistributionNaNContractTests {
 		#expect(myersonLow.isEqual(to: 0.0), "Myerson at -inf; got \(myersonLow)")
 		#expect(myersonHigh.isEqual(to: 1.0), "Myerson at +inf; got \(myersonHigh)")
 
-		let studentT = try #require(DistributionStudentT(degreesOfFreedom: 5 as Int))
+		let studentT = try #require(DistributionStudentT<Double>(degreesOfFreedom: 5 as Int))
 		let studentLow: Double = studentT.cdf(-Double.infinity)
 		let studentHigh: Double = studentT.cdf(Double.infinity)
 		#expect(studentLow.isEqual(to: 0.0), "StudentT at -inf; got \(studentLow)")
