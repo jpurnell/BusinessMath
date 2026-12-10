@@ -857,6 +857,63 @@ Positive yields: the same draws as the solver sweep (400 cases each) move in the
 | `Bond.yieldToMaturity` | 1,231,186 | 1,242,413 (+0.9%) | 2,557,334 | 2,569,994 (+0.5%) |
 | `AmortizingBond.yieldToMaturity` | 3,279,523 | 3,296,371 (+0.5%) | 5,505,135 | 5,517,865 (+0.2%) |
 
+### After: `hypergeometric` and `binomialPMF` (items 4 and 5)
+
+**`hypergeometric` (item 4).** *Followed:* the definition `C(r, x) C(N - r, n - x) / C(N, n)` in the logarithm of `T`, from `T.logGamma` (so
+`ln k! = logGamma(k + 1)`), with each log-coefficient bound to a name and zero for `k = 0` or `n`, so a certain draw is exactly 1. R's `dhyper` (Loader's saddle-point `bd0`/`stirlerr` through `dbinom_raw`) and
+Boost's `hypergeometric_pdf` (a product of ratios) were **not** followed; the brief allowed log-gamma or exact products, and log-gamma is one call per factorial in any type. The old code formed `logCombination` in `Double`, exponentiated in `Double` and converted back, so the type
+of `T` changed nothing. **`binomialPMF` (item 5).** The coefficient is an exact `Int` product with `multipliedReportingOverflow` while it fits, and the
+answer is then the old product of the coefficient and the two integer powers (**bit-identical** to the old result for every `n` the old code could run, `n` up to 66, which the 100 cases of the first region show: 33.22 digits before and after); when the coefficient does not fit, or a power is below the smallest normal number (where the old product lost the
+low bits of a subnormal), the answer is `exp(ln C(n, k) + k ln p + (n - k) ln(1 - p))` in `T`, with `ln(1 - p)` from `log(onePlus:)`. The unfixed code **trapped**, not "overflowed silently" as the brief and survey said.
+
+AFTER, `RealDecimal128`, same draws (before: hypergeometric 13.35, 11.58, 9.53, 0.0 (zero), 8.42; binomial 33.22 and 292 of 500 trapped):
+
+```
+hypergeometric (500 cases)
+region                                                                   cases failed uflow  worst ulp  worst rel  digits  worst abs  tail rel
+population 5 to 60                                                         100      0     0      433.7    9.6e-32   31.02   4.34e-32       0.0
+population 100 to 2000                                                     100      0     0    5.66e+4   8.37e-30   29.08   4.26e-31       0.0
+population 10^4 to 10^5, x within 4 sd of the mean                         100      0     0   4.402e+6   4.82e-28   27.32   1.61e-30       0.0
+end of the support (tiny probabilities), population 100 to 3000            100      0     0   5.283e+4    1.0e-29    29.0   2.79e-35       0.0
+population 10^5 to 10^6, x within 4 sd of the mean                         100      0     0   5.342e+7   9.61e-27   26.02   5.34e-28       0.0
+all regions                                                                500      0     0   5.342e+7   9.61e-27   26.02   5.34e-28       0.0
+
+binomial (500 cases)
+region                                                                   cases failed uflow  worst ulp  worst rel  digits  worst abs  tail rel
+n 1 to 60, p uniform (the Int coefficient fits)                            100      0     0      4.832   6.08e-34   33.22   1.39e-34       0.0
+n 61 to 1000, p uniform (the Int coefficient overflows)                    100      0     0     8114.0   1.12e-30   29.95   2.95e-32       0.0
+n 1000 to 10^5, k within 4 sd of n p                                       100      0     0    1.43e+6   4.67e-28   27.33   1.32e-30       0.0
+tail: n 100 to 10^5, k 0 to 20, p in [0.001, 0.5)                           62      0    38   9.169e+5   1.25e-28    27.9   6.48e-49       0.0
+small p = d e-k, k 3 to 15, n 100 to 10^5, k near n p                      100      0     0   3.413e+5   8.83e-29   28.05   8.08e-30       0.0
+all regions                                                                462      0    38    1.43e+6   4.67e-28   27.33   8.08e-30       0.0
+```
+
+`Double`:
+
+```
+hypergeometricDouble (500 cases)
+region                                                                   cases failed uflow  worst ulp  worst rel  digits  worst abs  tail rel
+population 5 to 60                                                         100      0     0      311.3   4.46e-14   13.35   1.73e-14       0.0
+population 100 to 2000                                                     100      0     0   1.831e+4   2.61e-12   11.58   5.55e-13       0.0
+population 10^4 to 10^5, x within 4 sd of the mean                         100      0     0    2.48e+6   2.98e-10   9.526    4.3e-12       0.0
+end of the support (tiny probabilities), population 100 to 3000             88      0    12   4.175e+4   5.18e-12   11.29   1.06e-17       0.0
+population 10^5 to 10^6, x within 4 sd of the mean                         100      0     0   3.159e+7    3.78e-9   8.423   8.05e-12       0.0
+all regions                                                                488      0    12   3.159e+7    3.78e-9   8.423   8.05e-12       0.0
+
+binomialDouble (500 cases)
+region                                                                   cases failed uflow  worst ulp  worst rel  digits  worst abs  tail rel
+n 1 to 60, p uniform (the Int coefficient fits)                            100      0     0      24.59   3.22e-15   14.49   3.41e-16       0.0
+n 61 to 1000, p uniform (the Int coefficient overflows)                     85      0    15     6686.0   1.25e-12    11.9   7.34e-15       0.0
+n 1000 to 10^5, k within 4 sd of n p                                       100      0     0   1.312e+6   1.72e-10   9.765   1.02e-12       0.0
+tail: n 100 to 10^5, k 0 to 20, p in [0.001, 0.5)                            6      0    94   1.345e+5   1.71e-11   10.77   4.14e-34       0.0
+small p = d e-k, k 3 to 15, n 100 to 10^5, k near n p                      100      0     0   2.624e+5    5.5e-11   10.26   4.28e-12       0.0
+all regions                                                                391      0   109   1.312e+6   1.72e-10   9.765   4.28e-12       0.0
+```
+
+**Short of 30 digits, and why (measured, not guessed).** The log-factorials are of size `N ln N` and are formed to the precision of the type: one unit in the last place of `ln 1e6! = 1.3e7` is 1e-27 in decimal and 2e-9 in `Double`, which is what the table shows (26.0 digits for a population of 1e5 to 1e6, 27.3 for `n` of 1e3 to 1e5; 8.4 and 9.8 digits in `Double`). The `Double` hypergeometric figures are **identical to the digit to the old code's**
+(the old code made the same rounding in `Double`); only the decimal ones moved. Getting past this needs the saddle-point form (Loader 2000; the `bd0` and `stirlerr` of R and Boost) or guard digits, which was not done. `hypergeometric` below 1e-308 no longer flushes to zero in decimal (the `end of the support` rows: relative error 1.0 before, 1e-29 after);
+in `Double` it still underflows, correctly: the 12 and 15 to 94 "underflow" cases are exact values below `Double`'s range.
+
 ### What is not done
 
 - **Not all correctly rounded.** IEEE 754 recommends correct rounding. `erf`, `erfc`, `gamma`, `logGamma`, `exp2`, `expMinusOne`

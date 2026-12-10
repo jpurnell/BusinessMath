@@ -85,7 +85,9 @@ struct DistributionAccuracyTests {
 	///
 	/// Each is a power of ten above the error measured on the fixture, and ``ceilingsAreNotLoose()`` fails if
 	/// one is more than two decades above it.
-	static let decimalCeilings: [(function: String, relative: String)] = []
+	static let decimalCeilings: [(function: String, relative: String)] = [
+		("hypergeometric", "1e-26"), ("binomial", "1e-27")
+	]
 
 	@available(anyAppleOS 26.0, *)
 	static func decimalError(_ item: Case) -> RealDecimal128? {
@@ -141,7 +143,9 @@ struct DistributionAccuracyTests {
 	// MARK: Double
 
 	/// The largest relative error each function may show on the fixture, in `Double`.
-	static let doubleCeilings: [(function: String, relative: Double)] = [("inverseBeta", 1e-13)]
+	static let doubleCeilings: [(function: String, relative: Double)] = [
+		("inverseBeta", 1e-13), ("hypergeometric", 1e-8), ("binomial", 1e-9)
+	]
 
 	static func doubleError(_ item: Case) -> Double? {
 		guard let arguments = item.doubleArguments, let text = item.doubleValue, let expected = Double(text), expected != 0
