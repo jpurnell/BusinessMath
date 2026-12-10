@@ -58,7 +58,7 @@ struct MomentFitTests {
 			   skewness: -0.5, kurtosis: 2.9, expectedFamily: .bounded),
 	]
 
-	private static func build(_ target: Target) throws -> DistributionMomentFit {
+	private static func build(_ target: Target) throws -> DistributionMomentFit<Double> {
 		try DistributionMomentFit(mean: target.mean,
 								  standardDeviation: target.standardDeviation,
 								  skewness: target.skewness,
@@ -70,7 +70,7 @@ struct MomentFitTests {
 	/// `E[Xᵏ] = ∫ Q(Φ(z))ᵏ φ(z) dz`, Simpson over `z`. Goes through the public
 	/// quantile, so it sees the shape solve, the affine map and the reflection —
 	/// everything the internal moment formulas do not cover.
-	private static func momentsByQuadrature(_ distribution: DistributionMomentFit)
+	private static func momentsByQuadrature(_ distribution: DistributionMomentFit<Double>)
 	-> (mean: Double, standardDeviation: Double, skewness: Double, kurtosis: Double) {
 		let lower: Double = -11
 		let upper: Double = 11
@@ -159,7 +159,7 @@ struct MomentFitTests {
 		// just below must give the bounded one. That is the whole selection rule, and
 		// it is checkable without knowing where the line is.
 		let skew = 0.8
-		let line = DistributionMomentFit.lognormalLineKurtosis(skewness: skew)
+		let line = DistributionMomentFit<Double>.lognormalLineKurtosis(skewness: skew)
 		#expect(line > skew * skew + 1, "the lognormal line is below the possible region")
 
 		let above = try DistributionMomentFit(mean: 0, standardDeviation: 1,

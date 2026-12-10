@@ -11001,6 +11001,1446 @@
    "value": "5.871117120418882645581835531944843113414"
   },
   {
+   "argument": "61.855179",
+   "family": "MomentFit",
+   "function": "pdf",
+   "parameters": {
+    "kurtosis": "6",
+    "mean": "100",
+    "skewness": "1.2",
+    "standardDeviation": "25"
+   },
+   "value": "0.0036515229555529355340443006580333878338"
+  },
+  {
+   "argument": "61.855179",
+   "family": "MomentFit",
+   "function": "cdf",
+   "parameters": {
+    "kurtosis": "6",
+    "mean": "100",
+    "skewness": "1.2",
+    "standardDeviation": "25"
+   },
+   "value": "0.02000000057227095195195123442208772025124"
+  },
+  {
+   "argument": "72.712704",
+   "family": "MomentFit",
+   "function": "pdf",
+   "parameters": {
+    "kurtosis": "6",
+    "mean": "100",
+    "skewness": "1.2",
+    "standardDeviation": "25"
+   },
+   "value": "0.01160851952408004766420711182527905142418"
+  },
+  {
+   "argument": "72.712704",
+   "family": "MomentFit",
+   "function": "cdf",
+   "parameters": {
+    "kurtosis": "6",
+    "mean": "100",
+    "skewness": "1.2",
+    "standardDeviation": "25"
+   },
+   "value": "0.09999999576078410983146291639318437773965"
+  },
+  {
+   "argument": "85.35279",
+   "family": "MomentFit",
+   "function": "pdf",
+   "parameters": {
+    "kurtosis": "6",
+    "mean": "100",
+    "skewness": "1.2",
+    "standardDeviation": "25"
+   },
+   "value": "0.01872993273630550776922684683692029339133"
+  },
+  {
+   "argument": "85.35279",
+   "family": "MomentFit",
+   "function": "cdf",
+   "parameters": {
+    "kurtosis": "6",
+    "mean": "100",
+    "skewness": "1.2",
+    "standardDeviation": "25"
+   },
+   "value": "0.3000000048273353058671380401798243040798"
+  },
+  {
+   "argument": "95.964209",
+   "family": "MomentFit",
+   "function": "pdf",
+   "parameters": {
+    "kurtosis": "6",
+    "mean": "100",
+    "skewness": "1.2",
+    "standardDeviation": "25"
+   },
+   "value": "0.01806991403297654704043256587154910495071"
+  },
+  {
+   "argument": "95.964209",
+   "family": "MomentFit",
+   "function": "cdf",
+   "parameters": {
+    "kurtosis": "6",
+    "mean": "100",
+    "skewness": "1.2",
+    "standardDeviation": "25"
+   },
+   "value": "0.4999999931576541159781521570038897239042"
+  },
+  {
+   "argument": "112.82915",
+   "family": "MomentFit",
+   "function": "pdf",
+   "parameters": {
+    "kurtosis": "6",
+    "mean": "100",
+    "skewness": "1.2",
+    "standardDeviation": "25"
+   },
+   "value": "0.01123732393031791960468316608124761666808"
+  },
+  {
+   "argument": "112.82915",
+   "family": "MomentFit",
+   "function": "cdf",
+   "parameters": {
+    "kurtosis": "6",
+    "mean": "100",
+    "skewness": "1.2",
+    "standardDeviation": "25"
+   },
+   "value": "0.7499999444255745282457262861277537157407"
+  },
+  {
+   "argument": "146.232",
+   "family": "MomentFit",
+   "function": "pdf",
+   "parameters": {
+    "kurtosis": "6",
+    "mean": "100",
+    "skewness": "1.2",
+    "standardDeviation": "25"
+   },
+   "value": "0.002481696114204277491368374101088048659386"
+  },
+  {
+   "argument": "146.232",
+   "family": "MomentFit",
+   "function": "cdf",
+   "parameters": {
+    "kurtosis": "6",
+    "mean": "100",
+    "skewness": "1.2",
+    "standardDeviation": "25"
+   },
+   "value": "0.9499999966497753701474069045533928151226"
+  },
+  {
+   "argument": "0.000001",
+   "family": "MomentFit",
+   "function": "quantile",
+   "parameters": {
+    "kurtosis": "6",
+    "mean": "100",
+    "skewness": "1.2",
+    "standardDeviation": "25"
+   },
+   "value": "23.32159628139654011794602658295737761134"
+  },
+  {
+   "argument": "0.02",
+   "family": "MomentFit",
+   "function": "quantile",
+   "parameters": {
+    "kurtosis": "6",
+    "mean": "100",
+    "skewness": "1.2",
+    "standardDeviation": "25"
+   },
+   "value": "61.85517884327882762924700685891841282057"
+  },
+  {
+   "argument": "0.1",
+   "family": "MomentFit",
+   "function": "quantile",
+   "parameters": {
+    "kurtosis": "6",
+    "mean": "100",
+    "skewness": "1.2",
+    "standardDeviation": "25"
+   },
+   "value": "72.71270436518143656195928640855300588091"
+  },
+  {
+   "argument": "0.3",
+   "family": "MomentFit",
+   "function": "quantile",
+   "parameters": {
+    "kurtosis": "6",
+    "mean": "100",
+    "skewness": "1.2",
+    "standardDeviation": "25"
+   },
+   "value": "85.35278974226627607171512951415881046948"
+  },
+  {
+   "argument": "0.5",
+   "family": "MomentFit",
+   "function": "quantile",
+   "parameters": {
+    "kurtosis": "6",
+    "mean": "100",
+    "skewness": "1.2",
+    "standardDeviation": "25"
+   },
+   "value": "95.96420937865957148526414490721155448526"
+  },
+  {
+   "argument": "0.75",
+   "family": "MomentFit",
+   "function": "quantile",
+   "parameters": {
+    "kurtosis": "6",
+    "mean": "100",
+    "skewness": "1.2",
+    "standardDeviation": "25"
+   },
+   "value": "112.8291549455218120992754694349956639676"
+  },
+  {
+   "argument": "0.95",
+   "family": "MomentFit",
+   "function": "quantile",
+   "parameters": {
+    "kurtosis": "6",
+    "mean": "100",
+    "skewness": "1.2",
+    "standardDeviation": "25"
+   },
+   "value": "146.2320013499738031503939843064382302898"
+  },
+  {
+   "argument": "0.999999",
+   "family": "MomentFit",
+   "function": "quantile",
+   "parameters": {
+    "kurtosis": "6",
+    "mean": "100",
+    "skewness": "1.2",
+    "standardDeviation": "25"
+   },
+   "value": "412.0612573727975502291622336493702270715"
+  },
+  {
+   "argument": "6.9343372",
+   "family": "MomentFit",
+   "function": "pdf",
+   "parameters": {
+    "kurtosis": "2.5",
+    "mean": "10",
+    "skewness": "0.5",
+    "standardDeviation": "2"
+   },
+   "value": "0.08384036769555673381395555695172123014668"
+  },
+  {
+   "argument": "6.9343372",
+   "family": "MomentFit",
+   "function": "cdf",
+   "parameters": {
+    "kurtosis": "2.5",
+    "mean": "10",
+    "skewness": "0.5",
+    "standardDeviation": "2"
+   },
+   "value": "0.01999999882099587844426073205508624710516"
+  },
+  {
+   "argument": "7.5631636",
+   "family": "MomentFit",
+   "function": "pdf",
+   "parameters": {
+    "kurtosis": "2.5",
+    "mean": "10",
+    "skewness": "0.5",
+    "standardDeviation": "2"
+   },
+   "value": "0.1605998316781960959786738658662914692274"
+  },
+  {
+   "argument": "7.5631636",
+   "family": "MomentFit",
+   "function": "cdf",
+   "parameters": {
+    "kurtosis": "2.5",
+    "mean": "10",
+    "skewness": "0.5",
+    "standardDeviation": "2"
+   },
+   "value": "0.1000000072614043014318753971907433845801"
+  },
+  {
+   "argument": "8.6510826",
+   "family": "MomentFit",
+   "function": "pdf",
+   "parameters": {
+    "kurtosis": "2.5",
+    "mean": "10",
+    "skewness": "0.5",
+    "standardDeviation": "2"
+   },
+   "value": "0.1930148567715012803521086693334257014164"
+  },
+  {
+   "argument": "8.6510826",
+   "family": "MomentFit",
+   "function": "cdf",
+   "parameters": {
+    "kurtosis": "2.5",
+    "mean": "10",
+    "skewness": "0.5",
+    "standardDeviation": "2"
+   },
+   "value": "0.3000000069177455667530094865999997669348"
+  },
+  {
+   "argument": "9.7245344",
+   "family": "MomentFit",
+   "function": "pdf",
+   "parameters": {
+    "kurtosis": "2.5",
+    "mean": "10",
+    "skewness": "0.5",
+    "standardDeviation": "2"
+   },
+   "value": "0.1754800633341633806885286134189286774125"
+  },
+  {
+   "argument": "9.7245344",
+   "family": "MomentFit",
+   "function": "cdf",
+   "parameters": {
+    "kurtosis": "2.5",
+    "mean": "10",
+    "skewness": "0.5",
+    "standardDeviation": "2"
+   },
+   "value": "0.4999999958955738719694662518931750428174"
+  },
+  {
+   "argument": "11.38255",
+   "family": "MomentFit",
+   "function": "pdf",
+   "parameters": {
+    "kurtosis": "2.5",
+    "mean": "10",
+    "skewness": "0.5",
+    "standardDeviation": "2"
+   },
+   "value": "0.1241700967361168348620031949774441105013"
+  },
+  {
+   "argument": "11.38255",
+   "family": "MomentFit",
+   "function": "cdf",
+   "parameters": {
+    "kurtosis": "2.5",
+    "mean": "10",
+    "skewness": "0.5",
+    "standardDeviation": "2"
+   },
+   "value": "0.7500000090803236525491256999351094284512"
+  },
+  {
+   "argument": "13.697907",
+   "family": "MomentFit",
+   "function": "pdf",
+   "parameters": {
+    "kurtosis": "2.5",
+    "mean": "10",
+    "skewness": "0.5",
+    "standardDeviation": "2"
+   },
+   "value": "0.05012293572511610290379831881157348813311"
+  },
+  {
+   "argument": "13.697907",
+   "family": "MomentFit",
+   "function": "cdf",
+   "parameters": {
+    "kurtosis": "2.5",
+    "mean": "10",
+    "skewness": "0.5",
+    "standardDeviation": "2"
+   },
+   "value": "0.9500000163084798908167773453333244453199"
+  },
+  {
+   "argument": "0.000001",
+   "family": "MomentFit",
+   "function": "quantile",
+   "parameters": {
+    "kurtosis": "2.5",
+    "mean": "10",
+    "skewness": "0.5",
+    "standardDeviation": "2"
+   },
+   "value": "6.364223329936728079039117823504527612771"
+  },
+  {
+   "argument": "0.02",
+   "family": "MomentFit",
+   "function": "quantile",
+   "parameters": {
+    "kurtosis": "2.5",
+    "mean": "10",
+    "skewness": "0.5",
+    "standardDeviation": "2"
+   },
+   "value": "6.934337214062487285385844999805030585004"
+  },
+  {
+   "argument": "0.1",
+   "family": "MomentFit",
+   "function": "quantile",
+   "parameters": {
+    "kurtosis": "2.5",
+    "mean": "10",
+    "skewness": "0.5",
+    "standardDeviation": "2"
+   },
+   "value": "7.563163554785728576261134391246694134885"
+  },
+  {
+   "argument": "0.3",
+   "family": "MomentFit",
+   "function": "quantile",
+   "parameters": {
+    "kurtosis": "2.5",
+    "mean": "10",
+    "skewness": "0.5",
+    "standardDeviation": "2"
+   },
+   "value": "8.651082564159517660675234616100806991417"
+  },
+  {
+   "argument": "0.5",
+   "family": "MomentFit",
+   "function": "quantile",
+   "parameters": {
+    "kurtosis": "2.5",
+    "mean": "10",
+    "skewness": "0.5",
+    "standardDeviation": "2"
+   },
+   "value": "9.724534423389700556926875451467664573025"
+  },
+  {
+   "argument": "0.75",
+   "family": "MomentFit",
+   "function": "quantile",
+   "parameters": {
+    "kurtosis": "2.5",
+    "mean": "10",
+    "skewness": "0.5",
+    "standardDeviation": "2"
+   },
+   "value": "11.3825499268718974823729967314461297612"
+  },
+  {
+   "argument": "0.95",
+   "family": "MomentFit",
+   "function": "quantile",
+   "parameters": {
+    "kurtosis": "2.5",
+    "mean": "10",
+    "skewness": "0.5",
+    "standardDeviation": "2"
+   },
+   "value": "13.69790667463042406479395233208717582111"
+  },
+  {
+   "argument": "0.999999",
+   "family": "MomentFit",
+   "function": "quantile",
+   "parameters": {
+    "kurtosis": "2.5",
+    "mean": "10",
+    "skewness": "0.5",
+    "standardDeviation": "2"
+   },
+   "value": "16.37422925572086647199607854883222616224"
+  },
+  {
+   "argument": "-2.4416618",
+   "family": "MomentFit",
+   "function": "pdf",
+   "parameters": {
+    "kurtosis": "5",
+    "mean": "0",
+    "skewness": "-0.8",
+    "standardDeviation": "1"
+   },
+   "value": "0.02750055168195021246218127954024616223925"
+  },
+  {
+   "argument": "-2.4416618",
+   "family": "MomentFit",
+   "function": "cdf",
+   "parameters": {
+    "kurtosis": "5",
+    "mean": "0",
+    "skewness": "-0.8",
+    "standardDeviation": "1"
+   },
+   "value": "0.01999999880546881534770034635843149367361"
+  },
+  {
+   "argument": "-1.2681099",
+   "family": "MomentFit",
+   "function": "pdf",
+   "parameters": {
+    "kurtosis": "5",
+    "mean": "0",
+    "skewness": "-0.8",
+    "standardDeviation": "1"
+   },
+   "value": "0.1340597202982363884853343728010752773184"
+  },
+  {
+   "argument": "-1.2681099",
+   "family": "MomentFit",
+   "function": "cdf",
+   "parameters": {
+    "kurtosis": "5",
+    "mean": "0",
+    "skewness": "-0.8",
+    "standardDeviation": "1"
+   },
+   "value": "0.09999999996654570371000791677403503761941"
+  },
+  {
+   "argument": "-0.39468121",
+   "family": "MomentFit",
+   "function": "pdf",
+   "parameters": {
+    "kurtosis": "5",
+    "mean": "0",
+    "skewness": "-0.8",
+    "standardDeviation": "1"
+   },
+   "value": "0.3408442793471825587106404546768220444144"
+  },
+  {
+   "argument": "-0.39468121",
+   "family": "MomentFit",
+   "function": "cdf",
+   "parameters": {
+    "kurtosis": "5",
+    "mean": "0",
+    "skewness": "-0.8",
+    "standardDeviation": "1"
+   },
+   "value": "0.2999999991139595242637778146033807555356"
+  },
+  {
+   "argument": "0.10404669",
+   "family": "MomentFit",
+   "function": "pdf",
+   "parameters": {
+    "kurtosis": "5",
+    "mean": "0",
+    "skewness": "-0.8",
+    "standardDeviation": "1"
+   },
+   "value": "0.447884699233550379740737363989139064524"
+  },
+  {
+   "argument": "0.10404669",
+   "family": "MomentFit",
+   "function": "cdf",
+   "parameters": {
+    "kurtosis": "5",
+    "mean": "0",
+    "skewness": "-0.8",
+    "standardDeviation": "1"
+   },
+   "value": "0.5000000012421509155753405652140429151746"
+  },
+  {
+   "argument": "0.6686602",
+   "family": "MomentFit",
+   "function": "pdf",
+   "parameters": {
+    "kurtosis": "5",
+    "mean": "0",
+    "skewness": "-0.8",
+    "standardDeviation": "1"
+   },
+   "value": "0.3991298714408147908144274108815727270904"
+  },
+  {
+   "argument": "0.6686602",
+   "family": "MomentFit",
+   "function": "cdf",
+   "parameters": {
+    "kurtosis": "5",
+    "mean": "0",
+    "skewness": "-0.8",
+    "standardDeviation": "1"
+   },
+   "value": "0.7499999998855992620103596348596302881501"
+  },
+  {
+   "argument": "1.4252868",
+   "family": "MomentFit",
+   "function": "pdf",
+   "parameters": {
+    "kurtosis": "5",
+    "mean": "0",
+    "skewness": "-0.8",
+    "standardDeviation": "1"
+   },
+   "value": "0.1309243774962173701988217196519991236221"
+  },
+  {
+   "argument": "1.4252868",
+   "family": "MomentFit",
+   "function": "cdf",
+   "parameters": {
+    "kurtosis": "5",
+    "mean": "0",
+    "skewness": "-0.8",
+    "standardDeviation": "1"
+   },
+   "value": "0.9500000026104644764106747395747233507854"
+  },
+  {
+   "argument": "0.000001",
+   "family": "MomentFit",
+   "function": "quantile",
+   "parameters": {
+    "kurtosis": "5",
+    "mean": "0",
+    "skewness": "-0.8",
+    "standardDeviation": "1"
+   },
+   "value": "-11.3502469786789510668924733887822882605"
+  },
+  {
+   "argument": "0.02",
+   "family": "MomentFit",
+   "function": "quantile",
+   "parameters": {
+    "kurtosis": "5",
+    "mean": "0",
+    "skewness": "-0.8",
+    "standardDeviation": "1"
+   },
+   "value": "-2.441661756563375081415179024187544545501"
+  },
+  {
+   "argument": "0.1",
+   "family": "MomentFit",
+   "function": "quantile",
+   "parameters": {
+    "kurtosis": "5",
+    "mean": "0",
+    "skewness": "-0.8",
+    "standardDeviation": "1"
+   },
+   "value": "-1.268109899750452289395131875041757644236"
+  },
+  {
+   "argument": "0.3",
+   "family": "MomentFit",
+   "function": "quantile",
+   "parameters": {
+    "kurtosis": "5",
+    "mean": "0",
+    "skewness": "-0.8",
+    "standardDeviation": "1"
+   },
+   "value": "-0.3946812074004537306255558251652265655288"
+  },
+  {
+   "argument": "0.5",
+   "family": "MomentFit",
+   "function": "quantile",
+   "parameters": {
+    "kurtosis": "5",
+    "mean": "0",
+    "skewness": "-0.8",
+    "standardDeviation": "1"
+   },
+   "value": "0.1040466872266279287269613192887010420725"
+  },
+  {
+   "argument": "0.75",
+   "family": "MomentFit",
+   "function": "quantile",
+   "parameters": {
+    "kurtosis": "5",
+    "mean": "0",
+    "skewness": "-0.8",
+    "standardDeviation": "1"
+   },
+   "value": "0.6686602002866253472544315605215023531301"
+  },
+  {
+   "argument": "0.95",
+   "family": "MomentFit",
+   "function": "quantile",
+   "parameters": {
+    "kurtosis": "5",
+    "mean": "0",
+    "skewness": "-0.8",
+    "standardDeviation": "1"
+   },
+   "value": "1.42528678006128064779363449332551486845"
+  },
+  {
+   "argument": "0.999999",
+   "family": "MomentFit",
+   "function": "quantile",
+   "parameters": {
+    "kurtosis": "5",
+    "mean": "0",
+    "skewness": "-0.8",
+    "standardDeviation": "1"
+   },
+   "value": "5.124441803723504873363674842059396748852"
+  },
+  {
+   "argument": "-2.7218991",
+   "family": "MomentFit",
+   "function": "pdf",
+   "parameters": {
+    "kurtosis": "4",
+    "mean": "1",
+    "skewness": "0.5",
+    "standardDeviation": "2"
+   },
+   "value": "0.0270418518001114534312296496973245185648"
+  },
+  {
+   "argument": "-2.7218991",
+   "family": "MomentFit",
+   "function": "cdf",
+   "parameters": {
+    "kurtosis": "4",
+    "mean": "1",
+    "skewness": "0.5",
+    "standardDeviation": "2"
+   },
+   "value": "0.01999999959576817951591624838819429290085"
+  },
+  {
+   "argument": "-1.3821451",
+   "family": "MomentFit",
+   "function": "pdf",
+   "parameters": {
+    "kurtosis": "4",
+    "mean": "1",
+    "skewness": "0.5",
+    "standardDeviation": "2"
+   },
+   "value": "0.1030863953707075565561663449562951723566"
+  },
+  {
+   "argument": "-1.3821451",
+   "family": "MomentFit",
+   "function": "cdf",
+   "parameters": {
+    "kurtosis": "4",
+    "mean": "1",
+    "skewness": "0.5",
+    "standardDeviation": "2"
+   },
+   "value": "0.1000000026674878148725817736359566616277"
+  },
+  {
+   "argument": "-0.084019942",
+   "family": "MomentFit",
+   "function": "pdf",
+   "parameters": {
+    "kurtosis": "4",
+    "mean": "1",
+    "skewness": "0.5",
+    "standardDeviation": "2"
+   },
+   "value": "0.1988703354569737989149637977322165122071"
+  },
+  {
+   "argument": "-0.084019942",
+   "family": "MomentFit",
+   "function": "cdf",
+   "parameters": {
+    "kurtosis": "4",
+    "mean": "1",
+    "skewness": "0.5",
+    "standardDeviation": "2"
+   },
+   "value": "0.3000000000668521692151038588245166926849"
+  },
+  {
+   "argument": "0.85876475",
+   "family": "MomentFit",
+   "function": "pdf",
+   "parameters": {
+    "kurtosis": "4",
+    "mean": "1",
+    "skewness": "0.5",
+    "standardDeviation": "2"
+   },
+   "value": "0.2146808948444425911757708543583740051166"
+  },
+  {
+   "argument": "0.85876475",
+   "family": "MomentFit",
+   "function": "cdf",
+   "parameters": {
+    "kurtosis": "4",
+    "mean": "1",
+    "skewness": "0.5",
+    "standardDeviation": "2"
+   },
+   "value": "0.4999999991095083401584904587248393450729"
+  },
+  {
+   "argument": "2.1873267",
+   "family": "MomentFit",
+   "function": "pdf",
+   "parameters": {
+    "kurtosis": "4",
+    "mean": "1",
+    "skewness": "0.5",
+    "standardDeviation": "2"
+   },
+   "value": "0.1512473323038011005991811629677146079792"
+  },
+  {
+   "argument": "2.1873267",
+   "family": "MomentFit",
+   "function": "cdf",
+   "parameters": {
+    "kurtosis": "4",
+    "mean": "1",
+    "skewness": "0.5",
+    "standardDeviation": "2"
+   },
+   "value": "0.7499999932304561794553624003364393119662"
+  },
+  {
+   "argument": "4.4832062",
+   "family": "MomentFit",
+   "function": "pdf",
+   "parameters": {
+    "kurtosis": "4",
+    "mean": "1",
+    "skewness": "0.5",
+    "standardDeviation": "2"
+   },
+   "value": "0.03847854790064173370323847677941084898862"
+  },
+  {
+   "argument": "4.4832062",
+   "family": "MomentFit",
+   "function": "cdf",
+   "parameters": {
+    "kurtosis": "4",
+    "mean": "1",
+    "skewness": "0.5",
+    "standardDeviation": "2"
+   },
+   "value": "0.9499999994423417342808530464205433738863"
+  },
+  {
+   "argument": "0.000001",
+   "family": "MomentFit",
+   "function": "quantile",
+   "parameters": {
+    "kurtosis": "4",
+    "mean": "1",
+    "skewness": "0.5",
+    "standardDeviation": "2"
+   },
+   "value": "-9.182874203003704154656520203295828533591"
+  },
+  {
+   "argument": "0.02",
+   "family": "MomentFit",
+   "function": "quantile",
+   "parameters": {
+    "kurtosis": "4",
+    "mean": "1",
+    "skewness": "0.5",
+    "standardDeviation": "2"
+   },
+   "value": "-2.721899085051622210851287185032132748279"
+  },
+  {
+   "argument": "0.1",
+   "family": "MomentFit",
+   "function": "quantile",
+   "parameters": {
+    "kurtosis": "4",
+    "mean": "1",
+    "skewness": "0.5",
+    "standardDeviation": "2"
+   },
+   "value": "-1.382145125876235477665467793839912431353"
+  },
+  {
+   "argument": "0.3",
+   "family": "MomentFit",
+   "function": "quantile",
+   "parameters": {
+    "kurtosis": "4",
+    "mean": "1",
+    "skewness": "0.5",
+    "standardDeviation": "2"
+   },
+   "value": "-0.08401994233615958390332967378558474152684"
+  },
+  {
+   "argument": "0.5",
+   "family": "MomentFit",
+   "function": "quantile",
+   "parameters": {
+    "kurtosis": "4",
+    "mean": "1",
+    "skewness": "0.5",
+    "standardDeviation": "2"
+   },
+   "value": "0.8587647541479781451109093407972483252261"
+  },
+  {
+   "argument": "0.75",
+   "family": "MomentFit",
+   "function": "quantile",
+   "parameters": {
+    "kurtosis": "4",
+    "mean": "1",
+    "skewness": "0.5",
+    "standardDeviation": "2"
+   },
+   "value": "2.187326744758104367968151504797934591677"
+  },
+  {
+   "argument": "0.95",
+   "family": "MomentFit",
+   "function": "quantile",
+   "parameters": {
+    "kurtosis": "4",
+    "mean": "1",
+    "skewness": "0.5",
+    "standardDeviation": "2"
+   },
+   "value": "4.483206214492705651583371834013306196153"
+  },
+  {
+   "argument": "0.999999",
+   "family": "MomentFit",
+   "function": "quantile",
+   "parameters": {
+    "kurtosis": "4",
+    "mean": "1",
+    "skewness": "0.5",
+    "standardDeviation": "2"
+   },
+   "value": "18.78556794190560681914094821062583985076"
+  },
+  {
+   "argument": "1.8980502",
+   "family": "MomentFit",
+   "function": "pdf",
+   "parameters": {
+    "kurtosis": "15.5625",
+    "mean": "3",
+    "skewness": "2.474873734152916335402955267366971637497",
+    "standardDeviation": "1"
+   },
+   "value": "0.2435060244575316337175681020201290539424"
+  },
+  {
+   "argument": "1.8980502",
+   "family": "MomentFit",
+   "function": "cdf",
+   "parameters": {
+    "kurtosis": "15.5625",
+    "mean": "3",
+    "skewness": "2.474873734152916335402955267366971637497",
+    "standardDeviation": "1"
+   },
+   "value": "0.01999999876336297056247952541734037497598"
+  },
+  {
+   "argument": "2.0963697",
+   "family": "MomentFit",
+   "function": "pdf",
+   "parameters": {
+    "kurtosis": "15.5625",
+    "mean": "3",
+    "skewness": "2.474873734152916335402955267366971637497",
+    "standardDeviation": "1"
+   },
+   "value": "0.5397960225919715320497387923609624252981"
+  },
+  {
+   "argument": "2.0963697",
+   "family": "MomentFit",
+   "function": "cdf",
+   "parameters": {
+    "kurtosis": "15.5625",
+    "mean": "3",
+    "skewness": "2.474873734152916335402955267366971637497",
+    "standardDeviation": "1"
+   },
+   "value": "0.1000000015299973130279836199661618508931"
+  },
+  {
+   "argument": "2.4126819",
+   "family": "MomentFit",
+   "function": "pdf",
+   "parameters": {
+    "kurtosis": "15.5625",
+    "mean": "3",
+    "skewness": "2.474873734152916335402955267366971637497",
+    "standardDeviation": "1"
+   },
+   "value": "0.6603407619168528386689067398524152586818"
+  },
+  {
+   "argument": "2.4126819",
+   "family": "MomentFit",
+   "function": "cdf",
+   "parameters": {
+    "kurtosis": "15.5625",
+    "mean": "3",
+    "skewness": "2.474873734152916335402955267366971637497",
+    "standardDeviation": "1"
+   },
+   "value": "0.2999999901592547028316216512883548685545"
+  },
+  {
+   "argument": "2.740487",
+   "family": "MomentFit",
+   "function": "pdf",
+   "parameters": {
+    "kurtosis": "15.5625",
+    "mean": "3",
+    "skewness": "2.474873734152916335402955267366971637497",
+    "standardDeviation": "1"
+   },
+   "value": "0.5425802043632250597074731800162447489709"
+  },
+  {
+   "argument": "2.740487",
+   "family": "MomentFit",
+   "function": "cdf",
+   "parameters": {
+    "kurtosis": "15.5625",
+    "mean": "3",
+    "skewness": "2.474873734152916335402955267366971637497",
+    "standardDeviation": "1"
+   },
+   "value": "0.50000001301858465568171294756320450474"
+  },
+  {
+   "argument": "3.3599518",
+   "family": "MomentFit",
+   "function": "pdf",
+   "parameters": {
+    "kurtosis": "15.5625",
+    "mean": "3",
+    "skewness": "2.474873734152916335402955267366971637497",
+    "standardDeviation": "1"
+   },
+   "value": "0.2812878893926409893412462797282215323036"
+  },
+  {
+   "argument": "3.3599518",
+   "family": "MomentFit",
+   "function": "cdf",
+   "parameters": {
+    "kurtosis": "15.5625",
+    "mean": "3",
+    "skewness": "2.474873734152916335402955267366971637497",
+    "standardDeviation": "1"
+   },
+   "value": "0.7500000027478678293091046885165887379646"
+  },
+  {
+   "argument": "4.8768815",
+   "family": "MomentFit",
+   "function": "pdf",
+   "parameters": {
+    "kurtosis": "15.5625",
+    "mean": "3",
+    "skewness": "2.474873734152916335402955267366971637497",
+    "standardDeviation": "1"
+   },
+   "value": "0.0492143343836268631196846323767024725099"
+  },
+  {
+   "argument": "4.8768815",
+   "family": "MomentFit",
+   "function": "cdf",
+   "parameters": {
+    "kurtosis": "15.5625",
+    "mean": "3",
+    "skewness": "2.474873734152916335402955267366971637497",
+    "standardDeviation": "1"
+   },
+   "value": "0.9499999975647247587833762061088620562526"
+  },
+  {
+   "argument": "0.000001",
+   "family": "MomentFit",
+   "function": "quantile",
+   "parameters": {
+    "kurtosis": "15.5625",
+    "mean": "3",
+    "skewness": "2.474873734152916335402955267366971637497",
+    "standardDeviation": "1"
+   },
+   "value": "1.641755500791478925111513846980248241238"
+  },
+  {
+   "argument": "0.02",
+   "family": "MomentFit",
+   "function": "quantile",
+   "parameters": {
+    "kurtosis": "15.5625",
+    "mean": "3",
+    "skewness": "2.474873734152916335402955267366971637497",
+    "standardDeviation": "1"
+   },
+   "value": "1.898050205078465757941230519838295642199"
+  },
+  {
+   "argument": "0.1",
+   "family": "MomentFit",
+   "function": "quantile",
+   "parameters": {
+    "kurtosis": "15.5625",
+    "mean": "3",
+    "skewness": "2.474873734152916335402955267366971637497",
+    "standardDeviation": "1"
+   },
+   "value": "2.096369697165600980196960282648561182311"
+  },
+  {
+   "argument": "0.3",
+   "family": "MomentFit",
+   "function": "quantile",
+   "parameters": {
+    "kurtosis": "15.5625",
+    "mean": "3",
+    "skewness": "2.474873734152916335402955267366971637497",
+    "standardDeviation": "1"
+   },
+   "value": "2.412681914902525908365789525368226263895"
+  },
+  {
+   "argument": "0.5",
+   "family": "MomentFit",
+   "function": "quantile",
+   "parameters": {
+    "kurtosis": "15.5625",
+    "mean": "3",
+    "skewness": "2.474873734152916335402955267366971637497",
+    "standardDeviation": "1"
+   },
+   "value": "2.740486976006156480216608836794216832726"
+  },
+  {
+   "argument": "0.75",
+   "family": "MomentFit",
+   "function": "quantile",
+   "parameters": {
+    "kurtosis": "15.5625",
+    "mean": "3",
+    "skewness": "2.474873734152916335402955267366971637497",
+    "standardDeviation": "1"
+   },
+   "value": "3.359951790231119371460249392535217971814"
+  },
+  {
+   "argument": "0.95",
+   "family": "MomentFit",
+   "function": "quantile",
+   "parameters": {
+    "kurtosis": "15.5625",
+    "mean": "3",
+    "skewness": "2.474873734152916335402955267366971637497",
+    "standardDeviation": "1"
+   },
+   "value": "4.876881549483048736024203259864190341878"
+  },
+  {
+   "argument": "0.999999",
+   "family": "MomentFit",
+   "function": "quantile",
+   "parameters": {
+    "kurtosis": "15.5625",
+    "mean": "3",
+    "skewness": "2.474873734152916335402955267366971637497",
+    "standardDeviation": "1"
+   },
+   "value": "25.40847093410917545958264525817826054553"
+  },
+  {
+   "argument": "0.89250218",
+   "family": "MomentFit",
+   "function": "pdf",
+   "parameters": {
+    "kurtosis": "3",
+    "mean": "5",
+    "skewness": "0",
+    "standardDeviation": "2"
+   },
+   "value": "0.02420906797178483461869843707697289816782"
+  },
+  {
+   "argument": "0.89250218",
+   "family": "MomentFit",
+   "function": "cdf",
+   "parameters": {
+    "kurtosis": "3",
+    "mean": "5",
+    "skewness": "0",
+    "standardDeviation": "2"
+   },
+   "value": "0.02000000003059169444955392647681004004457"
+  },
+  {
+   "argument": "2.4368969",
+   "family": "MomentFit",
+   "function": "pdf",
+   "parameters": {
+    "kurtosis": "3",
+    "mean": "5",
+    "skewness": "0",
+    "standardDeviation": "2"
+   },
+   "value": "0.08774916771431271504965347038828686981606"
+  },
+  {
+   "argument": "2.4368969",
+   "family": "MomentFit",
+   "function": "cdf",
+   "parameters": {
+    "kurtosis": "3",
+    "mean": "5",
+    "skewness": "0",
+    "standardDeviation": "2"
+   },
+   "value": "0.1000000027280514796823701235256818244454"
+  },
+  {
+   "argument": "3.951199",
+   "family": "MomentFit",
+   "function": "pdf",
+   "parameters": {
+    "kurtosis": "3",
+    "mean": "5",
+    "skewness": "0",
+    "standardDeviation": "2"
+   },
+   "value": "0.1738463082585665859194768825817574493278"
+  },
+  {
+   "argument": "3.951199",
+   "family": "MomentFit",
+   "function": "cdf",
+   "parameters": {
+    "kurtosis": "3",
+    "mean": "5",
+    "skewness": "0",
+    "standardDeviation": "2"
+   },
+   "value": "0.3000000044184919362860706087421635202595"
+  },
+  {
+   "argument": "5.0",
+   "family": "MomentFit",
+   "function": "pdf",
+   "parameters": {
+    "kurtosis": "3",
+    "mean": "5",
+    "skewness": "0",
+    "standardDeviation": "2"
+   },
+   "value": "0.1994711402007163389699730299671909342379"
+  },
+  {
+   "argument": "5.0",
+   "family": "MomentFit",
+   "function": "cdf",
+   "parameters": {
+    "kurtosis": "3",
+    "mean": "5",
+    "skewness": "0",
+    "standardDeviation": "2"
+   },
+   "value": "0.5"
+  },
+  {
+   "argument": "6.3489795",
+   "family": "MomentFit",
+   "function": "pdf",
+   "parameters": {
+    "kurtosis": "3",
+    "mean": "5",
+    "skewness": "0",
+    "standardDeviation": "2"
+   },
+   "value": "0.1588882863630672573209634485147941690256"
+  },
+  {
+   "argument": "6.3489795",
+   "family": "MomentFit",
+   "function": "cdf",
+   "parameters": {
+    "kurtosis": "3",
+    "mean": "5",
+    "skewness": "0",
+    "standardDeviation": "2"
+   },
+   "value": "0.7499999999376898156751506957614560059483"
+  },
+  {
+   "argument": "8.2897073",
+   "family": "MomentFit",
+   "function": "pdf",
+   "parameters": {
+    "kurtosis": "3",
+    "mean": "5",
+    "skewness": "0",
+    "standardDeviation": "2"
+   },
+   "value": "0.05156781823267464634407434979974057206663"
+  },
+  {
+   "argument": "8.2897073",
+   "family": "MomentFit",
+   "function": "cdf",
+   "parameters": {
+    "kurtosis": "3",
+    "mean": "5",
+    "skewness": "0",
+    "standardDeviation": "2"
+   },
+   "value": "0.9500000023771245762016104512345974702004"
+  },
+  {
+   "argument": "0.000001",
+   "family": "MomentFit",
+   "function": "quantile",
+   "parameters": {
+    "kurtosis": "3",
+    "mean": "5",
+    "skewness": "0",
+    "standardDeviation": "2"
+   },
+   "value": "-4.506848617645797896387976374008550011284"
+  },
+  {
+   "argument": "0.02",
+   "family": "MomentFit",
+   "function": "quantile",
+   "parameters": {
+    "kurtosis": "3",
+    "mean": "5",
+    "skewness": "0",
+    "standardDeviation": "2"
+   },
+   "value": "0.8925021787363538941252966845190931071675"
+  },
+  {
+   "argument": "0.1",
+   "family": "MomentFit",
+   "function": "quantile",
+   "parameters": {
+    "kurtosis": "3",
+    "mean": "5",
+    "skewness": "0",
+    "standardDeviation": "2"
+   },
+   "value": "2.43689686891079906606979334110251436276"
+  },
+  {
+   "argument": "0.3",
+   "family": "MomentFit",
+   "function": "quantile",
+   "parameters": {
+    "kurtosis": "3",
+    "mean": "5",
+    "skewness": "0",
+    "standardDeviation": "2"
+   },
+   "value": "3.951198974583918431923421349949754891349"
+  },
+  {
+   "argument": "0.5",
+   "family": "MomentFit",
+   "function": "quantile",
+   "parameters": {
+    "kurtosis": "3",
+    "mean": "5",
+    "skewness": "0",
+    "standardDeviation": "2"
+   },
+   "value": "5.0"
+  },
+  {
+   "argument": "0.75",
+   "family": "MomentFit",
+   "function": "quantile",
+   "parameters": {
+    "kurtosis": "3",
+    "mean": "5",
+    "skewness": "0",
+    "standardDeviation": "2"
+   },
+   "value": "6.348979500392163486404454029082614370774"
+  },
+  {
+   "argument": "0.95",
+   "family": "MomentFit",
+   "function": "quantile",
+   "parameters": {
+    "kurtosis": "3",
+    "mean": "5",
+    "skewness": "0",
+    "standardDeviation": "2"
+   },
+   "value": "8.289707253902945429727697815983264272166"
+  },
+  {
+   "argument": "0.999999",
+   "family": "MomentFit",
+   "function": "quantile",
+   "parameters": {
+    "kurtosis": "3",
+    "mean": "5",
+    "skewness": "0",
+    "standardDeviation": "2"
+   },
+   "value": "14.50684861764579789638797637400855001128"
+  },
+  {
    "argument": "-2.6762305",
    "family": "StudentT",
    "function": "pdf",

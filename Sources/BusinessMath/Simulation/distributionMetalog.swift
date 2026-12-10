@@ -301,7 +301,7 @@ public struct DistributionMetalog<T: Real & Sendable>: ContinuousDistribution, S
 	///
 	/// No closed form exists, so this bisects on the quantile function, which the
 	/// initialiser has already established is increasing. The bracket is
-	/// `[tail, 1 − tail]` with ``tailProbability`` a few thousand units in the last place
+	/// `[tail, 1 − tail]` with `tailProbability` a few thousand units in the last place
 	/// of the type, and the bisection runs until the interval closes to adjacent
 	/// representable values (it was a fixed `1e-15` width, which is above the resolution of
 	/// a 34-digit type).
@@ -384,7 +384,7 @@ public struct DistributionMetalog<T: Real & Sendable>: ContinuousDistribution, S
 	}
 
 	/// The probabilities a quantile function is checked at: a uniform grid of `gridSteps` cells, and a decade-by-decade
-	/// refinement at both ends from `1e-4` down to ``tailProbability``, in increasing order.
+	/// refinement at both ends from `1e-4` down to `tailProbability`, in increasing order.
 	static func probabilityGrid(gridSteps: Int) -> [T] {
 		guard gridSteps > 1 else { return [] }
 		let stepCount: T = T(gridSteps)
@@ -435,7 +435,7 @@ public struct DistributionMetalog<T: Real & Sendable>: ContinuousDistribution, S
 		// the part that matters: the basis carries `ln(y/(1−y))`, so all the curvature
 		// lives within a whisker of 0 and 1, and a uniform grid alone would miss a
 		// quantile that turns back only in the last 1e-4 of the interval. The
-		// refinement runs by decades down to ``tailProbability``, the probability the
+		// refinement runs by decades down to `tailProbability`, the probability the
 		// type can resolve (it stopped at the literal `1e-9`, which left a 34-digit
 		// type's last twenty decades unchecked).
 		// A grid too coarse to resolve anything cannot establish feasibility, and

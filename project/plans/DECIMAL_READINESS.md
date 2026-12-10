@@ -1249,3 +1249,15 @@ Converted to `<T: Real & Sendable>`, no alias, after the tolerances were derived
 | `RealDecimal128`, after | 2.5e-29 | 2.1e-30 | 3.7e-33 |
 
 The `Double` `cdf` and `quantile` rows are at the conditioning of the 8-digit arguments (`0.000001` is not a `Double`), not at the method. The decimal `cdf` and `pdf` are 1e-30 and 1e-29, three or four digits short of the quantile: the inverse of a function evaluated to 33 digits is conditioned by `x / (p q'(p))`, and the density inherits it through `p`. A Newton polish of `p` after the bisection would not change that. Bug found on the way: swift-numerics' `pow(x, y)` with a `T` exponent returns NaN for a negative base (the basis powers `c^k`), where `Foundation.pow(Double, Double)` does not; `T.pow(x, Int)` is right.
+
+### Disposition and measurement: `DistributionMomentFit` (2026-12-10)
+
+Converted to `<T: Real & Sendable>`, `shape: (gamma: T, delta: T)`, after the tolerances were derived from the type: residual tolerance 16,384 ulp, finite-difference step `sqrt(ulpOfOne)`, family-selection tolerances in ulp, a closed-form density (`φ(z)·|dz/dw|/scale`), and the bounded member's moments by the trapezoid rule (geometric convergence for an analytic, Gaussian-decaying integrand; step `2πd / (1.5 (L + d²/2 + 2))` with `d = min(0.9πδ, 2)` and `L = ln(1/ulpOfOne)`, range `±(√(2(L+1)) + 1)`), centred in two passes. Two things the first draft got wrong. (1) The raw-moment route (`m₄ − 4m₁m₃ + …`) loses about `log10(m₁⁴ / μ₄)` digits for a narrow bounded member (estimated at five or six for a large `δ`, **not measured**), which would keep a residual tolerance of 3.6e-12 out of reach and run every start to its 200 iterations; the first run of the suite did not finish, and I removed that cancellation (two-pass centring) on that suspicion. **Whether the cancellation was the cause was not isolated:** several `swift test` processes had queued behind SwiftPM's lock at the time (see `HANDOFF.md`), and the run that finished afterwards already had the two-pass form. (2) A very narrow `δ` asks the quadrature for millions of nodes (`fatal error: failed to allocate 1.5e18 bytes`, seen), so a member needing more than 100,003 nodes returns `nan` and the solve abandons that start, as it does for overflow. The oracle (`moment_fit` in `generate_decimal_distribution_families.py`) is an independent solve in mpmath: `mpmath.findroot` on `(gamma, log delta)` at 120 digits, `mp.quad` for the bounded moments, the derivative of the cdf by `mp.diff`.
+
+| | pdf | cdf | quantile |
+|---|---|---|---|
+| `Double`, before | 7.4e-10 | 2.6e-11 | 5.4e-11 |
+| `Double`, after | 1.9e-14 | 6.7e-14 | 3.5e-12 |
+| `RealDecimal128`, after | 3.0e-30 | 8.0e-30 | 1.3e-29 |
+
+Cost: a decimal fit takes 0.1 s (unbounded) to 2 s (bounded) in a debug build, where the `Double` fit takes under a millisecond; a fixture test builds each fit once and asks it twenty questions.

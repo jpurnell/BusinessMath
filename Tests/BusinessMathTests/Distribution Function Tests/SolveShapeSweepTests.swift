@@ -2,7 +2,7 @@
 //  SolveShapeSweepTests.swift
 //  BusinessMath
 //
-//  A sweep for `DistributionMomentFit.solveShape`, which was checked at eight points.
+//  A sweep for `DistributionMomentFit<Double>.solveShape`, which was checked at eight points.
 //
 //  `MomentFitTests` is not the weak kind of coverage: it computes the fitted distribution's
 //  moments by its own Simpson quadrature and compares those against what was asked for, so
@@ -82,7 +82,7 @@ struct SolveShapeSweepTests {
 		var out: [Point] = []
 		for gamma in gammas {
 			for delta in deltas {
-				let moments = DistributionMomentFit.standardisedMoments(
+				let moments = DistributionMomentFit<Double>.standardisedMoments(
 					family: family, gamma: gamma, delta: delta)
 				guard moments.skewness.isFinite, moments.kurtosis.isFinite else { continue }
 				guard moments.variance > 0 else { continue }
@@ -124,7 +124,7 @@ struct SolveShapeSweepTests {
 			let solved = try solveOrRecord(point, label: label)
 			guard let solved else { continue }
 
-			let back = DistributionMomentFit.standardisedMoments(
+			let back = DistributionMomentFit<Double>.standardisedMoments(
 				family: point.family, gamma: solved.gamma, delta: solved.delta)
 
 			let skewGap: Double = abs(back.skewness - point.skewness)
@@ -148,7 +148,7 @@ struct SolveShapeSweepTests {
 		_ point: Point, label: String
 	) throws -> (gamma: Double, delta: Double)? {
 		do {
-			return try DistributionMomentFit.solveShape(
+			return try DistributionMomentFit<Double>.solveShape(
 				family: point.family, skewness: point.skewness, kurtosis: point.kurtosis)
 		} catch {
 			// The point came *from* this family, so a solution exists by construction and
@@ -174,7 +174,7 @@ struct SolveShapeSweepTests {
 			let beta1: Double = offset * offset * (omega - 1)
 			let skewness: Double = beta1.squareRoot()
 
-			let solved = try DistributionMomentFit.solveShape(
+			let solved = try DistributionMomentFit<Double>.solveShape(
 				family: .lognormal, skewness: skewness, kurtosis: 0)
 
 			let expectedDelta: Double = 1 / Foundation.log(omega).squareRoot()
