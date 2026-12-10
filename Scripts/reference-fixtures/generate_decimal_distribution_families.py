@@ -528,6 +528,74 @@ def histogram(p):
     return pdf, cdf, quantile
 
 
+def metalog(p):
+    """The metalog of Keelin (2016): the quantile is a linear combination of a fixed basis, and the density is 1 / Q'(y) at y = cdf(x).
+
+    `p["coefficients"]` is a comma-separated list and `p["boundedness"]` is `unbounded`, `below:L`, `above:U` or `bounded:L:U`. The basis,
+    the transforms and the derivative are written from the definitions (the derivative by mpmath's own `diff`, at 120 digits), and the
+    CDF is the inverse of the quantile found by 420 bisections on the probability: nothing shares a step with the Swift code.
+    """
+    a = numbers(p["coefficients"])
+    kind = p["boundedness"].split(":")
+    logit = lambda y: mp.log(y / (1 - y))
+
+    def basis(y):
+        out = []
+        for k in range(1, len(a) + 1):
+            c = y - mpf(1) / 2
+            if k == 1:
+                out.append(mpf(1))
+            elif k == 2:
+                out.append(logit(y))
+            elif k == 3:
+                out.append(c * logit(y))
+            elif k == 4:
+                out.append(c)
+            elif k % 2 == 1:
+                out.append(c ** ((k - 1) // 2))
+            else:
+                out.append(c ** (k // 2 - 1) * logit(y))
+        return out
+
+    def inner(y):
+        return sum(coefficient * term for coefficient, term in zip(a, basis(y)))
+
+    if kind[0] == "unbounded":
+        outer = lambda z: z
+    elif kind[0] == "below":
+        lower = mpf(kind[1])
+        outer = lambda z: lower + mp.exp(z)
+    elif kind[0] == "above":
+        upper = mpf(kind[1])
+        outer = lambda z: upper - mp.exp(-z)
+    else:
+        lower, upper = mpf(kind[1]), mpf(kind[2])
+        outer = lambda z: lower + (upper - lower) / (1 + mp.exp(-z))
+
+    grid = [mpf(i) / 2000 for i in range(1, 2000)] + [mpf(10) ** -k for k in range(3, 14)] + [1 - mpf(10) ** -k for k in range(3, 14)]
+    values = [inner(y) for y in sorted(set(grid))]
+    assert all(later > earlier for earlier, later in zip(values, values[1:])), "infeasible metalog in the fixture"
+
+    def quantile(q):
+        return outer(inner(q))
+
+    def probability(x):
+        low, high = mpf(10) ** -30, 1 - mpf(10) ** -30
+        for _ in range(420):
+            middle = (low + high) / 2
+            if quantile(middle) < x:
+                low = middle
+            else:
+                high = middle
+        return (low + high) / 2
+
+    def pdf(x):
+        y = probability(x)
+        return 1 / (mp.diff(lambda t: outer(inner(t)), y))
+
+    return pdf, lambda x: probability(x), quantile
+
+
 TABULATED = {
     "Cumul": ({"lower": "-1", "upper": "10", "values": "2,5", "probabilities": "0.3,0.8"},
               {"lower": "0", "upper": "4", "values": "0.5,1,3", "probabilities": "0.1,0.4,0.9"}, cumul),
@@ -535,11 +603,17 @@ TABULATED = {
                 {"lower": "0", "upper": "6", "values": "0,3,6", "weights": "2,1,4"}, general),
     "Histogram": ({"min": "-1", "max": "10", "weights": "1,3,2,4"},
                   {"min": "0", "max": "3", "weights": "5,1,1,2,7"}, histogram),
+    "Metalog": ({"coefficients": "1,0.5,0.2,0.05", "boundedness": "unbounded"},
+                {"coefficients": "0,1,0.4,0.3", "boundedness": "bounded:0:10"}, metalog),
 }
 
 
 # Further parameter sets for a tabulated family, each there to reach something the first two do not.
 TABULATED_EXTRA = {
+    # A five-term fit bounded below, a two-term (logistic) fit bounded above, and a six-term unbounded fit.
+    "Metalog": [{"coefficients": "2,0.4,0.15,0.1,0.02", "boundedness": "below:3"},
+                {"coefficients": "5,1.5", "boundedness": "above:20"},
+                {"coefficients": "1,0.8,0.1,0.2,0.01,0.01", "boundedness": "unbounded"}],
     # A density that is nearly flat across a segment: the weights differ by 1e-10 and 1e-25, so the quadratic that
     # inverts a segment's CDF is within 1e-10 (and 1e-25) of a line.
     "General": [{"lower": "0", "upper": "6", "values": "1,3,5", "weights": "1,1.0000000001,1.0000000002"},
@@ -656,7 +730,7 @@ ENABLED = {
     "Frechet", "InverseGaussian", "JohnsonSB", "JohnsonSU", "FatigueLife", "Erf", "Erlang", "Pearson5", "Pearson6",
     "BetaGeneralised", "BetaSubjective", "Myerson",
     "ChiSquared", "F", "T", "StudentT", "Poisson", "HyperGeometric", "NegativeBinomial", "Logarithmic",
-    "Cumul", "General", "Histogram", "Discrete", "DiscreteUniform", "CumulativeDiscrete",
+    "Cumul", "General", "Histogram", "Metalog", "Discrete", "DiscreteUniform", "CumulativeDiscrete",
 }
 """The families that are generic over `Real` in this commit. A family is added here in the commit that converts it, so the fixture
 never holds a family the Swift test cannot build."""

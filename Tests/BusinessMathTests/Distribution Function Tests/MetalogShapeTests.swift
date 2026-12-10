@@ -285,7 +285,7 @@ struct MetalogShapeTests {
 	///   - d: The distribution to scan.
 	///   - steps: How many probabilities to sample.
 	/// - Returns: The peaks and dips, as x values in increasing order.
-	private static func scanForTurningPoints(_ d: DistributionMetalog,
+	private static func scanForTurningPoints(_ d: DistributionMetalog<Double>,
 											 steps: Int) -> (peaks: [Double], dips: [Double]) {
 		var xs: [Double] = []
 		var densities: [Double] = []

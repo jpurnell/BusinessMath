@@ -159,6 +159,28 @@ enum DistributionFamilyDecimal {
 		case "Histogram":
 			guard let low = value(p, "min"), let high = value(p, "max"), let weights = list(p, "weights") else { return nil }
 			return DistributionHistogram(min: low, max: high, weights: weights)
+		case "Metalog":
+			guard let coefficients = list(p, "coefficients"), let text = p["boundedness"] else { return nil }
+			let parts = text.split(separator: ":").map { String($0) }
+			let boundedness: MetalogBoundedness<D>
+			switch parts.first {
+			case "unbounded": boundedness = .unbounded
+			case "below":
+				guard parts.count == 2, let lower = D(parts[1]) else { return nil }
+				boundedness = .boundedBelow(lower: lower)
+			case "above":
+				guard parts.count == 2, let upper = D(parts[1]) else { return nil }
+				boundedness = .boundedAbove(upper: upper)
+			case "bounded":
+				guard parts.count == 3, let lower = D(parts[1]), let upper = D(parts[2]) else { return nil }
+				boundedness = .bounded(lower: lower, upper: upper)
+			default: return nil
+			}
+			// A fixture whose coefficients are refused is a failed case (`nil`), counted by the caller; it is never skipped.
+			switch Result(catching: { try DistributionMetalog(coefficients: coefficients, boundedness: boundedness) }) {
+			case .success(let metalog): return metalog
+			case .failure: return nil
+			}
 		case "ChiSquared":
 			guard let df = value(p, "degreesOfFreedom") else { return nil }
 			return DistributionChiSquared(degreesOfFreedom: df)
@@ -361,6 +383,9 @@ enum DistributionFamilyDecimal {
 		("General", "pdf", "1e-33"),
 		("General", "cdf", "1e-33"),
 		("General", "quantile", "1e-31"),
+		("Metalog", "pdf", "1e-28"),
+		("Metalog", "cdf", "1e-29"),
+		("Metalog", "quantile", "1e-32"),
 		("Histogram", "pdf", "1e-33"),
 		("Histogram", "cdf", "1e-33"),
 		("Histogram", "quantile", "0"),

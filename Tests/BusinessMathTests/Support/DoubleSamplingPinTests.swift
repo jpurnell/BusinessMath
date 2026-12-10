@@ -25,6 +25,11 @@ import Numerics
 /// `...bbe` (0.43 to 0.57 of a unit in the last place from the oracle: one unit apart, the oracle between them) and
 /// `quantile(0.5)` moved by one unit (0.935 to 0.065 of a unit from the oracle). No other pinned value moved.
 ///
+/// **`Metalog` changed on purpose** when it became generic: its density is the closed-form `1 / q'(p)` and not a central
+/// difference with a fixed `1e-6` step (worst error against mpmath 2.7e-7 before, 1.6e-11 after, on the family fixture that
+/// has this row's coefficients), and its `cdf` bisects to adjacent values; the six draws and the digest of 200 are unchanged,
+/// so only the `functions` digest moved.
+///
 /// The values were captured from the code **before** each conversion (the commit that adds this row, with the
 /// type still `Double`-only) and are unchanged by it. A NaN counts as one value, whatever its payload.
 @Suite("Double draws and values of the converted distributions are pinned bit for bit")
@@ -246,7 +251,7 @@ struct DoubleSamplingPinTests {
 	]
 	static let fittedRecorded: [String: Pin] = [
 		"Myerson": Pin(first: [0x4002c9cc26eb3592, 0x4021da2e0ac26f0c, 0x400bdcc816aacd58, 0x4026c605a14ca420, 0x40127c51136abc69, 0x3ffb61e1fcaca158], draws: 0x81758f403c5251de, functions: 0x299b00c5a9bd5fe8),
-		"Metalog": Pin(first: [0x3fe75749ca280b75, 0x4004786059a4a326, 0x3ff2d388f159e99e, 0x4007ff28501f49fb, 0x3ff8aa792be3efda, 0x3fd9735592b70031], draws: 0x879466d2a42ef924, functions: 0x76a6a3fb18cd46f7),
+		"Metalog": Pin(first: [0x3fe75749ca280b75, 0x4004786059a4a326, 0x3ff2d388f159e99e, 0x4007ff28501f49fb, 0x3ff8aa792be3efda, 0x3fd9735592b70031], draws: 0x879466d2a42ef924, functions: 0xaae963ce28b5967f),
 		"MomentFit": Pin(first: [0x3fcd1b2e45fa0600, 0x40105555bc78d670, 0x3ff40d45af768164, 0x4013d7c37051ff86, 0x400040df97b1fec8, 0xbfe27ab804819723], draws: 0x3201ff7d4da64cb6, functions: 0x87ece512a7f46a53)
 	]
 	static let multivariateRecorded: [String: Pin] = [

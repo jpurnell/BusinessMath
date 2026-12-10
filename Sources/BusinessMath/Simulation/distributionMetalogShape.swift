@@ -34,20 +34,20 @@ public extension DistributionMetalog {
 	///
 	/// - Parameter p: A probability in the open interval (0, 1).
 	/// - Returns: The slope, or `nil` outside the open interval.
-	func quantileSlope(at p: Double) -> Double? {
+	func quantileSlope(at p: T) -> T? {
 		guard let derivative = Self.basisDerivative(at: p, terms: coefficients.count) else {
 			return nil
 		}
-		var inner: Double = 0
+		var inner: T = 0
 		for index in 0..<coefficients.count {
 			inner += coefficients[index] * derivative[index]
 		}
 		// The chain rule through the boundedness transform. Omitting it would give the
 		// modes of the *unbounded* metalog, which for a bounded one are somewhere else
 		// entirely — the transform is what bends the density against its bounds.
-		let unbounded: Double = Self.evaluate(coefficients: coefficients, at: p)
-		let outer: Double = Self.transformDerivative(unbounded, boundedness)
-		let slope: Double = outer * inner
+		let unbounded: T = Self.evaluate(coefficients: coefficients, at: p)
+		let outer: T = Self.transformDerivative(unbounded, boundedness)
+		let slope: T = outer * inner
 		return slope.isFinite ? slope : nil
 	}
 
@@ -61,7 +61,7 @@ public extension DistributionMetalog {
 	/// - Returns: `f(Q(p))`, or `nil` outside the interval or where the slope has
 	///   collapsed — which a feasible metalog does not do, so `nil` here means the
 	///   coefficients were never feasible.
-	func density(atProbability p: Double) -> Double? {
+	func density(atProbability p: T) -> T? {
 		guard let slope = quantileSlope(at: p), slope > 0 else { return nil }
 		return 1 / slope
 	}
@@ -80,7 +80,7 @@ public extension DistributionMetalog {
 	/// - Returns: The modes, in increasing order of value. Empty when the density has
 	///   no interior turning point, which cannot happen for a proper density on an
 	///   unbounded support but can for a bounded one whose mass piles against an edge.
-	func modes(gridSteps: Int = 2_000) -> [Double] {
+	func modes(gridSteps: Int = 2_000) -> [T] {
 		turningPoints(gridSteps: gridSteps, minimisingSlope: true)
 	}
 
@@ -92,7 +92,7 @@ public extension DistributionMetalog {
 	///
 	/// - Parameter gridSteps: As for ``modes(gridSteps:)``.
 	/// - Returns: The anti-modes, in increasing order of value.
-	func antiModes(gridSteps: Int = 2_000) -> [Double] {
+	func antiModes(gridSteps: Int = 2_000) -> [T] {
 		turningPoints(gridSteps: gridSteps, minimisingSlope: false)
 	}
 
@@ -107,8 +107,8 @@ public extension DistributionMetalog {
 	///   - coefficients: The candidate coefficients.
 	///   - boundedness: Where the support ends.
 	/// - Returns: `true` when the quantile function increases across the interval.
-	static func describesADistribution(coefficients: [Double],
-									   boundedness: MetalogBoundedness = .unbounded) -> Bool {
+	static func describesADistribution(coefficients: [T],
+									   boundedness: MetalogBoundedness<T> = .unbounded) -> Bool {
 		isFeasible(coefficients: coefficients, boundedness: boundedness)
 	}
 
@@ -120,23 +120,23 @@ public extension DistributionMetalog {
 	///   - gridSteps: Bracketing resolution.
 	///   - minimisingSlope: `true` finds minima of `Q'`, which are density maxima.
 	/// - Returns: The turning points as x values, increasing, de-duplicated.
-	private func turningPoints(gridSteps: Int, minimisingSlope: Bool) -> [Double] {
+	private func turningPoints(gridSteps: Int, minimisingSlope: Bool) -> [T] {
 		guard gridSteps > 2 else { return [] }
 		let probabilities = Self.shapeGrid(gridSteps: gridSteps)
 		guard probabilities.count > 2 else { return [] }
 
-		var slopes = [Double]()
+		var slopes = [T]()
 		slopes.reserveCapacity(probabilities.count)
 		for p in probabilities {
 			guard let slope = quantileSlope(at: p) else { return [] }
 			slopes.append(slope)
 		}
 
-		var found = [Double]()
+		var found = [T]()
 		for index in 1..<(probabilities.count - 1) {
-			let left: Double = slopes[index - 1]
-			let here: Double = slopes[index]
-			let right: Double = slopes[index + 1]
+			let left: T = slopes[index - 1]
+			let here: T = slopes[index]
+			let right: T = slopes[index + 1]
 			let isTurning = minimisingSlope ? (here < left && here < right)
 										    : (here > left && here > right)
 			guard isTurning else { continue }
@@ -149,12 +149,12 @@ public extension DistributionMetalog {
 		// Two adjacent grid cells can bracket the same turning point once the grid is
 		// refined at the ends, where consecutive probabilities differ by less than the
 		// resolution of the refinement.
-		var unique = [Double]()
+		var unique = [T]()
 		for value in found.sorted() {
 			guard let last = unique.last else { unique.append(value); continue }
-			let separation: Double = Swift.abs(value - last)
-			let scale: Double = Swift.max(Swift.abs(value), 1)
-			let tolerance: Double = scale * 1e-7
+			let separation: T = Swift.abs(value - last)
+			let scale: T = Swift.max(Swift.abs(value), 1)
+			let tolerance: T = scale * Self.mergeTolerance
 			if separation > tolerance { unique.append(value) }
 		}
 		return unique
@@ -173,23 +173,26 @@ public extension DistributionMetalog {
 	///   - upper: The right edge.
 	///   - minimising: Whether the turning point is a minimum of the slope.
 	/// - Returns: The probability at the turning point.
-	private func refine(lower: Double, upper: Double, minimising: Bool) -> Double {
-		let root: Double = 5.0.squareRoot()
-		let inversePhi: Double = (root - 1) / 2
-		var left: Double = lower
-		var right: Double = upper
+	private func refine(lower: T, upper: T, minimising: Bool) -> T {
+		let root: T = T(5).squareRoot()
+		let inversePhi: T = (root - 1) / 2
+		// Below this the bracket is at the resolution of the probabilities themselves: 64 units in the last
+		// place, `1.4e-14` for `Double` (it was the literal `1e-14`).
+		let floor: T = T.ulpOfOne * T(64)
+		var left: T = lower
+		var right: T = upper
 		for _ in 0..<200 {
-			let width: Double = right - left
-			guard width > 1e-14 else { break }
-			let step: Double = width * inversePhi
-			let probeLeft: Double = right - step
-			let probeRight: Double = left + step
+			let width: T = right - left
+			guard width > floor else { break }
+			let step: T = width * inversePhi
+			let probeLeft: T = right - step
+			let probeRight: T = left + step
 			guard let valueLeft = quantileSlope(at: probeLeft),
 				  let valueRight = quantileSlope(at: probeRight) else { break }
 			let takeLeft = minimising ? (valueLeft < valueRight) : (valueLeft > valueRight)
 			if takeLeft { right = probeRight } else { left = probeLeft }
 		}
-		let total: Double = left + right
+		let total: T = left + right
 		return total / 2
 	}
 
@@ -203,25 +206,14 @@ public extension DistributionMetalog {
 	///
 	/// - Parameter gridSteps: The uniform resolution.
 	/// - Returns: Probabilities in increasing order, strictly inside (0, 1).
-	private static func shapeGrid(gridSteps: Int) -> [Double] {
+	private static func shapeGrid(gridSteps: Int) -> [T] {
 		guard gridSteps > 2 else { return [] }
-		let stepCount: Double = Double(gridSteps)
-		guard stepCount > 0 else { return [] }
-		let stride: Double = 1 / stepCount
-		var probabilities = [Double]()
-		probabilities.reserveCapacity(gridSteps + 16)
-		for step in 1..<gridSteps {
-			probabilities.append(Double(step) * stride)
-		}
-		let refinements: [Double] = [1e-4, 1e-5, 1e-6, 1e-7, 1e-8, 1e-9]
-		for epsilon in refinements {
-			probabilities.append(epsilon)
-			let upper: Double = 1 - epsilon
-			probabilities.append(upper)
-		}
-		probabilities.sort()
-		return probabilities
+		return probabilityGrid(gridSteps: gridSteps)
 	}
+
+	/// Two turning points closer than this, relative to their size, are the same one found from two grid cells:
+	/// the square root of the type's epsilon, `1.5e-8` for `Double` (it was the literal `1e-7`).
+	static var mergeTolerance: T { T.ulpOfOne.squareRoot() }
 }
 
 extension DistributionMetalog {
@@ -243,35 +235,36 @@ extension DistributionMetalog {
 	///   - y: A probability in the open interval (0, 1).
 	///   - terms: How many basis functions to differentiate.
 	/// - Returns: One derivative per term, or `nil` outside the open interval.
-	static func basisDerivative(at y: Double, terms: Int) -> [Double]? {
+	static func basisDerivative(at y: T, terms: Int) -> [T]? {
 		guard y > 0, y < 1 else { return nil }
-		let span: Double = y * (1 - y)
+		let span: T = y * (1 - y)
 		guard span > 0 else { return nil }
-		let logit: Double = Foundation.log(y / (1 - y))
-		let logitSlope: Double = 1 / span
-		let centred: Double = y - 0.5
-		var out = [Double](repeating: 0, count: terms)
+		let logit: T = T.log(y / (1 - y))
+		let logitSlope: T = 1 / span
+		let half: T = T(1) / T(2)
+		let centred: T = y - half
+		var out = [T](repeating: 0, count: terms)
 		for index in 0..<terms {
 			let k = index + 1
 			switch k {
 			case 1: out[index] = 0
 			case 2: out[index] = logitSlope
 			case 3:
-				let carried: Double = centred * logitSlope
+				let carried: T = centred * logitSlope
 				out[index] = logit + carried
 			case 4: out[index] = 1
 			default:
 				if k % 2 == 1 {
 					let power = (k - 1) / 2
-					let lowered: Double = Foundation.pow(centred, Double(power - 1))
-					out[index] = Double(power) * lowered
+					let lowered: T = T.pow(centred, power - 1)
+					out[index] = T(power) * lowered
 				} else {
 					let power = k / 2 - 1
-					let lowered: Double = Foundation.pow(centred, Double(power - 1))
-					let raised: Double = Foundation.pow(centred, Double(power))
-					let sized: Double = Double(power) * lowered
-					let first: Double = sized * logit
-					let second: Double = raised * logitSlope
+					let lowered: T = T.pow(centred, power - 1)
+					let raised: T = T.pow(centred, power)
+					let sized: T = T(power) * lowered
+					let first: T = sized * logit
+					let second: T = raised * logitSlope
 					out[index] = first + second
 				}
 			}
@@ -285,21 +278,21 @@ extension DistributionMetalog {
 	///   - z: A point on the unbounded scale.
 	///   - boundedness: Which transform is in force.
 	/// - Returns: The transform's derivative there.
-	static func transformDerivative(_ z: Double, _ boundedness: MetalogBoundedness) -> Double {
+	static func transformDerivative(_ z: T, _ boundedness: MetalogBoundedness<T>) -> T {
 		switch boundedness {
 		case .unbounded:
 			return 1
 		case .boundedBelow:
-			return Foundation.exp(z)
+			return T.exp(z)
 		case .boundedAbove:
-			return Foundation.exp(-z)
+			return T.exp(-z)
 		case .bounded(let lower, let upper):
 			// σ(z)(1 − σ(z)), written through `expit` for the same saturation reason
 			// `fromUnbounded` is.
-			let weight: Double = 1 / (1 + Foundation.exp(-z))
-			let complement: Double = 1 - weight
-			let range: Double = upper - lower
-			let bell: Double = weight * complement
+			let weight: T = 1 / (1 + T.exp(-z))
+			let complement: T = 1 - weight
+			let range: T = upper - lower
+			let bell: T = weight * complement
 			return range * bell
 		}
 	}

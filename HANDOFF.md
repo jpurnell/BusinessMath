@@ -18,6 +18,10 @@ Inventory and per-group dispositions are in `project/plans/DECIMAL_READINESS.md`
 
 Inverse Gaussian `cdf` for `2λ/μ >= 700` (was up to 5.7% off, now 6e-15), `DistributionGeneral.quantile` (stable quadratic root, no flatness threshold; the `General` pin moved by one ulp in two places, see `DoubleSamplingPinTests`' header) and `nonCentralFCDF` (mode-first Poisson series; it returned 0 for `lambda` above about 1,400). Measurements and the overload-shape finding (`DistributionStudentT`, `DistributionCumulativeDiscrete`) are in `DECIMAL_READINESS.md`, "Defects the conversion left, fixed". `general_quantile_pin_change.py` replays old and new in IEEE arithmetic.
 
+## Metalog converted (2026-12-10, second commit of the follow-up)
+
+`DistributionMetalog<T>` and `MetalogBoundedness<T>`: derived tolerances, analytic density, decimal fixture (`Metalog` family), `DistributionMetalogAccuracyTests` for `Double`. The `fitted` pin row's `Metalog` digest changed on purpose (pdf and cdf grid). `DistributionMomentFit`, the multivariate normals and Nelson-Siegel follow in their own commits; see `DECIMAL_READINESS.md`.
+
 ## What the branch contains
 
 - **`BusinessMathDecimal`, a new library target**, with `RealDecimal128`: a wrapper BusinessMath owns around `Decimal128` from xwu/DecimalAnnex 0.4.2, conforming to `Real`. A test fails the day upstream adds its own conformance.

@@ -15181,6 +15181,1006 @@
    "value": "2.999998628571428571428571428571428571429"
   },
   {
+   "argument": "-0.43479607",
+   "family": "Metalog",
+   "function": "pdf",
+   "parameters": {
+    "boundedness": "unbounded",
+    "coefficients": "1,0.5,0.2,0.05"
+   },
+   "value": "0.0751502797447352446459759139159021729523"
+  },
+  {
+   "argument": "-0.43479607",
+   "family": "Metalog",
+   "function": "cdf",
+   "parameters": {
+    "boundedness": "unbounded",
+    "coefficients": "1,0.5,0.2,0.05"
+   },
+   "value": "0.02999999985519449558558377250981806186731"
+  },
+  {
+   "argument": "0.29533777",
+   "family": "Metalog",
+   "function": "pdf",
+   "parameters": {
+    "boundedness": "unbounded",
+    "coefficients": "1,0.5,0.2,0.05"
+   },
+   "value": "0.3560356777554161945432055349467165151817"
+  },
+  {
+   "argument": "0.29533777",
+   "family": "Metalog",
+   "function": "cdf",
+   "parameters": {
+    "boundedness": "unbounded",
+    "coefficients": "1,0.5,0.2,0.05"
+   },
+   "value": "0.1700000008770318406564673960536980454542"
+  },
+  {
+   "argument": "0.66148576",
+   "family": "Metalog",
+   "function": "pdf",
+   "parameters": {
+    "boundedness": "unbounded",
+    "coefficients": "1,0.5,0.2,0.05"
+   },
+   "value": "0.4960301244039716331939871258512283297333"
+  },
+  {
+   "argument": "0.66148576",
+   "family": "Metalog",
+   "function": "cdf",
+   "parameters": {
+    "boundedness": "unbounded",
+    "coefficients": "1,0.5,0.2,0.05"
+   },
+   "value": "0.3299999985083433648805622660972467452994"
+  },
+  {
+   "argument": "1.0413415",
+   "family": "Metalog",
+   "function": "pdf",
+   "parameters": {
+    "boundedness": "unbounded",
+    "coefficients": "1,0.5,0.2,0.05"
+   },
+   "value": "0.4795612694257152374726407824513909705673"
+  },
+  {
+   "argument": "1.0413415",
+   "family": "Metalog",
+   "function": "cdf",
+   "parameters": {
+    "boundedness": "unbounded",
+    "coefficients": "1,0.5,0.2,0.05"
+   },
+   "value": "0.5199999881704405024228162843361932447941"
+  },
+  {
+   "argument": "1.6829044",
+   "family": "Metalog",
+   "function": "pdf",
+   "parameters": {
+    "boundedness": "unbounded",
+    "coefficients": "1,0.5,0.2,0.05"
+   },
+   "value": "0.292411478974554915417798970157232272263"
+  },
+  {
+   "argument": "1.6829044",
+   "family": "Metalog",
+   "function": "cdf",
+   "parameters": {
+    "boundedness": "unbounded",
+    "coefficients": "1,0.5,0.2,0.05"
+   },
+   "value": "0.7699999976366743158587224394428687264168"
+  },
+  {
+   "argument": "2.759719",
+   "family": "Metalog",
+   "function": "pdf",
+   "parameters": {
+    "boundedness": "unbounded",
+    "coefficients": "1,0.5,0.2,0.05"
+   },
+   "value": "0.07657002742720044153644700379730647474244"
+  },
+  {
+   "argument": "2.759719",
+   "family": "Metalog",
+   "function": "cdf",
+   "parameters": {
+    "boundedness": "unbounded",
+    "coefficients": "1,0.5,0.2,0.05"
+   },
+   "value": "0.950000000175483198991548129670930643038"
+  },
+  {
+   "argument": "0.000001",
+   "family": "Metalog",
+   "function": "quantile",
+   "parameters": {
+    "boundedness": "unbounded",
+    "coefficients": "1,0.5,0.2,0.05"
+   },
+   "value": "-4.551206536287421234264666812832089719373"
+  },
+  {
+   "argument": "0.02",
+   "family": "Metalog",
+   "function": "quantile",
+   "parameters": {
+    "boundedness": "unbounded",
+    "coefficients": "1,0.5,0.2,0.05"
+   },
+   "value": "-0.5962954004366931505251250167020892215468"
+  },
+  {
+   "argument": "0.1",
+   "family": "Metalog",
+   "function": "quantile",
+   "parameters": {
+    "boundedness": "unbounded",
+    "coefficients": "1,0.5,0.2,0.05"
+   },
+   "value": "0.05716567751878785922799400098507840809611"
+  },
+  {
+   "argument": "0.3",
+   "family": "Metalog",
+   "function": "quantile",
+   "parameters": {
+    "boundedness": "unbounded",
+    "coefficients": "1,0.5,0.2,0.05"
+   },
+   "value": "0.6002429842218863376933505470004991485048"
+  },
+  {
+   "argument": "0.5",
+   "family": "Metalog",
+   "function": "quantile",
+   "parameters": {
+    "boundedness": "unbounded",
+    "coefficients": "1,0.5,0.2,0.05"
+   },
+   "value": "1.0"
+  },
+  {
+   "argument": "0.75",
+   "family": "Metalog",
+   "function": "quantile",
+   "parameters": {
+    "boundedness": "unbounded",
+    "coefficients": "1,0.5,0.2,0.05"
+   },
+   "value": "1.616736758767460330267384880307389137556"
+  },
+  {
+   "argument": "0.95",
+   "family": "Metalog",
+   "function": "quantile",
+   "parameters": {
+    "boundedness": "unbounded",
+    "coefficients": "1,0.5,0.2,0.05"
+   },
+   "value": "2.75971899770819987140532618481383358697"
+  },
+  {
+   "argument": "0.999999",
+   "family": "Metalog",
+   "function": "quantile",
+   "parameters": {
+    "boundedness": "unbounded",
+    "coefficients": "1,0.5,0.2,0.05"
+   },
+   "value": "9.314302921676352869509948331940562192734"
+  },
+  {
+   "argument": "0.49098027",
+   "family": "Metalog",
+   "function": "pdf",
+   "parameters": {
+    "boundedness": "bounded:0:10",
+    "coefficients": "0,1,0.4,0.3"
+   },
+   "value": "0.07988206630932111787222880635308620697593"
+  },
+  {
+   "argument": "0.49098027",
+   "family": "Metalog",
+   "function": "cdf",
+   "parameters": {
+    "boundedness": "bounded:0:10",
+    "coefficients": "0,1,0.4,0.3"
+   },
+   "value": "0.03000000027673830571182864036312055522914"
+  },
+  {
+   "argument": "1.8613467",
+   "family": "Metalog",
+   "function": "pdf",
+   "parameters": {
+    "boundedness": "bounded:0:10",
+    "coefficients": "0,1,0.4,0.3"
+   },
+   "value": "0.113472379664391029619304631415142861494"
+  },
+  {
+   "argument": "1.8613467",
+   "family": "Metalog",
+   "function": "cdf",
+   "parameters": {
+    "boundedness": "bounded:0:10",
+    "coefficients": "0,1,0.4,0.3"
+   },
+   "value": "0.1699999998036917631039842569561550593919"
+  },
+  {
+   "argument": "3.2937162",
+   "family": "Metalog",
+   "function": "pdf",
+   "parameters": {
+    "boundedness": "bounded:0:10",
+    "coefficients": "0,1,0.4,0.3"
+   },
+   "value": "0.1069756374696252227776227625267724441201"
+  },
+  {
+   "argument": "3.2937162",
+   "family": "Metalog",
+   "function": "cdf",
+   "parameters": {
+    "boundedness": "bounded:0:10",
+    "coefficients": "0,1,0.4,0.3"
+   },
+   "value": "0.329999994783143066752012670546790868655"
+  },
+  {
+   "argument": "5.216572",
+   "family": "Metalog",
+   "function": "pdf",
+   "parameters": {
+    "boundedness": "bounded:0:10",
+    "coefficients": "0,1,0.4,0.3"
+   },
+   "value": "0.09169518975154773469420606285607600293535"
+  },
+  {
+   "argument": "5.216572",
+   "family": "Metalog",
+   "function": "cdf",
+   "parameters": {
+    "boundedness": "bounded:0:10",
+    "coefficients": "0,1,0.4,0.3"
+   },
+   "value": "0.5199999971561843549882678488124222665431"
+  },
+  {
+   "argument": "8.0530844",
+   "family": "Metalog",
+   "function": "pdf",
+   "parameters": {
+    "boundedness": "bounded:0:10",
+    "coefficients": "0,1,0.4,0.3"
+   },
+   "value": "0.0906020253428408539853173504388065534398"
+  },
+  {
+   "argument": "8.0530844",
+   "family": "Metalog",
+   "function": "cdf",
+   "parameters": {
+    "boundedness": "bounded:0:10",
+    "coefficients": "0,1,0.4,0.3"
+   },
+   "value": "0.7699999972231007649022320599515914107993"
+  },
+  {
+   "argument": "9.7364626",
+   "family": "Metalog",
+   "function": "pdf",
+   "parameters": {
+    "boundedness": "bounded:0:10",
+    "coefficients": "0,1,0.4,0.3"
+   },
+   "value": "0.1480719061485583734078085263232123687704"
+  },
+  {
+   "argument": "9.7364626",
+   "family": "Metalog",
+   "function": "cdf",
+   "parameters": {
+    "boundedness": "bounded:0:10",
+    "coefficients": "0,1,0.4,0.3"
+   },
+   "value": "0.9499999946469516718465076710350802363063"
+  },
+  {
+   "argument": "0.000001",
+   "family": "Metalog",
+   "function": "quantile",
+   "parameters": {
+    "boundedness": "bounded:0:10",
+    "coefficients": "0,1,0.4,0.3"
+   },
+   "value": "0.000136410556653480023831095972633275169875"
+  },
+  {
+   "argument": "0.02",
+   "family": "Metalog",
+   "function": "quantile",
+   "parameters": {
+    "boundedness": "bounded:0:10",
+    "coefficients": "0,1,0.4,0.3"
+   },
+   "value": "0.3596467259178880786602261331740023614339"
+  },
+  {
+   "argument": "0.1",
+   "family": "Metalog",
+   "function": "quantile",
+   "parameters": {
+    "boundedness": "bounded:0:10",
+    "coefficients": "0,1,0.4,0.3"
+   },
+   "value": "1.228548784381814352771193994009318778148"
+  },
+  {
+   "argument": "0.3",
+   "family": "Metalog",
+   "function": "quantile",
+   "parameters": {
+    "boundedness": "bounded:0:10",
+    "coefficients": "0,1,0.4,0.3"
+   },
+   "value": "3.016371444389892215799405180693317670472"
+  },
+  {
+   "argument": "0.5",
+   "family": "Metalog",
+   "function": "quantile",
+   "parameters": {
+    "boundedness": "bounded:0:10",
+    "coefficients": "0,1,0.4,0.3"
+   },
+   "value": "5.0"
+  },
+  {
+   "argument": "0.75",
+   "family": "Metalog",
+   "function": "quantile",
+   "parameters": {
+    "boundedness": "bounded:0:10",
+    "coefficients": "0,1,0.4,0.3"
+   },
+   "value": "7.830404658390631244827496048211463580314"
+  },
+  {
+   "argument": "0.95",
+   "family": "Metalog",
+   "function": "quantile",
+   "parameters": {
+    "boundedness": "bounded:0:10",
+    "coefficients": "0,1,0.4,0.3"
+   },
+   "value": "9.736462636151680460942950717323228605647"
+  },
+  {
+   "argument": "0.999999",
+   "family": "Metalog",
+   "function": "quantile",
+   "parameters": {
+    "boundedness": "bounded:0:10",
+    "coefficients": "0,1,0.4,0.3"
+   },
+   "value": "9.999999456926194580466268033008710422182"
+  },
+  {
+   "argument": "5.2525062",
+   "family": "Metalog",
+   "function": "pdf",
+   "parameters": {
+    "boundedness": "below:3",
+    "coefficients": "2,0.4,0.15,0.1,0.02"
+   },
+   "value": "0.0407936873853655596581233963895249901144"
+  },
+  {
+   "argument": "5.2525062",
+   "family": "Metalog",
+   "function": "cdf",
+   "parameters": {
+    "boundedness": "below:3",
+    "coefficients": "2,0.4,0.15,0.1,0.02"
+   },
+   "value": "0.02999999828118977123165440749665038833305"
+  },
+  {
+   "argument": "7.1099697",
+   "family": "Metalog",
+   "function": "pdf",
+   "parameters": {
+    "boundedness": "below:3",
+    "coefficients": "2,0.4,0.15,0.1,0.02"
+   },
+   "value": "0.1042905195441774816172779639246715259831"
+  },
+  {
+   "argument": "7.1099697",
+   "family": "Metalog",
+   "function": "cdf",
+   "parameters": {
+    "boundedness": "below:3",
+    "coefficients": "2,0.4,0.15,0.1,0.02"
+   },
+   "value": "0.1700000052118076652359351414215729341985"
+  },
+  {
+   "argument": "8.5753924",
+   "family": "Metalog",
+   "function": "pdf",
+   "parameters": {
+    "boundedness": "below:3",
+    "coefficients": "2,0.4,0.15,0.1,0.02"
+   },
+   "value": "0.1067123630167888283172999171166125211486"
+  },
+  {
+   "argument": "8.5753924",
+   "family": "Metalog",
+   "function": "cdf",
+   "parameters": {
+    "boundedness": "below:3",
+    "coefficients": "2,0.4,0.15,0.1,0.02"
+   },
+   "value": "0.3300000028035699614826849981426017186959"
+  },
+  {
+   "argument": "10.646631",
+   "family": "Metalog",
+   "function": "pdf",
+   "parameters": {
+    "boundedness": "below:3",
+    "coefficients": "2,0.4,0.15,0.1,0.02"
+   },
+   "value": "0.07570761113057355684981550503102595333782"
+  },
+  {
+   "argument": "10.646631",
+   "family": "Metalog",
+   "function": "cdf",
+   "parameters": {
+    "boundedness": "below:3",
+    "coefficients": "2,0.4,0.15,0.1,0.02"
+   },
+   "value": "0.519999969600398263206444190261096564533"
+  },
+  {
+   "argument": "15.945123",
+   "family": "Metalog",
+   "function": "pdf",
+   "parameters": {
+    "boundedness": "below:3",
+    "coefficients": "2,0.4,0.15,0.1,0.02"
+   },
+   "value": "0.02779404870734771684508381395282561191959"
+  },
+  {
+   "argument": "15.945123",
+   "family": "Metalog",
+   "function": "cdf",
+   "parameters": {
+    "boundedness": "below:3",
+    "coefficients": "2,0.4,0.15,0.1,0.02"
+   },
+   "value": "0.7700000103214087453193577887762692189477"
+  },
+  {
+   "argument": "33.740322",
+   "family": "Metalog",
+   "function": "pdf",
+   "parameters": {
+    "boundedness": "below:3",
+    "coefficients": "2,0.4,0.15,0.1,0.02"
+   },
+   "value": "0.003127406268072484476306095992220912255483"
+  },
+  {
+   "argument": "33.740322",
+   "family": "Metalog",
+   "function": "cdf",
+   "parameters": {
+    "boundedness": "below:3",
+    "coefficients": "2,0.4,0.15,0.1,0.02"
+   },
+   "value": "0.94999999906232127502841955506341725788"
+  },
+  {
+   "argument": "0.000001",
+   "family": "Metalog",
+   "function": "quantile",
+   "parameters": {
+    "boundedness": "below:3",
+    "coefficients": "2,0.4,0.15,0.1,0.02"
+   },
+   "value": "3.079258342893248766305452653797941754876"
+  },
+  {
+   "argument": "0.02",
+   "family": "Metalog",
+   "function": "quantile",
+   "parameters": {
+    "boundedness": "below:3",
+    "coefficients": "2,0.4,0.15,0.1,0.02"
+   },
+   "value": "4.974057249215574425881887403589912099424"
+  },
+  {
+   "argument": "0.1",
+   "family": "Metalog",
+   "function": "quantile",
+   "parameters": {
+    "boundedness": "below:3",
+    "coefficients": "2,0.4,0.15,0.1,0.02"
+   },
+   "value": "6.374150684794095373730264650671602583355"
+  },
+  {
+   "argument": "0.3",
+   "family": "Metalog",
+   "function": "quantile",
+   "parameters": {
+    "boundedness": "below:3",
+    "coefficients": "2,0.4,0.15,0.1,0.02"
+   },
+   "value": "8.29784318579552521184740105269844118889"
+  },
+  {
+   "argument": "0.5",
+   "family": "Metalog",
+   "function": "quantile",
+   "parameters": {
+    "boundedness": "below:3",
+    "coefficients": "2,0.4,0.15,0.1,0.02"
+   },
+   "value": "10.38905609893065022723042746057500781318"
+  },
+  {
+   "argument": "0.75",
+   "family": "Metalog",
+   "function": "quantile",
+   "parameters": {
+    "boundedness": "below:3",
+    "coefficients": "2,0.4,0.15,0.1,0.02"
+   },
+   "value": "15.26675645636436215664408254815976108452"
+  },
+  {
+   "argument": "0.95",
+   "family": "Metalog",
+   "function": "quantile",
+   "parameters": {
+    "boundedness": "below:3",
+    "coefficients": "2,0.4,0.15,0.1,0.02"
+   },
+   "value": "33.74032229982632805568773390999611294656"
+  },
+  {
+   "argument": "0.999999",
+   "family": "Metalog",
+   "function": "quantile",
+   "parameters": {
+    "boundedness": "below:3",
+    "coefficients": "2,0.4,0.15,0.1,0.02"
+   },
+   "value": "5529.803219493832264079698050861641814404"
+  },
+  {
+   "argument": "18.761194",
+   "family": "Metalog",
+   "function": "pdf",
+   "parameters": {
+    "boundedness": "above:20",
+    "coefficients": "5,1.5"
+   },
+   "value": "0.01566024080486494239307858292143224961265"
+  },
+  {
+   "argument": "18.761194",
+   "family": "Metalog",
+   "function": "cdf",
+   "parameters": {
+    "boundedness": "above:20",
+    "coefficients": "5,1.5"
+   },
+   "value": "0.03000000043166731906982642004764151829788"
+  },
+  {
+   "argument": "19.927311",
+   "family": "Metalog",
+   "function": "pdf",
+   "parameters": {
+    "boundedness": "above:20",
+    "coefficients": "5,1.5"
+   },
+   "value": "1.294101163626145073062841203833836559702"
+  },
+  {
+   "argument": "19.927311",
+   "family": "Metalog",
+   "function": "cdf",
+   "parameters": {
+    "boundedness": "above:20",
+    "coefficients": "5,1.5"
+   },
+   "value": "0.1700005745826688394956485059422836977856"
+  },
+  {
+   "argument": "19.980507",
+   "family": "Metalog",
+   "function": "pdf",
+   "parameters": {
+    "boundedness": "above:20",
+    "coefficients": "5,1.5"
+   },
+   "value": "7.561650142102680499460842073916303874703"
+  },
+  {
+   "argument": "19.980507",
+   "family": "Metalog",
+   "function": "cdf",
+   "parameters": {
+    "boundedness": "above:20",
+    "coefficients": "5,1.5"
+   },
+   "value": "0.329996674532559000485685735403166131295"
+  },
+  {
+   "argument": "19.994024",
+   "family": "Metalog",
+   "function": "pdf",
+   "parameters": {
+    "boundedness": "above:20",
+    "coefficients": "5,1.5"
+   },
+   "value": "27.84475689347858074409073595505985026379"
+  },
+  {
+   "argument": "19.994024",
+   "family": "Metalog",
+   "function": "cdf",
+   "parameters": {
+    "boundedness": "above:20",
+    "coefficients": "5,1.5"
+   },
+   "value": "0.5199899776602677125145564376997170717324"
+  },
+  {
+   "argument": "19.9989",
+   "family": "Metalog",
+   "function": "pdf",
+   "parameters": {
+    "boundedness": "above:20",
+    "coefficients": "5,1.5"
+   },
+   "value": "107.3341721957849097328608752012588340684"
+  },
+  {
+   "argument": "19.9989",
+   "family": "Metalog",
+   "function": "cdf",
+   "parameters": {
+    "boundedness": "above:20",
+    "coefficients": "5,1.5"
+   },
+   "value": "0.7699974367970090543851611300967950520959"
+  },
+  {
+   "argument": "19.999919",
+   "family": "Metalog",
+   "function": "pdf",
+   "parameters": {
+    "boundedness": "above:20",
+    "coefficients": "5,1.5"
+   },
+   "value": "389.9149184957114329349006285818503436465"
+  },
+  {
+   "argument": "19.999919",
+   "family": "Metalog",
+   "function": "cdf",
+   "parameters": {
+    "boundedness": "above:20",
+    "coefficients": "5,1.5"
+   },
+   "value": "0.9501392422381890722178755740465889414861"
+  },
+  {
+   "argument": "0.000001",
+   "family": "Metalog",
+   "function": "quantile",
+   "parameters": {
+    "boundedness": "above:20",
+    "coefficients": "5,1.5"
+   },
+   "value": "-6737916.89216749519898118236460058148934"
+  },
+  {
+   "argument": "0.02",
+   "family": "Metalog",
+   "function": "quantile",
+   "parameters": {
+    "boundedness": "above:20",
+    "coefficients": "5,1.5"
+   },
+   "value": "17.68888417931368478585383539086009048264"
+  },
+  {
+   "argument": "0.1",
+   "family": "Metalog",
+   "function": "quantile",
+   "parameters": {
+    "boundedness": "above:20",
+    "coefficients": "5,1.5"
+   },
+   "value": "19.81807543102469238839082669257499254528"
+  },
+  {
+   "argument": "0.3",
+   "family": "Metalog",
+   "function": "quantile",
+   "parameters": {
+    "boundedness": "above:20",
+    "coefficients": "5,1.5"
+   },
+   "value": "19.97598443721518134362802910083376437234"
+  },
+  {
+   "argument": "0.5",
+   "family": "Metalog",
+   "function": "quantile",
+   "parameters": {
+    "boundedness": "above:20",
+    "coefficients": "5,1.5"
+   },
+   "value": "19.99326205300091453290336395157685157575"
+  },
+  {
+   "argument": "0.75",
+   "family": "Metalog",
+   "function": "quantile",
+   "parameters": {
+    "boundedness": "above:20",
+    "coefficients": "5,1.5"
+   },
+   "value": "19.99870328149543085815561427398354352317"
+  },
+  {
+   "argument": "0.95",
+   "family": "Metalog",
+   "function": "quantile",
+   "parameters": {
+    "boundedness": "above:20",
+    "coefficients": "5,1.5"
+   },
+   "value": "19.99991864257602230832622446481268404421"
+  },
+  {
+   "argument": "0.999999",
+   "family": "Metalog",
+   "function": "quantile",
+   "parameters": {
+    "boundedness": "above:20",
+    "coefficients": "5,1.5"
+   },
+   "value": "19.99999999999326204289398140060980074573"
+  },
+  {
+   "argument": "-1.716972",
+   "family": "Metalog",
+   "function": "pdf",
+   "parameters": {
+    "boundedness": "unbounded",
+    "coefficients": "1,0.8,0.1,0.2,0.01,0.01"
+   },
+   "value": "0.03871787420777967419325937131754607108285"
+  },
+  {
+   "argument": "-1.716972",
+   "family": "Metalog",
+   "function": "cdf",
+   "parameters": {
+    "boundedness": "unbounded",
+    "coefficients": "1,0.8,0.1,0.2,0.01,0.01"
+   },
+   "value": "0.03000000059826110564890271725995999282209"
+  },
+  {
+   "argument": "-0.28281386",
+   "family": "Metalog",
+   "function": "pdf",
+   "parameters": {
+    "boundedness": "unbounded",
+    "coefficients": "1,0.8,0.1,0.2,0.01,0.01"
+   },
+   "value": "0.1821864821178206018145696513210243600378"
+  },
+  {
+   "argument": "-0.28281386",
+   "family": "Metalog",
+   "function": "cdf",
+   "parameters": {
+    "boundedness": "unbounded",
+    "coefficients": "1,0.8,0.1,0.2,0.01,0.01"
+   },
+   "value": "0.1699999998868778898658833543811776310862"
+  },
+  {
+   "argument": "0.41157543",
+   "family": "Metalog",
+   "function": "pdf",
+   "parameters": {
+    "boundedness": "unbounded",
+    "coefficients": "1,0.8,0.1,0.2,0.01,0.01"
+   },
+   "value": "0.2724142129326237066091837046931566562412"
+  },
+  {
+   "argument": "0.41157543",
+   "family": "Metalog",
+   "function": "cdf",
+   "parameters": {
+    "boundedness": "unbounded",
+    "coefficients": "1,0.8,0.1,0.2,0.01,0.01"
+   },
+   "value": "0.3299999988658340911646247758995175430024"
+  },
+  {
+   "argument": "1.0681986",
+   "family": "Metalog",
+   "function": "pdf",
+   "parameters": {
+    "boundedness": "unbounded",
+    "coefficients": "1,0.8,0.1,0.2,0.01,0.01"
+   },
+   "value": "0.2922614985610109749967019820296406089725"
+  },
+  {
+   "argument": "1.0681986",
+   "family": "Metalog",
+   "function": "cdf",
+   "parameters": {
+    "boundedness": "unbounded",
+    "coefficients": "1,0.8,0.1,0.2,0.01,0.01"
+   },
+   "value": "0.5200000082636918663526795560928973976836"
+  },
+  {
+   "argument": "2.0548832",
+   "family": "Metalog",
+   "function": "pdf",
+   "parameters": {
+    "boundedness": "unbounded",
+    "coefficients": "1,0.8,0.1,0.2,0.01,0.01"
+   },
+   "value": "0.1997383273487290652451301719625470503694"
+  },
+  {
+   "argument": "2.0548832",
+   "family": "Metalog",
+   "function": "cdf",
+   "parameters": {
+    "boundedness": "unbounded",
+    "coefficients": "1,0.8,0.1,0.2,0.01,0.01"
+   },
+   "value": "0.769999994773105930773247435695783944647"
+  },
+  {
+   "argument": "3.5860384",
+   "family": "Metalog",
+   "function": "pdf",
+   "parameters": {
+    "boundedness": "unbounded",
+    "coefficients": "1,0.8,0.1,0.2,0.01,0.01"
+   },
+   "value": "0.05446015423740508194242345572959177232073"
+  },
+  {
+   "argument": "3.5860384",
+   "family": "Metalog",
+   "function": "cdf",
+   "parameters": {
+    "boundedness": "unbounded",
+    "coefficients": "1,0.8,0.1,0.2,0.01,0.01"
+   },
+   "value": "0.9499999985661483409433891169895480346254"
+  },
+  {
+   "argument": "0.000001",
+   "family": "Metalog",
+   "function": "quantile",
+   "parameters": {
+    "boundedness": "unbounded",
+    "coefficients": "1,0.8,0.1,0.2,0.01,0.01"
+   },
+   "value": "-9.49367199576372838492564687389782133955"
+  },
+  {
+   "argument": "0.02",
+   "family": "Metalog",
+   "function": "quantile",
+   "parameters": {
+    "boundedness": "unbounded",
+    "coefficients": "1,0.8,0.1,0.2,0.01,0.01"
+   },
+   "value": "-2.029311618146038094588375991580328485568"
+  },
+  {
+   "argument": "0.1",
+   "family": "Metalog",
+   "function": "quantile",
+   "parameters": {
+    "boundedness": "unbounded",
+    "coefficients": "1,0.8,0.1,0.2,0.01,0.01"
+   },
+   "value": "-0.7518062380992646819332375448803911533191"
+  },
+  {
+   "argument": "0.3",
+   "family": "Metalog",
+   "function": "quantile",
+   "parameters": {
+    "boundedness": "unbounded",
+    "coefficients": "1,0.8,0.1,0.2,0.01,0.01"
+   },
+   "value": "0.2991687497538262998606321019112815988981"
+  },
+  {
+   "argument": "0.5",
+   "family": "Metalog",
+   "function": "quantile",
+   "parameters": {
+    "boundedness": "unbounded",
+    "coefficients": "1,0.8,0.1,0.2,0.01,0.01"
+   },
+   "value": "1.0"
+  },
+  {
+   "argument": "0.75",
+   "family": "Metalog",
+   "function": "quantile",
+   "parameters": {
+    "boundedness": "unbounded",
+    "coefficients": "1,0.8,0.1,0.2,0.01,0.01"
+   },
+   "value": "1.9576667708316080639581993487341602849"
+  },
+  {
+   "argument": "0.95",
+   "family": "Metalog",
+   "function": "quantile",
+   "parameters": {
+    "boundedness": "unbounded",
+    "coefficients": "1,0.8,0.1,0.2,0.01,0.01"
+   },
+   "value": "3.586038426328454230639146460494809142378"
+  },
+  {
+   "argument": "0.999999",
+   "family": "Metalog",
+   "function": "quantile",
+   "parameters": {
+    "boundedness": "unbounded",
+    "coefficients": "1,0.8,0.1,0.2,0.01,0.01"
+   },
+   "value": "12.88022016845821420254828763345205757623"
+  },
+  {
    "argument": "-1",
    "family": "Discrete",
    "function": "pmf",

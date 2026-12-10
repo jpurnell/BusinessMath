@@ -1237,3 +1237,15 @@ The Mills-ratio continued fraction that supplies `Φ(−z)e^{z²/2}` for `z >= 3
 **The pinned `Double` values that moved** (`DoubleSamplingPinTests`, `General`): the fifth seeded draw, `0x401b2940db7ffbbd` to `0x401b2940db7ffbbe` (0.43 unit in the last place from the oracle before, 0.57 after: **one unit apart with the oracle between them, and the new value is not the nearer**) and `quantile(0.5)` (0.94 before, 0.07 after). The pin's other quantiles did not move; two of them are far from the oracle for a reason this change does not touch (`needed = p − cumulative[i−1]` subtracts a rounded running sum: 13.9 units at `p = 0.01`, 855 units at `p = 1 − 1e-9`). No inverse Gaussian pin moved (its pinned parameters have `2λ/μ = 3`).
 
 **Two overloads, one label, in other converted types** (the `DistributionChiSquared` shape, found by listing every `init` of the converted distributions): `DistributionStudentT.init?(degreesOfFreedom: T)` and `init?(degreesOfFreedom: Int)`, and `DistributionCumulativeDiscrete.init?(values: [Int], cumulative:)` and `init?(values: [T], cumulative:)`. Unlike the chi-squared, both overloads of each are failable, so the optionality of the result cannot change; what changes is only that an integer literal needs `<Double>` (or a typed array) to pick `T`. `DistributionGamma(r: Int, λ:)` and `DistributionErlang(stages: Int, …)` differ in label from their `T` initialisers.
+
+### Disposition and measurement: `DistributionMetalog` and `MetalogBoundedness` (2026-12-10)
+
+Converted to `<T: Real & Sendable>`, no alias, after the tolerances were derived from the type (what the earlier "not converted" row said had to come first): the density is the closed-form `1 / q'(p)` (the analytic slope the shape analysis already had) and not a central difference with a `1e-6` step; the `cdf` bisects to adjacent probabilities inside `[tail, 1 − tail]`; `isFeasible` and the shape grid refine by decades down to `tail`; `tail` is 4,096 units in the last place (`9.1e-13` for `Double`, `4e-30` in decimal). `Fixtures/decimalDistributionFamilies.json` gained a `Metalog` family (7 parameter sets: unbounded, bounded below, above and both, two to six terms; oracle by 420 bisections on the probability and mpmath's own derivative, `generate_decimal_distribution_families.py`).
+
+| | pdf | cdf | quantile |
+|---|---|---|---|
+| `Double`, before (`1e-6` central difference) | 2.7e-7 | 1.4e-12 | 1.4e-11 |
+| `Double`, after | 1.6e-11 | 1.4e-12 | 1.4e-11 |
+| `RealDecimal128`, after | 2.5e-29 | 2.1e-30 | 3.7e-33 |
+
+The `Double` `cdf` and `quantile` rows are at the conditioning of the 8-digit arguments (`0.000001` is not a `Double`), not at the method. The decimal `cdf` and `pdf` are 1e-30 and 1e-29, three or four digits short of the quantile: the inverse of a function evaluated to 33 digits is conditioned by `x / (p q'(p))`, and the density inherits it through `p`. A Newton polish of `p` after the bisection would not change that. Bug found on the way: swift-numerics' `pow(x, y)` with a `T` exponent returns NaN for a negative base (the basis powers `c^k`), where `Foundation.pow(Double, Double)` does not; `T.pow(x, Int)` is right.
