@@ -1207,19 +1207,21 @@ The one that is not within ten units of the type is `DistributionGeneral.quantil
 1e-15 is a rectangle by a fixed tolerance. Both are older than this work; the `Double` answers are pinned, so neither was touched. An evaluation point exactly on a knot or a bin edge is ambiguous for a piecewise-linear density (which side the argument rounds to), and
 the first measurement tripped on one (a relative error of 0.67 in `DistributionHistogram.pdf`); the generator now keeps its points off the knots.
 
-#### What is not converted, and why (at the end of the conversion pass)
+#### What is not converted, and why (updated at the end of the follow-up, 2026-12-10)
+
+The first version of this table (at the end of the conversion pass) listed the metalog, the moment fit, the multivariate normals and Nelson-Siegel as not converted, each "needs the tolerances derived from `T` first". All four now are (sections below); what remains:
 
 | Type | State | Reason |
 |---|---|---|
-| `DistributionMetalog`, `MetalogBoundedness`, `DistributionMetalogShape` (shape analysis) | `Double` | Not attempted in this pass. The `pdf` is a central difference with a fixed `1e-6` probability step, the `cdf` a bisection from `1e-12` to `1 - 1e-12` with a fixed `1e-15` width test, `isFeasible` a fixed grid with literal refinement probabilities, and `MetalogBoundedness` is a public enum with `Double` payloads that would become `MetalogBoundedness<T>`. Making it generic is mechanical; making it **correct** in decimal is not (those tolerances would cap its accuracy near 1e-12), so it needs the tolerances derived from `T` first. |
-| `DistributionMomentFit`, `JohnsonFamily` | `Double` | Not attempted in this pass. A Newton solve for the Johnson shape and numerical raw moments (`boundedRawMoments`, `exponentialRawMoments`) with fixed step counts and tolerances; its `shape` is a `(gamma: Double, delta: Double)` tuple in public API. Same reason as the metalog. |
-| `DistributionMVNormal`, `DistributionMVLogNormal`, `CorrelatedNormals`, `CorrelationMatrix` | `Double` | Do not conform to a distribution protocol; hold `[[Double]]` and a `Double` Cholesky factor with a Box-Muller draw (`CorrelatedNormals.sample(using:)`), whose uniform pairs are drawn as `openUnitUniform(Double.self, ...)`. Contained, but a `CorrelatedNormals<T>` and `DenseMatrix` Cholesky in `T` is its own change; not attempted. |
-| `NelsonSiegelParameters`, `NelsonSiegelYieldCurve`, `NelsonSiegelCalibrationResult` | `Double` | Not attempted. The calibration uses `MultivariateLBFGS<VectorN<Double>>` (generic, so possible) with a fixed `1e-6` tolerance and a hand-chosen start; the curve itself is closed form. |
+| `DistributionMetalog`, `MetalogBoundedness`, shape analysis | **generic** (2026-12-10) | Tolerances derived; analytic density. See "Disposition and measurement: `DistributionMetalog`". |
+| `DistributionMomentFit`, `JohnsonFamily` | **generic** (`JohnsonFamily` is a plain enum) | See "Disposition and measurement: `DistributionMomentFit`". `MomentFitError.impossibleMoments` keeps `Double` payloads (a message, not a result). |
+| `DistributionMVNormal`, `DistributionMVLogNormal`, `CorrelatedNormals`, and the matrix functions | **generic** | See "Disposition and measurement: `DistributionMVNormal`...". The uniforms are still `Double` words mapped by `openUnitUniform` (the package's one sampling seam). |
+| `NelsonSiegelParameters`, `NelsonSiegelYieldCurve`, `BondMarketData`, `NelsonSiegelCalibrationResult` | **generic** (curve, pricing, errors); **`calibrate` and `calibrateWithDiagnostics` stay `Double`** | The fit runs `MultivariateLBFGS<VectorN<Double>>` with a gradient tolerance, memory size and line-search constants written for `Double`; its accuracy in another type is unmeasured, and `VectorN` requires `Codable`. A decimal curve is priced and measured; its parameters come from a `Double` fit or from the caller. |
 | `DiscountCurve`, `ForwardCurve`, `MultiCurveEnvironment` | `Double` | Not distributions; out of this task. |
 | `CompoundLossModel` | `where Frequency.T == Double, Severity.T == Double` | Accepts any converted distribution as `<Double>`; a generic model needs its own aggregation code in `T`. |
 | `PercentileParameterisable` fitting for all 51 conformers | `where T == Double` | The fitter's solver and the Monte Carlo engine's `SimulationInput` are `Double` (HANDOFF, "Decisions in force"). |
 
-After this pass `grep -rn "typealias T = Double" Sources/` finds `DistributionMetalog` and `DistributionMomentFit` (rows above) and three documentation examples (`ContinuousDistribution.swift`, `DistributionRandom.swift`, `AsyncOptimization.swift`) that show how to write a conformer.
+After the follow-up `grep -rn "typealias T = Double" Sources/` finds three documentation examples (`ContinuousDistribution.swift`, `DistributionRandom.swift`, `AsyncOptimization.swift`) that show how to write a conformer.
 
 
 ### Defects the conversion left, fixed (2026-12-10)
@@ -1280,3 +1282,7 @@ Measured in `RealDecimal128` against mpmath (`DecimalModelsTests`; the oracle ap
 | MVLogNormal | expectedValues | exact |
 | MVLogNormal | variances, covariance | 7.3e-34 |
 | MVLogNormal | impliedValueCorrelation | 5.1e-34 |
+
+### Disposition and measurement: Nelson-Siegel (2026-12-10)
+
+`NelsonSiegelParameters`, `NelsonSiegelYieldCurve`, `BondMarketData` and `NelsonSiegelCalibrationResult` are `<T: Real & Sendable>` (`Codable` where `T` is); `price(bond:)` and `sumSquaredErrors(bonds:)` are generic; `calibrate(to:)` and `calibrateWithDiagnostics(to:)` are in an `extension where T == Double` (reason in the table above). Two fixed numbers went: `yield` returned `β₀ + β₁` for any maturity under `1e-6` (an error of about `7.5e-9` relative at `τ = 1e-7` for the fixture's first parameter set, estimated, and no better in a type with more digits) and used `(1 − e^{−x})/x`, which cancels for a small `x`; it is now `−expm1(−x)/x`, exact down to the smallest `τ`, with the limit taken only at `τ/λ == 0`. A zero `λ` returns `nan` where it returned a plausible-looking number built from an infinity. Measured in `RealDecimal128` against mpmath (`DecimalModelsTests`; maturities from `1e-7` to 100, 36 cases): `yield` 2.5e-34, `forwardRate` 2.7e-34, `price` 1.0e-34 relative, i.e. within one unit in the last place.

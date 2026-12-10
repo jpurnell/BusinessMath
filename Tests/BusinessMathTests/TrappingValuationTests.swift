@@ -170,21 +170,21 @@ struct TrappingValuationTests {
 
     // MARK: - (d) NelsonSiegel — one bond crashed a whole calibration
 
-    private var cleanBonds: [BondMarketData] {
+    private var cleanBonds: [BondMarketData<Double>] {
         [
-            BondMarketData(maturity: 1.0, couponRate: 0.05, faceValue: 100, marketPrice: 98.8),
-            BondMarketData(maturity: 5.0, couponRate: 0.058, faceValue: 100, marketPrice: 96.8),
-            BondMarketData(maturity: 10.0, couponRate: 0.062, faceValue: 100, marketPrice: 95.5)
+            BondMarketData<Double>(maturity: 1.0, couponRate: 0.05, faceValue: 100, marketPrice: 98.8),
+            BondMarketData<Double>(maturity: 5.0, couponRate: 0.058, faceValue: 100, marketPrice: 96.8),
+            BondMarketData<Double>(maturity: 10.0, couponRate: 0.062, faceValue: 100, marketPrice: 95.5)
         ]
     }
 
     /// `Int(bond.maturity * periodsPerYear)`, with nothing screened at the data's own door.
     @Test("BondPrice_OnAnUnschedulableBond_IsUndefined")
     func bondPriceOnAnUnschedulableBondIsUndefined() {
-        let curve = NelsonSiegelYieldCurve(parameters: .defaultInitial())
-        let notANumber = BondMarketData(maturity: .nan, couponRate: 0.05, faceValue: 100, marketPrice: 99)
-        let unbounded = BondMarketData(maturity: .infinity, couponRate: 0.05, faceValue: 100, marketPrice: 99)
-        let tooLong = BondMarketData(maturity: 1e18, couponRate: 0.05, faceValue: 100, marketPrice: 99)
+        let curve = NelsonSiegelYieldCurve<Double>(parameters: .defaultInitial())
+        let notANumber = BondMarketData<Double>(maturity: .nan, couponRate: 0.05, faceValue: 100, marketPrice: 99)
+        let unbounded = BondMarketData<Double>(maturity: .infinity, couponRate: 0.05, faceValue: 100, marketPrice: 99)
+        let tooLong = BondMarketData<Double>(maturity: 1e18, couponRate: 0.05, faceValue: 100, marketPrice: 99)
         #expect(curve.price(bond: notANumber).isNaN, "got \(curve.price(bond: notANumber))")
         #expect(curve.price(bond: unbounded).isNaN, "got \(curve.price(bond: unbounded))")
         #expect(curve.price(bond: tooLong).isNaN, "got \(curve.price(bond: tooLong))")
@@ -194,10 +194,10 @@ struct TrappingValuationTests {
     /// in `price(bond:)` claim the initialiser prevents it. It did not; now the screen does.
     @Test("BondSchedulability_RejectsAZeroPaymentFrequency")
     func bondSchedulabilityRejectsAZeroPaymentFrequency() {
-        let noPayments = BondMarketData(
+        let noPayments = BondMarketData<Double>(
             maturity: 5.0, couponRate: 0.05, faceValue: 100, marketPrice: 99, frequency: 0)
         #expect(noPayments.isSchedulable == false)
-        let curve = NelsonSiegelYieldCurve(parameters: .defaultInitial())
+        let curve = NelsonSiegelYieldCurve<Double>(parameters: .defaultInitial())
         #expect(curve.price(bond: noPayments).isNaN, "got \(curve.price(bond: noPayments))")
     }
 
@@ -206,9 +206,9 @@ struct TrappingValuationTests {
     @Test("Calibrate_RejectsAnUnschedulableBond")
     func calibrateRejectsAnUnschedulableBond() {
         var bonds = cleanBonds
-        bonds.append(BondMarketData(maturity: .infinity, couponRate: 0.05, faceValue: 100, marketPrice: 99))
+        bonds.append(BondMarketData<Double>(maturity: .infinity, couponRate: 0.05, faceValue: 100, marketPrice: 99))
         #expect(throws: BusinessMathError.self) {
-            _ = try NelsonSiegelYieldCurve.calibrate(to: bonds)
+            _ = try NelsonSiegelYieldCurve<Double>.calibrate(to: bonds)
         }
     }
 
@@ -217,9 +217,9 @@ struct TrappingValuationTests {
     /// about the guard rather than about the optimiser's luck.
     @Test("Calibrate_OnCleanBonds_Unchanged")
     func calibrateOnCleanBondsUnchanged() throws {
-        let trueParameters = NelsonSiegelParameters(
+        let trueParameters = NelsonSiegelParameters<Double>(
             beta0: 0.045, beta1: -0.015, beta2: 0.008, lambda: 2.5)
-        let trueCurve = NelsonSiegelYieldCurve(parameters: trueParameters)
+        let trueCurve = NelsonSiegelYieldCurve<Double>(parameters: trueParameters)
 
         let bond = try #require(cleanBonds.first)
         let price = trueCurve.price(bond: bond)
@@ -228,14 +228,14 @@ struct TrappingValuationTests {
         #expect(priceIsPlausible, "a 100-face one-year bond; got \(price)")
 
         let synthetic = cleanBonds.map { seed in
-            BondMarketData(
+            BondMarketData<Double>(
                 maturity: seed.maturity,
                 couponRate: seed.couponRate,
                 faceValue: seed.faceValue,
                 marketPrice: trueCurve.price(bond: seed),
                 frequency: seed.frequency)
         }
-        let calibrated = try NelsonSiegelYieldCurve.calibrate(to: synthetic)
+        let calibrated = try NelsonSiegelYieldCurve<Double>.calibrate(to: synthetic)
         let beta0Error = abs(calibrated.parameters.beta0 - 0.045)
         #expect(beta0Error < 0.01, "got \(calibrated.parameters.beta0)")
     }

@@ -5,7 +5,7 @@ import Numerics
 import Testing
 @testable import BusinessMath
 
-/// The multivariate normal and log-normal (and, in the commit that converts it, the Nelson-Siegel curve) in `RealDecimal128`, against
+/// The multivariate normal and log-normal and the Nelson-Siegel curve in `RealDecimal128`, against
 /// `Fixtures/decimalModels.json` (`Scripts/reference-fixtures/generate_decimal_models.py`, mpmath at 120 digits, values at 40 significant digits).
 ///
 /// The multivariate samplers consume generator words, so the test feeds them a scripted generator that returns the words listed in the
@@ -109,9 +109,33 @@ enum DecimalModels {
 				return [value]
 			default: return nil
 			}
+		case "NelsonSiegel":
+			guard let beta0 = value(p["beta0"]), let beta1 = value(p["beta1"]), let beta2 = value(p["beta2"]), let lambda = value(p["lambda"])
+			else { return nil }
+			let curve = NelsonSiegelYieldCurve<D>(parameters: NelsonSiegelParameters(beta0: beta0, beta1: beta1, beta2: beta2, lambda: lambda))
+			switch item.function {
+			case "yield":
+				guard let maturity = D(item.argument) else { return nil }
+				return [curve.yield(maturity: maturity)]
+			case "forwardRate":
+				guard let maturity = D(item.argument) else { return nil }
+				return [curve.forwardRate(maturity: maturity)]
+			case "price":
+				let parts = item.argument.split(separator: ",").map { String($0) }
+				guard parts.count == 4, let maturity = D(parts[0]), let coupon = D(parts[1]), let face = D(parts[2]), let frequency = Int(parts[3])
+				else { return nil }
+				let bond = BondMarketData<D>(maturity: maturity, couponRate: coupon, faceValue: face, marketPrice: 0, frequency: frequency)
+				return [curve.price(bond: bond)]
+			default: return nil
+			}
 		default:
 			return nil
 		}
+	}
+
+	static func value(_ text: String?) -> D? {
+		guard let text else { return nil }
+		return D(text)
 	}
 
 	/// The worst error over the entries of one case, or `nil` when it cannot be evaluated or an entry is not a number.
@@ -153,7 +177,10 @@ enum DecimalModels {
 		("MVLogNormal", "expectedValues", "0"),
 		("MVLogNormal", "variances", "1e-33"),
 		("MVLogNormal", "covariance", "1e-33"),
-		("MVLogNormal", "impliedValueCorrelation", "1e-33")
+		("MVLogNormal", "impliedValueCorrelation", "1e-33"),
+		("NelsonSiegel", "yield", "1e-33"),
+		("NelsonSiegel", "forwardRate", "1e-33"),
+		("NelsonSiegel", "price", "1e-33")
 	]
 }
 
@@ -167,14 +194,14 @@ extension Result {
 	}
 }
 
-@Suite("Multivariate models in RealDecimal128 against a 40-digit reference")
+@Suite("Multivariate models and the Nelson-Siegel curve in RealDecimal128 against a 40-digit reference")
 struct DecimalModelsTests {
 	@Test("Every model function holds its decimal ceiling on every fixture case, and none fails to return")
 	@available(anyAppleOS 26.0, *)
 	func holdsItsCeilings() throws {
 		let fixture = try DecimalModels.fixture()
 		var seen: Set<String> = []
-		for item in fixture.cases where item.model != "NelsonSiegel" { seen.insert(item.model + "." + item.function) }
+		for item in fixture.cases { seen.insert(item.model + "." + item.function) }
 		var covered: Set<String> = []
 		for ceiling in DecimalModels.ceilings { covered.insert(ceiling.model + "." + ceiling.function) }
 		#expect(seen.subtracting(covered) == [], "fixture functions with no ceiling")
