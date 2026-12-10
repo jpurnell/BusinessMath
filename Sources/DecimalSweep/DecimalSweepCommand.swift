@@ -65,6 +65,8 @@ enum DecimalSweepCommand {
 			return 0
 		case "arguments":
 			return printArguments(Array(arguments.dropFirst()), output: output)
+		case "family", "family-arguments", "family-regions", "family-names":
+			return family(command, Array(arguments.dropFirst()), output: output)
 		case "draws":
 			return serve(Array(arguments.dropFirst()), input: input, output: output)
 		case "bench":
@@ -82,6 +84,10 @@ enum DecimalSweepCommand {
 		       decimal-sweep arguments <function> <seed> <count>   (a distribution sweep's draws, not evaluated)
 		       decimal-sweep draws <seed>
 		       decimal-sweep bench [--quick] [--only name,name]   (release builds only)
+		       decimal-sweep family <Name> <seed> <per-region> [from-case]   (the family sweep; see FamilyCases)
+		       decimal-sweep family-arguments <Name> <seed> <per-region>
+		       decimal-sweep family-regions <Name>
+		       decimal-sweep family-names
 		functions: \(SweepCases.functionNames.joined(separator: " "))
 		solvers: \(SolverCases.functionNames.joined(separator: " "))  (add Double to a name to evaluate in Double)
 		distributions: \(DistributionCases.functionNames.joined(separator: " "))  (likewise)
@@ -99,6 +105,36 @@ enum DecimalSweepCommand {
 		}
 		for words in drawn { output(([arguments[0]] + words).joined(separator: " ")) }
 		return 0
+	}
+
+	/// The family sweep: `family <Name> <seed> <per-region> [from]` prints the evaluated lines, one per case, each as it is
+	/// computed; `family-arguments` prints the draws without evaluating; `family-regions <Name>` the five region labels;
+	/// `family-names` every family. A `Double` suffix on the name evaluates in `Double`.
+	private static func family(_ command: String, _ arguments: [String], output: (String) -> Void) -> Int32 {
+		switch command {
+		case "family-names":
+			for name in FamilyCases.familyNames { output(name) }
+			return 0
+		case "family-regions":
+			guard arguments.count == 1, FamilyCases.isKnown(arguments[0]) else { output(usage); return 2 }
+			for label in FamilyCases.regions(for: arguments[0]) { output(label) }
+			return 0
+		default:
+			let fromGiven = command == "family" && arguments.count == 4
+			let start: Int = fromGiven ? (Int(arguments[3]) ?? -1) : 0
+			guard arguments.count == 3 || fromGiven, FamilyCases.isKnown(arguments[0]), let seed = UInt64(arguments[1]),
+				let perRegion = Int(arguments[2]), perRegion >= 0, start >= 0 else {
+				output(usage)
+				return 2
+			}
+			if command == "family-arguments" {
+				guard let cases = FamilyCases.drawn(family: arguments[0], seed: seed, perRegion: perRegion) else { return 2 }
+				for draw in cases { output(arguments[0] + " " + draw.argumentLine) }
+				return 0
+			}
+			let known = FamilyCases.forEachLine(family: arguments[0], seed: seed, perRegion: perRegion, from: start) { output($0) }
+			return known ? 0 : 2
+		}
 	}
 
 	private static func sweep(_ arguments: [String], output: (String) -> Void) -> Int32 {
