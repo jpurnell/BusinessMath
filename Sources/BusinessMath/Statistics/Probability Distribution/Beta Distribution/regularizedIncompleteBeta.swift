@@ -8,15 +8,40 @@ import Numerics
 /// building block for F-distribution, t-distribution, and chi-squared CDFs.
 ///
 /// Uses Lentz's continued fraction algorithm (DLMF 8.17.22) with the symmetry
-/// relation `I_x(a,b) = 1 - I_{1-x}(b,a)` for numerical stability.
+/// relation `I_x(a,b) = 1 - I_{1-x}(b,a)` for numerical stability: the method of Numerical
+/// Recipes (§6.4, `betacf` and `betai`). Boost's `ibeta` swaps the shapes the same way but uses other
+/// expansions in other regions, which this does not; none was needed to reach the figures measured
+/// in `project/plans/DECIMAL_READINESS.md`.
+///
+/// ## Precision
+///
+/// The continued fraction stops when a Lentz factor is within `T.ulpOfOne` of one, so a
+/// 34-digit type is iterated to 34 digits and `Double` as before. The iteration cap is derived
+/// from the type and the shape (`incompleteFunctionIterationBudget(shape:)`) and not the
+/// literal 200 that was right only for `Double` at small shapes. A fraction that has not converged
+/// by the cap throws rather than returning its last partial value. The prefactor
+/// `x^a (1-x)^b / B(a,b)` is formed in log space, where an error of one unit in the last place in
+/// `a log x` becomes a relative error of `a |log x| × ulp` in the result: for shapes in the hundreds
+/// that costs one or two digits of a 34-digit type.
 ///
 /// - Parameters:
 ///   - x: Upper limit of integration, in [0, 1].
 ///   - a: First shape parameter (a > 0).
 ///   - b: Second shape parameter (b > 0).
 /// - Returns: I_x(a, b) in [0, 1].
-/// - Throws: `BusinessMathError.invalidInput` if x ∉ [0,1] or a,b ≤ 0.
+/// - Throws: `BusinessMathError.invalidInput` if x ∉ [0,1] or a,b ≤ 0;
+///   `BusinessMathError.calculationFailed` if the continued fraction has not converged within
+///   its derived iteration cap.
 public func regularizedIncompleteBeta<T: Real>(x: T, a: T, b: T) throws -> T {
+	try regularizedIncompleteBeta(x: x, a: a, b: b, iterationLimit: nil)
+}
+
+/// The incomplete beta with the continued fraction's iteration cap supplied, so that the
+/// failure path can be reached by a test without a shape too large to compute.
+///
+/// - Parameter iterationLimit: The cap on continued-fraction terms, or `nil` for the one derived
+///   from the type and the shape (`incompleteFunctionIterationBudget(shape:)`).
+func regularizedIncompleteBeta<T: Real>(x: T, a: T, b: T, iterationLimit: Int?) throws -> T {
 	guard a > T.zero else {
 		throw BusinessMathError.invalidInput(
 			message: "Shape parameter a must be positive",
@@ -39,8 +64,22 @@ public func regularizedIncompleteBeta<T: Real>(x: T, a: T, b: T) throws -> T {
 	// Use symmetry relation for numerical stability:
 	// When x > (a+1)/(a+b+2), the continued fraction converges faster for I_{1-x}(b,a)
 	if x > (a + T(1)) / (a + b + T(2)) {
-		let complement = try regularizedIncompleteBeta(x: T(1) - x, a: b, b: a)
+		let complement = try regularizedIncompleteBeta(x: T(1) - x, a: b, b: a, iterationLimit: iterationLimit)
 		return T(1) - complement
+	}
+
+	// The continued fraction first, so a shape too large to converge is refused before any
+	// prefactor is formed from it.
+	let limit: Int = iterationLimit ?? incompleteFunctionIterationBudget(shape: Swift.max(a, b))
+	guard let cf = continuedFractionBeta(x: x, a: a, b: b, maxIterations: limit) else {
+		throw BusinessMathError.calculationFailed(
+			operation: "regularizedIncompleteBeta",
+			reason: "The continued fraction did not converge within its iteration cap for a = \(a), b = \(b), x = \(x)",
+			suggestions: [
+				"Shapes this large need more terms than the cap allows; approximate by the normal limit",
+				"Check that the shape parameters are not an overflowed intermediate"
+			]
+		)
 	}
 
 	// Compute the prefactor: x^a × (1-x)^b / B(a,b)
@@ -51,8 +90,6 @@ public func regularizedIncompleteBeta<T: Real>(x: T, a: T, b: T) throws -> T {
 	let prefactor = T.exp(logPrefactor)
 
 	// I_x(a,b) = prefactor · CF / a, where the prefactor carries x^a(1−x)^b/B(a,b).
-	let cf = continuedFractionBeta(x: x, a: a, b: b)
-
 	return prefactor * cf / a
 }
 
@@ -61,10 +98,11 @@ public func regularizedIncompleteBeta<T: Real>(x: T, a: T, b: T) throws -> T {
 ///
 /// The CF has the form: CF = 1/(1+) d1/(1+) d2/(1+) ...
 /// where the first term d₁ = -(a+b)x/(a+1) is handled in initialization.
-private func continuedFractionBeta<T: Real>(x: T, a: T, b: T) -> T {
-	let maxIterations = 200
-	let epsilon = powerOfTwo(-52) as T
-	let tiny = powerOfTwo(-100) as T
+///
+/// - Returns: The fraction, or `nil` if it has not converged within `maxIterations` terms.
+private func continuedFractionBeta<T: Real>(x: T, a: T, b: T, maxIterations: Int) -> T? {
+	let epsilon: T = T.ulpOfOne
+	let tiny: T = T.ulpOfOne * T.ulpOfOne
 
 	let shapeSum = a + b
 	let shapePlusOne = a + T(1)
@@ -110,5 +148,5 @@ private func continuedFractionBeta<T: Real>(x: T, a: T, b: T) -> T {
 		}
 	}
 
-	return h
+	return nil
 }

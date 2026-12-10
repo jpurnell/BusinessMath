@@ -1,0 +1,2 @@
+# Pinned, not floated: the fixture records the mpmath version that produced it.
+mpmath==1.4.1

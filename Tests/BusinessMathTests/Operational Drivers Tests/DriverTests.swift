@@ -43,7 +43,8 @@ struct DriverTests {
 	// MARK: - ProbabilisticDriver Tests
 
 	@Test("ProbabilisticDriver samples from distribution")
-	func probabilisticSampling() {
+	func probabilisticSampling() throws {
+		var generator = Xoshiro256StarStar(seed: 2026120950)
 		let driver = ProbabilisticDriver<Double>(
 			name: "Sales",
 			distribution: DistributionNormal(1000.0, 100.0)
@@ -53,21 +54,23 @@ struct DriverTests {
 		var samples: [Double] = []
 
 		for _ in 0..<1000 {
-			samples.append(driver.sample(for: period))
+			samples.append(try driver.sample(for: period, using: &generator))
 		}
 
 		// Check empirical statistics
-		let mean = samples.reduce(0.0, +) / Double(samples.count)
-		let variance = samples.map { pow($0 - mean, 2) }.reduce(0.0, +) / Double(samples.count)
-		let stdDev = sqrt(variance)
+		let sampleMean = mean(samples)
+		let sampleSD = stdDev(samples, .population)
 
-		// Should be close to distribution parameters
-		#expect(abs(mean - 1000.0) < 50.0, "Mean should be close to 1000")
-		#expect(abs(stdDev - 100.0) < 20.0, "StdDev should be close to 100")
+		// N(1000, 100), n = 1000: the mean's standard error is 100/sqrt(1000) = 3.16 and the
+		// sample sd's is 100/sqrt(2 * 1000) = 2.24 (normal data).
+		#expect(meanIsNear(sampleMean, 1000.0, perDrawSD: 100.0, draws: 1000), "sample mean")
+		let sdPerDraw: Double = 100.0 / 2.0.squareRoot()
+		#expect(meanIsNear(sampleSD, 100.0, perDrawSD: sdPerDraw, draws: 1000), "sample sd")
 	}
 
 	@Test("ProbabilisticDriver generates different samples")
-	func probabilisticVariability() {
+	func probabilisticVariability() throws {
+		var generator = Xoshiro256StarStar(seed: 2026120951)
 		let driver = ProbabilisticDriver<Double>(
 			name: "Random",
 			distribution: DistributionNormal(0.0, 1.0)
@@ -75,16 +78,19 @@ struct DriverTests {
 
 		let period = Period.month(year: 2025, month: 1)
 
-		let sample1 = driver.sample(for: period)
-		let sample2 = driver.sample(for: period)
-		let sample3 = driver.sample(for: period)
+		let sample1 = try driver.sample(for: period, using: &generator)
+		let sample2 = try driver.sample(for: period, using: &generator)
+		let sample3 = try driver.sample(for: period, using: &generator)
 
-		// Samples should differ (with very high probability)
-		#expect(sample1 != sample2 || sample2 != sample3)
+		// Three draws from a continuous distribution are distinct; with the seed fixed this is
+		// a property of the stream, not a probability.
+		#expect(sample1 != sample2)
+		#expect(sample2 != sample3)
 	}
 
 	@Test("ProbabilisticDriver convenience initializers")
-	func probabilisticConvenience() {
+	func probabilisticConvenience() throws {
+		var generator = Xoshiro256StarStar(seed: 2026120952)
 		let normal = ProbabilisticDriver<Double>.normal(name: "Normal", mean: 100.0, stdDev: 10.0)
 		let triangular = ProbabilisticDriver<Double>.triangular(name: "Tri", low: 90.0, high: 110.0, base: 100.0)
 		let uniform = ProbabilisticDriver<Double>.uniform(name: "Uniform", min: 90.0, max: 110.0)
@@ -92,9 +98,9 @@ struct DriverTests {
 		let period = Period.month(year: 2025, month: 1)
 
 		// Just verify they work without error
-		_ = normal.sample(for: period)
-		_ = triangular.sample(for: period)
-		_ = uniform.sample(for: period)
+		_ = try normal.sample(for: period, using: &generator)
+		_ = try triangular.sample(for: period, using: &generator)
+		_ = try uniform.sample(for: period, using: &generator)
 
 		#expect(normal.name == "Normal")
 		#expect(triangular.name == "Tri")
@@ -116,7 +122,8 @@ struct DriverTests {
 	}
 
 	@Test("ProductDriver multiplies deterministic and probabilistic")
-	func productMixed() {
+	func productMixed() throws {
+		var generator = Xoshiro256StarStar(seed: 2026120953)
 		let fixedPrice = DeterministicDriver(name: "Price", value: 100.0)
 		let uncertainVolume = ProbabilisticDriver<Double>.normal(name: "Volume", mean: 1000.0, stdDev: 100.0)
 		let revenue = ProductDriver(name: "Revenue", lhs: fixedPrice, rhs: uncertainVolume)
@@ -125,13 +132,11 @@ struct DriverTests {
 		var samples: [Double] = []
 
 		for _ in 0..<1000 {
-			samples.append(revenue.sample(for: period))
+			samples.append(try revenue.sample(for: period, using: &generator))
 		}
 
-		let mean = samples.reduce(0.0, +) / Double(samples.count)
-
-		// Expected revenue ≈ 100 × 1000 = 100,000
-		#expect(abs(mean - 100_000.0) < 5000.0)
+		// Price is exactly 100, volume ~ N(1000, 100): revenue ~ N(100,000, 10,000).
+		#expect(meanIsNear(mean(samples), 100_000.0, perDrawSD: 10_000.0, draws: 1000), "mean revenue")
 	}
 
 	@Test("ProductDriver with operator overloading")
@@ -183,7 +188,8 @@ struct DriverTests {
 	}
 
 	@Test("SumDriver adds probabilistic drivers")
-	func sumProbabilistic() {
+	func sumProbabilistic() throws {
+		var generator = Xoshiro256StarStar(seed: 2026120954)
 		let driver1 = ProbabilisticDriver<Double>.normal(name: "A", mean: 100.0, stdDev: 10.0)
 		let driver2 = ProbabilisticDriver<Double>.normal(name: "B", mean: 200.0, stdDev: 20.0)
 		let sum = driver1 + driver2
@@ -192,19 +198,18 @@ struct DriverTests {
 		var samples: [Double] = []
 
 		for _ in 0..<1000 {
-			samples.append(sum.sample(for: period))
+			samples.append(try sum.sample(for: period, using: &generator))
 		}
 
-		let mean = samples.reduce(0.0, +) / Double(samples.count)
-
-		// Expected sum ≈ 100 + 200 = 300
-		#expect(abs(mean - 300.0) < 30.0)
+		// Independent N(100, 10) + N(200, 20): mean 300, sd sqrt(100 + 400) = 22.36.
+		#expect(meanIsNear(mean(samples), 300.0, perDrawSD: 22.36, draws: 1000), "mean sum")
 	}
 
 	// MARK: - Composite Driver Tests
 
 	@Test("Complex formula: Revenue = Quantity × Price")
-	func complexRevenue() {
+	func complexRevenue() throws {
+		var generator = Xoshiro256StarStar(seed: 2026120955)
 		let quantity = ProbabilisticDriver<Double>.normal(name: "Quantity", mean: 1000.0, stdDev: 100.0)
 		let price = ProbabilisticDriver<Double>.triangular(name: "Price", low: 95.0, high: 105.0, base: 100.0)
 		let revenue = quantity * price
@@ -213,17 +218,17 @@ struct DriverTests {
 		var samples: [Double] = []
 
 		for _ in 0..<10000 {
-			samples.append(revenue.sample(for: period))
+			samples.append(try revenue.sample(for: period, using: &generator))
 		}
 
-		let mean = samples.reduce(0.0, +) / Double(samples.count)
-
-		// Expected revenue ≈ 1000 × 100 = 100,000
-		#expect(abs(mean - 100_000.0) < 5000.0)
+		// Independent Q ~ N(1000, 100) and P ~ Triangular(95, 100, 105) (variance 75/18 = 4.1667):
+		// mean 100,000; var = (sQ^2 + mQ^2)(sP^2 + mP^2) - (mQ mP)^2 = 1.04208e8, sd 10,208.
+		#expect(meanIsNear(mean(samples), 100_000.0, perDrawSD: 10_208.0, draws: 10_000), "mean revenue")
 	}
 
 	@Test("Complex formula: Total Cost = Fixed + (Variable × Units)")
-	func complexTotalCost() {
+	func complexTotalCost() throws {
+		var generator = Xoshiro256StarStar(seed: 2026120956)
 		let fixed = DeterministicDriver(name: "Fixed", value: 10_000.0)
 		let variableCostPerUnit = DeterministicDriver(name: "Variable/Unit", value: 50.0)
 		let units = ProbabilisticDriver<Double>.normal(name: "Units", mean: 1000.0, stdDev: 100.0)
@@ -235,17 +240,16 @@ struct DriverTests {
 		var samples: [Double] = []
 
 		for _ in 0..<1000 {
-			samples.append(totalCost.sample(for: period))
+			samples.append(try totalCost.sample(for: period, using: &generator))
 		}
 
-		let mean = samples.reduce(0.0, +) / Double(samples.count)
-
-		// Expected: 10,000 + (50 × 1000) = 60,000
-		#expect(abs(mean - 60_000.0) < 3000.0)
+		// 10,000 + 50 U with U ~ N(1000, 100): mean 60,000, sd 5,000.
+		#expect(meanIsNear(mean(samples), 60_000.0, perDrawSD: 5_000.0, draws: 1000), "mean total cost")
 	}
 
 	@Test("Complex formula: Profit = Revenue - Cost")
-	func complexProfit() {
+	func complexProfit() throws {
+		var generator = Xoshiro256StarStar(seed: 2026120957)
 		let revenue = ProbabilisticDriver<Double>.normal(name: "Revenue", mean: 100_000.0, stdDev: 10_000.0)
 		let cost = ProbabilisticDriver<Double>.normal(name: "Cost", mean: 70_000.0, stdDev: 7_000.0)
 		let profit = revenue - cost
@@ -254,12 +258,10 @@ struct DriverTests {
 		var samples: [Double] = []
 
 		for _ in 0..<1000 {
-			samples.append(profit.sample(for: period))
+			samples.append(try profit.sample(for: period, using: &generator))
 		}
 
-		let mean = samples.reduce(0.0, +) / Double(samples.count)
-
-		// Expected profit: 100,000 - 70,000 = 30,000
-		#expect(abs(mean - 30_000.0) < 5000.0)
+		// Independent N(100,000, 10,000) - N(70,000, 7,000): mean 30,000, sd sqrt(1e8 + 4.9e7) = 12,207.
+		#expect(meanIsNear(mean(samples), 30_000.0, perDrawSD: 12_207.0, draws: 1000), "mean profit")
 	}
 }

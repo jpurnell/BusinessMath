@@ -36,12 +36,30 @@ import Numerics
 /// one line. What the fitted estimate buys is a few iterations, and what it costs is
 /// several numbers a reader has to take on trust.
 ///
+/// ## Stopping rule
+///
+/// The step is accepted as converged when it is under four units in the last place of `x`
+/// (`4 × T.ulpOfOne`). That is reachable only if the residual `I_x(a, b) - p` is computed to
+/// better than the step it implies, and a forward function good to a few units in the last
+/// place of a probability gives a step of a few hundred, so at 34 digits the strict test alone
+/// is never met and the old code ran to its cap. The rule that replaces it: once a step is small
+/// (under `1024 × T.ulpOfOne` of `x`) and has stopped shrinking by half, the iteration is at
+/// the noise floor of the forward function and the candidate is returned. A quadratically
+/// converging step shrinks far faster than by half, so a step that has not is noise. This test
+/// is this code's own, not a library's; Boost's `ibeta_inv` stops by a digit count, and raises
+/// an evaluation error when it exceeds its iteration limit, which is the policy followed here.
+/// The sweep in `project/plans/DECIMAL_READINESS.md` measures what it returns. If neither test is
+/// met within the iteration cap (the bisection bound, which is generous) the function throws
+/// `BusinessMathError.calculationFailed` instead of returning the last iterate.
+///
 /// ## Accuracy
 ///
 /// Agrees with `scipy.special.betaincinv` to better than 1e-9 relative across the shape
 /// pairs and probabilities in `SpecialFunctionsTests`, tails included. Held to a
 /// relative tolerance as a root-found quantity, per §15.1 of the distribution-contract
-/// proposal.
+/// proposal. In `RealDecimal128` it is as accurate as the forward function (see
+/// ``regularizedIncompleteBeta(x:a:b:)``), about 30 digits; the table is in
+/// `project/plans/DECIMAL_READINESS.md`.
 ///
 /// - Parameters:
 ///   - p: The probability, in the open interval (0, 1).
@@ -49,7 +67,8 @@ import Numerics
 ///   - b: Second shape parameter. Must be positive.
 /// - Returns: The `x` in [0, 1] for which `I_x(a, b) == p`.
 /// - Throws: `BusinessMathError.invalidInput` if `p` is outside (0, 1) or either shape
-///   is not positive.
+///   is not positive; `BusinessMathError.calculationFailed` if the iteration does not
+///   converge within its cap.
 ///
 /// ## See Also
 /// - ``regularizedIncompleteBeta(x:a:b:)``
@@ -99,7 +118,12 @@ public func inverseRegularizedIncompleteBeta<T: Real>(p: T, a: T, b: T) throws -
 	let logBeta: T = betaLogNormalization(a: a, b: b)
 	let aMinusOne: T = a - T(1)
 	let bMinusOne: T = b - T(1)
+	// The step size under which, once a step has stopped shrinking by half, the iteration is at the
+	// noise floor of the forward function. See "Stopping rule" above.
+	let noiseCeiling: T = T.ulpOfOne * T(1024)
 	let iterationLimit = bisectionStepsToFullPrecision(of: T.self)
+	var previousStep: T = T.infinity
+	var bracketClosed = false
 
 	for _ in 0..<iterationLimit {
 		let value: T = try regularizedIncompleteBeta(x: x, a: a, b: b)
@@ -121,26 +145,49 @@ public func inverseRegularizedIncompleteBeta<T: Real>(p: T, a: T, b: T) throws -
 
 		let candidate: T = x - step
 		let insideBracket = candidate > low && candidate < high
-		let tolerance: T = relativeTolerance * Swift.max(x, T.ulpOfOne)
+		let scale: T = Swift.max(x, T.ulpOfOne)
+		let tolerance: T = relativeTolerance * scale
+		let size: T = abs(step)
 
 		// Convergence before bisection — see the note in
 		// ``inverseRegularizedLowerIncompleteGamma(p:a:)``. An exact hit makes
 		// `candidate == x == low`, which the strict comparison rejects; bisecting first
 		// would throw the answer away on the one iteration that found it.
-		if insideBracket, abs(step) < tolerance {
+		if insideBracket, size < tolerance {
 			return candidate
 		}
 
 		if insideBracket {
+			// A small step that has not at least halved is the forward function's noise.
+			let noiseFloor: T = noiseCeiling * scale
+			let halfPrevious: T = previousStep / T(2)
+			if size < noiseFloor, size >= halfPrevious {
+				return candidate
+			}
+			previousStep = size
 			x = candidate
 		} else {
+			previousStep = T.infinity
 			let span: T = high - low
 			let half: T = span / T(2)
 			x = low + half
-			if span < tolerance { break }
+			if span < tolerance {
+				bracketClosed = true
+				break
+			}
 		}
 	}
 
+	guard bracketClosed else {
+		throw BusinessMathError.calculationFailed(
+			operation: "inverseRegularizedIncompleteBeta",
+			reason: "No convergence within \(iterationLimit) iterations for p = \(p), a = \(a), b = \(b); the last estimate was \(x)",
+			suggestions: [
+				"Check that p, a and b are finite and not extreme",
+				"The forward function may be too inaccurate here to resolve the root"
+			]
+		)
+	}
 	return x
 }
 

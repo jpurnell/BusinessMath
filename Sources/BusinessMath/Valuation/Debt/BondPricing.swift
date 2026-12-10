@@ -310,11 +310,21 @@ public struct Bond<T: Real>: BondLike where T: Sendable {
     /// Uses Newton-Raphson method to find the yield that makes the
     /// present value of cash flows equal to the given price.
     ///
+    /// The stopping rule is on the *yield*, not the price: the Newton correction
+    /// `(price(y) - target) / price′(y)` has the price's units in numerator and denominator, so it
+    /// is the same at a face value of 1,000 and of a trillion, and it is compared with
+    /// `√T.ulpOfOne` times the yield (or times `√T.ulpOfOne` itself for a yield near zero). Newton's
+    /// method roughly squares its error, so a correction under that bound leaves the corrected yield
+    /// accurate to the precision of `T`: about 16 digits in `Double`, about 33 in `RealDecimal128`.
+    /// This replaces an absolute price tolerance of 1/10,000, which gave 7 digits at best in
+    /// `Double` and the same in any other type. The method is the one `irr` uses.
+    ///
     /// - Parameters:
     ///   - price: Market price of the bond
     ///   - asOf: Valuation date
     /// - Returns: Yield to maturity (annualized)
-    /// - Throws: `OptimizationError` if convergence fails
+    /// - Throws: `OptimizationError.failedToConverge` if the iteration does not converge in 100
+    ///   steps, or a step is not a finite number (for example a NaN price)
     ///
     /// ## Example
     ///
@@ -331,41 +341,11 @@ public struct Bond<T: Real>: BondLike where T: Sendable {
     /// print("YTM: \(ytm * 100)%")
     /// ```
     public func yieldToMaturity(price: T, asOf: Date = Date()) throws -> T {
-        // Use Newton-Raphson to solve for yield
-        // f(y) = Price(y) - TargetPrice = 0
-
-        var yield = couponRate  // Initial guess
-        // Build tolerance from integer literals: 0.0001 = 1/10000
-        let tolerance = T(1) / T(10000)
-        // Build minimum yield: 0.001 = 1/1000
-        let minYield = T(1) / T(1000)
-        let maxIterations = 100
-
-        for _ in 0..<maxIterations {
-            let currentPrice = self.price(yield: yield, asOf: asOf)
-            let error = currentPrice - price
-
-            // Check convergence using absolute value
-            let absError = error < 0 ? -error : error
-            if absError < tolerance {
-                return yield
-            }
-
-            // Calculate derivative (duration-based approximation)
-            let modDuration = modifiedDuration(yield: yield, asOf: asOf)
-            let derivative = -currentPrice * modDuration
-
-            // Newton-Raphson update
-            yield = yield - error / derivative
-
-            // Ensure yield stays positive
-            if yield < 0 {
-                yield = minYield
-            }
-        }
-
-        throw OptimizationError.failedToConverge(
-            message: "YTM calculation did not converge after \(maxIterations) iterations"
+        try solveYieldToMaturity(
+            initialGuess: couponRate,
+            targetPrice: price,
+            price: { self.price(yield: $0, asOf: asOf) },
+            modifiedDuration: { self.modifiedDuration(yield: $0, asOf: asOf) }
         )
     }
 
@@ -941,7 +921,9 @@ public struct AmortizingBond<T: Real>: BondLike where T: Sendable {
 
     /// Calculate yield to maturity given a price
     ///
-    /// Uses Newton-Raphson method to find the yield that matches the given price.
+    /// Uses Newton-Raphson method to find the yield that matches the given price, stopping on the
+    /// size of the yield correction relative to the yield, as ``Bond/yieldToMaturity(price:asOf:)``
+    /// does.
     ///
     /// - Parameters:
     ///   - price: Market price of the bond
@@ -949,35 +931,11 @@ public struct AmortizingBond<T: Real>: BondLike where T: Sendable {
     /// - Returns: Yield to maturity (annualized)
     /// - Throws: `OptimizationError` if convergence fails
     public func yieldToMaturity(price: T, asOf: Date = Date()) throws -> T {
-        var yield = couponRate  // Initial guess
-        let tolerance = T(1) / T(10000)
-        let minYield = T(1) / T(1000)
-        let maxIterations = 100
-
-        for _ in 0..<maxIterations {
-            let currentPrice = self.price(yield: yield, asOf: asOf)
-            let error = currentPrice - price
-
-            let absError = error < 0 ? -error : error
-            if absError < tolerance {
-                return yield
-            }
-
-            // Calculate derivative (duration-based approximation)
-            let modDuration = modifiedDuration(yield: yield, asOf: asOf)
-            let derivative = -currentPrice * modDuration
-
-            // Newton-Raphson update
-            yield = yield - error / derivative
-
-            // Ensure yield stays positive
-            if yield < 0 {
-                yield = minYield
-            }
-        }
-
-        throw OptimizationError.failedToConverge(
-            message: "YTM calculation did not converge after \(maxIterations) iterations"
+        try solveYieldToMaturity(
+            initialGuess: couponRate,
+            targetPrice: price,
+            price: { self.price(yield: $0, asOf: asOf) },
+            modifiedDuration: { self.modifiedDuration(yield: $0, asOf: asOf) }
         )
     }
 
@@ -1070,4 +1028,78 @@ public enum OptimizationError: Error {
     case maxIterationsReached // LIVE: used by iterative solvers
     case unsupportedConstraints(String)
     case nonlinearModel(message: String)  // NEW: For MILP solvers requiring linear models
+}
+
+
+// MARK: - Yield solver
+
+/// Newton's method for the yield at which a bond's price equals a target, shared by the coupon
+/// and amortizing bonds.
+///
+/// The derivative is `-price × modifiedDuration`, which is exact for the compounding each bond
+/// prices with. **The stopping rule is on the yield, and is scale-invariant.** The correction
+/// `(price(y) - target) / derivative` has the price's units in both numerator and denominator,
+/// so it does not depend on the currency units of the face value; it is compared with
+/// `√T.ulpOfOne × max(|y|, √T.ulpOfOne)`. Newton's method roughly squares its error, so a
+/// correction below the square root of the precision leaves the *corrected* yield accurate to the
+/// precision itself (the argument `irr` makes, for the same reason). The earlier rule, a price
+/// error under 1/10,000, was an absolute residual in currency units for a function that returns a
+/// rate: 7 digits at best, and a face value of 1e12 could not meet it at all.
+///
+/// A yield that falls below zero is moved to 0.001 and the iteration continues, as before; no
+/// convergence is declared on a step that was moved.
+///
+/// - Parameters:
+///   - initialGuess: The starting yield.
+///   - targetPrice: The price to match.
+///   - price: The bond's price at a yield.
+///   - modifiedDuration: The bond's modified duration at a yield.
+/// - Returns: The yield.
+/// - Throws: `OptimizationError.failedToConverge` if 100 iterations do not converge, or a
+///   correction is not finite (a NaN or infinite price, or a zero derivative).
+func solveYieldToMaturity<T: Real>(
+    initialGuess: T,
+    targetPrice: T,
+    price: (T) -> T,
+    modifiedDuration: (T) -> T
+) throws -> T {
+    let maxIterations = 100
+    let root: T = T.sqrt(T.ulpOfOne)
+    let minYield: T = T(1) / T(1000)
+    var rate: T = initialGuess
+
+    for _ in 0..<maxIterations {
+        let currentPrice: T = price(rate)
+        let error: T = currentPrice - targetPrice
+
+        // An exact root: no step, no rounding.
+        if error.isZero { return rate }
+
+        let duration: T = modifiedDuration(rate)
+        let derivative: T = -currentPrice * duration
+        let correction: T = derivative.isZero ? T.nan : error / derivative
+        guard correction.isFinite else {
+            throw OptimizationError.failedToConverge(
+                message: "YTM calculation failed: the Newton correction at yield \(rate) is not a finite number"
+            )
+        }
+
+        var next: T = rate - correction
+        var moved = false
+        if next < T.zero {
+            next = minYield
+            moved = true
+        }
+        rate = next
+
+        // Convergence, measured on the yield and tested after the step, so the corrected value
+        // is the one returned.
+        let reference: T = Swift.max(abs(rate), root)
+        let threshold: T = root * reference
+        if !moved, abs(correction) <= threshold { return rate }
+    }
+
+    throw OptimizationError.failedToConverge(
+        message: "YTM calculation did not converge after \(maxIterations) iterations"
+    )
 }

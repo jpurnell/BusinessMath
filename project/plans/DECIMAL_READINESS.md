@@ -1,6 +1,6 @@
 # Decimal readiness: switching number types without refactoring
 
-**Status:** in force · **Written:** 2026-12-07 · **Owner:** BusinessMath
+**Status:** in force · **Written:** 2026-12-07 · **Adoption recorded:** 2026-12-08 · **Owner:** BusinessMath
 
 BusinessMath is generic over swift-numerics' `Real`, so any type that conforms should work
 without changes to the package. That includes our own IEEEDecimal, or an official decimal type
@@ -112,3 +112,490 @@ The failure is the signal; nothing switches quietly.
 
 IEEEDecimal's own types are not affected: it owns `Decimal64`, so its conformance is not
 retroactive. The rule applies only to adapting a type we do not own.
+
+## Adoption: `RealDecimal128` (2026-12-08)
+
+The type adopted is `Decimal128` from xwu/DecimalAnnex 0.4.2, wrapped as `RealDecimal128` in the
+`BusinessMathDecimal` target. What this document predicted, and what happened:
+
+| Prediction | Outcome |
+|---|---|
+| `FloatingPoint`: very likely conforms | It does. |
+| `RealFunctions`: an adapter has to supply it | True, and it was most of the work. DecimalAnnex has `sqrt` and nothing else. |
+| `Sendable`, `Codable`: likely | Both. It encodes as its decimal text. |
+| The battery passes, then accuracy is measured separately | The battery passed with one fault, and the fault was in the battery. |
+| "Expect special functions and iterative solvers' stopping rules to show up first" (handoff) | Neither did. `irr` converges to 5 units in the 34th digit. The special functions agree with `Double` to 1e-12, which is all the battery asks; they were computed in `Double`, and four of them (`erf`, `erfc`, `gamma`, `logGamma`) are now computed in decimal, see below. |
+
+### Three things the plan did not anticipate
+
+1. **The dependency cannot be unconditional.** DecimalAnnex declares `swift-tools-version: 6.4`. A toolchain
+   refuses to resolve a dependency whose manifest is newer than itself, even one no target uses, so adding it
+   plainly would have broken the macOS CI job (Swift 6.3.3) before compiling anything. The manifest gates the
+   dependency, target and product on `#if compiler(>=6.4)`. One manifest, so nothing to keep in step.
+   `traits: []` disables DecimalAnnex's literal macro; with it on, swift-syntax would rise from 600 to 604 for
+   every client. Measured: with the trait off the resolved swift-syntax stays 600.0.1.
+2. **It needs Apple OS 26.** Every declaration is `@available(anyAppleOS 26.0, *)`. BusinessMath declares
+   macOS 14, so `RealDecimal128` carries the same annotation and so does every test that touches it.
+3. **The type's range is wider than `Double`'s.** The probe is `Double`-backed, so it shares `Double`'s range
+   and could not show this. The battery's step-bound check read `T.greatestFiniteMagnitude` through
+   `approximateDouble(of:)`, and 9.99e6144 reads as infinity. It now counts from exponents in the type's own
+   radix, which gives the same figure for `Double`. `approximateDouble(of:)` is documented to return infinity
+   or zero outside `Double`'s range, and any caller that divides by or takes a logarithm of its result for an
+   extreme value is exposed to the same thing. That has not been swept.
+
+### How the functions are computed
+
+`Decimal128` holds 34 digits and there is no wider type to carry guard digits. The first version did the
+series in `Decimal128` itself and measured 5 to 10 units in the last place for `exp` and `log`, 423 for `pow`
+and 4,248 for a whole-number power, because an error in `log x` is multiplied by the exponent. The version
+committed does the inner work in fixed point on the standard library's `UInt128` with 38 digits after the
+point (`Fixed38`), whose full-width multiply and divide are exact, and rounds to 34 digits once.
+
+Largest error over the committed sweep against mpmath at 120 digits, in units in the last place. The sweep
+is `Scripts/reference-fixtures/sweep_decimal_functions.py` (seed 20261209, 10,000 arguments per function drawn by the
+`decimal-sweep` executable from SwiftDeterminism's generator, across the regions in `Sources/DecimalSweep/SweepCases.swift`);
+`python sweep_decimal_functions.py` with no arguments reproduces every figure here, and two runs were compared and
+are byte-identical. The first version of this table came from throwaway scripts using Python's `random`, which
+cannot be rerun; where its figures differ from these, these are the ones to trust (differences below).
+
+| Functions | Largest error |
+|---|---|
+| `exp`, `exp10`, `sinh`, `cosh` | 0.500001, 0.500023, 0.499973, 0.499977 |
+| `log`, `log(onePlus:)`, `log2` | 0.63, 0.84, 0.74 |
+| `log10` | 0.999 |
+| whole-number `pow`, `pow`, `root`, `tanh` | 1.33, 1.51, 1.52, 1.51 |
+| `acosh`, `atanh`, `asinh` | 3.04, 3.49, 4.54 |
+| `expMinusOne` | 0.499999: correctly rounded in every argument sampled (was 4.43 before 2026-12-09, see below) |
+| `erf`, `erfc`, `gamma`, `logGamma` | 0.499995, 0.499944, 0.499921, 0.499984: correctly rounded in every argument sampled (see below) |
+| `exp2` | 0.5: correctly rounded in every argument sampled (was `pow(2, x)`, measured at 8.94 before 2026-12-09) |
+| `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `atan2` | 0.499984, 0.499953, 0.49996, 0.499994, 0.499883, 0.499916, 0.49996: correctly rounded in every argument sampled, over the whole range (see "The trigonometric functions") |
+
+**What the committed sweep changed in what this document said before.** The sixteen older functions span 0.50 to
+4.54 units (the document said 0.50 to 4.2). `log(onePlus:)` reaches 0.84 and `log2` 0.74 (it said 0.60 to 0.70);
+the group of `pow`, whole-number `pow`, `root` and `tanh` reaches 1.52 (it said 1.23 to 1.29); the group of `acosh`,
+`atanh` and `asinh` reaches 4.54. **`expMinusOne` was not within 1 unit, which it was documented as, and is now fixed:** `DecimalMath.expMinusOne`
+used a series below 1.2 and formed `exp(x) - 1` from there up, and where `exp(x)` lies just above a power of ten the
+difference falls in the decade below, so the 34-digit rounding of `exp(x)` is several units of the result. The worst
+argument in the sweep is `x = 2.386017967762821600159322524245570` at 4.43 units, and 6 of 10,000 arguments exceed 1 unit.
+The fix (2026-12-09) takes `e^x` in `Wide` from 0.5 up and subtracts there; the same sweep now gives worst 0.499999 and none above 0.5 (`sweep_decimal_functions.py --only expMinusOne`). Hand-over at 1.2 first left one argument (`-1.193213796`) at 0.500842, so it moved to 0.5. The fixture's ceiling is 0. `exp2` has no sweep of its
+own (it is not one of the twenty functions); its documented bound of 2 is inherited from `pow` and not separately measured.
+
+A whole-number power uses repeated squaring while every step is exact, which the decimal package reports
+through its status flags, and the logarithm otherwise. So `1.03^10` is exact and `1.0025^360` is the
+correctly rounded value. Repeated squaring alone doubles its first rounding error at every later squaring:
+over the first sweep's whole-number powers (an earlier, unreproducible run) it was up to 4,248 units off.
+
+The committed fixture (`Fixtures/decimalFunctions.json`, from
+`Scripts/reference-fixtures/generate_decimal_functions.py`) holds 2,267 cases placed where the implementation
+changes method, plus the worst arguments the sweeps found for each function. Its arguments are drawn by
+`decimal-sweep draws` from a fixed seed, so a regeneration writes the same file. The test's ceilings are the errors
+measured on that fixture, and a second test fails if a ceiling is looser than what is measured. Regenerating on
+2026-12-09, when the generator moved off Python's `random`, raised them: `exp` and `exp10` 1 (were 0), `expMinusOne`
+4 (was 1), `pow`, `root` and `tanh` 2 (were 1), `asinh` 5 (was 4).
+
+### `erf`, `erfc`, `gamma` and `logGamma` in decimal (2026-12-09)
+
+Twenty of the twenty-seven functions were computed in decimal here and seven (the trigonometric ones) were still
+in `Double` (the next section moved those; no function is `Double`-routed now). The four above were done next because the normal, t, chi-squared and beta families are built on them.
+
+**Why a second kernel.** `Fixed38` holds 38 digits after the point on `UInt128` and tops out near 3.4. `gamma`
+needs a product of up to 80 factors that reaches 10^118, results as large as 10^6144, and a `log Γ` near zero at
+1 and 2 whose absolute error has to be 10^-68 to give 34 digits of a value of 10^-34. So these four run in
+`Wide` (`Wide.swift`): a decimal floating-point number of 100 digits with an unbounded exponent, on a small
+base-10^9 integer type, `Natural`. Every operation drops the digits past the 100th; one rounding to 34 digits
+(or to a multiple of 10^-6176 for a subnormal) ends each function. `Fixed38` is unchanged except for two new
+series (below).
+
+| Function | Method (library followed) | Range |
+|---|---|---|
+| `erf` | the positive-sum Taylor form `2x/√π·e^(−x²)·Σ(2x²)ⁿ/(2n+1)!!` (Abramowitz and Stegun 7.1.6; mpmath's `mpf_erf` sums the alternating form at raised precision) | `|x| < 6`; `±1` past 9 |
+| `erf` | `1 − erfc` | 6 to 9 |
+| `erfc` | `1 − erf`, at 100 digits | below 6 (positive), and `1 + erf` for a negative argument |
+| `erfc` | the continued fraction `e^(−x²)/(√π·K)`, forward recurrence, stopped when two convergents agree to 102 digits (Abramowitz and Stegun 7.1.14; mpmath's `mpf_erfc` uses an asymptotic series here, which needs `x` near 15) | 6 to 120; zero from 119.23 (half the smallest subnormal) |
+| `gamma`, `logGamma` | mpmath's `mpf_gamma` (libmp/gammazeta.py): multiply the factors `x(x+1)…` up to 80, then Stirling's series with 40 coefficients (truncation error 3.5e-101 at 80, measured) | positive `x` |
+| `gamma` | the reflection formula `π / (sin(πx)·Γ(1−x))`, as `mpf_gamma` does, with `sin(πx)` reduced exactly modulo 2 and summed as a 100-digit Taylor series | negative `x`; zero for a non-integer below −5000 |
+| `gamma` | the exact product `(n−1)!` | a whole `x` up to 200 |
+| `logGamma` | Stirling alone (the series is dropped above 10^50, where it is below the last digit) | `x` up to 10^6140 |
+
+The exponential and logarithm `Wide` needs are an argument reduction by multiples of ln 10, a Taylor series on
+`r/1024` squared ten times, and Halley's iteration for the logarithm from `Double`'s. The constants (π, ln 10,
+2/√π, ln(2π)/2 and the 40 Stirling coefficients) are mpmath's at 110 digits, generated by
+`Scripts/reference-fixtures/generate_wide_constants.py`.
+
+**Measured.** The committed sweep (seed 20261209, 10,000 arguments each, mpmath at 120 digits) covers the whole
+domain: log-uniform and uniform magnitudes of both signs, within 9e-2 to 1e-33 of 1, 2 and the negative integers,
+(for `logGamma`) the neighbourhoods of five negative zeros of `log|Γ|` that mpmath's root finder located, subnormal arguments, `gamma`
+out to 2124.6 and `logGamma` out to 10^6140. Largest error, in units in the last place, as a decimal: **`erf` 0.499995,
+`erfc` 0.499944, `gamma` 0.499921, `logGamma` 0.499984.** Each is below one half, so every result compared was the
+correctly rounded one: no case was off by a unit. Results beyond the type's range were checked too: `gamma` overflows
+to infinity in 289 sampled arguments and is NaN in 39 (the poles), `erfc` and `gamma` round to zero in 661 and 566,
+`logGamma` is infinity at 25 poles and 8 results round to zero, and each of those matched mpmath. (The sweeps this
+section was first written from, of 15,000 to 71,600 arguments with Python's `random`, found the same: no case above
+one half; they cannot be rerun, so the figures above are the ones to cite.) The committed fixture has 140
+`erf`, 184 `erfc`, 398 `gamma` and 445 `logGamma` cases, placed either side of 6 and 80, within 1e-30 of 1, 2 and
+the negative integers, at the range ends, and at the arguments the sweeps found closest to a rounding boundary;
+all four ceilings are 0 and a second test fails if one is looser than measured.
+
+**Two measured mistakes on the way.** The first version took `sin(πx)` for the reflection from the 38-digit
+`Fixed38` series; the sweep found `gamma(-1287.47…)` one unit off and `logGamma(-2.4259…)` 1.3e-4 of a unit past
+correct rounding, which would grow without bound near a zero of `log|Γ|`. The reflection now sums the series in
+`Wide`. And the fixture's own `_rounded` needed to round a subnormal to a multiple of 10^-6176 rather than to 34
+digits, or `erfc` past 114 would have been judged against values with digits the type cannot hold.
+
+**What went into `Fixed38`.** `sineSeries` (`sin t / t` for `t ≤ π/2`) and `cosineSeries` (`cos t` for `t ≤ 1`),
+alternating series on `w = t²`, as general kernels like `hyperbolicSeries`; an internal `DecimalMath.sinPi` that
+reduces modulo 2 exactly, multiplies by π and calls the series; and `DecimalKernelTests` against
+`Fixtures/decimalKernels.json` (131 `sinPi`, 76 `sineSeries`, 75 `cosineSeries` cases; every one correctly rounded,
+so ceilings of 0). Nothing public changed. They were the groundwork for moving `sin` and `cos`; the trigonometric
+functions were then built on `Wide` instead (next section), so `sinPi` and the two series now have no production caller.
+
+### The trigonometric functions in decimal (2026-12-09)
+
+All seven (`sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `atan2`) and `exp2` are computed in `Wide` and rounded once
+to 34 digits. No `Real` function of `RealDecimal128` goes through `Double` any more; the `throughDouble` helper and
+the test that asserted a `Double`-routed `sin` printed at most 18 digits and differed from the true value are gone
+(replaced by one that asserts `sin(1)` is mpmath's 34-digit value).
+
+| Function | Method (library followed) | Range |
+|---|---|---|
+| `sin`, `cos`, `tan` | mpmath's `mpf_cos_sin` and `mod_pi2` (libmp/libelefun.py): reduce modulo π/2 with the constant carried to the argument's size, test the reduced value for lost digits, redo with more digits if it lost too many; then the Taylor series of the reduced value (the existing `sineTaylor`, and a new `cosineTaylor`) and the quadrant picks the signed sine or cosine. `tan` is one reduction and the quotient of the two in 100 digits | `|x| < 0.5` needs no reduction; the reduction is used from 0.5 to 9.99e6144 |
+| `atan` | mpmath's `mpf_atan` (above 1, `π/2 − atan(1/x)`), the series by the half-angle reduction of MPFR's algorithms document: `atan t = 2·atan(t/(1+√(1+t²)))` until below 0.05, then `t − t³/3 + …` | all |
+| `asin`, `acos` | mpmath's `mpf_asin`, `mpf_acos`: `asin x = 2·atan(x/(1+√(1−x²)))`, `acos x = 2·atan(√(1−x²)/(1+x))`; `1−x²` and `1+x` are exact in 100 digits for a 34-digit `x`, so nothing cancels near ±1 | `|x| ≤ 1`; NaN outside |
+| `atan2` | mpmath's `mpf_atan2` (the arctangent of the quotient, plus π for a negative `x`) with the quotient formed in `Wide`, whose exponent cannot overflow; all special values of IEEE 754 and C99 by a table test | all |
+| `exp2` | a whole `x` exactly (`2^n` by squaring, `2^-n` as `5^n·10^-n`, so the tie at `2^-50` rounds half to even); a fractional `x` as `e^(x·ln 2)` in 100 digits | `|x| ≤ 22000`; infinity and zero past it |
+
+**The reduction, and how many digits of π.** `WideTrigConstants.swift` stores 6,900 digits of 2/π (generated by
+`generate_wide_constants.py --trig`). The largest argument, 9.99e6144, has 6,145 digits before the point; the first
+attempt carries 140 guard digits beyond that and each retry 128 more, five attempts in all (6,797 digits at the
+top), and the rest is margin. An argument `a = M·10^e` is multiplied by the first `topExponent + guard` digits of 2/π
+as an exact integer (`Natural`); the digits above the point give the quadrant (only the residue mod 4 is kept) and
+the digits below are the fraction of a quarter turn, with absolute error under 10^-guard. A fraction of a half or
+more is replaced by `f − 1`. If the fraction has `z` leading zeros the remainder keeps `guard − z` digits, so an attempt
+is accepted only when `z ≤ guard − 106` (the 100 digits `Wide` carries, with 6 spare) and the reduction is otherwise
+redone with 128 more. An argument of ordinary size uses 140 digits of the constant, not 6,900. It returns NaN, not a
+guess, if five attempts are not enough, which no decimal128 reaches: the 6,145 exponents were scanned with exact
+integer arithmetic (`hardest_exponents` in the generator) and the nearest a 34-digit mantissa gets to a multiple of π/2 is
+1.3e-38 of a quarter turn, at e = 4639, which needs the second attempt.
+
+**Measured.** The committed sweep (seed 20261209, 10,000 arguments each, mpmath at 120 digits plus the argument's
+size) covers: tiny arguments down to 1e-6170; |x| < 0.5; 0.5 to 10; every decade up to 9.99e6144; short decimals;
+beside 0.5, beside odd multiples of π/4 and beside multiples of π/2 (k up to 1000 and up to 1e8); for the inverses
+the neighbourhoods of 0 and ±1 (as near as 1e-33) and of each point where the inverse tangent changes method; for
+`atan2` all four quadrants and ratios from 1e-12000 to 1e12000. `python sweep_decimal_functions.py` (no arguments):
+
+| Function | Cases | Worst error (ulp) | Above 0.5 | Above 1 | Worst argument |
+|---|---|---|---|---|---|
+| `sin` | 10,000 | 0.499984 | 0 | 0 | -2.878947510660085217441343649552762e+2438 |
+| `cos` | 10,000 | 0.499953 | 0 | 0 | 5242.372814091605718604594821454769 |
+| `tan` | 10,000 | 0.49996 | 0 | 0 | -17915335.80175178223076436634282610 |
+| `asin` | 9,512 (488 outside the domain, NaN) | 0.499994 | 0 | 0 | 0.7048783341656381198776951010976756 |
+| `acos` | 9,544 (451 NaN, 5 zero) | 0.499883 | 0 | 0 | -0.7071139441782409441272665426582371 |
+| `atan` | 10,000 | 0.499916 | 0 | 0 | 0.100427979791 |
+| `atan2` | 9,926 (74 underflow to zero) | 0.49996 | 0 | 0 | (-1.450696045295728458561290915548552, 3.416835049441061589942555381049760) |
+| `exp2` | 9,227 (709 overflow, 64 underflow) | 0.5 (a tie, `2^-50`, rounded half to even) | 0 | 0 | -50 |
+
+**The mpmath oracle at huge arguments.** It is right, if the argument is read exactly. The sweep script used to read
+every argument at 120 digits, and `mpf("9.99e6144")` at 120 digits is the nearest binary number of about 400 bits, which is
+off from the decimal by about 10^6024: every digit of its sine is the sine of a different number. The reference now
+reads the argument at 120 plus its own digit count before the point. Measured, for seven arguments between 3.14e100
+and 9.99e6144 (`sin`, `cos`, `tan`): the values at precision size+130, size+330 and size+700 agree to better than 10^-130
+relative, and `sin² + cos² − 1` is below 10^-6800 where nonzero. So mpmath's reduction is sound; the argument's
+conversion was the fault, and a fixed precision would have made every huge-argument case a false alarm.
+
+**Fixture.** `decimalFunctions.json` has 3,885 function cases (was 2,269): `sin`, `cos`, `tan` 334 each, `asin` 128,
+`acos` 125, `atan` 147, `atan2` 125, `exp2` 87. For `sin`, `cos` and `tan` it includes, at 19 chosen exponents from
+1e-33 to 1e6111 and at the six exponents where a mantissa gets nearest to a multiple of π/2, the three decimal128
+values nearest to a multiple of π/2, found from the continued fraction of `10^e·2/π` (no random draw). A test asserts the
+fixture exercises the retry: at least four of its arguments need a second attempt and none needs more than three. All
+ceilings are 0, and a second test fails if one is looser than measured.
+
+### Speed: `Double` against `RealDecimal128` (2026-12-09)
+
+`decimal-sweep bench` (`Sources/DecimalSweep/Benchmark.swift`) times the same operation on both types: the inputs are drawn
+by the sweep's documented rules from a literal seed (20261210, 64 rows per operation, a 34-digit numeral uniform on the
+range in `BenchOp.domains`), and each numeral is read as `RealDecimal128` and, once, outside the timed region, as `Double`
+(a test checks the two rows agree bit for bit). Each case is sized by a pilot pass to take about 50 ms per repetition, timed
+for 7 repetitions with `ContinuousClock`, and the minimum and median are reported in nanoseconds per call, with the
+loop-and-checksum overhead (an `identity` row of the same loop) subtracted. Every result is folded into a checksum, which is
+printed, so the work cannot be removed. It refuses to run in a debug build (exit 2) and prints its build configuration.
+The whole-calculation rows call the package's own generic `payment`, `presentValue`, `npv`, `irr`, `normalCDF` and
+`bondPrice` as a user does; all six accept `RealDecimal128`, so none was left out.
+
+- **Command:** `swift run -c release decimal-sweep bench` (three runs, one after another on a quiet machine).
+- **Machine:** Apple M1 Max, 10 logical cores, macOS 27.2.1 (26B131), `swift --version`: Apple Swift version 6.4.3
+  (swift-6.4.3-RELEASE), target arm64-apple-macosx27.2.0. **Timings vary by machine and toolchain**: an earlier set of three
+  runs under Xcode's 6.4.2 gave the same shape and ratios within a few percent for the decimal rows, but `Double`'s
+  `payment` and `presentValue` were 20 to 25% slower (68.6 and 39.5 ns), so read the ratios as orders of magnitude, not
+  constants. No test asserts a timing.
+- **Spread across the three runs:** the median relative spread (largest minus smallest of the three per-operation
+  minimums, over the smallest) is 1.5% for `RealDecimal128` and 1.6% for `Double` (rows over 1 ns); the largest is 3.9% for
+  `RealDecimal128` and 25.6% for `Double` (`logGamma`, whose `Double` time moved between 9 and 11 ns). The last column below
+  gives each ratio's range over the three runs. **The arithmetic ratios are not resolved:** a `Double` operation takes under
+  half a nanosecond, which is the size of the loop's own overhead being subtracted, so `add` read 16x in an earlier set of
+  three runs of the same code and 33x in these (the decimal time, 6 ns, did not move). Quote the decimal nanoseconds for
+  arithmetic, and read its ratio as tens to a hundred.
+
+**arithmetic**
+
+| Operation | `Double` ns/call | `RealDecimal128` ns/call | Ratio (run 1) | Ratio over 3 runs |
+|---|---:|---:|---:|---:|
+| add | 0.19 | 6.16 | 33x | 32–34x |
+| multiply | 0.17 | 15.8 | 94x | 86–94x |
+| divide | 0.26 | 27.9 | 108x | 106–108x |
+| sqrt | 0.19 | 22.3 | 115x | 111–128x |
+| hypot | 1.59 | 157.2 | 99x | 99–102x |
+
+**38-digit kernel functions**
+
+| Operation | `Double` ns/call | `RealDecimal128` ns/call | Ratio (run 1) | Ratio over 3 runs |
+|---|---:|---:|---:|---:|
+| exp | 2.31 | 1,970 | 854x | 845–864x |
+| expMinusOne | 2.66 | 1,558 | 586x | 574–588x |
+| log | 2.73 | 2,268 | 831x | 831–844x |
+| log(onePlus:) | 4.00 | 2,986 | 746x | 721–747x |
+| log2 | 2.69 | 2,307 | 857x | 856–857x |
+| log10 | 3.09 | 2,202 | 712x | 707–715x |
+| exp10 | 2.25 | 1,962 | 871x | 857–871x |
+| pow | 8.25 | 4,958 | 601x | 601–613x |
+| pow(x, 7) | 8.80 | 5,103 | 580x | 564–580x |
+| root(x, 3) | 2.36 | 5,113 | 2169x | 2113–2169x |
+| sinh | 3.51 | 1,607 | 457x | 449–461x |
+| cosh | 3.65 | 1,735 | 475x | 469–475x |
+| tanh | 3.92 | 2,134 | 544x | 529–544x |
+| asinh | 6.03 | 2,511 | 416x | 411–416x |
+| acosh | 4.52 | 2,415 | 534x | 528–535x |
+| atanh | 5.92 | 2,449 | 414x | 414–417x |
+
+**100-digit functions**
+
+| Operation | `Double` ns/call | `RealDecimal128` ns/call | Ratio (run 1) | Ratio over 3 runs |
+|---|---:|---:|---:|---:|
+| expMinusOne, x >= 0.5 | 2.71 | 39,224 | 14481x | 14265–14481x |
+| exp2 | 2.21 | 39,649 | 17923x | 17525–17923x |
+| erf | 10.9 | 166,137 | 15249x | 14998–15249x |
+| erfc | 10.4 | 175,116 | 16906x | 16752–16906x |
+| gamma | 25.4 | 223,889 | 8813x | 8635–8813x |
+| logGamma | 11.2 | 264,934 | 23746x | 23746–28721x |
+
+**trigonometric functions (100 digits)**
+
+| Operation | `Double` ns/call | `RealDecimal128` ns/call | Ratio (run 1) | Ratio over 3 runs |
+|---|---:|---:|---:|---:|
+| sin | 2.90 | 87,696 | 30196x | 29481–30196x |
+| cos | 2.87 | 87,649 | 30561x | 30356–30561x |
+| tan | 4.44 | 93,791 | 21121x | 20809–21121x |
+| sin, x about 1e20 | 6.02 | 87,564 | 14543x | 14322–14543x |
+| asin | 3.71 | 100,380 | 27050x | 26348–27050x |
+| acos | 3.49 | 121,285 | 34767x | 33280–34767x |
+| atan | 3.92 | 95,152 | 24282x | 24123–24334x |
+| atan2 | 5.81 | 103,948 | 17886x | 17886–18322x |
+
+**whole calculations**
+
+| Operation | `Double` ns/call | `RealDecimal128` ns/call | Ratio (run 1) | Ratio over 3 runs |
+|---|---:|---:|---:|---:|
+| payment, 360 periods | 56.9 | 3,589 | 63x | 63–64x |
+| presentValue, 10 periods | 33.2 | 3,661 | 110x | 110–110x |
+| npv, 20 cash flows | 3468 | 61,705 | 18x | 18–18x |
+| irr, 20 cash flows | 32497 | 611,247 | 19x | 19–19x |
+| normalCDF | 11.7 | 138,000 | 11798x | 11641–11868x |
+| bondPrice, 10 years semiannual | 6432 | 62,879 | 9.8x | 9.7–9.8x |
+
+**What it says.** Arithmetic (`+ − × ÷`, `sqrt`) takes 6 to 28 nanoseconds, tens to a hundred times `Double`'s: a 34-digit
+decimal against a hardware instruction. The sixteen 38-digit kernel functions cost 400 to 800 times (one to five microseconds), `root` 2,000 times
+because `Double`'s is a single libm call. The 100-digit functions are the expensive ones: 40 microseconds (`exp2`, and
+`expMinusOne` from 0.5) to 260 microseconds (`logGamma`), 9,000 to 28,000 times `Double`, because `Wide` is arrays of
+base-10^9 limbs on the heap with one allocation per operation. The seven trigonometric functions take 85 to 120
+microseconds (about 30,000 times `sin` in `Double`); an argument near 1e20 costs the same as one near 1, because the
+reduction uses only as many digits of 2/π as the exponent needs. Through the package's own functions the gap narrows,
+because the arithmetic around a function is cheap: `npv` and `irr` (arithmetic and `pow`) are 18 and 19 times, `payment` and
+`presentValue` (one `pow`) 63 and 110 times, `bondPrice` (twenty-one `pow`) 9.8 times, and `normalCDF`, which is one
+`erf`, 11,800 times (138 microseconds a call). Nothing here is tuned: the `Wide` functions are the obvious place to gain.
+
+### Solvers and special functions in decimal: measured before the fix (2026-12-09)
+
+The generic algorithms under the t, F, chi-squared, beta and gamma CDFs, their inverses and both
+yield-to-maturity solvers had tolerances and iteration caps written for `Double`. The survey that named
+them was by reading; this section is the measurement. **Command:** `Scripts/reference-fixtures/sweep_decimal_solvers.py`
+(no arguments; `mpmath==1.4.1` at 120 digits; a Swift 6.4 toolchain first on `PATH`). The arguments come from
+`decimal-sweep sweep <solver> 20261211 <count>` (`Sources/DecimalSweep/SolverCases.swift`; each solver draws a stream
+of its own, so the elementary functions' tables are unmoved), and the script draws nothing. Oracles: mpmath
+`betainc(a, b, 0, x, regularized=True)` and `gammainc(a, 0, x, regularized=True)`; for the inverses the root of the
+forward function by Newton's method at 120 digits, started from the answer and checked (residual under 1e-100 p, root
+within 1e-3 of the answer); for a yield the root of the exact price equation on the cash flows and year fractions the
+sweep printed, so the equation is the one the solver saw. Each case prices at a drawn yield and asks for it back, but the
+oracle is the equation's root, not the drawn yield, so the 34-digit rounding of the price is not counted against the solver.
+
+BEFORE, current code, `RealDecimal128` (worst over every region; relative error is `|got - exact| / |exact|`; "tail" is the
+relative error of `1 - result` where the result exceeds one half and its complement exceeds 1e-20):
+
+| Solver (cases) | Worst error, ulps of the result | Worst relative error | Digits right | Failed |
+|---|---:|---:|---:|---:|
+| `regularizedIncompleteBeta` (1,200) | 1.8e18 | 2.3e-16 | 15.65 | 0 |
+| `regularizedLowerIncompleteGamma` (1,200) | 1.8e18 | 2.9e-16 | 15.53 | 0 |
+| `inverseRegularizedIncompleteBeta` (400) | 8.1e16 | 1.1e-17 | 16.97 | 0 |
+| `inverseRegularizedLowerIncompleteGamma` (400) | 2.9e17 | 1.5e-16 | 15.83 | 0 |
+| `Bond.yieldToMaturity` (400) | 1.2e28 | 3.0e-6 | 5.52 | 0 |
+| `AmortizingBond.yieldToMaturity` (400) | 5.6e28 | 5.0e-5 | 4.30 | 0 |
+
+Region by region (digits right): beta 15.65 to 20.55 (the Student t shapes, `a = nu/2, b = 1/2`, are worst; the
+small-result left tail is best); gamma 15.53 to 18.49; inverse beta 16.97 to 18.83; inverse gamma 15.83 to 17.43, and 30.5 for
+the small-shape region, where the root is below 1e-80. Upper-tail complements: beta 1.7e-15, gamma 1.3e-15 relative.
+A yield is right to 6.4 digits at best (2 to 30 years) and to 4.3 worst (a 5 to 30 year bond at a yield under 0.5%).
+No call threw; **iterations are not reported**, because the solvers' loops are private and exposing a count would change
+a public signature; the time is the price instead (below).
+
+Speed, before (`swift run -c release decimal-sweep bench --only incompleteBeta,incompleteGamma,inverseBeta,inverseGamma,bondYield,amortizingYield`,
+three runs; the minimum of the three runs' minimums, ns per call, loop overhead subtracted; the range over runs was under 1.5%):
+
+| Operation | `Double` | `RealDecimal128` | Ratio |
+|---|---:|---:|---:|
+| `regularizedIncompleteBeta`, a, b in 1 to 20 | 2,179 | 785,403 | 360x |
+| `regularizedLowerIncompleteGamma`, a in 1 to 50 | 2,028 | 263,333 | 130x |
+| `inverseRegularizedIncompleteBeta` | 29,344 | 7,611,671 | 259x |
+| `inverseRegularizedLowerIncompleteGamma` | 22,199 | 3,133,610 | 141x |
+| `Bond.yieldToMaturity`, 10 years semiannual (price at a yield, then solve) | 1,011,768 | 1,725,571 | 1.7x |
+| `AmortizingBond.yieldToMaturity`, 10 annual instalments | 2,619,841 | 3,589,828 | 1.4x |
+
+#### `Double`, measured the same way (BEFORE any of these fixes)
+
+The brief asked that `Double` keep or improve its accuracy, so the same draws are evaluated in `Double`
+(`sweep_decimal_solvers.py --double`, which runs `decimal-sweep sweep <name>Double`: the identical arguments, each the nearest `Double` to the
+drawn numeral, printed as exact bit patterns so the oracle reads what the function saw; error in ulps of a 53-bit significand). It was run
+on the code of the first commit of this series (the unfixed library). "Skipped" cases are probabilities that round to 1 in `Double` (`1 - 1e-17`), which the
+solver rightly refuses as invalid input.
+
+| Solver, `Double`, BEFORE | Cases | Worst error, ulps | Worst relative error | Digits right |
+|---|---:|---:|---:|---:|
+| `regularizedIncompleteBeta` | 1,200 | 2.6e3 | 3.5e-13 | 12.46 |
+| `regularizedLowerIncompleteGamma` | 1,200 | 1.9e3 | 2.4e-13 | 12.63 |
+| `inverseRegularizedIncompleteBeta` | 380 (19 skipped) | 1.1e6 | 2.0e-10 | 9.70 |
+| `inverseRegularizedLowerIncompleteGamma` | 367 (32 skipped) | 5.6e12 | 9.3e-4 | 3.03 |
+| `Bond.yieldToMaturity` | 400 | 1.4e10 | 3.0e-6 | 5.52 |
+| `AmortizingBond.yieldToMaturity` | 400 | 2.6e11 | 5.0e-5 | 4.30 |
+
+Two things this shows that the decimal table did not. First, `Double`'s special functions are good to 12.5 to 12.6 digits here, not 16, in the regions with shapes in the hundreds
+(the log-space prefactor again: a quantity of a few hundred formed to 16 digits). Second, the two inverses return **wrong values silently** in `Double`: one beta case (`p = 1 - 2.7e-14`, `a = 2.8`, `b = 0.61`) and one gamma case (`p = 4.0e-8`, `a = 0.020`) return a value
+more than 1e-3 away from the root (the script prints them as anomalies, `no trustworthy oracle value`), and the gamma inverse's worst relative error among those it did resolve is 9.3e-4.
+
+#### After: `regularizedIncompleteBeta` and `regularizedLowerIncompleteGamma` (commit 2)
+
+**What was wrong.** Each expansion stopped at a tolerance of `powerOfTwo(-52)` (2.2e-16, `Double`'s epsilon, whatever `T` is)
+and at the literal 200 terms. In decimal, 15.5 to 16.3 digits. The cap is also a silent hazard in `Double`: for `P(3000, 3000)`
+the series needs 466 terms for 16 digits and the old code returned its 200-term sum, a probability wrong in the third
+digit (the new test `IncompleteFunctionConvergenceTests` fails on the old code for this reason; the continued fraction for `I_x(a, b)` was less sensitive,
+and the beta cases there pass before and after).
+
+**What changed.** The tolerance is `T.ulpOfOne` (identical to `powerOfTwo(-52)` for `Double`, so `Double` stops where it did); the
+tiny-denominator guard is `ulpOfOne²`; the cap is `(200 + 16 sqrt(shape)) × ceil(bits of T / 52)`
+(`iterationBudget.swift`: 360 up to a shape of 100 in `Double`, 1,080 in `RealDecimal128`, and the square-root growth
+beyond, clamped at ten million). The growth is the series' own: its terms fall like `exp(-n²/2a)`, so `10^-D` takes
+`sqrt(2 a D ln 10)` terms, `8.6 sqrt(a)` at 16 digits and `12.5 sqrt(a)` at 34, against the budget's 16 and 48. Running into the cap
+no longer returns the partial value: `regularizedIncompleteBeta` throws `BusinessMathError.calculationFailed` naming the function, and
+`regularizedLowerIncompleteGamma` and `regularizedUpperIncompleteGamma` return NaN (their existing convention for an unanswerable call). Nothing
+else changed: **no remedy was needed for slow convergence in decimal.** The beta's continued fraction already works on the smaller of the two
+tails by the symmetry `I_x(a, b) = 1 - I_{1-x}(b, a)` at `x > (a+1)/(a+b+2)`, and the gamma already switches between series
+and continued fraction at `x = a + 1`; both are the method of Numerical Recipes (§6.2 `gser`/`gcf`, §6.4 `betacf`/`betai`). Boost's `ibeta` and `gamma_p`
+use more expansions (and a Lanczos approximation for the prefactor); they were not followed, and the table says why that was not needed.
+
+AFTER, `RealDecimal128`, same seed and arguments as BEFORE (`sweep_decimal_solvers.py`; "ulps" are of the result):
+
+| Solver (cases) | Worst error, ulps | Worst relative error | Digits right | Failed | Before |
+|---|---:|---:|---:|---:|---:|
+| `regularizedIncompleteBeta` (1,200) | 1.0e4 | 1.1e-30 | 29.95 | 0 | 15.65 |
+| `regularizedLowerIncompleteGamma` (1,200) | 2.0e3 | 4.6e-31 | 30.34 | 0 | 15.53 |
+
+By region, digits right (before in brackets): beta 31.7 for a, b under 10 (16.3), 30.1 for shapes of 10 to 200 near the mean (16.4), 30.8 in the
+left tail (19.4), 33.6 in the right tail (20.6), 30.0 for Student t shapes (15.7), 31.0 for shapes under 0.5 (16.3); gamma 31.9 (16.3), 30.3 (15.5), 30.9 (16.3), 34.2 (18.5), 30.9 for
+chi-squared shapes (15.7), 30.8 at the hand-over (15.6). **Nothing reaches 34 digits, and the reason is measured, not guessed:** the worst regions are the ones with the largest shapes and
+the smallest `x`, where the log-space prefactor `a log x + b log(1-x) - log B(a, b)` (or `a log x - x - log Γ(a)`) is a quantity of a few hundred formed from
+correctly rounded 34-digit logarithms, and an error of one unit in the last place of a quantity of size `M` is `M × 1e-34` relative in the result: 1e-31 at `M` of 1,000. The fixture adds shapes of 100,000, where that is 9.5e-28. A fix would form the prefactor with
+guard digits (as `erf` and `gamma` here do in `Wide`) or by Boost's Lanczos-based power terms; not done. The upper-tail complement of a result near one
+(`1 - result`) is limited by the rounding of the result itself (`1e-34 / (1 - result)`: 1e-15 when `1 - result` is 1e-19), not by the algorithm; `regularizedUpperIncompleteGamma` is
+the function to call for it, and the beta has no counterpart (call it with the arguments swapped).
+
+#### After: the two inverse solvers (commit 4)
+
+**What was wrong.** `inverseRegularizedIncompleteBeta` and `inverseRegularizedLowerIncompleteGamma` accepted a step of four units in the last
+place (`4 × ulpOfOne`) and otherwise kept going, up to `bisectionStepsToFullPrecision`, which for a decimal type is about 49,000. The forward function
+under them was good to 16 digits in decimal, so the step never fell below `4e-33` and the loop's only exit was the bracket collapsing; they returned the
+last iterate silently when the cap came first. (BEFORE, the answers were 15.8 to 17.0 digits, the forward function's accuracy, and no call hit the cap
+in the sweep. The stall is the *consequence* of the forward fix, so the stopping rule had to move with it: with the forward functions at 30 digits and the old rule,
+the step noise is 1e-31 against a tolerance of 4e-33, and the loop would have run to its cap.)
+
+**What changed.** The strict test is kept. Added: once a step is under `1024 × ulpOfOne` of `x` and is not less than half the previous step, the iteration is at the noise floor of
+the forward function and the candidate is returned. (A quadratically convergent step shrinks far faster than by half.) After a bisection the previous step is reset to infinity,
+so a bisection never counts as noise. Running into the cap, or finding no upper bracket, throws `BusinessMathError.calculationFailed` naming the function; before, it returned the last iterate. The cap is unchanged: it is what
+bisection needs to close a bracket that spans the exponent range, and a root of 1e-3000 (small shape, tiny `p`) genuinely needs it; no case swept reached it (none threw). The rule
+is this code's own. Boost's `ibeta_inv` and `gamma_p_inv` stop Halley by a digit count and raise an evaluation error past an iteration limit, which is the
+failure policy followed; Numerical Recipes (`invbetai`, `invgammp`) iterate to a fixed tolerance near 1e-8, which is not an option at 34 digits.
+
+AFTER, `RealDecimal128`, same seed and arguments (`sweep_decimal_solvers.py`):
+
+| Solver (cases) | Worst error, ulps of `x` | Worst relative error | Digits right | Failed | Before |
+|---|---:|---:|---:|---:|---:|
+| `inverseRegularizedIncompleteBeta` (400) | 170 | 4.8e-32 | 31.32 | 0 | 16.97 |
+| `inverseRegularizedLowerIncompleteGamma` (400) | 2.9e3 | 3.5e-31 | 30.46 | 0 | 15.83 |
+
+By region (before in brackets): inverse beta 31.5 central (17.0), 32.0 lower tail (18.8), 33.3 upper tail (18.8), 32.4 Student t shapes (17.2), 31.3 for shapes 20 to 100 (17.6); inverse gamma
+32.3 central (15.8), 31.7 lower tail (17.4), 32.8 upper tail (17.2), 31.4 for shapes 20 to 200 (16.6), 30.5 for shapes under 0.2 (30.5 before: unchanged, the one region the old rule already resolved). The inverse is as good as, or a little better than, the forward function it calls (30 digits); its error was not decomposed further, so no reason is claimed for the difference.
+
+
+**, AFTER** (same draws, `--double`; before in brackets): inverse gamma 13.19 digits worst (3.03), the lower-tail region 14.15 (13.66), and **3 of the 80 small-shape cases now throw `calculationFailed` instead of returning a value** (one of them was more than 1e-3 from the root before, and the worst before, 9.3e-4, is gone); inverse beta **unchanged**: 9.70 worst (the lower tail, `p` down to 1e-25: 2.0e-10 relative) and the same one case more than 1e-3 from the root as before. The beta inverse's Double lower-tail error and its one wrong case are **not fixed by this work and not explained**; the stopping rule does not touch them (the digits are identical before and after), so the cause is elsewhere in the function or in the forward function at extreme `x`, and should be a separate task.
+
+
+**`Double`, AFTER** (same draws, `--double`; before in brackets): inverse gamma 13.19 digits worst (3.03), the lower-tail region 14.15 (13.66), and **3 of the 80 small-shape cases now throw `calculationFailed` instead of returning a value** (one of them was more than 1e-3 from the root before, and the worst before, 9.3e-4, is gone); inverse beta **unchanged**: 9.70 worst (the lower tail, `p` down to 1e-25: 2.0e-10 relative) and the same one case more than 1e-3 from the root as before. The beta inverse's `Double` lower-tail error and its one wrong case are **not fixed by this work and not explained**; the stopping rule does not touch them (the digits are identical before and after), so the cause is elsewhere in the function or in the forward function at extreme `x`, and should be a separate task.
+
+#### After: `Bond.yieldToMaturity` and `AmortizingBond.yieldToMaturity` (commit 5 of 5)
+
+**What was wrong.** Newton's method stopped when `|price(y) - target| < 1/10000`, an absolute residual in currency units for a function that returns a
+rate. For a price near 1,000 that is a relative price error of 1e-7 and, through the duration, a yield right to 5 to 7 digits in `Double` and in decimal
+alike (BEFORE: 5.5 and 4.3 digits worst, in both types). It is also not scale-invariant: with a face value of 1e12 the test cannot be met and the function
+**throws `failedToConverge`**, which `YieldToMaturityPrecisionTests.scaleInvariance` shows on the old code. `irr` had the same defect and the same cure (commit `c6c28ba2`).
+
+**What changed.** `solveYieldToMaturity` (one function, replacing two copies) stops when the Newton correction `(price(y) - target) / (-price(y) × modifiedDuration)` is at most
+`sqrt(T.ulpOfOne) × max(|y|, sqrt(T.ulpOfOne))`, tested after the step, so the corrected value is returned. The correction has the price's units in numerator and denominator, so it
+does not care whether the face value is 1,000 or 1e12; it is relative to the yield; and because Newton squares its error, a correction under the square root of the precision leaves the corrected
+yield at the precision itself. An exact price match returns immediately; a non-finite correction (a NaN price, a zero derivative) throws `failedToConverge`; 100 iterations without convergence still throws it. A step that would make the
+yield negative is still moved to 0.001, as before, and convergence is not declared on a moved step (new: otherwise a yield within 1e-16 of zero could return 0.001). Negative yields remain unsupported.
+
+AFTER, `RealDecimal128` (400 cases each; before in brackets):
+
+| Solver | Worst error, ulps | Worst relative error | Digits right |
+|---|---:|---:|---:|
+| `Bond.yieldToMaturity` | 5.4e4 (1.2e28) | 1.2e-29 (3.0e-6) | 28.91 (5.52) |
+| `AmortizingBond.yieldToMaturity` | 7.9e3 (5.6e28) | 4.8e-30 (5.0e-5) | 29.32 (4.30) |
+
+By region, digits right: bond 30.1 (2 to 30 years, yield 0.5% to 12%), 30.4 (1 to 3 years), 31.5 (yield 12% to 60%), 28.9 (yield 0.01% to 0.5%, 5 to 30 years); amortizing 31.4, 31.4, 32.3, 29.3. In `Double`: bond 11.81 worst (13.05, 13.26, 14.12, 11.81), amortizing
+12.32 (13.92, 13.77, 14.74, 12.32), from 5.52 and 4.30. **Neither reaches the type's digits.** The relative error grows as the yield falls, and the worst relative error times the largest yield in the region (0.005) bounds the absolute error of the yield at 6e-32 in decimal and 8e-15 in `Double`. That is consistent with the price function, not the stopping rule, being the limit: `price(yield:)` is a sum of up to 360 `pow` calls each rounded, and the duration divides that error into the yield. This was not separately demonstrated (the price's own error was not swept). The oracle solves the exact equation on the cash flows and year fractions
+the bond printed, so the 34-digit rounding of the price is not charged to the solver. If the price is the limit, tightening the rule would not help; the price would have to be computed with guard digits.
+
+**What this costs.** More Newton steps (the old rule stopped at 1e-7; the new one runs to 1e-16 or 1e-33), and each step is a price and a duration, each a full pass over the cash flows. Measured by `decimal-sweep bench` (the
+bond is priced at a drawn yield and the yield asked back; 10 years, semiannual, or ten annual instalments):
+
+| Operation (ns per call, minimum of three runs) | `Double` before | `Double` after | `RealDecimal128` before | `RealDecimal128` after |
+|---|---:|---:|---:|---:|
+| `Bond.yieldToMaturity` | 1,011,768 | 1,253,162 (+24%) | 1,725,571 | 2,598,817 (+51%) |
+| `AmortizingBond.yieldToMaturity` | 2,619,841 | 3,322,682 (+27%) | 3,585,578 | 5,611,420 (+56%) |
+
+A `Double` call is a millisecond and a decimal call only 1.7 times that, which says most of the time is not in the arithmetic of the type (the schedule is rebuilt from `Date`s at every price); that was not profiled.
+
+### Speed of the solver rows, before and after (`decimal-sweep bench --only incompleteBeta,incompleteGamma,inverseBeta,inverseGamma,bondYield,amortizingYield`; ns per call, minimum of three runs, run-to-run spread under 2% except where noted)
+
+| Operation | `Double` before | `Double` after | `RealDecimal128` before | `RealDecimal128` after |
+|---|---:|---:|---:|---:|
+| `regularizedIncompleteBeta` | 2,179 | 2,344 (+7.6%) | 785,403 | 818,082 (+4.2%) |
+| `regularizedLowerIncompleteGamma` | 2,028 | 2,141 (+5.6%) | 263,333 | 274,173 (+4.1%) |
+| `inverseRegularizedIncompleteBeta` | 29,344 | 31,305 (+6.7%) | 7,611,671 | 8,933,470 (+17%) |
+| `inverseRegularizedLowerIncompleteGamma` | 22,199 | 22,698 (+2.2%) | 3,133,610 | 2,994,061 (-4.5%) |
+
+The +4 to +8% on the kernels is not the tolerance (the same loop, the same count in `Double`) but the per-call work of the new cap; a first version computed the cap with logarithms and a search and cost 17%, so the cap is a comparison for shapes up to 100. The beta inverse's forward function is itself 4% slower in decimal, and the rest of its +17% is not decomposed; the gamma inverse is faster in decimal and the reason was not looked into. No iteration counts are reported: the solvers' loops are private, and exposing a count would change a signature.
+
+### What is not done
+
+- **Not all correctly rounded.** IEEE 754 recommends correct rounding. `erf`, `erfc`, `gamma`, `logGamma`, `exp2`, `expMinusOne`
+  (from 0.5) and the seven trigonometric functions are correctly rounded in every sampled argument (a sample is not a proof); the sixteen older functions are within
+  1 to 5 units in the last place. IEEEDecimal's requirement of full conformance is not met by this module.
+- **Accuracy elsewhere in the package** (statistics, simulation, optimisation, solvers other than `irr`) is
+  unmeasured in decimal.
+

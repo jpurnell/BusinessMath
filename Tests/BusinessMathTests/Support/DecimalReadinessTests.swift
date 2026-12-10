@@ -175,10 +175,14 @@ struct DecimalReadinessTests {
 	/// factor of about 3.3, which the slack cannot hide.
 	static func stepBoundsCoverTheRange<T: Real & Sendable & Codable>(_ type: T.Type) -> [String] {
 		var problems: [String] = []
-		let top: Double = Foundation.log2(approximateDouble(of: T.greatestFiniteMagnitude))
-		let bottom: Double = Foundation.log2(approximateDouble(of: T.leastNormalMagnitude))
-		let precision: Double = -Foundation.log2(approximateDouble(of: T.ulpOfOne))
-		let needed: Double = (top - bottom) + precision
+		// Counted from exponents in the type's own radix, not by reading the extremes as
+		// `Double`: a 128-bit decimal reaches 1e6144, which `Double` reads as infinity.
+		let bitsPerRadixDigit: Double = Foundation.log2(Double(T.radix))
+		let topDigits: Int = Int(T.greatestFiniteMagnitude.exponent) + 1
+		let bottomDigits: Int = Int(T.leastNormalMagnitude.exponent)
+		let precisionDigits: Int = -Int(T.ulpOfOne.exponent)
+		let spanDigits: Int = topDigits - bottomDigits + precisionDigits
+		let needed: Double = Double(spanDigits) * bitsPerRadixDigit
 		let steps: Int = bisectionStepsToFullPrecision(of: T.self)
 		let available: Double = Double(steps)
 		let floor: Double = needed.rounded(.down) - 2

@@ -1,0 +1,135 @@
+//
+//  DecimalSweepCommand.swift
+//  DecimalSweep
+//
+//  Created by Justin Purnell on 2026-12-09.
+//
+
+import BusinessMathDecimal
+import Foundation
+
+/// The `decimal-sweep` command line.
+///
+/// ```
+/// decimal-sweep sweep <function> <seed> <count>
+/// decimal-sweep strata <function>
+/// decimal-sweep draws <seed>
+/// decimal-sweep bench [--quick] [--only name,name]
+/// ```
+///
+/// `sweep` prints `count` lines, `function argument... result`, for arguments drawn from the
+/// function's regions (see ``SweepCases``). Same function, seed and count: byte-identical
+/// output on every run and every toolchain, because every draw is a documented function of
+/// `Xoshiro256StarStar`'s raw output (see ``SweepDraws``).
+///
+/// `draws` is a draw server for Python's fixture generator, so that script draws nothing
+/// itself. It reads one request per line from standard input and prints one answer per line:
+/// `integer LOW HIGH`, `coin` (0 or 1), `digits N` and `fraction N`. Its stream is labelled
+/// `fixture`.
+///
+/// `bench` times `Double` against `RealDecimal128` (see ``Benchmark``) and refuses to run in a debug
+/// build: `swift run -c release decimal-sweep bench`.
+@available(anyAppleOS 26.0, *)
+enum DecimalSweepCommand {
+	/// Runs the command; returns the process exit code.
+	///
+	/// - Parameters:
+	///   - arguments: The command-line arguments after the program name.
+	///   - input: Where `draws` reads its requests from, one line at a time.
+	///   - output: Where lines are written.
+	static func run(
+		arguments: [String],
+		input: () -> String?,
+		output: (String) -> Void
+	) -> Int32 {
+		guard let command = arguments.first else {
+			output(usage)
+			return 2
+		}
+		switch command {
+		case "sweep":
+			return sweep(Array(arguments.dropFirst()), output: output)
+		case "strata":
+			guard arguments.count == 2 else { output(usage); return 2 }
+			let regions = SolverCases.isKnown(arguments[1])
+				? SolverCases.strata(for: SolverCases.baseName(arguments[1])) : SweepCases.strata(for: arguments[1])
+			guard !regions.isEmpty else { output(usage); return 2 }
+			for region in regions { output(region.label) }
+			return 0
+		case "draws":
+			return serve(Array(arguments.dropFirst()), input: input, output: output)
+		case "bench":
+			return Benchmark.run(arguments: Array(arguments.dropFirst()), output: output)
+		default:
+			output(usage)
+			return 2
+		}
+	}
+
+	/// The usage text.
+	static let usage = """
+		usage: decimal-sweep sweep <function> <seed> <count>
+		       decimal-sweep strata <function>
+		       decimal-sweep draws <seed>
+		       decimal-sweep bench [--quick] [--only name,name]   (release builds only)
+		functions: \(SweepCases.functionNames.joined(separator: " "))
+		solvers: \(SolverCases.functionNames.joined(separator: " "))  (add Double to a name to evaluate in Double)
+		"""
+
+	private static func sweep(_ arguments: [String], output: (String) -> Void) -> Int32 {
+		guard arguments.count == 3, let seed = UInt64(arguments[1]), let count = Int(arguments[2]),
+			count >= 0 else {
+			output(usage)
+			return 2
+		}
+		let drawn = SolverCases.isKnown(arguments[0])
+			? SolverCases.lines(function: arguments[0], seed: seed, count: count)
+			: SweepCases.lines(function: arguments[0], seed: seed, count: count)
+		guard let lines = drawn else {
+			output("unknown function or unparseable argument: \(arguments[0])")
+			return 2
+		}
+		for line in lines { output(line) }
+		return 0
+	}
+
+	private static func serve(
+		_ arguments: [String],
+		input: () -> String?,
+		output: (String) -> Void
+	) -> Int32 {
+		guard arguments.count == 1, let seed = UInt64(arguments[0]) else {
+			output(usage)
+			return 2
+		}
+		var draws = SweepDraws(seed: seed, label: "fixture")
+		while let line = input() {
+			let parts = line.split(separator: " ").map(String.init)
+			switch (parts.first, parts.count) {
+			case ("integer", 3):
+				guard let low = Int(parts[1]), let high = Int(parts[2]), low <= high else {
+					output("error")
+					continue
+				}
+				output(String(draws.integer(in: low...high)))
+			case ("coin", 1):
+				output(draws.coin() ? "1" : "0")
+			case ("digits", 2):
+				guard let count = Int(parts[1]), count > 0 else {
+					output("error")
+					continue
+				}
+				output(draws.digits(count))
+			case ("fraction", 2):
+				guard let count = Int(parts[1]), count >= 0 else {
+					output("error")
+					continue
+				}
+				output(draws.fraction(digits: count))
+			default:
+				output("error")
+			}
+		}
+		return 0
+	}
+}

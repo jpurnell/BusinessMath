@@ -15,7 +15,8 @@ struct ConstrainedDriverTests {
 	// MARK: - Clamping Tests
 
 	@Test("Clamped driver enforces minimum")
-	func clampedEnforcesMinimum() {
+	func clampedEnforcesMinimum() throws {
+		var generator = Xoshiro256StarStar(seed: 2026120930)
 		// Base driver that can go negative
 		let base = ProbabilisticDriver<Double>.normal(name: "Value", mean: 10.0, stdDev: 20.0)
 		let clamped = base.clamped(min: 0.0)
@@ -24,33 +25,35 @@ struct ConstrainedDriverTests {
 
 		// Sample many times - should never be negative
 		for _ in 0..<1000 {
-			let value = clamped.sample(for: period)
+			let value = try clamped.sample(for: period, using: &generator)
 			#expect(value >= 0.0, "Value should never be negative")
 		}
 	}
 
 	@Test("Clamped driver enforces maximum")
-	func clampedEnforcesMaximum() {
+	func clampedEnforcesMaximum() throws {
+		var generator = Xoshiro256StarStar(seed: 2026120931)
 		let base = ProbabilisticDriver<Double>.normal(name: "Value", mean: 100.0, stdDev: 50.0)
 		let clamped = base.clamped(max: 150.0)
 
 		let period = Period.month(year: 2025, month: 1)
 
 		for _ in 0..<1000 {
-			let value = clamped.sample(for: period)
+			let value = try clamped.sample(for: period, using: &generator)
 			#expect(value <= 150.0, "Value should never exceed maximum")
 		}
 	}
 
 	@Test("Clamped driver enforces both min and max")
-	func clampedEnforcesBothBounds() {
+	func clampedEnforcesBothBounds() throws {
+		var generator = Xoshiro256StarStar(seed: 2026120932)
 		let base = ProbabilisticDriver<Double>.normal(name: "Utilization", mean: 0.5, stdDev: 0.3)
 		let clamped = base.clamped(min: 0.0, max: 1.0)
 
 		let period = Period.month(year: 2025, month: 1)
 
 		for _ in 0..<1000 {
-			let value = clamped.sample(for: period)
+			let value = try clamped.sample(for: period, using: &generator)
 			#expect(value >= 0.0 && value <= 1.0, "Value should be in [0, 1]")
 		}
 	}
@@ -63,12 +66,14 @@ struct ConstrainedDriverTests {
 
 		let periods = [Period.month(year: 2025, month: 1)]
 		let projection = DriverProjection(driver: clamped, periods: periods)
-		let results = projection.projectMonteCarlo(iterations: 10_000)
+		let results = try projection.projectMonteCarlo(iterations: 10_000, seed: 2026120933)
 
 		let stats = try #require(results.statistics[periods[0]])
 
-		// Mean should be positive (not 0) due to clamping
-		#expect(stats.mean > 1.0, "Clamped mean should be biased positive")
+		// Mean of max(0, X) for X ~ N(0, 10) is sigma / sqrt(2 pi) = 3.9894, and its per-draw
+		// sd is sigma * sqrt(1/2 - 1/(2 pi)) = 5.838; the old `> 1.0` floor was 50 standard
+		// errors from the truth and would have passed a driver clamped at any positive value.
+		#expect(meanIsNear(stats.mean, 3.9894, perDrawSD: 5.838, draws: 10_000), "clamped mean")
 
 		// Minimum should be exactly 0
 		#expect(stats.min >= 0.0, "Minimum should be non-negative")
@@ -80,14 +85,15 @@ struct ConstrainedDriverTests {
 	// MARK: - Positive Tests
 
 	@Test("Positive driver ensures non-negative values")
-	func positiveEnforcesNonNegative() {
+	func positiveEnforcesNonNegative() throws {
+		var generator = Xoshiro256StarStar(seed: 2026120934)
 		let base = ProbabilisticDriver<Double>.normal(name: "Price", mean: 100.0, stdDev: 150.0)
 		let positive = base.positive()
 
 		let period = Period.month(year: 2025, month: 1)
 
 		for _ in 0..<1000 {
-			let value = positive.sample(for: period)
+			let value = try positive.sample(for: period, using: &generator)
 			#expect(value >= 0.0, "Positive driver should never be negative")
 		}
 	}
@@ -95,14 +101,15 @@ struct ConstrainedDriverTests {
 	// MARK: - Rounding Tests
 
 	@Test("Rounded driver produces integers")
-	func roundedProducesIntegers() {
+	func roundedProducesIntegers() throws {
+		var generator = Xoshiro256StarStar(seed: 2026120935)
 		let base = ProbabilisticDriver<Double>.normal(name: "Headcount", mean: 50.0, stdDev: 5.0)
 		let rounded = base.rounded()
 
 		let period = Period.month(year: 2025, month: 1)
 
 		for _ in 0..<100 {
-			let value = rounded.sample(for: period)
+			let value = try rounded.sample(for: period, using: &generator)
 			#expect(value == value.rounded(), "Value should be an integer")
 		}
 	}
@@ -146,7 +153,8 @@ struct ConstrainedDriverTests {
 	}
 
 	@Test("Transformed driver with complex logic")
-	func transformedWithComplexLogic() {
+	func transformedWithComplexLogic() throws {
+		var generator = Xoshiro256StarStar(seed: 2026120936)
 		let base = ProbabilisticDriver<Double>.uniform(name: "Value", min: 0.0, max: 100.0)
 
 		// Snap to grid of 5
@@ -157,7 +165,7 @@ struct ConstrainedDriverTests {
 		let period = Period.month(year: 2025, month: 1)
 
 		for _ in 0..<100 {
-			let value = snapped.sample(for: period)
+			let value = try snapped.sample(for: period, using: &generator)
 			// Should be multiple of 5
 			let remainder = value.truncatingRemainder(dividingBy: 5.0)
 			#expect(abs(remainder) < 0.01, "Value should be multiple of 5")
@@ -167,7 +175,8 @@ struct ConstrainedDriverTests {
 	// MARK: - Chaining Constraints
 
 	@Test("Multiple constraints can be chained")
-	func multipleConstraintsChained() {
+	func multipleConstraintsChained() throws {
+		var generator = Xoshiro256StarStar(seed: 2026120937)
 		// Start with wide distribution
 		let base = ProbabilisticDriver<Double>.normal(name: "Value", mean: 50.0, stdDev: 30.0)
 
@@ -179,7 +188,7 @@ struct ConstrainedDriverTests {
 		let period = Period.month(year: 2025, month: 1)
 
 		for _ in 0..<1000 {
-			let value = constrained.sample(for: period)
+			let value = try constrained.sample(for: period, using: &generator)
 
 			// Should be in [0, 100]
 			#expect(value >= 0.0 && value <= 100.0)
@@ -192,7 +201,8 @@ struct ConstrainedDriverTests {
 	// MARK: - Real-World Scenarios
 
 	@Test("Revenue model with positive constraint")
-	func revenueModelWithPositiveConstraint() {
+	func revenueModelWithPositiveConstraint() throws {
+		var generator = Xoshiro256StarStar(seed: 2026120938)
 		// Revenue = Quantity × Price
 		// Both must be positive
 		let quantity = ProbabilisticDriver<Double>.normal(name: "Quantity", mean: 1000.0, stdDev: 200.0)
@@ -207,7 +217,7 @@ struct ConstrainedDriverTests {
 		let period = Period.month(year: 2025, month: 1)
 
 		for _ in 0..<100 {
-			let value = revenue.sample(for: period)
+			let value = try revenue.sample(for: period, using: &generator)
 			#expect(value >= 0.0, "Revenue should be positive")
 		}
 	}
@@ -219,7 +229,7 @@ struct ConstrainedDriverTests {
 
 		let periods = [Period.month(year: 2025, month: 1)]
 		let projection = DriverProjection(driver: utilization, periods: periods)
-		let results = projection.projectMonteCarlo(iterations: 5000)
+		let results = try projection.projectMonteCarlo(iterations: 5000, seed: 2026120939)
 
 		let stats = try #require(results.statistics[periods[0]])
 
@@ -231,7 +241,8 @@ struct ConstrainedDriverTests {
 	}
 
 	@Test("Headcount must be positive integer")
-	func headcountMustBePositiveInteger() {
+	func headcountMustBePositiveInteger() throws {
+		var generator = Xoshiro256StarStar(seed: 2026120940)
 		let headcount = ProbabilisticDriver<Double>.normal(name: "Headcount", mean: 50.0, stdDev: 5.0)
 			.positive()
 			.rounded()
@@ -239,7 +250,7 @@ struct ConstrainedDriverTests {
 		let period = Period.month(year: 2025, month: 1)
 
 		for _ in 0..<100 {
-			let value = headcount.sample(for: period)
+			let value = try headcount.sample(for: period, using: &generator)
 
 			// Must be positive
 			#expect(value >= 0.0)
@@ -250,7 +261,8 @@ struct ConstrainedDriverTests {
 	}
 
 	@Test("Growth rate constrained to realistic bounds")
-	func growthRateConstrained() {
+	func growthRateConstrained() throws {
+		var generator = Xoshiro256StarStar(seed: 2026120941)
 		// Growth rate should be between -50% and +200%
 		let growthRate = ProbabilisticDriver<Double>.normal(name: "Growth", mean: 0.10, stdDev: 0.30)
 			.clamped(min: -0.50, max: 2.0)
@@ -258,7 +270,7 @@ struct ConstrainedDriverTests {
 		let period = Period.month(year: 2025, month: 1)
 
 		for _ in 0..<1000 {
-			let value = growthRate.sample(for: period)
+			let value = try growthRate.sample(for: period, using: &generator)
 			#expect(value >= -0.50 && value <= 2.0)
 		}
 	}
@@ -266,7 +278,8 @@ struct ConstrainedDriverTests {
 	// MARK: - Integration with Other Drivers
 
 	@Test("Constrained drivers work with ProductDriver")
-	func constrainedWithProductDriver() {
+	func constrainedWithProductDriver() throws {
+		var generator = Xoshiro256StarStar(seed: 2026120942)
 		let quantity = ProbabilisticDriver<Double>.normal(name: "Quantity", mean: 1000.0, stdDev: 100.0)
 			.positive()
 			.rounded()
@@ -276,7 +289,7 @@ struct ConstrainedDriverTests {
 		let revenue = quantity * price
 
 		let period = Period.month(year: 2025, month: 1)
-		let value = revenue.sample(for: period)
+		let value = try revenue.sample(for: period, using: &generator)
 
 		// Revenue should be positive multiple of 50
 		#expect(value >= 0.0)
@@ -285,12 +298,17 @@ struct ConstrainedDriverTests {
 	}
 
 	@Test("Constrained drivers work with time-varying drivers")
-	func constrainedWithTimeVarying() {
-		let base = TimeVaryingDriver<Double>(name: "Seasonal") { period in
+	func constrainedWithTimeVarying() throws {
+		var generator = Xoshiro256StarStar(seed: 2026120943)
+		let law = { @Sendable (period: Period) -> ProbabilisticDriver<Double> in
 			let mean = period.quarter == 4 ? 150.0 : 100.0
 			return ProbabilisticDriver<Double>.normal(name: "Value", mean: mean, stdDev: 50.0)
-				.sample(for: period)
 		}
+		let base = TimeVaryingDriver<Double>(
+			name: "Seasonal",
+			sampler: { period in law(period).sample(for: period) },
+			seededSampler: { period, generator in try law(period).sample(for: period, using: &generator) }
+		)
 
 		let constrained = base.positive().rounded()
 
@@ -302,8 +320,8 @@ struct ConstrainedDriverTests {
 		var q4Samples: [Double] = []
 
 		for _ in 0..<100 {
-			q1Samples.append(constrained.sample(for: q1))
-			q4Samples.append(constrained.sample(for: q4))
+			q1Samples.append(try constrained.sample(for: q1, using: &generator))
+			q4Samples.append(try constrained.sample(for: q4, using: &generator))
 		}
 
 		// All should be positive integers
@@ -313,9 +331,13 @@ struct ConstrainedDriverTests {
 		}
 
 		// Q4 mean should be higher
-		let q1Mean = q1Samples.reduce(0.0, +) / Double(q1Samples.count)
-		let q4Mean = q4Samples.reduce(0.0, +) / Double(q4Samples.count)
-
+		// Expected means of max(0, N(mu, 50)): mu Phi(mu/50) + 50 phi(mu/50) = 100.42 for
+		// mu = 100 and 150.02 for mu = 150 (rounding is unbiased). Per-draw sd is 49.6 and
+		// 50.0; 50 is used for both.
+		let q1Mean = mean(q1Samples)
+		let q4Mean = mean(q4Samples)
+		#expect(meanIsNear(q1Mean, 100.42, perDrawSD: 50.0, draws: q1Samples.count), "Q1 mean")
+		#expect(meanIsNear(q4Mean, 150.02, perDrawSD: 50.0, draws: q4Samples.count), "Q4 mean")
 		#expect(q4Mean > q1Mean)
 	}
 

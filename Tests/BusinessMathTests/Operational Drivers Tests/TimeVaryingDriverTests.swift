@@ -48,15 +48,20 @@ struct TimeVaryingDriverTests {
 	}
 
 	@Test("TimeVaryingDriver with probabilistic time variation")
-	func probabilisticTimeVariation() {
-		let driver = TimeVaryingDriver<Double>(name: "Seasonal with Uncertainty") { period in
+	func probabilisticTimeVariation() throws {
+		var generator = Xoshiro256StarStar(seed: 2026120960)
+		let law = { @Sendable (period: Period) -> ProbabilisticDriver<Double> in
 			let baseMean = 100.0
 			let seasonalMultiplier = period.quarter == 4 ? 1.3 : 1.0
 			let mean = baseMean * seasonalMultiplier
 
 			return ProbabilisticDriver<Double>.normal(name: "Value", mean: mean, stdDev: 10.0)
-				.sample(for: period)
 		}
+		let driver = TimeVaryingDriver<Double>(
+			name: "Seasonal with Uncertainty",
+			sampler: { period in law(period).sample(for: period) },
+			seededSampler: { period, generator in try law(period).sample(for: period, using: &generator) }
+		)
 
 		let q1 = Period.quarter(year: 2025, quarter: 1)
 		let q4 = Period.quarter(year: 2025, quarter: 4)
@@ -66,18 +71,16 @@ struct TimeVaryingDriverTests {
 		var q4Samples: [Double] = []
 
 		for _ in 0..<100 {
-			q1Samples.append(driver.sample(for: q1))
-			q4Samples.append(driver.sample(for: q4))
+			q1Samples.append(try driver.sample(for: q1, using: &generator))
+			q4Samples.append(try driver.sample(for: q4, using: &generator))
 		}
 
-		let q1Mean = q1Samples.reduce(0.0, +) / Double(q1Samples.count)
-		let q4Mean = q4Samples.reduce(0.0, +) / Double(q4Samples.count)
+		let q1Mean = mean(q1Samples)
+		let q4Mean = mean(q4Samples)
 
-		// Q1 mean should be around 100
-		#expect(abs(q1Mean - 100.0) < 10.0)
-
-		// Q4 mean should be around 130
-		#expect(abs(q4Mean - 130.0) < 10.0)
+		// Q1 ~ N(100, 10) and Q4 ~ N(130, 10), 100 draws each: standard error 1.
+		#expect(meanIsNear(q1Mean, 100.0, perDrawSD: 10.0, draws: q1Samples.count), "Q1 mean")
+		#expect(meanIsNear(q4Mean, 130.0, perDrawSD: 10.0, draws: q4Samples.count), "Q4 mean")
 
 		// Q4 should be higher than Q1
 		#expect(q4Mean > q1Mean)
@@ -104,7 +107,8 @@ struct TimeVaryingDriverTests {
 	}
 
 	@Test("withGrowth with uncertainty adds probabilistic variation")
-	func withGrowthWithUncertainty() {
+	func withGrowthWithUncertainty() throws {
+		var generator = Xoshiro256StarStar(seed: 2026120961)
 		let driver = TimeVaryingDriver.withGrowth(
 			name: "Growing Costs",
 			baseValue: 1000.0,
@@ -117,18 +121,16 @@ struct TimeVaryingDriverTests {
 
 		var samples: [Double] = []
 		for _ in 0..<1000 {
-			samples.append(driver.sample(for: y2026))
+			samples.append(try driver.sample(for: y2026, using: &generator))
 		}
 
-		let mean = samples.reduce(0.0, +) / Double(samples.count)
-		let variance = samples.map { pow($0 - mean, 2) }.reduce(0.0, +) / Double(samples.count)
-		let stdDev = sqrt(variance)
+		let sampleMean = mean(samples)
+		let sampleSD = stdDev(samples, .population)
 
-		// Mean should be around 1050
-		#expect(abs(mean - 1050.0) < 20.0)
-
-		// StdDev should be around 10% of 1050 = 105
-		#expect(abs(stdDev - 105.0) < 30.0)
+		// N(1050, 105), 1000 draws: standard error of the mean 3.32, of the sd 105/sqrt(2000) = 2.35.
+		#expect(meanIsNear(sampleMean, 1050.0, perDrawSD: 105.0, draws: samples.count), "mean")
+		let sdPerDraw: Double = 105.0 / 2.0.squareRoot()
+		#expect(meanIsNear(sampleSD, 105.0, perDrawSD: sdPerDraw, draws: samples.count), "sd")
 	}
 
 	@Test("withSeasonality creates quarterly patterns")
@@ -154,7 +156,8 @@ struct TimeVaryingDriverTests {
 	}
 
 	@Test("withSeasonality with uncertainty")
-	func withSeasonalityWithUncertainty() {
+	func withSeasonalityWithUncertainty() throws {
+		var generator = Xoshiro256StarStar(seed: 2026120962)
 		let driver = TimeVaryingDriver.withSeasonality(
 			name: "Seasonal Revenue",
 			baseValue: 100.0,
@@ -169,13 +172,11 @@ struct TimeVaryingDriverTests {
 
 		var samples: [Double] = []
 		for _ in 0..<1000 {
-			samples.append(driver.sample(for: q4))
+			samples.append(try driver.sample(for: q4, using: &generator))
 		}
 
-		let mean = samples.reduce(0.0, +) / Double(samples.count)
-
-		// Mean should be around 140 (100 * 1.4)
-		#expect(abs(mean - 140.0) < 10.0)
+		// N(140, 14) (100 * 1.4, 10% uncertainty), 1000 draws: standard error 0.443.
+		#expect(meanIsNear(mean(samples), 140.0, perDrawSD: 14.0, draws: samples.count), "Q4 mean")
 	}
 
 	// MARK: - Integration with Other Drivers
@@ -225,29 +226,38 @@ struct TimeVaryingDriverTests {
 	@Test("TimeVaryingDriver Monte Carlo shows period-specific statistics")
 	func monteCarloShowsPeriodSpecificStats() throws {
 		// Q1 has low uncertainty, Q4 has high uncertainty
-		let driver = TimeVaryingDriver<Double>(name: "Varying Uncertainty") { period in
+		let law = { @Sendable (period: Period) -> ProbabilisticDriver<Double> in
 			let mean = 100.0
 			let stdDev = period.quarter == 4 ? 30.0 : 10.0
 
 			return ProbabilisticDriver<Double>.normal(name: "Value", mean: mean, stdDev: stdDev)
-				.sample(for: period)
 		}
+		let driver = TimeVaryingDriver<Double>(
+			name: "Varying Uncertainty",
+			sampler: { period in law(period).sample(for: period) },
+			seededSampler: { period, generator in try law(period).sample(for: period, using: &generator) }
+		)
 
 		let periods = Period.year(2025).quarters()
 		let projection = DriverProjection(driver: driver, periods: periods)
 
-		let results = projection.projectMonteCarlo(iterations: 5000)
+		let iterations = 5000
+		let results = try projection.projectMonteCarlo(iterations: iterations, seed: 2026120963)
 
 		let q1Stats = try #require(results.statistics[periods[0]])
 		let q4Stats = try #require(results.statistics[periods[3]])
 
-		// Both should have similar means
-		#expect(abs(q1Stats.mean - 100.0) < 5.0)
-		#expect(abs(q4Stats.mean - 100.0) < 5.0)
+		// Both should have similar means: N(100, 10) and N(100, 30), 5000 draws each, so the
+		// standard errors of the mean are 0.141 and 0.424 and of the sd 10/sqrt(10000) = 0.1
+		// and 0.3.
+		#expect(meanIsNear(q1Stats.mean, 100.0, perDrawSD: 10.0, draws: iterations), "Q1 mean")
+		#expect(meanIsNear(q4Stats.mean, 100.0, perDrawSD: 30.0, draws: iterations), "Q4 mean")
 
 		// Q4 should have much higher std dev
-		#expect(abs(q1Stats.stdDev - 10.0) < 3.0)
-		#expect(abs(q4Stats.stdDev - 30.0) < 5.0)
+		let q1SDPerDraw: Double = 10.0 / 2.0.squareRoot()
+		let q4SDPerDraw: Double = 30.0 / 2.0.squareRoot()
+		#expect(meanIsNear(q1Stats.stdDev, 10.0, perDrawSD: q1SDPerDraw, draws: iterations), "Q1 sd")
+		#expect(meanIsNear(q4Stats.stdDev, 30.0, perDrawSD: q4SDPerDraw, draws: iterations), "Q4 sd")
 
 		// Q4 std dev should be roughly 3x Q1
 		#expect(q4Stats.stdDev > q1Stats.stdDev * 2.0)

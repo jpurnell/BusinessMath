@@ -1,66 +1,70 @@
-# Handoff — 2026-12-08 (BinaryFloatingPoint removal and decimal readiness merged; adoption next)
+# Handoff — 2026-12-08 (a real decimal type is adopted; PR open on `feature/decimal-adoption`)
 
-> **Update, 2026-12-08, later the same day.** Steps 1 to 3 below are done. #33 merged as
-> `914d3d71` with all four CI jobs green. Every branch but `main` is deleted, locally and on
-> GitHub, including three that carried superseded commits (`fix/flaky-batch-benchmark`,
-> `nightly/conformance-2026-04-12`, `nightly/conformance-2026-04-13`), and the
-> `BusinessMath-nandate` worktree is removed. Start at "Next substantive step".
-> The macOS test job's limit is `timeout-minutes: 45` (`swift.yml:41`), not 30.
-
-The previous handoff (2026-09-29, the contaminated-input campaign) is in git history at `49baee7a`.
+The previous handoff (2026-12-08 morning, the decimal-readiness merge and branch cleanup) is in git history at `43a85907`.
 
 ## First thing to do on /recover
 
-1. **PR #33 `feature/decimal-readiness`.** It was opened 2026-12-07 at `59baef68`; CI was pending at handoff.
-   - `gh pr checks 33`. If it's all green, run `gh pr merge 33 --merge`.
-   - If a job failed, read it with `gh run view <id> --log-failed`. For a type-check timeout, the real location is the line just before `in expansion of macro` (see `CLAUDE.md`).
-   - A background watcher may already have merged it and deleted branches, if the machine stayed up. Check `gh pr view 33 --json state` before acting.
-2. **Clear out branches**, on GitHub and locally, once #33 is merged:
-   ```
-   feature/generic-closed-form   (#30, merged)
-   feature/generic-utilities     (#31, merged)
-   fix/optimizer-setting-truncation (#32, merged)
-   feature/decimal-readiness     (#33)
-   ```
-   - On GitHub: `git push origin --delete <branch>`. The pre-push hook runs on deletes too, and it checks the checked-out tree.
-   - Locally: `git switch main && git pull --ff-only && git branch -d <branch>…`
-   - Verify with `git ls-remote origin` (memory: verify a push by transfer, never by exit status).
-3. **Commit this file on main.** It was written uncommitted on the `feature/decimal-readiness` checkout so as not to disturb #33. Stage only `HANDOFF.md`. Never stage the untracked `project/plans/proposals/RealEstateDevelopmentMath.md`.
+1. **The pull request for `feature/decimal-adoption`.** Find it with `gh pr list`. It was opened unmerged, on purpose, for review.
+   - `gh pr checks <n>`. The macOS jobs run Swift 6.3.3 and do **not** build `BusinessMathDecimal`; only the two Linux jobs (6.4.2) compile and test it. A green macOS job says nothing about the decimal code.
+   - A type-check timeout on Linux is the likely failure. The real location is the line just before `in expansion of macro` (see `CLAUDE.md`).
+2. **Decide whether it merges.** Nothing in it tags or releases. 3.0.0 is still gated; see "What is not done".
 
-## What merged 2026-12-07
+## What the branch contains
 
-| PR | Merge | What |
-|---|---|---|
-| #30 | `386e8622` | six closed-form distributions generic over `Real` |
-| #32 | `7002e088` | heuristics: settings no longer truncated to 1e-6 multiples; stall exits relative (a millionth of progress since start), so runs are invariant to the objective's units |
-| #31 | `f9e8ea1c` | utilities, forecasting, statistics drop `BinaryFloatingPoint`. CI's first run hit a type-check timeout in a test fixture closure (`NotBinaryStatisticsTests.swift:117`); fixed in `3ab43656` with typed intermediates. |
+- **`BusinessMathDecimal`, a new library target**, with `RealDecimal128`: a wrapper BusinessMath owns around `Decimal128` from xwu/DecimalAnnex 0.4.2, conforming to `Real`. A test fails the day upstream adds its own conformance.
+- **`Package.swift` gates the dependency, target and product on `#if compiler(>=6.4)`.** DecimalAnnex declares tools 6.4, and an older toolchain refuses to resolve it. `traits: []` keeps swift-syntax at 600.
+- **Sixteen elementary functions computed in decimal** (`DecimalMath.swift`), with the inner work in 38-digit fixed point on `UInt128` (`Fixed38.swift`). Measured against mpmath by the committed sweep: 0.50 to 4.54 units in the 34th digit.
+- **`erf`, `erfc`, `gamma` and `logGamma` computed in decimal** (`DecimalMath+Special.swift`), at 100 digits in `Wide` (`Wide.swift`, `WideFunctions.swift`, constants in `WideConstants.swift`). Correctly rounded in every argument of the committed sweep against mpmath (10,000 each, `Scripts/reference-fixtures/sweep_decimal_functions.py`); worst error 0.499995, 0.499944, 0.499921 and 0.499984 of a unit in the last place. Method per range is in `project/plans/DECIMAL_READINESS.md`.
+- **`sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `atan2` and `exp2` computed in decimal (2026-12-09)**, in `Wide`, correctly rounded in every sampled argument (worst 0.499994 ulp; `project/plans/DECIMAL_READINESS.md`, "The trigonometric functions in decimal"). `WideTrigonometry.swift` has the reduction (6,900 digits of 2/π in `WideTrigConstants.swift`, retried with more digits near a multiple of π/2) and the functions. **No `Real` function goes through `Double` now.** `Fixed38.sineSeries`/`cosineSeries` and `DecimalMath.sinPi` have no production caller; they are kept with their tests.
+- **Tests:** `RealDecimal128Tests` (the type), `RealDecimal128FunctionTests` (2,208 mpmath cases, with ceilings that a second test holds tight), `DecimalKernelTests` (282 cases for the internal sine kernels), `RealDecimal128FinanceTests` (the package's own TVM functions in decimal).
+- **`project/plans/DECIMAL_READINESS.md`** has a new "Adoption" section: what the plan predicted, three things it did not, how the functions are computed, and what is not done.
+- **Fixture generator:** `Scripts/reference-fixtures/generate_decimal_functions.py`, needing `mpmath==1.4.1` (`requirements-decimal.txt`).
 
-All three branches, merged together with decimal-readiness, passed the full local suite: **9,952 tests, 964 suites**.
+## Reproducibility fixes (2026-12-09)
 
-## What #33 contains
+- **Part 1, committed:** the operational-driver tests are seeded (`IntegrationExampleTests`, `DriverTests`, `ConstrainedDriverTests`, `TimeVaryingDriverTests`, `ScenarioTests`, `ScenarioRunnerTests`). Closing it needed a library change: `TimeVaryingDriver` had no seeded path, so `SaaSFinancialModel.users` could not be seeded. It now conforms to `SeedableDriver` through `init(name:sampler:seededSampler:)`, and `SaaSFinancialModel.projectMonteCarlo(periods:iterations:seed:)` exists. Bounds are derived (expected value from the parameters, four standard errors); `Support/SeededSampleChecks.swift` is the shared check. `SeededDriverSamplingTests.timeVaryingDoesNotConform` was a deliberate contract and was changed on purpose: a bare-closure `TimeVaryingDriver` now reports `supportsSeeding == false` instead of not conforming.
+- **Part 2, committed:** the decimal accuracy sweeps are reproducible from the repository. `swift build --product decimal-sweep` builds the executable (`Sources/DecimalSweep`); `Scripts/reference-fixtures/sweep_decimal_functions.py` (no arguments, `mpmath==1.4.1`, a Swift 6.4 toolchain on `PATH`) is the canonical sweep, and `generate_decimal_functions.py` now takes every random choice from the same executable. The fixtures were regenerated, which found larger errors than the old fixture held; the ceilings in `RealDecimal128FunctionTests` and the documented bounds changed (see `CHANGELOG.md`). `expMinusOne` was 4.43 units off from 1.2 up; fixed the same day by taking `e^x` in `Wide` from 0.5 up (worst now 0.499999). Findings it left open: `exp2` is not swept; a draw's rejection branch (a word under 2^64 mod bound) cannot be reached by a pinned test; `SwiftDeterminism` has no bounded-integer draw, so `SweepDraws` carries its own.
+- **Still unseeded in `Tests/` (inventory, not fixed):** `DriverProjectionTests` (12 `projectMonteCarlo(iterations:)`), `ProjectionResultsPercentileTests` (1), `FinancialSimulationTests` (15 `runFinancialSimulation` calls), `MonteCarloSimulationTests` (9), `MultiVariableMonteCarloTests` (12), `QuasiRandomSamplingTests` (1), `SimulationSeedTests` (1) constructions of `MonteCarloSimulation` with no seed, and 7 `distribution.next()` calls (`RayleighDistributionTests` 2, `LogNormalDistributionTests` 1, `GPU/MonteCarloDistributionTests` 3, `Simulation Tests.swift` 1). Seeded APIs exist for all of them. The quality gate's `stochastic-determinism` rule `stochastic-unseeded-test-call` only knows callables that declare a *defaulted `seed:` parameter*; a driver's seeded path is a separate overload (`sample(for:using:)`, `projectMonteCarlo(iterations:seed:)` with a required seed), so omitting it is invisible to the rule.
 
-- **Radix-2 assumptions removed:** `radixSafe.swift` (`powerOfTwo`, `scaledByPowerOfTwo`, `logOfRadix`, `bitsPerDigit`). Rank-sum ratios, Bessel K rescaling, bisection step bounds, critical-value counts and five special-function tolerances now work in a decimal radix. `Double` and `Float` results are unchanged.
-- **`approximateDouble(of:)` reads digits, not `description`.** The cycle solver's change reports use it.
-- **`DriverProjection` `Double` summaries exist for every `Real`.**
-- **`DecimalReadinessTests.check(_:)`:** the battery any new number type must pass. `DecimalLayoutProbe` is a radix-10, Double-backed stand-in in four printing styles. The battery found 74 problems on the old code and 0 now.
-- **`project/plans/DECIMAL_READINESS.md`:** assumptions, test template, the clash experiment and the switch procedure.
+## Speed (2026-12-09)
+
+`swift run -c release decimal-sweep bench` times `Double` against `RealDecimal128` (table, spread and machine in `project/plans/DECIMAL_READINESS.md`, "Speed"). Arithmetic takes 6 to 28 ns (tens to a hundred times `Double`, whose figure is below the harness's resolution); the sixteen 38-digit functions 400 to 800 times; the 100-digit and trigonometric functions 40 to 260 microseconds a call (9,000 to 35,000 times); `normalCDF` is one `erf` (138 microseconds), `irr` 0.6 ms. The `Wide` functions are the place to gain, if speed matters. **`source ~/.swiftly/env.sh` did not put 6.4.3 first on `PATH`** (it only prepends when the directory is absent from `PATH`; here it was already present, later), so `swift` was Xcode's 6.4.2 until `PATH="$HOME/.swiftly/bin:$PATH"` was set explicitly; check `swift --version` after sourcing.
+
+## Solvers in decimal (2026-12-09, in progress on this branch)
+
+`decimal-sweep` now sweeps `incompleteBeta`, `incompleteGamma`, `inverseBeta`, `inverseGamma`, `bondYield` and `amortizingYield` in `RealDecimal128` (`Sources/DecimalSweep/SolverCases.swift`, checked by `Scripts/reference-fixtures/sweep_decimal_solvers.py`, seed 20261211). The BEFORE measurement is in `project/plans/DECIMAL_READINESS.md`: 15.5 to 17 digits for the special functions, 4.3 to 5.5 for yield to maturity. **Done in commit 2:** the incomplete beta and gamma iterate to `T.ulpOfOne` with a derived cap (`iterationBudget.swift`), 30 digits in decimal (was 16); the cap now throws (beta) or returns NaN (gamma). **Done in commit 4:** the inverse solvers stop at the noise floor of the forward function (step under `1024 ulp` and not halving) and throw when they do not converge: 31.3 and 30.5 digits in decimal (were 17.0 and 15.8). **Done in commit 5:** yield to maturity stops on a scale-invariant relative correction (`solveYieldToMaturity`): 28.9 and 29.3 digits in decimal (were 5.5 and 4.3), 11.8 and 12.3 in `Double`. **Open:** (1) `inverseRegularizedIncompleteBeta` in `Double` is only 9.7 digits in the lower tail (`p` down to 1e-25) and returns one value more than 1e-3 off the root for `p = 1 - 2.7e-14, a = 2.8, b = 0.61`; unchanged by this work and unexplained. (2) The log-space prefactor of the beta and gamma loses 3 to 4 digits at shapes in the hundreds (30 digits, not 34); guard digits in `Wide` would fix it. (3) `price(yield:)` limits a yield to about 29 digits (decimal) for the same kind of reason. (4) The distribution structs are still `Double`-only, and the inverse normal CDF and the non-central distributions have the same kind of fixed tolerance (not looked at).
 
 ## Decisions in force
 
-- **No more alphas.** 3.0.0 is released only once a real Decimal is adopted and its accuracy measured. Doc housekeeping (master plan, CHANGELOG links, README) happens before tagging.
-- **The Decimal to adopt is the Swift Forums one** (xwu/DecimalAnnex, forums.swift.org/t/90827), **not** our own IEEEDecimal.
-- **It gets `Real` through a wrapper type BusinessMath owns, never `@retroactive`.** Measured on Swift 6.4.3: when the owner later adds the conformance, a retroactive one is silently replaced, with a single warning that the build cache hides and that can't be made an error. The wrapper's test asserts `(Official.self as Any.Type) is any Real.Type == false`. When that flips, the official conformance exists and we switch to it immediately.
-- **The heuristic optimizers keep `BinaryFloatingPoint` on purpose.** For a decimal type, decimal belongs in the objective or in rounding afterwards.
+- **No more alphas.** 3.0.0 is released only once a real Decimal is adopted and its accuracy measured.
+- **The Decimal is the Swift Forums one** (xwu/DecimalAnnex, forums.swift.org/t/90827), not our own IEEEDecimal.
+- **A wrapper, never `@retroactive`.**
+- **The heuristic optimizers keep `BinaryFloatingPoint` on purpose.**
 
-## Next substantive step (after cleanup)
+## Decisions made on 2026-12-08 without the owner, for review
 
-1. Add DecimalAnnex as a dependency.
-2. Write the wrapper type with its `Real` conformance, plus the detection test above.
-3. Run `DecimalReadinessTests.check(Wrapper.self)`. These are the first numbers from real decimal rounding; the probe can't simulate it. Expect special functions and iterative solvers' stopping rules to show up first.
-4. Measure accuracy. Then release 3.0.0.
+These were made overnight to keep the work moving. Each is reversible.
+
+- **The module lives inside the BusinessMath package**, gated by compiler version, and not in a sibling package. A sibling could not reach `DecimalReadinessTests.check(_:)`, which is in the test target.
+- **The type is named `RealDecimal128` and the module `BusinessMathDecimal`.**
+- **Functions without a decimal implementation go through `Double`** and are converted with `Decimal128(shortest:)`, so they print at most 17 digits. The alternative was to leave `Real` unconformed until all 27 exist.
+- **A whole-number power is exact when it can be and goes through the logarithm otherwise.** Repeated squaring alone was up to 4,248 units off.
+- **DecimalAnnex is pinned to its 0.4 minor.**
+
+## What is not done (the remaining distance to 3.0.0)
+
+1. ~~Decimal implementations of the seven `Double`-routed trigonometric functions.~~ Done 2026-12-09. Accuracy of the distribution families in decimal (now that `erf`, `gamma` and the trigonometric functions are) is unmeasured.
+2. **macOS CI does not exercise the module.** It needs a runner with Swift 6.4 and macOS 26.
+3. **Accuracy in decimal is unmeasured** for statistics, simulation, optimisation and every solver but `irr`.
+4. **`approximateDouble(of:)` returns infinity or zero outside `Double`'s range.** The battery's own check tripped on it. Its other callers have not been swept for the same thing.
+5. **The sixteen older functions are not correctly rounded** (1 to 5 units); `erf`, `erfc`, `gamma`, `logGamma`, `exp2`, `expMinusOne` and the seven trigonometric functions were, in every sampled argument.
+6. **README's test and documentation counts are stale** (7,908 tests; the suite has about 10,000). Reconcile before tagging.
 
 ## Things learned this session
 
-- **The pre-push hook checks the checked-out working tree, not the branch being pushed.** Push a branch only while it is checked out.
-- **The macOS test job passed at 32m25s** on #31. `CLAUDE.md` says that job runs under `timeout-minutes: 30`, so re-read `.github/workflows/swift.yml` before trusting the note.
-- **A fixture closure** with four untyped operators passed locally (6.4.3) and timed out on the macOS runner. The generic-expression rule applies to test fixtures too.
+- **A stand-in shows faults only where it differs from the real thing.** `DecimalLayoutProbe` is `Double`-backed, so it has decimal layout and `Double`'s range. The one fault the real type found was a range fault.
+- **A toolchain will not resolve a dependency with a newer tools version**, used or not. Check a dependency's `swift-tools-version` and `@available` before planning around it.
+- **`UInt128.multipliedFullWidth` and `dividingFullWidth` give exact 256-bit intermediates**, which is enough to build guard digits for a 34-digit type.
+- **The pre-commit gate took over ten minutes** with other sessions building. A foreground commit outlives the tool's limit; read the hook's log for the real exit code, because the wrapper's status is not the commit's.
+- **`#expect(a != b)` on `Double`s fails the gate.** Compare bit patterns when that is the claim.
+- **The pre-push gate on `main` had one warning before this branch:** the literal `1e-322` in `DecimalLayoutProbe` lost precision. Fixed here by building the same value exactly.

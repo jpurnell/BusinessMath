@@ -38,19 +38,40 @@ import Numerics
 /// The iteration then converges from a worse starting point at the cost of a few extra
 /// steps, and the code contains nothing a reader cannot check.
 ///
+/// ## Stopping rule
+///
+/// A step under four units in the last place of `x` (`4 × T.ulpOfOne`) is converged, and that
+/// is all the old code accepted. It is reachable only when the residual is computed to better
+/// than the step it implies; a forward function good to a few units in the last place of a
+/// probability gives steps of a few hundred, so at 34 digits the strict test was never met and
+/// the loop ran to its cap, which in decimal is about 49,000 iterations. The rule that replaces
+/// it: once a step is under `1024 × T.ulpOfOne` of `x` and has stopped shrinking by half, the
+/// iteration is at the noise floor of the forward function, and the candidate is returned. A
+/// quadratically converging step shrinks far faster than by half, so a step that has not is
+/// noise. If neither test is met within the cap (the bisection bound), or if no bracket is
+/// found, the function throws `BusinessMathError.calculationFailed` instead of returning the
+/// last iterate, which is the policy of Boost's `gamma_p_inv` (an evaluation error past its
+/// iteration limit). Halley's step is the one Numerical Recipes (§6.2, `invgammp`) takes, with a
+/// bisection safeguard and without its fitted starting value. The noise-floor test is this code's
+/// own, not a library's; the sweep in `project/plans/DECIMAL_READINESS.md` measures what it
+/// returns.
+///
 /// ## Accuracy
 ///
 /// Agrees with `scipy.special.gammaincinv` to better than 1e-9 relative across shapes
 /// from 0.5 to 50 and probabilities from 1e-10 to 1 − 1e-10, tails included. This is a
 /// root-found quantity and is held to a relative rather than absolute tolerance, as
-/// permitted by §15.1 of the distribution-contract proposal.
+/// permitted by §15.1 of the distribution-contract proposal. In `RealDecimal128` it is as
+/// accurate as the forward function (see ``regularizedLowerIncompleteGamma(a:x:)``), about 30
+/// digits; the table is in `project/plans/DECIMAL_READINESS.md`.
 ///
 /// - Parameters:
 ///   - p: The probability, in the open interval (0, 1). The endpoints are excluded
 ///     because `P⁻¹(0, a)` is 0 only in the limit and `P⁻¹(1, a)` is infinite.
 ///   - a: The shape parameter. Must be positive.
 /// - Returns: The `x` for which `P(a, x) == p`.
-/// - Throws: `BusinessMathError.invalidInput` if `p` is outside (0, 1) or `a` is not positive.
+/// - Throws: `BusinessMathError.invalidInput` if `p` is outside (0, 1) or `a` is not positive;
+///   `BusinessMathError.calculationFailed` if the iteration does not converge within its cap.
 ///
 /// ## See Also
 /// - ``regularizedLowerIncompleteGamma(a:x:)``
@@ -83,13 +104,24 @@ public func inverseRegularizedLowerIncompleteGamma<T: Real>(p: T, a: T) throws -
 	var low: T = T.zero
 	var high: T = a
 	var expansions = 0
+	var bracketFound = false
 	let doublingLimit = exponentRangeInDoublings(of: T.self)
 	while expansions < doublingLimit {
 		let residual = gammaResidual(a: a, x: high, target: target, useUpperTail: useUpperTail)
-		if residual >= T.zero { break }
+		if residual >= T.zero {
+			bracketFound = true
+			break
+		}
 		low = high
 		high *= T(2)
 		expansions += 1
+	}
+	guard bracketFound else {
+		throw BusinessMathError.calculationFailed(
+			operation: "inverseRegularizedLowerIncompleteGamma",
+			reason: "No upper bracket found for p = \(p), a = \(a) after \(doublingLimit) doublings",
+			suggestions: ["Check that p and a are finite and not extreme"]
+		)
 	}
 
 	// Convergence is measured in ulps of the running estimate rather than against a
@@ -104,7 +136,12 @@ public func inverseRegularizedLowerIncompleteGamma<T: Real>(p: T, a: T) throws -
 	let shapeMinusOne: T = a - T(1)
 	var x: T = low + (high - low) / T(2)
 
+	// The step size under which, once a step has stopped shrinking by half, the iteration is at the
+	// noise floor of the forward function. See "Stopping rule" above.
+	let noiseCeiling: T = T.ulpOfOne * T(1024)
 	let iterationLimit = bisectionStepsToFullPrecision(of: T.self)
+	var previousStep: T = T.infinity
+	var bracketClosed = false
 	for _ in 0..<iterationLimit {
 		let error: T = gammaResidual(a: a, x: x, target: target, useUpperTail: useUpperTail)
 		if error > T.zero { high = x } else { low = x }
@@ -136,6 +173,7 @@ public func inverseRegularizedLowerIncompleteGamma<T: Real>(p: T, a: T) throws -
 		let candidate: T = x - step
 		let insideBracket = candidate > low && candidate < high
 		let tolerance: T = relativeTolerance * x
+		let size: T = abs(step)
 
 		// Convergence is tested *before* the bisection fallback, and this order is
 		// load-bearing. On the final step the root is exact, so `candidate == x`, and x
@@ -143,20 +181,41 @@ public func inverseRegularizedLowerIncompleteGamma<T: Real>(p: T, a: T) throws -
 		// Bisecting first would replace the exact answer with the midpoint of the
 		// remaining bracket and then break, returning a converged-looking value that is
 		// wrong in the third digit.
-		if insideBracket, abs(step) < tolerance {
+		if insideBracket, size < tolerance {
 			return candidate
 		}
 
 		if insideBracket {
+			// A small step that has not at least halved is the forward function's noise.
+			let noiseFloor: T = noiseCeiling * x
+			let halfPrevious: T = previousStep / T(2)
+			if size < noiseFloor, size >= halfPrevious {
+				return candidate
+			}
+			previousStep = size
 			x = candidate
 		} else {
+			previousStep = T.infinity
 			let span: T = high - low
 			let half: T = span / T(2)
 			x = low + half
-			if span < tolerance { break }
+			if span < tolerance {
+				bracketClosed = true
+				break
+			}
 		}
 	}
 
+	guard bracketClosed else {
+		throw BusinessMathError.calculationFailed(
+			operation: "inverseRegularizedLowerIncompleteGamma",
+			reason: "No convergence within \(iterationLimit) iterations for p = \(p), a = \(a); the last estimate was \(x)",
+			suggestions: [
+				"Check that p and a are finite and not extreme",
+				"The forward function may be too inaccurate here to resolve the root"
+			]
+		)
+	}
 	return x
 }
 

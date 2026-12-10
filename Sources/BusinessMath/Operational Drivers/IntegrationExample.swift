@@ -241,7 +241,9 @@ public struct SaaSFinancialModel {
 		// Base: 1000 users in Q1 2025
 		// Growth: 30% annual with 10% uncertainty
 		// Seasonal: Q4 gets 15% boost
-		let baseUsers = TimeVaryingDriver<Double>(name: "Users (Base)") { period in
+		// One definition of the law; the unseeded and seeded samplers both draw from it, so a
+		// seed reproduces exactly the distribution the unseeded model has.
+		let usersLaw: @Sendable (Period) -> ProbabilisticDriver<Double> = { period in
 			// Annual growth component (30% per year)
 			let yearsSince2025 = Double(period.year - 2025)
 			let growthMultiplier = pow(1.30, yearsSince2025)
@@ -266,8 +268,15 @@ public struct SaaSFinancialModel {
 				name: "Users",
 				mean: expectedValue,
 				stdDev: stdDev
-			).sample(for: period)
+			)
 		}
+		let baseUsers = TimeVaryingDriver<Double>(
+			name: "Users (Base)",
+			sampler: { period in usersLaw(period).sample(for: period) },
+			seededSampler: { period, generator in
+				try usersLaw(period).sample(for: period, using: &generator)
+			}
+		)
 
 		// Apply constraints: positive integers only
 		self.users = baseUsers.positive().rounded()
@@ -432,6 +441,47 @@ public struct SaaSFinancialModel {
 			"profit": DriverProjection(driver: profit, periods: periods)
 				.projectMonteCarlo(iterations: iterations)
 		]
+	}
+
+	/// Projects all model components with a seed, so the whole run is reproducible.
+	///
+	/// Every component is sampled from its own ``Xoshiro256StarStar``, seeded with `seed`
+	/// plus the component's fixed position in the list below (users, pricePerUser, revenue,
+	/// fixedCosts, variableCosts, headcount, payroll, totalCosts, profit). The same seed
+	/// reproduces every statistic and percentile of every component.
+	///
+	/// - Parameters:
+	///   - periods: Time periods to project over.
+	///   - iterations: Number of Monte Carlo iterations per component.
+	///   - seed: The seed making the run reproducible.
+	/// - Returns: A dictionary mapping component names to their projection results.
+	/// - Throws: `SimulationError.seedingUnsupported` if a component cannot honor a seed
+	///   (none of this model's can).
+	public func projectMonteCarlo(
+		periods: [Period],
+		iterations: Int,
+		seed: UInt64
+	) throws -> [String: ProjectionResults<Double>] {
+		let components: [(String, AnyDriver<Double>)] = [
+			("users", AnyDriver(users)),
+			("pricePerUser", AnyDriver(pricePerUser)),
+			("revenue", AnyDriver(revenue)),
+			("fixedCosts", AnyDriver(fixedCosts)),
+			("variableCosts", AnyDriver(variableCosts)),
+			("headcount", AnyDriver(headcount)),
+			("payroll", AnyDriver(payroll)),
+			("totalCosts", AnyDriver(totalCosts)),
+			("profit", AnyDriver(profit))
+		]
+		var results: [String: ProjectionResults<Double>] = [:]
+		for (index, component) in components.enumerated() {
+			let projection = DriverProjection(driver: component.1, periods: periods)
+			results[component.0] = try projection.projectMonteCarlo(
+				iterations: iterations,
+				seed: seed &+ UInt64(index)
+			)
+		}
+		return results
 	}
 }
 

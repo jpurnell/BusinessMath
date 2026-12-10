@@ -170,6 +170,10 @@ public struct TimeVaryingDriver<T>: Driver, Sendable where T: Real, T: Sendable 
 	/// It can implement any time-dependent logic needed.
 	private let sampler: @Sendable (Period) -> T
 
+	/// The period-specific sampling function that draws from a caller's generator, when the
+	/// driver was built with one. `nil` for a driver built from a bare closure.
+	private let seededSampler: (@Sendable (Period, inout Xoshiro256StarStar) throws -> T)?
+
 	// MARK: - Initialization
 
 	/// Creates a time-varying driver with period-specific sampling logic.
@@ -193,9 +197,53 @@ public struct TimeVaryingDriver<T>: Driver, Sendable where T: Real, T: Sendable 
 	///         .sample(for: period)
 	/// }
 	/// ```
+	///
+	/// A driver built this way cannot honor a seed: the closure owns whatever randomness it
+	/// uses, and there is nothing to thread a generator into. Use
+	/// ``init(name:sampler:seededSampler:)`` to supply a seeded path as well.
 	public init(name: String, sampler: @escaping @Sendable (Period) -> T) {
 		self.name = name
 		self.sampler = sampler
+		self.seededSampler = nil
+	}
+
+	/// Creates a time-varying driver that can sample from a caller-supplied generator.
+	///
+	/// Supply the same probability law twice: once drawing from wherever the closure draws
+	/// today (`sampler`), once drawing only from the generator it is handed
+	/// (`seededSampler`). The driver then conforms to ``SeedableDriver`` and reports
+	/// ``supportsSeeding`` as `true`, so a model built on it can be projected with a seed.
+	///
+	/// - Parameters:
+	///   - name: The name of this driver for reporting and debugging.
+	///   - sampler: The unseeded sampler, as in ``init(name:sampler:)``.
+	///   - seededSampler: The same law, drawing every random number from the generator.
+	///     It must consume nothing from any other source, or a seed will not reproduce.
+	///
+	/// ## Example
+	/// ```swift
+	/// let sales = TimeVaryingDriver<Double>(
+	///     name: "Sales",
+	///     sampler: { period in
+	///         ProbabilisticDriver<Double>.normal(name: "Sales", mean: 100.0, stdDev: 10.0)
+	///             .sample(for: period)
+	///     },
+	///     seededSampler: { period, generator in
+	///         try ProbabilisticDriver<Double>.normal(name: "Sales", mean: 100.0, stdDev: 10.0)
+	///             .sample(for: period, using: &generator)
+	///     }
+	/// )
+	/// var generator = Xoshiro256StarStar(seed: 7)
+	/// let value = try sales.sample(for: Period.year(2025).quarters()[0], using: &generator)
+	/// ```
+	public init(
+		name: String,
+		sampler: @escaping @Sendable (Period) -> T,
+		seededSampler: @escaping @Sendable (Period, inout Xoshiro256StarStar) throws -> T
+	) {
+		self.name = name
+		self.sampler = sampler
+		self.seededSampler = seededSampler
 	}
 
 	// MARK: - Driver Protocol
@@ -206,6 +254,35 @@ public struct TimeVaryingDriver<T>: Driver, Sendable where T: Real, T: Sendable 
 	/// - Returns: A value appropriate for the specified period.
 	public func sample(for period: Period) -> T {
 		return sampler(period)
+	}
+}
+
+// MARK: - Seeded Sampling
+
+extension TimeVaryingDriver: SeedableDriver {
+	/// Whether this driver was built with a seeded sampler.
+	///
+	/// `false` for a driver built from a bare closure (``init(name:sampler:)``), `true` for
+	/// one built with ``init(name:sampler:seededSampler:)`` and for the ``withGrowth(name:baseValue:annualGrowthRate:baseYear:stdDevPercentage:)``
+	/// and ``withSeasonality(name:baseValue:q1Multiplier:q2Multiplier:q3Multiplier:q4Multiplier:stdDevPercentage:)`` factories.
+	public var supportsSeeding: Bool { seededSampler != nil }
+
+	/// Generates a value for the period, drawing all randomness from `generator`.
+	///
+	/// - Parameters:
+	///   - period: The time period for which to generate a value.
+	///   - generator: The random source.
+	/// - Returns: A value following the same law as ``sample(for:)``.
+	/// - Throws: `SimulationError.seedingUnsupported` when the driver was built from a
+	///   bare closure and so has no seeded path.
+	public func sample(for period: Period, using generator: inout Xoshiro256StarStar) throws -> T {
+		guard let seededSampler else {
+			throw SimulationError.seedingUnsupported(
+				inputName: name,
+				details: "Driver was built from a closure with no seeded sampler"
+			)
+		}
+		return try seededSampler(period, &generator)
 	}
 }
 
@@ -239,23 +316,30 @@ extension TimeVaryingDriver {
 		baseYear: Int,
 		stdDevPercentage: T? = nil
 	) -> TimeVaryingDriver<T> {
-		return TimeVaryingDriver(name: name) { period in
+		// The mean for a period, then the (optional) normal driver around it. The unseeded and
+		// seeded samplers share this one definition so the two cannot drift apart.
+		let lawFor: @Sendable (Period) -> (mean: T, driver: ProbabilisticDriver<T>?) = { period in
 			let yearsSinceBase = T(period.year - baseYear)
 			let annualFactor: T = 1 + annualGrowthRate
 			let growthMultiplier: T = T.pow(annualFactor, yearsSinceBase)
 			let adjustedValue: T = baseValue * growthMultiplier
 
-			if let stdDevPct = stdDevPercentage {
-				let stdDev: T = adjustedValue * stdDevPct
-				return ProbabilisticDriver.normal(
-					name: name,
-					mean: adjustedValue,
-					stdDev: stdDev
-				).sample(for: period)
-			} else {
-				return adjustedValue
-			}
+			guard let stdDevPct = stdDevPercentage else { return (adjustedValue, nil) }
+			let stdDev: T = adjustedValue * stdDevPct
+			return (adjustedValue, ProbabilisticDriver.normal(name: name, mean: adjustedValue, stdDev: stdDev))
 		}
+		return TimeVaryingDriver(
+			name: name,
+			sampler: { period in
+				let law = lawFor(period)
+				return law.driver?.sample(for: period) ?? law.mean
+			},
+			seededSampler: { period, generator in
+				let law = lawFor(period)
+				guard let driver = law.driver else { return law.mean }
+				return try driver.sample(for: period, using: &generator)
+			}
+		)
 	}
 
 	/// Creates a time-varying driver with quarterly seasonality.
@@ -291,7 +375,8 @@ extension TimeVaryingDriver {
 		q4Multiplier: T = 1,
 		stdDevPercentage: T? = nil
 	) -> TimeVaryingDriver<T> {
-		return TimeVaryingDriver(name: name) { period in
+		// As in `withGrowth`: one definition of the law, two ways of drawing from it.
+		let lawFor: @Sendable (Period) -> (mean: T, driver: ProbabilisticDriver<T>?) = { period in
 			// Determine seasonal multiplier
 			let multiplier: T
 			if period.type == .quarterly {
@@ -312,16 +397,21 @@ extension TimeVaryingDriver {
 
 			let adjustedValue: T = baseValue * multiplier
 
-			if let stdDevPct = stdDevPercentage {
-				let stdDev: T = adjustedValue * stdDevPct
-				return ProbabilisticDriver.normal(
-					name: name,
-					mean: adjustedValue,
-					stdDev: stdDev
-				).sample(for: period)
-			} else {
-				return adjustedValue
-			}
+			guard let stdDevPct = stdDevPercentage else { return (adjustedValue, nil) }
+			let stdDev: T = adjustedValue * stdDevPct
+			return (adjustedValue, ProbabilisticDriver.normal(name: name, mean: adjustedValue, stdDev: stdDev))
 		}
+		return TimeVaryingDriver(
+			name: name,
+			sampler: { period in
+				let law = lawFor(period)
+				return law.driver?.sample(for: period) ?? law.mean
+			},
+			seededSampler: { period, generator in
+				let law = lawFor(period)
+				guard let driver = law.driver else { return law.mean }
+				return try driver.sample(for: period, using: &generator)
+			}
+		)
 	}
 }
