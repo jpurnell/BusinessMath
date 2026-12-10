@@ -11,6 +11,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### [Unreleased]
 
+**Breaking: eight more distribution types are generic over the number type (group 2 of 3: the sampled and counting families).** `DistributionChiSquared`, `DistributionF`,
+`DistributionT`, `DistributionStudentT`, `DistributionPoisson`, `DistributionHyperGeometric`, `DistributionNegativeBinomial` and `DistributionLogarithmic` are now
+`<T: Real & Sendable>`; no aliases. **These are the ones whose initialisers take an `Int`, and an `Int` gives `T` nothing to infer from**, so more call sites change than for group 1:
+`DistributionT(degreesOfFreedom: 5)` becomes `DistributionT<Double>(degreesOfFreedom: 5)`; `DistributionF(df1: 4, df2: 7)` becomes `DistributionF<Double>(df1: 4, df2: 7)`;
+`DistributionHyperGeometric(draws: 10, successes: 12, population: 40)` becomes `DistributionHyperGeometric<Double>(...)`; `DistributionStudentT(degreesOfFreedom: 5 as Int)` becomes
+`DistributionStudentT<Double>(degreesOfFreedom: 5 as Int)`. **`DistributionChiSquared(degreesOfFreedom: 5)` is the one that changes meaning if left alone:** it used to pick the
+`Int` initialiser (non-failable); with a generic `T` an integer literal also fits the failable `init?(degreesOfFreedom: T)` and the call becomes an optional `DistributionChiSquared<Double>?`.
+Write `DistributionChiSquared<Double>(degreesOfFreedom: 5)` to keep the `Int` initialiser and a non-optional result. `DistributionChiSquared(degreesOfFreedom: 2.5)`,
+`DistributionStudentT(degreesOfFreedom: 5.5)`, `DistributionPoisson(lambda: 4.2)`, `DistributionNegativeBinomial(successes: 3, p: 0.4)` and
+`DistributionLogarithmic(p: 0.6)` infer `Double` as before. The seeded samplers were already generic (`distributionT`, `distributionF`, `distributionChiSquared`, `gammaVariate`, `distributionNormal`);
+the structs only call them, so the `Double` streams are untouched and `DoubleSamplingPinTests` passes unchanged. `DistributionStudentT.next(using:)` draws its uniform with
+`openUnitUniform(T.self, using:)` and clamps with `T.ulpOfOne`; for `Double` that is the same value. `DistributionNegativeBinomial`'s `pmf` takes its log binomial coefficient from `logBinomialCoefficient`
+(`logGamma` in `T`), where it called the `Double` `logCombination`; the two are the same arithmetic for `Double` (pinned). `DistributionPoisson`'s `quantile` and the support bound use the new
+`truncatedInteger(of:)`, a total `Int(_:)` for any `Real`. `PercentileParameterisable` conformances of `DistributionChiSquared` and `DistributionStudentT` are `where T == Double`.
+In `RealDecimal128` every `pdf`/`pmf`, `cdf` and `quantile` agrees with mpmath on 356 more fixture cases to between 5.9e-34 and 1.2e-31 relative; the integer quantiles of the four discrete families are exact.
+
 **Breaking: twenty-two more distribution types are generic over the number type (group 1 of 3: the closed-form families and Myerson).** `DistributionCauchy`,
 `DistributionLaplace`, `DistributionLevy`, `DistributionBurr12`, `DistributionDagum`, `DistributionLogLogistic`, `DistributionReciprocal`,
 `DistributionPareto2`, `DistributionMaxExtreme`, `DistributionMinExtreme`, `DistributionFrechet`, `DistributionInverseGaussian`,

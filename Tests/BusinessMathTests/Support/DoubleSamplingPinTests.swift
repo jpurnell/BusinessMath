@@ -113,10 +113,10 @@ struct DoubleSamplingPinTests {
 	@Test("Chi-squared, F, t, Student t, Poisson, hypergeometric, negative binomial and logarithmic")
 	func sampledAndCounting() throws {
 		let rows: [(String, Pin)] = [
-			("ChiSquaredWhole", Self.continuous(DistributionChiSquared(degreesOfFreedom: 5))),
-			("ChiSquaredFractional", Self.continuous(try #require(DistributionChiSquared(degreesOfFreedom: 2.5)))),
-			("F", Self.continuous(DistributionF(df1: 4, df2: 7))),
-			("T", Self.continuous(DistributionT(degreesOfFreedom: 5))),
+			("ChiSquaredWhole", Self.continuous(DistributionChiSquared<Double>(degreesOfFreedom: 5))),
+			("ChiSquaredFractional", Self.continuous(try #require(DistributionChiSquared<Double>(degreesOfFreedom: 2.5)))),
+			("F", Self.continuous(DistributionF<Double>(df1: 4, df2: 7))),
+			("T", Self.continuous(DistributionT<Double>(degreesOfFreedom: 5))),
 			("StudentT", Self.continuous(try #require(DistributionStudentT(degreesOfFreedom: 5.5)))),
 			("Poisson", Self.discrete(try #require(DistributionPoisson(lambda: 4.2)))),
 			("HyperGeometric", Self.discrete(try #require(DistributionHyperGeometric(draws: 10, successes: 12, population: 40)))),

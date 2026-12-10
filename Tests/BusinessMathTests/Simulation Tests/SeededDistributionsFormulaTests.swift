@@ -189,7 +189,7 @@ struct SeededDistributionsFormulaTests {
 
 	@Test("DistributionChiSquared: same generator seed yields identical sample stream")
 	func chiSquaredDeterministicStream() {
-		let dist = DistributionChiSquared(degreesOfFreedom: 4)
+		let dist = DistributionChiSquared<Double>(degreesOfFreedom: 4)
 		var g1 = SplitMix64(seed: 42)
 		var g2 = SplitMix64(seed: 42)
 		let s1 = (0..<50).map { _ in dist.next(using: &g1) }
@@ -199,7 +199,7 @@ struct SeededDistributionsFormulaTests {
 
 	@Test("DistributionChiSquared: different seeds yield different streams")
 	func chiSquaredSeedsDiverge() {
-		let dist = DistributionChiSquared(degreesOfFreedom: 4)
+		let dist = DistributionChiSquared<Double>(degreesOfFreedom: 4)
 		var g1 = SplitMix64(seed: 1)
 		var g2 = SplitMix64(seed: 2)
 		let s1 = (0..<50).map { _ in dist.next(using: &g1) }
@@ -214,7 +214,7 @@ struct SeededDistributionsFormulaTests {
 		let analyticMean = Double(degreesOfFreedom)
 		let analyticVariance = 2 * Double(degreesOfFreedom)
 
-		let dist = DistributionChiSquared(degreesOfFreedom: degreesOfFreedom)
+		let dist = DistributionChiSquared<Double>(degreesOfFreedom: degreesOfFreedom)
 		var rng = SplitMix64(seed: 99)
 		let samples = (0..<20_000).map { _ in dist.next(using: &rng) }
 		// All samples must respect the support (X ≥ 0).

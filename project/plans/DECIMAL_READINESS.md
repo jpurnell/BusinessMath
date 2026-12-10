@@ -1161,3 +1161,28 @@ the same `Double` bit pattern; a tolerance that was `1e-12` or `1e-15` is `T(1) 
 
 Every one is under 1.4e-32 except the inverse Gaussian quantile (2.1e-30: a bisection on a `cdf` that is itself two `erfc`s and an `exp`); 1e-33 is about one unit in the 34th digit, so the typical case is within ten units and the quantiles of the families that go through `inverseNormalCDF`, `erfinv`-like or incomplete-beta inversions are the largest. `DistributionErf`'s median is exactly zero and is held to an absolute
 error. The fixture-level check is all this is: the seeded sweep of the families (regions, tails, extreme parameters) is the next task and is not done.
+
+### Disposition and measurement: group 2, the sampled and counting families (2026-12-10)
+
+Converted to `<T: Real & Sendable>`: `DistributionChiSquared`, `DistributionF`, `DistributionT`, `DistributionStudentT`, `DistributionPoisson`, `DistributionHyperGeometric`,
+`DistributionNegativeBinomial`, `DistributionLogarithmic`. Their samplers were already generic free functions, so nothing about the sampling seam changed: the structs call `distributionT`,
+`distributionF`, `distributionChiSquared`, `gammaVariate` and `DistributionNormal<T>.next(using:)`, and `DistributionStudentT` draws `openUnitUniform(T.self, using:)`, which is a `Double` uniform
+mapped by `realValue(of:)` (the identity for `Double`). Integer-valued degrees of freedom stay `Int` (`DistributionT`, `DistributionF`); `DistributionChiSquared` and `DistributionStudentT` hold
+`T`, and `DistributionChiSquared.integerDegreesOfFreedom` recovers a whole `ν` through `approximateDouble(of:)` as `DistributionGamma.integerShape` does. New helper `truncatedInteger(of:)`
+(`Extensions/realValue.swift`) is `Int(_:)` made total for any `Real`. `totalizedResult` and `logBinomialCoefficient` are `@usableFromInline`.
+
+Worst relative error in `RealDecimal128` over the 356 cases of this group (`pdf`/`pmf`, `cdf`, `quantile`; discrete quantiles are integers and exact):
+
+| Family | pdf or pmf | cdf | quantile |
+|---|---|---|---|
+| ChiSquared | 1.6e-33 | 1.3e-33 | 4.0e-33 |
+| F | 1.4e-32 | 1.2e-32 | 7.4e-33 |
+| T | 2.1e-33 | 1.7e-32 | 5.9e-33 |
+| StudentT | 2.3e-33 | 9.0e-33 | 4.4e-33 |
+| Poisson | 5.2e-32 | 7.3e-33 | exact |
+| HyperGeometric | 1.2e-31 | 8.3e-32 | exact |
+| NegativeBinomial | 7.6e-33 | 1.1e-32 | exact |
+| Logarithmic | 5.9e-34 | 4.6e-34 | exact |
+
+The oracle for the symmetric `t` families returns exactly zero at the median (a bisection would return 1e-122 and a relative error of one against it); the first measurement tripped on exactly that, and the generator was fixed, not the ceiling.
+`DistributionHyperGeometric` is the least accurate (1.2e-31): it is `hypergeometric(total:r:n:x:)` in `T`, which `DECIMAL_READINESS.md` measures at 26 to 31 digits (limited by `ln N!`).

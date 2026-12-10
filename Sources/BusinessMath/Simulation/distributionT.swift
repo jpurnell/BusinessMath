@@ -137,14 +137,15 @@ public func distributionT<T: Real, G: RandomNumberGenerator>(degreesOfFreedom: I
 /// let nearNormal = DistributionT(degreesOfFreedom: 30)
 /// let value = nearNormal.next()
 /// ```
-public struct DistributionT: DistributionRandom, Sendable {
+public struct DistributionT<T: Real & Sendable>: DistributionRandom, Sendable {
 	/// The degrees of freedom parameter (df > 0)
-	let degreesOfFreedom: Int
+	@usableFromInline let degreesOfFreedom: Int
 
 	/// Creates a new instance of `DistributionT` with the specified degrees of freedom.
 	///
 	/// - Parameters:
 	///   - degreesOfFreedom: The degrees of freedom parameter (df > 0)
+	@inlinable
 	public init(degreesOfFreedom: Int) {
 		guard degreesOfFreedom > 0 else {
 			preconditionFailure("Degrees of freedom must be positive")
@@ -155,7 +156,8 @@ public struct DistributionT: DistributionRandom, Sendable {
 	/// Generates a random value from the t-distribution.
 	///
 	/// - Returns: A random value sampled from t(df)
-	public func random() -> Double {
+	@inlinable
+	public func random() -> T {
 		return distributionT(degreesOfFreedom: degreesOfFreedom)
 	}
 
@@ -164,7 +166,8 @@ public struct DistributionT: DistributionRandom, Sendable {
 	/// This is an alias for `random()` to conform to the `DistributionRandom` protocol.
 	///
 	/// - Returns: The next random value sampled from t(df)
-	public func next() -> Double {
+	@inlinable
+	public func next() -> T {
 		return random()
 	}
 }
@@ -179,7 +182,8 @@ extension DistributionT: SeedableDistribution {
 	///
 	/// - Parameter generator: The random source for every uniform draw.
 	/// - Returns: A random Double sampled from t(df)
-	public func next<G: RandomNumberGenerator>(using generator: inout G) -> Double {
+	@inlinable
+	public func next<G: RandomNumberGenerator>(using generator: inout G) -> T {
 		return distributionT(degreesOfFreedom: degreesOfFreedom, using: &generator)
 	}
 }
@@ -196,16 +200,21 @@ extension DistributionT: ContinuousDistribution {
 	///
 	/// - Parameter x: Any finite value.
 	/// - Returns: The density, strictly positive everywhere.
-	public func pdf(_ x: Double) -> Double {
+	@inlinable
+	public func pdf(_ x: T) -> T {
 		guard x.isFinite else { return 0 }
-		let nu = Double(degreesOfFreedom)
-		guard nu > 0 else { return Double.nan }
-		let half = nu / 2
-		let halfPlus = (nu + 1) / 2
-		let normaliser = Double.logGamma(halfPlus) - Double.logGamma(half)
-			- Double.log(nu * Double.pi) / 2
-		let logDensity = normaliser - halfPlus * Foundation.log1p(x * x / nu)
-		return Double.exp(logDensity)
+		let nu: T = T(degreesOfFreedom)
+		guard nu > 0 else { return T.nan }
+		let half: T = nu / 2
+		let halfPlus: T = (nu + 1) / 2
+		let gammaGap: T = T.logGamma(halfPlus) - T.logGamma(half)
+		let piTerm: T = T.log(nu * T.pi) / 2
+		let normaliser: T = gammaGap - piTerm
+		let squared: T = x * x
+		let ratio: T = squared / nu
+		let tail: T = halfPlus * T.log(onePlus: ratio)
+		let logDensity: T = normaliser - tail
+		return T.exp(logDensity)
 	}
 
 	/// P(X ≤ x) for Student's *t* with this many degrees of freedom.
@@ -214,14 +223,16 @@ extension DistributionT: ContinuousDistribution {
 	/// happen for a constructed distribution, and `Double.nan` is returned rather
 	/// than trapping if it somehow does — the same signal the free-function
 	/// distributions use for invalid input.
-	public func cdf(_ x: Double) -> Double {
-		guard !x.isNaN else { return Double.nan } // NaN in, NaN out — no point on the line, so no probability. ``ContinuousDistribution/cdf(_:)``
+	@inlinable
+	public func cdf(_ x: T) -> T {
+		guard !x.isNaN else { return T.nan } // NaN in, NaN out — no point on the line, so no probability. ``ContinuousDistribution/cdf(_:)``
 		return totalizedResult { try tCDF(t: x, df: degreesOfFreedom) }
 	}
 
 	/// The value at which the CDF equals `p`.
-	public func quantile(_ p: Double) -> Double {
-		guard !p.isNaN else { return Double.nan } // NaN in, NaN out — no probability, so no value. ``ContinuousDistribution/quantile(_:)``
+	@inlinable
+	public func quantile(_ p: T) -> T {
+		guard !p.isNaN else { return T.nan } // NaN in, NaN out — no probability, so no value. ``ContinuousDistribution/quantile(_:)``
 		return totalizedResult { try tQuantile(p: p, df: degreesOfFreedom) }
 	}
 

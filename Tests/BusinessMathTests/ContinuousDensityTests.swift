@@ -110,7 +110,7 @@ struct ContinuousDensityTests {
                         points: [0, 3, 5.5], .over(lower: -200, upper: 200)))
         all.append(make("StudentT df=7", DistributionStudentT(degreesOfFreedom: 7),
                         points: [-2, 0, 1.5], .over(lower: -300, upper: 300)))
-        all.append(make("T df=7", DistributionT(degreesOfFreedom: 7),
+        all.append(make("T df=7", DistributionT<Double>(degreesOfFreedom: 7),
                         points: [-2, 0, 1.5], .over(lower: -300, upper: 300)))
         all.append(make("Erf", DistributionErf(h: 1.5),
                         points: [-0.6, 0, 0.8], .over(lower: -15, upper: 15)))
@@ -136,7 +136,7 @@ struct ContinuousDensityTests {
                         points: [0.5, 2, 6], .over(lower: 0, upper: 60), outside: -1))
         all.append(make("Rayleigh", DistributionRayleigh(scale: 2),
                         points: [1, 3, 6], .over(lower: 0, upper: 40), outside: -1))
-        all.append(make("ChiSquared df=5", DistributionChiSquared(degreesOfFreedom: 5),
+        all.append(make("ChiSquared df=5", DistributionChiSquared<Double>(degreesOfFreedom: 5),
                         points: [1, 4, 9], .over(lower: 1e-9, upper: 80), outside: -1))
         all.append(make("Gamma", DistributionGamma(shape: 3, rate: 0.5),
                         points: [2, 6, 12], .over(lower: 1e-9, upper: 90), outside: -1))
@@ -177,7 +177,7 @@ struct ContinuousDensityTests {
                         points: [0.5, 1, 3], .over(lower: 1e-9, upper: 200), outside: -1))
         all.append(make("Pearson6", DistributionPearson6(alpha1: 3, alpha2: 4, beta: 2),
                         points: [1, 2, 5], .over(lower: 1e-9, upper: 500), outside: -1))
-        all.append(make("F df=5,8", DistributionF(df1: 5, df2: 8),
+        all.append(make("F df=5,8", DistributionF<Double>(df1: 5, df2: 8),
                         points: [0.5, 1, 2.5], .over(lower: 1e-9, upper: 1000), outside: -1))
         all.append(make("Levy", DistributionLevy(location: 1, scale: 2),
                         points: [1.5, 3, 6],

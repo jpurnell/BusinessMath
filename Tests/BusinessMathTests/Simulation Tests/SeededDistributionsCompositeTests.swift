@@ -92,7 +92,7 @@ struct SeededDistributionsCompositeTests {
 
 	@Test("DistributionT: same generator seed yields identical sample stream")
 	func tDeterministicStream() {
-		let dist = DistributionT(degreesOfFreedom: 8)
+		let dist = DistributionT<Double>(degreesOfFreedom: 8)
 		var g1 = SplitMix64(seed: 42)
 		var g2 = SplitMix64(seed: 42)
 		let s1 = (0..<50).map { _ in dist.next(using: &g1) }
@@ -102,7 +102,7 @@ struct SeededDistributionsCompositeTests {
 
 	@Test("DistributionT: different seeds yield different streams")
 	func tSeedsDiverge() {
-		let dist = DistributionT(degreesOfFreedom: 8)
+		let dist = DistributionT<Double>(degreesOfFreedom: 8)
 		var g1 = SplitMix64(seed: 1)
 		var g2 = SplitMix64(seed: 2)
 		let s1 = (0..<50).map { _ in dist.next(using: &g1) }
@@ -113,7 +113,7 @@ struct SeededDistributionsCompositeTests {
 	@Test("DistributionT: seeded samples match analytic moments")
 	func tSeededMoments() {
 		// t(ν = 8): mean = 0, variance = ν/(ν−2) = 8/6 ≈ 1.3333.
-		let dist = DistributionT(degreesOfFreedom: 8)
+		let dist = DistributionT<Double>(degreesOfFreedom: 8)
 		var rng = SplitMix64(seed: 99)
 		let n = 20_000
 		let samples = (0..<n).map { _ in dist.next(using: &rng) }
@@ -127,7 +127,7 @@ struct SeededDistributionsCompositeTests {
 
 	@Test("DistributionF: same generator seed yields identical sample stream")
 	func fDeterministicStream() {
-		let dist = DistributionF(df1: 8, df2: 12)
+		let dist = DistributionF<Double>(df1: 8, df2: 12)
 		var g1 = SplitMix64(seed: 42)
 		var g2 = SplitMix64(seed: 42)
 		let s1 = (0..<50).map { _ in dist.next(using: &g1) }
@@ -137,7 +137,7 @@ struct SeededDistributionsCompositeTests {
 
 	@Test("DistributionF: different seeds yield different streams")
 	func fSeedsDiverge() {
-		let dist = DistributionF(df1: 8, df2: 12)
+		let dist = DistributionF<Double>(df1: 8, df2: 12)
 		var g1 = SplitMix64(seed: 1)
 		var g2 = SplitMix64(seed: 2)
 		let s1 = (0..<50).map { _ in dist.next(using: &g1) }
@@ -149,7 +149,7 @@ struct SeededDistributionsCompositeTests {
 	func fSeededMoments() {
 		// F(df1 = 8, df2 = 12): mean = df2/(df2−2) = 12/10 = 1.2,
 		// variance = 2·df2²·(df1+df2−2) / [df1·(df2−2)²·(df2−4)] = 5184/6400 = 0.81.
-		let dist = DistributionF(df1: 8, df2: 12)
+		let dist = DistributionF<Double>(df1: 8, df2: 12)
 		var rng = SplitMix64(seed: 99)
 		let n = 20_000
 		let samples = (0..<n).map { _ in dist.next(using: &rng) }
@@ -168,8 +168,8 @@ struct SeededDistributionsCompositeTests {
 		let distributions: [any SeedableDistribution<Double>] = [
 			DistributionGamma(r: 3, λ: 2.0),
 			DistributionBeta(alpha: 2.0, beta: 5.0),
-			DistributionT(degreesOfFreedom: 8),
-			DistributionF(df1: 8, df2: 12)
+			DistributionT<Double>(degreesOfFreedom: 8),
+			DistributionF<Double>(df1: 8, df2: 12)
 		]
 		var rng = SplitMix64(seed: 3)
 		for dist in distributions {

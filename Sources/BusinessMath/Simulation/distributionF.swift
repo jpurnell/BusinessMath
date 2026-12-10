@@ -154,18 +154,19 @@ public func distributionF<T: Real, G: RandomNumberGenerator>(df1: Int, df2: Int,
 /// let ratio = varianceTest.next()
 /// ```
 @available(macOS 11.0, *)
-public struct DistributionF: DistributionRandom, Sendable {
+public struct DistributionF<T: Real & Sendable>: DistributionRandom, Sendable {
 	/// The first degrees of freedom (numerator, df1 > 0)
-	let df1: Int
+	@usableFromInline let df1: Int
 
 	/// The second degrees of freedom (denominator, df2 > 0)
-	let df2: Int
+	@usableFromInline let df2: Int
 
 	/// Creates a new instance of `DistributionF` with the specified degrees of freedom.
 	///
 	/// - Parameters:
 	///   - df1: The first degrees of freedom (numerator, df1 > 0)
 	///   - df2: The second degrees of freedom (denominator, df2 > 0)
+	@inlinable
 	public init(df1: Int, df2: Int) {
 		guard df1 > 0 else {
 			preconditionFailure("First degrees of freedom must be positive")
@@ -180,7 +181,8 @@ public struct DistributionF: DistributionRandom, Sendable {
 	/// Generates a random value from the F-distribution.
 	///
 	/// - Returns: A random value sampled from F(df1, df2), always non-negative
-	public func random() -> Double {
+	@inlinable
+	public func random() -> T {
 		return distributionF(df1: df1, df2: df2)
 	}
 
@@ -189,7 +191,8 @@ public struct DistributionF: DistributionRandom, Sendable {
 	/// This is an alias for `random()` to conform to the `DistributionRandom` protocol.
 	///
 	/// - Returns: The next random value sampled from F(df1, df2), always non-negative
-	public func next() -> Double {
+	@inlinable
+	public func next() -> T {
 		return random()
 	}
 }
@@ -205,7 +208,8 @@ extension DistributionF: SeedableDistribution {
 	///
 	/// - Parameter generator: The random source for every uniform draw.
 	/// - Returns: A random Double sampled from F(df1, df2), always non-negative
-	public func next<G: RandomNumberGenerator>(using generator: inout G) -> Double {
+	@inlinable
+	public func next<G: RandomNumberGenerator>(using generator: inout G) -> T {
 		return distributionF(df1: df1, df2: df2, using: &generator)
 	}
 }
@@ -220,30 +224,41 @@ extension DistributionF: ContinuousDistribution {
 	///
 	/// - Parameter x: Any finite value.
 	/// - Returns: The density, zero outside the support.
-	public func pdf(_ x: Double) -> Double {
+	@inlinable
+	public func pdf(_ x: T) -> T {
 		guard x.isFinite else { return 0 }
-		let n1 = Double(df1), n2 = Double(df2)
-		guard n1 > 0, n2 > 0 else { return Double.nan }
+		let n1: T = T(df1)
+		let n2: T = T(df2)
+		guard n1 > 0, n2 > 0 else { return T.nan }
 		guard x > 0 else {
 			// Three-way at zero, as everywhere a shape sits under a power of x.
 			if n1 > 2 { return 0 }
-			return n1.isEqual(to: 2) ? 1 : Double.infinity
+			return n1.isEqual(to: 2) ? 1 : T.infinity
 		}
-		let logBeta = Double.logGamma(n1 / 2) + Double.logGamma(n2 / 2)
-			- Double.logGamma((n1 + n2) / 2)
-		let logDensity = (n1 / 2) * Double.log(n1) + (n2 / 2) * Double.log(n2)
-			+ (n1 / 2 - 1) * Double.log(x)
-			- ((n1 + n2) / 2) * Double.log(n2 + n1 * x)
-			- logBeta
-		return Double.exp(logDensity)
+		let halfN1: T = n1 / 2
+		let halfN2: T = n2 / 2
+		let halfTotal: T = (n1 + n2) / 2
+		let gammaSum: T = T.logGamma(halfN1) + T.logGamma(halfN2)
+		let logBeta: T = gammaSum - T.logGamma(halfTotal)
+		let firstTerm: T = halfN1 * T.log(n1)
+		let secondTerm: T = halfN2 * T.log(n2)
+		let heads: T = firstTerm + secondTerm
+		let powerTerm: T = (halfN1 - 1) * T.log(x)
+		let afterPower: T = heads + powerTerm
+		let mixed: T = n2 + n1 * x
+		let tailTerm: T = halfTotal * T.log(mixed)
+		let afterTail: T = afterPower - tailTerm
+		let logDensity: T = afterTail - logBeta
+		return T.exp(logDensity)
 	}
 
 	/// P(X ≤ x) for this F distribution.
 	///
 	/// The support is `[0, ∞)`, so the limits are 0 below zero and 1 at `+infinity`, which is
 	/// what ``ContinuousDistribution/cdf(_:)`` promises and what the two guards below supply.
-	public func cdf(_ x: Double) -> Double {
-		guard !x.isNaN else { return Double.nan } // NaN in, NaN out — no point on the line, so no probability. ``ContinuousDistribution/cdf(_:)``
+	@inlinable
+	public func cdf(_ x: T) -> T {
+		guard !x.isNaN else { return T.nan } // NaN in, NaN out — no point on the line, so no probability. ``ContinuousDistribution/cdf(_:)``
 		// Below the support `fCDF` throws ("F-statistic must be non-negative"), so every
 		// negative argument — `-1` as much as `-infinity` — came back from `totalizedResult` as
 		// `nan` where the answer is 0.
@@ -256,13 +271,14 @@ extension DistributionF: ContinuousDistribution {
 		// function whose callers can act on a bad statistic, and contract §3.6 names its refusal
 		// of an infinite one as correct. It is the conformer that owes the limits, because it is
 		// the conformer that is documented to be total.
-		guard x < Double.infinity else { return 1 }
+		guard x < T.infinity else { return 1 }
 		return totalizedResult { try fCDF(f: x, df1: df1, df2: df2) }
 	}
 
 	/// The value at which the CDF equals `p`.
-	public func quantile(_ p: Double) -> Double {
-		guard !p.isNaN else { return Double.nan } // NaN in, NaN out — no probability, so no value. ``ContinuousDistribution/quantile(_:)``
+	@inlinable
+	public func quantile(_ p: T) -> T {
+		guard !p.isNaN else { return T.nan } // NaN in, NaN out — no probability, so no value. ``ContinuousDistribution/quantile(_:)``
 		return totalizedResult { try fQuantile(p: p, df1: df1, df2: df2) }
 	}
 

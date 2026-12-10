@@ -9479,6 +9479,3414 @@
     "probability": "0.95"
    },
    "value": "5.28711799991518729088916638004621052581"
+  },
+  {
+   "argument": "0.75188893",
+   "family": "ChiSquared",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "5"
+   },
+   "value": "0.05953176252071214254277378050007715627062"
+  },
+  {
+   "argument": "0.75188893",
+   "family": "ChiSquared",
+   "function": "cdf",
+   "parameters": {
+    "degreesOfFreedom": "5"
+   },
+   "value": "0.01999999971549372856319570341624531171176"
+  },
+  {
+   "argument": "1.610308",
+   "family": "ChiSquared",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "5"
+   },
+   "value": "0.1214725917077973750673646884139178970363"
+  },
+  {
+   "argument": "1.610308",
+   "family": "ChiSquared",
+   "function": "cdf",
+   "parameters": {
+    "degreesOfFreedom": "5"
+   },
+   "value": "0.100000001583720410980824582193127531098"
+  },
+  {
+   "argument": "2.9999081",
+   "family": "ChiSquared",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "5"
+   },
+   "value": "0.1541803296952548161378183383929733163279"
+  },
+  {
+   "argument": "2.9999081",
+   "family": "ChiSquared",
+   "function": "cdf",
+   "parameters": {
+    "degreesOfFreedom": "5"
+   },
+   "value": "0.2999999949490668486463333013153781390743"
+  },
+  {
+   "argument": "4.3514602",
+   "family": "ChiSquared",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "5"
+   },
+   "value": "0.1370357111940393866590116954429313564119"
+  },
+  {
+   "argument": "4.3514602",
+   "family": "ChiSquared",
+   "function": "cdf",
+   "parameters": {
+    "degreesOfFreedom": "5"
+   },
+   "value": "0.5000000012202307477447770666345959987851"
+  },
+  {
+   "argument": "6.6256798",
+   "family": "ChiSquared",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "5"
+   },
+   "value": "0.08258218869172517436726692019894173708607"
+  },
+  {
+   "argument": "6.6256798",
+   "family": "ChiSquared",
+   "function": "cdf",
+   "parameters": {
+    "degreesOfFreedom": "5"
+   },
+   "value": "0.7500000029870596528956421771884729001415"
+  },
+  {
+   "argument": "11.070498",
+   "family": "ChiSquared",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "5"
+   },
+   "value": "0.01932464173470510938232148046471741706944"
+  },
+  {
+   "argument": "11.070498",
+   "family": "ChiSquared",
+   "function": "cdf",
+   "parameters": {
+    "degreesOfFreedom": "5"
+   },
+   "value": "0.9500000059226869838790194484353410810985"
+  },
+  {
+   "argument": "0.000001",
+   "family": "ChiSquared",
+   "function": "quantile",
+   "parameters": {
+    "degreesOfFreedom": "5"
+   },
+   "value": "0.01289616020649709659780342975084275613057"
+  },
+  {
+   "argument": "0.02",
+   "family": "ChiSquared",
+   "function": "quantile",
+   "parameters": {
+    "degreesOfFreedom": "5"
+   },
+   "value": "0.7518889347790668102843346048249543076444"
+  },
+  {
+   "argument": "0.1",
+   "family": "ChiSquared",
+   "function": "quantile",
+   "parameters": {
+    "degreesOfFreedom": "5"
+   },
+   "value": "1.610307986962322996736008958555193073794"
+  },
+  {
+   "argument": "0.3",
+   "family": "ChiSquared",
+   "function": "quantile",
+   "parameters": {
+    "degreesOfFreedom": "5"
+   },
+   "value": "2.99990813275990628205182375625143081673"
+  },
+  {
+   "argument": "0.5",
+   "family": "ChiSquared",
+   "function": "quantile",
+   "parameters": {
+    "degreesOfFreedom": "5"
+   },
+   "value": "4.351460191095527317158107776624574681886"
+  },
+  {
+   "argument": "0.75",
+   "family": "ChiSquared",
+   "function": "quantile",
+   "parameters": {
+    "degreesOfFreedom": "5"
+   },
+   "value": "6.62567976382925076900916837194542787431"
+  },
+  {
+   "argument": "0.95",
+   "family": "ChiSquared",
+   "function": "quantile",
+   "parameters": {
+    "degreesOfFreedom": "5"
+   },
+   "value": "11.07049769351635417816027083604231362622"
+  },
+  {
+   "argument": "0.999999",
+   "family": "ChiSquared",
+   "function": "quantile",
+   "parameters": {
+    "degreesOfFreedom": "5"
+   },
+   "value": "35.88818687967287036421667201422991125148"
+  },
+  {
+   "argument": "0.098796481",
+   "family": "ChiSquared",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "2.5"
+   },
+   "value": "0.2475274725711477006753138912324178954927"
+  },
+  {
+   "argument": "0.098796481",
+   "family": "ChiSquared",
+   "function": "cdf",
+   "parameters": {
+    "degreesOfFreedom": "2.5"
+   },
+   "value": "0.02000000010825143928728150612393799652099"
+  },
+  {
+   "argument": "0.38078947",
+   "family": "ChiSquared",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "2.5"
+   },
+   "value": "0.3012140819076999612836416875314510387851"
+  },
+  {
+   "argument": "0.38078947",
+   "family": "ChiSquared",
+   "function": "cdf",
+   "parameters": {
+    "degreesOfFreedom": "2.5"
+   },
+   "value": "0.1000000006604228755570632418839799835114"
+  },
+  {
+   "argument": "1.0580425",
+   "family": "ChiSquared",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "2.5"
+   },
+   "value": "0.2771827443045155083049749104723046641446"
+  },
+  {
+   "argument": "1.0580425",
+   "family": "ChiSquared",
+   "function": "cdf",
+   "parameters": {
+    "degreesOfFreedom": "2.5"
+   },
+   "value": "0.2999999940139553922101004409466616819295"
+  },
+  {
+   "argument": "1.8738478",
+   "family": "ChiSquared",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "2.5"
+   },
+   "value": "0.2126542762158166227271267601698534161563"
+  },
+  {
+   "argument": "1.8738478",
+   "family": "ChiSquared",
+   "function": "cdf",
+   "parameters": {
+    "degreesOfFreedom": "2.5"
+   },
+   "value": "0.5000000068515338590820478324624828015237"
+  },
+  {
+   "argument": "3.4500211",
+   "family": "ChiSquared",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "2.5"
+   },
+   "value": "0.1126378355346039381783209446038353354834"
+  },
+  {
+   "argument": "3.4500211",
+   "family": "ChiSquared",
+   "function": "cdf",
+   "parameters": {
+    "degreesOfFreedom": "2.5"
+   },
+   "value": "0.7500000013962681235974520849928157682285"
+  },
+  {
+   "argument": "6.9280761",
+   "family": "ChiSquared",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "2.5"
+   },
+   "value": "0.02355765047419951311582540575792422747495"
+  },
+  {
+   "argument": "6.9280761",
+   "family": "ChiSquared",
+   "function": "cdf",
+   "parameters": {
+    "degreesOfFreedom": "2.5"
+   },
+   "value": "0.949999999683092471506360386403179049757"
+  },
+  {
+   "argument": "0.000001",
+   "family": "ChiSquared",
+   "function": "quantile",
+   "parameters": {
+    "degreesOfFreedom": "2.5"
+   },
+   "value": "0.0000350282349143050371688608375640455195924"
+  },
+  {
+   "argument": "0.02",
+   "family": "ChiSquared",
+   "function": "quantile",
+   "parameters": {
+    "degreesOfFreedom": "2.5"
+   },
+   "value": "0.0987964805626689909976396427980598589735"
+  },
+  {
+   "argument": "0.1",
+   "family": "ChiSquared",
+   "function": "quantile",
+   "parameters": {
+    "degreesOfFreedom": "2.5"
+   },
+   "value": "0.3807894678074634775117757659315553045977"
+  },
+  {
+   "argument": "0.3",
+   "family": "ChiSquared",
+   "function": "quantile",
+   "parameters": {
+    "degreesOfFreedom": "2.5"
+   },
+   "value": "1.058042521596021930785833385956527315939"
+  },
+  {
+   "argument": "0.5",
+   "family": "ChiSquared",
+   "function": "quantile",
+   "parameters": {
+    "degreesOfFreedom": "2.5"
+   },
+   "value": "1.873847767780879178433406796194290328951"
+  },
+  {
+   "argument": "0.75",
+   "family": "ChiSquared",
+   "function": "quantile",
+   "parameters": {
+    "degreesOfFreedom": "2.5"
+   },
+   "value": "3.450021087603915564690149727207986800685"
+  },
+  {
+   "argument": "0.95",
+   "family": "ChiSquared",
+   "function": "quantile",
+   "parameters": {
+    "degreesOfFreedom": "2.5"
+   },
+   "value": "6.928076113452425140172360884603895676475"
+  },
+  {
+   "argument": "0.999999",
+   "family": "ChiSquared",
+   "function": "quantile",
+   "parameters": {
+    "degreesOfFreedom": "2.5"
+   },
+   "value": "29.20048572970356963678846875657508811388"
+  },
+  {
+   "argument": "0.097337656",
+   "family": "F",
+   "function": "pdf",
+   "parameters": {
+    "df1": "4",
+    "df2": "7"
+   },
+   "value": "0.3716978559880123220696422232928055041948"
+  },
+  {
+   "argument": "0.097337656",
+   "family": "F",
+   "function": "cdf",
+   "parameters": {
+    "df1": "4",
+    "df2": "7"
+   },
+   "value": "0.01999999981857354747407594864318448570065"
+  },
+  {
+   "argument": "0.25132156",
+   "family": "F",
+   "function": "pdf",
+   "parameters": {
+    "df1": "4",
+    "df2": "7"
+   },
+   "value": "0.6178750638169236914262440641268989242906"
+  },
+  {
+   "argument": "0.25132156",
+   "family": "F",
+   "function": "cdf",
+   "parameters": {
+    "df1": "4",
+    "df2": "7"
+   },
+   "value": "0.1000000005556100749931483000618500646484"
+  },
+  {
+   "argument": "0.55925082",
+   "family": "F",
+   "function": "pdf",
+   "parameters": {
+    "df1": "4",
+    "df2": "7"
+   },
+   "value": "0.6257909414331737893090466818901446959821"
+  },
+  {
+   "argument": "0.55925082",
+   "family": "F",
+   "function": "cdf",
+   "parameters": {
+    "df1": "4",
+    "df2": "7"
+   },
+   "value": "0.2999999992856001151903427461922735773766"
+  },
+  {
+   "argument": "0.9261931",
+   "family": "F",
+   "function": "pdf",
+   "parameters": {
+    "df1": "4",
+    "df2": "7"
+   },
+   "value": "0.4605420749330369301660096255807206949305"
+  },
+  {
+   "argument": "0.9261931",
+   "family": "F",
+   "function": "cdf",
+   "parameters": {
+    "df1": "4",
+    "df2": "7"
+   },
+   "value": "0.5000000002256504636981594336171887186334"
+  },
+  {
+   "argument": "1.715738",
+   "family": "F",
+   "function": "pdf",
+   "parameters": {
+    "df1": "4",
+    "df2": "7"
+   },
+   "value": "0.2058202937066166754561491464328252940823"
+  },
+  {
+   "argument": "1.715738",
+   "family": "F",
+   "function": "cdf",
+   "parameters": {
+    "df1": "4",
+    "df2": "7"
+   },
+   "value": "0.7499999923084213580923976969321645070195"
+  },
+  {
+   "argument": "4.1203117",
+   "family": "F",
+   "function": "pdf",
+   "parameters": {
+    "df1": "4",
+    "df2": "7"
+   },
+   "value": "0.02724001921534353272579875162127991904519"
+  },
+  {
+   "argument": "4.1203117",
+   "family": "F",
+   "function": "cdf",
+   "parameters": {
+    "df1": "4",
+    "df2": "7"
+   },
+   "value": "0.9499999992673079209479993291245129517598"
+  },
+  {
+   "argument": "0.000001",
+   "family": "F",
+   "function": "quantile",
+   "parameters": {
+    "df1": "4",
+    "df2": "7"
+   },
+   "value": "0.000624017283655929387030994620994272043334"
+  },
+  {
+   "argument": "0.02",
+   "family": "F",
+   "function": "quantile",
+   "parameters": {
+    "df1": "4",
+    "df2": "7"
+   },
+   "value": "0.09733765648810196045014743397708496368477"
+  },
+  {
+   "argument": "0.1",
+   "family": "F",
+   "function": "quantile",
+   "parameters": {
+    "df1": "4",
+    "df2": "7"
+   },
+   "value": "0.2513215591007727810403479674684017060508"
+  },
+  {
+   "argument": "0.3",
+   "family": "F",
+   "function": "quantile",
+   "parameters": {
+    "df1": "4",
+    "df2": "7"
+   },
+   "value": "0.5592508211415951202739007215635522979914"
+  },
+  {
+   "argument": "0.5",
+   "family": "F",
+   "function": "quantile",
+   "parameters": {
+    "df1": "4",
+    "df2": "7"
+   },
+   "value": "0.9261930995100329026896303972188403152235"
+  },
+  {
+   "argument": "0.75",
+   "family": "F",
+   "function": "quantile",
+   "parameters": {
+    "df1": "4",
+    "df2": "7"
+   },
+   "value": "1.715738037370361530931825392834815448629"
+  },
+  {
+   "argument": "0.95",
+   "family": "F",
+   "function": "quantile",
+   "parameters": {
+    "df1": "4",
+    "df2": "7"
+   },
+   "value": "4.120311726897634693297440193586602902054"
+  },
+  {
+   "argument": "0.999999",
+   "family": "F",
+   "function": "quantile",
+   "parameters": {
+    "df1": "4",
+    "df2": "7"
+   },
+   "value": "137.1601805235778671616575182615015361943"
+  },
+  {
+   "argument": "0.31909994",
+   "family": "F",
+   "function": "pdf",
+   "parameters": {
+    "df1": "12",
+    "df2": "30"
+   },
+   "value": "0.2529000076865642951159683384306227870968"
+  },
+  {
+   "argument": "0.31909994",
+   "family": "F",
+   "function": "cdf",
+   "parameters": {
+    "df1": "12",
+    "df2": "30"
+   },
+   "value": "0.02000000051183891609410446105909275693037"
+  },
+  {
+   "argument": "0.4971433",
+   "family": "F",
+   "function": "pdf",
+   "parameters": {
+    "df1": "12",
+    "df2": "30"
+   },
+   "value": "0.6414834179674780754901810554737083382334"
+  },
+  {
+   "argument": "0.4971433",
+   "family": "F",
+   "function": "cdf",
+   "parameters": {
+    "df1": "12",
+    "df2": "30"
+   },
+   "value": "0.09999999943793588525976267233659379016728"
+  },
+  {
+   "argument": "0.74288891",
+   "family": "F",
+   "function": "pdf",
+   "parameters": {
+    "df1": "12",
+    "df2": "30"
+   },
+   "value": "0.9134420969886647925467741271388785123507"
+  },
+  {
+   "argument": "0.74288891",
+   "family": "F",
+   "function": "cdf",
+   "parameters": {
+    "df1": "12",
+    "df2": "30"
+   },
+   "value": "0.3000000005652041207110699115828188616838"
+  },
+  {
+   "argument": "0.9664667",
+   "family": "F",
+   "function": "pdf",
+   "parameters": {
+    "df1": "12",
+    "df2": "30"
+   },
+   "value": "0.8393477658663315013080618059397611295518"
+  },
+  {
+   "argument": "0.9664667",
+   "family": "F",
+   "function": "cdf",
+   "parameters": {
+    "df1": "12",
+    "df2": "30"
+   },
+   "value": "0.4999999972584261934241000195326863149422"
+  },
+  {
+   "argument": "1.3369467",
+   "family": "F",
+   "function": "pdf",
+   "parameters": {
+    "df1": "12",
+    "df2": "30"
+   },
+   "value": "0.504085869646680988722494093523356743265"
+  },
+  {
+   "argument": "1.3369467",
+   "family": "F",
+   "function": "cdf",
+   "parameters": {
+    "df1": "12",
+    "df2": "30"
+   },
+   "value": "0.749999987140818948743171131702716360152"
+  },
+  {
+   "argument": "2.0920632",
+   "family": "F",
+   "function": "pdf",
+   "parameters": {
+    "df1": "12",
+    "df2": "30"
+   },
+   "value": "0.1087286915413399998121910635818414374275"
+  },
+  {
+   "argument": "2.0920632",
+   "family": "F",
+   "function": "cdf",
+   "parameters": {
+    "df1": "12",
+    "df2": "30"
+   },
+   "value": "0.9500000016009276255662067423978016586749"
+  },
+  {
+   "argument": "0.000001",
+   "family": "F",
+   "function": "quantile",
+   "parameters": {
+    "df1": "12",
+    "df2": "30"
+   },
+   "value": "0.0453501178127235994765130246410176230724"
+  },
+  {
+   "argument": "0.02",
+   "family": "F",
+   "function": "quantile",
+   "parameters": {
+    "df1": "12",
+    "df2": "30"
+   },
+   "value": "0.3190999379761213728947383405237522605355"
+  },
+  {
+   "argument": "0.1",
+   "family": "F",
+   "function": "quantile",
+   "parameters": {
+    "df1": "12",
+    "df2": "30"
+   },
+   "value": "0.4971433008761942994097943354248442948226"
+  },
+  {
+   "argument": "0.3",
+   "family": "F",
+   "function": "quantile",
+   "parameters": {
+    "df1": "12",
+    "df2": "30"
+   },
+   "value": "0.7428889093812370563838438632292026590431"
+  },
+  {
+   "argument": "0.5",
+   "family": "F",
+   "function": "quantile",
+   "parameters": {
+    "df1": "12",
+    "df2": "30"
+   },
+   "value": "0.9664667032663145385354382719342851866116"
+  },
+  {
+   "argument": "0.75",
+   "family": "F",
+   "function": "quantile",
+   "parameters": {
+    "df1": "12",
+    "df2": "30"
+   },
+   "value": "1.336946725509902399272604998762855479993"
+  },
+  {
+   "argument": "0.95",
+   "family": "F",
+   "function": "quantile",
+   "parameters": {
+    "df1": "12",
+    "df2": "30"
+   },
+   "value": "2.092063185275941638393898251543224171604"
+  },
+  {
+   "argument": "0.999999",
+   "family": "F",
+   "function": "quantile",
+   "parameters": {
+    "df1": "12",
+    "df2": "30"
+   },
+   "value": "8.536452569575753208409054602526783391609"
+  },
+  {
+   "argument": "-2.7565085",
+   "family": "T",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "5"
+   },
+   "value": "0.02373034149707185181182194496117463202556"
+  },
+  {
+   "argument": "-2.7565085",
+   "family": "T",
+   "function": "cdf",
+   "parameters": {
+    "degreesOfFreedom": "5"
+   },
+   "value": "0.02000000051991931250308951190657819190672"
+  },
+  {
+   "argument": "-1.475884",
+   "family": "T",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "5"
+   },
+   "value": "0.128289499731383465661400534249980246763"
+  },
+  {
+   "argument": "-1.475884",
+   "family": "T",
+   "function": "cdf",
+   "parameters": {
+    "degreesOfFreedom": "5"
+   },
+   "value": "0.1000000062636680635761257641568188357661"
+  },
+  {
+   "argument": "-0.55942964",
+   "family": "T",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "5"
+   },
+   "value": "0.3163980939027099091800339776964962360097"
+  },
+  {
+   "argument": "-0.55942964",
+   "family": "T",
+   "function": "cdf",
+   "parameters": {
+    "degreesOfFreedom": "5"
+   },
+   "value": "0.3000000014140972203141489147464369127609"
+  },
+  {
+   "argument": "0.0",
+   "family": "T",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "5"
+   },
+   "value": "0.379606689822494431187606760748694968019"
+  },
+  {
+   "argument": "0.0",
+   "family": "T",
+   "function": "cdf",
+   "parameters": {
+    "degreesOfFreedom": "5"
+   },
+   "value": "0.5"
+  },
+  {
+   "argument": "0.72668684",
+   "family": "T",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "5"
+   },
+   "value": "0.2808810126966767329421229489667993137166"
+  },
+  {
+   "argument": "0.72668684",
+   "family": "T",
+   "function": "cdf",
+   "parameters": {
+    "degreesOfFreedom": "5"
+   },
+   "value": "0.7499999989325334381456116185134501436687"
+  },
+  {
+   "argument": "2.0150484",
+   "family": "T",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "5"
+   },
+   "value": "0.06379679662479078816249350641963360394932"
+  },
+  {
+   "argument": "2.0150484",
+   "family": "T",
+   "function": "cdf",
+   "parameters": {
+    "degreesOfFreedom": "5"
+   },
+   "value": "0.9500000017012676595661705732266794059946"
+  },
+  {
+   "argument": "0.000001",
+   "family": "T",
+   "function": "quantile",
+   "parameters": {
+    "degreesOfFreedom": "5"
+   },
+   "value": "-24.77102972051594417080876281604384501447"
+  },
+  {
+   "argument": "0.02",
+   "family": "T",
+   "function": "quantile",
+   "parameters": {
+    "degreesOfFreedom": "5"
+   },
+   "value": "-2.756508521909474840232644734719482585501"
+  },
+  {
+   "argument": "0.1",
+   "family": "T",
+   "function": "quantile",
+   "parameters": {
+    "degreesOfFreedom": "5"
+   },
+   "value": "-1.475884048824481078546458947808863261816"
+  },
+  {
+   "argument": "0.3",
+   "family": "T",
+   "function": "quantile",
+   "parameters": {
+    "degreesOfFreedom": "5"
+   },
+   "value": "-0.5594296444693607501485341305698027409813"
+  },
+  {
+   "argument": "0.5",
+   "family": "T",
+   "function": "quantile",
+   "parameters": {
+    "degreesOfFreedom": "5"
+   },
+   "value": "0.0"
+  },
+  {
+   "argument": "0.75",
+   "family": "T",
+   "function": "quantile",
+   "parameters": {
+    "degreesOfFreedom": "5"
+   },
+   "value": "0.7266868438004226530150011071574763764937"
+  },
+  {
+   "argument": "0.95",
+   "family": "T",
+   "function": "quantile",
+   "parameters": {
+    "degreesOfFreedom": "5"
+   },
+   "value": "2.015048373333024237840722028225977667528"
+  },
+  {
+   "argument": "0.999999",
+   "family": "T",
+   "function": "quantile",
+   "parameters": {
+    "degreesOfFreedom": "5"
+   },
+   "value": "24.77102972051594417080876281604384501447"
+  },
+  {
+   "argument": "-2.1469663",
+   "family": "T",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "30"
+   },
+   "value": "0.0431668609205284869947926209108973767847"
+  },
+  {
+   "argument": "-2.1469663",
+   "family": "T",
+   "function": "cdf",
+   "parameters": {
+    "degreesOfFreedom": "30"
+   },
+   "value": "0.01999999909737201005648030780163448122664"
+  },
+  {
+   "argument": "-1.310415",
+   "family": "T",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "30"
+   },
+   "value": "0.1669566376758286096031922582469833718703"
+  },
+  {
+   "argument": "-1.310415",
+   "family": "T",
+   "function": "cdf",
+   "parameters": {
+    "degreesOfFreedom": "30"
+   },
+   "value": "0.100000004239261962704724194910086637159"
+  },
+  {
+   "argument": "-0.530019",
+   "family": "T",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "30"
+   },
+   "value": "0.3424132099338274174423348004435942419055"
+  },
+  {
+   "argument": "-0.530019",
+   "family": "T",
+   "function": "cdf",
+   "parameters": {
+    "degreesOfFreedom": "30"
+   },
+   "value": "0.3000000013376387362896751894984602822668"
+  },
+  {
+   "argument": "0.0",
+   "family": "T",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "30"
+   },
+   "value": "0.3956321848940977580262524048937441829101"
+  },
+  {
+   "argument": "0.0",
+   "family": "T",
+   "function": "cdf",
+   "parameters": {
+    "degreesOfFreedom": "30"
+   },
+   "value": "0.5"
+  },
+  {
+   "argument": "0.68275569",
+   "family": "T",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "30"
+   },
+   "value": "0.3115282650294899580283075984425711995519"
+  },
+  {
+   "argument": "0.68275569",
+   "family": "T",
+   "function": "cdf",
+   "parameters": {
+    "degreesOfFreedom": "30"
+   },
+   "value": "0.7499999989653234945006370790624912031973"
+  },
+  {
+   "argument": "1.6972609",
+   "family": "T",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "30"
+   },
+   "value": "0.09551813361963634983380366924002364671194"
+  },
+  {
+   "argument": "1.6972609",
+   "family": "T",
+   "function": "cdf",
+   "parameters": {
+    "degreesOfFreedom": "30"
+   },
+   "value": "0.9500000012805201392619441471460378209807"
+  },
+  {
+   "argument": "0.000001",
+   "family": "T",
+   "function": "quantile",
+   "parameters": {
+    "degreesOfFreedom": "30"
+   },
+   "value": "-5.871117120418882645581835531944843113414"
+  },
+  {
+   "argument": "0.02",
+   "family": "T",
+   "function": "quantile",
+   "parameters": {
+    "degreesOfFreedom": "30"
+   },
+   "value": "-2.146966279089793592884386165014171278016"
+  },
+  {
+   "argument": "0.1",
+   "family": "T",
+   "function": "quantile",
+   "parameters": {
+    "degreesOfFreedom": "30"
+   },
+   "value": "-1.310415025391395578223009179760546743664"
+  },
+  {
+   "argument": "0.3",
+   "family": "T",
+   "function": "quantile",
+   "parameters": {
+    "degreesOfFreedom": "30"
+   },
+   "value": "-0.5300190039065044773414803121228812318201"
+  },
+  {
+   "argument": "0.5",
+   "family": "T",
+   "function": "quantile",
+   "parameters": {
+    "degreesOfFreedom": "30"
+   },
+   "value": "0.0"
+  },
+  {
+   "argument": "0.75",
+   "family": "T",
+   "function": "quantile",
+   "parameters": {
+    "degreesOfFreedom": "30"
+   },
+   "value": "0.6827556933212925530051241918632024033307"
+  },
+  {
+   "argument": "0.95",
+   "family": "T",
+   "function": "quantile",
+   "parameters": {
+    "degreesOfFreedom": "30"
+   },
+   "value": "1.697260886593957848609253409592259750916"
+  },
+  {
+   "argument": "0.999999",
+   "family": "T",
+   "function": "quantile",
+   "parameters": {
+    "degreesOfFreedom": "30"
+   },
+   "value": "5.871117120418882645581835531944843113414"
+  },
+  {
+   "argument": "-2.6762305",
+   "family": "StudentT",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "5.5"
+   },
+   "value": "0.02536863429861715816354494106004459272475"
+  },
+  {
+   "argument": "-2.6762305",
+   "family": "StudentT",
+   "function": "cdf",
+   "parameters": {
+    "degreesOfFreedom": "5.5"
+   },
+   "value": "0.02000000066134822998733974652553409959088"
+  },
+  {
+   "argument": "-1.455977",
+   "family": "StudentT",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "5.5"
+   },
+   "value": "0.1321671639713122544089949186650283095545"
+  },
+  {
+   "argument": "-1.455977",
+   "family": "StudentT",
+   "function": "cdf",
+   "parameters": {
+    "degreesOfFreedom": "5.5"
+   },
+   "value": "0.1000000044228513618422028687385586497236"
+  },
+  {
+   "argument": "-0.55612048",
+   "family": "StudentT",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "5.5"
+   },
+   "value": "0.319196333343599517706323744683939459264"
+  },
+  {
+   "argument": "-0.55612048",
+   "family": "StudentT",
+   "function": "cdf",
+   "parameters": {
+    "degreesOfFreedom": "5.5"
+   },
+   "value": "0.30000000150599615205906594515263284239"
+  },
+  {
+   "argument": "0.0",
+   "family": "StudentT",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "5.5"
+   },
+   "value": "0.3813065154311422619923988376758035942341"
+  },
+  {
+   "argument": "0.0",
+   "family": "StudentT",
+   "function": "cdf",
+   "parameters": {
+    "degreesOfFreedom": "5.5"
+   },
+   "value": "0.5"
+  },
+  {
+   "argument": "0.72168656",
+   "family": "StudentT",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "5.5"
+   },
+   "value": "0.2841642447365670836886729137080381895206"
+  },
+  {
+   "argument": "0.72168656",
+   "family": "StudentT",
+   "function": "cdf",
+   "parameters": {
+    "degreesOfFreedom": "5.5"
+   },
+   "value": "0.7500000010315238184308766924497660995153"
+  },
+  {
+   "argument": "1.9752797",
+   "family": "StudentT",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "5.5"
+   },
+   "value": "0.06676175037740752604778184307828471037723"
+  },
+  {
+   "argument": "1.9752797",
+   "family": "StudentT",
+   "function": "cdf",
+   "parameters": {
+    "degreesOfFreedom": "5.5"
+   },
+   "value": "0.9499999997303552389766288597741411696878"
+  },
+  {
+   "argument": "0.000001",
+   "family": "StudentT",
+   "function": "quantile",
+   "parameters": {
+    "degreesOfFreedom": "5.5"
+   },
+   "value": "-20.66541389981660886142510586388485229914"
+  },
+  {
+   "argument": "0.02",
+   "family": "StudentT",
+   "function": "quantile",
+   "parameters": {
+    "degreesOfFreedom": "5.5"
+   },
+   "value": "-2.676230526069524833126764216708508157675"
+  },
+  {
+   "argument": "0.1",
+   "family": "StudentT",
+   "function": "quantile",
+   "parameters": {
+    "degreesOfFreedom": "5.5"
+   },
+   "value": "-1.455977033464071716890740400495192356321"
+  },
+  {
+   "argument": "0.3",
+   "family": "StudentT",
+   "function": "quantile",
+   "parameters": {
+    "degreesOfFreedom": "5.5"
+   },
+   "value": "-0.5561204847180872615118236645988532052977"
+  },
+  {
+   "argument": "0.5",
+   "family": "StudentT",
+   "function": "quantile",
+   "parameters": {
+    "degreesOfFreedom": "5.5"
+   },
+   "value": "0.0"
+  },
+  {
+   "argument": "0.75",
+   "family": "StudentT",
+   "function": "quantile",
+   "parameters": {
+    "degreesOfFreedom": "5.5"
+   },
+   "value": "0.7216865563699732247156925146241011925324"
+  },
+  {
+   "argument": "0.95",
+   "family": "StudentT",
+   "function": "quantile",
+   "parameters": {
+    "degreesOfFreedom": "5.5"
+   },
+   "value": "1.975279704038910906959326940889388899172"
+  },
+  {
+   "argument": "0.999999",
+   "family": "StudentT",
+   "function": "quantile",
+   "parameters": {
+    "degreesOfFreedom": "5.5"
+   },
+   "value": "20.66541389981660886142510586388485229914"
+  },
+  {
+   "argument": "-7.0080868",
+   "family": "StudentT",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "1.5"
+   },
+   "value": "0.004189866508971539364775258891481822249737"
+  },
+  {
+   "argument": "-7.0080868",
+   "family": "StudentT",
+   "function": "cdf",
+   "parameters": {
+    "degreesOfFreedom": "1.5"
+   },
+   "value": "0.01999999996362831508864055083004719665474"
+  },
+  {
+   "argument": "-2.1963984",
+   "family": "StudentT",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "1.5"
+   },
+   "value": "0.05639969115733392222485881243830122278868"
+  },
+  {
+   "argument": "-2.1963984",
+   "family": "StudentT",
+   "function": "cdf",
+   "parameters": {
+    "degreesOfFreedom": "1.5"
+   },
+   "value": "0.1000000009906908751316754701934417134394"
+  },
+  {
+   "argument": "-0.65179548",
+   "family": "StudentT",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "1.5"
+   },
+   "value": "0.2494814446830789586973194898954740114857"
+  },
+  {
+   "argument": "-0.65179548",
+   "family": "StudentT",
+   "function": "cdf",
+   "parameters": {
+    "degreesOfFreedom": "1.5"
+   },
+   "value": "0.3000000006492397961899774012633288861722"
+  },
+  {
+   "argument": "0.0",
+   "family": "StudentT",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "1.5"
+   },
+   "value": "0.3407349812886936399533872689523543297113"
+  },
+  {
+   "argument": "0.0",
+   "family": "StudentT",
+   "function": "cdf",
+   "parameters": {
+    "degreesOfFreedom": "1.5"
+   },
+   "value": "0.5"
+  },
+  {
+   "argument": "0.87259466",
+   "family": "StudentT",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "1.5"
+   },
+   "value": "0.2039641850115134160305611131485837233065"
+  },
+  {
+   "argument": "0.87259466",
+   "family": "StudentT",
+   "function": "cdf",
+   "parameters": {
+    "degreesOfFreedom": "1.5"
+   },
+   "value": "0.7499999994816106172059243595293407755472"
+  },
+  {
+   "argument": "3.7051808",
+   "family": "StudentT",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "1.5"
+   },
+   "value": "0.01880243983517523650344247521594454541281"
+  },
+  {
+   "argument": "3.7051808",
+   "family": "StudentT",
+   "function": "cdf",
+   "parameters": {
+    "degreesOfFreedom": "1.5"
+   },
+   "value": "0.9499999996221320381030730882208110726392"
+  },
+  {
+   "argument": "0.000001",
+   "family": "StudentT",
+   "function": "quantile",
+   "parameters": {
+    "degreesOfFreedom": "1.5"
+   },
+   "value": "-5219.469324706945793554711044105419633586"
+  },
+  {
+   "argument": "0.02",
+   "family": "StudentT",
+   "function": "quantile",
+   "parameters": {
+    "degreesOfFreedom": "1.5"
+   },
+   "value": "-7.008086791319130387846243878725290738745"
+  },
+  {
+   "argument": "0.1",
+   "family": "StudentT",
+   "function": "quantile",
+   "parameters": {
+    "degreesOfFreedom": "1.5"
+   },
+   "value": "-2.196398417565537370102347467733464650878"
+  },
+  {
+   "argument": "0.3",
+   "family": "StudentT",
+   "function": "quantile",
+   "parameters": {
+    "degreesOfFreedom": "1.5"
+   },
+   "value": "-0.6517954826023570519638152678865063642633"
+  },
+  {
+   "argument": "0.5",
+   "family": "StudentT",
+   "function": "quantile",
+   "parameters": {
+    "degreesOfFreedom": "1.5"
+   },
+   "value": "0.0"
+  },
+  {
+   "argument": "0.75",
+   "family": "StudentT",
+   "function": "quantile",
+   "parameters": {
+    "degreesOfFreedom": "1.5"
+   },
+   "value": "0.8725946625415706360422529836818374876821"
+  },
+  {
+   "argument": "0.95",
+   "family": "StudentT",
+   "function": "quantile",
+   "parameters": {
+    "degreesOfFreedom": "1.5"
+   },
+   "value": "3.705180820096751672599105858550988813966"
+  },
+  {
+   "argument": "0.999999",
+   "family": "StudentT",
+   "function": "quantile",
+   "parameters": {
+    "degreesOfFreedom": "1.5"
+   },
+   "value": "5219.469324706945793554711044105419633586"
+  },
+  {
+   "argument": "0",
+   "family": "Poisson",
+   "function": "pmf",
+   "parameters": {
+    "lambda": "4.2"
+   },
+   "value": "0.01499557682047770621198436022872872912026"
+  },
+  {
+   "argument": "0",
+   "family": "Poisson",
+   "function": "cdf",
+   "parameters": {
+    "lambda": "4.2"
+   },
+   "value": "0.01499557682047770621198436022872872912026"
+  },
+  {
+   "argument": "1",
+   "family": "Poisson",
+   "function": "pmf",
+   "parameters": {
+    "lambda": "4.2"
+   },
+   "value": "0.0629814226460063660903343129606606623051"
+  },
+  {
+   "argument": "1",
+   "family": "Poisson",
+   "function": "cdf",
+   "parameters": {
+    "lambda": "4.2"
+   },
+   "value": "0.07797699946648407230231867318938939142536"
+  },
+  {
+   "argument": "3",
+   "family": "Poisson",
+   "function": "pmf",
+   "parameters": {
+    "lambda": "4.2"
+   },
+   "value": "0.185165382579258716305582880104342347177"
+  },
+  {
+   "argument": "3",
+   "family": "Poisson",
+   "function": "cdf",
+   "parameters": {
+    "lambda": "4.2"
+   },
+   "value": "0.3954033696023561573976036105111191294431"
+  },
+  {
+   "argument": "4",
+   "family": "Poisson",
+   "function": "pmf",
+   "parameters": {
+    "lambda": "4.2"
+   },
+   "value": "0.1944236517082216521208620241095594645359"
+  },
+  {
+   "argument": "4",
+   "family": "Poisson",
+   "function": "cdf",
+   "parameters": {
+    "lambda": "4.2"
+   },
+   "value": "0.5898270213105778095184656346206785939789"
+  },
+  {
+   "argument": "7",
+   "family": "Poisson",
+   "function": "pmf",
+   "parameters": {
+    "lambda": "4.2"
+   },
+   "value": "0.06859266432266059886824012210585257908825"
+  },
+  {
+   "argument": "7",
+   "family": "Poisson",
+   "function": "cdf",
+   "parameters": {
+    "lambda": "4.2"
+   },
+   "value": "0.9360566602725789276152967271549820884244"
+  },
+  {
+   "argument": "12",
+   "family": "Poisson",
+   "function": "pmf",
+   "parameters": {
+    "lambda": "4.2"
+   },
+   "value": "0.0009432301984944191060551459627361435155114"
+  },
+  {
+   "argument": "12",
+   "family": "Poisson",
+   "function": "cdf",
+   "parameters": {
+    "lambda": "4.2"
+   },
+   "value": "0.999569370582593552347881949883163072556"
+  },
+  {
+   "argument": "25",
+   "family": "Poisson",
+   "function": "pmf",
+   "parameters": {
+    "lambda": "4.2"
+   },
+   "value": "0.000000000003685952693934307199454276792287676492287"
+  },
+  {
+   "argument": "25",
+   "family": "Poisson",
+   "function": "cdf",
+   "parameters": {
+    "lambda": "4.2"
+   },
+   "value": "0.9999999999992957245730040876758470846716"
+  },
+  {
+   "argument": "40",
+   "family": "Poisson",
+   "function": "pmf",
+   "parameters": {
+    "lambda": "4.2"
+   },
+   "value": "1.564190787641942552689819446838344370783e-25"
+  },
+  {
+   "argument": "40",
+   "family": "Poisson",
+   "function": "cdf",
+   "parameters": {
+    "lambda": "4.2"
+   },
+   "value": "0.9999999999999999999999999822012590928793"
+  },
+  {
+   "argument": "0.000001",
+   "family": "Poisson",
+   "function": "quantile",
+   "parameters": {
+    "lambda": "4.2"
+   },
+   "value": "0"
+  },
+  {
+   "argument": "0.02",
+   "family": "Poisson",
+   "function": "quantile",
+   "parameters": {
+    "lambda": "4.2"
+   },
+   "value": "1"
+  },
+  {
+   "argument": "0.1",
+   "family": "Poisson",
+   "function": "quantile",
+   "parameters": {
+    "lambda": "4.2"
+   },
+   "value": "2"
+  },
+  {
+   "argument": "0.3",
+   "family": "Poisson",
+   "function": "quantile",
+   "parameters": {
+    "lambda": "4.2"
+   },
+   "value": "3"
+  },
+  {
+   "argument": "0.5",
+   "family": "Poisson",
+   "function": "quantile",
+   "parameters": {
+    "lambda": "4.2"
+   },
+   "value": "4"
+  },
+  {
+   "argument": "0.75",
+   "family": "Poisson",
+   "function": "quantile",
+   "parameters": {
+    "lambda": "4.2"
+   },
+   "value": "5"
+  },
+  {
+   "argument": "0.95",
+   "family": "Poisson",
+   "function": "quantile",
+   "parameters": {
+    "lambda": "4.2"
+   },
+   "value": "8"
+  },
+  {
+   "argument": "0.999999",
+   "family": "Poisson",
+   "function": "quantile",
+   "parameters": {
+    "lambda": "4.2"
+   },
+   "value": "17"
+  },
+  {
+   "argument": "0",
+   "family": "Poisson",
+   "function": "pmf",
+   "parameters": {
+    "lambda": "30.5"
+   },
+   "value": "0.00000000000005675685232632722461872788723806651277148"
+  },
+  {
+   "argument": "0",
+   "family": "Poisson",
+   "function": "cdf",
+   "parameters": {
+    "lambda": "30.5"
+   },
+   "value": "0.00000000000005675685232632722461872788723806651277148"
+  },
+  {
+   "argument": "1",
+   "family": "Poisson",
+   "function": "pmf",
+   "parameters": {
+    "lambda": "30.5"
+   },
+   "value": "0.00000000000173108399595298035087120056076102863953"
+  },
+  {
+   "argument": "1",
+   "family": "Poisson",
+   "function": "cdf",
+   "parameters": {
+    "lambda": "30.5"
+   },
+   "value": "0.000000000001787840848279307575489928447999095152302"
+  },
+  {
+   "argument": "3",
+   "family": "Poisson",
+   "function": "pmf",
+   "parameters": {
+    "lambda": "30.5"
+   },
+   "value": "0.0000000002683901478725433285663223869413244819871"
+  },
+  {
+   "argument": "3",
+   "family": "Poisson",
+   "function": "cdf",
+   "parameters": {
+    "lambda": "30.5"
+   },
+   "value": "0.0000000002965770196591055864925981239409292638923"
+  },
+  {
+   "argument": "4",
+   "family": "Poisson",
+   "function": "pmf",
+   "parameters": {
+    "lambda": "30.5"
+   },
+   "value": "0.000000002046474877528142880318208200427599175152"
+  },
+  {
+   "argument": "4",
+   "family": "Poisson",
+   "function": "cdf",
+   "parameters": {
+    "lambda": "30.5"
+   },
+   "value": "0.000000002343051897187248466810806324368528439044"
+  },
+  {
+   "argument": "7",
+   "family": "Poisson",
+   "function": "pmf",
+   "parameters": {
+    "lambda": "30.5"
+   },
+   "value": "0.0000002764945917715567851889923902031291002233"
+  },
+  {
+   "argument": "7",
+   "family": "Poisson",
+   "function": "cdf",
+   "parameters": {
+    "lambda": "30.5"
+   },
+   "value": "0.000000354778915582350869039611372498365121387"
+  },
+  {
+   "argument": "12",
+   "family": "Poisson",
+   "function": "pmf",
+   "parameters": {
+    "lambda": "30.5"
+   },
+   "value": "0.00007678553420163940767771285731097152405371"
+  },
+  {
+   "argument": "12",
+   "family": "Poisson",
+   "function": "cdf",
+   "parameters": {
+    "lambda": "30.5"
+   },
+   "value": "0.0001228731622665700523420404617967030951542"
+  },
+  {
+   "argument": "25",
+   "family": "Poisson",
+   "function": "pmf",
+   "parameters": {
+    "lambda": "30.5"
+   },
+   "value": "0.04686715668962837511225614800781503054074"
+  },
+  {
+   "argument": "25",
+   "family": "Poisson",
+   "function": "cdf",
+   "parameters": {
+    "lambda": "30.5"
+   },
+   "value": "0.1838631598283230033115868675908704826491"
+  },
+  {
+   "argument": "40",
+   "family": "Poisson",
+   "function": "pmf",
+   "parameters": {
+    "lambda": "30.5"
+   },
+   "value": "0.01638199570244446619804423505334385761095"
+  },
+  {
+   "argument": "40",
+   "family": "Poisson",
+   "function": "cdf",
+   "parameters": {
+    "lambda": "30.5"
+   },
+   "value": "0.9601185401454457608284050884158709043159"
+  },
+  {
+   "argument": "0.000001",
+   "family": "Poisson",
+   "function": "quantile",
+   "parameters": {
+    "lambda": "30.5"
+   },
+   "value": "8"
+  },
+  {
+   "argument": "0.02",
+   "family": "Poisson",
+   "function": "quantile",
+   "parameters": {
+    "lambda": "30.5"
+   },
+   "value": "20"
+  },
+  {
+   "argument": "0.1",
+   "family": "Poisson",
+   "function": "quantile",
+   "parameters": {
+    "lambda": "30.5"
+   },
+   "value": "24"
+  },
+  {
+   "argument": "0.3",
+   "family": "Poisson",
+   "function": "quantile",
+   "parameters": {
+    "lambda": "30.5"
+   },
+   "value": "27"
+  },
+  {
+   "argument": "0.5",
+   "family": "Poisson",
+   "function": "quantile",
+   "parameters": {
+    "lambda": "30.5"
+   },
+   "value": "30"
+  },
+  {
+   "argument": "0.75",
+   "family": "Poisson",
+   "function": "quantile",
+   "parameters": {
+    "lambda": "30.5"
+   },
+   "value": "34"
+  },
+  {
+   "argument": "0.95",
+   "family": "Poisson",
+   "function": "quantile",
+   "parameters": {
+    "lambda": "30.5"
+   },
+   "value": "40"
+  },
+  {
+   "argument": "0.999999",
+   "family": "Poisson",
+   "function": "quantile",
+   "parameters": {
+    "lambda": "30.5"
+   },
+   "value": "60"
+  },
+  {
+   "argument": "0",
+   "family": "HyperGeometric",
+   "function": "pmf",
+   "parameters": {
+    "draws": "10",
+    "population": "40",
+    "successes": "12"
+   },
+   "value": "0.01548156315708497871685727473203754038669"
+  },
+  {
+   "argument": "0",
+   "family": "HyperGeometric",
+   "function": "cdf",
+   "parameters": {
+    "draws": "10",
+    "population": "40",
+    "successes": "12"
+   },
+   "value": "0.01548156315708497871685727473203754038669"
+  },
+  {
+   "argument": "1",
+   "family": "HyperGeometric",
+   "function": "pmf",
+   "parameters": {
+    "draws": "10",
+    "population": "40",
+    "successes": "12"
+   },
+   "value": "0.09777829362369460242225647199181604454749"
+  },
+  {
+   "argument": "1",
+   "family": "HyperGeometric",
+   "function": "cdf",
+   "parameters": {
+    "draws": "10",
+    "population": "40",
+    "successes": "12"
+   },
+   "value": "0.1132598567807795811391137467238535849342"
+  },
+  {
+   "argument": "2",
+   "family": "HyperGeometric",
+   "function": "pmf",
+   "parameters": {
+    "draws": "10",
+    "population": "40",
+    "successes": "12"
+   },
+   "value": "0.242001276718644140995084768179744710255"
+  },
+  {
+   "argument": "2",
+   "family": "HyperGeometric",
+   "function": "cdf",
+   "parameters": {
+    "draws": "10",
+    "population": "40",
+    "successes": "12"
+   },
+   "value": "0.3552611334994237221341985149035982951892"
+  },
+  {
+   "argument": "3",
+   "family": "HyperGeometric",
+   "function": "pmf",
+   "parameters": {
+    "draws": "10",
+    "population": "40",
+    "successes": "12"
+   },
+   "value": "0.3073032085316116076128060548314218542921"
+  },
+  {
+   "argument": "3",
+   "family": "HyperGeometric",
+   "function": "cdf",
+   "parameters": {
+    "draws": "10",
+    "population": "40",
+    "successes": "12"
+   },
+   "value": "0.6625643420310353297470045697350201494813"
+  },
+  {
+   "argument": "4",
+   "family": "HyperGeometric",
+   "function": "pmf",
+   "parameters": {
+    "draws": "10",
+    "population": "40",
+    "successes": "12"
+   },
+   "value": "0.2200011606533128554500770619815861002319"
+  },
+  {
+   "argument": "4",
+   "family": "HyperGeometric",
+   "function": "cdf",
+   "parameters": {
+    "draws": "10",
+    "population": "40",
+    "successes": "12"
+   },
+   "value": "0.8825655026843481851970816317166062497132"
+  },
+  {
+   "argument": "5",
+   "family": "HyperGeometric",
+   "function": "pmf",
+   "parameters": {
+    "draws": "10",
+    "population": "40",
+    "successes": "12"
+   },
+   "value": "0.09182657140312188749220607804448811140112"
+  },
+  {
+   "argument": "5",
+   "family": "HyperGeometric",
+   "function": "cdf",
+   "parameters": {
+    "draws": "10",
+    "population": "40",
+    "successes": "12"
+   },
+   "value": "0.9743920740874700726892877097610943611143"
+  },
+  {
+   "argument": "6",
+   "family": "HyperGeometric",
+   "function": "pmf",
+   "parameters": {
+    "draws": "10",
+    "population": "40",
+    "successes": "12"
+   },
+   "value": "0.02231895832714768098768897730247974929888"
+  },
+  {
+   "argument": "6",
+   "family": "HyperGeometric",
+   "function": "cdf",
+   "parameters": {
+    "draws": "10",
+    "population": "40",
+    "successes": "12"
+   },
+   "value": "0.9967110324146177536769766870635741104132"
+  },
+  {
+   "argument": "7",
+   "family": "HyperGeometric",
+   "function": "pmf",
+   "parameters": {
+    "draws": "10",
+    "population": "40",
+    "successes": "12"
+   },
+   "value": "0.003060885713437396249740202601482937046704"
+  },
+  {
+   "argument": "7",
+   "family": "HyperGeometric",
+   "function": "cdf",
+   "parameters": {
+    "draws": "10",
+    "population": "40",
+    "successes": "12"
+   },
+   "value": "0.9997719181280551499267168896650570474599"
+  },
+  {
+   "argument": "8",
+   "family": "HyperGeometric",
+   "function": "pmf",
+   "parameters": {
+    "draws": "10",
+    "population": "40",
+    "successes": "12"
+   },
+   "value": "0.0002207369504882737680101107645300194985604"
+  },
+  {
+   "argument": "8",
+   "family": "HyperGeometric",
+   "function": "cdf",
+   "parameters": {
+    "draws": "10",
+    "population": "40",
+    "successes": "12"
+   },
+   "value": "0.9999926550785434236947270004295870669585"
+  },
+  {
+   "argument": "9",
+   "family": "HyperGeometric",
+   "function": "pmf",
+   "parameters": {
+    "draws": "10",
+    "population": "40",
+    "successes": "12"
+   },
+   "value": "0.000007267060098379383308974839984527390899108"
+  },
+  {
+   "argument": "9",
+   "family": "HyperGeometric",
+   "function": "cdf",
+   "parameters": {
+    "draws": "10",
+    "population": "40",
+    "successes": "12"
+   },
+   "value": "0.9999999221386418030780359752695715943494"
+  },
+  {
+   "argument": "10",
+   "family": "HyperGeometric",
+   "function": "pmf",
+   "parameters": {
+    "draws": "10",
+    "population": "40",
+    "successes": "12"
+   },
+   "value": "0.00000007786135819692196402473042840565061677615"
+  },
+  {
+   "argument": "10",
+   "family": "HyperGeometric",
+   "function": "cdf",
+   "parameters": {
+    "draws": "10",
+    "population": "40",
+    "successes": "12"
+   },
+   "value": "1.0"
+  },
+  {
+   "argument": "0.000001",
+   "family": "HyperGeometric",
+   "function": "quantile",
+   "parameters": {
+    "draws": "10",
+    "population": "40",
+    "successes": "12"
+   },
+   "value": "0"
+  },
+  {
+   "argument": "0.02",
+   "family": "HyperGeometric",
+   "function": "quantile",
+   "parameters": {
+    "draws": "10",
+    "population": "40",
+    "successes": "12"
+   },
+   "value": "1"
+  },
+  {
+   "argument": "0.1",
+   "family": "HyperGeometric",
+   "function": "quantile",
+   "parameters": {
+    "draws": "10",
+    "population": "40",
+    "successes": "12"
+   },
+   "value": "1"
+  },
+  {
+   "argument": "0.3",
+   "family": "HyperGeometric",
+   "function": "quantile",
+   "parameters": {
+    "draws": "10",
+    "population": "40",
+    "successes": "12"
+   },
+   "value": "2"
+  },
+  {
+   "argument": "0.5",
+   "family": "HyperGeometric",
+   "function": "quantile",
+   "parameters": {
+    "draws": "10",
+    "population": "40",
+    "successes": "12"
+   },
+   "value": "3"
+  },
+  {
+   "argument": "0.75",
+   "family": "HyperGeometric",
+   "function": "quantile",
+   "parameters": {
+    "draws": "10",
+    "population": "40",
+    "successes": "12"
+   },
+   "value": "4"
+  },
+  {
+   "argument": "0.95",
+   "family": "HyperGeometric",
+   "function": "quantile",
+   "parameters": {
+    "draws": "10",
+    "population": "40",
+    "successes": "12"
+   },
+   "value": "5"
+  },
+  {
+   "argument": "0.999999",
+   "family": "HyperGeometric",
+   "function": "quantile",
+   "parameters": {
+    "draws": "10",
+    "population": "40",
+    "successes": "12"
+   },
+   "value": "9"
+  },
+  {
+   "argument": "0",
+   "family": "HyperGeometric",
+   "function": "pmf",
+   "parameters": {
+    "draws": "30",
+    "population": "200",
+    "successes": "70"
+   },
+   "value": "0.0000006376507226662186607207253073444602405396"
+  },
+  {
+   "argument": "0",
+   "family": "HyperGeometric",
+   "function": "cdf",
+   "parameters": {
+    "draws": "30",
+    "population": "200",
+    "successes": "70"
+   },
+   "value": "0.0000006376507226662186607207253073444602405396"
+  },
+  {
+   "argument": "3",
+   "family": "HyperGeometric",
+   "function": "pmf",
+   "parameters": {
+    "draws": "30",
+    "population": "200",
+    "successes": "70"
+   },
+   "value": "0.0008013203333230808223910589337667593594754"
+  },
+  {
+   "argument": "3",
+   "family": "HyperGeometric",
+   "function": "cdf",
+   "parameters": {
+    "draws": "30",
+    "population": "200",
+    "successes": "70"
+   },
+   "value": "0.0009452622779355706436758972350621897808797"
+  },
+  {
+   "argument": "6",
+   "family": "HyperGeometric",
+   "function": "pmf",
+   "parameters": {
+    "draws": "30",
+    "population": "200",
+    "successes": "70"
+   },
+   "value": "0.02910084696012295158101357008076730660723"
+  },
+  {
+   "argument": "6",
+   "family": "HyperGeometric",
+   "function": "cdf",
+   "parameters": {
+    "draws": "30",
+    "population": "200",
+    "successes": "70"
+   },
+   "value": "0.04492032073238744456199651307894074031564"
+  },
+  {
+   "argument": "9",
+   "family": "HyperGeometric",
+   "function": "pmf",
+   "parameters": {
+    "draws": "30",
+    "population": "200",
+    "successes": "70"
+   },
+   "value": "0.1391601963791252087988884461705232224043"
+  },
+  {
+   "argument": "9",
+   "family": "HyperGeometric",
+   "function": "cdf",
+   "parameters": {
+    "draws": "30",
+    "population": "200",
+    "successes": "70"
+   },
+   "value": "0.3438437783932557466868232772362665859094"
+  },
+  {
+   "argument": "12",
+   "family": "HyperGeometric",
+   "function": "pmf",
+   "parameters": {
+    "draws": "30",
+    "population": "200",
+    "successes": "70"
+   },
+   "value": "0.1328444464569041895085547079180610407531"
+  },
+  {
+   "argument": "12",
+   "family": "HyperGeometric",
+   "function": "cdf",
+   "parameters": {
+    "draws": "30",
+    "population": "200",
+    "successes": "70"
+   },
+   "value": "0.798017728379887722043938432624426532303"
+  },
+  {
+   "argument": "15",
+   "family": "HyperGeometric",
+   "function": "pmf",
+   "parameters": {
+    "draws": "30",
+    "population": "200",
+    "successes": "70"
+   },
+   "value": "0.0297736382012601840047870587686198499388"
+  },
+  {
+   "argument": "15",
+   "family": "HyperGeometric",
+   "function": "cdf",
+   "parameters": {
+    "draws": "30",
+    "population": "200",
+    "successes": "70"
+   },
+   "value": "0.9795231592132921932973859061064205846774"
+  },
+  {
+   "argument": "18",
+   "family": "HyperGeometric",
+   "function": "pmf",
+   "parameters": {
+    "draws": "30",
+    "population": "200",
+    "successes": "70"
+   },
+   "value": "0.001631772482919544315914540683374682090585"
+  },
+  {
+   "argument": "18",
+   "family": "HyperGeometric",
+   "function": "cdf",
+   "parameters": {
+    "draws": "30",
+    "population": "200",
+    "successes": "70"
+   },
+   "value": "0.9994197539003194713671147695747801750533"
+  },
+  {
+   "argument": "21",
+   "family": "HyperGeometric",
+   "function": "pmf",
+   "parameters": {
+    "draws": "30",
+    "population": "200",
+    "successes": "70"
+   },
+   "value": "0.00002071383876374775520641444085916499089699"
+  },
+  {
+   "argument": "21",
+   "family": "HyperGeometric",
+   "function": "cdf",
+   "parameters": {
+    "draws": "30",
+    "population": "200",
+    "successes": "70"
+   },
+   "value": "0.9999960786916265364098266985182942859771"
+  },
+  {
+   "argument": "24",
+   "family": "HyperGeometric",
+   "function": "pmf",
+   "parameters": {
+    "draws": "30",
+    "population": "200",
+    "successes": "70"
+   },
+   "value": "0.00000005107141813075268095224343531855631863032"
+  },
+  {
+   "argument": "24",
+   "family": "HyperGeometric",
+   "function": "cdf",
+   "parameters": {
+    "draws": "30",
+    "population": "200",
+    "successes": "70"
+   },
+   "value": "0.999999995163090318651322913909820815905"
+  },
+  {
+   "argument": "27",
+   "family": "HyperGeometric",
+   "function": "pmf",
+   "parameters": {
+    "draws": "30",
+    "population": "200",
+    "successes": "70"
+   },
+   "value": "0.00000000001590086628350585811348054002245996002927"
+  },
+  {
+   "argument": "27",
+   "family": "HyperGeometric",
+   "function": "cdf",
+   "parameters": {
+    "draws": "30",
+    "population": "200",
+    "successes": "70"
+   },
+   "value": "0.9999999999994146892778009370841050390409"
+  },
+  {
+   "argument": "30",
+   "family": "HyperGeometric",
+   "function": "pmf",
+   "parameters": {
+    "draws": "30",
+    "population": "200",
+    "successes": "70"
+   },
+   "value": "0.0000000000000001350993695340973521743829038711990967341"
+  },
+  {
+   "argument": "30",
+   "family": "HyperGeometric",
+   "function": "cdf",
+   "parameters": {
+    "draws": "30",
+    "population": "200",
+    "successes": "70"
+   },
+   "value": "1.0"
+  },
+  {
+   "argument": "0.000001",
+   "family": "HyperGeometric",
+   "function": "quantile",
+   "parameters": {
+    "draws": "30",
+    "population": "200",
+    "successes": "70"
+   },
+   "value": "1"
+  },
+  {
+   "argument": "0.02",
+   "family": "HyperGeometric",
+   "function": "quantile",
+   "parameters": {
+    "draws": "30",
+    "population": "200",
+    "successes": "70"
+   },
+   "value": "6"
+  },
+  {
+   "argument": "0.1",
+   "family": "HyperGeometric",
+   "function": "quantile",
+   "parameters": {
+    "draws": "30",
+    "population": "200",
+    "successes": "70"
+   },
+   "value": "7"
+  },
+  {
+   "argument": "0.3",
+   "family": "HyperGeometric",
+   "function": "quantile",
+   "parameters": {
+    "draws": "30",
+    "population": "200",
+    "successes": "70"
+   },
+   "value": "9"
+  },
+  {
+   "argument": "0.5",
+   "family": "HyperGeometric",
+   "function": "quantile",
+   "parameters": {
+    "draws": "30",
+    "population": "200",
+    "successes": "70"
+   },
+   "value": "10"
+  },
+  {
+   "argument": "0.75",
+   "family": "HyperGeometric",
+   "function": "quantile",
+   "parameters": {
+    "draws": "30",
+    "population": "200",
+    "successes": "70"
+   },
+   "value": "12"
+  },
+  {
+   "argument": "0.95",
+   "family": "HyperGeometric",
+   "function": "quantile",
+   "parameters": {
+    "draws": "30",
+    "population": "200",
+    "successes": "70"
+   },
+   "value": "15"
+  },
+  {
+   "argument": "0.999999",
+   "family": "HyperGeometric",
+   "function": "quantile",
+   "parameters": {
+    "draws": "30",
+    "population": "200",
+    "successes": "70"
+   },
+   "value": "22"
+  },
+  {
+   "argument": "0",
+   "family": "NegativeBinomial",
+   "function": "pmf",
+   "parameters": {
+    "p": "0.4",
+    "successes": "3"
+   },
+   "value": "0.064"
+  },
+  {
+   "argument": "0",
+   "family": "NegativeBinomial",
+   "function": "cdf",
+   "parameters": {
+    "p": "0.4",
+    "successes": "3"
+   },
+   "value": "0.064"
+  },
+  {
+   "argument": "1",
+   "family": "NegativeBinomial",
+   "function": "pmf",
+   "parameters": {
+    "p": "0.4",
+    "successes": "3"
+   },
+   "value": "0.1152"
+  },
+  {
+   "argument": "1",
+   "family": "NegativeBinomial",
+   "function": "cdf",
+   "parameters": {
+    "p": "0.4",
+    "successes": "3"
+   },
+   "value": "0.1792"
+  },
+  {
+   "argument": "2",
+   "family": "NegativeBinomial",
+   "function": "pmf",
+   "parameters": {
+    "p": "0.4",
+    "successes": "3"
+   },
+   "value": "0.13824"
+  },
+  {
+   "argument": "2",
+   "family": "NegativeBinomial",
+   "function": "cdf",
+   "parameters": {
+    "p": "0.4",
+    "successes": "3"
+   },
+   "value": "0.31744"
+  },
+  {
+   "argument": "5",
+   "family": "NegativeBinomial",
+   "function": "pmf",
+   "parameters": {
+    "p": "0.4",
+    "successes": "3"
+   },
+   "value": "0.10450944"
+  },
+  {
+   "argument": "5",
+   "family": "NegativeBinomial",
+   "function": "cdf",
+   "parameters": {
+    "p": "0.4",
+    "successes": "3"
+   },
+   "value": "0.68460544"
+  },
+  {
+   "argument": "9",
+   "family": "NegativeBinomial",
+   "function": "pmf",
+   "parameters": {
+    "p": "0.4",
+    "successes": "3"
+   },
+   "value": "0.03547348992"
+  },
+  {
+   "argument": "9",
+   "family": "NegativeBinomial",
+   "function": "cdf",
+   "parameters": {
+    "p": "0.4",
+    "successes": "3"
+   },
+   "value": "0.91655667712"
+  },
+  {
+   "argument": "20",
+   "family": "NegativeBinomial",
+   "function": "pmf",
+   "parameters": {
+    "p": "0.4",
+    "successes": "3"
+   },
+   "value": "0.00054052646377891037184"
+  },
+  {
+   "argument": "20",
+   "family": "NegativeBinomial",
+   "function": "cdf",
+   "parameters": {
+    "p": "0.4",
+    "successes": "3"
+   },
+   "value": "0.99898300296831208259584"
+  },
+  {
+   "argument": "40",
+   "family": "NegativeBinomial",
+   "function": "pmf",
+   "parameters": {
+    "p": "0.4",
+    "successes": "3"
+   },
+   "value": "0.0000000736602419068445122074191768693243904"
+  },
+  {
+   "argument": "40",
+   "family": "NegativeBinomial",
+   "function": "cdf",
+   "parameters": {
+    "p": "0.4",
+    "successes": "3"
+   },
+   "value": "0.9999998755539728411803733220474794964681"
+  },
+  {
+   "argument": "0.000001",
+   "family": "NegativeBinomial",
+   "function": "quantile",
+   "parameters": {
+    "p": "0.4",
+    "successes": "3"
+   },
+   "value": "0"
+  },
+  {
+   "argument": "0.02",
+   "family": "NegativeBinomial",
+   "function": "quantile",
+   "parameters": {
+    "p": "0.4",
+    "successes": "3"
+   },
+   "value": "0"
+  },
+  {
+   "argument": "0.1",
+   "family": "NegativeBinomial",
+   "function": "quantile",
+   "parameters": {
+    "p": "0.4",
+    "successes": "3"
+   },
+   "value": "1"
+  },
+  {
+   "argument": "0.3",
+   "family": "NegativeBinomial",
+   "function": "quantile",
+   "parameters": {
+    "p": "0.4",
+    "successes": "3"
+   },
+   "value": "2"
+  },
+  {
+   "argument": "0.5",
+   "family": "NegativeBinomial",
+   "function": "quantile",
+   "parameters": {
+    "p": "0.4",
+    "successes": "3"
+   },
+   "value": "4"
+  },
+  {
+   "argument": "0.75",
+   "family": "NegativeBinomial",
+   "function": "quantile",
+   "parameters": {
+    "p": "0.4",
+    "successes": "3"
+   },
+   "value": "6"
+  },
+  {
+   "argument": "0.95",
+   "family": "NegativeBinomial",
+   "function": "quantile",
+   "parameters": {
+    "p": "0.4",
+    "successes": "3"
+   },
+   "value": "11"
+  },
+  {
+   "argument": "0.999999",
+   "family": "NegativeBinomial",
+   "function": "quantile",
+   "parameters": {
+    "p": "0.4",
+    "successes": "3"
+   },
+   "value": "36"
+  },
+  {
+   "argument": "0",
+   "family": "NegativeBinomial",
+   "function": "pmf",
+   "parameters": {
+    "p": "0.15",
+    "successes": "8"
+   },
+   "value": "0.0000002562890625"
+  },
+  {
+   "argument": "0",
+   "family": "NegativeBinomial",
+   "function": "cdf",
+   "parameters": {
+    "p": "0.15",
+    "successes": "8"
+   },
+   "value": "0.0000002562890625"
+  },
+  {
+   "argument": "1",
+   "family": "NegativeBinomial",
+   "function": "pmf",
+   "parameters": {
+    "p": "0.15",
+    "successes": "8"
+   },
+   "value": "0.000001742765625"
+  },
+  {
+   "argument": "1",
+   "family": "NegativeBinomial",
+   "function": "cdf",
+   "parameters": {
+    "p": "0.15",
+    "successes": "8"
+   },
+   "value": "0.0000019990546875"
+  },
+  {
+   "argument": "2",
+   "family": "NegativeBinomial",
+   "function": "pmf",
+   "parameters": {
+    "p": "0.15",
+    "successes": "8"
+   },
+   "value": "0.000006666078515625"
+  },
+  {
+   "argument": "2",
+   "family": "NegativeBinomial",
+   "function": "cdf",
+   "parameters": {
+    "p": "0.15",
+    "successes": "8"
+   },
+   "value": "0.000008665133203125"
+  },
+  {
+   "argument": "5",
+   "family": "NegativeBinomial",
+   "function": "pmf",
+   "parameters": {
+    "p": "0.15",
+    "successes": "8"
+   },
+   "value": "0.00009006372030498046875"
+  },
+  {
+   "argument": "5",
+   "family": "NegativeBinomial",
+   "function": "cdf",
+   "parameters": {
+    "p": "0.15",
+    "successes": "8"
+   },
+   "value": "0.000161764958471484375"
+  },
+  {
+   "argument": "9",
+   "family": "NegativeBinomial",
+   "function": "pmf",
+   "parameters": {
+    "p": "0.15",
+    "successes": "8"
+   },
+   "value": "0.000679088581852080267333984375"
+  },
+  {
+   "argument": "9",
+   "family": "NegativeBinomial",
+   "function": "cdf",
+   "parameters": {
+    "p": "0.15",
+    "successes": "8"
+   },
+   "value": "0.00173809224517748608245849609375"
+  },
+  {
+   "argument": "20",
+   "family": "NegativeBinomial",
+   "function": "pmf",
+   "parameters": {
+    "p": "0.15",
+    "successes": "8"
+   },
+   "value": "0.008821373778832273464424563647096168249846"
+  },
+  {
+   "argument": "20",
+   "family": "NegativeBinomial",
+   "function": "cdf",
+   "parameters": {
+    "p": "0.15",
+    "successes": "8"
+   },
+   "value": "0.048585622571060109595411148373106431216"
+  },
+  {
+   "argument": "40",
+   "family": "NegativeBinomial",
+   "function": "pmf",
+   "parameters": {
+    "p": "0.15",
+    "successes": "8"
+   },
+   "value": "0.02421469745078001603916445659387580097042"
+  },
+  {
+   "argument": "40",
+   "family": "NegativeBinomial",
+   "function": "cdf",
+   "parameters": {
+    "p": "0.15",
+    "successes": "8"
+   },
+   "value": "0.433255502213585960196025410307918872629"
+  },
+  {
+   "argument": "0.000001",
+   "family": "NegativeBinomial",
+   "function": "quantile",
+   "parameters": {
+    "p": "0.15",
+    "successes": "8"
+   },
+   "value": "1"
+  },
+  {
+   "argument": "0.02",
+   "family": "NegativeBinomial",
+   "function": "quantile",
+   "parameters": {
+    "p": "0.15",
+    "successes": "8"
+   },
+   "value": "17"
+  },
+  {
+   "argument": "0.1",
+   "family": "NegativeBinomial",
+   "function": "quantile",
+   "parameters": {
+    "p": "0.15",
+    "successes": "8"
+   },
+   "value": "25"
+  },
+  {
+   "argument": "0.3",
+   "family": "NegativeBinomial",
+   "function": "quantile",
+   "parameters": {
+    "p": "0.15",
+    "successes": "8"
+   },
+   "value": "35"
+  },
+  {
+   "argument": "0.5",
+   "family": "NegativeBinomial",
+   "function": "quantile",
+   "parameters": {
+    "p": "0.15",
+    "successes": "8"
+   },
+   "value": "43"
+  },
+  {
+   "argument": "0.75",
+   "family": "NegativeBinomial",
+   "function": "quantile",
+   "parameters": {
+    "p": "0.15",
+    "successes": "8"
+   },
+   "value": "56"
+  },
+  {
+   "argument": "0.95",
+   "family": "NegativeBinomial",
+   "function": "quantile",
+   "parameters": {
+    "p": "0.15",
+    "successes": "8"
+   },
+   "value": "77"
+  },
+  {
+   "argument": "0.999999",
+   "family": "NegativeBinomial",
+   "function": "quantile",
+   "parameters": {
+    "p": "0.15",
+    "successes": "8"
+   },
+   "value": "176"
+  },
+  {
+   "argument": "1",
+   "family": "Logarithmic",
+   "function": "pmf",
+   "parameters": {
+    "p": "0.6"
+   },
+   "value": "0.6548140007623748673285225674835447431849"
+  },
+  {
+   "argument": "1",
+   "family": "Logarithmic",
+   "function": "cdf",
+   "parameters": {
+    "p": "0.6"
+   },
+   "value": "0.6548140007623748673285225674835447431849"
+  },
+  {
+   "argument": "2",
+   "family": "Logarithmic",
+   "function": "pmf",
+   "parameters": {
+    "p": "0.6"
+   },
+   "value": "0.1964442002287124601985567702450634229555"
+  },
+  {
+   "argument": "2",
+   "family": "Logarithmic",
+   "function": "cdf",
+   "parameters": {
+    "p": "0.6"
+   },
+   "value": "0.8512582009910873275270793377286081661404"
+  },
+  {
+   "argument": "3",
+   "family": "Logarithmic",
+   "function": "pmf",
+   "parameters": {
+    "p": "0.6"
+   },
+   "value": "0.07857768009148498407942270809802536918219"
+  },
+  {
+   "argument": "3",
+   "family": "Logarithmic",
+   "function": "cdf",
+   "parameters": {
+    "p": "0.6"
+   },
+   "value": "0.9298358810825723116065020458266335353226"
+  },
+  {
+   "argument": "5",
+   "family": "Logarithmic",
+   "function": "pmf",
+   "parameters": {
+    "p": "0.6"
+   },
+   "value": "0.01697277889976075656115530494917347974335"
+  },
+  {
+   "argument": "5",
+   "family": "Logarithmic",
+   "function": "cdf",
+   "parameters": {
+    "p": "0.6"
+   },
+   "value": "0.9821686160235013110033975694199184311979"
+  },
+  {
+   "argument": "9",
+   "family": "Logarithmic",
+   "function": "pmf",
+   "parameters": {
+    "p": "0.6"
+   },
+   "value": "0.001222040080782774472403181956340490541521"
+  },
+  {
+   "argument": "9",
+   "family": "Logarithmic",
+   "function": "cdf",
+   "parameters": {
+    "p": "0.6"
+   },
+   "value": "0.9985327995655706461507171627202001190248"
+  },
+  {
+   "argument": "20",
+   "family": "Logarithmic",
+   "function": "pmf",
+   "parameters": {
+    "p": "0.6"
+   },
+   "value": "0.000001995086446298967393449224464566927259269"
+  },
+  {
+   "argument": "20",
+   "family": "Logarithmic",
+   "function": "cdf",
+   "parameters": {
+    "p": "0.6"
+   },
+   "value": "0.9999973227167542100764758371107742709116"
+  },
+  {
+   "argument": "60",
+   "family": "Logarithmic",
+   "function": "pmf",
+   "parameters": {
+    "p": "0.6"
+   },
+   "value": "0.0000000000000008889769058474199783332860035202958891076"
+  },
+  {
+   "argument": "60",
+   "family": "Logarithmic",
+   "function": "cdf",
+   "parameters": {
+    "p": "0.6"
+   },
+   "value": "0.9999999999999987187134726205828030066379"
+  },
+  {
+   "argument": "0.000001",
+   "family": "Logarithmic",
+   "function": "quantile",
+   "parameters": {
+    "p": "0.6"
+   },
+   "value": "1"
+  },
+  {
+   "argument": "0.02",
+   "family": "Logarithmic",
+   "function": "quantile",
+   "parameters": {
+    "p": "0.6"
+   },
+   "value": "1"
+  },
+  {
+   "argument": "0.1",
+   "family": "Logarithmic",
+   "function": "quantile",
+   "parameters": {
+    "p": "0.6"
+   },
+   "value": "1"
+  },
+  {
+   "argument": "0.3",
+   "family": "Logarithmic",
+   "function": "quantile",
+   "parameters": {
+    "p": "0.6"
+   },
+   "value": "1"
+  },
+  {
+   "argument": "0.5",
+   "family": "Logarithmic",
+   "function": "quantile",
+   "parameters": {
+    "p": "0.6"
+   },
+   "value": "1"
+  },
+  {
+   "argument": "0.75",
+   "family": "Logarithmic",
+   "function": "quantile",
+   "parameters": {
+    "p": "0.6"
+   },
+   "value": "2"
+  },
+  {
+   "argument": "0.95",
+   "family": "Logarithmic",
+   "function": "quantile",
+   "parameters": {
+    "p": "0.6"
+   },
+   "value": "4"
+  },
+  {
+   "argument": "0.999999",
+   "family": "Logarithmic",
+   "function": "quantile",
+   "parameters": {
+    "p": "0.6"
+   },
+   "value": "22"
+  },
+  {
+   "argument": "1",
+   "family": "Logarithmic",
+   "function": "pmf",
+   "parameters": {
+    "p": "0.93"
+   },
+   "value": "0.3497213461954901503022017324910486115834"
+  },
+  {
+   "argument": "1",
+   "family": "Logarithmic",
+   "function": "cdf",
+   "parameters": {
+    "p": "0.93"
+   },
+   "value": "0.3497213461954901503022017324910486115834"
+  },
+  {
+   "argument": "2",
+   "family": "Logarithmic",
+   "function": "pmf",
+   "parameters": {
+    "p": "0.93"
+   },
+   "value": "0.1626204259809029198905238056083376043863"
+  },
+  {
+   "argument": "2",
+   "family": "Logarithmic",
+   "function": "cdf",
+   "parameters": {
+    "p": "0.93"
+   },
+   "value": "0.5123417721763930701927255380993862159697"
+  },
+  {
+   "argument": "3",
+   "family": "Logarithmic",
+   "function": "pmf",
+   "parameters": {
+    "p": "0.93"
+   },
+   "value": "0.1008246641081598103321247594771693147195"
+  },
+  {
+   "argument": "3",
+   "family": "Logarithmic",
+   "function": "cdf",
+   "parameters": {
+    "p": "0.93"
+   },
+   "value": "0.6131664362845528805248502975765555306892"
+  },
+  {
+   "argument": "5",
+   "family": "Logarithmic",
+   "function": "pmf",
+   "parameters": {
+    "p": "0.93"
+   },
+   "value": "0.05232195119228845197375282268308224418054"
+  },
+  {
+   "argument": "5",
+   "family": "Logarithmic",
+   "function": "cdf",
+   "parameters": {
+    "p": "0.93"
+   },
+   "value": "0.7358135906922828002052601399949633718866"
+  },
+  {
+   "argument": "9",
+   "family": "Logarithmic",
+   "function": "pmf",
+   "parameters": {
+    "p": "0.93"
+   },
+   "value": "0.02174418930917404055486348125069625875253"
+  },
+  {
+   "argument": "9",
+   "family": "Logarithmic",
+   "function": "cdf",
+   "parameters": {
+    "p": "0.93"
+   },
+   "value": "0.856734500975115319026081507492285383871"
+  },
+  {
+   "argument": "20",
+   "family": "Logarithmic",
+   "function": "pmf",
+   "parameters": {
+    "p": "0.93"
+   },
+   "value": "0.004404211517666500731976477270242342731158"
+  },
+  {
+   "argument": "20",
+   "family": "Logarithmic",
+   "function": "cdf",
+   "parameters": {
+    "p": "0.93"
+   },
+   "value": "0.9617139370431665467700522103330039178883"
+  },
+  {
+   "argument": "60",
+   "family": "Logarithmic",
+   "function": "pmf",
+   "parameters": {
+    "p": "0.93"
+   },
+   "value": "0.00008054987221069640463028871418391221925284"
+  },
+  {
+   "argument": "60",
+   "family": "Logarithmic",
+   "function": "cdf",
+   "parameters": {
+    "p": "0.93"
+   },
+   "value": "0.9991118443797552718522745113513160340665"
+  },
+  {
+   "argument": "0.000001",
+   "family": "Logarithmic",
+   "function": "quantile",
+   "parameters": {
+    "p": "0.93"
+   },
+   "value": "1"
+  },
+  {
+   "argument": "0.02",
+   "family": "Logarithmic",
+   "function": "quantile",
+   "parameters": {
+    "p": "0.93"
+   },
+   "value": "1"
+  },
+  {
+   "argument": "0.1",
+   "family": "Logarithmic",
+   "function": "quantile",
+   "parameters": {
+    "p": "0.93"
+   },
+   "value": "1"
+  },
+  {
+   "argument": "0.3",
+   "family": "Logarithmic",
+   "function": "quantile",
+   "parameters": {
+    "p": "0.93"
+   },
+   "value": "1"
+  },
+  {
+   "argument": "0.5",
+   "family": "Logarithmic",
+   "function": "quantile",
+   "parameters": {
+    "p": "0.93"
+   },
+   "value": "2"
+  },
+  {
+   "argument": "0.75",
+   "family": "Logarithmic",
+   "function": "quantile",
+   "parameters": {
+    "p": "0.93"
+   },
+   "value": "6"
+  },
+  {
+   "argument": "0.95",
+   "family": "Logarithmic",
+   "function": "quantile",
+   "parameters": {
+    "p": "0.93"
+   },
+   "value": "18"
+  },
+  {
+   "argument": "0.999999",
+   "family": "Logarithmic",
+   "function": "quantile",
+   "parameters": {
+    "p": "0.93"
+   },
+   "value": "143"
   }
  ],
  "reference": "mpmath 1.4.1 at 120 digits; arguments chosen in generate_decimal_distribution_families.py, none drawn"

@@ -1012,7 +1012,7 @@ extension DistributionGamma: PercentileParameterisable where T == Double {
 	}
 }
 
-extension DistributionChiSquared: PercentileParameterisable {
+extension DistributionChiSquared: PercentileParameterisable where T == Double {
 
 	/// One parameter: the degrees of freedom.
 	public static var parameterNames: [String] { ["df"] }
@@ -1046,7 +1046,7 @@ extension DistributionChiSquared: PercentileParameterisable {
 	}
 }
 
-extension DistributionStudentT: PercentileParameterisable {
+extension DistributionStudentT: PercentileParameterisable where T == Double {
 
 	/// One parameter: the degrees of freedom.
 	public static var parameterNames: [String] { ["df"] }

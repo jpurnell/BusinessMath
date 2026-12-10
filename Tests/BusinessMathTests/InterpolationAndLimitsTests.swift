@@ -345,7 +345,7 @@ struct InterpolationAndLimitsTests {
 	/// throws on *that*. `totalizedResult` reported both as `nan`.
 	@Test("DistributionF: below support, both infinities, NaN")
 	func fObeysAllThreeClauses() throws {
-		let f = DistributionF(df1: 5, df2: 9)
+		let f = DistributionF<Double>(df1: 5, df2: 9)
 
 		let belowFinite: Double = f.cdf(-1.0)
 		#expect(belowFinite.isEqual(to: 0.0), "finite below support; got \(belowFinite)")
@@ -363,7 +363,7 @@ struct InterpolationAndLimitsTests {
 		// INTERIOR ORACLE. With df1 = 2 the F CDF has an elementary closed form,
 		// P(F ≤ f) = 1 - (1 + (d₁/d₂)·f)^(-d₂/2), which shares no code with the incomplete
 		// beta the implementation uses. At d₂ = 4 and f = 2 it is 1 - 2⁻² = 0.75 exactly.
-		let elementary = DistributionF(df1: 2, df2: 4)
+		let elementary = DistributionF<Double>(df1: 2, df2: 4)
 		let statistic: Double = 2.0
 		let ratio: Double = 1 + statistic / 2
 		let closedForm: Double = 1 - 1 / (ratio * ratio)

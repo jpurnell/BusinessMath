@@ -182,7 +182,7 @@ public func distributionChiSquaredThrowing<T: Real, G: RandomNumberGenerator>(de
 /// let sample = varianceTest.next()
 /// ```
 @available(macOS 11.0, *)
-public struct DistributionChiSquared: DistributionRandom, Sendable {
+public struct DistributionChiSquared<T: Real & Sendable>: DistributionRandom, Sendable {
 
 	/// The degrees of freedom, `ν`. Any positive real.
 	///
@@ -190,24 +190,26 @@ public struct DistributionChiSquared: DistributionRandom, Sendable {
 	/// and nothing in that requires `ν` to be whole. Fractional degrees of freedom are
 	/// ordinary in practice — Satterthwaite and Welch–Satterthwaite approximations produce
 	/// them, and so does any effective-sample-size correction.
-	public let degreesOfFreedom: Double
+	public let degreesOfFreedom: T
 
 	/// `ν` when it is exactly a positive integer, which is what lets the sampler keep
 	/// the route whose stream is pinned.
-	var integerDegreesOfFreedom: Int? {
+	@usableFromInline var integerDegreesOfFreedom: Int? {
 		guard degreesOfFreedom > 0, degreesOfFreedom <= 1_000_000 else { return nil }
 		// Exact by intent, as in `DistributionGamma.integerShape`: 4.0000001 degrees of
 		// freedom is a fractional `ν`, and rounding it into the sum-of-squares path
 		// would answer a different question from the one asked.
 		guard degreesOfFreedom.isEqual(to: degreesOfFreedom.rounded()) else { return nil }
-		return Int(degreesOfFreedom)
+		// A whole number no larger than a million is exact in a `Double`, so the
+		// conversion cannot change it, whatever radix `T` has.
+		return Int(exactly: approximateDouble(of: degreesOfFreedom))
 	}
 
 	/// The equivalent Gamma: shape `ν/2`, scale `2`.
 	///
 	/// The identity every other member here is computed through, written once.
-	var asGamma: DistributionGamma<Double>? {
-		let halfDegrees: Double = degreesOfFreedom / 2
+	@usableFromInline var asGamma: DistributionGamma<T>? {
+		let halfDegrees: T = degreesOfFreedom / 2
 		return DistributionGamma(shape: halfDegrees, scale: 2)
 	}
 
@@ -215,11 +217,12 @@ public struct DistributionChiSquared: DistributionRandom, Sendable {
 	///
 	/// - Parameters:
 	///   - degreesOfFreedom: The degrees of freedom parameter (df > 0)
+	@inlinable
 	public init(degreesOfFreedom: Int) {
 		guard degreesOfFreedom > 0 else {
 			preconditionFailure("Degrees of freedom must be positive")
 		}
-		self.degreesOfFreedom = Double(degreesOfFreedom)
+		self.degreesOfFreedom = T(degreesOfFreedom)
 	}
 
 	/// Creates a chi-squared with any positive real degrees of freedom.
@@ -229,7 +232,8 @@ public struct DistributionChiSquared: DistributionRandom, Sendable {
 	///   initialiser above: a fractional `ν` usually arrives from a computation such as
 	///   a Satterthwaite correction rather than from a literal, and a computation that
 	///   produced a non-positive `ν` is a result to handle, not a programmer error.
-	public init?(degreesOfFreedom: Double) {
+	@inlinable
+	public init?(degreesOfFreedom: T) {
 		guard degreesOfFreedom > 0, degreesOfFreedom.isFinite else { return nil }
 		self.degreesOfFreedom = degreesOfFreedom
 	}
@@ -237,12 +241,13 @@ public struct DistributionChiSquared: DistributionRandom, Sendable {
 	/// Generates a random value from the Chi-squared distribution.
 	///
 	/// - Returns: A random value sampled from χ²(df), always non-negative
-	public func random() -> Double {
+	@inlinable
+	public func random() -> T {
 		guard let whole = integerDegreesOfFreedom else {
 			// The free function rather than `DistributionGamma.random()`, so the
 			// unseeded entry point stays in one place — the same place every other
 			// distribution in this directory keeps it.
-			let halfDegrees: Double = degreesOfFreedom / 2
+			let halfDegrees: T = degreesOfFreedom / 2
 			return gammaVariate(shape: halfDegrees, scale: 2)
 		}
 		return distributionChiSquared(degreesOfFreedom: whole)
@@ -253,7 +258,8 @@ public struct DistributionChiSquared: DistributionRandom, Sendable {
 	/// This is an alias for `random()` to conform to the `DistributionRandom` protocol.
 	///
 	/// - Returns: The next random value sampled from χ²(df), always non-negative
-	public func next() -> Double {
+	@inlinable
+	public func next() -> T {
 		return random()
 	}
 }
@@ -269,19 +275,21 @@ extension DistributionChiSquared: SeedableDistribution {
 	///
 	/// - Parameter generator: The random source for all standard normal draws.
 	/// - Returns: A random value sampled from χ²(df), always non-negative
-	public func next<G: RandomNumberGenerator>(using generator: inout G) -> Double {
+	@inlinable
+	public func next<G: RandomNumberGenerator>(using generator: inout G) -> T {
 		// A sum of squared normals needs a whole number of them. That route is exact
 		// for integer `ν` and its stream is pinned, so it stays; a fractional `ν` has
 		// no such sum and goes through the Gamma this distribution is a case of.
 		guard let whole = integerDegreesOfFreedom else {
-			guard let gamma = asGamma else { return Double.nan }
+			guard let gamma = asGamma else { return T.nan }
 			return gamma.next(using: &generator)
 		}
-		let standardNormal = DistributionNormal(0.0, 1.0)
-		var sumOfSquares = 0.0
+		let standardNormal = DistributionNormal<T>(0, 1)
+		var sumOfSquares: T = 0
 		for _ in 0..<whole {
-			let z = standardNormal.next(using: &generator)
-			sumOfSquares += z * z
+			let z: T = standardNormal.next(using: &generator)
+			let square: T = z * z
+			sumOfSquares += square
 		}
 		return sumOfSquares
 	}
@@ -301,21 +309,25 @@ extension DistributionChiSquared: ContinuousDistribution {
 	///
 	/// - Parameter x: Any finite value.
 	/// - Returns: The density, zero outside the support.
-	public func pdf(_ x: Double) -> Double {
+	@inlinable
+	public func pdf(_ x: T) -> T {
 		guard x.isFinite else { return 0 }
-		guard degreesOfFreedom > 0 else { return Double.nan }
+		guard degreesOfFreedom > 0 else { return T.nan }
 		guard x > 0 else {
 			// Below two degrees of freedom the density is unbounded at zero; at exactly two
 			// it is ½; above, zero.
 			if degreesOfFreedom > 2 { return 0 }
-			return degreesOfFreedom == 2 ? 0.5 : Double.infinity
+			guard degreesOfFreedom == 2 else { return T.infinity }
+			return T(1) / T(2)
 		}
-		let shape: Double = degreesOfFreedom / 2
-		let logDensity: Double = (shape - 1) * Double.log(x)
-			- x / 2
-			- shape * Double.log(2)
-			- Double.logGamma(shape)
-		return Double.exp(logDensity)
+		let shape: T = degreesOfFreedom / 2
+		let powerTerm: T = (shape - 1) * T.log(x)
+		let rateTerm: T = x / 2
+		let afterRate: T = powerTerm - rateTerm
+		let scaleTerm: T = shape * T.log(2)
+		let afterScale: T = afterRate - scaleTerm
+		let logDensity: T = afterScale - T.logGamma(shape)
+		return T.exp(logDensity)
 	}
 
 	/// P(X ≤ x) = P(ν/2, x/2).
@@ -324,19 +336,21 @@ extension DistributionChiSquared: ContinuousDistribution {
 	/// ``chiSquaredCDF(x:df:)``. The two compute the same thing, but the latter throws
 	/// on a non-positive `df` and this method cannot propagate that — so the shorter
 	/// route has no error to discard in the first place.
-	public func cdf(_ x: Double) -> Double {
-		guard !x.isNaN else { return Double.nan } // NaN in, NaN out — no point on the line, so no probability. ``ContinuousDistribution/cdf(_:)``
-		guard degreesOfFreedom > 0 else { return Double.nan }
+	@inlinable
+	public func cdf(_ x: T) -> T {
+		guard !x.isNaN else { return T.nan } // NaN in, NaN out — no point on the line, so no probability. ``ContinuousDistribution/cdf(_:)``
+		guard degreesOfFreedom > 0 else { return T.nan }
 		guard x >= 0 else { return 0 }
-		let shape: Double = degreesOfFreedom / 2
+		let shape: T = degreesOfFreedom / 2
 		return regularizedLowerIncompleteGamma(a: shape, x: x / 2)
 	}
 
 	/// The value at which the CDF equals `p`: 2·P⁻¹(p, ν/2).
-	public func quantile(_ p: Double) -> Double {
-		guard !p.isNaN else { return Double.nan } // NaN in, NaN out — no probability, so no value. ``ContinuousDistribution/quantile(_:)``
-		let shape: Double = degreesOfFreedom / 2
-		let unitScale = totalizedResult {
+	@inlinable
+	public func quantile(_ p: T) -> T {
+		guard !p.isNaN else { return T.nan } // NaN in, NaN out — no probability, so no value. ``ContinuousDistribution/quantile(_:)``
+		let shape: T = degreesOfFreedom / 2
+		let unitScale: T = totalizedResult {
 			try inverseRegularizedLowerIncompleteGamma(p: p, a: shape)
 		}
 		return 2 * unitScale

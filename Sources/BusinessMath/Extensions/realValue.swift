@@ -119,3 +119,19 @@ func approximateDoubleFromDigits<T: Real>(of value: T) -> Double {
 	let magnitude: Double = whole * first * second
 	return negative ? -magnitude : magnitude
 }
+
+/// The integer part of `value`, or `nil` when `value` is not finite or does not fit an `Int`.
+///
+/// What `Int(value)` is for a `Double`, for any `Real`, and total where `Int(_:)` traps. The whole number goes
+/// through a `Double`, which holds every integer up to 2^53 exactly whatever radix `T` has; callers bound their
+/// argument well inside that, and a larger one is refused with `nil` rather than rounded.
+///
+/// - Parameter value: Any value.
+/// - Returns: `value` truncated toward zero, or `nil` if it has no `Int`.
+@inlinable
+func truncatedInteger<T: Real>(of value: T) -> Int? {
+	guard value.isFinite else { return nil }
+	let whole: T = value.rounded(.towardZero)
+	let asDouble: Double = approximateDouble(of: whole)
+	return Int(exactly: asDouble)
+}

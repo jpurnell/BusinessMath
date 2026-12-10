@@ -58,6 +58,7 @@ public func hypergeometric<T: Real>(total: Int, r: Int, n: Int, x: Int) -> T {
 /// `ln C(n, k)` in `T`, for `0 <= k <= n`: `ln n! - ln k! - ln (n - k)!`, each factorial from `logGamma`.
 ///
 /// Zero when `k` is 0 or `n`, exactly, so a certain outcome has probability exactly one.
+@usableFromInline
 func logBinomialCoefficient<T: Real>(_ n: Int, _ k: Int) -> T {
     guard k > 0, k < n else { return T.zero }
     let one: T = 1

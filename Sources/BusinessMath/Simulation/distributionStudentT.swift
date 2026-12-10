@@ -33,16 +33,17 @@ import Numerics
 /// variance; below `ν = 4` no kurtosis. ``mean`` and ``variance`` return `nil` in those
 /// ranges rather than a number, because the alternative is a risk model that reports a
 /// finite expected loss for a distribution that does not have one.
-public struct DistributionStudentT: ContinuousDistribution, Sendable {
+public struct DistributionStudentT<T: Real & Sendable>: ContinuousDistribution, Sendable {
 
 	/// The degrees of freedom, `ν`. Any positive real; small values are heavy-tailed.
-	public let degreesOfFreedom: Double
+	public let degreesOfFreedom: T
 
 	/// Creates a Student's t.
 	///
 	/// - Parameter degreesOfFreedom: `ν`, strictly positive and finite.
 	/// - Returns: `nil` otherwise.
-	public init?(degreesOfFreedom: Double) {
+	@inlinable
+	public init?(degreesOfFreedom: T) {
 		guard degreesOfFreedom > 0, degreesOfFreedom.isFinite else { return nil }
 		self.degreesOfFreedom = degreesOfFreedom
 	}
@@ -51,8 +52,9 @@ public struct DistributionStudentT: ContinuousDistribution, Sendable {
 	///
 	/// - Parameter degreesOfFreedom: `ν`, at least one.
 	/// - Returns: `nil` for a non-positive count.
+	@inlinable
 	public init?(degreesOfFreedom: Int) {
-		self.init(degreesOfFreedom: Double(degreesOfFreedom))
+		self.init(degreesOfFreedom: T(degreesOfFreedom))
 	}
 
 	// MARK: - The distribution
@@ -67,22 +69,23 @@ public struct DistributionStudentT: ContinuousDistribution, Sendable {
 	///
 	/// - Parameter t: Any finite value.
 	/// - Returns: The density, which is strictly positive everywhere.
-	public func pdf(_ t: Double) -> Double {
+	@inlinable
+	public func pdf(_ t: T) -> T {
 		guard t.isFinite else { return 0 }
-		guard degreesOfFreedom > 0 else { return Double.nan }
-		let half: Double = degreesOfFreedom / 2
-		let halfPlus: Double = (degreesOfFreedom + 1) / 2
-		let logNumerator: Double = Double.logGamma(halfPlus)
-		let logDenominator: Double = Double.logGamma(half)
-		let logGammaRatio: Double = logNumerator - logDenominator
-		let logSpread: Double = Double.log(degreesOfFreedom * Double.pi) / 2
-		let normaliser: Double = logGammaRatio - logSpread
-		let squared: Double = t * t
-		let scaled: Double = squared / degreesOfFreedom
-		let logKernel: Double = Double.log(1 + scaled)
-		let shaped: Double = halfPlus * logKernel
-		let total: Double = normaliser - shaped
-		return Double.exp(total)
+		guard degreesOfFreedom > 0 else { return T.nan }
+		let half: T = degreesOfFreedom / 2
+		let halfPlus: T = (degreesOfFreedom + 1) / 2
+		let logNumerator: T = T.logGamma(halfPlus)
+		let logDenominator: T = T.logGamma(half)
+		let logGammaRatio: T = logNumerator - logDenominator
+		let logSpread: T = T.log(degreesOfFreedom * T.pi) / 2
+		let normaliser: T = logGammaRatio - logSpread
+		let squared: T = t * t
+		let scaled: T = squared / degreesOfFreedom
+		let logKernel: T = T.log(1 + scaled)
+		let shaped: T = halfPlus * logKernel
+		let total: T = normaliser - shaped
+		return T.exp(total)
 	}
 
 	/// `P(X ≤ t)`.
@@ -95,20 +98,22 @@ public struct DistributionStudentT: ContinuousDistribution, Sendable {
 	///   is answered with `nan`, not with the 0 the `isFinite` guard below used to give it.
 	/// - Returns: A probability in [0, 1], or `nan` for a `nan` `t` — see
 	///   ``ContinuousDistribution/cdf(_:)``.
-	public func cdf(_ t: Double) -> Double {
-		guard !t.isNaN else { return Double.nan } // NaN in, NaN out — no point on the line, so no probability. ``ContinuousDistribution/cdf(_:)``
+	@inlinable
+	public func cdf(_ t: T) -> T {
+		guard !t.isNaN else { return T.nan } // NaN in, NaN out — no point on the line, so no probability. ``ContinuousDistribution/cdf(_:)``
 		guard t.isFinite else { return t > 0 ? 1 : 0 }
-		if t == 0 { return 0.5 }
-		let squared: Double = t * t
-		let denominator: Double = degreesOfFreedom + squared
-		guard denominator > 0 else { return Double.nan }
-		let x: Double = degreesOfFreedom / denominator
-		let half: Double = degreesOfFreedom / 2
+		let half: T = T(1) / T(2)
+		if t == 0 { return half }
+		let squared: T = t * t
+		let denominator: T = degreesOfFreedom + squared
+		guard denominator > 0 else { return T.nan }
+		let x: T = degreesOfFreedom / denominator
+		let halfDegrees: T = degreesOfFreedom / 2
 		let incomplete = totalizedResult {
-			try regularizedIncompleteBeta(x: x, a: half, b: 0.5)
+			try regularizedIncompleteBeta(x: x, a: halfDegrees, b: half)
 		}
-		guard incomplete.isFinite else { return Double.nan }
-		let tailMass: Double = incomplete / 2
+		guard incomplete.isFinite else { return T.nan }
+		let tailMass: T = incomplete / 2
 		return t > 0 ? 1 - tailMass : tailMass
 	}
 
@@ -122,25 +127,27 @@ public struct DistributionStudentT: ContinuousDistribution, Sendable {
 	///
 	/// - Parameter p: A probability in the open interval (0, 1).
 	/// - Returns: The quantile; `±infinity` at the closed ends, `nan` for a `nan` `p`.
-	public func quantile(_ p: Double) -> Double {
-		guard !p.isNaN else { return Double.nan } // NaN in, NaN out — no probability, so no value. ``ContinuousDistribution/quantile(_:)``
+	@inlinable
+	public func quantile(_ p: T) -> T {
+		guard !p.isNaN else { return T.nan } // NaN in, NaN out — no probability, so no value. ``ContinuousDistribution/quantile(_:)``
 		guard p > 0, p < 1 else { return p <= 0 ? -.infinity : .infinity }
 		// Exact by intent: the median of a `t` is exactly zero, and this is the one
 		// probability where the beta inversion below would be handed `I⁻¹(1; a, b)`.
-		if p.isEqual(to: 0.5) { return 0 }
-		let lower: Bool = p < 0.5
-		let tail: Double = lower ? p : 1 - p
-		let doubled: Double = 2 * tail
-		let half: Double = degreesOfFreedom / 2
+		let half: T = T(1) / T(2)
+		if p.isEqual(to: half) { return 0 }
+		let lower: Bool = p < half
+		let tail: T = lower ? p : 1 - p
+		let doubled: T = 2 * tail
+		let halfDegrees: T = degreesOfFreedom / 2
 		let x = totalizedResult {
-			try inverseRegularizedIncompleteBeta(p: doubled, a: half, b: 0.5)
+			try inverseRegularizedIncompleteBeta(p: doubled, a: halfDegrees, b: half)
 		}
 		guard x.isFinite, x > 0 else { return lower ? -.infinity : .infinity }
-		let complement: Double = 1 - x
-		let ratio: Double = complement / x
-		let magnitude: Double = degreesOfFreedom * ratio
-		guard magnitude >= 0 else { return Double.nan }
-		let root: Double = magnitude.squareRoot()
+		let complement: T = 1 - x
+		let ratio: T = complement / x
+		let magnitude: T = degreesOfFreedom * ratio
+		guard magnitude >= 0 else { return T.nan }
+		let root: T = magnitude.squareRoot()
 		return lower ? -root : root
 	}
 
@@ -151,20 +158,23 @@ public struct DistributionStudentT: ContinuousDistribution, Sendable {
 	/// `nil` rather than zero at `ν ≤ 1`: the density is symmetric there too, so zero
 	/// looks like the obvious answer, but the defining integral does not converge and
 	/// a Cauchy has no mean. Sample averages from one do not settle anywhere.
-	public var mean: Double? {
+	@inlinable
+	public var mean: T? {
 		degreesOfFreedom > 1 ? 0 : nil
 	}
 
 	/// `ν/(ν−2)` for `ν > 2`, and `nil` at or below it.
-	public var variance: Double? {
+	@inlinable
+	public var variance: T? {
 		guard degreesOfFreedom > 2 else { return nil }
-		let shortfall: Double = degreesOfFreedom - 2
+		let shortfall: T = degreesOfFreedom - 2
 		guard shortfall > 0 else { return nil }
 		return degreesOfFreedom / shortfall
 	}
 
 	/// The square root of ``variance``, where that exists.
-	public var standardDeviation: Double? {
+	@inlinable
+	public var standardDeviation: T? {
 		guard let variance else { return nil }
 		return variance.squareRoot()
 	}
@@ -175,9 +185,10 @@ public struct DistributionStudentT: ContinuousDistribution, Sendable {
 	/// normal the tails are, and because the range where it stops existing — `ν ≤ 4`,
 	/// well inside where people fit t distributions to returns — is exactly where a
 	/// moment-matching routine would otherwise be handed an infinity.
-	public var excessKurtosis: Double? {
+	@inlinable
+	public var excessKurtosis: T? {
 		guard degreesOfFreedom > 4 else { return nil }
-		let shortfall: Double = degreesOfFreedom - 4
+		let shortfall: T = degreesOfFreedom - 4
 		guard shortfall > 0 else { return nil }
 		return 6 / shortfall
 	}
@@ -195,8 +206,9 @@ extension DistributionStudentT: SeedableDistribution {
 	///
 	/// - Parameter generator: The random source.
 	/// - Returns: A draw from `t(ν)`.
-	public func next<G: RandomNumberGenerator>(using generator: inout G) -> Double {
-		return drawn { openUnitUniform(Double.self, using: &generator) }
+	@inlinable
+	public func next<G: RandomNumberGenerator>(using generator: inout G) -> T {
+		return drawn { openUnitUniform(T.self, using: &generator) }
 	}
 
 	/// A draw from system entropy, not reproducible by contract.
@@ -216,14 +228,15 @@ extension DistributionStudentT: SeedableDistribution {
 	/// rather than opening a third.
 	///
 	/// - Returns: A draw from `t(ν)`.
-	public func random() -> Double {
-		guard degreesOfFreedom > 0 else { return Double.nan }
-		let normal: Double = distributionNormal(mean: 0.0, stdDev: 1.0)
-		let half: Double = degreesOfFreedom / 2
-		let chiSquare: Double = gammaVariate(shape: half, scale: 2)
-		let scaled: Double = chiSquare / degreesOfFreedom
+	@inlinable
+	public func random() -> T {
+		guard degreesOfFreedom > 0 else { return T.nan }
+		let normal: T = distributionNormal(mean: T(0), stdDev: T(1))
+		let half: T = degreesOfFreedom / 2
+		let chiSquare: T = gammaVariate(shape: half, scale: 2)
+		let scaled: T = chiSquare / degreesOfFreedom
 		guard scaled > 0 else { return normal }
-		let root: Double = scaled.squareRoot()
+		let root: T = scaled.squareRoot()
 		guard root > 0 else { return normal }
 		return normal / root
 	}
@@ -231,7 +244,8 @@ extension DistributionStudentT: SeedableDistribution {
 	/// A draw from system entropy. An alias for ``random()``.
 	///
 	/// - Returns: A draw from `t(ν)`.
-	public func next() -> Double {
+	@inlinable
+	public func next() -> T {
 		return random()
 	}
 
@@ -239,11 +253,12 @@ extension DistributionStudentT: SeedableDistribution {
 	///
 	/// - Parameter uniform: Produces a value in `[0, 1)`.
 	/// - Returns: The quantile there.
-	private func drawn(_ uniform: () -> Double) -> Double {
-		let u: Double = uniform()
-		let smallest: Double = Double.ulpOfOne
-		let largest: Double = 1 - smallest
-		let clamped: Double = Swift.min(Swift.max(u, smallest), largest)
+	@usableFromInline
+	func drawn(_ uniform: () -> T) -> T {
+		let u: T = uniform()
+		let smallest: T = T.ulpOfOne
+		let largest: T = 1 - smallest
+		let clamped: T = Swift.min(Swift.max(u, smallest), largest)
 		return quantile(clamped)
 	}
 }

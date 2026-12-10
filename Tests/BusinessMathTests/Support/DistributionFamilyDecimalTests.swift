@@ -126,14 +126,42 @@ enum DistributionFamilyDecimal {
 			guard let low = value(p, "low"), let mode = value(p, "mode"), let high = value(p, "high"),
 				  let probability = value(p, "probability") else { return nil }
 			return DistributionMyerson(low: low, mode: mode, high: high, probability: probability)
+		case "ChiSquared":
+			guard let df = value(p, "degreesOfFreedom") else { return nil }
+			return DistributionChiSquared(degreesOfFreedom: df)
+		case "F":
+			guard let first = count(p, "df1"), let second = count(p, "df2") else { return nil }
+			return DistributionF<D>(df1: first, df2: second)
+		case "T":
+			guard let df = count(p, "degreesOfFreedom") else { return nil }
+			return DistributionT<D>(degreesOfFreedom: df)
+		case "StudentT":
+			guard let df = value(p, "degreesOfFreedom") else { return nil }
+			return DistributionStudentT(degreesOfFreedom: df)
 		default:
 			return nil
 		}
 	}
 
-	/// The discrete family `family` at `p`. None is covered yet.
+	/// The discrete family `family` at `p`.
 	static func discrete(_ family: String, _ p: [String: String]) -> (any DiscreteDistribution<D>)? {
-		return nil
+		switch family {
+		case "Poisson":
+			guard let lambda = value(p, "lambda") else { return nil }
+			return DistributionPoisson(lambda: lambda)
+		case "HyperGeometric":
+			guard let draws = count(p, "draws"), let successes = count(p, "successes"), let population = count(p, "population")
+			else { return nil }
+			return DistributionHyperGeometric<D>(draws: draws, successes: successes, population: population)
+		case "NegativeBinomial":
+			guard let successes = count(p, "successes"), let probability = value(p, "p") else { return nil }
+			return DistributionNegativeBinomial(successes: successes, p: probability)
+		case "Logarithmic":
+			guard let probability = value(p, "p") else { return nil }
+			return DistributionLogarithmic(p: probability)
+		default:
+			return nil
+		}
 	}
 
 	// MARK: Evaluation
@@ -261,7 +289,31 @@ enum DistributionFamilyDecimal {
 		("BetaSubjective", "quantile", "1e-32"),
 		("Myerson", "pdf", "1e-32"),
 		("Myerson", "cdf", "1e-32"),
-		("Myerson", "quantile", "1e-31")
+		("Myerson", "quantile", "1e-31"),
+		("ChiSquared", "pdf", "1e-32"),
+		("ChiSquared", "cdf", "1e-32"),
+		("ChiSquared", "quantile", "1e-32"),
+		("F", "pdf", "1e-31"),
+		("F", "cdf", "1e-31"),
+		("F", "quantile", "1e-32"),
+		("T", "pdf", "1e-32"),
+		("T", "cdf", "1e-31"),
+		("T", "quantile", "1e-32"),
+		("StudentT", "pdf", "1e-32"),
+		("StudentT", "cdf", "1e-32"),
+		("StudentT", "quantile", "1e-32"),
+		("Poisson", "pmf", "1e-31"),
+		("Poisson", "cdf", "1e-32"),
+		("Poisson", "quantile", "0"),
+		("HyperGeometric", "pmf", "1e-30"),
+		("HyperGeometric", "cdf", "1e-31"),
+		("HyperGeometric", "quantile", "0"),
+		("NegativeBinomial", "pmf", "1e-32"),
+		("NegativeBinomial", "cdf", "1e-31"),
+		("NegativeBinomial", "quantile", "0"),
+		("Logarithmic", "pmf", "1e-33"),
+		("Logarithmic", "cdf", "1e-33"),
+		("Logarithmic", "quantile", "0")
 	]
 }
 

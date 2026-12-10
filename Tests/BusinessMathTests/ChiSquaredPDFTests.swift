@@ -146,7 +146,7 @@ struct DistributionChiSquaredPDFTests {
 
     @Test("It agrees with the free function")
     func testItAgreesWithTheFreeFunction() throws {
-        let distribution = DistributionChiSquared(degreesOfFreedom: 5)
+        let distribution = DistributionChiSquared<Double>(degreesOfFreedom: 5)
         for x in [0.5, 2.0, 5.0, 12.0] {
             let expected: Double = try chiSquaredPDF(x: x, df: 5)
             #expect(abs(distribution.pdf(x) - expected) < 1e-15, "at x = \(x)")
@@ -156,7 +156,7 @@ struct DistributionChiSquaredPDFTests {
     /// It is the slope of the `cdf` the same type provides, which is what makes them a pair.
     @Test("It is the derivative of this type's own CDF")
     func testItIsTheDerivativeOfItsOwnCDF() throws {
-        let distribution = DistributionChiSquared(degreesOfFreedom: 4)
+        let distribution = DistributionChiSquared<Double>(degreesOfFreedom: 4)
         let x = 3.0, h = 1e-5
         let slope = (distribution.cdf(x + h) - distribution.cdf(x - h)) / (2 * h)
         #expect(abs(slope - distribution.pdf(x)) < 1e-7)
@@ -168,7 +168,7 @@ struct DistributionChiSquaredPDFTests {
     /// density is defined for any positive real.
     @Test("Fractional degrees of freedom")
     func testFractionalDegreesOfFreedom() throws {
-        guard let distribution = DistributionChiSquared(degreesOfFreedom: 2.5) else {
+        guard let distribution = DistributionChiSquared<Double>(degreesOfFreedom: 2.5) else {
             Issue.record("expected a distribution")
             return
         }
@@ -187,9 +187,9 @@ struct DistributionChiSquaredPDFTests {
     /// Outside the support, and at the three faces of zero.
     @Test("Edges")
     func testEdges() throws {
-        let wide = DistributionChiSquared(degreesOfFreedom: 5)
-        let two = DistributionChiSquared(degreesOfFreedom: 2)
-        let one = DistributionChiSquared(degreesOfFreedom: 1)
+        let wide = DistributionChiSquared<Double>(degreesOfFreedom: 5)
+        let two = DistributionChiSquared<Double>(degreesOfFreedom: 2)
+        let one = DistributionChiSquared<Double>(degreesOfFreedom: 1)
         // Exact values, deliberately: outside the support the density *is* zero, and at two
         // degrees of freedom it is exactly a half. `isEqual(to:)` names that.
         #expect(wide.pdf(-1).isEqual(to: 0))

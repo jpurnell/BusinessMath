@@ -302,9 +302,10 @@ def student_t(p):
         return mpf(1) / 2 + x * mp.gamma((nu + 1) / 2) * mp.hyp2f1(mpf(1) / 2, (nu + 1) / 2, mpf(3) / 2, -x * x / nu) \
             / (mp.sqrt(mp.pi * nu) * mp.gamma(nu / 2))
 
+    # The median of a symmetric law is exactly zero; a bisection would return 1e-122 and a relative error of one against it.
     return (lambda x: mp.gamma((nu + 1) / 2) / (mp.sqrt(nu * mp.pi) * mp.gamma(nu / 2)) * (1 + x * x / nu) ** (-(nu + 1) / 2),
             cdf,
-            lambda q: bisect_quantile(cdf, q, mpf(-1), mpf(1)))
+            lambda q: mpf(0) if q == mpf(1) / 2 else bisect_quantile(cdf, q, mpf(-1), mpf(1)))
 
 
 CONTINUOUS = {
@@ -431,6 +432,7 @@ ENABLED = {
     "Cauchy", "Laplace", "Levy", "Burr12", "Dagum", "LogLogistic", "Reciprocal", "Pareto2", "MaxExtreme", "MinExtreme",
     "Frechet", "InverseGaussian", "JohnsonSB", "JohnsonSU", "FatigueLife", "Erf", "Erlang", "Pearson5", "Pearson6",
     "BetaGeneralised", "BetaSubjective", "Myerson",
+    "ChiSquared", "F", "T", "StudentT", "Poisson", "HyperGeometric", "NegativeBinomial", "Logarithmic",
 }
 """The families that are generic over `Real` in this commit. A family is added here in the commit that converts it, so the fixture
 never holds a family the Swift test cannot build."""
