@@ -13,6 +13,13 @@ import Numerics
 /// - an FNV-1a digest over the bit patterns of 200 draws;
 /// - an FNV-1a digest over the bit patterns of `pdf` (or `pmf`), `cdf` and `quantile` on a fixed grid.
 ///
+/// **The recorded values are Darwin's.** Four of the five tests go through `exp`, `log`, `pow` and the gamma
+/// function, and the C library that supplies those differs between platforms in the last bit: on Linux (glibc)
+/// the same code, unconverted or converted, gives other bit patterns, which CI run 48517634614 showed on
+/// 2026-12-10. So those four run only where their values were recorded. The tabulated test uses arithmetic
+/// alone and runs everywhere. What this leaves unproven: that the conversion moved no bit *on Linux*; no
+/// pre-conversion recording exists there.
+///
 /// The values were captured from the code **before** each conversion (the commit that adds this row, with the
 /// type still `Double`-only) and are unchanged by it. A NaN counts as one value, whatever its payload.
 @Suite("Double draws and values of the converted distributions are pinned bit for bit")
@@ -27,6 +34,15 @@ struct DoubleSamplingPinTests {
 			let hex = first.map { "0x" + String($0, radix: 16) }.joined(separator: ", ")
 			return "Pin(first: [\(hex)], draws: 0x\(String(draws, radix: 16)), functions: 0x\(String(functions, radix: 16)))"
 		}
+	}
+
+	/// Whether this platform's C library is the one the transcendental rows were recorded with.
+	static var recordedOnThisPlatform: Bool {
+		#if canImport(Darwin)
+		return true
+		#else
+		return false
+		#endif
 	}
 
 	static let seed: UInt64 = 20261210
@@ -82,7 +98,7 @@ struct DoubleSamplingPinTests {
 		}
 	}
 
-	@Test("Heavy-tailed, Burr, log-logistic, Pareto II, extreme value, inverse Gaussian, Johnson and gamma-family distributions")
+	@Test("Heavy-tailed, Burr, log-logistic, Pareto II, extreme value, inverse Gaussian, Johnson and gamma-family distributions", .enabled(if: recordedOnThisPlatform, "recorded on Darwin; these pass through the platform's exp, log and pow"))
 	func closedForm() throws {
 		let rows: [(String, Pin)] = [
 			("Cauchy", Self.continuous(try #require(DistributionCauchy(location: 1, scale: 2)))),
@@ -110,7 +126,7 @@ struct DoubleSamplingPinTests {
 		#expect(Self.mismatches(rows, recorded: Self.closedFormRecorded) == [])
 	}
 
-	@Test("Chi-squared, F, t, Student t, Poisson, hypergeometric, negative binomial and logarithmic")
+	@Test("Chi-squared, F, t, Student t, Poisson, hypergeometric, negative binomial and logarithmic", .enabled(if: recordedOnThisPlatform, "recorded on Darwin; these pass through the platform's exp, log and pow"))
 	func sampledAndCounting() throws {
 		let rows: [(String, Pin)] = [
 			("ChiSquaredWhole", Self.continuous(DistributionChiSquared<Double>(degreesOfFreedom: 5))),
@@ -147,7 +163,7 @@ struct DoubleSamplingPinTests {
 		#expect(Self.digest(columns) == Self.aliasDigest)
 	}
 
-	@Test("Myerson, metalog and moment-fit distributions")
+	@Test("Myerson, metalog and moment-fit distributions", .enabled(if: recordedOnThisPlatform, "recorded on Darwin; these pass through the platform's exp, log and pow"))
 	func fitted() throws {
 		let myerson = try #require(DistributionMyerson(low: 1, mode: 3, high: 10))
 		let metalog = try DistributionMetalog(coefficients: [1, 0.5, 0.2, 0.05])
@@ -160,7 +176,7 @@ struct DoubleSamplingPinTests {
 		#expect(Self.mismatches(rows, recorded: Self.fittedRecorded) == [])
 	}
 
-	@Test("The multivariate normal and log-normal")
+	@Test("The multivariate normal and log-normal", .enabled(if: recordedOnThisPlatform, "recorded on Darwin; these pass through the platform's exp, log and pow"))
 	func multivariate() throws {
 		let normal = try DistributionMVNormal(means: [1, -2, 0.5],
 			covarianceMatrix: [[4, 1.2, 0.3], [1.2, 2, -0.4], [0.3, -0.4, 1]])
