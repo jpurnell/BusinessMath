@@ -145,6 +145,10 @@ public struct NelsonSiegelYieldCurve<T: Real & Sendable>: Sendable {
 		return beta0 + slope + curvature
 	}
 
+	/// Calculate yields for multiple maturities
+	///
+	/// - Parameter maturities: Array of maturities in years
+	/// - Returns: Array of yields (same length as input)
 	public func yields(maturities: [T]) -> [T] {
 		maturities.map { yield(maturity: $0) }
 	}
