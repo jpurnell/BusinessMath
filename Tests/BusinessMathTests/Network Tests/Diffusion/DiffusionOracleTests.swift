@@ -30,7 +30,7 @@ private typealias F = DiffusionFixtures
 @Suite("Diffusion: per-trial oracles")
 struct DiffusionOracleTests {
 
-	@Test("Independent cascade equals reachability over the fired edges, trial by trial", .timeLimit(.minutes(10)),
+	@Test("Independent cascade equals reachability over the fired edges, trial by trial", .timeLimit(testHangGuard),
 		  arguments: F.oracleSeeds)
 	func cascadeMatchesReachability(seed: UInt64) throws {
 		let graph = try F.randomWeightedGraph(nodes: 14, edgeProbability: 0.2, seed: seed, weighted: seed % 2 == 0)
@@ -56,7 +56,7 @@ struct DiffusionOracleTests {
 		}
 	}
 
-	@Test("Linear threshold equals the threshold fixed point, trial by trial", .timeLimit(.minutes(10)),
+	@Test("Linear threshold equals the threshold fixed point, trial by trial", .timeLimit(testHangGuard),
 		  arguments: F.oracleSeeds)
 	func thresholdMatchesFixedPoint(seed: UInt64) throws {
 		let graph = try F.randomWeightedGraph(nodes: 14, edgeProbability: 0.25, seed: seed, weighted: seed % 2 == 1)
@@ -76,7 +76,7 @@ struct DiffusionOracleTests {
 	/// A threshold that lands just above a share must be missed, so the tolerance in the
 	/// model must be far smaller than 1e-3: 40,000 thresholds on a share of 1/2 put roughly
 	/// 40 of them in (0.5, 0.501].
-	@Test("The threshold comparison tolerance is rounding-sized, not visible", .timeLimit(.minutes(10)))
+	@Test("The threshold comparison tolerance is rounding-sized, not visible", .timeLimit(testHangGuard))
 	func thresholdToleranceIsTiny() {
 		let graph = WeightedGraph(unweightedEdges: [(0, 2), (1, 2)])
 		let flat = DiffusionGraph(graph)
@@ -90,7 +90,7 @@ struct DiffusionOracleTests {
 		#expect(matched == 40_000)
 	}
 
-	@Test("Spread is monotone in the seed set and in the probability, exactly, on common trials", .timeLimit(.minutes(10)),
+	@Test("Spread is monotone in the seed set and in the probability, exactly, on common trials", .timeLimit(testHangGuard),
 		  arguments: F.oracleSeeds)
 	func monotonicity(seed: UInt64) throws {
 		let graph = try F.randomWeightedGraph(nodes: 16, edgeProbability: 0.15, seed: seed, weighted: true)
@@ -129,7 +129,7 @@ struct DiffusionClosedFormTests {
 	/// np(1-p), so the standard error of N trials is sqrt(np(1-p)/N). Four standard errors
 	/// from theory is a one-in-16,000 miss for any fixed (seed, N); seeds are fixed, so the
 	/// outcome is reproducible rather than merely unlikely to fail.
-	@Test("Star centre: mean is 1 + n p within 4 theoretical SE, and the reported SE matches theory", .timeLimit(.minutes(10)),
+	@Test("Star centre: mean is 1 + n p within 4 theoretical SE, and the reported SE matches theory", .timeLimit(testHangGuard),
 		  arguments: [(8, 0.25), (12, 0.5), (20, 0.9)] as [(Int, Double)])
 	func starBinomial(leaves: Int, p: Double) throws {
 		let trials = 3000

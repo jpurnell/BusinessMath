@@ -39,7 +39,7 @@ import Foundation
 /// Twenty minutes is chosen against two bounds rather than against any measurement of the
 /// tests. It must exceed the worst-case suite duration under the heaviest instrumentation
 /// with room for the suite to grow, and it must stay well under the job's `timeout-minutes:
-/// 120` — because a hang should be reported by the test that hung, naming itself, rather
+/// 45` (`.github/workflows/swift.yml`) — because a hang should be reported by the test that hung, naming itself, rather
 /// than by the job timeout, which names nothing.
 ///
 /// ## Why raising it costs nothing

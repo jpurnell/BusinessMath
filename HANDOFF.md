@@ -2,6 +2,10 @@
 
 The previous handoff (2026-12-08 morning, the decimal-readiness merge and branch cleanup) is in git history at `43a85907`.
 
+## CI failure and fix: Network tests and the wall-clock limit (2026-12-10)
+
+Run 48567511752 (macOS, PR #36): `asyncEqualsSync` hit `.timeLimit(.minutes(5))` after 671 s with correct answers; the rerun passed the same cases at 526 s. The macOS suite takes 11 to 13 minutes and an awaiting async test spans most of it. All 29 `.minutes(5)` and `.minutes(10)` sites under `Tests/BusinessMathTests/Network Tests/` now use `testHangGuard`; the two `.minutes(3)` sites elsewhere were left alone.
+
 ## First thing to do on /recover
 
 1. **PR #34 was merged to `main` on 2026-12-09** (merge commit `bca2d52a`), at the owner's instruction, with its description rewritten to match the branch. **3.0.0 is not tagged**; the owner has not asked for a tag. Work after `e5666d3c` (the limited distribution algorithms, negative yields, SwiftDeterminism 1.4.0) is on `feature/decimal-adoption` and needs its own pull request: find it with `gh pr list`.
