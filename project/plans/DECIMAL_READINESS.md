@@ -1117,3 +1117,47 @@ the last four rows. **Real reasons to stay `Double`, found by the scan:** none y
 families. The candidates are the multivariate normals (their `CorrelatedNormals` and Cholesky factor), `DistributionMetalog`
 (no tie that stops it is known yet) and `DistributionMomentFit` (the Newton shape solve); each is decided when it is reached
 and the reason, or the conversion, is recorded in the "Disposition" table that follows the work.
+
+### Disposition and measurement: group 1, the closed-form families and Myerson (2026-12-10)
+
+Converted to `<T: Real & Sendable>` in this group, with no alias: `DistributionCauchy`, `DistributionLaplace`, `DistributionLevy`, `DistributionBurr12`,
+`DistributionDagum`, `DistributionLogLogistic`, `DistributionReciprocal`, `DistributionPareto2`, `DistributionMaxExtreme`, `DistributionMinExtreme`,
+`DistributionFrechet`, `DistributionInverseGaussian`, `DistributionJohnsonSB`, `DistributionJohnsonSU`, `DistributionFatigueLife`, `DistributionErf`,
+`DistributionErlang`, `DistributionPearson5`, `DistributionPearson6`, `DistributionBetaGeneralised`, `DistributionBetaSubjective`, `DistributionMyerson`.
+What changed besides the type: float literals are not available for a `Real` (`0.5`, `1.5`, `1e-12` do not compile in a generic context), so each is `T(1) / T(2)` and so on, which is
+the same `Double` bit pattern; a tolerance that was `1e-12` or `1e-15` is `T(1) / T(10^12)` or `T(1) / T(10^15)`, again the same `Double`; no expression has more than three operators
+(longer ones are bound to typed `let`s in the original evaluation order, so no `Double` bit moves). Helpers that an `@inlinable` body calls are `@usableFromInline`
+(`bisectionStepsToFullPrecision`). `PercentileConformances.swift` conforms fourteen of them `where T == Double`.
+
+**Measured in `RealDecimal128`** by `DistributionFamilyDecimalTests` against `Fixtures/decimalDistributionFamilies.json`
+(`generate_decimal_distribution_families.py`, mpmath 1.4.1 at 120 digits, values at 40 significant digits; nothing is drawn: the arguments are the quantiles at
+0.02, 0.1, 0.3, 0.5, 0.75 and 0.95 of two parameter sets per family, rounded to eight digits, and eight probabilities for the quantile). Worst relative error over the 880 cases of this group,
+`pdf` / `cdf` / `quantile`; ceilings in the test are the power of ten above:
+
+| Family | pdf | cdf | quantile |
+|---|---|---|---|
+| Cauchy | 2.6e-34 | 9.0e-33 | 1.3e-32 |
+| Laplace | 7.5e-34 | 5.0e-34 | 5.2e-34 |
+| Levy | 9.6e-34 | 1.5e-33 | 3.1e-33 |
+| Burr12 | 1.6e-33 | 1.5e-33 | 8.5e-34 |
+| Dagum | 1.5e-33 | 2.0e-33 | 5.3e-34 |
+| LogLogistic | 1.1e-33 | 4.0e-34 | 1.8e-33 |
+| Reciprocal | 5.6e-34 | 1.5e-33 | 1.0e-33 |
+| Pareto2 | 1.0e-33 | 3.3e-34 | 3.0e-33 |
+| MaxExtreme | 8.2e-34 | 1.0e-33 | 1.1e-33 |
+| MinExtreme | 8.0e-34 | 8.0e-34 | 9.4e-34 |
+| Frechet | 8.7e-34 | 3.0e-34 | 1.2e-33 |
+| InverseGaussian | 1.8e-33 | 5.0e-33 | 2.1e-30 |
+| JohnsonSB | 3.2e-33 | 2.5e-33 | 2.9e-33 |
+| JohnsonSU | 1.0e-33 | 2.5e-33 | 1.1e-32 |
+| FatigueLife | 1.8e-33 | 2.0e-33 | 3.4e-33 |
+| Erf | 8.1e-34 | 3.3e-34 | 6.4e-34 |
+| Erlang | 7.1e-33 | 4.7e-33 | 1.9e-33 |
+| Pearson5 | 1.3e-33 | 8.0e-33 | 1.0e-32 |
+| Pearson6 | 2.1e-33 | 3.0e-33 | 1.1e-32 |
+| BetaGeneralised | 1.6e-33 | 4.3e-33 | 5.1e-33 |
+| BetaSubjective | 5.1e-33 | 6.7e-33 | 4.5e-33 |
+| Myerson | 2.5e-33 | 4.0e-33 | 2.1e-32 |
+
+Every one is under 1.4e-32 except the inverse Gaussian quantile (2.1e-30: a bisection on a `cdf` that is itself two `erfc`s and an `exp`); 1e-33 is about one unit in the 34th digit, so the typical case is within ten units and the quantiles of the families that go through `inverseNormalCDF`, `erfinv`-like or incomplete-beta inversions are the largest. `DistributionErf`'s median is exactly zero and is held to an absolute
+error. The fixture-level check is all this is: the seeded sweep of the families (regions, tails, extreme parameters) is the next task and is not done.

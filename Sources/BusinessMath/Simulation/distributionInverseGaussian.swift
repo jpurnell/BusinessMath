@@ -37,19 +37,16 @@ import Numerics
 /// quantile that occasionally returns a negative duration is worse than one that takes
 /// a few more iterations. The step count is derived from the numeric type rather than
 /// chosen, so it reaches full precision for whatever `T` is in use.
-public struct DistributionInverseGaussian: ContinuousDistribution, Sendable {
-
-	/// The numeric type produced by this distribution.
-	public typealias T = Double
+public struct DistributionInverseGaussian<T: Real & Sendable>: ContinuousDistribution, Sendable {
 
 	/// The mean, Frontline's `mu`. Positive.
-	public let mu: Double
+	public let mu: T
 
 	/// The shape, Frontline's `lambda`. Positive — larger values make the distribution
 	/// more symmetric and more concentrated.
-	public let lambda: Double
+	public let lambda: T
 
-	private let inverseMu: Double
+	@usableFromInline let inverseMu: T
 
 	/// Creates an inverse Gaussian distribution.
 	///
@@ -57,7 +54,8 @@ public struct DistributionInverseGaussian: ContinuousDistribution, Sendable {
 	///   - mu: The mean, positive and finite.
 	///   - lambda: The shape, positive and finite.
 	/// - Returns: `nil` if either is not positive and finite.
-	public init?(mu: Double, lambda: Double) {
+	@inlinable
+	public init?(mu: T, lambda: T) {
 		guard mu > 0, mu.isFinite, lambda > 0, lambda.isFinite else { return nil }
 		self.mu = mu
 		self.lambda = lambda
@@ -71,47 +69,62 @@ public struct DistributionInverseGaussian: ContinuousDistribution, Sendable {
 	///
 	/// - Parameter x: Any finite value.
 	/// - Returns: The density, zero outside the support.
-	public func pdf(_ x: Double) -> Double {
+	@inlinable
+	public func pdf(_ x: T) -> T {
 		guard x.isFinite else { return 0 }
-		guard mu > 0, lambda > 0 else { return Double.nan }
+		guard mu > 0, lambda > 0 else { return T.nan }
 		guard x > 0 else { return 0 }
-		let displacement = x - mu
-		let twoPi: Double = 2 * Double.pi
-		let logDensity = 0.5 * (Double.log(lambda) - Double.log(twoPi))
-			- 1.5 * Double.log(x)
-			- lambda * displacement * displacement / (2 * mu * mu * x)
-		return Double.exp(logDensity)
+		let displacement: T = x - mu
+		let twoPi: T = 2 * T.pi
+		let logLambda: T = T.log(lambda)
+		let logTwoPi: T = T.log(twoPi)
+		let half: T = T(1) / T(2)
+		let threeHalves: T = T(3) / T(2)
+		let halfNormaliser: T = half * (logLambda - logTwoPi)
+		let powerTerm: T = threeHalves * T.log(x)
+		let afterPower: T = halfNormaliser - powerTerm
+		let weighted: T = lambda * displacement
+		let numerator: T = weighted * displacement
+		let twiceMu: T = 2 * mu
+		let scaledMu: T = twiceMu * mu
+		let denominator: T = scaledMu * x
+		let exponentTerm: T = numerator / denominator
+		let logDensity: T = afterPower - exponentTerm
+		return T.exp(logDensity)
 	}
 
 	/// P(X ≤ x), zero at or below the origin.
-	public func cdf(_ x: Double) -> Double {
-		guard !x.isNaN else { return Double.nan } // NaN in, NaN out — no point on the line, so no probability. ``ContinuousDistribution/cdf(_:)``
+	@inlinable
+	public func cdf(_ x: T) -> T {
+		guard !x.isNaN else { return T.nan } // NaN in, NaN out — no point on the line, so no probability. ``ContinuousDistribution/cdf(_:)``
 		guard x > 0 else { return 0 }
-		let root: Double = (lambda / x).squareRoot()
-		let ratio: Double = x * inverseMu
-		let lower: Double = normalCDF(x: root * (ratio - 1))
-		let upper: Double = normalCDF(x: -root * (ratio + 1))
+		let root: T = (lambda / x).squareRoot()
+		let ratio: T = x * inverseMu
+		let lower: T = normalCDF(x: root * (ratio - 1))
+		let upper: T = normalCDF(x: -root * (ratio + 1))
 		// `exp(2λ/μ)` overflows for a large ratio, but it multiplies a normal tail that
 		// underflows faster, and the product's true value is negligible there. Guarding
 		// on the exponent keeps `inf × 0` from becoming a NaN.
-		let exponent: Double = 2 * lambda * inverseMu
+		let exponent: T = 2 * lambda * inverseMu
 		guard exponent < 700 else { return lower }
-		return lower + Foundation.exp(exponent) * upper
+		let growth: T = T.exp(exponent)
+		return lower + growth * upper
 	}
 
 	/// The value at which the CDF equals `p`, found by bisection.
 	///
 	/// - Parameter p: A probability in (0, 1). At or below zero the answer is zero, the
 	///   lower bound of the support; at or above one it is infinite.
-	public func quantile(_ p: Double) -> Double {
-		guard !p.isNaN else { return Double.nan } // NaN in, NaN out — no probability, so no value. ``ContinuousDistribution/quantile(_:)``
+	@inlinable
+	public func quantile(_ p: T) -> T {
+		guard !p.isNaN else { return T.nan } // NaN in, NaN out — no probability, so no value. ``ContinuousDistribution/quantile(_:)``
 		guard p > 0 else { return 0 }
 		guard p < 1 else { return .infinity }
 
 		// Bracket by doubling out from the mean. The CDF is increasing, so the first
 		// point whose CDF exceeds `p` is an upper bound and the one before it a lower.
-		var low: Double = 0
-		var high: Double = mu
+		var low: T = 0
+		var high: T = mu
 		var guard_ = 0
 		while cdf(high) < p, guard_ < 200 {
 			low = high
@@ -121,9 +134,9 @@ public struct DistributionInverseGaussian: ContinuousDistribution, Sendable {
 		}
 
 		// Enough halvings to exhaust the significand for this type — derived, not chosen.
-		let steps = bisectionStepsToFullPrecision(of: Double.self)
+		let steps = bisectionStepsToFullPrecision(of: T.self)
 		for _ in 0..<steps {
-			let middle: Double = (low + high) / 2
+			let middle: T = (low + high) / 2
 			// The interval has closed to adjacent representable values; halving again
 			// would return one of the endpoints for ever.
 			if middle <= low || middle >= high { break }

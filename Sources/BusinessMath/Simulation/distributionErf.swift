@@ -30,36 +30,36 @@ import Numerics
 /// mathematics here, which is exactly why it delegates to ``DistributionNormal``
 /// rather than restating it: a second normal that could disagree with the first about
 /// its own tail is the failure this package's structure exists to prevent.
-public struct DistributionErf: ContinuousDistribution, Sendable {
-
-	/// The numeric type produced by this distribution.
-	public typealias T = Double
+public struct DistributionErf<T: Real & Sendable>: ContinuousDistribution, Sendable {
 
 	/// The inverse scale. **Larger `h` gives a narrower distribution.**
-	public let h: Double
+	public let h: T
 
 	/// The equivalent normal, which owns the mathematics.
-	private let normal: DistributionNormal<Double>
+	@usableFromInline let normal: DistributionNormal<T>
 
 	/// Creates an error-function distribution.
 	///
 	/// - Parameter h: The inverse scale, strictly positive.
 	/// - Returns: `nil` if `h` is not positive and finite. At `h = 0` the distribution
 	///   has infinite spread and no density to sample from.
-	public init?(h: Double) {
+	@inlinable
+	public init?(h: T) {
 		guard h > 0, h.isFinite else { return nil }
-		let root: Double = Double(2).squareRoot()
-		let denominator: Double = h * root
+		let root: T = T(2).squareRoot()
+		let denominator: T = h * root
 		guard denominator > 0 else { return nil }
 		self.h = h
 		self.normal = DistributionNormal(0, 1 / denominator)
 	}
 
 	/// The standard deviation, `1/(h√2)`.
-	public var standardDeviation: Double { normal.stdDev }
+	@inlinable
+	public var standardDeviation: T { normal.stdDev }
 
 	/// The mean, which is zero: this family is centred by definition.
-	public var mean: Double { 0 }
+	@inlinable
+	public var mean: T { 0 }
 
 	/// The density, by way of the normal this distribution is a reparameterisation of.
 	///
@@ -69,15 +69,17 @@ public struct DistributionErf: ContinuousDistribution, Sendable {
 	///
 	/// - Parameter x: Any finite value.
 	/// - Returns: The density, strictly positive everywhere.
-	public func pdf(_ x: Double) -> Double { normal.pdf(x) }
+	@inlinable
+	public func pdf(_ x: T) -> T { normal.pdf(x) }
 
 	/// The probability that a draw falls at or below `x`.
 	///
 	/// - Parameter x: Any value.
 	/// - Returns: A probability in [0, 1], or `nan` for a `nan` `x` — see
 	///   ``ContinuousDistribution/cdf(_:)``.
-	public func cdf(_ x: Double) -> Double {
-		guard !x.isNaN else { return Double.nan } // NaN in, NaN out — no point on the line, so no probability. ``ContinuousDistribution/cdf(_:)``
+	@inlinable
+	public func cdf(_ x: T) -> T {
+		guard !x.isNaN else { return T.nan } // NaN in, NaN out — no point on the line, so no probability. ``ContinuousDistribution/cdf(_:)``
 		return normal.cdf(x)
 	}
 
@@ -85,8 +87,9 @@ public struct DistributionErf: ContinuousDistribution, Sendable {
 	///
 	/// - Parameter p: A probability in the open interval (0, 1).
 	/// - Returns: The quantile; `nan` for a `nan` `p`.
-	public func quantile(_ p: Double) -> Double {
-		guard !p.isNaN else { return Double.nan } // NaN in, NaN out — no probability, so no value. ``ContinuousDistribution/quantile(_:)``
+	@inlinable
+	public func quantile(_ p: T) -> T {
+		guard !p.isNaN else { return T.nan } // NaN in, NaN out — no probability, so no value. ``ContinuousDistribution/quantile(_:)``
 		return normal.quantile(p)
 	}
 }

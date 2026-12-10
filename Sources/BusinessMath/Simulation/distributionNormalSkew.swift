@@ -16,9 +16,9 @@ public extension DistributionMyerson {
 	/// and then diverges from it; taking the number from the normal CDF this library
 	/// already has means the bounds land on ±3σ exactly rather than on whatever
 	/// transcription of the constant happened to be copied.
-	static var threeSigmaCoverage: Double {
-		let upper: Double = normalCDF(x: 3, mean: 0, stdDev: 1)
-		let lower: Double = normalCDF(x: -3, mean: 0, stdDev: 1)
+	static var threeSigmaCoverage: T {
+		let upper: T = normalCDF(x: 3, mean: 0, stdDev: 1)
+		let lower: T = normalCDF(x: -3, mean: 0, stdDev: 1)
 		return upper - lower
 	}
 
@@ -62,7 +62,7 @@ public extension DistributionMyerson {
 	///     left, negative right.
 	/// - Returns: The distribution, or `nil` if the bounds are not ordered and finite
 	///   or the skew is outside `(-1, 1)`.
-	static func normalSkew(lowerBound: Double, upperBound: Double, skew: Double) -> DistributionMyerson? {
+	static func normalSkew(lowerBound: T, upperBound: T, skew: T) -> DistributionMyerson<T>? {
 		guard let median = normalSkewMedian(lowerBound: lowerBound,
 											upperBound: upperBound, skew: skew) else {
 			return nil
@@ -121,13 +121,13 @@ public extension DistributionMyerson {
 	///   - skew: `c`, strictly inside `(-1, 1)`.
 	/// - Returns: The median, or `nil` if the bounds are unordered or the skew is
 	///   outside its range.
-	static func normalSkewMedian(lowerBound: Double, upperBound: Double, skew: Double) -> Double? {
+	static func normalSkewMedian(lowerBound: T, upperBound: T, skew: T) -> T? {
 		guard lowerBound.isFinite, upperBound.isFinite, skew.isFinite else { return nil }
 		guard lowerBound < upperBound else { return nil }
 		guard skew > -1, skew < 1 else { return nil }
-		let midpoint: Double = (lowerBound + upperBound) / 2
-		let halfRange: Double = (upperBound - lowerBound) / 2
-		let offset: Double = skew * halfRange
+		let midpoint: T = (lowerBound + upperBound) / 2
+		let halfRange: T = (upperBound - lowerBound) / 2
+		let offset: T = skew * halfRange
 		return midpoint + offset
 	}
 
@@ -141,9 +141,9 @@ public extension DistributionMyerson {
 	///   - lowerBound: `a`, the −3σ point.
 	///   - upperBound: `b`, the +3σ point.
 	/// - Returns: The scale a symmetric normal-skew has, or `nil` for unordered bounds.
-	static func normalSkewSymmetricScale(lowerBound: Double, upperBound: Double) -> Double? {
+	static func normalSkewSymmetricScale(lowerBound: T, upperBound: T) -> T? {
 		guard lowerBound.isFinite, upperBound.isFinite, lowerBound < upperBound else { return nil }
-		let range: Double = upperBound - lowerBound
+		let range: T = upperBound - lowerBound
 		return range / 6
 	}
 }

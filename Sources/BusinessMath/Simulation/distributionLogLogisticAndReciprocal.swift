@@ -24,24 +24,21 @@ import Numerics
 /// ```
 ///
 /// The mean exists only for `alpha > 1`; below that the tail is too heavy.
-public struct DistributionLogLogistic: ContinuousDistribution, Sendable {
-
-	/// The numeric type produced by this distribution.
-	public typealias T = Double
+public struct DistributionLogLogistic<T: Real & Sendable>: ContinuousDistribution, Sendable {
 
 	/// The lower bound of the support, Frontline's `gamma`.
-	public let location: Double
+	public let location: T
 
 	/// The scale, Frontline's `beta`, which is also the median when `location` is zero.
 	/// Positive.
-	public let scale: Double
+	public let scale: T
 
 	/// The shape, Frontline's `alpha`. Positive — larger values concentrate the mass.
-	public let shape: Double
+	public let shape: T
 
 	/// `1/scale` and `1/shape`, formed beside the guards proving them non-zero.
-	private let inverseScale: Double
-	private let inverseShape: Double
+	@usableFromInline let inverseScale: T
+	@usableFromInline let inverseShape: T
 
 	/// Creates a log-logistic distribution.
 	///
@@ -51,7 +48,8 @@ public struct DistributionLogLogistic: ContinuousDistribution, Sendable {
 	///   - shape: The shape, Frontline's `alpha`. Positive and finite.
 	/// - Returns: `nil` if `scale` or `shape` is not positive and finite, or if
 	///   `location` is not finite.
-	public init?(location: Double, scale: Double, shape: Double) {
+	@inlinable
+	public init?(location: T, scale: T, shape: T) {
 		guard location.isFinite, scale > 0, scale.isFinite, shape > 0, shape.isFinite else {
 			return nil
 		}
@@ -70,40 +68,47 @@ public struct DistributionLogLogistic: ContinuousDistribution, Sendable {
 	///
 	/// - Parameter x: Any finite value.
 	/// - Returns: The density, zero outside the support.
-	public func pdf(_ x: Double) -> Double {
+	@inlinable
+	public func pdf(_ x: T) -> T {
 		guard x.isFinite else { return 0 }
-		guard scale > 0, shape > 0 else { return Double.nan }
+		guard scale > 0, shape > 0 else { return T.nan }
 		guard x > location else { return 0 }
-		let z: Double = (x - location) * inverseScale
+		let z: T = (x - location) * inverseScale
 		guard z > 0 else {
 			if shape > 1 { return 0 }
-			return shape.isEqual(to: 1) ? inverseScale : Double.infinity
+			return shape.isEqual(to: 1) ? inverseScale : T.infinity
 		}
-		let logDensity = Double.log(shape * inverseScale)
-			+ (shape - 1) * Double.log(z)
-			- 2 * Foundation.log1p(Double.pow(z, shape))
-		return Double.exp(logDensity)
+		let logScale: T = T.log(shape * inverseScale)
+		let shapeTerm: T = (shape - 1) * T.log(z)
+		let afterShape: T = logScale + shapeTerm
+		let raised: T = T.pow(z, shape)
+		let tailTerm: T = 2 * T.log(onePlus: raised)
+		let logDensity: T = afterShape - tailTerm
+		return T.exp(logDensity)
 	}
 
 	/// P(X ≤ x), zero at or below `location`.
-	public func cdf(_ x: Double) -> Double {
-		guard !x.isNaN else { return Double.nan } // NaN in, NaN out — no point on the line, so no probability. ``ContinuousDistribution/cdf(_:)``
+	@inlinable
+	public func cdf(_ x: T) -> T {
+		guard !x.isNaN else { return T.nan } // NaN in, NaN out — no point on the line, so no probability. ``ContinuousDistribution/cdf(_:)``
 		guard x > location else { return 0 }
-		let standardised: Double = (x - location) * inverseScale
-		let raised: Double = Foundation.pow(standardised, -shape)
-		return 1 / (1 + raised)
+		let standardised: T = (x - location) * inverseScale
+		let raised: T = T.pow(standardised, -shape)
+		let denominator: T = 1 + raised
+		return 1 / denominator
 	}
 
 	/// The value at which the CDF equals `p`.
 	///
 	/// - Parameter p: A probability in (0, 1). At or below zero the answer is
 	///   `location`; at or above one it is infinite.
-	public func quantile(_ p: Double) -> Double {
-		guard !p.isNaN else { return Double.nan } // NaN in, NaN out — no probability, so no value. ``ContinuousDistribution/quantile(_:)``
+	@inlinable
+	public func quantile(_ p: T) -> T {
+		guard !p.isNaN else { return T.nan } // NaN in, NaN out — no probability, so no value. ``ContinuousDistribution/quantile(_:)``
 		guard p > 0 else { return location }
 		guard p < 1 else { return .infinity }
-		let odds: Double = p / (1 - p)
-		let raised: Double = Foundation.pow(odds, inverseShape)
+		let odds: T = p / (1 - p)
+		let raised: T = T.pow(odds, inverseShape)
 		return location + scale * raised
 	}
 }
@@ -128,25 +133,22 @@ public struct DistributionLogLogistic: ContinuousDistribution, Sendable {
 /// F(x) = ln(x/min) / ln(max/min)
 /// Q(u) = min·(max/min)^u
 /// ```
-public struct DistributionReciprocal: ContinuousDistribution, Sendable {
-
-	/// The numeric type produced by this distribution.
-	public typealias T = Double
+public struct DistributionReciprocal<T: Real & Sendable>: ContinuousDistribution, Sendable {
 
 	/// The lower bound of the support. Strictly positive — the logarithm of zero is not
 	/// defined, so a log-uniform cannot reach it.
-	public let min: Double
+	public let min: T
 
 	/// The upper bound of the support.
-	public let max: Double
+	public let max: T
 
 	/// `ln(max/min)`, the normalising constant, and its reciprocal. Both formed in the
 	/// initialiser beside the guard proving `max > min`.
-	private let logRange: Double
-	private let inverseLogRange: Double
+	@usableFromInline let logRange: T
+	@usableFromInline let inverseLogRange: T
 
 	/// `1/min`, so ``cdf(_:)`` multiplies rather than divides.
-	private let inverseMin: Double
+	@usableFromInline let inverseMin: T
 
 	/// Creates a log-uniform distribution on `[min, max]`.
 	///
@@ -156,14 +158,15 @@ public struct DistributionReciprocal: ContinuousDistribution, Sendable {
 	/// - Returns: `nil` unless `0 < min < max` with both finite. A lower bound of zero
 	///   is rejected rather than clamped: the density goes as `1/x`, so the mass near
 	///   zero diverges and there is no distribution to return.
-	public init?(min: Double, max: Double) {
+	@inlinable
+	public init?(min: T, max: T) {
 		guard min > 0, min.isFinite, max.isFinite, max > min else { return nil }
 		self.min = min
 		self.max = max
 
 		// `min` is positive, guarded on the first line of this initialiser.
 		self.inverseMin = 1 / min
-		let span: Double = Foundation.log(max / min)
+		let span: T = T.log(max / min)
 		guard span > 0, span.isFinite else { return nil }
 		self.logRange = span
 		self.inverseLogRange = 1 / span
@@ -176,20 +179,22 @@ public struct DistributionReciprocal: ContinuousDistribution, Sendable {
 	///
 	/// - Parameter x: Any finite value.
 	/// - Returns: The density, zero outside the support.
-	public func pdf(_ x: Double) -> Double {
+	@inlinable
+	public func pdf(_ x: T) -> T {
 		guard x.isFinite else { return 0 }
-		guard min > 0, max > min else { return Double.nan }
+		guard min > 0, max > min else { return T.nan }
 		guard x >= min, x <= max else { return 0 }
 		guard x > 0 else { return 0 }
 		return inverseLogRange / x
 	}
 
 	/// P(X ≤ x), zero below the support and one above it.
-	public func cdf(_ x: Double) -> Double {
-		guard !x.isNaN else { return Double.nan } // NaN in, NaN out — no point on the line, so no probability. ``ContinuousDistribution/cdf(_:)``
+	@inlinable
+	public func cdf(_ x: T) -> T {
+		guard !x.isNaN else { return T.nan } // NaN in, NaN out — no point on the line, so no probability. ``ContinuousDistribution/cdf(_:)``
 		guard x > min else { return 0 }
 		guard x < max else { return 1 }
-		let position: Double = Foundation.log(x * inverseMin)
+		let position: T = T.log(x * inverseMin)
 		return position * inverseLogRange
 	}
 
@@ -197,10 +202,12 @@ public struct DistributionReciprocal: ContinuousDistribution, Sendable {
 	///
 	/// - Parameter p: A probability. Values at or outside the endpoints clamp to the
 	///   bounds, which are finite here.
-	public func quantile(_ p: Double) -> Double {
-		guard !p.isNaN else { return Double.nan } // NaN in, NaN out — no probability, so no value. ``ContinuousDistribution/quantile(_:)``
+	@inlinable
+	public func quantile(_ p: T) -> T {
+		guard !p.isNaN else { return T.nan } // NaN in, NaN out — no probability, so no value. ``ContinuousDistribution/quantile(_:)``
 		guard p > 0 else { return min }
 		guard p < 1 else { return max }
-		return min * Foundation.exp(p * logRange)
+		let exponent: T = p * logRange
+		return min * T.exp(exponent)
 	}
 }

@@ -260,6 +260,7 @@ internal func exponentRangeInDoublings<T: Real>(of type: T.Type) -> Int {
 /// Halley converges cubically once it is near the root, so this bound is never
 /// approached; like the doubling bound, it is here to make the loop finite rather than
 /// to describe its behaviour.
+@usableFromInline
 internal func bisectionStepsToFullPrecision<T: Real>(of type: T.Type) -> Int {
 	let significandBits = -Int(T.ulpOfOne.exponent) * bitsPerDigit(of: type)
 	return exponentRangeInDoublings(of: type) + significandBits

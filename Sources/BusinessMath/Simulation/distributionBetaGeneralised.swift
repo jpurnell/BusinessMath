@@ -20,29 +20,26 @@ import Numerics
 /// **Built on ``DistributionBeta``.** The affine map is the whole of the difference,
 /// and a second Beta that could disagree with the first about its own tail is the
 /// failure this package's structure exists to prevent.
-public struct DistributionBetaGeneralised: ContinuousDistribution, Sendable {
-
-	/// The numeric type produced by this distribution.
-	public typealias T = Double
+public struct DistributionBetaGeneralised<T: Real & Sendable>: ContinuousDistribution, Sendable {
 
 	/// The first shape parameter, `α > 0`.
-	public let shape1: Double
+	public let shape1: T
 
 	/// The second shape parameter, `β > 0`.
-	public let shape2: Double
+	public let shape2: T
 
 	/// The lower bound of the support.
-	public let min: Double
+	public let min: T
 
 	/// The upper bound of the support.
-	public let max: Double
+	public let max: T
 
 	/// The unit-interval Beta this scales.
-	private let beta: DistributionBeta<Double>
+	@usableFromInline let beta: DistributionBeta<T>
 
 	/// `max - min`, and its reciprocal, formed beside the guard proving it positive.
-	private let width: Double
-	private let inverseWidth: Double
+	@usableFromInline let width: T
+	@usableFromInline let inverseWidth: T
 
 	/// Creates a Beta over `[min, max]`.
 	///
@@ -54,10 +51,11 @@ public struct DistributionBetaGeneralised: ContinuousDistribution, Sendable {
 	/// - Returns: `nil` if either shape is non-positive, either bound is not finite, or
 	///   the interval has no width. A zero-width support is not a distribution — every
 	///   quantile would be the same point — so it is refused rather than collapsed.
-	public init?(shape1: Double, shape2: Double, min: Double, max: Double) {
+	@inlinable
+	public init?(shape1: T, shape2: T, min: T, max: T) {
 		guard shape1 > 0, shape1.isFinite, shape2 > 0, shape2.isFinite else { return nil }
 		guard min.isFinite, max.isFinite, max > min else { return nil }
-		let span: Double = max - min
+		let span: T = max - min
 		guard span > 0 else { return nil }
 		self.shape1 = shape1
 		self.shape2 = shape2
@@ -69,10 +67,11 @@ public struct DistributionBetaGeneralised: ContinuousDistribution, Sendable {
 	}
 
 	/// The mean, `min + (max − min)·α/(α + β)`.
-	public var mean: Double {
-		let total: Double = shape1 + shape2
+	@inlinable
+	public var mean: T {
+		let total: T = shape1 + shape2
 		guard total > 0 else { return min }
-		let fraction: Double = shape1 / total
+		let fraction: T = shape1 / total
 		return min + width * fraction
 	}
 
@@ -84,9 +83,10 @@ public struct DistributionBetaGeneralised: ContinuousDistribution, Sendable {
 	///
 	/// - Parameter x: Any finite value.
 	/// - Returns: The density, zero outside the support.
-	public func pdf(_ x: Double) -> Double {
+	@inlinable
+	public func pdf(_ x: T) -> T {
 		guard x.isFinite else { return 0 }
-		guard max > min else { return Double.nan }
+		guard max > min else { return T.nan }
 		guard x >= min, x <= max else { return 0 }
 		return beta.pdf((x - min) * inverseWidth) * inverseWidth
 	}
@@ -96,11 +96,12 @@ public struct DistributionBetaGeneralised: ContinuousDistribution, Sendable {
 	/// - Parameter x: Any value; outside `[min, max]` this returns 0 or 1.
 	/// - Returns: A probability in [0, 1], or `nan` for a `nan` `x` — see
 	///   ``ContinuousDistribution/cdf(_:)``.
-	public func cdf(_ x: Double) -> Double {
-		guard !x.isNaN else { return Double.nan } // NaN in, NaN out — no point on the line, so no probability. ``ContinuousDistribution/cdf(_:)``
+	@inlinable
+	public func cdf(_ x: T) -> T {
+		guard !x.isNaN else { return T.nan } // NaN in, NaN out — no point on the line, so no probability. ``ContinuousDistribution/cdf(_:)``
 		guard x > min else { return 0 }
 		guard x < max else { return 1 }
-		let offset: Double = x - min
+		let offset: T = x - min
 		return beta.cdf(offset * inverseWidth)
 	}
 
@@ -108,11 +109,12 @@ public struct DistributionBetaGeneralised: ContinuousDistribution, Sendable {
 	///
 	/// - Parameter p: A probability in the open interval (0, 1).
 	/// - Returns: The quantile, inside `[min, max]`; `nan` for a `nan` `p`.
-	public func quantile(_ p: Double) -> Double {
-		guard !p.isNaN else { return Double.nan } // NaN in, NaN out — no probability, so no value. ``ContinuousDistribution/quantile(_:)``
+	@inlinable
+	public func quantile(_ p: T) -> T {
+		guard !p.isNaN else { return T.nan } // NaN in, NaN out — no probability, so no value. ``ContinuousDistribution/quantile(_:)``
 		guard p > 0 else { return min }
 		guard p < 1 else { return max }
-		let unit: Double = beta.quantile(p)
+		let unit: T = beta.quantile(p)
 		return min + unit * width
 	}
 }
@@ -146,25 +148,22 @@ public struct DistributionBetaGeneralised: ContinuousDistribution, Sendable {
 /// type: a mean on the wrong side of the mode, or too close to a bound, describes no
 /// Beta at all. Those are refused rather than clamped, because the nearest Beta that
 /// does exist is an answer to a question nobody asked.
-public struct DistributionBetaSubjective: ContinuousDistribution, Sendable {
-
-	/// The numeric type produced by this distribution.
-	public typealias T = Double
+public struct DistributionBetaSubjective<T: Real & Sendable>: ContinuousDistribution, Sendable {
 
 	/// The lower bound of the support.
-	public let min: Double
+	public let min: T
 
 	/// The most likely value.
-	public let likely: Double
+	public let likely: T
 
 	/// The mean, as stated rather than as derived.
-	public let mean: Double
+	public let mean: T
 
 	/// The upper bound of the support.
-	public let max: Double
+	public let max: T
 
 	/// The generalised Beta this resolves to.
-	private let scaled: DistributionBetaGeneralised
+	@usableFromInline let scaled: DistributionBetaGeneralised<T>
 
 	/// Creates a Beta from a three-point estimate and a stated mean.
 	///
@@ -177,27 +176,29 @@ public struct DistributionBetaSubjective: ContinuousDistribution, Sendable {
 	///   resulting shapes are both positive — which they are not for every
 	///   combination. A mean and a mode that cannot belong to the same Beta is a
 	///   contradiction in the estimate, not a rounding problem.
-	public init?(min: Double, likely: Double, mean: Double, max: Double) {
+	@inlinable
+	public init?(min: T, likely: T, mean: T, max: T) {
 		guard min.isFinite, likely.isFinite, mean.isFinite, max.isFinite else { return nil }
 		guard min < likely, likely < max else { return nil }
 		guard mean > min, mean < max else { return nil }
 
-		let span: Double = max - min
+		let span: T = max - min
 		guard span > 0 else { return nil }
-		let offsetFromMean: Double = likely - mean
-		guard abs(offsetFromMean) > 1e-12 else { return nil }
+		let offsetFromMean: T = likely - mean
+		let tolerance: T = T(1) / T(1_000_000_000_000)
+		guard Swift.abs(offsetFromMean) > tolerance else { return nil }
 
-		let centrality: Double = 2 * likely - min - max
-		let numerator: Double = (mean - min) * centrality
-		let denominator: Double = offsetFromMean * span
+		let centrality: T = 2 * likely - min - max
+		let numerator: T = (mean - min) * centrality
+		let denominator: T = offsetFromMean * span
 		guard denominator != 0 else { return nil }
-		let alpha: Double = numerator / denominator
+		let alpha: T = numerator / denominator
 		guard alpha > 0, alpha.isFinite else { return nil }
 
-		let lowerArm: Double = mean - min
+		let lowerArm: T = mean - min
 		guard lowerArm > 0 else { return nil }
-		let upperArm: Double = max - mean
-		let betaShape: Double = alpha * upperArm / lowerArm
+		let upperArm: T = max - mean
+		let betaShape: T = alpha * upperArm / lowerArm
 		guard betaShape > 0, betaShape.isFinite else { return nil }
 
 		guard let built = DistributionBetaGeneralised(shape1: alpha, shape2: betaShape,
@@ -210,10 +211,12 @@ public struct DistributionBetaSubjective: ContinuousDistribution, Sendable {
 	}
 
 	/// The first shape parameter of the underlying Beta.
-	public var shape1: Double { scaled.shape1 }
+	@inlinable
+	public var shape1: T { scaled.shape1 }
 
 	/// The second shape parameter of the underlying Beta.
-	public var shape2: Double { scaled.shape2 }
+	@inlinable
+	public var shape2: T { scaled.shape2 }
 
 	/// The density, by way of the generalised beta this is parameterised into.
 	///
@@ -222,15 +225,17 @@ public struct DistributionBetaSubjective: ContinuousDistribution, Sendable {
 	///
 	/// - Parameter x: Any finite value.
 	/// - Returns: The density, zero outside the support.
-	public func pdf(_ x: Double) -> Double { scaled.pdf(x) }
+	@inlinable
+	public func pdf(_ x: T) -> T { scaled.pdf(x) }
 
 	/// The probability that a draw falls at or below `x`.
 	///
 	/// - Parameter x: Any value; outside `[min, max]` this returns 0 or 1.
 	/// - Returns: A probability in [0, 1], or `nan` for a `nan` `x` — see
 	///   ``ContinuousDistribution/cdf(_:)``.
-	public func cdf(_ x: Double) -> Double {
-		guard !x.isNaN else { return Double.nan } // NaN in, NaN out — no point on the line, so no probability. ``ContinuousDistribution/cdf(_:)``
+	@inlinable
+	public func cdf(_ x: T) -> T {
+		guard !x.isNaN else { return T.nan } // NaN in, NaN out — no point on the line, so no probability. ``ContinuousDistribution/cdf(_:)``
 		return scaled.cdf(x)
 	}
 
@@ -238,8 +243,9 @@ public struct DistributionBetaSubjective: ContinuousDistribution, Sendable {
 	///
 	/// - Parameter p: A probability in the open interval (0, 1).
 	/// - Returns: The quantile, inside `[min, max]`; `nan` for a `nan` `p`.
-	public func quantile(_ p: Double) -> Double {
-		guard !p.isNaN else { return Double.nan } // NaN in, NaN out — no probability, so no value. ``ContinuousDistribution/quantile(_:)``
+	@inlinable
+	public func quantile(_ p: T) -> T {
+		guard !p.isNaN else { return T.nan } // NaN in, NaN out — no probability, so no value. ``ContinuousDistribution/quantile(_:)``
 		return scaled.quantile(p)
 	}
 }

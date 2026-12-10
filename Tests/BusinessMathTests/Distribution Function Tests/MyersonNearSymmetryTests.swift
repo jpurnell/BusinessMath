@@ -32,7 +32,7 @@ struct MyersonNearSymmetryTests {
 	private static let arm = 50.0
 
 	/// A Myerson whose upper arm exceeds its lower by a relative `delta`.
-	private static func nearSymmetric(delta: Double) -> DistributionMyerson? {
+	private static func nearSymmetric(delta: Double) -> DistributionMyerson<Double>? {
 		let upper: Double = arm * (1.0 + delta)
 		return DistributionMyerson(low: mode - arm, mode: mode, high: mode + upper)
 	}

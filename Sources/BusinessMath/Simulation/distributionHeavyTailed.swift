@@ -6,17 +6,6 @@
 import Foundation
 import Numerics
 
-/// `1/π`, formed once at file scope.
-///
-/// The guard is not ceremony even though `Double.pi` is a constant: it is where the
-/// invariant behind every use is stated, and it makes the division total rather than
-/// resting on a fact recorded only in a comment.
-private let inversePi: Double = {
-	let halfTurn = Double.pi
-	guard halfTurn > 0 else { return 0 }
-	return 1 / halfTurn
-}()
-
 // MARK: - Cauchy
 
 /// A Cauchy distribution: symmetric, and so heavy-tailed that it has **no mean**.
@@ -40,19 +29,23 @@ private let inversePi: Double = {
 /// location or the scale. The work list resolves it the way it resolves the same clash
 /// in ``DistributionLaplace``: **the signature is authoritative**, so `loc` is the
 /// location and `lambda` the scale, matching `scipy.stats.cauchy(loc:scale:)`.
-public struct DistributionCauchy: ContinuousDistribution, Sendable {
-
-	/// The numeric type produced by this distribution.
-	public typealias T = Double
+public struct DistributionCauchy<T: Real & Sendable>: ContinuousDistribution, Sendable {
 
 	/// The median and mode. Not the mean — a Cauchy has none.
-	public let location: Double
+	public let location: T
 
 	/// The half-width at half-maximum, Frontline's `lambda`. Positive.
-	public let scale: Double
+	public let scale: T
 
 	/// `1/scale`, formed beside the guard proving it non-zero.
-	private let inverseScale: Double
+	@usableFromInline let inverseScale: T
+
+	/// `1/π`, formed once in the initialiser from `T.pi`.
+	///
+	/// The guard in the initialiser is not ceremony even though `T.pi` is a constant: it is where
+	/// the invariant behind every use is stated, and it makes the division total rather than
+	/// resting on a fact recorded only in a comment.
+	@usableFromInline let inversePi: T
 
 	/// Creates a Cauchy distribution.
 	///
@@ -60,34 +53,44 @@ public struct DistributionCauchy: ContinuousDistribution, Sendable {
 	///   - location: The median.
 	///   - scale: The half-width at half-maximum, positive and finite.
 	/// - Returns: `nil` if `scale` is not positive and finite, or `location` not finite.
-	public init?(location: Double, scale: Double) {
+	@inlinable
+	public init?(location: T, scale: T) {
 		guard location.isFinite, scale > 0, scale.isFinite else { return nil }
+		let halfTurn: T = T.pi
+		guard halfTurn > 0 else { return nil }
 		self.location = location
 		self.scale = scale
 		self.inverseScale = 1 / scale
+		self.inversePi = 1 / halfTurn
 	}
 
 	/// The density: 1 / (πγ(1 + z²)), for z = (x − x₀)/γ.
 	///
 	/// - Parameter x: Any finite value.
 	/// - Returns: The density, strictly positive everywhere.
-	public func pdf(_ x: Double) -> Double {
+	@inlinable
+	public func pdf(_ x: T) -> T {
 		guard x.isFinite else { return 0 }
-		guard scale > 0 else { return Double.nan }
-		let z = (x - location) * inverseScale
+		guard scale > 0 else { return T.nan }
+		let z: T = (x - location) * inverseScale
 		// π(1 + z²) never reaches zero, but the floor is named rather than argued from the
 		// algebra — the reader checking for a division by zero should not have to derive it.
-		let denominator: Double = Double.pi * (1 + z * z)
+		let zSquared: T = z * z
+		let spread: T = 1 + zSquared
+		let denominator: T = T.pi * spread
 		guard denominator > 0 else { return 0 }
 		return inverseScale / denominator
 	}
 
 	/// P(X ≤ x).
-	public func cdf(_ x: Double) -> Double {
-		guard !x.isNaN else { return Double.nan } // NaN in, NaN out — no point on the line, so no probability. ``ContinuousDistribution/cdf(_:)``
-		let standardised: Double = (x - location) * inverseScale
-		let angle: Double = Foundation.atan(standardised)
-		return 0.5 + angle * inversePi
+	@inlinable
+	public func cdf(_ x: T) -> T {
+		guard !x.isNaN else { return T.nan } // NaN in, NaN out — no point on the line, so no probability. ``ContinuousDistribution/cdf(_:)``
+		let standardised: T = (x - location) * inverseScale
+		let angle: T = T.atan(standardised)
+		let scaledAngle: T = angle * inversePi
+		let half: T = T(1) / T(2)
+		return half + scaledAngle
 	}
 
 	/// The value at which the CDF equals `p`.
@@ -107,22 +110,27 @@ public struct DistributionCauchy: ContinuousDistribution, Sendable {
 	/// difference of two big numbers.
 	///
 	/// - Parameter p: A probability in (0, 1); the endpoints are infinite.
-	public func quantile(_ p: Double) -> Double {
-		guard !p.isNaN else { return Double.nan } // NaN in, NaN out — no probability, so no value. ``ContinuousDistribution/quantile(_:)``
+	@inlinable
+	public func quantile(_ p: T) -> T {
+		guard !p.isNaN else { return T.nan } // NaN in, NaN out — no probability, so no value. ``ContinuousDistribution/quantile(_:)``
 		guard p > 0 else { return -.infinity }
 		guard p < 1 else { return .infinity }
 		// The median, where both branches would divide by an effectively infinite
 		// tangent. The distribution is symmetric, so the answer is the location. The
 		// comparison is a deliberate IEEE one: 0.5 is exact in binary and the caller
 		// either passed it or did not.
-		guard !p.isEqual(to: 0.5) else { return location }
+		let half: T = T(1) / T(2)
+		guard !p.isEqual(to: half) else { return location }
 
-		if p < 0.5 {
-			let tangent: Double = Foundation.tan(Double.pi * p)
+		if p < half {
+			let lowerAngle: T = T.pi * p
+			let tangent: T = T.tan(lowerAngle)
 			guard tangent != 0 else { return -.infinity }
 			return location - scale / tangent
 		}
-		let tangent: Double = Foundation.tan(Double.pi * (1 - p))
+		let complement: T = 1 - p
+		let upperAngle: T = T.pi * complement
+		let tangent: T = T.tan(upperAngle)
 		guard tangent != 0 else { return .infinity }
 		return location + scale / tangent
 	}
@@ -152,19 +160,16 @@ public struct DistributionCauchy: ContinuousDistribution, Sendable {
 /// notes runs "in reverse" between the two. Resolved the same way and for the same
 /// reason: the signature is authoritative, so this matches
 /// `scipy.stats.laplace(loc:scale:)`.
-public struct DistributionLaplace: ContinuousDistribution, Sendable {
-
-	/// The numeric type produced by this distribution.
-	public typealias T = Double
+public struct DistributionLaplace<T: Real & Sendable>: ContinuousDistribution, Sendable {
 
 	/// The mean, median and mode, which coincide.
-	public let location: Double
+	public let location: T
 
 	/// The scale, Frontline's `beta`. Positive. The variance is `2β²`.
-	public let scale: Double
+	public let scale: T
 
 	/// `1/scale`, formed beside the guard proving it non-zero.
-	private let inverseScale: Double
+	@usableFromInline let inverseScale: T
 
 	/// Creates a Laplace distribution.
 	///
@@ -172,7 +177,8 @@ public struct DistributionLaplace: ContinuousDistribution, Sendable {
 	///   - location: The centre.
 	///   - scale: The scale, positive and finite.
 	/// - Returns: `nil` if `scale` is not positive and finite, or `location` not finite.
-	public init?(location: Double, scale: Double) {
+	@inlinable
+	public init?(location: T, scale: T) {
 		guard location.isFinite, scale > 0, scale.isFinite else { return nil }
 		self.location = location
 		self.scale = scale
@@ -188,35 +194,47 @@ public struct DistributionLaplace: ContinuousDistribution, Sendable {
 	///
 	/// - Parameter x: Any finite value.
 	/// - Returns: The density, strictly positive everywhere.
-	public func pdf(_ x: Double) -> Double {
+	@inlinable
+	public func pdf(_ x: T) -> T {
 		guard x.isFinite else { return 0 }
-		guard scale > 0 else { return Double.nan }
-		return 0.5 * inverseScale * Double.exp(-Swift.abs(x - location) * inverseScale)
+		guard scale > 0 else { return T.nan }
+		let distance: T = Swift.abs(x - location)
+		let exponent: T = -distance * inverseScale
+		let half: T = T(1) / T(2)
+		let weight: T = half * inverseScale
+		return weight * T.exp(exponent)
 	}
 
 	/// P(X ≤ x).
-	public func cdf(_ x: Double) -> Double {
-		guard !x.isNaN else { return Double.nan } // NaN in, NaN out — no point on the line, so no probability. ``ContinuousDistribution/cdf(_:)``
-		let standardised: Double = (x - location) * inverseScale
+	@inlinable
+	public func cdf(_ x: T) -> T {
+		guard !x.isNaN else { return T.nan } // NaN in, NaN out — no point on the line, so no probability. ``ContinuousDistribution/cdf(_:)``
+		let standardised: T = (x - location) * inverseScale
+		let half: T = T(1) / T(2)
 		if standardised <= 0 {
-			return 0.5 * Foundation.exp(standardised)
+			let lowerTail: T = half * T.exp(standardised)
+			return lowerTail
 		}
-		return 1 - 0.5 * Foundation.exp(-standardised)
+		let upperTail: T = half * T.exp(-standardised)
+		return 1 - upperTail
 	}
 
 	/// The value at which the CDF equals `p`.
 	///
 	/// - Parameter p: A probability in (0, 1); the endpoints are infinite.
-	public func quantile(_ p: Double) -> Double {
-		guard !p.isNaN else { return Double.nan } // NaN in, NaN out — no probability, so no value. ``ContinuousDistribution/quantile(_:)``
+	@inlinable
+	public func quantile(_ p: T) -> T {
+		guard !p.isNaN else { return T.nan } // NaN in, NaN out — no probability, so no value. ``ContinuousDistribution/quantile(_:)``
 		guard p > 0 else { return -.infinity }
 		guard p < 1 else { return .infinity }
-		if p < 0.5 {
-			return location + scale * Foundation.log(2 * p)
+		let half: T = T(1) / T(2)
+		if p < half {
+			let logTerm: T = T.log(2 * p)
+			return location + scale * logTerm
 		}
 		// `log1p` rather than `log(1 - p)`: for p close to one the subtraction throws
 		// away the significant digits, and the upper tail is the half being computed.
-		let logComplement: Double = Foundation.log(2.0) + Foundation.log1p(-p)
+		let logComplement: T = T.log(2) + T.log(onePlus: -p)
 		return location - scale * logComplement
 	}
 }
@@ -238,16 +256,13 @@ public struct DistributionLaplace: ContinuousDistribution, Sendable {
 /// ```
 ///
 /// where `Φ⁻¹` is the standard normal quantile.
-public struct DistributionLevy: ContinuousDistribution, Sendable {
-
-	/// The numeric type produced by this distribution.
-	public typealias T = Double
+public struct DistributionLevy<T: Real & Sendable>: ContinuousDistribution, Sendable {
 
 	/// The lower bound of the support; the distribution has no mass at or below it.
-	public let location: Double
+	public let location: T
 
 	/// The scale. Positive.
-	public let scale: Double
+	public let scale: T
 
 	/// Creates a Lévy distribution.
 	///
@@ -255,7 +270,8 @@ public struct DistributionLevy: ContinuousDistribution, Sendable {
 	///   - location: The lower bound of the support.
 	///   - scale: The scale, positive and finite.
 	/// - Returns: `nil` if `scale` is not positive and finite, or `location` not finite.
-	public init?(location: Double, scale: Double) {
+	@inlinable
+	public init?(location: T, scale: T) {
 		guard location.isFinite, scale > 0, scale.isFinite else { return nil }
 		self.location = location
 		self.scale = scale
@@ -268,45 +284,54 @@ public struct DistributionLevy: ContinuousDistribution, Sendable {
 	///
 	/// - Parameter x: Any finite value.
 	/// - Returns: The density, zero outside the support.
-	public func pdf(_ x: Double) -> Double {
+	@inlinable
+	public func pdf(_ x: T) -> T {
 		guard x.isFinite else { return 0 }
-		guard scale > 0 else { return Double.nan }
-		let displacement = x - location
+		guard scale > 0 else { return T.nan }
+		let displacement: T = x - location
 		guard displacement > 0 else { return 0 }
-		let twoPi: Double = 2 * Double.pi
-		let twiceDisplacement: Double = 2 * displacement
+		let twoPi: T = 2 * T.pi
+		let twiceDisplacement: T = 2 * displacement
 		guard twiceDisplacement > 0 else { return 0 }
 		// A difference of logs rather than the log of a ratio: no constant divisor to
 		// justify, and the two terms stay the same size.
-		let logDensity = 0.5 * (Double.log(scale) - Double.log(twoPi))
-			- scale / twiceDisplacement
-			- 1.5 * Double.log(displacement)
-		return Double.exp(logDensity)
+		let logScale: T = T.log(scale)
+		let logTwoPi: T = T.log(twoPi)
+		let half: T = T(1) / T(2)
+		let halfNormaliser: T = half * (logScale - logTwoPi)
+		let decay: T = scale / twiceDisplacement
+		let afterDecay: T = halfNormaliser - decay
+		let threeHalves: T = T(3) / T(2)
+		let powerTerm: T = threeHalves * T.log(displacement)
+		let logDensity: T = afterDecay - powerTerm
+		return T.exp(logDensity)
 	}
 
 	/// P(X ≤ x), zero at or below `location`.
-	public func cdf(_ x: Double) -> Double {
-		guard !x.isNaN else { return Double.nan } // NaN in, NaN out — no point on the line, so no probability. ``ContinuousDistribution/cdf(_:)``
+	@inlinable
+	public func cdf(_ x: T) -> T {
+		guard !x.isNaN else { return T.nan } // NaN in, NaN out — no point on the line, so no probability. ``ContinuousDistribution/cdf(_:)``
 		guard x > location else { return 0 }
-		let doubledDisplacement: Double = 2 * (x - location)
+		let doubledDisplacement: T = 2 * (x - location)
 		guard doubledDisplacement > 0 else { return 0 }
-		let ratio: Double = scale / doubledDisplacement
-		return Foundation.erfc(ratio.squareRoot())
+		let ratio: T = scale / doubledDisplacement
+		return T.erfc(ratio.squareRoot())
 	}
 
 	/// The value at which the CDF equals `p`.
 	///
 	/// - Parameter p: A probability in (0, 1). At or below zero the answer is
 	///   `location`; at or above one it is infinite.
-	public func quantile(_ p: Double) -> Double {
-		guard !p.isNaN else { return Double.nan } // NaN in, NaN out — no probability, so no value. ``ContinuousDistribution/quantile(_:)``
+	@inlinable
+	public func quantile(_ p: T) -> T {
+		guard !p.isNaN else { return T.nan } // NaN in, NaN out — no probability, so no value. ``ContinuousDistribution/quantile(_:)``
 		guard p > 0 else { return location }
 		guard p < 1 else { return .infinity }
 		// Φ⁻¹(1 − p/2). The argument stays in the upper half of the unit interval, so
 		// the normal quantile is evaluated where it is well conditioned.
-		let upper: Double = 1 - p / 2
-		let z: Double = inverseNormalCDF(p: upper)
-		let zSquared: Double = z * z
+		let upper: T = 1 - p / 2
+		let z: T = inverseNormalCDF(p: upper)
+		let zSquared: T = z * z
 		// Zero only if the normal quantile returned zero, which happens at p = 1 —
 		// already handled above. Guarded so the division is total rather than relying
 		// on that argument holding.

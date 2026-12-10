@@ -215,7 +215,7 @@ extension DistributionLogistic: PercentileParameterisable where T == Double {
 
 // MARK: - Laplace — PsiLaplaceAlt
 
-extension DistributionLaplace: PercentileParameterisable {
+extension DistributionLaplace: PercentileParameterisable where T == Double {
 
 	/// The canonical parameters, in the order ``make(parameters:)`` takes them.
 	public static var parameterNames: [String] { ["location", "scale"] }
@@ -251,7 +251,7 @@ extension DistributionLaplace: PercentileParameterisable {
 
 // MARK: - Cauchy — PsiCauchyAlt
 
-extension DistributionCauchy: PercentileParameterisable {
+extension DistributionCauchy: PercentileParameterisable where T == Double {
 
 	/// The canonical parameters, in the order ``make(parameters:)`` takes them.
 	public static var parameterNames: [String] { ["location", "scale"] }
@@ -365,7 +365,7 @@ extension DistributionRayleigh: PercentileParameterisable where T == Double {
 
 // MARK: PsiErfAlt
 
-extension DistributionErf: PercentileParameterisable {
+extension DistributionErf: PercentileParameterisable where T == Double {
 
 	/// The single inverse-scale parameter.
 	public static var parameterNames: [String] { ["h"] }
@@ -415,7 +415,7 @@ extension DistributionHypSecant: PercentileParameterisable where T == Double {
 
 // MARK: PsiLevyAlt
 
-extension DistributionLevy: PercentileParameterisable {
+extension DistributionLevy: PercentileParameterisable where T == Double {
 
 	/// Location then scale.
 	public static var parameterNames: [String] { ["loc", "scale"] }
@@ -435,7 +435,7 @@ extension DistributionLevy: PercentileParameterisable {
 
 // MARK: PsiMaxExtremeAlt / PsiMinExtremeAlt
 
-extension DistributionMaxExtreme: PercentileParameterisable {
+extension DistributionMaxExtreme: PercentileParameterisable where T == Double {
 
 	/// Location then scale.
 	public static var parameterNames: [String] { ["loc", "scale"] }
@@ -450,7 +450,7 @@ extension DistributionMaxExtreme: PercentileParameterisable {
 	}
 }
 
-extension DistributionMinExtreme: PercentileParameterisable {
+extension DistributionMinExtreme: PercentileParameterisable where T == Double {
 
 	/// Location then scale.
 	public static var parameterNames: [String] { ["loc", "scale"] }
@@ -467,7 +467,7 @@ extension DistributionMinExtreme: PercentileParameterisable {
 
 // MARK: PsiPearson5Alt / PsiPearson6Alt
 
-extension DistributionPearson5: PercentileParameterisable {
+extension DistributionPearson5: PercentileParameterisable where T == Double {
 
 	/// Shape then scale.
 	public static var parameterNames: [String] { ["shape", "scale"] }
@@ -482,7 +482,7 @@ extension DistributionPearson5: PercentileParameterisable {
 	}
 }
 
-extension DistributionPearson6: PercentileParameterisable {
+extension DistributionPearson6: PercentileParameterisable where T == Double {
 
 	/// Two shapes then a scale.
 	public static var parameterNames: [String] { ["shape1", "shape2", "scale"] }
@@ -499,7 +499,7 @@ extension DistributionPearson6: PercentileParameterisable {
 
 // MARK: PsiPareto2Alt
 
-extension DistributionPareto2: PercentileParameterisable {
+extension DistributionPareto2: PercentileParameterisable where T == Double {
 
 	/// Scale then shape, matching the initialiser.
 	public static var parameterNames: [String] { ["scale", "shape"] }
@@ -629,7 +629,7 @@ extension DistributionUniform: PercentileParameterisable where T == Double {
 //
 // Three families that share a signature: shift, scale, shape.
 
-extension DistributionFatigueLife: PercentileParameterisable {
+extension DistributionFatigueLife: PercentileParameterisable where T == Double {
 
 	/// Location, scale, shape.
 	public static var parameterNames: [String] { ["loc", "scale", "shape"] }
@@ -660,7 +660,7 @@ extension DistributionFatigueLife: PercentileParameterisable {
 	}
 }
 
-extension DistributionFrechet: PercentileParameterisable {
+extension DistributionFrechet: PercentileParameterisable where T == Double {
 
 	/// Location, scale, shape.
 	public static var parameterNames: [String] { ["loc", "scale", "shape"] }
@@ -694,7 +694,7 @@ extension DistributionFrechet: PercentileParameterisable {
 	// only for shape > 2, so the default's refusal is the correct answer here.
 }
 
-extension DistributionLogLogistic: PercentileParameterisable {
+extension DistributionLogLogistic: PercentileParameterisable where T == Double {
 
 	/// Location, scale, shape.
 	public static var parameterNames: [String] { ["loc", "scale", "shape"] }
@@ -774,7 +774,7 @@ extension DistributionPert: PercentileParameterisable where T == Double {
 
 // MARK: PsiBetaGenAlt
 
-extension DistributionBetaGeneralised: PercentileParameterisable {
+extension DistributionBetaGeneralised: PercentileParameterisable where T == Double {
 
 	/// Two shapes then the two bounds.
 	public static var parameterNames: [String] { ["shape1", "shape2", "min", "max"] }
@@ -827,7 +827,7 @@ extension DistributionBetaGeneralised: PercentileParameterisable {
 // inverse of the normal CDF. Reading it the other way would have produced a
 // conformance that fitted the wrong family under a plausible-looking name.
 
-extension DistributionInverseGaussian: PercentileParameterisable {
+extension DistributionInverseGaussian: PercentileParameterisable where T == Double {
 
 	/// Mean then the shape.
 	public static var parameterNames: [String] { ["mu", "lambda"] }

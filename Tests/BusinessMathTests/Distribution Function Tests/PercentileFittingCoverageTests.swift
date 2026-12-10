@@ -272,9 +272,9 @@ struct PercentileFittingCoverageTests {
 		// cannot answer must throw; returning an integrated estimate would make the
 		// refusal invisible and the answer wrong.
 		#expect(
-			throws: ParameterFitError.unsupportedConstraint("DistributionLevy has no closed-form mean")
+			throws: ParameterFitError.unsupportedConstraint("DistributionLevy<Double> has no closed-form mean")
 		) {
-			_ = try DistributionLevy.fitting([.mean(3), .quantile(p: 0.5, value: 4)])
+			_ = try DistributionLevy<Double>.fitting([.mean(3), .quantile(p: 0.5, value: 4)])
 		}
 	}
 }

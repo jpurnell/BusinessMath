@@ -36,7 +36,7 @@ struct MyersonDistributionTests {
 		("straddlingZero", -30, 5, 120, 0.90),
 	]
 
-	private static func build(_ entry: (name: String, low: Double, mode: Double, high: Double, probability: Double)) -> DistributionMyerson? {
+	private static func build(_ entry: (name: String, low: Double, mode: Double, high: Double, probability: Double)) -> DistributionMyerson<Double>? {
 		DistributionMyerson(low: entry.low, mode: entry.mode, high: entry.high, probability: entry.probability)
 	}
 

@@ -55,7 +55,7 @@ struct NormalSkewTests {
 	@Test("The bounds come back at the tail probability, whatever the skew")
 	func boundsRoundTrip() throws {
 		// This holds for every skew: the median moves, the two stated points do not.
-		let coverage: Double = DistributionMyerson.threeSigmaCoverage
+		let coverage: Double = DistributionMyerson<Double>.threeSigmaCoverage
 		let tail: Double = (1 - coverage) / 2
 		var checked = 0
 		for skew in [-0.8, -0.4, 0.0, 0.3, 0.75] {
@@ -72,7 +72,7 @@ struct NormalSkewTests {
 
 	@Test("The coverage is the three-sigma rule, and matches the constant Frontline quotes")
 	func coverageIsThreeSigma() {
-		let coverage: Double = DistributionMyerson.threeSigmaCoverage
+		let coverage: Double = DistributionMyerson<Double>.threeSigmaCoverage
 		let tail: Double = 1 - coverage
 		// Frontline states 0.002699796146511. The normal CDF gives 0.00269979606...,
 		// so the two agree to nine figures and part company after. Asserting the
@@ -281,7 +281,7 @@ struct NormalSkewTests {
 	///
 	/// - Parameter d: The distribution to measure.
 	/// - Returns: `√(∫₀¹ Q(u)² du − (∫₀¹ Q(u) du)²)`.
-	private static func standardDeviationByQuantile(_ d: DistributionMyerson) -> Double {
+	private static func standardDeviationByQuantile(_ d: DistributionMyerson<Double>) -> Double {
 		let steps = 20_000
 		let h: Double = 1 / Double(steps)
 		var total: Double = 0
@@ -301,7 +301,7 @@ struct NormalSkewTests {
 		return variance.squareRoot()
 	}
 
-	private static func meanByQuantile(_ d: DistributionMyerson) -> Double {
+	private static func meanByQuantile(_ d: DistributionMyerson<Double>) -> Double {
 		let steps = 20_000
 		let h: Double = 1 / Double(steps)
 		var total: Double = 0

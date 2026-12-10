@@ -31,19 +31,16 @@ import Numerics
 ///
 /// - SeeAlso: ``DistributionMinExtreme``, the distribution of the *minimum*, which is a
 ///   different distribution and not this one negated.
-public struct DistributionMaxExtreme: ContinuousDistribution, Sendable {
-
-	/// The numeric type produced by this distribution.
-	public typealias T = Double
+public struct DistributionMaxExtreme<T: Real & Sendable>: ContinuousDistribution, Sendable {
 
 	/// The mode of the distribution, Frontline's `m`.
-	public let location: Double
+	public let location: T
 
 	/// The scale, Frontline's `s`. Positive.
-	public let scale: Double
+	public let scale: T
 
 	/// `1/scale`, formed in the initialiser beside the guard that proves it non-zero.
-	private let inverseScale: Double
+	@usableFromInline let inverseScale: T
 
 	/// Creates a right-skewed Gumbel distribution.
 	///
@@ -51,7 +48,8 @@ public struct DistributionMaxExtreme: ContinuousDistribution, Sendable {
 	///   - location: The mode.
 	///   - scale: The scale, positive and finite.
 	/// - Returns: `nil` if `scale` is not positive and finite, or `location` not finite.
-	public init?(location: Double, scale: Double) {
+	@inlinable
+	public init?(location: T, scale: T) {
 		guard location.isFinite, scale > 0, scale.isFinite else { return nil }
 		self.location = location
 		self.scale = scale
@@ -66,31 +64,37 @@ public struct DistributionMaxExtreme: ContinuousDistribution, Sendable {
 	///
 	/// - Parameter x: Any finite value.
 	/// - Returns: The density, strictly positive on the finite range.
-	public func pdf(_ x: Double) -> Double {
+	@inlinable
+	public func pdf(_ x: T) -> T {
 		guard x.isFinite else { return 0 }
-		guard scale > 0 else { return Double.nan }
-		let z: Double = (x - location) * inverseScale
-		let inner = Double.exp(-z)
+		guard scale > 0 else { return T.nan }
+		let z: T = (x - location) * inverseScale
+		let inner: T = T.exp(-z)
 		guard inner.isFinite else { return 0 }
-		return inverseScale * Double.exp(-z - inner)
+		let exponent: T = -z - inner
+		return inverseScale * T.exp(exponent)
 	}
 
 	/// P(X ≤ x).
-	public func cdf(_ x: Double) -> Double {
-		guard !x.isNaN else { return Double.nan } // NaN in, NaN out — no point on the line, so no probability. ``ContinuousDistribution/cdf(_:)``
-		let standardised: Double = (x - location) * inverseScale
-		return Foundation.exp(-Foundation.exp(-standardised))
+	@inlinable
+	public func cdf(_ x: T) -> T {
+		guard !x.isNaN else { return T.nan } // NaN in, NaN out — no point on the line, so no probability. ``ContinuousDistribution/cdf(_:)``
+		let standardised: T = (x - location) * inverseScale
+		let inner: T = T.exp(-standardised)
+		return T.exp(-inner)
 	}
 
 	/// The value at which the CDF equals `p`.
 	///
 	/// - Parameter p: A probability in (0, 1). The support is unbounded, so the
 	///   endpoints return ∓infinity rather than a NaN.
-	public func quantile(_ p: Double) -> Double {
-		guard !p.isNaN else { return Double.nan } // NaN in, NaN out — no probability, so no value. ``ContinuousDistribution/quantile(_:)``
+	@inlinable
+	public func quantile(_ p: T) -> T {
+		guard !p.isNaN else { return T.nan } // NaN in, NaN out — no probability, so no value. ``ContinuousDistribution/quantile(_:)``
 		guard p > 0 else { return -.infinity }
 		guard p < 1 else { return .infinity }
-		let doubleLog: Double = Foundation.log(-Foundation.log(p))
+		let logP: T = T.log(p)
+		let doubleLog: T = T.log(-logP)
 		return location - scale * doubleLog
 	}
 }
@@ -118,19 +122,16 @@ public struct DistributionMaxExtreme: ContinuousDistribution, Sendable {
 /// location for that reason.
 ///
 /// - SeeAlso: ``DistributionMaxExtreme``
-public struct DistributionMinExtreme: ContinuousDistribution, Sendable {
-
-	/// The numeric type produced by this distribution.
-	public typealias T = Double
+public struct DistributionMinExtreme<T: Real & Sendable>: ContinuousDistribution, Sendable {
 
 	/// The mode of the distribution, Frontline's `m`.
-	public let location: Double
+	public let location: T
 
 	/// The scale, Frontline's `s`. Positive.
-	public let scale: Double
+	public let scale: T
 
 	/// `1/scale`, formed in the initialiser beside the guard that proves it non-zero.
-	private let inverseScale: Double
+	@usableFromInline let inverseScale: T
 
 	/// Creates a left-skewed Gumbel distribution.
 	///
@@ -138,7 +139,8 @@ public struct DistributionMinExtreme: ContinuousDistribution, Sendable {
 	///   - location: The mode.
 	///   - scale: The scale, positive and finite.
 	/// - Returns: `nil` if `scale` is not positive and finite, or `location` not finite.
-	public init?(location: Double, scale: Double) {
+	@inlinable
+	public init?(location: T, scale: T) {
 		guard location.isFinite, scale > 0, scale.isFinite else { return nil }
 		self.location = location
 		self.scale = scale
@@ -152,34 +154,40 @@ public struct DistributionMinExtreme: ContinuousDistribution, Sendable {
 	///
 	/// - Parameter x: Any finite value.
 	/// - Returns: The density, strictly positive on the finite range.
-	public func pdf(_ x: Double) -> Double {
+	@inlinable
+	public func pdf(_ x: T) -> T {
 		guard x.isFinite else { return 0 }
-		guard scale > 0 else { return Double.nan }
-		let z: Double = (x - location) * inverseScale
-		let inner = Double.exp(z)
+		guard scale > 0 else { return T.nan }
+		let z: T = (x - location) * inverseScale
+		let inner: T = T.exp(z)
 		guard inner.isFinite else { return 0 }
-		return inverseScale * Double.exp(z - inner)
+		let exponent: T = z - inner
+		return inverseScale * T.exp(exponent)
 	}
 
 	/// P(X ≤ x).
-	public func cdf(_ x: Double) -> Double {
-		guard !x.isNaN else { return Double.nan } // NaN in, NaN out — no point on the line, so no probability. ``ContinuousDistribution/cdf(_:)``
-		let standardised: Double = (x - location) * inverseScale
-		return 1 - Foundation.exp(-Foundation.exp(standardised))
+	@inlinable
+	public func cdf(_ x: T) -> T {
+		guard !x.isNaN else { return T.nan } // NaN in, NaN out — no point on the line, so no probability. ``ContinuousDistribution/cdf(_:)``
+		let standardised: T = (x - location) * inverseScale
+		let inner: T = T.exp(standardised)
+		let survival: T = T.exp(-inner)
+		return 1 - survival
 	}
 
 	/// The value at which the CDF equals `p`.
 	///
 	/// - Parameter p: A probability in (0, 1). The support is unbounded, so the
 	///   endpoints return ∓infinity rather than a NaN.
-	public func quantile(_ p: Double) -> Double {
-		guard !p.isNaN else { return Double.nan } // NaN in, NaN out — no probability, so no value. ``ContinuousDistribution/quantile(_:)``
+	@inlinable
+	public func quantile(_ p: T) -> T {
+		guard !p.isNaN else { return T.nan } // NaN in, NaN out — no probability, so no value. ``ContinuousDistribution/quantile(_:)``
 		guard p > 0 else { return -.infinity }
 		guard p < 1 else { return .infinity }
 		// `log(onePlus:)` keeps the precision that `log(1 - p)` loses for small p, and
 		// the tail is where an extreme value distribution is actually read.
-		let logComplement: Double = Foundation.log1p(-p)
-		let doubleLog: Double = Foundation.log(-logComplement)
+		let logComplement: T = T.log(onePlus: -p)
+		let doubleLog: T = T.log(-logComplement)
 		return location + scale * doubleLog
 	}
 }
@@ -203,23 +211,20 @@ public struct DistributionMinExtreme: ContinuousDistribution, Sendable {
 /// The mean exists only for `shape > 1` and the variance only for `shape > 2`; below
 /// those the moments diverge, which is a property of the distribution rather than a
 /// limitation here.
-public struct DistributionFrechet: ContinuousDistribution, Sendable {
-
-	/// The numeric type produced by this distribution.
-	public typealias T = Double
+public struct DistributionFrechet<T: Real & Sendable>: ContinuousDistribution, Sendable {
 
 	/// The lower bound of the support; the distribution has no mass at or below it.
-	public let location: Double
+	public let location: T
 
 	/// The scale. Positive.
-	public let scale: Double
+	public let scale: T
 
 	/// The tail index. Positive — smaller values give a heavier tail.
-	public let shape: Double
+	public let shape: T
 
 	/// `1/scale` and `−1/shape`, formed beside the guards proving them non-zero.
-	private let inverseScale: Double
-	private let negativeInverseShape: Double
+	@usableFromInline let inverseScale: T
+	@usableFromInline let negativeInverseShape: T
 
 	/// Creates a Fréchet distribution.
 	///
@@ -229,7 +234,8 @@ public struct DistributionFrechet: ContinuousDistribution, Sendable {
 	///   - shape: The tail index, positive and finite.
 	/// - Returns: `nil` if `scale` or `shape` is not positive and finite, or if
 	///   `location` is not finite.
-	public init?(location: Double, scale: Double, shape: Double) {
+	@inlinable
+	public init?(location: T, scale: T, shape: T) {
 		guard location.isFinite, scale > 0, scale.isFinite, shape > 0, shape.isFinite else {
 			return nil
 		}
@@ -247,36 +253,42 @@ public struct DistributionFrechet: ContinuousDistribution, Sendable {
 	///
 	/// - Parameter x: Any finite value.
 	/// - Returns: The density, zero outside the support.
-	public func pdf(_ x: Double) -> Double {
+	@inlinable
+	public func pdf(_ x: T) -> T {
 		guard x.isFinite else { return 0 }
-		guard scale > 0, shape > 0 else { return Double.nan }
+		guard scale > 0, shape > 0 else { return T.nan }
 		guard x > location else { return 0 }
-		let z: Double = (x - location) * inverseScale
+		let z: T = (x - location) * inverseScale
 		guard z > 0 else { return 0 }
-		let raised = Double.pow(z, -shape)
-		let logDensity = Double.log(shape * inverseScale) - (1 + shape) * Double.log(z) - raised
-		return Double.exp(logDensity)
+		let raised: T = T.pow(z, -shape)
+		let logScale: T = T.log(shape * inverseScale)
+		let shapeTerm: T = (1 + shape) * T.log(z)
+		let afterShape: T = logScale - shapeTerm
+		let logDensity: T = afterShape - raised
+		return T.exp(logDensity)
 	}
 
 	/// P(X ≤ x), zero at or below `location`.
-	public func cdf(_ x: Double) -> Double {
-		guard !x.isNaN else { return Double.nan } // NaN in, NaN out — no point on the line, so no probability. ``ContinuousDistribution/cdf(_:)``
+	@inlinable
+	public func cdf(_ x: T) -> T {
+		guard !x.isNaN else { return T.nan } // NaN in, NaN out — no point on the line, so no probability. ``ContinuousDistribution/cdf(_:)``
 		guard x > location else { return 0 }
-		let standardised: Double = (x - location) * inverseScale
-		let raised: Double = Foundation.pow(standardised, -shape)
-		return Foundation.exp(-raised)
+		let standardised: T = (x - location) * inverseScale
+		let raised: T = T.pow(standardised, -shape)
+		return T.exp(-raised)
 	}
 
 	/// The value at which the CDF equals `p`.
 	///
 	/// - Parameter p: A probability in (0, 1). At or below zero the answer is
 	///   `location`, the lower bound; at or above one it is infinite.
-	public func quantile(_ p: Double) -> Double {
-		guard !p.isNaN else { return Double.nan } // NaN in, NaN out — no probability, so no value. ``ContinuousDistribution/quantile(_:)``
+	@inlinable
+	public func quantile(_ p: T) -> T {
+		guard !p.isNaN else { return T.nan } // NaN in, NaN out — no probability, so no value. ``ContinuousDistribution/quantile(_:)``
 		guard p > 0 else { return location }
 		guard p < 1 else { return .infinity }
-		let negativeLog: Double = -Foundation.log(p)
-		let raised: Double = Foundation.pow(negativeLog, negativeInverseShape)
+		let negativeLog: T = -T.log(p)
+		let raised: T = T.pow(negativeLog, negativeInverseShape)
 		return location + scale * raised
 	}
 }

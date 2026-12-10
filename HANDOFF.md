@@ -10,6 +10,10 @@ The previous handoff (2026-12-08 morning, the decimal-readiness merge and branch
 2. **Order of work the owner set (2026-12-09):** finish conformance (make the `Double`-only distribution structs generic over `Real`, a 3.0.0 breaking change with no aliases; then measure the distribution families in decimal), and only then speed, by all four routes together: a 40-digit fast path with a proven bound and a 100-digit fallback, solvers seeded in `Double`, inline storage for `Wide`, cheaper methods per function.
 3. **SwiftDeterminism 1.4.0** (tagged 2026-12-09) has `uniform(below:)` and `unitInterval()`; `SweepDraws` uses the first.
 
+## Distribution structs made generic (2026-12-10, in progress on this branch)
+
+Inventory and per-group dispositions are in `project/plans/DECIMAL_READINESS.md` ("Inventory: which distributions...", then "Disposition and measurement: group ..."). **Group 1 done** (22 types: the closed-form families, the gamma and beta families, Johnson, Erf, Myerson): `<T: Real & Sendable>`, no aliases, `Double` bit-identical (`DoubleSamplingPinTests`, captured in `9e7a32e0` before any conversion), decimal fixture-level accuracy in `DistributionFamilyDecimalTests` (`generate_decimal_distribution_families.py`; add a family to its `ENABLED` set in the commit that converts it). Rules learned: a `Real` has no float literal (write `T(1) / T(2)`); a helper called from an `@inlinable` body needs `@usableFromInline`; `PercentileParameterisable` conformances become `where T == Double`; `ls` in this checkout is aliased (do not count with it). The pre-commit gate runs the full suite and took 11 to 25 minutes per commit.
+
 ## What the branch contains
 
 - **`BusinessMathDecimal`, a new library target**, with `RealDecimal128`: a wrapper BusinessMath owns around `Decimal128` from xwu/DecimalAnnex 0.4.2, conforming to `Real`. A test fails the day upstream adds its own conformance.

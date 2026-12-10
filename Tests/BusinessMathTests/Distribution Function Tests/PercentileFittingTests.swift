@@ -249,7 +249,7 @@ struct PercentileFittingTests {
 		// survived being tested.
 		var caught: ParameterFitError?
 		do {
-			_ = try DistributionCauchy.fitting([.mean(0), .quantile(p: 0.75, value: 1)])
+			_ = try DistributionCauchy<Double>.fitting([.mean(0), .quantile(p: 0.75, value: 1)])
 		} catch let error as ParameterFitError {
 			caught = error
 		}
