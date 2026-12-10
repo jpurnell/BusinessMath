@@ -914,6 +914,46 @@ all regions                                                                391  
 (the old code made the same rounding in `Double`); only the decimal ones moved. Getting past this needs the saddle-point form (Loader 2000; the `bd0` and `stirlerr` of R and Boost) or guard digits, which was not done. `hypergeometric` below 1e-308 no longer flushes to zero in decimal (the `end of the support` rows: relative error 1.0 before, 1e-29 after);
 in `Double` it still underflows, correctly: the 12 and 15 to 94 "underflow" cases are exact values below `Double`'s range.
 
+### After: `inverseNormalCDF` (item 1)
+
+*Followed:* Acklam's rational seed (2000) kept, with **Halley iteration run to convergence** (Wichura's AS 241, a single rational approximation good to about 16 digits, was not followed: it stops at the precision of `Double`. No other library's method was consulted for this function.) Stopping rule and cap as the inverse beta's and the previous task's: `|step| <= 4 ulpOfOne |z|`, or a step under `1024 ulpOfOne |z|` that has not halved; the cap is derived
+(`quantileIterationCap`: the seed is good to `2^-29`, each step triples the bits, so ceil(log3(bits / 29)) steps plus four: 5 for `Double`, 6 for `RealDecimal128`) and reaching it returns NaN. The survey's remedy ("use the complementary form so nothing cancels") was necessary but not
+sufficient: **the residual `erfc(-z/sqrt 2)/2 - p` also cancels near the median**, which the BEFORE table found (8.9 digits at `p = 1/2 +- 1e-k`; the survey did not mention it). From `p = 1/4` to `1/2` the residual is `erf(z/sqrt 2)/2 + (1/2 - p)`, with `1/2 - p` exact.
+A subnormal `p` (in `Double`, below 2.2e-308) returns the seed unrefined: its few significant bits make `Phi(z)` a staircase and the refinement would chase noise (the existing test "Smallest and largest representable probabilities stay finite" caught that in the first version, which returned NaN there).
+
+AFTER, `RealDecimal128`, same draws as BEFORE (26.8, 8.9, 23.7, 23.7, 21.8, 9.9 digits by region):
+
+```
+inverseNormal (600 cases)
+region                                                                   cases failed uflow  worst ulp  worst rel  digits  worst abs  tail rel
+central, p in [0.001, 0.999)                                               100      0     0      3.172   7.32e-34   33.14    9.3e-34       0.0
+beside the median, p = 1/2 +- d e-k, k 3 to 30                             100      0     0      2.014    7.5e-34   33.13   7.32e-36       0.0
+lower tail, p = d e-k, k 3 to 30                                           100      0     0      1.494    4.9e-34   33.31   5.55e-33       0.0
+upper tail, p = 1 - d e-k, k 3 to 30                                       100      0     0       1.37   5.71e-34   33.24   5.74e-33       0.0
+deep lower tail, p = d e-k, k 31 to 300                                    100      0     0      1.299    5.8e-34   33.24    1.3e-32       0.0
+past Double's range, p = d e-k, k 301 to 3000                              100      0     0      1.421   5.34e-34   33.27   5.87e-32       0.0
+all regions                                                                600      0     0      3.172    7.5e-34   33.13   5.87e-32       0.0
+```
+
+`Double` (BEFORE 15.1, 8.9, 15.7, 15.7, 15.6, 16.4):
+
+```
+inverseNormalDouble (600 cases)
+region                                                                   cases failed uflow  worst ulp  worst rel  digits  worst abs  tail rel
+central, p in [0.001, 0.999)                                               100      0     0      2.426   3.76e-16   15.42   3.73e-16       0.0
+beside the median, p = 1/2 +- d e-k, k 3 to 30                              46      0     0      1.143   2.16e-16   15.67   2.51e-18       0.0
+lower tail, p = d e-k, k 3 to 30                                           100      0     0      1.432   2.03e-16   15.69   1.85e-15       0.0
+upper tail, p = 1 - d e-k, k 3 to 30                                        54      0     0      1.519   1.99e-16    15.7   1.35e-15       0.0
+    46 cases skipped: the probability is outside (0, 1) in Double
+deep lower tail, p = d e-k, k 31 to 300                                    100      0     0      1.716   2.13e-16   15.67   7.56e-15       0.0
+past Double's range, p = d e-k, k 301 to 3000                                1      0     0     0.7738   1.48e-16   15.83    5.5e-15       0.0
+    99 cases skipped: the probability is outside (0, 1) in Double
+all regions                                                                401      0     0      2.426   3.76e-16   15.42   7.56e-15       0.0
+```
+
+Short of the type's digits: none in decimal (33.1 of 34; the ceiling in `DistributionAccuracyTests` is 1e-33 on the fixture). **`Double` results that changed:** every region moved within one or two units in the last place, improved except two worst figures: the lower tail's 2.03e-16 is unchanged, the upper tail's 1.97e-16 became 1.99e-16 (equal in practice), and the single swept case beyond 1e-300 went from 0.23 to 0.77 ulp (both under one ulp); near the median 8.9 digits became 15.7, and the middle of the range 15.06 became 15.42. The existing fixtures and tests (`InverseNormalCDFTests` and the distributions built on it) pass unchanged.
+Not measured: the subnormal range of `Double`.
+
 ### What is not done
 
 - **Not all correctly rounded.** IEEE 754 recommends correct rounding. `erf`, `erfc`, `gamma`, `logGamma`, `exp2`, `expMinusOne`
