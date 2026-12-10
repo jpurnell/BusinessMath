@@ -336,10 +336,11 @@ public struct DistributionLevy<T: Real & Sendable>: ContinuousDistribution, Send
 		guard !p.isNaN else { return T.nan } // NaN in, NaN out — no probability, so no value. ``ContinuousDistribution/quantile(_:)``
 		guard p > 0 else { return location }
 		guard p < 1 else { return .infinity }
-		// Φ⁻¹(1 − p/2). The argument stays in the upper half of the unit interval, so
-		// the normal quantile is evaluated where it is well conditioned.
-		let upper: T = 1 - p / 2
-		let z: T = inverseNormalCDF(p: upper)
+		// `Φ⁻¹(1 − p/2)²`, taken as `Φ⁻¹(p/2)²`: the two are equal by symmetry, and `p/2` is exact where `1 − p/2`
+		// is not. For `p` below the machine epsilon `1 − p/2` rounds to one, whose normal quantile is infinite, and
+		// the quantile came out as `location`; for `p` near one the rounded argument was the whole error.
+		let halfProbability: T = p / 2
+		let z: T = inverseNormalCDF(p: halfProbability)
 		let zSquared: T = z * z
 		// Zero only if the normal quantile returned zero, which happens at p = 1 —
 		// already handled above. Guarded so the division is total rather than relying

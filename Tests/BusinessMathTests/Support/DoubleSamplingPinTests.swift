@@ -34,6 +34,18 @@ import Numerics
 /// place either way, and the grid point went from 43.6 units off to 3.6. The draws are not closer on the whole: the beta inverse
 /// they both go through is good to a few units in the last place at these shapes.
 ///
+/// **`General`, `StudentT` and `Levy` changed on purpose** (the small accuracy losses of the 2026-12-10 family sweep; the tables
+/// of every moved value, with old and new bit patterns, are in `Scripts/reference-fixtures/distribution_pin_changes.py`, which
+/// measures each against mpmath at the exact `Double` argument). `General.quantile` measures an upper-tail probability from the
+/// top (`1 - p`, and areas summed from the top) and its density interpolates from the nearer knot: 28 of the 200 draws (all with
+/// a uniform above one half), the quantile at `1 - 1e-9` and the density at 7 moved (31 values); worst distance from the true value
+/// 855.1 units in the last place before and 0.88 after, nearer after for 19 of the 31. `StudentT.quantile` holds `1 - x` for a
+/// probability within a quarter of the median directly: 90 values moved (draws only; the grid has no such probability), worst
+/// 3.4e7 units in the last place before and 7.5 after, nearer after for 78 of 90. `Levy.quantile` takes the normal quantile at
+/// `p/2` and not at `1 - p/2`: 88 values moved, worst 1.1e9 before and 128 after (what remains is the sum `location + scale/z²`
+/// near its cancellation, which `Double` cannot hold better), nearer after for 67 of 88. The first six draws moved: `General`
+/// the third (`...4c43` to `...4c44`), `StudentT` the first and third, `Levy` the first and sixth.
+///
 /// **`Metalog` changed on purpose** when it became generic: its density is the closed-form `1 / q'(p)` and not a central
 /// difference with a fixed `1e-6` step (worst error against mpmath 2.7e-7 before, 1.6e-11 after, on the family fixture that
 /// has this row's coefficients), and its `cdf` bisects to adjacent values; the six draws and the digest of 200 are unchanged,
@@ -236,7 +248,7 @@ struct DoubleSamplingPinTests {
 	static let closedFormRecorded: [String: Pin] = [
 		"Cauchy": Pin(first: [0x3fb6ee8d1dda5ca0, 0x40247f71273e9533, 0x3ff8823cee8ca647, 0x4033638b8f6b7cde, 0x4005b99f46f4cda8, 0xbff97f4441ee5212], draws: 0x8f2a9a7c71a7bbbe, functions: 0x27d0302465e5f2a6),
 		"Laplace": Pin(first: [0x3f987e8d07cd52a0, 0x400bfa88f06fab95, 0x3fe8ae68554ed7dc, 0x40120b6c0b1565ac, 0x3ff6687816a4a17d, 0xbfe9d8e52951e0cc], draws: 0x906717320a194d51, functions: 0xbf85cf992dcf529a),
-		"Levy": Pin(first: [0x3ff6d6386984efc2, 0x40713694df5b4a55, 0x401680c9fb932762, 0x4090b41e64504542, 0x402e7dd33d2761ee, 0x3fd121c11fabc790], draws: 0xa3094230bb0b1fd2, functions: 0xcbdf0324e94bce0d),
+		"Levy": Pin(first: [0x3ff6d6386984efc4, 0x40713694df5b4a55, 0x401680c9fb932762, 0x4090b41e64504542, 0x402e7dd33d2761ee, 0x3fd121c11fabc78c], draws: 0x9bf5d281ef78ea75, functions: 0x47ee1a33e4aa1156),
 		"Burr12": Pin(first: [0x3fed3265da031c56, 0x400763072ba6d8be, 0x3ff597910532f435, 0x400c93221bc8fdb6, 0x3ffb8764064c6c18, 0x3fe367489d3605b6], draws: 0xbcf6e7f117dea9e6, functions: 0x78509df3f66ec97),
 		"Dagum": Pin(first: [0x3ff86c0707c09fb8, 0x401406da98022806, 0x4001249db3ba370d, 0x4019dcc0128f4542, 0x4005ce7f6fc59a7d, 0x3ff21ef1fdbb5039], draws: 0xb13f1558f6d1e421, functions: 0x5940793f8baeacc1),
 		"LogLogistic": Pin(first: [0x3fe5237b9ad0046a, 0x400e55444ef11746, 0x3ff3c4a5293e683e, 0x40144ad60287e270, 0x3ffc41d83917e2bc, 0x3fd226d80a965f84], draws: 0x51ba368d4d624aff, functions: 0xd36b9c7dae40763),
@@ -261,7 +273,7 @@ struct DoubleSamplingPinTests {
 		"ChiSquaredFractional": Pin(first: [0x3fed88a105ca9347, 0x3ff6052dcd9011c7, 0x4011c5a6c24e577b, 0x3ff4588732057512, 0x401585e35772b39b, 0x3ff1a3a11bb897e0], draws: 0x6278e542bd6c38ad, functions: 0xe340af918d3250fc),
 		"F": Pin(first: [0x3fe4ecda4c838b73, 0x40019d8f63c88023, 0x3f72a653df505a55, 0x3ff3e0277d2a785c, 0x3fe546e599402809, 0x3ff23efd29f9c2e0], draws: 0xc01e455ccb559c4c, functions: 0x33dd9daab19eeab9),
 		"T": Pin(first: [0xbfe5d343f1b6182e, 0x3fdd659320b7309a, 0xbfdcfee2639762e3, 0x40009c22d3db8491, 0xbff5bf92bd7d2611, 0xbfc3dad23193df8a], draws: 0x10daba07a720b07d, functions: 0xae1a380a70116514),
-		"StudentT": Pin(first: [0xbfd76c022b2da6cf, 0x3ffbf6f053d7f070, 0x3fcc0803349a520d, 0x40020abaf2a34fba, 0x3fe470d19a3d619b, 0xbfebff2afdbc155f], draws: 0xbb4d573f410d80d3, functions: 0xa95c241892c9701b),
+		"StudentT": Pin(first: [0xbfd76c022b2da6d5, 0x3ffbf6f053d7f070, 0x3fcc0803349a51f6, 0x40020abaf2a34fba, 0x3fe470d19a3d619b, 0xbfebff2afdbc155f], draws: 0x3b2243a29c677984, functions: 0xa95c241892c9701b),
 		"Poisson": Pin(first: [0x4008000000000000, 0x401c000000000000, 0x4010000000000000, 0x4020000000000000, 0x4014000000000000, 0x4000000000000000], draws: 0x4e3b0764a6f4bbba, functions: 0x115e4cd5c2367801),
 		"HyperGeometric": Pin(first: [0x4008000000000000, 0x4014000000000000, 0x4008000000000000, 0x4014000000000000, 0x4010000000000000, 0x4000000000000000], draws: 0x4aeb85e279f24fc1, functions: 0x50939a4af117b909),
 		"NegativeBinomial": Pin(first: [0x4008000000000000, 0x4024000000000000, 0x4014000000000000, 0x4028000000000000, 0x4018000000000000, 0x4000000000000000], draws: 0xe4b75789fc034baa, functions: 0xb072942609f7e46b),
@@ -269,7 +281,7 @@ struct DoubleSamplingPinTests {
 	]
 	static let tabulatedRecorded: [String: Pin] = [
 		"Cumul": Pin(first: [0x400312bc26e95e60, 0x40209c4fdb962bfa, 0x400d921c7e732c33, 0x40224699b9ef4cc4, 0x4012376b17afa57a, 0x3ff1748bdaebfa2a], draws: 0xff5d5dd6745fc091, functions: 0x26435cb23847dba2),
-		"General": Pin(first: [0x40122827f6f70d7c, 0x4020f6b44f76e74e, 0x40175da178ac4c43, 0x4021d59a894e4c89, 0x401b2940db7ffbbe, 0x400b34906d6037be], draws: 0x5e490866da042546, functions: 0x723c1eddd42a901c),
+		"General": Pin(first: [0x40122827f6f70d7c, 0x4020f6b44f76e74e, 0x40175da178ac4c44, 0x4021d59a894e4c89, 0x401b2940db7ffbbe, 0x400b34906d6037be], draws: 0x6293b14ef7c6a7c7, functions: 0x1879925a49ae4975),
 		"Histogram": Pin(first: [0x4010ae4fba2b2817, 0x40231162c2c94c18, 0x401c0cc0a6394d50, 0x4023869d7988351c, 0x40203a6ab03ca179, 0x400600156f017d52], draws: 0xd8ffba33a16e1d47, functions: 0xa7d51cba78bc1f48),
 		"Discrete": Pin(first: [0x4000000000000000, 0x4014000000000000, 0x4000000000000000, 0x4014000000000000, 0x4014000000000000, 0x4000000000000000], draws: 0x1175002919a202a5, functions: 0xd09eea499e0f397f),
 		"DiscreteUniform": Pin(first: [0x4000000000000000, 0x4010000000000000, 0x4008000000000000, 0x4010000000000000, 0x4008000000000000, 0x3ff0000000000000], draws: 0xfc53a07a3fca024d, functions: 0x989e694c383047a5),
