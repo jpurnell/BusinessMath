@@ -1038,3 +1038,82 @@ The slowdowns are what the accuracy costs: three `erf` evaluations for the quant
 - **Accuracy elsewhere in the package** (statistics, simulation, optimisation, solvers other than `irr`) is
   unmeasured in decimal.
 
+
+### Inventory: which distributions and related models are generic over `Real` (2026-12-10)
+
+The owner's order of work (2026-12-09) is conformance first: make every `Double`-only distribution struct generic over `Real`,
+a source-breaking change for 3.0.0 with no compatibility aliases, and then measure the families in decimal. This is the
+inventory that task starts from. It replaces the survey (by reading) that named the first set of types.
+
+**How the list was made, and why it is complete.** Four independent enumerations, none from memory:
+
+1. Every declaration in `Sources/` whose conformance list names `ContinuousDistribution`, `DiscreteDistribution`,
+   `SeedableDistribution` or `DistributionRandom`, directly or through an `extension` (`grep -rnE` over the declaration and
+   extension lines): 78 lines, 55 distinct structs: the 16 generic distributions, `CompoundLossModel` and 38 `Double`-only distributions, which are the rows below.
+2. Every `struct`, `class`, `enum` or `actor` whose name contains `Distribution`, `Metalog`, `Johnson`, `Burr`, `Cauchy`,
+   `Laplace`, `Levy`, `NelsonSiegel`, `Curve` or `Model` (the survey's own words, widened). That found the multivariate
+   normals and log-normal (which sample but do not conform), the Johnson moment fit, and the yield and discount curves, none
+   of which the first enumeration sees.
+3. `grep -rn "typealias T = Double" Sources/`: a conformer pinned to `Double` by a typealias. 25 files; each is in the table
+   below. **This is also the exit check**: it must be empty, or every remaining line must be a row here with a stated reason.
+4. A scan of every free function each `Double`-only file calls, against the `func` definitions in the package
+   (`<T` in the signature or not). The result is the "Tie" column: the free helpers are **already generic** in every file but
+   the ones named, so what ties a type to `Double` is almost always its own stored properties and its own signatures.
+
+The protocols are not `Double`-bound. `DistributionRandom`, `SeedableDistribution`, `ContinuousDistribution`,
+`DiscreteDistribution` and `PercentileParameterisable` all have an associated type `T: Real`; the `Double` conformers only
+fix it with `typealias T = Double`. Generalising a conformer therefore touches the conformer, its call sites and, if it has
+one, its `PercentileParameterisable` conformance (which becomes `where T == Double`, as it did for the sixteen in PR #30: the
+percentile fitter's solver is `Double`). `CompoundLossModel` is generic over a frequency and a severity but constrains both to
+`T == Double`; that constraint is untouched until the types it accepts are generic.
+
+The sampling seam: a `ContinuousDistribution` or `DiscreteDistribution` draws one word from the generator, maps it with the
+package's own `Double.openUnitRandom(using:)` to a `Double` in (0, 1) and gives `realValue(of:)` of it to `quantile`. A type with
+its own stream (rejection samplers, sums of normals) draws from a `RandomNumberGenerator` through `DistributionNormal<T>`,
+`gammaVariate` and `openUnitUniform(T.self, using:)`, all of which are generic already. No type here needs a new seam.
+
+**Already generic over `Real` (16 distributions, PR #30 and earlier):** `DistributionNormal`, `DistributionLogNormal`,
+`DistributionUniform`, `DistributionTriangular`, `DistributionExponential`, `DistributionPareto`, `DistributionWeibull`,
+`DistributionGamma`, `DistributionBeta`, `DistributionPert`, `DistributionRayleigh`, `DistributionLogistic`,
+`DistributionKumaraswamy`, `DistributionHypSecant`, `DistributionDoubleTriangular`, `DistributionGeometric`. Also already
+generic: `BlackScholesModel`, `BinomialTreeModel`, `MertonModel`, `CreditSpreadModel`, `HazardRateCurve`, `SurvivalCurve`,
+`HoltWintersModel`, `GordonGrowthModel` and the other `<T: Real>` valuation, forecasting and operations models.
+
+**`Double`-only, with what ties each to `Double`** ("signatures" means every `pdf`, `cdf`, `quantile`, `next` and initialiser
+is written in `Double`; "typealias" means `typealias T = Double`; every row below has both unless it says otherwise):
+
+| Type | File | What else ties it to `Double` |
+|---|---|---|
+| `DistributionCauchy`, `DistributionLaplace`, `DistributionLevy` | `distributionHeavyTailed.swift` | `Foundation.atan`, `exp`, `log`, `log1p`, `tan`; a file-level `private let inversePi: Double` |
+| `DistributionBurr12`, `DistributionDagum` | `distributionBurr.swift` | `Foundation.pow`, `log`, `exp`, `log1p` |
+| `DistributionLogLogistic`, `DistributionReciprocal` | `distributionLogLogisticAndReciprocal.swift` | `Foundation.pow`, `log`, `exp` |
+| `DistributionPareto2` | `distributionPareto2.swift` | `Foundation.log1p`, `expm1`, `Double.log`, `Double.exp` |
+| `DistributionMaxExtreme`, `DistributionMinExtreme`, `DistributionFrechet` | `distributionExtremeValue.swift` | `Foundation.exp`, `log`, `pow` |
+| `DistributionInverseGaussian` | `distributionInverseGaussian.swift` | `Foundation.exp`; its quantile is a bisection with a `Double` step count (`bisectionStepsToFullPrecision`, already generic) |
+| `DistributionJohnsonSB`, `DistributionJohnsonSU`, `DistributionFatigueLife` | `distributionJohnson.swift` | `Foundation.exp`, `log`, `sinh`, `asinh`, `Double.pi`; helpers `normalCDF` and `inverseNormalCDF` are generic |
+| `DistributionErf` | `distributionErf.swift` | holds a `DistributionNormal<Double>` internally |
+| `DistributionErlang`, `DistributionPearson5`, `DistributionPearson6` | `distributionGammaFamily.swift` | `Foundation.log`; helpers (`regularizedLowerIncompleteGamma`, `inverseRegularizedIncompleteBeta`) are generic |
+| `DistributionBetaGeneralised`, `DistributionBetaSubjective` | `distributionBetaGeneralised.swift` | written in terms of `Double` signatures only |
+| `DistributionChiSquared` | `distributionChiSquared.swift` | `degreesOfFreedom: Double`; `asGamma: DistributionGamma<Double>`; the sum-of-squares sampler built on `DistributionNormal(0.0, 1.0)`; `Double` initialisers (`init(degreesOfFreedom: Int)`, failable `Double`) |
+| `DistributionF` | `distributionF.swift` | `Double` degrees of freedom; its sampler divides two chi-squared draws; no `Foundation` call |
+| `DistributionT` | `distributionT.swift` | `Double` degrees of freedom; its own sampler built on `distributionNormal` and `gammaVariate`; one `Foundation` call |
+| `DistributionStudentT` | `distributionStudentT.swift` | `Double` degrees of freedom; a drawn-variate sampler; a local `uniform` helper |
+| `DistributionPoisson` | `Statistics/Probability Distribution/Poisson Distribution/DistributionPoisson.swift` | `Double` mean and mass; `firstCountWithRepresentableMass` (a `Double` underflow search) |
+| `DistributionHyperGeometric` | `Statistics/Probability Distribution/DistributionHyperGeometric.swift` | `Double` mass only; `hypergeometric` is generic |
+| `DistributionNegativeBinomial`, `DistributionLogarithmic` | `distributionDiscreteCounts.swift` | `Foundation.log`, `log1p`; `logCombination` helper; a `Double` search limit |
+| `DistributionDiscrete`, `DistributionDiscreteUniform`, `DistributionCumulativeDiscrete` | `distributionDiscrete.swift`, `distributionDiscreteUniform.swift`, `distributionCumulativeDiscrete.swift` | `[Double]` values and probabilities; `AliasTable` (`[Double]` thresholds) for the first |
+| `DistributionCumul`, `DistributionGeneral`, `DistributionHistogram` | `distributionCumul.swift`, `distributionGeneral.swift`, `distributionHistogram.swift` | `[Double]` knots, densities and cumulative sums |
+| `DistributionMyerson` (and the `normalSkew` constructors in `distributionNormalSkew.swift`) | `distributionMyerson.swift` | a dozen derived `Double` stored properties; `Foundation.log1p`, `exp`; `inverseNormalCDF` is generic |
+| `DistributionMetalog`, `MetalogBoundedness` and the shape analysis | `distributionMetalog.swift`, `distributionMetalogShape.swift` | `[Double]` coefficients; the fit solves the normal equations with `DenseMatrix.choleskySolve` (`DenseMatrix` is generic, so this is a `[Double]` right-hand side and not a tie); `Foundation` logs and exponentials |
+| `DistributionMomentFit`, `JohnsonFamily` | `distributionMomentFit.swift` | a Newton solve in `Double` for the shape; a `(gamma: Double, delta: Double)` tuple; numerical raw moments |
+| `DistributionMVNormal`, `DistributionMVLogNormal` | `distributionMVNormal.swift`, `distributionMVLogNormal.swift` | do not conform to a protocol; they hold `[[Double]]` matrices and `CorrelatedNormals`, which is a `Double` Cholesky factor with a Box-Muller draw (`CorrelatedNormals.swift`) |
+| `NelsonSiegelParameters`, `NelsonSiegelYieldCurve`, `NelsonSiegelCalibrationResult` | `Valuation/Debt/NelsonSiegel.swift` | `Double` fields and signatures throughout; the calibration runs `MultivariateLBFGS<VectorN<Double>>` (that optimiser is generic over `VectorSpace`) |
+| `DiscountCurve`, `ForwardCurve`, `MultiCurveEnvironment` | `Valuation/Curves/` | `Double` rates and times; not distributions, listed because the survey called the curves "related model types". **Not in this task** (see the disposition) |
+| `AliasTable` | `AliasTable.swift` | `[Double]` thresholds; internal to the discrete sampler |
+| `CompoundLossModel` | `CompoundLossModel.swift` | `where Frequency.T == Double, Severity.T == Double`; follows the distributions |
+
+**Not tied to `Double` by anything but a typealias, so nothing stops them:** every row above except the three groups named in
+the last four rows. **Real reasons to stay `Double`, found by the scan:** none yet for the closed-form and special-function
+families. The candidates are the multivariate normals (their `CorrelatedNormals` and Cholesky factor), `DistributionMetalog`
+(no tie that stops it is known yet) and `DistributionMomentFit` (the Newton shape solve); each is decided when it is reached
+and the reason, or the conversion, is recorded in the "Disposition" table that follows the work.
