@@ -44,7 +44,8 @@ struct RealDecimal128SolverTests {
 	/// beta's is the loosest because the fixture holds two shapes of 100,000, where the log-space
 	/// prefactor `x^a (1-x)^b / B(a, b)` is a quantity of 1e5 formed to 34 digits.
 	static let ceilings: [(function: String, relative: String)] = [
-		("incompleteBeta", "1e-27"), ("incompleteGamma", "1e-29")
+		("incompleteBeta", "1e-27"), ("incompleteGamma", "1e-29"),
+		("inverseBeta", "1e-31"), ("inverseGamma", "1e-30")
 	]
 
 	/// The value of `body`, or NaN if it threw.

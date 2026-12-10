@@ -514,6 +514,38 @@ guard digits (as `erf` and `gamma` here do in `Wide`) or by Boost's Lanczos-base
 (`1 - result`) is limited by the rounding of the result itself (`1e-34 / (1 - result)`: 1e-15 when `1 - result` is 1e-19), not by the algorithm; `regularizedUpperIncompleteGamma` is
 the function to call for it, and the beta has no counterpart (call it with the arguments swapped).
 
+#### After: the two inverse solvers (commit 4)
+
+**What was wrong.** `inverseRegularizedIncompleteBeta` and `inverseRegularizedLowerIncompleteGamma` accepted a step of four units in the last
+place (`4 × ulpOfOne`) and otherwise kept going, up to `bisectionStepsToFullPrecision`, which for a decimal type is about 49,000. The forward function
+under them was good to 16 digits in decimal, so the step never fell below `4e-33` and the loop's only exit was the bracket collapsing; they returned the
+last iterate silently when the cap came first. (BEFORE, the answers were 15.8 to 17.0 digits, the forward function's accuracy, and no call hit the cap
+in the sweep. The stall is the *consequence* of the forward fix, so the stopping rule had to move with it: with the forward functions at 30 digits and the old rule,
+the step noise is 1e-31 against a tolerance of 4e-33, and the loop would have run to its cap.)
+
+**What changed.** The strict test is kept. Added: once a step is under `1024 × ulpOfOne` of `x` and is not less than half the previous step, the iteration is at the noise floor of
+the forward function and the candidate is returned. (A quadratically convergent step shrinks far faster than by half.) After a bisection the previous step is reset to infinity,
+so a bisection never counts as noise. Running into the cap, or finding no upper bracket, throws `BusinessMathError.calculationFailed` naming the function; before, it returned the last iterate. The cap is unchanged: it is what
+bisection needs to close a bracket that spans the exponent range, and a root of 1e-3000 (small shape, tiny `p`) genuinely needs it; no case swept reached it (none threw). The rule
+is this code's own. Boost's `ibeta_inv` and `gamma_p_inv` stop Halley by a digit count and raise an evaluation error past an iteration limit, which is the
+failure policy followed; Numerical Recipes (`invbetai`, `invgammp`) iterate to a fixed tolerance near 1e-8, which is not an option at 34 digits.
+
+AFTER, `RealDecimal128`, same seed and arguments (`sweep_decimal_solvers.py`):
+
+| Solver (cases) | Worst error, ulps of `x` | Worst relative error | Digits right | Failed | Before |
+|---|---:|---:|---:|---:|---:|
+| `inverseRegularizedIncompleteBeta` (400) | 170 | 4.8e-32 | 31.32 | 0 | 16.97 |
+| `inverseRegularizedLowerIncompleteGamma` (400) | 2.9e3 | 3.5e-31 | 30.46 | 0 | 15.83 |
+
+By region (before in brackets): inverse beta 31.5 central (17.0), 32.0 lower tail (18.8), 33.3 upper tail (18.8), 32.4 Student t shapes (17.2), 31.3 for shapes 20 to 100 (17.6); inverse gamma
+32.3 central (15.8), 31.7 lower tail (17.4), 32.8 upper tail (17.2), 31.4 for shapes 20 to 200 (16.6), 30.5 for shapes under 0.2 (30.5 before: unchanged, the one region the old rule already resolved). The inverse is as good as, or a little better than, the forward function it calls (30 digits); its error was not decomposed further, so no reason is claimed for the difference.
+
+
+**, AFTER** (same draws, `--double`; before in brackets): inverse gamma 13.19 digits worst (3.03), the lower-tail region 14.15 (13.66), and **3 of the 80 small-shape cases now throw `calculationFailed` instead of returning a value** (one of them was more than 1e-3 from the root before, and the worst before, 9.3e-4, is gone); inverse beta **unchanged**: 9.70 worst (the lower tail, `p` down to 1e-25: 2.0e-10 relative) and the same one case more than 1e-3 from the root as before. The beta inverse's Double lower-tail error and its one wrong case are **not fixed by this work and not explained**; the stopping rule does not touch them (the digits are identical before and after), so the cause is elsewhere in the function or in the forward function at extreme `x`, and should be a separate task.
+
+
+**`Double`, AFTER** (same draws, `--double`; before in brackets): inverse gamma 13.19 digits worst (3.03), the lower-tail region 14.15 (13.66), and **3 of the 80 small-shape cases now throw `calculationFailed` instead of returning a value** (one of them was more than 1e-3 from the root before, and the worst before, 9.3e-4, is gone); inverse beta **unchanged**: 9.70 worst (the lower tail, `p` down to 1e-25: 2.0e-10 relative) and the same one case more than 1e-3 from the root as before. The beta inverse's `Double` lower-tail error and its one wrong case are **not fixed by this work and not explained**; the stopping rule does not touch them (the digits are identical before and after), so the cause is elsewhere in the function or in the forward function at extreme `x`, and should be a separate task.
+
 ### What is not done
 
 - **Not all correctly rounded.** IEEE 754 recommends correct rounding. `erf`, `erfc`, `gamma`, `logGamma`, `exp2`, `expMinusOne`

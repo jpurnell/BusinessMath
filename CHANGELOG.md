@@ -11,6 +11,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### [Unreleased]
 
+**`inverseRegularizedIncompleteBeta` and `inverseRegularizedLowerIncompleteGamma` stop at the noise floor of the forward function, and throw instead of returning the last iterate when they do not converge.** With a 34-digit forward function
+the old rule (a step under `4 × ulpOfOne`) is never met and the loop ran to its cap, about 49,000 iterations in decimal. A step now also ends the iteration when it is under `1024 × ulpOfOne` of `x` and is not less than half the
+previous step (a quadratically convergent step shrinks much faster). Running out of iterations, or of room to bracket the root, throws `BusinessMathError.calculationFailed`; before, both returned the last estimate. Measured
+(`sweep_decimal_solvers.py`, 400 cases each): 31.3 digits worst for the beta inverse (was 17.0) and 30.5 for the gamma inverse (was 15.8), none failed. **`Double` results can move in the last digits**: a step
+that has stopped shrinking and is under 2.3e-13 of `x` now returns where it used to bisect on; the committed fixtures for both inverses (`inverseRegularizedIncompleteBeta.json`, `inverseRegularizedLowerIncompleteGamma.json`) and the quantile tests built on them pass unchanged. In `Double` (same draws, measured the same way): inverse gamma 13.2 digits worst (was 3.0) with 3 small-shape cases now throwing where one used to return a wrong value silently; inverse beta unchanged at 9.7 (a lower-tail error of 2e-10 and one case 1e-3 off the root that this work does not touch). Speed: `Double`
+7% slower and `RealDecimal128` 17% slower for the beta inverse (the forward function it calls is slower), 2% slower and 4% faster for the gamma inverse.
+
 **`decimal-sweep` evaluates the solver sweeps in `Double` as well:** `decimal-sweep sweep incompleteBetaDouble ...` (any solver name followed by `Double`) draws the same arguments as its decimal sweep and evaluates them in `Double`, printing every number as the hexadecimal of its bit pattern so the oracle reads the exact value the function saw; `sweep_decimal_solvers.py --double` reports in `Double` ulps. Measured on the unfixed code: 12.5 to 12.6 digits for the beta and gamma kernels, 9.7 and 3.0 for the inverses (with two cases that came back more than 1e-3 from the root, silently), 5.5 and 4.3 for the yield solvers. Measurement tooling only; no library code changed in this entry.
 
 **`regularizedIncompleteBeta`, `regularizedLowerIncompleteGamma` and `regularizedUpperIncompleteGamma` iterate to the precision of their type, and an expansion that does not converge no longer returns its last partial value.** They
