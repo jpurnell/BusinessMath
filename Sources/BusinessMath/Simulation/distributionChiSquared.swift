@@ -173,12 +173,12 @@ public func distributionChiSquaredThrowing<T: Real, G: RandomNumberGenerator>(de
 ///
 /// ```swift
 /// // Create a distribution for goodness-of-fit testing
-/// let chiSq = DistributionChiSquared(degreesOfFreedom: 10)
+/// let chiSq = DistributionChiSquared<Double>(degreesOfFreedom: 10)
 /// let testStatistic = chiSq.random()
 /// print("Chi-squared test statistic: \(testStatistic)")
 ///
 /// // Create a distribution for variance estimation
-/// let varianceTest = DistributionChiSquared(degreesOfFreedom: 25)
+/// let varianceTest = DistributionChiSquared<Double>(degreesOfFreedom: 25)
 /// let sample = varianceTest.next()
 /// ```
 @available(macOS 11.0, *)

@@ -129,12 +129,12 @@ public func distributionT<T: Real, G: RandomNumberGenerator>(degreesOfFreedom: I
 ///
 /// ```swift
 /// // Create a distribution for financial returns with moderate fat tails
-/// let returns = DistributionT(degreesOfFreedom: 5)
+/// let returns = DistributionT<Double>(degreesOfFreedom: 5)
 /// let dailyReturn = returns.random()
 /// print("Daily return: \(dailyReturn)%")
 ///
 /// // Create a distribution close to normal
-/// let nearNormal = DistributionT(degreesOfFreedom: 30)
+/// let nearNormal = DistributionT<Double>(degreesOfFreedom: 30)
 /// let value = nearNormal.next()
 /// ```
 public struct DistributionT<T: Real & Sendable>: DistributionRandom, Sendable {

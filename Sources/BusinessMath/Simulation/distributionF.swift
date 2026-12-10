@@ -145,12 +145,12 @@ public func distributionF<T: Real, G: RandomNumberGenerator>(df1: Int, df2: Int,
 ///
 /// ```swift
 /// // Create a distribution for ANOVA with 5 groups and 20 observations
-/// let fDist = DistributionF(df1: 4, df2: 15)
+/// let fDist = DistributionF<Double>(df1: 4, df2: 15)
 /// let testStatistic = fDist.random()
 /// print("F-statistic: \(testStatistic)")
 ///
 /// // Create a distribution for variance comparison
-/// let varianceTest = DistributionF(df1: 10, df2: 12)
+/// let varianceTest = DistributionF<Double>(df1: 10, df2: 12)
 /// let ratio = varianceTest.next()
 /// ```
 @available(macOS 11.0, *)

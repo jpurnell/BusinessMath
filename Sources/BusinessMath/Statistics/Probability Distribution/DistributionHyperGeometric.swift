@@ -17,7 +17,7 @@ import Numerics
 ///
 /// ```swift
 /// // Ten horses, four of them diseased; draw three.
-/// if let diseased = DistributionHyperGeometric(draws: 3, successes: 4, population: 10) {
+/// if let diseased = DistributionHyperGeometric<Double>(draws: 3, successes: 4, population: 10) {
 ///     print(diseased.pmf(2))   // 0.3 — exactly two diseased in the sample
 /// }
 /// ```
