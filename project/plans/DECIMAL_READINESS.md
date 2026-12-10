@@ -954,6 +954,82 @@ all regions                                                                401  
 Short of the type's digits: none in decimal (33.1 of 34; the ceiling in `DistributionAccuracyTests` is 1e-33 on the fixture). **`Double` results that changed:** every region moved within one or two units in the last place, improved except two worst figures: the lower tail's 2.03e-16 is unchanged, the upper tail's 1.97e-16 became 1.99e-16 (equal in practice), and the single swept case beyond 1e-300 went from 0.23 to 0.77 ulp (both under one ulp); near the median 8.9 digits became 15.7, and the middle of the range 15.06 became 15.42. The existing fixtures and tests (`InverseNormalCDFTests` and the distributions built on it) pass unchanged.
 Not measured: the subnormal range of `Double`.
 
+### After: `nonCentralTCDF` and `nonCentralChiSquaredCDF` (items 2 and 3)
+
+*Followed:* **Lenth's AS 243** (Applied Statistics 38, 1989) for the t, the series Boost's `non_central_t_distribution` and R's `pnt` implement: `P = Phi(-delta) + 1/2 sum_j [p_j I_x(j + 1/2, nu/2) + q_j I_x(j + 1, nu/2)]` for `t >= 0` and the reflection for `t < 0`. Differences from AS 243, taken from Boost's treatment: the sum **starts at the mode of the
+Poisson weights** (`j = floor(delta^2/2)`) and runs outward, so it is never asked to cross thousands of negligible terms or to start from a weight that has underflowed; the window is cut where the geometric tail of the weights is under `ulpOfOne/16` of the sum so far (AS 243 uses 100 terms and 1e-12); and the incomplete beta is evaluated directly
+at one end of the window and recurred by `I_x(a, b) = I_x(a + 1, b) + x^a (1-x)^b Gamma(a + b) / (Gamma(a + 1) Gamma(b))`, in the direction in which every term added is positive. For `t < 0` the complementary form is summed (the upper tail as `1/2 sum [p_j I_{1-x}(nu/2, j + 1/2) + q_j I_{1-x}(nu/2, j + 1)]`, which follows from `sum (p_j + q_j) / 2 = Phi(delta)`), anchored at the bottom of the window and recurred upward.
+**Non-central chi-squared:** the Poisson mixture of central CDFs (Ding 1992; as in R's `pnchisq` and Boost's `non_central_chi_squared_cdf`), the same mode-first window, `P(a, y)` direct at the top and `P(a, y) = P(a + 1, y) + y^a e^{-y} / Gamma(a + 1)` downward. **No normal approximation survives** in either: the `lambda > 100` and `df > 200` branches, the 2,000-point rectangle rule and the 500-term cap are gone. The budget on the number of terms is the incomplete gamma's own (`200 + 16 sqrt(shape)` times the precision ratio, shape `lambda/2`); reaching it throws `calculationFailed`. A term
+within `2^60` of the subnormal range is formed afresh instead of by recurrence (the first version carried a subnormal term's lost bits into every term above it: a left-tail probability of 4e-58 was 1.3% wrong in `Double`, found by the fixture).
+The first version of the t also failed to stop when cancellation made its running sum non-positive (a result of 2.7e-38 threw "more than 720 terms"); the scale the tail is compared with is now the larger of the sum and the rounding of the largest term.
+
+AFTER, `RealDecimal128`, same draws as BEFORE (`sweep_decimal_distributions.py --only nonCentralChi2,nonCentralT`). BEFORE (relative error): ncx2 15.4 digits below `lambda = 100`, 19.5 / 1.2 / 1e19 / 6.8 / 2.3 above or in the tails; t 0.18, 9.9, -0.8 (relative error 6.0), 0.12, 1.5, 0.38, 0.66.
+
+```
+nonCentralChi2 (600 cases)
+region                                                                   cases failed uflow  worst ulp  worst rel  digits  worst abs  tail rel
+lambda in [0.1, 100), df 1 to 50, x within 3 sd of the mean                100      0     0     2261.0   2.38e-31   30.62   2.26e-31  2.28e-29
+lambda in [100, 1000) (was a normal approximation), df 1 to 100, +-4 sd    100      0     0   1.323e+4   1.49e-30   29.83   1.32e-30  3.71e-27
+lambda in [1000, 10000), df 1 to 100, +-4 sd                               100      0     0   1.644e+5   1.72e-29   28.76   1.64e-29  1.19e-25
+left tail: lambda in [1, 200), df 1 to 30, x = 0.02 to 0.3 of the mean     100      0     0     2285.0   4.26e-31   30.37   1.62e-34       0.0
+right tail: lambda in [1, 200), df 1 to 30, x = 2 to 6 means               100      0     0     5504.0    5.5e-31   30.26    5.5e-31  1.05e-12
+df in [200, 2000), lambda in [1, 500), +-4 sd                              100      0     0   1.214e+4   1.68e-30   29.78   1.21e-30  2.04e-27
+all regions                                                                600      0     0   1.644e+5   1.72e-29   28.76   1.64e-29  1.05e-12
+
+nonCentralT (700 cases)
+region                                                                   cases failed uflow  worst ulp  worst rel  digits  worst abs  tail rel
+df 1 to 30, delta in [-3, 3), t in [-8, 8)                                 100      0     0  2.053e+10   2.88e-24   23.54   4.73e-32  1.33e-20
+df 30 to 200, delta in [-10, 10), t in [-12, 12)                           100      0     0  2.595e+43    7.98e+9  -9.902   1.44e-31  7.97e-13
+df 201 to 2000 (was a normal approximation), delta in [-10, 10), t in [-   100      0     0  2.126e+43    9.18e+9  -9.963   1.42e-30   4.4e-13
+large delta in [10, 40), df 5 to 100, t = 0.5 to 1.5 delta                 100      0     0   1.351e+4   1.35e-30   29.87   1.35e-30  1.99e-26
+left tail, same sign: delta in [-5, 0), df 2 to 100, t in [-12, -2)        100      0     0      498.3   7.97e-32    31.1   4.98e-32  2.74e-30
+left tail, opposite sign: delta in [0.5, 5), df 2 to 100, t in [-8, -1)    100      0     0  5.044e+23   3.23e-10    9.49   6.52e-32       0.0
+df 2000 to 20000, delta in [-5, 5), t in [-8, 8)                           100      0     0  9.392e+21   9.67e-13   12.01   8.01e-30  6.02e-12
+all regions                                                                700      0     0  2.595e+43    9.18e+9  -9.963   8.01e-30  6.02e-12
+```
+
+`Double`:
+
+```
+nonCentralChi2Double (600 cases)
+region                                                                   cases failed uflow  worst ulp  worst rel  digits  worst abs  tail rel
+lambda in [0.1, 100), df 1 to 50, x within 3 sd of the mean                100      0     0     1160.0   1.35e-13   12.87   1.29e-13  2.27e-11
+lambda in [100, 1000) (was a normal approximation), df 1 to 100, +-4 sd    100      0     0     8990.0   1.18e-12   11.93   9.98e-13   1.49e-9
+lambda in [1000, 10000), df 1 to 100, +-4 sd                               100      0     0   1.907e+5   2.13e-11   10.67   2.12e-11   2.13e-7
+left tail: lambda in [1, 200), df 1 to 30, x = 0.02 to 0.3 of the mean     100      0     0     1436.0   1.82e-13   12.74    1.1e-17       0.0
+right tail: lambda in [1, 200), df 1 to 30, x = 2 to 6 means               100      0     0     1082.0    1.2e-13   12.92    1.2e-13   3.44e-5
+df in [200, 2000), lambda in [1, 500), +-4 sd                              100      0     0   1.298e+4    1.9e-12   11.72    1.3e-12   4.63e-9
+all regions                                                                600      0     0   1.907e+5   2.13e-11   10.67   2.12e-11   3.44e-5
+
+nonCentralTDouble (700 cases)
+region                                                                   cases failed uflow  worst ulp  worst rel  digits  worst abs  tail rel
+df 1 to 30, delta in [-3, 3), t in [-8, 8)                                 100      0     0  1.376e+10    1.56e-6   5.807   1.51e-14   7.34e-6
+df 30 to 200, delta in [-10, 10), t in [-12, 12)                           100      0     0   1.83e+50   2.42e+34  -34.38   9.53e-14    6.2e-6
+df 201 to 2000 (was a normal approximation), delta in [-10, 10), t in [-   100      0     0  2.167e+78   2.87e+62  -62.46   7.47e-13   2.64e-5
+large delta in [10, 40), df 5 to 100, t = 0.5 to 1.5 delta                 100      0     0     8138.0   1.25e-12    11.9   9.03e-13   2.55e-8
+left tail, same sign: delta in [-5, 0), df 2 to 100, t in [-12, -2)        100      0     0      162.9   2.95e-14   13.53   1.51e-14  2.09e-12
+left tail, opposite sign: delta in [0.5, 5), df 2 to 100, t in [-8, -1)    100      0     0  3.805e+23    7.17e+7  -7.855   1.69e-14       0.0
+df 2000 to 20000, delta in [-5, 5), t in [-8, 8)                           100      0     0  9.379e+18    1.75e+3  -3.244   7.25e-12  0.000198
+all regions                                                                700      0     0  2.167e+78   2.87e+62  -62.46   7.25e-12  0.000198
+```
+
+**How to read the non-central t table.** The `worst rel` of `7.98e+9` and `9.18e+9` is not a bug in the worst case's digits: it is a result that is exactly 1e-40 or smaller (a left tail with a statistic and a non-centrality of opposite signs, which the region 6 label names and which regions 2, 3 and 7 contain a share of) against an absolute error of 1e-31. **For `t < 0` and `delta > 0` the series alternates in sign** (`q_j` is negative after the reflection) and the
+result keeps the absolute accuracy of the type, `worst abs` 1.4e-31 to 8e-30 in decimal and 1.7e-14 to 7e-12 in `Double`, not its relative accuracy: the fixture holds those cases to an absolute error (`"scale": 1`). Everywhere else the relative error is as good as the table's: 31.1 digits (same-sign left tail), 29.9 (large `delta`), and, where results are not tiny, 23.5 (`df` to 30, which contains a few opposite-sign cases too).
+That is a limit of the series, not of the stopping rule, and it was not removed: a relative-accuracy left tail for opposite signs would need a different representation (the integral over the Gamma density, which is a positive integrand but not a series). The non-central chi-squared has no such region: 28.8 to 30.6 digits in decimal (the incomplete gamma's prefactor limit the previous task measured, worst for `lambda` of 1,000 to 10,000, where `ln w_mode` is a quantity of 4e4 formed to 34 digits), 10.7 to 12.9 in `Double`. **Short of 30 digits:** the ncx2 rows for `lambda >= 100` (29.8 and 28.8) and the t's df 2,000 to 20,000 row (12 digits relative, 8e-30 absolute), whose shapes of 1e4 put the beta's own prefactor limit under it.
+
+**Speed, before and after** (`decimal-sweep bench`, release, three runs, minimum of the three minimums, ns per call; bench arguments: ncx2 `x` 5 to 60, `lambda` 1 to 40, df 10; t `t` -3 to 5, `delta` 0 to 3, df 20; hypergeometric N 1000, r 300, n 200, x 60; binomial n 60 k 25 and n 1000 k 480; the inverse normal p 0.001 to 0.999):
+
+| Operation | `Double` before | `Double` after | `RealDecimal128` before | `RealDecimal128` after |
+|---|---:|---:|---:|---:|
+| `inverseNormalCDF` | 31.7 | 58.2 (1.8x slower) | 115,314 | 339,922 (2.9x slower) |
+| `nonCentralChiSquaredCDF` | 55,430 | 6,520 (8.5x faster) | 8,524,478 | 685,157 (12x faster) |
+| `nonCentralTCDF` | 295,473 | 11,033 (27x faster) | 350,641,280 | 3,104,271 (113x faster) |
+| `hypergeometric` | 114.8 | 257.8 (2.2x slower) | 306.0 | 1,271,103 (4,150x slower) |
+| `binomialPMF`, n 60 | 122.9 | 124.6 (+1%) | 10,687 | 10,779 (+1%) |
+| `binomialPMF`, n 1000 | traps | 237 | traps | 410,756 |
+
+The slowdowns are what the accuracy costs: three `erf` evaluations for the quantile, and nine `logGamma` calls in the type where the old hypergeometric made `Double` ones (a 100-digit function costs 40 to 260 microseconds, see "Speed"). The two non-central functions are faster by 8 to 113 times because the old code evaluated 2,000 normal CDFs (t) or a central CDF at every term from zero (chi-squared).
+
 ### What is not done
 
 - **Not all correctly rounded.** IEEE 754 recommends correct rounding. `erf`, `erfc`, `gamma`, `logGamma`, `exp2`, `expMinusOne`

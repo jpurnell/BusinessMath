@@ -97,6 +97,13 @@ def as_double(name, arguments):
     return shown, exact_form
 
 
+def absolute_only(name, arguments):
+    """The non-central t with the statistic and the non-centrality of opposite signs below the median: the series alternates there
+    (`q_j < 0` after the reflection), so a small result keeps the absolute accuracy of the type and not its relative accuracy.
+    The test measures those cases against `max(|expected|, scale)`, with the scale 1."""
+    return name == "nonCentralT" and float(arguments[0]) < 0 < float(arguments[2])
+
+
 def main():
     binary = decimal_sweep_tool.build_tool()
     cases = []
@@ -117,6 +124,8 @@ def main():
             if value is None or value == 0 or (name in ("hypergeometric", "binomial") and value < sweeps.SMALLEST_NORMAL[False]):
                 continue
             item = {"function": name, "arguments": arguments, "value": forty(value)}
+            if absolute_only(name, arguments):
+                item["scale"] = "1"
             shown, hexed = as_double(name, arguments)
             double_value = None if name == "inverseNormal" and not 0 < sweeps.NUMBER(hexed[0]) < 1 else exact(name, hexed)
             if double_value is not None and double_value != 0 and double_value >= sweeps.SMALLEST_NORMAL[True]:

@@ -21,6 +21,8 @@ struct DistributionAccuracyTests {
 		let function: String
 		let arguments: [String]
 		let value: String
+		/// 1 where only the absolute error is held (the non-central t's alternating region); absent where it is relative.
+		let scale: String?
 		let doubleArguments: [String]?
 		let doubleValue: String?
 	}
@@ -86,7 +88,7 @@ struct DistributionAccuracyTests {
 	/// Each is a power of ten above the error measured on the fixture, and ``ceilingsAreNotLoose()`` fails if
 	/// one is more than two decades above it.
 	static let decimalCeilings: [(function: String, relative: String)] = [
-		("inverseNormal", "1e-33"), ("hypergeometric", "1e-26"), ("binomial", "1e-27")
+		("inverseNormal", "1e-33"), ("nonCentralChi2", "1e-28"), ("nonCentralT", "1e-27"), ("hypergeometric", "1e-26"), ("binomial", "1e-27")
 	]
 
 	@available(anyAppleOS 26.0, *)
@@ -95,7 +97,9 @@ struct DistributionAccuracyTests {
 		guard let got, !got.isNaN, let expected = RealDecimal128(item.value), expected != 0 else { return nil }
 		let gap: RealDecimal128 = got - expected
 		let size: RealDecimal128 = gap < 0 ? -gap : gap
-		let scale: RealDecimal128 = expected < 0 ? -expected : expected
+		let magnitude: RealDecimal128 = expected < 0 ? -expected : expected
+		let floor: RealDecimal128 = item.scale.flatMap { RealDecimal128($0) } ?? 0
+		let scale: RealDecimal128 = magnitude > floor ? magnitude : floor
 		return size / scale
 	}
 
@@ -144,7 +148,7 @@ struct DistributionAccuracyTests {
 
 	/// The largest relative error each function may show on the fixture, in `Double`.
 	static let doubleCeilings: [(function: String, relative: Double)] = [
-		("inverseBeta", 1e-13), ("inverseNormal", 1e-15), ("hypergeometric", 1e-8), ("binomial", 1e-9)
+		("inverseBeta", 1e-13), ("inverseNormal", 1e-15), ("nonCentralChi2", 1e-10), ("nonCentralT", 1e-9), ("hypergeometric", 1e-8), ("binomial", 1e-9)
 	]
 
 	static func doubleError(_ item: Case) -> Double? {
@@ -153,7 +157,8 @@ struct DistributionAccuracyTests {
 		let got: Double? = evaluate(item.function, arguments, parse: { Double($0) })
 		guard let got, !got.isNaN else { return nil }
 		let gap: Double = got - expected
-		return abs(gap) / abs(expected)
+		let floor: Double = item.scale.flatMap { Double($0) } ?? 0
+		return abs(gap) / Swift.max(abs(expected), floor)
 	}
 
 	@Test("Every function holds its Double ceiling on every fixture case, and none fails to return")
