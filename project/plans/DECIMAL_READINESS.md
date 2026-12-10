@@ -1265,3 +1265,18 @@ Cost: a decimal fit takes 0.1 s (unbounded) to 2 s (bounded) in a debug build, w
 ### `DistributionChiSquared`'s real-valued initialiser renamed (2026-12-10, owner's decision)
 
 `init?(degreesOfFreedom: T)` is `init?(realDegreesOfFreedom: T)`; `init(degreesOfFreedom: Int)` keeps its label. The reason is in the conversion's own record ("`DistributionChiSquared(degreesOfFreedom: 5)` silently becomes an optional"): after the rename it fails to compile with `generic parameter 'T' could not be inferred` (confirmed with a throwaway snippet). `DistributionStudentT` and `DistributionCumulativeDiscrete` were examined and left (both overloads failable, so no silent change of result type).
+
+### Disposition and measurement: `DistributionMVNormal`, `DistributionMVLogNormal`, `CorrelatedNormals` (2026-12-10)
+
+Converted to `<T: Real & Sendable>`, with the four matrix functions (`isValidCorrelationMatrix`, `isSymmetric`, `isPositiveSemiDefinite`, `choleskyDecomposition`) generic. What the brief asked to check first: the package has a generic `DenseMatrix.cholesky()` and a generic normal sampler (`distributionNormal<T>`, `boxMuller`); the sampler is used as it is (its uniform arguments are `Double`, the package's one seam, so a decimal draw has 52 bits of uniform and a full-precision transform), and the Cholesky is the existing free function made generic and not `DenseMatrix.cholesky()`, because the free function's pivot floor (`1e-10`, now 524,288 ulp) is part of what it means for `CorrelatedNormals` to refuse a near-singular matrix, and it is pinned. The `Double` samplers are bit-identical (`DoubleSamplingPinTests`, `MVNormal` and `MVLogNormal`, unchanged).
+
+Measured in `RealDecimal128` against mpmath (`DecimalModelsTests`; the oracle applies the package's `openUnitUniform` mapping to scripted generator words and the Box-Muller sine branch, then the Cholesky factor; 48 cases):
+
+| Model | function | worst relative error |
+|---|---|---|
+| MVNormal | sample | 1.9e-33 |
+| MVNormal | correlation, standardDeviations | exact |
+| MVLogNormal | sample | 8.7e-34 |
+| MVLogNormal | expectedValues | exact |
+| MVLogNormal | variances, covariance | 7.3e-34 |
+| MVLogNormal | impliedValueCorrelation | 5.1e-34 |

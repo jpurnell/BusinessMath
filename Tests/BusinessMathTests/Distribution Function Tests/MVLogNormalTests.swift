@@ -37,7 +37,7 @@ struct MVLogNormalTests {
 		[-0.30, 0.10, 1.00],
 	]
 
-	private static func build() throws -> DistributionMVLogNormal {
+	private static func build() throws -> DistributionMVLogNormal<Double> {
 		try DistributionMVLogNormal(logMeans: logMeans,
 									logStandardDeviations: logScales,
 									correlationMatrix: correlation)
