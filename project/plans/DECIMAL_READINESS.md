@@ -1286,3 +1286,232 @@ Measured in `RealDecimal128` against mpmath (`DecimalModelsTests`; the oracle ap
 ### Disposition and measurement: Nelson-Siegel (2026-12-10)
 
 `NelsonSiegelParameters`, `NelsonSiegelYieldCurve`, `BondMarketData` and `NelsonSiegelCalibrationResult` are `<T: Real & Sendable>` (`Codable` where `T` is); `price(bond:)` and `sumSquaredErrors(bonds:)` are generic; `calibrate(to:)` and `calibrateWithDiagnostics(to:)` are in an `extension where T == Double` (reason in the table above). Two fixed numbers went: `yield` returned `β₀ + β₁` for any maturity under `1e-6` (an error of about `7.5e-9` relative at `τ = 1e-7` for the fixture's first parameter set, estimated, and no better in a type with more digits) and used `(1 − e^{−x})/x`, which cancels for a small `x`; it is now `−expm1(−x)/x`, exact down to the smallest `τ`, with the limit taken only at `τ/λ == 0`. A zero `λ` returns `nan` where it returned a plausible-looking number built from an infinity. Measured in `RealDecimal128` against mpmath (`DecimalModelsTests`; maturities from `1e-7` to 100, 36 cases): `yield` 2.5e-34, `forwardRate` 2.7e-34, `price` 1.0e-34 relative, i.e. within one unit in the last place.
+
+
+### Seeded accuracy sweep of the distribution families, decimal and `Double` (2026-12-10)
+
+The last step of the conversion: every `DistributionX<T>` that is generic over `Real`, the non-central F distribution function and the Nelson-Siegel curve (`yield`, `forwardRate`, `price`), measured against mpmath at 120 digits on arguments a fixture cannot reach. 56 families (54 distributions, `NonCentralF` and `NelsonSiegel`), 500 cases each, one seed (20261212). The multivariate normal and log-normal and `CorrelatedNormals` are not swept: their functions are vector-valued and a case would need a covariance matrix; their fixture-level measurement is above.
+
+**Reproduce** (a Swift 6.4 toolchain first on `PATH`, `mpmath==1.4.1`):
+
+```
+PATH="$HOME/.swiftly/bin:$PATH" .venv/bin/python Scripts/reference-fixtures/sweep_decimal_families.py            # decimal
+PATH="$HOME/.swiftly/bin:$PATH" .venv/bin/python Scripts/reference-fixtures/sweep_decimal_families.py --double   # Double
+```
+
+The tool is `decimal-sweep family <Name>[Double] <seed> <per-region> [from-case]` (`FamilyCases.swift`, `FamilySpecs*.swift`, `FamilyEvaluation.swift`; tests `DecimalSweepFamilyCasesTests`). Full output of both runs: `project/plans/decimal_family_sweep_decimal.txt` and `project/plans/decimal_family_sweep_double.txt` (per region, per family and function: cases, failed, refused, excluded, underflow, worst ulp, worst relative error, digits, worst absolute error, and the worst case's parameters). A run takes about 50 minutes (decimal; the moment fit's oracle and the library's negative-binomial quantile dominate).
+
+**Regions.** Five per family, 100 cases each: central parameters with `p` in `[0.001, 0.999)`; central parameters, lower tail `p = d e-k`, `k` 3 to 25; central parameters, upper tail `p = 1 - d e-k`; extreme small shape or scale parameters (named in the region's label), `p` central or either tail; extreme large ones. The argument of the density (or mass) and the distribution function is the family's own quantile of `p`, so it sits where the family puts mass, and near a support boundary in the tails. The oracle evaluates at the exact numeral printed, so a wrong quantile moves where the others are measured and is itself measured. Round-trip is never an oracle. `Double` skips a probability that rounds to 1.
+
+**Oracles.** The formulas of `generate_decimal_distribution_families.py` (imported, not copied), plus textbook formulas for the families it lacks (normal, log-normal, exponential, gamma, beta, Weibull, uniform, triangular, Pareto, PERT, Rayleigh, logistic, hyperbolic secant, Kumaraswamy, double triangular, geometric), the Poisson mixture for the non-central F, and the textbook Nelson-Siegel formulas. A quantile oracle is the closed form where the family has one (each checked by its residual `|F(q) - p| < 1e-60 min(p, 1-p)`), else Newton's method on `F` with the same check; a discrete one is the smallest `k` with `F(k) >= p`. mpmath's `betainc` takes minutes at `a = b = 5e4`, so the script replaces the generator's `beta_cdf` with Lentz's continued fraction, checked against `betainc` at seven moderate points at every start. Every case whose relative error exceeds 1e-25 (1e-13 in `Double`) is recomputed with the oracle at 240 digits: **the oracle never moved** (0 of the cases rechecked).
+
+**Result per family and function** (worst relative error as digits, `-log10`; "failed" is NaN, infinity, trap, hang, or a refused initialiser). `Double` for `MomentFit` was not completed (see below).
+
+| Family | Function | Decimal cases | failed | digits | Double cases | failed | digits |
+|---|---|---:|---:|---:|---:|---:|---:|
+| Cauchy | pdf | 500 | 0 | 32.78 | 437 | 0 | 15.3 |
+| Cauchy | cdf | 500 | 0 | 9.0 | 437 | 0 | 0.0 |
+| Cauchy | quantile | 500 | 0 | 32.17 | 437 | 0 | 14.56 |
+| Laplace | pdf | 500 | 0 | 31.59 | 430 | 0 | 14.04 |
+| Laplace | cdf | 500 | 0 | 31.59 | 430 | 0 | 14.03 |
+| Laplace | quantile | 500 | 0 | 32.78 | 430 | 0 | 15.2 |
+| Levy | pdf | 500 | 0 | 31.01 | 355 | 0 | 13.74 |
+| Levy | cdf | 500 | 0 | 31.66 | 355 | 0 | 14.23 |
+| Levy | quantile | 500 | 0 | 30.69 | 425 | 2 | -0.002611 |
+| Burr12 | pdf | 469 | 0 | 29.97 | 393 | 0 | 12.58 |
+| Burr12 | cdf | 500 | 0 | 7.658 | 426 | 0 | 0.0 |
+| Burr12 | quantile | 500 | 0 | 29.79 | 426 | 13 | 13.12 |
+| Dagum | pdf | 466 | 0 | 29.96 | 395 | 0 | 12.29 |
+| Dagum | cdf | 500 | 0 | 29.94 | 436 | 0 | 12.29 |
+| Dagum | quantile | 500 | 0 | 31.08 | 436 | 0 | 13.63 |
+| LogLogistic | pdf | 471 | 0 | 31.11 | 403 | 0 | 13.28 |
+| LogLogistic | cdf | 500 | 0 | 31.7 | 435 | 0 | 13.97 |
+| LogLogistic | quantile | 500 | 0 | 30.92 | 435 | 0 | 13.54 |
+| Reciprocal | pdf | 500 | 0 | 28.09 | 453 | 0 | 0.0 |
+| Reciprocal | cdf | 500 | 0 | 7.267 | 453 | 0 | 0.3872 |
+| Reciprocal | quantile | 500 | 0 | 32.04 | 453 | 0 | 14.34 |
+| Pareto2 | pdf | 500 | 0 | 30.41 | 426 | 0 | 13.43 |
+| Pareto2 | cdf | 500 | 0 | 33.01 | 426 | 0 | 15.56 |
+| Pareto2 | quantile | 500 | 0 | 30.63 | 426 | 0 | 13.85 |
+| MaxExtreme | pdf | 500 | 0 | 31.02 | 435 | 0 | 13.44 |
+| MaxExtreme | cdf | 500 | 0 | 31.0 | 435 | 0 | 13.46 |
+| MaxExtreme | quantile | 500 | 0 | 31.77 | 435 | 0 | 14.37 |
+| MinExtreme | pdf | 500 | 0 | 30.97 | 439 | 0 | 13.69 |
+| MinExtreme | cdf | 500 | 0 | 26.9 | 439 | 0 | 0.0 |
+| MinExtreme | quantile | 500 | 0 | 30.71 | 439 | 0 | 14.82 |
+| Frechet | pdf | 500 | 0 | 30.38 | 428 | 0 | 12.59 |
+| Frechet | cdf | 500 | 0 | 30.36 | 434 | 0 | 12.58 |
+| Frechet | quantile | 500 | 0 | 30.59 | 434 | 0 | 13.25 |
+| InverseGaussian | pdf | 500 | 0 | 31.25 | 441 | 0 | 13.77 |
+| InverseGaussian | cdf | 500 | 0 | 28.71 | 441 | 0 | 10.89 |
+| InverseGaussian | quantile | 500 | 0 | 10.67 | 441 | 0 | 1.711 |
+| JohnsonSB | pdf | 477 | 0 | 1.399 | 391 | 0 | 0.0 |
+| JohnsonSB | cdf | 492 | 0 | 6.308 | 420 | 0 | 4.277 |
+| JohnsonSB | quantile | 500 | 0 | 31.24 | 434 | 0 | 12.96 |
+| JohnsonSU | pdf | 500 | 0 | 31.08 | 437 | 0 | 13.62 |
+| JohnsonSU | cdf | 500 | 0 | 31.01 | 437 | 0 | 13.54 |
+| JohnsonSU | quantile | 500 | 0 | 30.99 | 437 | 0 | 13.58 |
+| FatigueLife | pdf | 500 | 0 | 30.28 | 437 | 0 | 13.21 |
+| FatigueLife | cdf | 500 | 0 | 30.27 | 437 | 0 | 13.23 |
+| FatigueLife | quantile | 500 | 0 | 30.12 | 437 | 0 | 13.33 |
+| Erf | pdf | 500 | 0 | 31.23 | 435 | 0 | 13.77 |
+| Erf | cdf | 500 | 0 | 31.26 | 435 | 0 | 13.72 |
+| Erf | quantile | 500 | 0 | 32.92 | 435 | 0 | 15.27 |
+| Erlang | pdf | 500 | 0 | 29.02 | 439 | 0 | 11.53 |
+| Erlang | cdf | 500 | 0 | 28.99 | 439 | 0 | 11.67 |
+| Erlang | quantile | 500 | 0 | 30.8 | 439 | 0 | 13.2 |
+| Pearson5 | pdf | 500 | 0 | 29.97 | 360 | 0 | 12.5 |
+| Pearson5 | cdf | 500 | 0 | 29.96 | 360 | 0 | 12.45 |
+| Pearson5 | quantile | 500 | 0 | 31.01 | 360 | 78 | 2.027 |
+| Pearson6 | pdf | 473 | 0 | 29.93 | 418 | 0 | 0.386 |
+| Pearson6 | cdf | 473 | 0 | 29.93 | 418 | 0 | 1.582 |
+| Pearson6 | quantile | 473 | 27 | 8.715 | 417 | 19 | 5.578 |
+| BetaGeneralised | pdf | 442 | 0 | 3.836 | 385 | 5 | 5.648 |
+| BetaGeneralised | cdf | 500 | 0 | 11.88 | 437 | 0 | 0.8952 |
+| BetaGeneralised | quantile | 442 | 0 | 28.84 | 384 | 0 | 11.15 |
+| BetaSubjective | pdf | 500 | 0 | 12.62 | 427 | 0 | 3.406 |
+| BetaSubjective | cdf | 500 | 0 | 29.59 | 427 | 0 | 12.62 |
+| BetaSubjective | quantile | 500 | 0 | 30.15 | 416 | 0 | 13.32 |
+| Myerson | pdf | 500 | 0 | 23.55 | 422 | 0 | 7.578 |
+| Myerson | cdf | 500 | 0 | 23.42 | 422 | 0 | 7.45 |
+| Myerson | quantile | 500 | 0 | 31.19 | 422 | 0 | 11.18 |
+| ChiSquared | pdf | 500 | 0 | 27.51 | 429 | 0 | 10.09 |
+| ChiSquared | cdf | 500 | 0 | 27.58 | 429 | 0 | 10.03 |
+| ChiSquared | quantile | 500 | 0 | 29.91 | 429 | 8 | 12.39 |
+| F | pdf | 500 | 0 | 27.15 | 443 | 0 | 9.67 |
+| F | cdf | 500 | 0 | 17.22 | 443 | 0 | 8.889 |
+| F | quantile | 500 | 0 | 29.57 | 443 | 0 | 11.79 |
+| T | pdf | 500 | 0 | 27.04 | 434 | 0 | 8.961 |
+| T | cdf | 500 | 0 | 26.64 | 434 | 0 | 8.797 |
+| T | quantile | 500 | 0 | 25.03 | 434 | 0 | 6.862 |
+| StudentT | pdf | 500 | 0 | 27.03 | 435 | 0 | 8.943 |
+| StudentT | cdf | 500 | 0 | 26.43 | 435 | 0 | 8.984 |
+| StudentT | quantile | 500 | 0 | 24.96 | 435 | 5 | 7.635 |
+| Normal | pdf | 500 | 0 | 31.33 | 438 | 0 | 13.82 |
+| Normal | cdf | 500 | 0 | 31.38 | 438 | 0 | 13.59 |
+| Normal | quantile | 500 | 0 | 31.8 | 438 | 0 | 13.9 |
+| LogNormal | pdf | 500 | 0 | 27.12 | 444 | 0 | 9.683 |
+| LogNormal | cdf | 500 | 0 | 27.09 | 444 | 0 | 9.687 |
+| LogNormal | quantile | 500 | 0 | 31.68 | 444 | 0 | 13.94 |
+| Exponential | pdf | 500 | 0 | 32.31 | 446 | 0 | 14.46 |
+| Exponential | cdf | 500 | 0 | 33.38 | 446 | 0 | 15.84 |
+| Exponential | quantile | 500 | 0 | 33.14 | 446 | 0 | 15.74 |
+| Gamma | pdf | 500 | 0 | 28.94 | 449 | 0 | 10.87 |
+| Gamma | cdf | 500 | 0 | 28.92 | 449 | 0 | 10.88 |
+| Gamma | quantile | 500 | 0 | 30.64 | 449 | 2 | 13.09 |
+| Beta | pdf | 477 | 0 | 28.91 | 417 | 0 | 11.35 |
+| Beta | cdf | 500 | 0 | 28.93 | 436 | 0 | 11.36 |
+| Beta | quantile | 477 | 0 | 30.37 | 417 | 0 | -66.56 |
+| Weibull | pdf | 500 | 0 | 30.13 | 446 | 0 | 12.68 |
+| Weibull | cdf | 500 | 0 | 32.19 | 446 | 0 | 14.36 |
+| Weibull | quantile | 500 | 0 | 31.59 | 446 | 0 | 13.46 |
+| Uniform | pdf | 500 | 0 | 33.32 | 433 | 0 | 15.79 |
+| Uniform | cdf | 500 | 0 | 33.29 | 433 | 0 | 15.72 |
+| Uniform | quantile | 500 | 0 | 31.02 | 433 | 0 | 13.66 |
+| Triangular | pdf | 500 | 0 | 33.05 | 423 | 0 | 15.56 |
+| Triangular | cdf | 500 | 0 | 33.01 | 423 | 0 | 15.43 |
+| Triangular | quantile | 500 | 0 | 31.01 | 423 | 0 | 14.2 |
+| Pareto | pdf | 500 | 0 | 30.7 | 440 | 0 | 13.47 |
+| Pareto | cdf | 500 | 0 | 32.94 | 440 | 0 | 15.53 |
+| Pareto | quantile | 500 | 0 | 31.14 | 440 | 0 | 13.62 |
+| Pert | pdf | 500 | 0 | 11.74 | 452 | 0 | 6.214 |
+| Pert | cdf | 500 | 0 | 30.59 | 452 | 0 | 12.63 |
+| Pert | quantile | 500 | 0 | 30.26 | 441 | 0 | 13.12 |
+| Rayleigh | pdf | 500 | 0 | 31.46 | 440 | 0 | 14.04 |
+| Rayleigh | cdf | 500 | 0 | 32.95 | 440 | 0 | 15.57 |
+| Rayleigh | quantile | 500 | 0 | 33.15 | 440 | 0 | 15.75 |
+| Logistic | pdf | 500 | 0 | 31.4 | 434 | 0 | 13.95 |
+| Logistic | cdf | 500 | 0 | 31.57 | 434 | 0 | 13.95 |
+| Logistic | quantile | 500 | 0 | 32.09 | 434 | 0 | 14.02 |
+| HypSecant | pdf | 500 | 0 | 31.54 | 442 | 0 | 13.92 |
+| HypSecant | cdf | 500 | 0 | 31.53 | 442 | 0 | 13.91 |
+| HypSecant | quantile | 500 | 0 | 10.22 | 442 | 0 | 1.844 |
+| Kumaraswamy | pdf | 450 | 0 | 0.5987 | 376 | 1 | 1.631 |
+| Kumaraswamy | cdf | 500 | 0 | 8.43 | 433 | 0 | 1.085 |
+| Kumaraswamy | quantile | 500 | 0 | 10.45 | 435 | 0 | -0.9262 |
+| DoubleTriangular | pdf | 500 | 0 | 32.85 | 448 | 0 | 15.29 |
+| DoubleTriangular | cdf | 500 | 0 | 31.63 | 448 | 0 | 13.75 |
+| DoubleTriangular | quantile | 500 | 0 | 31.95 | 448 | 0 | 13.7 |
+| Cumul | pdf | 500 | 0 | 33.12 | 431 | 0 | 15.66 |
+| Cumul | cdf | 500 | 0 | 32.99 | 431 | 0 | 15.59 |
+| Cumul | quantile | 500 | 0 | 31.69 | 431 | 0 | 14.93 |
+| General | pdf | 500 | 0 | 21.63 | 443 | 0 | 8.255 |
+| General | cdf | 500 | 0 | 32.8 | 443 | 0 | 15.25 |
+| General | quantile | 500 | 0 | 21.03 | 432 | 0 | 7.196 |
+| Histogram | pdf | 500 | 0 | 30.4 | 434 | 0 | 13.01 |
+| Histogram | cdf | 500 | 0 | 32.38 | 434 | 0 | 7.918 |
+| Histogram | quantile | 500 | 0 | 31.58 | 434 | 0 | 14.03 |
+| Metalog | pdf | 420 | 0 | 0.936 | 354 | 0 | 0.0 |
+| Metalog | cdf | 420 | 0 | 3.853 | 355 | 0 | 0.0 |
+| Metalog | quantile | 500 | 0 | 30.23 | 430 | 9 | 12.91 |
+| MomentFit | pdf | 470 | 10 | 27.17 | - | - | - |
+| MomentFit | cdf | 470 | 10 | 27.21 | - | - | - |
+| MomentFit | quantile | 470 | 10 | 29.01 | - | - | - |
+| Poisson | pmf | 500 | 0 | 27.98 | 451 | 0 | 10.46 |
+| Poisson | cdf | 500 | 0 | 28.34 | 451 | 0 | 10.63 |
+| Poisson | quantile | 500 | 0 | exact | 451 | 0 | 0.1427 |
+| HyperGeometric | pmf | 500 | 0 | 28.6 | 435 | 0 | 10.66 |
+| HyperGeometric | cdf | 500 | 0 | 28.77 | 435 | 0 | 10.74 |
+| HyperGeometric | quantile | 500 | 0 | exact | 435 | 0 | 2.008 |
+| NegativeBinomial | pmf | 500 | 0 | 27.55 | 439 | 0 | 9.988 |
+| NegativeBinomial | cdf | 500 | 0 | 28.31 | 439 | 0 | 10.44 |
+| NegativeBinomial | quantile | 500 | 0 | 0.2103 | 439 | 0 | -0.6368 |
+| Logarithmic | pmf | 500 | 0 | 33.11 | 443 | 0 | 15.55 |
+| Logarithmic | cdf | 500 | 0 | 31.86 | 445 | 0 | 13.69 |
+| Logarithmic | quantile | 500 | 0 | exact | 445 | 0 | -4.398 |
+| Geometric | pmf | 500 | 0 | 31.74 | 431 | 0 | 14.36 |
+| Geometric | cdf | 500 | 0 | 33.38 | 431 | 0 | 15.82 |
+| Geometric | quantile | 500 | 0 | exact | 431 | 0 | exact |
+| Discrete | pmf | 500 | 0 | 32.87 | 444 | 0 | 15.17 |
+| Discrete | cdf | 500 | 0 | 32.88 | 444 | 0 | 15.19 |
+| Discrete | quantile | 500 | 0 | exact | 444 | 0 | exact |
+| DiscreteUniform | pmf | 500 | 0 | 33.48 | 424 | 0 | 16.01 |
+| DiscreteUniform | cdf | 500 | 0 | 33.48 | 424 | 0 | 15.83 |
+| DiscreteUniform | quantile | 500 | 0 | exact | 424 | 0 | exact |
+| CumulativeDiscrete | pmf | 500 | 0 | 34.06 | 441 | 0 | 15.99 |
+| CumulativeDiscrete | cdf | 500 | 0 | exact | 441 | 0 | exact |
+| CumulativeDiscrete | quantile | 500 | 0 | exact | 441 | 0 | exact |
+| NonCentralF | cdf | 500 | 0 | 23.38 | 425 | 10 | 10.76 |
+| NelsonSiegel | yield | 500 | 0 | 32.34 | 432 | 0 | 14.89 |
+| NelsonSiegel | forwardRate | 500 | 0 | 32.84 | 432 | 0 | 15.09 |
+| NelsonSiegel | price | 500 | 0 | 32.33 | 432 | 0 | 14.83 |
+
+
+How to read it: a figure near 33 to 34 in decimal (15 to 16 in `Double`) is correctly rounded work. Most of the worst rows are the same few causes, listed next.
+
+#### Defects found (decimal first, by severity)
+
+Each reproduces with `decimal-sweep family <Name> 20261212 100 <case>` (prints from that case on) and appears with its parameters in the output files above. Every relative error over 1e-25 was rechecked at 240 digits (the oracle did not move); a quantile has a second formula (closed form and residual) where the family has one. **Nothing in `Sources/` was changed.**
+
+*Wrong answers.*
+
+1. `DistributionNegativeBinomial.quantile`, upper tail: `successes=1 p=0.00295500`, probability `0.9999999999999999999999992` returns 7195; the answer is 18748 (`F(7195) = 1 - 5.6e-10`, by the closed form `1 - (1-p)^(k+1)`). Region 3 is wrong by up to 83,600 places, region 2 by up to 4. Case 393.
+2. `DistributionPearson6.quantile`, upper tail, `alpha` near 1: `beta=4.727185121937204679054700088836757 alpha1=0.8977727163537364140963524057601752 alpha2=0.8909423739103552096392626638956416`, probability `0.999999999999999999999993` returns `4.121139604293859379839e26`, the answer is `4.121139596351131845839e26` (1.9e-9 relative). Case 219.
+3. A bounded argument within about 1e-30 of the support's upper bound loses most digits in `DistributionKumaraswamy.pdf` (0.25 relative), `DistributionJohnsonSB.pdf` (0.04), the bounded `DistributionMetalog` pdf (0.12) and cdf (1.4e-4), `DistributionBetaGeneralised` pdf (1.5e-4) and cdf (1.3e-12), `DistributionBetaSubjective` and `DistributionPert` pdf (1e-13, 2e-12): the library forms `(x - min)/width` and then `1 - z`, so the distance to the bound, known to a full 34 digits, is rounded away. Computing `(max - x)/width` would keep it. Example: Kumaraswamy, `min=3.912524869876918865573553451501914 max=18.35949216098767805035464742905684 shape1=0.1921753073502919829583628846090335 shape2=0.2125377954816403010962782682196594`, `x=18.35949216098767805035464742905683`: the density is `1.34118596182830246647e24`, the library returns `1.679082441065900872388e24` (case 387). The same near the lower bound: the bounded metalog cdf (case 172).
+4. Small distribution functions from a difference near 1, lower tail: `DistributionCauchy.cdf` (`1/2 + atan(z)/pi`; 1e-9 relative, case 483: `location=358.568298884432316958211469245072 scale=30611.9`, `x=-9.744070404869581658046985716109314e+28`, the answer is `1.0e-25`, the library returns `1.000000001e-25`), `DistributionBurr12.cdf` (2.2e-8, case 124), `DistributionReciprocal.cdf` (5.4e-8, `log(x/min)` for `x/min` within 1e-24 of 1, case 369), `DistributionKumaraswamy.cdf` (3.7e-9), `DistributionJohnsonSB.cdf` (4.9e-7), `DistributionMinExtreme.cdf` (1.3e-27). `expMinusOne`, `onePlus`-style functions already in the library are the fix.
+5. `DistributionF.cdf` upper tail, `df1=2 df2=1`, probability `0.999999999999999994`: the answer is `0.999999999999999994`, the library returns `1.0` (6e-18; case 311).
+
+*Throws, NaN, infinity, refusal.*
+
+6. `DistributionPearson6.quantile` returns infinity where the answer is finite: `alpha1, alpha2` in `[0.05, 0.3)`, 27 of 100 cases, e.g. `beta=3.317141163301433190140868160101852 alpha1=0.1935780754665667793190669930609593 alpha2=0.05151083130548765222401481286829040` at probability `0.9999999992` (the answer is of the order of 1e176, inside the type's range). Case 301.
+7. `DistributionMomentFit.init` throws for valid moments close to the normal: `mean=13.92781216360058120612506398598256 standardDeviation=6.814178614753476426630769425370137 skewness=0.03301144851092196690306407959846821 kurtosis=3.001969694599281223460762451914977` (10 of the 100 cases of region 3, which draws skewness within 0.05 and kurtosis within 0.05 of 3). Cases 340 to 349.
+8. `DistributionNegativeBinomial.quantile` is slow rather than wrong in the same tails (a linear search): the 500 cases take about 25 minutes, and case 320 (`successes=3 p=0.000194916`, probability `0.99999999991`) ran past 300 seconds in a loaded run, which the sweep records as HUNG and skips.
+
+*Lost accuracy (digits, decimal; the best a 34-digit type can do is 33 to 34).*
+
+9. Upper-tail quantiles of `DistributionHypSecant` (6.0e-11: `tan(pi p / 2)` with `p` near 1), `DistributionInverseGaussian` (2.1e-11) and `DistributionKumaraswamy` (3.5e-11) at probability `1 - 1e-25`.
+10. `DistributionGeneral` pdf 2.3e-22 and quantile 9.4e-22 in the upper tail; `DistributionStudentT` and `DistributionT` quantile 1.1e-25 and 9.2e-26 at 1e5 or more degrees of freedom; `DistributionMyerson` 2.8e-24 and 3.8e-24; `nonCentralFCDF` 4.2e-24; and 1e-27 to 1e-29 for the chi-squared, F, T, Student t, log-normal, gamma, beta, Erlang, Poisson, hypergeometric and negative binomial at extreme shapes (the incomplete beta and gamma prefactor, known).
+11. In `Double` the same families lose far more, because a `Double` cannot hold `1 - 1e-15`'s complement and because the same cancellations have 16 digits to lose: see the `Double` columns (a distribution function of 1.0 where the answer is 0.99999999999999 shows as relative error 1, e.g. Cauchy, Burr XII, Min extreme, Metalog). Beta's `Double` quantile in the region of shapes near 0.02 is a denormal where the answer, 1e-390, is below `Double`'s range; that is a range limit, not a defect.
+
+#### Excluded, skipped and unresolved (every one counted in the output)
+
+- **Arguments that round onto a support boundary** (the quantile of a tail probability, printed to 34 digits, is the boundary itself): where the value there is infinite or undefined (a beta density at 1 with a shape below 1), the case is excluded and counted under "excl": 416 function-cases in the decimal run. For the bounded metalog the argument is excluded when it equals the bound exactly.
+- **Quantiles within 1e-120 of a boundary or location** (Burr XII, Dagum, log-logistic, Kumaraswamy, JohnsonSB and others at shapes near 0.05 in the far tail) cannot have their residual resolved at 120 digits; if the closed form agrees with the executable to 40 digits it is accepted and counted (165 in the decimal run), otherwise the quantile is solved again at 600 digits. Six cases (Beta and BetaGeneralised, shapes near 0.2, probability `1 - 1e-10`) are still unresolved and are anomalies.
+- **MomentFit's independent shape solve** exceeded 900 seconds for one parameter set (six cases of each function, decimal); those are anomalies, not defects.
+- **A probability that rounds to 1 in `Double`** is skipped; **an exact value below the type's smallest normal number** is counted as underflow.
+- **`Double` for `MomentFit`** was not completed: the oracle's solve outran the session.
+- The multivariate types are not swept.
+
+#### What was not verified
+
+The oracle for the families new to the sweep (normal through geometric) is textbook formulas written for this sweep, checked only by the 240-digit recompute and, for quantiles, the residual; no second implementation (scipy, Boost) was run against them. The 240-digit recompute changes precision, not formula. The continued fraction for the incomplete beta is checked against mpmath at seven points, not everywhere. The Nelson-Siegel price discounts each coupon at its exact `i/m`, where the library rounds `i/m` to the type; the difference is about one ulp and is inside the figures. Nothing here says whether a given loss is worth fixing.
