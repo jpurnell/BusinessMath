@@ -591,6 +591,218 @@ A `Double` call is a millisecond and a decimal call only 1.7 times that, which s
 
 The +4 to +8% on the kernels is not the tolerance (the same loop, the same count in `Double`) but the per-call work of the new cap; a first version computed the cap with logarithms and a search and cost 17%, so the cap is a comparison for shapes up to 100. The beta inverse's forward function is itself 4% slower in decimal, and the rest of its +17% is not decomposed; the gamma inverse is faster in decimal and the reason was not looked into. No iteration counts are reported: the solvers' loops are private, and exposing a count would change a signature.
 
+### Algorithms that are limited whatever the type: measured before the fix (2026-12-09)
+
+A second survey by reading found seven algorithms whose accuracy is set by something other than the type: the inverse
+normal CDF (Acklam plus one Halley step), the non-central t (a 2,000-point rectangle rule, and a normal approximation above 200
+degrees of freedom), the non-central chi-squared (a normal approximation above `lambda = 100`), `hypergeometric` (computed in
+`Double` whatever `T` is), `binomialPMF` (an `Int` coefficient), `inverseRegularizedIncompleteBeta` in `Double`, and the 0.001 clamp
+in yield to maturity. This section is the measurement, **before any of them is changed**. **Command:**
+`Scripts/reference-fixtures/sweep_decimal_distributions.py` (no arguments; `--double` for `Double`; `mpmath==1.4.1`; a Swift 6.4 toolchain
+first on `PATH`). The arguments come from `decimal-sweep sweep <name> 20261212 <count>` (`Sources/DecimalSweep/DistributionCases.swift`;
+every function draws a stream of its own, so no earlier table moves), and the script draws nothing.
+
+Oracles. `inverseNormal`: the root of `ln Phi(z) - ln q` by Newton's method at 120 digits (`q` the smaller tail; the `1 - p` of an upper
+tail is exact), started from the answer and checked (`Phi/q - 1` under 1e-100). `nonCentralChi2`: the defining Poisson mixture of
+central CDFs, `P` anchored by mpmath's `gammainc` at the top of the window and recurred down by the exact (all-positive) step; the first
+case of each large-`lambda` region is also summed by direct `gammainc` at every `j` and must agree to 1e-100. `nonCentralT`: the AS 243 series
+(Lenth 1989; the series Boost and R use) at 250 digits, `I` anchored by `betainc`. Because neither non-central function is in mpmath,
+`crosscheck_noncentral.py` (draws nothing; the sweep's own first cases of each region) compares the oracle with **a second source**: for
+chi-squared the integral of the non-central density (a Bessel function) by quadrature at 30 digits, for t the defining expectation
+`E[Phi(t sqrt(2w/nu) - delta)]` over the Gamma(nu/2) density by quadrature at 30 digits, and with scipy 1.18.1's `ncx2.cdf` and `nct.cdf` (`pip install
+scipy`; 25 comparisons, 11 chi-squared and 14 t). The quadrature agrees to 1e-32 (1e-80 for a tiny value; it is a 30-digit
+computation) and scipy to 1e-14 absolute, 0 comparisons failing their bound. `hypergeometric`: `C(r, x) C(N - r, n - x) / C(N, n)` in exact integers. `binomial`: the exact
+`C(n, k)` times `p^k (1-p)^(n-k)` at 160 digits. The bond yields: the root of the exact price equation, as in the solver sweeps.
+
+BEFORE, `RealDecimal128`, worst over each region (relative error `|got - exact| / |exact|`; "abs" is the worst absolute error;
+"failed" counts a throw, a NaN or a process that died):
+
+```
+decimal-sweep seed 20261212; reference mpmath 1.4.1 at 120+ digits
+
+inverseNormal (600 cases)
+region                                                                   cases failed uflow  worst ulp  worst rel  digits  worst abs  tail rel
+central, p in [0.001, 0.999)                                               100      0     0    2.42e+6   1.48e-27   26.83   2.42e-27       0.0
+beside the median, p = 1/2 +- d e-k, k 3 to 30                             100      0     0  8.485e+24    1.13e-9   8.948   2.61e-33       0.0
+lower tail, p = d e-k, k 3 to 30                                           100      0     0   2.812e+9   1.98e-24    23.7   2.24e-23       0.0
+upper tail, p = 1 - d e-k, k 3 to 30                                       100      0     0   3.018e+9    2.0e-24    23.7   2.27e-23       0.0
+deep lower tail, p = d e-k, k 31 to 300                                    100      0     0  5.378e+11   1.56e-22   21.81   5.38e-21       0.0
+past Double's range, p = d e-k, k 301 to 3000                              100      0     0  1.942e+23   1.38e-10    9.86    1.62e-8       0.0
+all regions                                                                600      0     0  8.485e+24    1.13e-9   8.948    1.62e-8       0.0
+
+nonCentralChi2 (600 cases)
+region                                                                   cases failed uflow  worst ulp  worst rel  digits  worst abs  tail rel
+lambda in [0.1, 100), df 1 to 50, x within 3 sd of the mean                100      0     0  3.714e+18    3.8e-16   15.42   3.71e-16  5.79e-14
+lambda in [100, 1000) (was a normal approximation), df 1 to 100, +-4 sd    100      0     0  8.094e+34       19.5  -1.291     0.0148     0.644
+lambda in [1000, 10000), df 1 to 100, +-4 sd                               100      0     0  3.868e+33       1.16 -0.0655     0.0038     0.386
+left tail: lambda in [1, 200), df 1 to 30, x = 0.02 to 0.3 of the mean     100      0     0  2.791e+52   1.74e+19  -19.24    1.73e-5       0.0
+right tail: lambda in [1, 200), df 1 to 30, x = 2 to 6 means               100      0     0  1.614e+27    1.61e-7   6.792    1.61e-7   1.58e+4
+df in [200, 2000), lambda in [1, 500), +-4 sd                              100      0     0  1.082e+34       2.33 -0.3673     0.0082      0.66
+all regions                                                                600      0     0  2.791e+52   1.74e+19  -19.24     0.0148   1.58e+4
+
+nonCentralT (700 cases)
+region                                                                   cases failed uflow  worst ulp  worst rel  digits  worst abs  tail rel
+df 1 to 30, delta in [-3, 3), t in [-8, 8)                                 100      0     0  4.659e+33       0.66  0.1804     0.0507     521.0
+df 30 to 200, delta in [-10, 10), t in [-12, 12)                           100      0     0  9.996e+23   1.39e-10   9.856    1.0e-10   5.76e+6
+df 201 to 2000 (was a normal approximation), delta in [-10, 10), t in [-   100      0     0  3.409e+34       5.96 -0.7755    0.00365      9.36
+large delta in [10, 40), df 5 to 100, t = 0.5 to 1.5 delta                 100      0     0  7.665e+33      0.767  0.1153    7.16e-7   1.73e-6
+left tail, same sign: delta in [-5, 0), df 2 to 100, t in [-12, -2)        100      0     0  6.342e+31      0.034   1.469    0.00275  9.87e-11
+left tail, opposite sign: delta in [0.5, 5), df 2 to 100, t in [-8, -1)    100      0     0  5.471e+32      0.417    0.38   0.000172       0.0
+df 2000 to 20000, delta in [-5, 5), t in [-8, 8)                           100      0     0  1.339e+33      0.221  0.6557   0.000374     0.114
+all regions                                                                700      0     0  3.409e+34       5.96 -0.7755     0.0507   5.76e+6
+
+hypergeometric (500 cases)
+region                                                                   cases failed uflow  worst ulp  worst rel  digits  worst abs  tail rel
+population 5 to 60                                                         100      0     0  1.961e+20   4.46e-14   13.35   1.73e-14       0.0
+population 100 to 2000                                                     100      0     0  1.914e+22   2.61e-12   11.58   5.55e-13       0.0
+population 10^4 to 10^5, x within 4 sd of the mean                         100      0     0  1.218e+24   2.98e-10   9.526    4.3e-12       0.0
+end of the support (tiny probabilities), population 100 to 3000            100      0     0  7.736e+33        1.0     0.0   1.06e-17       0.0
+population 10^5 to 10^6, x within 4 sd of the mean                         100      0     0   1.64e+25    3.78e-9   8.423   8.05e-12       0.0
+all regions                                                                500      0     0  7.736e+33        1.0     0.0   8.05e-12       0.0
+
+binomial (500 cases)
+region                                                                   cases failed uflow  worst ulp  worst rel  digits  worst abs  tail rel
+n 1 to 60, p uniform (the Int coefficient fits)                            100      0     0      4.832   6.08e-34   33.22   1.39e-34       0.0
+n 61 to 1000, p uniform (the Int coefficient overflows)                      6     94     0      5.038   6.26e-34    33.2   1.01e-37       0.0
+    94 cases TRAPPED (the process died evaluating them)
+n 1000 to 10^5, k within 4 sd of n p                                         0    100     0        0.0        0.0   exact        0.0       0.0
+    100 cases TRAPPED (the process died evaluating them)
+tail: n 100 to 10^5, k 0 to 20, p in [0.001, 0.5)                           11     81     8      277.5   6.91e-32   31.16   6.48e-49       0.0
+    81 cases TRAPPED (the process died evaluating them)
+small p = d e-k, k 3 to 15, n 100 to 10^5, k near n p                       83     17     0     0.7027   3.95e-34    33.4   5.31e-35       0.0
+    17 cases TRAPPED (the process died evaluating them)
+all regions                                                                200    292     8      277.5   6.91e-32   31.16   1.39e-34       0.0
+
+bondYieldNegative (300 cases)
+region                                                                   cases failed uflow  worst ulp  worst rel  digits  worst abs  tail rel
+yield in [-0.02, -0.0005), 2 to 30 years                                     0    100     0        0.0        0.0   exact        0.0       0.0
+straddling zero: yield in [-0.005, 0.005), 5 to 30 years                    49     51     0   3.642e+4   6.09e-30   29.22   5.86e-33       0.0
+deeply negative: yield in [-0.3, -0.02), 2 to 15 years                       0    100     0        0.0        0.0   exact        0.0       0.0
+all regions                                                                 49    251     0   3.642e+4   6.09e-30   29.22   5.86e-33       0.0
+
+amortizingYieldNegative (300 cases)
+region                                                                   cases failed uflow  worst ulp  worst rel  digits  worst abs  tail rel
+yield in [-0.02, -0.0005), 2 to 30 years                                     0    100     0        0.0        0.0   exact        0.0       0.0
+straddling zero: yield in [-0.005, 0.005), 5 to 30 years                    55     45     0     4420.0   3.35e-30   29.48    5.9e-34       0.0
+deeply negative: yield in [-0.3, -0.02), 2 to 15 years                       0    100     0        0.0        0.0   exact        0.0       0.0
+all regions                                                                 55    245     0     4420.0   3.35e-30   29.48    5.9e-34       0.0
+
+anomalies: 0
+```
+
+**What this says, and where the survey was wrong.** (The survey was by reading; every claim below is measured.)
+
+- `inverseNormalCDF` is **worse than "about 27 digits at best"**: 26.8 digits in the middle of the range, 23.7 in the tails, 21.8 down to p = 1e-300, 9.9 beyond
+  Double's range (p = 1e-301 to 1e-3000, where the seed's 1e-9 is all that is left), and **8.9 digits next to the median**
+  (p = 1/2 +- 1e-k): the residual `erfc(-z/sqrt 2)/2 - p` subtracts two numbers near 1/2 and keeps the absolute error of one, which is a large fraction of a `z` of 1e-15.
+- `nonCentralChiSquaredCDF` is 15.4 digits for `lambda < 100` (a `2^-50` tolerance and 500 terms whatever the type), and **wrong in the first digit** above it:
+  the normal approximation's relative error is 19.5 (an absolute error of 0.015) for `lambda` in 100 to 1,000, 1.2 for 1,000 to 10,000, and in the left tail,
+  where the exact value is far below the normal's, 1e19. The right tail's complement `1 - P` is out by a factor of 1.6e4.
+- `nonCentralTCDF` is **0.18 digits worst** (a relative error of 0.66) for 1 to 30 degrees of freedom, where the rectangle rule's fixed
+  interval and 2,000 points mean nothing to a 34-digit type; 9.9 digits for 30 to 200; and wrong in the first digit above 200 degrees of freedom (the normal approximation,
+  relative error 6.0, absolute 0.004). The survey's description was right; the severity was larger than a fixed tolerance suggests.
+- `hypergeometric` in decimal is 13.4 digits for a population of 5 to 60 and falls to 8.4 for 1e5 to 1e6, because the log-factorials are formed in `Double`; and where the
+  true probability is below 1e-308 (population 100 to 3,000, `x` at the end of the support) it returns **exactly 0**, a relative error of 1 (the survey said "computed in `Double`"; it did not say the result flushes to zero).
+- `binomialPMF` **does not overflow silently: it traps.** `combination` multiplies an `Int` unchecked, and Swift traps on `Int` overflow in release as well as debug,
+  so the process dies (signal 5, exit status 133). 292 of the 500 cases (`n` from 61) killed the process, in both types; the oracle script isolates them one at a time (`decimal-sweep sweep ... <index>`). Where it does return, it is exact (33.2 digits). The brief's wording ("overflow silently") was wrong; the defect is a crash, which is better than a wrong number and worse than an answer.
+- `bondYield` and `amortizingYield` at a **negative yield fail on 251 and 245 of 300** cases (both types): the Newton step is moved to +0.001 and the iteration
+  cannot reach a root below zero, so it throws `failedToConverge`. None of the 200 cases in the two wholly negative regions passes; the 49 and 55 that do are all in the region that straddles zero (presumably those priced at a positive yield; not checked case by case) and are 29.2 and 29.5 digits there, the figure of the previous task. In `Double`, 11.9 and 12.4.
+
+BEFORE, `Double`, the same draws (`sweep_decimal_distributions.py --double`; each argument the nearest `Double`; "skipped" is a probability
+that rounds to 0, to 1/2 or to 1 in `Double`):
+
+```
+decimal-sweep seed 20261212; reference mpmath 1.4.1 at 120+ digits
+(Double: ulps are of the result's binary exponent, 2^-52 relative; arguments are the nearest Doubles)
+
+inverseNormalDouble (600 cases)
+region                                                                   cases failed uflow  worst ulp  worst rel  digits  worst abs  tail rel
+central, p in [0.001, 0.999)                                               100      0     0      4.114   8.62e-16   15.06   3.73e-16       0.0
+beside the median, p = 1/2 +- d e-k, k 3 to 30                              46      0     0   1.009e+7    1.13e-9   8.948   6.38e-17       0.0
+lower tail, p = d e-k, k 3 to 30                                           100      0     0      1.569   2.03e-16   15.69   1.86e-15       0.0
+upper tail, p = 1 - d e-k, k 3 to 30                                        54      0     0      1.519   1.97e-16   15.71   1.25e-15       0.0
+    46 cases skipped: the probability is outside (0, 1) in Double
+deep lower tail, p = d e-k, k 31 to 300                                    100      0     0      1.472   2.41e-16   15.62   7.91e-15       0.0
+past Double's range, p = d e-k, k 301 to 3000                                1      0     0     0.2262   4.33e-17   16.36   1.61e-15       0.0
+    99 cases skipped: the probability is outside (0, 1) in Double
+all regions                                                                401      0     0   1.009e+7    1.13e-9   8.948   7.91e-15       0.0
+
+nonCentralChi2Double (600 cases)
+region                                                                   cases failed uflow  worst ulp  worst rel  digits  worst abs  tail rel
+lambda in [0.1, 100), df 1 to 50, x within 3 sd of the mean                100      0     0      129.8   1.94e-14   13.71   1.06e-14  2.48e-12
+lambda in [100, 1000) (was a normal approximation), df 1 to 100, +-4 sd    100      0     0  9.556e+16       19.5  -1.291     0.0148     0.644
+lambda in [1000, 10000), df 1 to 100, +-4 sd                               100      0     0  8.802e+15       1.16 -0.0655     0.0038     0.386
+left tail: lambda in [1, 200), df 1 to 30, x = 0.02 to 0.3 of the mean     100      0     0  1.275e+35   1.74e+19  -19.24    1.73e-5       0.0
+right tail: lambda in [1, 200), df 1 to 30, x = 2 to 6 means               100      0     0   1.454e+9    1.61e-7   6.792    1.61e-7       1.0
+df in [200, 2000), lambda in [1, 500), +-4 sd                              100      0     0  1.597e+16       2.33 -0.3673     0.0082      0.66
+all regions                                                                600      0     0  1.275e+35   1.74e+19  -19.24     0.0148       1.0
+
+nonCentralTDouble (700 cases)
+region                                                                   cases failed uflow  worst ulp  worst rel  digits  worst abs  tail rel
+df 1 to 30, delta in [-3, 3), t in [-8, 8)                                 100      0     0  5.372e+15       0.66  0.1804     0.0507     469.0
+df 30 to 200, delta in [-10, 10), t in [-12, 12)                           100      0     0   9.004e+5   1.39e-10   9.856    1.0e-10   4.83e-5
+df 201 to 2000 (was a normal approximation), delta in [-10, 10), t in [-   100      0     0  5.225e+16       5.96 -0.7755    0.00365     0.658
+large delta in [10, 40), df 5 to 100, t = 0.5 to 1.5 delta                 100      0     0  4.975e+15      0.767  0.1153    7.16e-7   1.73e-6
+left tail, same sign: delta in [-5, 0), df 2 to 100, t in [-12, -2)        100      0     0  2.925e+14      0.034   1.469    0.00275  9.87e-11
+left tail, opposite sign: delta in [0.5, 5), df 2 to 100, t in [-8, -1)    100      0     0  2.067e+15      0.417    0.38   0.000172       0.0
+df 2000 to 20000, delta in [-5, 5), t in [-8, 8)                           100      0     0  1.175e+15      0.221  0.6557   0.000374    0.0348
+all regions                                                                700      0     0  5.225e+16       5.96 -0.7755     0.0507     469.0
+
+hypergeometricDouble (500 cases)
+region                                                                   cases failed uflow  worst ulp  worst rel  digits  worst abs  tail rel
+population 5 to 60                                                         100      0     0      311.3   4.46e-14   13.35   1.73e-14       0.0
+population 100 to 2000                                                     100      0     0   1.831e+4   2.61e-12   11.58   5.55e-13       0.0
+population 10^4 to 10^5, x within 4 sd of the mean                         100      0     0    2.48e+6   2.98e-10   9.526    4.3e-12       0.0
+end of the support (tiny probabilities), population 100 to 3000             88      0    12   4.175e+4   5.18e-12   11.29   1.06e-17       0.0
+population 10^5 to 10^6, x within 4 sd of the mean                         100      0     0   3.159e+7    3.78e-9   8.423   8.05e-12       0.0
+all regions                                                                488      0    12   3.159e+7    3.78e-9   8.423   8.05e-12       0.0
+
+binomialDouble (500 cases)
+region                                                                   cases failed uflow  worst ulp  worst rel  digits  worst abs  tail rel
+n 1 to 60, p uniform (the Int coefficient fits)                            100      0     0      24.59   3.22e-15   14.49   3.41e-16       0.0
+n 61 to 1000, p uniform (the Int coefficient overflows)                      6     94     0      397.5   5.36e-14   13.27   7.49e-20       0.0
+    94 cases TRAPPED (the process died evaluating them)
+n 1000 to 10^5, k within 4 sd of n p                                         0    100     0        0.0        0.0   exact        0.0       0.0
+    100 cases TRAPPED (the process died evaluating them)
+tail: n 100 to 10^5, k 0 to 20, p in [0.001, 0.5)                            2     81    17      484.4   8.06e-14   13.09   4.14e-34       0.0
+    81 cases TRAPPED (the process died evaluating them)
+small p = d e-k, k 3 to 15, n 100 to 10^5, k near n p                       83     17     0   3.851e+4   4.28e-12   11.37   4.28e-12       0.0
+    17 cases TRAPPED (the process died evaluating them)
+all regions                                                                191    292    17   3.851e+4   4.28e-12   11.37   4.28e-12       0.0
+
+bondYieldNegativeDouble (300 cases)
+region                                                                   cases failed uflow  worst ulp  worst rel  digits  worst abs  tail rel
+yield in [-0.02, -0.0005), 2 to 30 years                                     0    100     0        0.0        0.0   exact        0.0       0.0
+straddling zero: yield in [-0.005, 0.005), 5 to 30 years                    49     51     0    1.06e+4   1.21e-12   11.92   1.15e-15       0.0
+deeply negative: yield in [-0.3, -0.02), 2 to 15 years                       0    100     0        0.0        0.0   exact        0.0       0.0
+all regions                                                                 49    251     0    1.06e+4   1.21e-12   11.92   1.15e-15       0.0
+
+amortizingYieldNegativeDouble (300 cases)
+region                                                                   cases failed uflow  worst ulp  worst rel  digits  worst abs  tail rel
+yield in [-0.02, -0.0005), 2 to 30 years                                     0    100     0        0.0        0.0   exact        0.0       0.0
+straddling zero: yield in [-0.005, 0.005), 5 to 30 years                    55     45     0     2087.0   4.29e-13   12.37   1.52e-16       0.0
+deeply negative: yield in [-0.3, -0.02), 2 to 15 years                       0    100     0        0.0        0.0   exact        0.0       0.0
+all regions                                                                 55    245     0     2087.0   4.29e-13   12.37   1.52e-16       0.0
+
+anomalies: 0
+```
+
+Speed, before (`decimal-sweep bench --only inverseNormal,nonCentralChi2,nonCentralT,hypergeometric,binomial`, release build, three runs; the minimum of the three runs' minimums, ns per call,
+loop overhead subtracted; the range over runs was under 2% for every row except `Double` hypergeometric (114.8 to 116.2)):
+
+| Operation | `Double` | `RealDecimal128` | Ratio |
+|---|---:|---:|---:|
+| `inverseNormalCDF`, p in 0.001 to 0.999 | 31.7 | 115,314 | 3,600x |
+| `nonCentralChiSquaredCDF`, df 10, x in 5 to 60, lambda in 1 to 40 | 55,430 | 8,524,478 | 154x |
+| `nonCentralTCDF`, df 20, t in -3 to 5, delta in 0 to 3 | 295,473 | 350,641,280 | 1,190x |
+| `hypergeometric`, N 1000, r 300, n 200, x 60 | 114.8 | 306.0 | 2.7x |
+| `binomialPMF`, n 60, k 25 (the largest size the old code can run) | 122.9 | 10,687 | 87x |
+
+(`binomialPMF` at n = 1000 has no BEFORE figure: the unfixed code traps.) The non-central t costs 0.35 s a call in decimal, which is also why the BEFORE sweep takes minutes.
+
+**Correction to "Solvers and special functions in decimal" above (the `Double` inverse beta).** That section reported one case (`p = 1 - 2.7e-14`, `a = 2.8`, `b = 0.61`) as "more than 1e-3 away from the root, silently". It was not. The root of `I_x(a, b) = p` there is `x = 1 - 4.0e-25`; the nearest `Double` is `1.0`, which is what the function returned, and the next `Double` below is `1 - 1.1e-16`. The previous oracle required the answer to lie strictly inside (0, 1) to start Newton's method and
+called anything else "no trustworthy oracle value", and a wrong answer and an oracle that could not start looked the same. `sweep_decimal_solvers.py` now solves for the complement `1 - x` when `p > 1/2` and no longer requires the root to lie near the answer (a root of a monotone function with a residual under 1e-100 `p` is the root, wherever the iteration started); the same draws now give 381 cases and no anomaly, and `--double` exits 0. The decimal tables are byte-identical to the previous task's (checked by running the script and comparing). **What was real** is the lower tail: 2.0e-10 relative error (9.70 digits) for `p` from 1e-3 down to 1e-25, which the fix commit for that item explains.
+
 ### What is not done
 
 - **Not all correctly rounded.** IEEE 754 recommends correct rounding. `erf`, `erfc`, `gamma`, `logGamma`, `exp2`, `expMinusOne`

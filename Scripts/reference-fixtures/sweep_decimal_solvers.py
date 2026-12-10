@@ -117,29 +117,44 @@ def oracle(name, arguments):
 
 
 def inverse_oracle(name, arguments, got):
-    """The root of the forward function, polished from the executable's answer."""
+    """The root of the forward function, polished from the executable's answer when that is a usable start.
+
+    The root of a monotone function is unique, so a root found by Newton's method whose residual is
+    below 1e-100 p *is* the root, wherever the iteration started; the answer is only a starting point and
+    a wrong answer is measured as an error, not set aside. (An earlier version also required the root to
+    lie within 1e-3 of the answer and called a case "no trustworthy oracle value" otherwise, which made a
+    wrong answer and an oracle that could not start look the same.) For a probability above one half
+    `inverseBeta` is solved for the complement of `x` (`I_y(b, a) = 1 - p`), because in `Double` the answer for
+    `p = 1 - 3e-14` can be `1.0`, which is the nearest number to a root 1e-23 below it and cannot start a
+    Newton iteration in `x`.
+    """
     values = [num(a) for a in arguments]
     guess = num(got)
+    mirrored = False
     if name == "inverseBeta":
         p, a, b = values
+        if p > mpf("0.5"):
+            mirrored = True
+            p, a, b = 1 - p, b, a
+            guess = 1 - guess
         beta = mpmath.beta(a, b)
         def f(x): return mpmath.betainc(a, b, 0, x, regularized=True) - p
         def df(x): return x ** (a - 1) * (1 - x) ** (b - 1) / beta
         lower, upper = mpf(0), mpf(1)
+        start = a / (a + b)
     else:
         p, a = values
         gamma = mpmath.gamma(a)
         def f(x): return mpmath.gammainc(a, 0, x, regularized=True) - p
         def df(x): return x ** (a - 1) * mpmath.exp(-x) / gamma
         lower, upper = mpf(0), mpf("1e100000")
+        start = a
     if not (lower < guess < upper):
-        return None
+        guess = start
     root = newton_root(f, df, guess, lower, upper)
     if root is None or fabs(f(root)) > mpf(10) ** -100 * p:
         return None
-    if fabs(root - guess) > mpf("1e-3") * fabs(root):
-        return None
-    return root
+    return 1 - root if mirrored else root
 
 
 def yield_oracle(arguments):

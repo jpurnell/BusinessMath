@@ -51,8 +51,14 @@ enum DecimalSweepCommand {
 			return sweep(Array(arguments.dropFirst()), output: output)
 		case "strata":
 			guard arguments.count == 2 else { output(usage); return 2 }
-			let regions = SolverCases.isKnown(arguments[1])
-				? SolverCases.strata(for: SolverCases.baseName(arguments[1])) : SweepCases.strata(for: arguments[1])
+			let regions: [SweepStratum]
+			if SolverCases.isKnown(arguments[1]) {
+				regions = SolverCases.strata(for: SolverCases.baseName(arguments[1]))
+			} else if DistributionCases.isKnown(arguments[1]) {
+				regions = DistributionCases.strata(for: DistributionCases.baseName(arguments[1]))
+			} else {
+				regions = SweepCases.strata(for: arguments[1])
+			}
 			guard !regions.isEmpty else { output(usage); return 2 }
 			for region in regions { output(region.label) }
 			return 0
@@ -68,23 +74,32 @@ enum DecimalSweepCommand {
 
 	/// The usage text.
 	static let usage = """
-		usage: decimal-sweep sweep <function> <seed> <count>
+		usage: decimal-sweep sweep <function> <seed> <count> [only-index]   (the index form: distribution sweeps)
 		       decimal-sweep strata <function>
 		       decimal-sweep draws <seed>
 		       decimal-sweep bench [--quick] [--only name,name]   (release builds only)
 		functions: \(SweepCases.functionNames.joined(separator: " "))
 		solvers: \(SolverCases.functionNames.joined(separator: " "))  (add Double to a name to evaluate in Double)
+		distributions: \(DistributionCases.functionNames.joined(separator: " "))  (likewise)
 		"""
 
 	private static func sweep(_ arguments: [String], output: (String) -> Void) -> Int32 {
-		guard arguments.count == 3, let seed = UInt64(arguments[1]), let count = Int(arguments[2]),
-			count >= 0 else {
+		let only: Int? = arguments.count == 4 ? Int(arguments[3]) : nil
+		guard arguments.count == 3 || (arguments.count == 4 && only != nil),
+			let seed = UInt64(arguments[1]), let count = Int(arguments[2]), count >= 0 else {
 			output(usage)
 			return 2
 		}
-		let drawn = SolverCases.isKnown(arguments[0])
-			? SolverCases.lines(function: arguments[0], seed: seed, count: count)
-			: SweepCases.lines(function: arguments[0], seed: seed, count: count)
+		let drawn: [String]?
+		if SolverCases.isKnown(arguments[0]) {
+			drawn = only == nil ? SolverCases.lines(function: arguments[0], seed: seed, count: count) : nil
+		} else if DistributionCases.isKnown(arguments[0]) {
+			drawn = DistributionCases.lines(function: arguments[0], seed: seed, count: count, only: only)
+		} else if only == nil {
+			drawn = SweepCases.lines(function: arguments[0], seed: seed, count: count)
+		} else {
+			drawn = nil
+		}
 		guard let lines = drawn else {
 			output("unknown function or unparseable argument: \(arguments[0])")
 			return 2
