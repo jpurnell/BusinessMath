@@ -51,8 +51,8 @@ enum DecimalSweepCommand {
 			return sweep(Array(arguments.dropFirst()), output: output)
 		case "strata":
 			guard arguments.count == 2 else { output(usage); return 2 }
-			let regions = SolverCases.functionNames.contains(arguments[1])
-				? SolverCases.strata(for: arguments[1]) : SweepCases.strata(for: arguments[1])
+			let regions = SolverCases.isKnown(arguments[1])
+				? SolverCases.strata(for: SolverCases.baseName(arguments[1])) : SweepCases.strata(for: arguments[1])
 			guard !regions.isEmpty else { output(usage); return 2 }
 			for region in regions { output(region.label) }
 			return 0
@@ -73,7 +73,7 @@ enum DecimalSweepCommand {
 		       decimal-sweep draws <seed>
 		       decimal-sweep bench [--quick] [--only name,name]   (release builds only)
 		functions: \(SweepCases.functionNames.joined(separator: " "))
-		solvers: \(SolverCases.functionNames.joined(separator: " "))
+		solvers: \(SolverCases.functionNames.joined(separator: " "))  (add Double to a name to evaluate in Double)
 		"""
 
 	private static func sweep(_ arguments: [String], output: (String) -> Void) -> Int32 {
@@ -82,7 +82,7 @@ enum DecimalSweepCommand {
 			output(usage)
 			return 2
 		}
-		let drawn = SolverCases.functionNames.contains(arguments[0])
+		let drawn = SolverCases.isKnown(arguments[0])
 			? SolverCases.lines(function: arguments[0], seed: seed, count: count)
 			: SweepCases.lines(function: arguments[0], seed: seed, count: count)
 		guard let lines = drawn else {

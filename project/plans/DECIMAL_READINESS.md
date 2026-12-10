@@ -457,6 +457,27 @@ three runs; the minimum of the three runs' minimums, ns per call, loop overhead 
 | `Bond.yieldToMaturity`, 10 years semiannual (price at a yield, then solve) | 1,011,768 | 1,725,571 | 1.7x |
 | `AmortizingBond.yieldToMaturity`, 10 annual instalments | 2,619,841 | 3,589,828 | 1.4x |
 
+#### `Double`, measured the same way (BEFORE any of these fixes)
+
+The brief asked that `Double` keep or improve its accuracy, so the same draws are evaluated in `Double`
+(`sweep_decimal_solvers.py --double`, which runs `decimal-sweep sweep <name>Double`: the identical arguments, each the nearest `Double` to the
+drawn numeral, printed as exact bit patterns so the oracle reads what the function saw; error in ulps of a 53-bit significand). It was run
+on the code of the first commit of this series (the unfixed library). "Skipped" cases are probabilities that round to 1 in `Double` (`1 - 1e-17`), which the
+solver rightly refuses as invalid input.
+
+| Solver, `Double`, BEFORE | Cases | Worst error, ulps | Worst relative error | Digits right |
+|---|---:|---:|---:|---:|
+| `regularizedIncompleteBeta` | 1,200 | 2.6e3 | 3.5e-13 | 12.46 |
+| `regularizedLowerIncompleteGamma` | 1,200 | 1.9e3 | 2.4e-13 | 12.63 |
+| `inverseRegularizedIncompleteBeta` | 380 (19 skipped) | 1.1e6 | 2.0e-10 | 9.70 |
+| `inverseRegularizedLowerIncompleteGamma` | 367 (32 skipped) | 5.6e12 | 9.3e-4 | 3.03 |
+| `Bond.yieldToMaturity` | 400 | 1.4e10 | 3.0e-6 | 5.52 |
+| `AmortizingBond.yieldToMaturity` | 400 | 2.6e11 | 5.0e-5 | 4.30 |
+
+Two things this shows that the decimal table did not. First, `Double`'s special functions are good to 12.5 to 12.6 digits here, not 16, in the regions with shapes in the hundreds
+(the log-space prefactor again: a quantity of a few hundred formed to 16 digits). Second, the two inverses return **wrong values silently** in `Double`: one beta case (`p = 1 - 2.7e-14`, `a = 2.8`, `b = 0.61`) and one gamma case (`p = 4.0e-8`, `a = 0.020`) return a value
+more than 1e-3 away from the root (the script prints them as anomalies, `no trustworthy oracle value`), and the gamma inverse's worst relative error among those it did resolve is 9.3e-4.
+
 #### After: `regularizedIncompleteBeta` and `regularizedLowerIncompleteGamma` (commit 2)
 
 **What was wrong.** Each expansion stopped at a tolerance of `powerOfTwo(-52)` (2.2e-16, `Double`'s epsilon, whatever `T` is)

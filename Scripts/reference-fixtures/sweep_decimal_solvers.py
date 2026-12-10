@@ -12,6 +12,10 @@ counts are the literals below, so the same command prints the same figures on an
 It is a second script beside `sweep_decimal_functions.py` because that one's table is the
 elementary functions' and its draw streams must not move.
 
+`--double` evaluates the same draws in `Double` (`decimal-sweep sweep <name>Double`), prints every
+argument and result as the hexadecimal of its bit pattern (`d3ff0000000000000` is 1.0) so the oracle reads exactly the value the function
+saw, and reports ulps of a 53-bit significand.
+
 Oracles, each computed at 120 digits from the exact numerals the executable printed:
 
 - `incompleteBeta`, `incompleteGamma`: mpmath `betainc(a, b, 0, x, regularized=True)` and
@@ -28,13 +32,14 @@ Oracles, each computed at 120 digits from the exact numerals the executable prin
 For each region the table gives: the cases compared, the number that threw or returned NaN
 ("failed"), the worst error in units in the last place of the exact value, the worst relative
 error, and the digits that agrees with (-log10 of the worst relative error). For a probability
-above one half whose complement exceeds 1e-20, "tail rel" is the worst relative error of the
+above one half whose complement exceeds 1e-20 (1e-10 in `--double`), "tail rel" is the worst relative error of the
 complement `1 - result`, which is the quantity a user reading an upper tail cares about. (A
 complement below 1e-33 is not representable beside a result near 1, and the library offers
 `regularizedUpperIncompleteGamma` for that; nothing in 34 digits could answer it from P.)
 """
 
 import argparse
+import struct
 import subprocess
 import sys
 from pathlib import Path
@@ -59,12 +64,23 @@ COUNT = {
 SLACK = mpf(10) ** -100
 
 
+def num(text):
+    """A numeral the executable printed: a decimal numeral, or (`Double` mode) `d` and the hexadecimal of
+    the Double's 64-bit pattern, read exactly."""
+    if text.startswith("d") and len(text) <= 17:
+        return mpf(struct.unpack(">d", int(text[1:], 16).to_bytes(8, "big"))[0])
+    return mpf(text)
+
+
 def regions(binary, name):
-    done = subprocess.run([str(binary), "strata", name], check=True, capture_output=True, text=True)
+    done = subprocess.run([str(binary), "strata", name.removesuffix("Double")], check=True, capture_output=True, text=True)
     return [line for line in done.stdout.splitlines() if line]
 
 
-def spacing(value):
+def spacing(value, binary_type=False):
+    """The unit in the last place of `value`: 34 decimal digits, or `Double`'s 53 bits."""
+    if binary_type:
+        return mpf(2) ** (int(floor(mpmath.log(fabs(value), 2))) - 52)
     return mpf(10) ** (int(floor(log10(fabs(value)))) - 33)
 
 
@@ -90,7 +106,7 @@ def newton_root(f, df, start, lower, upper):
 
 def oracle(name, arguments):
     """The exact value for one case, or None when no trustworthy value is available."""
-    values = [mpf(a) for a in arguments]
+    values = [num(a) for a in arguments]
     if name == "incompleteBeta":
         x, a, b = values
         return mpmath.betainc(a, b, 0, x, regularized=True)
@@ -102,8 +118,8 @@ def oracle(name, arguments):
 
 def inverse_oracle(name, arguments, got):
     """The root of the forward function, polished from the executable's answer."""
-    values = [mpf(a) for a in arguments]
-    guess = mpf(got)
+    values = [num(a) for a in arguments]
+    guess = num(got)
     if name == "inverseBeta":
         p, a, b = values
         beta = mpmath.beta(a, b)
@@ -128,12 +144,12 @@ def inverse_oracle(name, arguments, got):
 
 def yield_oracle(arguments):
     """The yield that prices the printed cash flows at the printed price."""
-    compounding, drawn, price = mpf(arguments[0]), mpf(arguments[1]), mpf(arguments[2])
+    compounding, drawn, price = num(arguments[0]), num(arguments[1]), num(arguments[2])
     count = int(arguments[3])
     flows = []
     for pair in arguments[4:4 + count]:
         amount, years = pair.split(":")
-        flows.append((mpf(amount), mpf(years)))
+        flows.append((num(amount), num(years)))
     def f(y):
         return sum(amount / (1 + y / compounding) ** (years * compounding) for amount, years in flows) - price
     def df(y):
@@ -143,39 +159,45 @@ def yield_oracle(arguments):
 
 def sweep(binary, name):
     """Run one solver's sweep; returns a summary per region plus a total."""
+    base = name.removesuffix("Double")
+    in_double = base != name
     labels = regions(binary, name)
-    rows = decimal_sweep_tool.sweep_lines(binary, name, SEED, COUNT[name])
-    summaries = [{"label": label, "cases": 0, "failed": 0, "anomalies": [], "worst_ulp": mpf(0),
+    rows = decimal_sweep_tool.sweep_lines(binary, name, SEED, COUNT[base])
+    summaries = [{"label": label, "cases": 0, "failed": 0, "skipped": 0, "anomalies": [], "worst_ulp": mpf(0),
                   "worst_rel": mpf(0), "worst_tail": mpf(0), "where": ""} for label in labels]
     for index, words in enumerate(rows):
         summary = summaries[index % len(labels)]
         arguments, got = words[1:-1], words[-1]
+        if in_double and base.startswith("inverse") and not (0 < num(arguments[0]) < 1):
+            # A probability that rounds to 1 in Double is invalid input, and the solver says so.
+            summary["skipped"] += 1
+            continue
         if got == "ERROR":
             summary["failed"] += 1
             continue
-        if name in ("incompleteBeta", "incompleteGamma"):
-            exact = oracle(name, arguments)
-        elif name in ("inverseBeta", "inverseGamma"):
-            exact = inverse_oracle(name, arguments, got)
+        if base in ("incompleteBeta", "incompleteGamma"):
+            exact = oracle(base, arguments)
+        elif base in ("inverseBeta", "inverseGamma"):
+            exact = inverse_oracle(base, arguments, got)
         else:
             exact = yield_oracle(arguments)
         if exact is None:
             summary["anomalies"].append(" ".join(arguments)[:80])
             continue
-        value = mpf(got)
+        value = num(got)
         if exact == 0:
             if value != 0:
                 summary["anomalies"].append("expected zero: " + " ".join(arguments)[:60])
             continue
         error = fabs(value - exact)
         summary["cases"] += 1
-        ulp = error / spacing(exact)
+        ulp = error / spacing(exact, in_double)
         relative = error / fabs(exact)
         if ulp > summary["worst_ulp"] or not summary["where"]:
             summary["where"] = " ".join(arguments)[:70]
         summary["worst_ulp"] = max(summary["worst_ulp"], ulp)
         summary["worst_rel"] = max(summary["worst_rel"], relative)
-        if name in ("incompleteBeta", "incompleteGamma") and exact > mpf("0.5") and 1 - exact > mpf("1e-20"):
+        if base in ("incompleteBeta", "incompleteGamma") and exact > mpf("0.5") and 1 - exact > (mpf("1e-10") if in_double else mpf("1e-20")):
             summary["worst_tail"] = max(summary["worst_tail"], error / (1 - exact))
     return summaries
 
@@ -189,23 +211,31 @@ def digits(relative):
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--only", help="comma-separated solver names (default: all six)")
+    parser.add_argument("--double", action="store_true",
+                        help="evaluate the same draws in Double (the executable's `<name>Double`) and report in its ulps")
     parser.add_argument("--bin", help="a built decimal-sweep (default: build it)")
     options = parser.parse_args()
     names = options.only.split(",") if options.only else list(COUNT)
+    if options.double:
+        names = [name + "Double" for name in names]
     binary = Path(options.bin) if options.bin else decimal_sweep_tool.build_tool()
     print(f"decimal-sweep seed {SEED}; reference mpmath {mpmath.__version__} at {mp.dps} digits")
     anomalies = 0
+    if options.double:
+        print("(Double: ulps are of the result's binary exponent, 2^-52 relative; arguments are the nearest Doubles)")
     for name in names:
-        print(f"\n{name} ({COUNT[name]} cases)")
+        print(f"\n{name} ({COUNT[name.removesuffix('Double')]} cases)")
         print(f"{'region':64} {'cases':>5} {'failed':>6} {'worst ulp':>10} {'worst rel':>10} "
               f"{'digits':>7} {'tail rel':>9}")
-        total = {"cases": 0, "failed": 0, "worst_ulp": mpf(0), "worst_rel": mpf(0), "worst_tail": mpf(0)}
+        total = {"cases": 0, "failed": 0, "skipped": 0, "worst_ulp": mpf(0), "worst_rel": mpf(0), "worst_tail": mpf(0)}
         for summary in sweep(binary, name):
             for key in total:
                 total[key] = max(total[key], summary[key]) if key.startswith("worst") else total[key] + summary[key]
             print(f"{summary['label'][:64]:64} {summary['cases']:5d} {summary['failed']:6d} "
                   f"{mpmath.nstr(summary['worst_ulp'], 4):>10} {mpmath.nstr(summary['worst_rel'], 3):>10} "
                   f"{digits(summary['worst_rel']):>7} {mpmath.nstr(summary['worst_tail'], 3):>9}")
+            if summary["skipped"]:
+                print(f"    {summary['skipped']} cases skipped: the probability rounds to 1 in Double")
             for shown in summary["anomalies"][:3]:
                 print(f"    ANOMALY (no trustworthy oracle value): {shown}")
             anomalies += len(summary["anomalies"])

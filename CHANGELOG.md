@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### [Unreleased]
 
+**`decimal-sweep` evaluates the solver sweeps in `Double` as well:** `decimal-sweep sweep incompleteBetaDouble ...` (any solver name followed by `Double`) draws the same arguments as its decimal sweep and evaluates them in `Double`, printing every number as the hexadecimal of its bit pattern so the oracle reads the exact value the function saw; `sweep_decimal_solvers.py --double` reports in `Double` ulps. Measured on the unfixed code: 12.5 to 12.6 digits for the beta and gamma kernels, 9.7 and 3.0 for the inverses (with two cases that came back more than 1e-3 from the root, silently), 5.5 and 4.3 for the yield solvers. Measurement tooling only; no library code changed in this entry.
+
 **`regularizedIncompleteBeta`, `regularizedLowerIncompleteGamma` and `regularizedUpperIncompleteGamma` iterate to the precision of their type, and an expansion that does not converge no longer returns its last partial value.** They
 stopped at `powerOfTwo(-52)` and at 200 terms whatever `T` was, so `RealDecimal128` agreed with mpmath to 15.5 to 16.3 digits. The tolerance is now `T.ulpOfOne`
 (the same number for `Double`) and the cap is derived from the type and the shape (`200 + 16 sqrt(shape)` terms, times the precision ratio to `Double`; clamped at ten million). Measured by the committed sweep

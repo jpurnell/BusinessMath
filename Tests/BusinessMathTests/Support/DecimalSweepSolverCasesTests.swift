@@ -87,5 +87,50 @@ struct DecimalSweepSolverCasesTests {
 			}
 		}
 	}
+
+	@Test("A Double sweep draws the same arguments as its decimal sweep, printed as exact bit patterns")
+	@available(anyAppleOS 26.0, *)
+	func doubleSweepSharesTheDecimalArguments() throws {
+		for name in ["incompleteBeta", "incompleteGamma", "inverseBeta", "inverseGamma"] {
+			let decimal = try #require(SolverCases.lines(function: name, seed: 5, count: 6))
+			let double = try #require(SolverCases.lines(function: name + "Double", seed: 5, count: 6))
+			#expect(decimal.count == double.count)
+			for (left, right) in zip(decimal, double) {
+				let leftWords = left.split(separator: " ").map(String.init)
+				let rightWords = right.split(separator: " ").map(String.init)
+				#expect(rightWords.first == name + "Double")
+				#expect(leftWords.count == rightWords.count, "\(name): \(left) against \(right)")
+				// Every argument (all words but the name and the result) is the nearest Double.
+				for index in 1..<(leftWords.count - 1) {
+					let drawn = try #require(RealDecimal128(leftWords[index]))
+					let printed = try #require(Self.printedDouble(rightWords[index]))
+					let expected: Double = drawn.doubleValue
+					#expect(printed.bitPattern == expected.bitPattern, "\(name) argument \(index)")
+				}
+			}
+		}
+	}
+
+	/// The `Double` a sweep printed: `d` and the hexadecimal of its bit pattern.
+	static func printedDouble(_ text: String) -> Double? {
+		guard text.hasPrefix("d"), let bits = UInt64(text.dropFirst(), radix: 16) else { return nil }
+		return Double(bitPattern: bits)
+	}
+
+	@Test("A Double bond line carries a price and the schedule the Double bond used")
+	@available(anyAppleOS 26.0, *)
+	func doubleBondLinesCarryTheirSchedule() throws {
+		for name in ["bondYieldDouble", "amortizingYieldDouble"] {
+			let lines = try #require(SolverCases.lines(function: name, seed: 3, count: 4))
+			for line in lines {
+				let words = line.split(separator: " ").map(String.init)
+				let count = try #require(Int(words[4]))
+				#expect(words.count == 5 + count + 1, "\(name): \(line)")
+				let yield = try #require(Self.printedDouble(words[2]))
+				let price = try #require(Self.printedDouble(words[3]))
+				#expect(yield > 0 && price > 0, "\(name): \(line)")
+			}
+		}
+	}
 }
 #endif

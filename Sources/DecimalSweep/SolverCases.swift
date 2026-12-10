@@ -8,6 +8,7 @@
 import BusinessMath
 import BusinessMathDecimal
 import Foundation
+import Numerics
 
 /// The solver sweeps: the regularized incomplete beta and gamma, their two inverses, and the
 /// yield to maturity of `Bond` and `AmortizingBond`, all in `RealDecimal128`.
@@ -31,7 +32,8 @@ import Foundation
 ///   periods a year in the discount factor: the coupon frequency for `Bond`, 1 for `AmortizingBond`.
 @available(anyAppleOS 26.0, *)
 enum SolverCases {
-	/// The six solvers, in the order the table lists them.
+	/// The six solvers, in the order the table lists them. Each also answers to its name followed by
+	/// `Double` (see ``doubleSuffix``).
 	static let functionNames: [String] = [
 		"incompleteBeta", "incompleteGamma", "inverseBeta", "inverseGamma", "bondYield", "amortizingYield"
 	]
@@ -171,84 +173,128 @@ enum SolverCases {
 		}
 	}
 
+	/// The suffix that asks for the same draws evaluated in `Double`: `incompleteBetaDouble` is
+	/// `incompleteBeta` with every argument and result a `Double`, printed as `d` and the
+	/// hexadecimal of its 64-bit pattern, so the oracle reads the exact value the function was given.
+	static let doubleSuffix = "Double"
+
+	/// Whether `function` names a solver, in either type.
+	static func isKnown(_ function: String) -> Bool {
+		functionNames.contains(baseName(function))
+	}
+
+	/// The solver `function` names, without the `Double` suffix.
+	static func baseName(_ function: String) -> String {
+		function.hasSuffix(doubleSuffix) ? String(function.dropLast(doubleSuffix.count)) : function
+	}
+
 	/// Draws `count` cases for `function` and evaluates each; case `i` comes from stratum
 	/// `i mod strata.count`.
 	///
+	/// A name ending in `Double` draws the same arguments as its base (the stream is keyed by the base
+	/// name) and evaluates them in `Double`.
+	///
 	/// - Returns: One line per case, or `nil` if the name is unknown.
 	static func lines(function: String, seed: UInt64, count: Int) -> [String]? {
-		let regions = strata(for: function)
+		let base = baseName(function)
+		let inDouble = base != function
+		let regions = strata(for: base)
 		guard !regions.isEmpty else { return nil }
-		var draws = SweepDraws(seed: seed, label: function)
+		var draws = SweepDraws(seed: seed, label: base)
 		var lines: [String] = []
 		lines.reserveCapacity(max(count, 0))
 		for index in 0..<max(count, 0) {
 			let region = regions[index % regions.count]
 			let arguments = region.draw(&draws)
-			guard let tail = evaluate(function: function, arguments: arguments) else { return nil }
+			let tail = inDouble
+				? evaluateDouble(function: base, arguments: arguments)
+				: evaluate(function: base, arguments: arguments)
+			guard let tail else { return nil }
 			lines.append(([function] + tail).joined(separator: " "))
 		}
 		return lines
 	}
 
-	/// The words that follow the name on a line: the arguments (with a bond's price and cash
-	/// flows), then the result. `nil` if the arguments are not valid.
+	/// The words that follow the name on a line, in `RealDecimal128`: the arguments (with a bond's
+	/// price and cash flows), then the result. `nil` if the arguments are not valid.
 	static func evaluate(function: String, arguments: [String]) -> [String]? {
 		let values = arguments.compactMap { RealDecimal128($0) }
 		guard values.count == arguments.count else { return nil }
+		return evaluate(function: function, arguments: arguments, values: values, shown: { $0.description })
+	}
+
+	/// The same in `Double`: each argument is the nearest `Double` to the drawn numeral.
+	static func evaluateDouble(function: String, arguments: [String]) -> [String]? {
+		let decimals = arguments.compactMap { RealDecimal128($0) }
+		guard decimals.count == arguments.count else { return nil }
+		let values: [Double] = decimals.map { $0.doubleValue }
+		return evaluate(function: function, arguments: arguments, values: values, shown: { "d" + String($0.bitPattern, radix: 16) })
+	}
+
+	/// The evaluation, once for any type. A bond's year count and periods a year are read from the
+	/// drawn numerals, which are whole numbers.
+	private static func evaluate<T: Real & Sendable>(
+		function: String, arguments: [String], values: [T], shown format: (T) -> String
+	) -> [String]? {
+		let words: [String] = values.map(format)
 		switch function {
 		case "incompleteBeta":
 			guard values.count == 3 else { return nil }
 			let result = Result { try regularizedIncompleteBeta(x: values[0], a: values[1], b: values[2]) }
-			return arguments + [shown(result.value(orElse: RealDecimal128.nan))]
+			return words + [shown(result.value(orElse: T.nan), format)]
 		case "incompleteGamma":
 			guard values.count == 2 else { return nil }
-			let result: RealDecimal128 = regularizedLowerIncompleteGamma(a: values[0], x: values[1])
-			return arguments + [shown(result)]
+			let result: T = regularizedLowerIncompleteGamma(a: values[0], x: values[1])
+			return words + [shown(result, format)]
 		case "inverseBeta":
 			guard values.count == 3 else { return nil }
 			let result = Result { try inverseRegularizedIncompleteBeta(p: values[0], a: values[1], b: values[2]) }
-			return arguments + [shown(result.value(orElse: RealDecimal128.nan))]
+			return words + [shown(result.value(orElse: T.nan), format)]
 		case "inverseGamma":
 			guard values.count == 2 else { return nil }
 			let result = Result { try inverseRegularizedLowerIncompleteGamma(p: values[0], a: values[1]) }
-			return arguments + [shown(result.value(orElse: RealDecimal128.nan))]
+			return words + [shown(result.value(orElse: T.nan), format)]
 		case "bondYield", "amortizingYield":
-			return bondLine(amortizing: function == "amortizingYield", values: values)
+			return bondLine(amortizing: function == "amortizingYield", arguments: arguments, values: values, format: format)
 		default:
 			return nil
 		}
 	}
 
-	/// The value as the type prints it, or `ERROR` for a throw or a NaN.
-	private static func shown(_ value: RealDecimal128) -> String {
+	/// The value as printed, or `ERROR` for a NaN (a throw is turned into a NaN by the caller).
+	private static func shown<T: Real>(_ value: T, _ format: (T) -> String) -> String {
 		guard !value.isNaN else { return "ERROR" }
-		return value.description
+		return format(value)
 	}
 
 	/// Prices the bond at the drawn yield and asks for the yield back.
 	///
 	/// - Parameters:
 	///   - amortizing: `AmortizingBond` (annual compounding) rather than `Bond`.
+	///   - arguments: The drawn numerals; the years and the periods a year are whole numbers read from them.
 	///   - values: face, coupon rate, periods a year, years to maturity, yield.
-	private static func bondLine(amortizing: Bool, values: [RealDecimal128]) -> [String]? {
-		guard values.count == 5, let years = Int(values[3].description), let perYear = Int(values[2].description),
-			let frequency = frequency(perYear) else { return nil }
-		let face = values[0]
+	///   - format: How a value is printed.
+	private static func bondLine<T: Real & Sendable>(
+		amortizing: Bool, arguments: [String], values: [T], format: (T) -> String
+	) -> [String]? {
+		guard values.count == 5, arguments.count == 5, let years = Int(arguments[3]), let perYear = Int(arguments[2]),
+			years > 0, let frequency = frequency(perYear) else { return nil }
+		let face: T = values[0]
 		let issue = SolverDates.issue
 		guard let maturity = SolverDates.calendar.date(byAdding: .year, value: years, to: issue) else { return nil }
-		let yield = values[4]
-		let price: RealDecimal128
-		let flows: [BondCashFlow<RealDecimal128>]
+		let yield: T = values[4]
+		let price: T
+		let flows: [BondCashFlow<T>]
 		let dayCount: DayCountConvention
-		let recovered: Result<RealDecimal128, any Error>
+		let recovered: Result<T, any Error>
 		if amortizing {
-			let installment: RealDecimal128 = face / RealDecimal128(years)
-			var schedule: [AmortizationPayment<RealDecimal128>] = []
+			let installment: T = face / T(years)
+			var schedule: [AmortizationPayment<T>] = []
 			for year in 1...years {
 				guard let date = SolverDates.calendar.date(byAdding: .year, value: year, to: issue) else { return nil }
 				schedule.append(AmortizationPayment(date: date, principalAmount: installment))
 			}
-			let bond = AmortizingBond<RealDecimal128>(
+			let bond = AmortizingBond<T>(
 				faceValue: face, couponRate: values[1], maturityDate: maturity, paymentFrequency: frequency,
 				issueDate: issue, amortizationSchedule: schedule)
 			price = bond.price(yield: yield, asOf: issue)
@@ -256,7 +302,7 @@ enum SolverCases {
 			dayCount = bond.dayCount
 			recovered = Result { try bond.yieldToMaturity(price: price, asOf: issue) }
 		} else {
-			let bond = Bond<RealDecimal128>(
+			let bond = Bond<T>(
 				faceValue: face, couponRate: values[1], maturityDate: maturity, paymentFrequency: frequency,
 				issueDate: issue)
 			price = bond.price(yield: yield, asOf: issue)
@@ -265,12 +311,12 @@ enum SolverCases {
 			recovered = Result { try bond.yieldToMaturity(price: price, asOf: issue) }
 		}
 		let compounding = amortizing ? "1" : String(perYear)
-		var words: [String] = [compounding, yield.description, price.description, String(flows.count)]
+		var words: [String] = [compounding, format(yield), format(price), String(flows.count)]
 		for flow in flows {
-			let fraction: RealDecimal128 = dayCount.yearFraction(from: issue, to: flow.date)
-			words.append(flow.amount.description + ":" + fraction.description)
+			let fraction: T = dayCount.yearFraction(from: issue, to: flow.date)
+			words.append(format(flow.amount) + ":" + format(fraction))
 		}
-		words.append(shown(recovered.value(orElse: RealDecimal128.nan)))
+		words.append(shown(recovered.value(orElse: T.nan), format))
 		return words
 	}
 
