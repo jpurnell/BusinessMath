@@ -1,13 +1,14 @@
-# Handoff — 2026-12-08 (a real decimal type is adopted; PR open on `feature/decimal-adoption`)
+# Handoff — 2026-12-10 (the decimal type is on `main`; further accuracy work is on `feature/decimal-adoption`)
 
 The previous handoff (2026-12-08 morning, the decimal-readiness merge and branch cleanup) is in git history at `43a85907`.
 
 ## First thing to do on /recover
 
-1. **The pull request for `feature/decimal-adoption`.** Find it with `gh pr list`. It was opened unmerged, on purpose, for review.
+1. **PR #34 was merged to `main` on 2026-12-09** (merge commit `bca2d52a`), at the owner's instruction, with its description rewritten to match the branch. **3.0.0 is not tagged**; the owner has not asked for a tag. Work after `e5666d3c` (the limited distribution algorithms, negative yields, SwiftDeterminism 1.4.0) is on `feature/decimal-adoption` and needs its own pull request: find it with `gh pr list`.
    - `gh pr checks <n>`. The macOS jobs run Swift 6.3.3 and do **not** build `BusinessMathDecimal`; only the two Linux jobs (6.4.2) compile and test it. A green macOS job says nothing about the decimal code.
    - A type-check timeout on Linux is the likely failure. The real location is the line just before `in expansion of macro` (see `CLAUDE.md`).
-2. **Decide whether it merges.** Nothing in it tags or releases. 3.0.0 is still gated; see "What is not done".
+2. **Order of work the owner set (2026-12-09):** finish conformance (make the `Double`-only distribution structs generic over `Real`, a 3.0.0 breaking change with no aliases; then measure the distribution families in decimal), and only then speed, by all four routes together: a 40-digit fast path with a proven bound and a 100-digit fallback, solvers seeded in `Double`, inline storage for `Wide`, cheaper methods per function.
+3. **SwiftDeterminism 1.4.0** (tagged 2026-12-09) has `uniform(below:)` and `unitInterval()`; `SweepDraws` uses the first.
 
 ## What the branch contains
 
