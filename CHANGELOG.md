@@ -11,6 +11,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### [Unreleased]
 
+**Breaking: seven more distribution types are generic over the number type (group 3 of 3: the tabulated and discrete tables).** `DistributionCumul`, `DistributionGeneral`,
+`DistributionHistogram`, `DistributionDiscrete`, `DistributionDiscreteUniform`, `DistributionCumulativeDiscrete` and the `AliasTable` behind `DistributionDiscrete` are now
+`<T: Real & Sendable>`; no aliases. They store arrays, so a call with arrays of floating-point literals still infers `Double` and needs no edit
+(`DistributionHistogram(min: 0, max: 10, weights: [1, 3, 2])`), but a call whose arrays are empty or integers has nothing to infer from: `DistributionDiscreteUniform(values: [])` becomes
+`DistributionDiscreteUniform<Double>(values: [])`, `DistributionDiscrete(values: [], weights: [])` becomes `DistributionDiscrete<Double>(values: [], weights: [])`,
+`AliasTable(weights: [])` becomes `AliasTable<Double>(weights: [])`, and `DistributionCumulativeDiscrete(values: [Int](), cumulative: [])` becomes
+`DistributionCumulativeDiscrete<Double>(values: [Int](), cumulative: [])`. `DistributionCumulativeDiscrete` keeps both initialisers (`values: [Int]` and `values: [T]`); the second rounds each value with
+`truncatedInteger(of:)`, which refuses a value no `Int` holds where `Int(_:)` would trap. `AliasTable.next(using:)` draws the same one `Double` open-interval uniform as before and maps it with `realValue(of:)`
+(the identity for `Double`), so the `Double` column choice is bit-identical (pinned, with the 200-column digest). Tolerances written as literals (`1e-12`, `1e-15`) are `T(1) / T(10^12)` and `T(1) / T(10^15)`, the same `Double`.
+`DistributionGeneral.quantile` still treats a segment whose density changes by less than 1e-15 as a rectangle; **in decimal that fixed tolerance, and the cancellation in the quadratic root, limit
+its quantile to about 2e-28 relative** (measured), noticed here and not changed because the `Double` answers are pinned. `CompoundLossModel` keeps its `Frequency.T == Double, Severity.T == Double` constraint, which any of
+these satisfy as `<Double>`. In `RealDecimal128` every `pdf`/`pmf`, `cdf` and `quantile` agrees with mpmath on 260 more fixture cases (the discrete tables and the piecewise-linear `cdf` and `quantile` of `DistributionCumul` and `DistributionHistogram` are exact or within 7e-34).
+
 **Breaking: eight more distribution types are generic over the number type (group 2 of 3: the sampled and counting families).** `DistributionChiSquared`, `DistributionF`,
 `DistributionT`, `DistributionStudentT`, `DistributionPoisson`, `DistributionHyperGeometric`, `DistributionNegativeBinomial` and `DistributionLogarithmic` are now
 `<T: Real & Sendable>`; no aliases. **These are the ones whose initialisers take an `Int`, and an `Int` gives `T` nothing to infer from**, so more call sites change than for group 1:

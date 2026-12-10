@@ -184,7 +184,7 @@ struct HistogramAndCumulativeTests {
 		#expect(DistributionCumulativeDiscrete(values: [1, 2], cumulative: [0.8, 0.3]) == nil, "decreasing accepted")
 		#expect(DistributionCumulativeDiscrete(values: [2, 1], cumulative: [0.3, 1.0]) == nil, "unsorted values accepted")
 		#expect(DistributionCumulativeDiscrete(values: [1, 2], cumulative: [0.0, 1.0]) == nil, "zero probability accepted")
-		#expect(DistributionCumulativeDiscrete(values: [Int](), cumulative: []) == nil)
+		#expect(DistributionCumulativeDiscrete<Double>(values: [Int](), cumulative: []) == nil)
 		// Two values rounding to one integer would silently merge two outcomes.
 		#expect(DistributionCumulativeDiscrete(values: [1.1, 1.2], cumulative: [0.5, 1.0]) == nil)
 	}

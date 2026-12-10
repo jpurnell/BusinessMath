@@ -31,39 +31,39 @@ import Numerics
 /// ``next(using:)`` returns the value.
 ///
 /// - SeeAlso: ``DistributionDiscrete``
-public struct DistributionDiscreteUniform: DiscreteDistribution, Sendable {
-
-	/// The numeric type produced by this distribution.
-	public typealias T = Double
+public struct DistributionDiscreteUniform<T: Real & Sendable>: DiscreteDistribution, Sendable {
 
 	/// The outcomes, in the order supplied, duplicates included.
-	public let values: [Double]
+	public let values: [T]
 
 	/// Creates a uniform distribution over `values`.
 	///
 	/// - Parameter values: The outcomes. Must be non-empty and all finite.
 	/// - Returns: `nil` if the list is empty or holds a non-finite value.
-	public init?(values: [Double]) {
+	@inlinable
+	public init?(values: [T]) {
 		guard !values.isEmpty else { return nil }
 		guard values.allSatisfy({ $0.isFinite }) else { return nil }
 		self.values = values
 		// Non-zero because the list is non-empty, guarded on the line above.
-		self.inverseCount = 1 / Double(values.count)
-		self.count = Double(values.count)
+		self.inverseCount = 1 / T(values.count)
+		self.count = T(values.count)
 	}
 
 	/// The number of entries as a `Double`, formed once.
-	private let count: Double
+	@usableFromInline let count: T
 
 	/// `1/count`, which is the mass on each entry. Formed in the initialiser, beside
 	/// the guard that proves the list non-empty.
-	private let inverseCount: Double
+	@usableFromInline let inverseCount: T
 
 	/// The number of entries, counting duplicates separately.
+	@inlinable
 	public var outcomeCount: Int { values.count }
 
 	/// The outcome at `index`, or `nil` outside the support.
-	public func valueAt(_ index: Int) -> Double? {
+	@inlinable
+	public func valueAt(_ index: Int) -> T? {
 		guard index >= 0, index < values.count else { return nil }
 		return values[index]
 	}
@@ -71,7 +71,8 @@ public struct DistributionDiscreteUniform: DiscreteDistribution, Sendable {
 	/// `1/n` inside the support, zero outside it.
 	///
 	/// - Parameter k: A **position in ``values``**, not a value.
-	public func pmf(_ k: Int) -> Double {
+	@inlinable
+	public func pmf(_ k: Int) -> T {
 		guard k >= 0, k < values.count else { return 0 }
 		return inverseCount
 	}
@@ -79,10 +80,11 @@ public struct DistributionDiscreteUniform: DiscreteDistribution, Sendable {
 	/// The probability that the drawn position is at or before `k`.
 	///
 	/// - Parameter k: A **position in ``values``**, not a value.
-	public func cdf(_ k: Int) -> Double {
+	@inlinable
+	public func cdf(_ k: Int) -> T {
 		guard k >= 0 else { return 0 }
 		guard k < values.count - 1 else { return 1 }
-		let reached: Double = Double(k + 1)
+		let reached: T = T(k + 1)
 		return reached * inverseCount
 	}
 
@@ -92,11 +94,13 @@ public struct DistributionDiscreteUniform: DiscreteDistribution, Sendable {
 	///
 	/// - Parameter p: A probability. At or below zero gives the first position; at or
 	///   above one gives the last.
-	public func quantile(_ p: Double) -> Int {
+	@inlinable
+	public func quantile(_ p: T) -> Int {
 		guard p > 0 else { return 0 }
 		guard p < 1 else { return values.count - 1 }
-		let scaled: Double = p * count
-		let index = Int(scaled.rounded(.up)) - 1
+		let scaled: T = p * count
+		let rounded: Int = truncatedInteger(of: scaled.rounded(.up)) ?? values.count
+		let index: Int = rounded - 1
 		return Swift.min(Swift.max(index, 0), values.count - 1)
 	}
 
@@ -106,8 +110,9 @@ public struct DistributionDiscreteUniform: DiscreteDistribution, Sendable {
 	/// would return the position cast to `Double`.
 	///
 	/// - Parameter generator: The random source; seed it for a reproducible stream.
-	public func next<G: RandomNumberGenerator>(using generator: inout G) -> Double {
-		let uniform = Double.openUnitRandom(using: &generator)
+	@inlinable
+	public func next<G: RandomNumberGenerator>(using generator: inout G) -> T {
+		let uniform: T = realValue(of: Double.openUnitRandom(using: &generator))
 		return values[quantile(uniform)]
 	}
 
@@ -115,7 +120,8 @@ public struct DistributionDiscreteUniform: DiscreteDistribution, Sendable {
 	///
 	/// Follows the same law as ``next(using:)``; prefer the seeded form where the
 	/// result must be reproducible.
-	public func next() -> Double {
+	@inlinable
+	public func next() -> T {
 		var generator = SystemRandomNumberGenerator() // stochastic:exempt — the documented unseeded path; use next(using:) for reproducibility
 		return next(using: &generator)
 	}

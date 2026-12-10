@@ -428,11 +428,219 @@ def discrete_cases(name, names, sets, builder, ks):
     return cases
 
 
+# Tabulated families: parameters are comma-separated numerals (an array) or single numerals; each builder returns the
+# same (pdf, cdf, quantile) triple as above, from exact piecewise formulas.
+
+# A piecewise-linear density has a jump (or a kink) at every knot, where the answer depends on which way the argument
+# rounds; these probabilities keep every evaluation point off the knots of the parameter sets below.
+TABULATED_PROBABILITIES = ["0.03", "0.17", "0.33", "0.52", "0.77", "0.95"]
+
+
+def numbers(text):
+    return [mpf(part) for part in text.split(",")]
+
+
+def cumul(p):
+    lower, upper = mpf(p["lower"]), mpf(p["upper"])
+    xs = [lower] + numbers(p["values"]) + [upper]
+    ps = [mpf(0)] + numbers(p["probabilities"]) + [mpf(1)]
+
+    def pdf(x):
+        for i in range(1, len(xs)):
+            if x <= xs[i]:
+                return (ps[i] - ps[i - 1]) / (xs[i] - xs[i - 1])
+        return mpf(0)
+
+    def cdf(x):
+        for i in range(1, len(xs)):
+            if x <= xs[i]:
+                return ps[i - 1] + (x - xs[i - 1]) / (xs[i] - xs[i - 1]) * (ps[i] - ps[i - 1])
+        return mpf(1)
+
+    def quantile(q):
+        for i in range(1, len(ps)):
+            if q <= ps[i]:
+                return xs[i - 1] + (q - ps[i - 1]) / (ps[i] - ps[i - 1]) * (xs[i] - xs[i - 1])
+        return upper
+
+    return pdf, cdf, quantile
+
+
+def general(p):
+    lower, upper = mpf(p["lower"]), mpf(p["upper"])
+    values, weights = numbers(p["values"]), numbers(p["weights"])
+    xs, ws = list(values), list(weights)
+    if values[0] > lower:
+        xs.insert(0, lower)
+        ws.insert(0, mpf(0))
+    if values[-1] < upper:
+        xs.append(upper)
+        ws.append(mpf(0))
+    area = sum((xs[i] - xs[i - 1]) * (ws[i] + ws[i - 1]) / 2 for i in range(1, len(xs)))
+    ds = [w / area for w in ws]
+    cum = [mpf(0)]
+    for i in range(1, len(xs)):
+        cum.append(cum[-1] + (xs[i] - xs[i - 1]) * (ds[i] + ds[i - 1]) / 2)
+
+    def pdf(x):
+        for i in range(1, len(xs)):
+            if x <= xs[i]:
+                return ds[i - 1] + (x - xs[i - 1]) / (xs[i] - xs[i - 1]) * (ds[i] - ds[i - 1])
+        return ds[-1]
+
+    def cdf(x):
+        for i in range(1, len(xs)):
+            if x <= xs[i]:
+                span = xs[i] - xs[i - 1]
+                t = (x - xs[i - 1]) / span
+                return cum[i - 1] + (ds[i - 1] * t + (ds[i] - ds[i - 1]) * t * t / 2) * span
+        return mpf(1)
+
+    return pdf, cdf, lambda q: bisect_quantile(cdf, q, lower, upper)
+
+
+def histogram(p):
+    lo, hi = mpf(p["min"]), mpf(p["max"])
+    weights = numbers(p["weights"])
+    total = sum(weights)
+    width = (hi - lo) / len(weights)
+    edges = [mpf(0)]
+    for w in weights:
+        edges.append(edges[-1] + w / total)
+
+    def pdf(x):
+        index = min(int((x - lo) / width), len(weights) - 1)
+        return (edges[index + 1] - edges[index]) / width
+
+    def cdf(x):
+        index = min(int((x - lo) / width), len(weights) - 1)
+        left = lo + index * width
+        return edges[index] + (edges[index + 1] - edges[index]) * (x - left) / width
+
+    def quantile(q):
+        index = 0
+        while index < len(weights) and edges[index + 1] < q:
+            index += 1
+        index = min(index, len(weights) - 1)
+        left = lo + index * width
+        return left + (q - edges[index]) / (edges[index + 1] - edges[index]) * width
+
+    return pdf, cdf, quantile
+
+
+TABULATED = {
+    "Cumul": ({"lower": "-1", "upper": "10", "values": "2,5", "probabilities": "0.3,0.8"},
+              {"lower": "0", "upper": "4", "values": "0.5,1,3", "probabilities": "0.1,0.4,0.9"}, cumul),
+    "General": ({"lower": "-1", "upper": "10", "values": "2,5,8", "weights": "1,3,2"},
+                {"lower": "0", "upper": "6", "values": "0,3,6", "weights": "2,1,4"}, general),
+    "Histogram": ({"min": "-1", "max": "10", "weights": "1,3,2,4"},
+                  {"min": "0", "max": "3", "weights": "5,1,1,2,7"}, histogram),
+}
+
+
+def tabulated_cases(name, first, second, builder):
+    cases = []
+    for parameters in (first, second):
+        pdf, cdf, quantile = builder(parameters)
+        points = [eight(quantile(num(q))) for q in TABULATED_PROBABILITIES]
+        for text in points:
+            x = num(text)
+            cases.append({"family": name, "parameters": parameters, "function": "pdf", "argument": text, "value": forty(pdf(x))})
+            cases.append({"family": name, "parameters": parameters, "function": "cdf", "argument": text, "value": forty(cdf(x))})
+        for q in QUANTILE_PROBABILITIES:
+            cases.append({"family": name, "parameters": parameters, "function": "quantile", "argument": q,
+                          "value": forty(quantile(num(q)))})
+    return cases
+
+
+# Tabulated discrete families: the outcome index (or, for the cumulative table, the integer value) is the argument.
+
+def discrete_table(p):
+    weights = numbers(p["weights"])
+    total = sum(weights)
+    probabilities = [w / total for w in weights]
+    cumulative = []
+    running = mpf(0)
+    for q in probabilities:
+        running += q
+        cumulative.append(running)
+    cumulative[-1] = mpf(1)
+
+    def pmf(k):
+        return probabilities[k] if 0 <= k < len(probabilities) else mpf(0)
+
+    def cdf(k):
+        return mpf(0) if k < 0 else (mpf(1) if k >= len(cumulative) else cumulative[k])
+
+    def quantile(q):
+        for index, bound in enumerate(cumulative):
+            if q <= bound:
+                return index
+        return len(cumulative) - 1
+
+    return pmf, cdf, quantile, list(range(-1, len(weights) + 1))
+
+
+def discrete_uniform_table(p):
+    count = int(p["count"])
+    return (lambda k: mpf(1) / count if 0 <= k < count else mpf(0),
+            lambda k: mpf(0) if k < 0 else (mpf(1) if k >= count - 1 else mpf(k + 1) / count),
+            lambda q: min(max(int(mp.ceil(q * count)) - 1, 0), count - 1),
+            list(range(-1, count + 1)))
+
+
+def cumulative_discrete_table(p):
+    values = [int(v) for v in p["values"].split(",")]
+    cumulative = numbers(p["cumulative"])
+
+    def pmf(k):
+        if k not in values:
+            return mpf(0)
+        index = values.index(k)
+        return cumulative[index] - (cumulative[index - 1] if index else mpf(0))
+
+    def cdf(k):
+        answer = mpf(0)
+        for index, value in enumerate(values):
+            if value <= k:
+                answer = cumulative[index]
+        return answer
+
+    def quantile(q):
+        for index, probability in enumerate(cumulative):
+            if probability >= q:
+                return values[index]
+        return values[-1]
+
+    return pmf, cdf, quantile, list(range(values[0] - 1, values[-1] + 2))
+
+
+TABULATED_DISCRETE = {
+    "Discrete": ({"values": "1,2,5", "weights": "0.2,0.5,0.3"}, {"values": "0,1,2,3,4", "weights": "5,1,0,2,7"}, discrete_table),
+    "DiscreteUniform": ({"values": "1,2,3,4", "count": "4"}, {"values": "9,8,7,6,5,4,3", "count": "7"}, discrete_uniform_table),
+    "CumulativeDiscrete": ({"values": "1,2,3", "cumulative": "0.2,0.7,1"}, {"values": "-2,0,5,9", "cumulative": "0.1,0.35,0.9,1"},
+                           cumulative_discrete_table),
+}
+
+
+def tabulated_discrete_cases(name, first, second, builder):
+    cases = []
+    for parameters in (first, second):
+        pmf, cdf, quantile, points = builder(parameters)
+        for k in points:
+            cases.append({"family": name, "parameters": parameters, "function": "pmf", "argument": str(k), "value": forty(pmf(k))})
+            cases.append({"family": name, "parameters": parameters, "function": "cdf", "argument": str(k), "value": forty(cdf(k))})
+        for q in QUANTILE_PROBABILITIES:
+            cases.append({"family": name, "parameters": parameters, "function": "quantile", "argument": q, "value": str(quantile(num(q)))})
+    return cases
+
+
 ENABLED = {
     "Cauchy", "Laplace", "Levy", "Burr12", "Dagum", "LogLogistic", "Reciprocal", "Pareto2", "MaxExtreme", "MinExtreme",
     "Frechet", "InverseGaussian", "JohnsonSB", "JohnsonSU", "FatigueLife", "Erf", "Erlang", "Pearson5", "Pearson6",
     "BetaGeneralised", "BetaSubjective", "Myerson",
     "ChiSquared", "F", "T", "StudentT", "Poisson", "HyperGeometric", "NegativeBinomial", "Logarithmic",
+    "Cumul", "General", "Histogram", "Discrete", "DiscreteUniform", "CumulativeDiscrete",
 }
 """The families that are generic over `Real` in this commit. A family is added here in the commit that converts it, so the fixture
 never holds a family the Swift test cannot build."""
@@ -446,6 +654,12 @@ def main():
     for name, (names, sets, builder, ks) in DISCRETE.items():
         if name in ENABLED:
             cases += discrete_cases(name, names, sets, builder, ks)
+    for name, (first, second, builder) in TABULATED.items():
+        if name in ENABLED:
+            cases += tabulated_cases(name, first, second, builder)
+    for name, (first, second, builder) in TABULATED_DISCRETE.items():
+        if name in ENABLED:
+            cases += tabulated_discrete_cases(name, first, second, builder)
     payload = {
         "reference": f"mpmath {mpmath.__version__} at {mp.dps} digits; arguments chosen in generate_decimal_distribution_families.py, none drawn",
         "cases": cases,

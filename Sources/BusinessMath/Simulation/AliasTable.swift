@@ -6,6 +6,7 @@
 //
 
 import Foundation
+import Numerics
 
 /// Vose's alias method: constant-time sampling from an arbitrary discrete distribution.
 ///
@@ -33,15 +34,16 @@ import Foundation
 ///
 /// Reference: M. D. Vose, *A linear algorithm for generating random numbers with a
 /// given distribution*, IEEE Trans. Software Engineering 17 (1991), 972–975.
-public struct AliasTable: Sendable {
+public struct AliasTable<T: Real & Sendable>: Sendable {
 
 	/// For each column, the probability of taking its primary outcome.
-	private let thresholds: [Double]
+	@usableFromInline let thresholds: [T]
 
 	/// For each column, the outcome taken when the threshold is not met.
-	private let aliases: [Int]
+	@usableFromInline let aliases: [Int]
 
 	/// How many outcomes the table covers.
+	@inlinable
 	public var outcomeCount: Int { thresholds.count }
 
 	/// Builds the table from a set of weights.
@@ -58,17 +60,19 @@ public struct AliasTable: Sendable {
 	///
 	/// - Parameter weights: One non-negative weight per outcome, not all zero.
 	/// - Returns: `nil` if the weights are empty, negative, or sum to zero.
-	public init?(weights: [Double]) {
+	@inlinable
+	public init?(weights: [T]) {
 		let count = weights.count
 		guard count > 0 else { return nil }
 		guard weights.allSatisfy({ $0 >= 0 && $0.isFinite }) else { return nil }
 
-		let total = weights.reduce(0, +)
+		let total: T = weights.reduce(0, +)
 		guard total > 0 else { return nil }
 
-		var scaled = weights.map { $0 * Double(count) / total }
+		let scale: T = T(count)
+		var scaled: [T] = weights.map { $0 * scale / total }
 		var alias = [Int](repeating: 0, count: count)
-		var threshold = [Double](repeating: 1, count: count)
+		var threshold = [T](repeating: 1, count: count)
 
 		var short: [Int] = []
 		var tall: [Int] = []
@@ -100,11 +104,13 @@ public struct AliasTable: Sendable {
 	///
 	/// - Parameter generator: The random source.
 	/// - Returns: An index into the original weights.
+	@inlinable
 	public func next<G: RandomNumberGenerator>(using generator: inout G) -> Int {
-		let uniform = Double.openUnitRandom(using: &generator)
-		let scaled = uniform * Double(outcomeCount)
-		let column = Swift.min(outcomeCount - 1, Int(scaled))
-		let remainder = scaled - Double(column)
+		// The uniform is the package's `Double` open-interval draw, as everywhere else; one word per draw.
+		let uniform: T = realValue(of: Double.openUnitRandom(using: &generator))
+		let scaled: T = uniform * T(outcomeCount)
+		let column: Int = Swift.min(outcomeCount - 1, truncatedInteger(of: scaled) ?? 0)
+		let remainder: T = scaled - T(column)
 		return remainder < thresholds[column] ? column : aliases[column]
 	}
 }

@@ -37,26 +37,23 @@ import Numerics
 /// exactly the arithmetic below — but a caller holding bar heights should not have to
 /// integrate them by hand, and a caller holding a cumulative curve should not have to
 /// difference it.
-public struct DistributionHistogram: ContinuousDistribution, Sendable {
-
-	/// The numeric type produced by this distribution.
-	public typealias T = Double
+public struct DistributionHistogram<T: Real & Sendable>: ContinuousDistribution, Sendable {
 
 	/// The lower bound of the support.
-	public let min: Double
+	public let min: T
 
 	/// The upper bound of the support.
-	public let max: Double
+	public let max: T
 
 	/// The bin weights as supplied, before normalisation.
-	public let weights: [Double]
+	public let weights: [T]
 
 	/// Cumulative probability at each bin edge, `0` first and `1` last.
-	private let cumulative: [Double]
+	@usableFromInline let cumulative: [T]
 
 	/// The width of one bin, and its reciprocal.
-	private let binWidth: Double
-	private let inverseBinWidth: Double
+	@usableFromInline let binWidth: T
+	@usableFromInline let inverseBinWidth: T
 
 	/// Creates a histogram distribution.
 	///
@@ -67,21 +64,22 @@ public struct DistributionHistogram: ContinuousDistribution, Sendable {
 	///     least one positive.
 	/// - Returns: `nil` if the range has no width, if any weight is negative or not
 	///   finite, or if every weight is zero.
-	public init?(min: Double, max: Double, weights: [Double]) {
+	@inlinable
+	public init?(min: T, max: T, weights: [T]) {
 		guard min.isFinite, max.isFinite, max > min else { return nil }
 		guard !weights.isEmpty else { return nil }
 		guard weights.allSatisfy({ $0 >= 0 && $0.isFinite }) else { return nil }
 
-		let total: Double = weights.reduce(0, +)
+		let total: T = weights.reduce(0, +)
 		guard total > 0 else { return nil }
 
-		let span: Double = max - min
+		let span: T = max - min
 		guard span > 0 else { return nil }
-		let width: Double = span / Double(weights.count)
+		let width: T = span / T(weights.count)
 		guard width > 0 else { return nil }
 
-		var edges = [Double](repeating: 0, count: weights.count + 1)
-		var running = 0.0
+		var edges = [T](repeating: 0, count: weights.count + 1)
+		var running: T = 0
 		for (index, weight) in weights.enumerated() {
 			running += weight
 			// Divided by the total, which the guard above proves positive.
@@ -100,15 +98,17 @@ public struct DistributionHistogram: ContinuousDistribution, Sendable {
 	}
 
 	/// The number of bins.
+	@inlinable
 	public var binCount: Int { weights.count }
 
 	/// The mean, `Σ wᵢ·midpointᵢ / Σ wᵢ`.
-	public var mean: Double {
-		var total = 0.0
+	@inlinable
+	public var mean: T {
+		var total: T = 0
 		for index in 0..<weights.count {
-			let probability: Double = cumulative[index + 1] - cumulative[index]
-			let left: Double = min + Double(index) * binWidth
-			let midpoint: Double = left + binWidth / 2
+			let probability: T = cumulative[index + 1] - cumulative[index]
+			let left: T = min + T(index) * binWidth
+			let midpoint: T = left + binWidth / 2
 			total += probability * midpoint
 		}
 		return total
@@ -122,14 +122,15 @@ public struct DistributionHistogram: ContinuousDistribution, Sendable {
 	///
 	/// - Parameter x: Any finite value.
 	/// - Returns: The density, zero outside the support.
-	public func pdf(_ x: Double) -> Double {
+	@inlinable
+	public func pdf(_ x: T) -> T {
 		guard x.isFinite else { return 0 }
 		guard x >= min, x <= max, binWidth > 0 else { return 0 }
-		let position: Double = (x - min) * inverseBinWidth
-		var index = Int(position)
+		let position: T = (x - min) * inverseBinWidth
+		var index: Int = truncatedInteger(of: position) ?? 0
 		if index >= weights.count { index = weights.count - 1 }
 		guard index >= 0, index + 1 < cumulative.count else { return 0 }
-		let rise: Double = cumulative[index + 1] - cumulative[index]
+		let rise: T = cumulative[index + 1] - cumulative[index]
 		return rise * inverseBinWidth
 	}
 
@@ -138,18 +139,19 @@ public struct DistributionHistogram: ContinuousDistribution, Sendable {
 	/// - Parameter x: Any value; outside `[min, max]` this returns 0 or 1.
 	/// - Returns: A probability in [0, 1], or `nan` for a `nan` `x` — see
 	///   ``ContinuousDistribution/cdf(_:)``.
-	public func cdf(_ x: Double) -> Double {
-		guard !x.isNaN else { return Double.nan } // NaN in, NaN out — no point on the line, so no probability. ``ContinuousDistribution/cdf(_:)``
+	@inlinable
+	public func cdf(_ x: T) -> T {
+		guard !x.isNaN else { return T.nan } // NaN in, NaN out — no point on the line, so no probability. ``ContinuousDistribution/cdf(_:)``
 		guard x > min else { return 0 }
 		guard x < max else { return 1 }
-		let offset: Double = x - min
-		let position: Double = offset * inverseBinWidth
-		var index = Int(position)
+		let offset: T = x - min
+		let position: T = offset * inverseBinWidth
+		var index: Int = truncatedInteger(of: position) ?? 0
 		if index >= weights.count { index = weights.count - 1 }
-		let left: Double = min + Double(index) * binWidth
-		let within: Double = (x - left) * inverseBinWidth
-		let base: Double = cumulative[index]
-		let rise: Double = cumulative[index + 1] - base
+		let left: T = min + T(index) * binWidth
+		let within: T = (x - left) * inverseBinWidth
+		let base: T = cumulative[index]
+		let rise: T = cumulative[index + 1] - base
 		return base + rise * within
 	}
 
@@ -157,8 +159,9 @@ public struct DistributionHistogram: ContinuousDistribution, Sendable {
 	///
 	/// - Parameter p: A probability in the open interval (0, 1).
 	/// - Returns: The quantile, inside `[min, max]`; `nan` for a `nan` `p`.
-	public func quantile(_ p: Double) -> Double {
-		guard !p.isNaN else { return Double.nan } // NaN in, NaN out — no probability, so no value. ``ContinuousDistribution/quantile(_:)``
+	@inlinable
+	public func quantile(_ p: T) -> T {
+		guard !p.isNaN else { return T.nan } // NaN in, NaN out — no probability, so no value. ``ContinuousDistribution/quantile(_:)``
 		guard p > 0 else { return min }
 		guard p < 1 else { return max }
 
@@ -168,11 +171,11 @@ public struct DistributionHistogram: ContinuousDistribution, Sendable {
 		while index < weights.count, cumulative[index + 1] < p { index += 1 }
 		if index >= weights.count { index = weights.count - 1 }
 
-		let base: Double = cumulative[index]
-		let rise: Double = cumulative[index + 1] - base
-		let left: Double = min + Double(index) * binWidth
+		let base: T = cumulative[index]
+		let rise: T = cumulative[index + 1] - base
+		let left: T = min + T(index) * binWidth
 		guard rise > 0 else { return left }
-		let within: Double = (p - base) / rise
+		let within: T = (p - base) / rise
 		return left + within * binWidth
 	}
 }

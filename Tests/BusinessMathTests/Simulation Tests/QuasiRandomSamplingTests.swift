@@ -267,9 +267,9 @@ struct QuasiRandomSamplingTests {
 		let lastShare = Double(counts[2]) / 40_000
 		#expect(abs(lastShare - 0.5) < 0.01,
 			"weight 4 of 8 should be drawn half the time, was \(lastShare)")
-		#expect(AliasTable(weights: []) == nil)
-		#expect(AliasTable(weights: [0, 0]) == nil)
-		#expect(AliasTable(weights: [1, -1]) == nil)
+		#expect(AliasTable<Double>(weights: []) == nil)
+		#expect(AliasTable<Double>(weights: [0, 0]) == nil)
+		#expect(AliasTable<Double>(weights: [1, -1]) == nil)
 		#expect(AliasTable(weights: [1, Double.nan]) == nil)
 	}
 

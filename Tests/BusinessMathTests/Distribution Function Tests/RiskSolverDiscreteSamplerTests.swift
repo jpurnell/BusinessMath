@@ -331,7 +331,7 @@ struct RiskSolverDiscreteSamplerTests {
 	func discreteInvalid() {
 		#expect(DistributionDiscrete(values: [1.0, 2.0], weights: [0.5]) == nil,
 				"lengths must match")
-		#expect(DistributionDiscrete(values: [], weights: []) == nil,
+		#expect(DistributionDiscrete<Double>(values: [], weights: []) == nil,
 				"an empty distribution has no draw")
 		#expect(DistributionDiscrete(values: [1.0, 2.0], weights: [-1.0, 2.0]) == nil,
 				"a negative weight is not a probability")

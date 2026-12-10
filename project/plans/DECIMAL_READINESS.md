@@ -1186,3 +1186,37 @@ Worst relative error in `RealDecimal128` over the 356 cases of this group (`pdf`
 
 The oracle for the symmetric `t` families returns exactly zero at the median (a bisection would return 1e-122 and a relative error of one against it); the first measurement tripped on exactly that, and the generator was fixed, not the ceiling.
 `DistributionHyperGeometric` is the least accurate (1.2e-31): it is `hypergeometric(total:r:n:x:)` in `T`, which `DECIMAL_READINESS.md` measures at 26 to 31 digits (limited by `ln N!`).
+
+### Disposition and measurement: group 3, the tabulated and discrete tables (2026-12-10)
+
+Converted to `<T: Real & Sendable>`: `DistributionCumul`, `DistributionGeneral`, `DistributionHistogram`, `DistributionDiscrete`, `DistributionDiscreteUniform`, `DistributionCumulativeDiscrete` and `AliasTable`
+(generic so that `DistributionDiscrete<T>` can hold `T` thresholds; its one uniform is still the package's `Double` open-interval draw, mapped by `realValue(of:)`). Where a `Real` has no `Int(_:)`, `truncatedInteger(of:)` stands in.
+
+Worst relative error in `RealDecimal128` over the 260 cases of this group (a blank is exact; a discrete quantile is an integer):
+
+| Family | pdf or pmf | cdf | quantile |
+|---|---|---|---|
+| Cumul | 6.0e-34 | exact | 1.0e-34 |
+| General | 5.7e-34 | 5.9e-34 | 2.0e-28 |
+| Histogram | 6.9e-34 | 3.3e-34 | exact |
+| Discrete | exact | exact | exact |
+| DiscreteUniform | exact | 3.5e-34 | exact |
+| CumulativeDiscrete | exact | exact | exact |
+
+The one that is not within ten units of the type is `DistributionGeneral.quantile` (2.0e-28): the quadratic `(root - startDensity) / rise` cancels when the density is nearly flat across a segment, and a segment whose density changes by under
+1e-15 is a rectangle by a fixed tolerance. Both are older than this work; the `Double` answers are pinned, so neither was touched. An evaluation point exactly on a knot or a bin edge is ambiguous for a piecewise-linear density (which side the argument rounds to), and
+the first measurement tripped on one (a relative error of 0.67 in `DistributionHistogram.pdf`); the generator now keeps its points off the knots.
+
+#### What is not converted, and why (at the end of the conversion pass)
+
+| Type | State | Reason |
+|---|---|---|
+| `DistributionMetalog`, `MetalogBoundedness`, `DistributionMetalogShape` (shape analysis) | `Double` | Not attempted in this pass. The `pdf` is a central difference with a fixed `1e-6` probability step, the `cdf` a bisection from `1e-12` to `1 - 1e-12` with a fixed `1e-15` width test, `isFeasible` a fixed grid with literal refinement probabilities, and `MetalogBoundedness` is a public enum with `Double` payloads that would become `MetalogBoundedness<T>`. Making it generic is mechanical; making it **correct** in decimal is not (those tolerances would cap its accuracy near 1e-12), so it needs the tolerances derived from `T` first. |
+| `DistributionMomentFit`, `JohnsonFamily` | `Double` | Not attempted in this pass. A Newton solve for the Johnson shape and numerical raw moments (`boundedRawMoments`, `exponentialRawMoments`) with fixed step counts and tolerances; its `shape` is a `(gamma: Double, delta: Double)` tuple in public API. Same reason as the metalog. |
+| `DistributionMVNormal`, `DistributionMVLogNormal`, `CorrelatedNormals`, `CorrelationMatrix` | `Double` | Do not conform to a distribution protocol; hold `[[Double]]` and a `Double` Cholesky factor with a Box-Muller draw (`CorrelatedNormals.sample(using:)`), whose uniform pairs are drawn as `openUnitUniform(Double.self, ...)`. Contained, but a `CorrelatedNormals<T>` and `DenseMatrix` Cholesky in `T` is its own change; not attempted. |
+| `NelsonSiegelParameters`, `NelsonSiegelYieldCurve`, `NelsonSiegelCalibrationResult` | `Double` | Not attempted. The calibration uses `MultivariateLBFGS<VectorN<Double>>` (generic, so possible) with a fixed `1e-6` tolerance and a hand-chosen start; the curve itself is closed form. |
+| `DiscountCurve`, `ForwardCurve`, `MultiCurveEnvironment` | `Double` | Not distributions; out of this task. |
+| `CompoundLossModel` | `where Frequency.T == Double, Severity.T == Double` | Accepts any converted distribution as `<Double>`; a generic model needs its own aggregation code in `T`. |
+| `PercentileParameterisable` fitting for all 51 conformers | `where T == Double` | The fitter's solver and the Monte Carlo engine's `SimulationInput` are `Double` (HANDOFF, "Decisions in force"). |
+
+After this pass `grep -rn "typealias T = Double" Sources/` finds `DistributionMetalog` and `DistributionMomentFit` (rows above) and three documentation examples (`ContinuousDistribution.swift`, `DistributionRandom.swift`, `AsyncOptimization.swift`) that show how to write a conformer.

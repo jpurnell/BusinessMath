@@ -48,6 +48,28 @@ enum DistributionFamilyDecimal {
 		return D(text)
 	}
 
+	/// A comma-separated list of numerals.
+	static func list(_ p: [String: String], _ name: String) -> [D]? {
+		guard let text = p[name] else { return nil }
+		var parsed: [D] = []
+		for part in text.split(separator: ",") {
+			guard let number = D(String(part)) else { return nil }
+			parsed.append(number)
+		}
+		return parsed
+	}
+
+	/// A comma-separated list of integers.
+	static func integers(_ p: [String: String], _ name: String) -> [Int]? {
+		guard let text = p[name] else { return nil }
+		var parsed: [Int] = []
+		for part in text.split(separator: ",") {
+			guard let number = Int(part) else { return nil }
+			parsed.append(number)
+		}
+		return parsed
+	}
+
 	static func count(_ p: [String: String], _ name: String) -> Int? {
 		guard let text = p[name] else { return nil }
 		return Int(text)
@@ -126,6 +148,17 @@ enum DistributionFamilyDecimal {
 			guard let low = value(p, "low"), let mode = value(p, "mode"), let high = value(p, "high"),
 				  let probability = value(p, "probability") else { return nil }
 			return DistributionMyerson(low: low, mode: mode, high: high, probability: probability)
+		case "Cumul":
+			guard let lower = value(p, "lower"), let upper = value(p, "upper"), let values = list(p, "values"),
+				  let probabilities = list(p, "probabilities") else { return nil }
+			return DistributionCumul(lower: lower, upper: upper, values: values, probabilities: probabilities)
+		case "General":
+			guard let lower = value(p, "lower"), let upper = value(p, "upper"), let values = list(p, "values"),
+				  let weights = list(p, "weights") else { return nil }
+			return DistributionGeneral(lower: lower, upper: upper, values: values, weights: weights)
+		case "Histogram":
+			guard let low = value(p, "min"), let high = value(p, "max"), let weights = list(p, "weights") else { return nil }
+			return DistributionHistogram(min: low, max: high, weights: weights)
 		case "ChiSquared":
 			guard let df = value(p, "degreesOfFreedom") else { return nil }
 			return DistributionChiSquared(degreesOfFreedom: df)
@@ -159,6 +192,15 @@ enum DistributionFamilyDecimal {
 		case "Logarithmic":
 			guard let probability = value(p, "p") else { return nil }
 			return DistributionLogarithmic(p: probability)
+		case "Discrete":
+			guard let values = list(p, "values"), let weights = list(p, "weights") else { return nil }
+			return DistributionDiscrete(values: values, weights: weights)
+		case "DiscreteUniform":
+			guard let values = list(p, "values") else { return nil }
+			return DistributionDiscreteUniform(values: values)
+		case "CumulativeDiscrete":
+			guard let values = integers(p, "values"), let cumulative = list(p, "cumulative") else { return nil }
+			return DistributionCumulativeDiscrete(values: values, cumulative: cumulative)
 		default:
 			return nil
 		}
@@ -313,6 +355,24 @@ enum DistributionFamilyDecimal {
 		("NegativeBinomial", "quantile", "0"),
 		("Logarithmic", "pmf", "1e-33"),
 		("Logarithmic", "cdf", "1e-33"),
+		("Cumul", "pdf", "1e-33"),
+		("Cumul", "cdf", "0"),
+		("Cumul", "quantile", "1e-33"),
+		("General", "pdf", "1e-33"),
+		("General", "cdf", "1e-33"),
+		("General", "quantile", "1e-27"),
+		("Histogram", "pdf", "1e-33"),
+		("Histogram", "cdf", "1e-33"),
+		("Histogram", "quantile", "0"),
+		("Discrete", "pmf", "0"),
+		("Discrete", "cdf", "0"),
+		("Discrete", "quantile", "0"),
+		("DiscreteUniform", "pmf", "0"),
+		("DiscreteUniform", "cdf", "1e-33"),
+		("DiscreteUniform", "quantile", "0"),
+		("CumulativeDiscrete", "pmf", "0"),
+		("CumulativeDiscrete", "cdf", "0"),
+		("CumulativeDiscrete", "quantile", "0"),
 		("Logarithmic", "quantile", "0")
 	]
 }
