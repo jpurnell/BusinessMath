@@ -319,6 +319,8 @@ public struct Bond<T: Real>: BondLike where T: Sendable {
     /// This replaces an absolute price tolerance of 1/10,000, which gave 7 digits at best in
     /// `Double` and the same in any other type. The method is the one `irr` uses.
     ///
+    /// A negative yield is returned as one (a price above the sum of the undiscounted cash flows has no other).
+    ///
     /// - Parameters:
     ///   - price: Market price of the bond
     ///   - asOf: Valuation date
@@ -344,6 +346,7 @@ public struct Bond<T: Real>: BondLike where T: Sendable {
         try solveYieldToMaturity(
             initialGuess: couponRate,
             targetPrice: price,
+            lowerBound: -T(paymentFrequency.periodsPerYear),
             price: { self.price(yield: $0, asOf: asOf) },
             modifiedDuration: { self.modifiedDuration(yield: $0, asOf: asOf) }
         )
@@ -925,6 +928,8 @@ public struct AmortizingBond<T: Real>: BondLike where T: Sendable {
     /// size of the yield correction relative to the yield, as ``Bond/yieldToMaturity(price:asOf:)``
     /// does.
     ///
+    /// A negative yield is returned as one (a price above the sum of the undiscounted cash flows has no other).
+    ///
     /// - Parameters:
     ///   - price: Market price of the bond
     ///   - asOf: Valuation date
@@ -934,6 +939,7 @@ public struct AmortizingBond<T: Real>: BondLike where T: Sendable {
         try solveYieldToMaturity(
             initialGuess: couponRate,
             targetPrice: price,
+            lowerBound: -T(1),
             price: { self.price(yield: $0, asOf: asOf) },
             modifiedDuration: { self.modifiedDuration(yield: $0, asOf: asOf) }
         )
@@ -1046,12 +1052,20 @@ public enum OptimizationError: Error {
 /// error under 1/10,000, was an absolute residual in currency units for a function that returns a
 /// rate: 7 digits at best, and a face value of 1e12 could not meet it at all.
 ///
-/// A yield that falls below zero is moved to 0.001 and the iteration continues, as before; no
-/// convergence is declared on a step that was moved.
+/// **A yield may be negative.** The price is defined for every yield above `lowerBound`, minus the
+/// number of compounding periods a year for `Bond` and minus one for `AmortizingBond` (where
+/// `1 + y/m` reaches zero), and is a decreasing convex function of the yield there, so the root is
+/// unique and Newton's method approaches it monotonically from the side where the price is too high.
+/// A step that would leave that domain is replaced by half the distance to the bound, and no
+/// convergence is declared on a step that was moved. The previous code moved a step below zero to a
+/// yield of 0.001, so a bond that prices at a negative yield (government bonds in the euro area and in
+/// Japan have) could not be found: the iteration threw `failedToConverge` (measured: 251 of 300 bonds priced
+/// at a negative yield).
 ///
 /// - Parameters:
 ///   - initialGuess: The starting yield.
 ///   - targetPrice: The price to match.
+///   - lowerBound: The yield the price is not defined at or below.
 ///   - price: The bond's price at a yield.
 ///   - modifiedDuration: The bond's modified duration at a yield.
 /// - Returns: The yield.
@@ -1060,12 +1074,12 @@ public enum OptimizationError: Error {
 func solveYieldToMaturity<T: Real>(
     initialGuess: T,
     targetPrice: T,
+    lowerBound: T,
     price: (T) -> T,
     modifiedDuration: (T) -> T
 ) throws -> T {
     let maxIterations = 100
     let root: T = T.sqrt(T.ulpOfOne)
-    let minYield: T = T(1) / T(1000)
     var rate: T = initialGuess
 
     for _ in 0..<maxIterations {
@@ -1077,7 +1091,23 @@ func solveYieldToMaturity<T: Real>(
 
         let duration: T = modifiedDuration(rate)
         let derivative: T = -currentPrice * duration
-        let correction: T = derivative.isZero ? T.nan : error / derivative
+        var correction: T = derivative.isZero ? T.nan : error / derivative
+        // Far from the root (a price more than twice or less than half the target) the price is
+        // exponential in the yield, and Newton's method on it crawls from the left of the root (a step of
+        // about the reciprocal of the duration in the *logarithm* of the price): measured, 100 steps were not
+        // enough for a quarterly bond at a yield of -0.2 from a start at the coupon. The logarithm of a sum
+        // of exponentials is convex and decreasing too, so Newton's method on `ln price - ln target` has the
+        // same monotone convergence and covers that distance in a few steps; near the root the ordinary
+        // step (and every result there) is unchanged.
+        if targetPrice > T.zero, currentPrice > T.zero, duration > T.zero {
+            let ratio: T = currentPrice / targetPrice
+            let farAbove: Bool = ratio > T(2)
+            let farBelow: Bool = ratio < T(1) / T(2)
+            if farAbove || farBelow {
+                let logRatio: T = T.log(ratio)
+                correction = -logRatio / duration
+            }
+        }
         guard correction.isFinite else {
             throw OptimizationError.failedToConverge(
                 message: "YTM calculation failed: the Newton correction at yield \(rate) is not a finite number"
@@ -1086,8 +1116,11 @@ func solveYieldToMaturity<T: Real>(
 
         var next: T = rate - correction
         var moved = false
-        if next < T.zero {
-            next = minYield
+        if next <= lowerBound {
+            // Outside the domain of the price: halve the distance to the bound instead.
+            let room: T = rate - lowerBound
+            let half: T = room / T(2)
+            next = rate - half
             moved = true
         }
         rate = next

@@ -186,5 +186,20 @@ struct DecimalSweepDistributionCasesTests {
 			#expect(negative >= 6, "\(name) has \(negative) negative yields of 9")
 		}
 	}
+
+	@Test("The arguments command prints the drawn arguments, one case to a line, without evaluating")
+	@available(anyAppleOS 26.0, *)
+	func argumentsCommandPrintsTheDraws() throws {
+		let drawn = try #require(DistributionCases.drawn(function: "binomial", seed: 5, count: 7))
+		var printed: [String] = []
+		let code = DecimalSweepCommand.run(
+			arguments: ["arguments", "binomial", "5", "7"], input: { nil }, output: { printed.append($0) })
+		#expect(code == 0)
+		#expect(printed == drawn.map { (["binomial"] + $0).joined(separator: " ") })
+		var refused: [String] = []
+		let refusedCode = DecimalSweepCommand.run(
+			arguments: ["arguments", "incompleteBeta", "5", "7"], input: { nil }, output: { refused.append($0) })
+		#expect(refusedCode == 2)
+	}
 }
 #endif

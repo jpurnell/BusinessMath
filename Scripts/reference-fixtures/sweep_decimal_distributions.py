@@ -266,6 +266,8 @@ def spacing(value, in_double):
 def exact_value(base, arguments, got):
     if base == "inverseNormal":
         return inverse_normal_oracle(NUMBER(arguments[0]), got)
+    if base == "nonCentralChi2":
+        return ncx2_oracle(NUMBER(arguments[0]), int(arguments[1]), NUMBER(arguments[2]))
     if base == "nonCentralT":
         return nct_oracle(NUMBER(arguments[0]), int(arguments[1]), NUMBER(arguments[2]))
     if base == "hypergeometric":

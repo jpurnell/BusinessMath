@@ -31,6 +31,14 @@ def sweep_lines(binary, function, seed, count):
     return [line.split(" ") for line in done.stdout.splitlines() if line]
 
 
+def argument_lines(binary, function, seed, count):
+    """The `function argument...` lines of `decimal-sweep arguments`: the drawn arguments of a distribution
+    sweep, as lists of words, without evaluating the function."""
+    done = subprocess.run([str(binary), "arguments", function, str(seed), str(count)],
+                          check=True, capture_output=True, text=True)
+    return [line.split(" ") for line in done.stdout.splitlines() if line]
+
+
 class DrawServer:
     """A running `decimal-sweep draws` process: the only source of randomness in a generator.
 

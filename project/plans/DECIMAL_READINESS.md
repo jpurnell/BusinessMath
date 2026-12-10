@@ -803,6 +803,60 @@ loop overhead subtracted; the range over runs was under 2% for every row except 
 **Correction to "Solvers and special functions in decimal" above (the `Double` inverse beta).** That section reported one case (`p = 1 - 2.7e-14`, `a = 2.8`, `b = 0.61`) as "more than 1e-3 away from the root, silently". It was not. The root of `I_x(a, b) = p` there is `x = 1 - 4.0e-25`; the nearest `Double` is `1.0`, which is what the function returned, and the next `Double` below is `1 - 1.1e-16`. The previous oracle required the answer to lie strictly inside (0, 1) to start Newton's method and
 called anything else "no trustworthy oracle value", and a wrong answer and an oracle that could not start looked the same. `sweep_decimal_solvers.py` now solves for the complement `1 - x` when `p > 1/2` and no longer requires the root to lie near the answer (a root of a monotone function with a residual under 1e-100 `p` is the root, wherever the iteration started); the same draws now give 381 cases and no anomaly, and `--double` exits 0. The decimal tables are byte-identical to the previous task's (checked by running the script and comparing). **What was real** is the lower tail: 2.0e-10 relative error (9.70 digits) for `p` from 1e-3 down to 1e-25, which the fix commit for that item explains.
 
+### After: `inverseRegularizedIncompleteBeta` in `Double` and yield to maturity below zero (items 6 and 7)
+
+**Item 6, the lower tail.** *Cause, found by listing the sweep's own cases by error:* one case set the worst figure (`p = 9.0e-21, a = 0.73, b = 5.089`: root `6.2e-29`, relative error 2.0e-10) and the next worst was 6.2e-15. The convergence test is `|step| < 4 ulpOfOne × scale` with `scale = max(x, ulpOfOne)`: for a root below `ulpOfOne` (2.2e-16 in `Double`) the floor made the tolerance
+**absolute**, 9e-16, against a root of 6e-29, so the first Newton step under 9e-16 was accepted; the iteration returned after a step whose own size was 1e-10 of the root. The floor was meant to keep `scale` positive; `T.leastNormalMagnitude` does that. (The same floor in `RealDecimal128` is 1e-33; the decimal table did not move, and why was not examined. The inverse gamma has no such floor.) **Fix:** `scale = max(x, T.leastNormalMagnitude)`. Method: this code's own stopping rule, as in the previous section. AFTER, `Double` (`sweep_decimal_solvers.py --double`, same draws): lower tail
+**14.08 digits (was 9.70), 8.3e-15 relative worst**; every other row of the table is identical to the digit; the all-regions figure is 13.84 digits (was 9.70). `RealDecimal128`: the whole table is unchanged. Speed: no change beyond noise (`Double` 30,897 to 30,819 ns, `RealDecimal128` 8,802,361 to 8,751,096 ns, minimum of three runs).
+
+**Item 7, negative yields.** The brief asked to investigate and fix if contained; it is contained. The price function `Σ cf / (1 + y/m)^(t m)` is defined, decreasing and convex for every `y > -m` (`-1` for `AmortizingBond`), so the root is unique and Newton's method approaches it monotonically from the left. `solveYieldToMaturity` takes the bound
+as a parameter and replaces a step that would leave the domain by half the distance to the bound; the clamp to 0.001 is gone. The first version of this change still failed on 2 of 300 `Bond` cases in each type (a quarterly bond at a yield of -0.2 and -0.28, priced at 150 times face value): from the left of the root the price is exponential in the yield and a plain Newton step covers about `1 / duration` of its logarithm,
+so 100 steps were not enough (`-2.39, -2.36, -2.34, ...` a step of 0.03). Far from the root (a price more than twice or less than half the target) the step is now taken on `ln price - ln target`, which for a sum of exponentials is also convex and decreasing and converges the same way in a few steps; near the root the ordinary step is unchanged.
+
+AFTER, negative-yield bonds (`sweep_decimal_distributions.py --only bondYieldNegative,amortizingYieldNegative`, 300 cases each; **before: 251 and 245 failed**):
+
+```
+bondYieldNegative (300 cases)
+region                                                                   cases failed uflow  worst ulp  worst rel  digits  worst abs  tail rel
+yield in [-0.02, -0.0005), 2 to 30 years                                   100      0     0      658.1   2.06e-31   30.69   5.84e-34       0.0
+straddling zero: yield in [-0.005, 0.005), 5 to 30 years                   100      0     0   5.832e+4   6.16e-30   29.21   5.83e-33       0.0
+deeply negative: yield in [-0.3, -0.02), 2 to 15 years                     100      0     0      44.19   6.98e-33   32.16   6.07e-34       0.0
+all regions                                                                300      0     0   5.832e+4   6.16e-30   29.21   5.83e-33       0.0
+
+amortizingYieldNegative (300 cases)
+region                                                                   cases failed uflow  worst ulp  worst rel  digits  worst abs  tail rel
+yield in [-0.02, -0.0005), 2 to 30 years                                   100      0     0     1553.0   2.53e-31    30.6   2.84e-34       0.0
+straddling zero: yield in [-0.005, 0.005), 5 to 30 years                   100      0     0     5658.0   1.78e-30   29.75   6.82e-34       0.0
+deeply negative: yield in [-0.3, -0.02), 2 to 15 years                     100      0     0      34.26   4.44e-33   32.35   3.43e-34       0.0
+all regions                                                                300      0     0     5658.0   1.78e-30   29.75   6.82e-34       0.0
+```
+
+`Double`:
+
+```
+bondYieldNegativeDouble (300 cases)
+region                                                                   cases failed uflow  worst ulp  worst rel  digits  worst abs  tail rel
+yield in [-0.02, -0.0005), 2 to 30 years                                   100      0     0     2191.0   2.76e-13   12.56   6.55e-16       0.0
+straddling zero: yield in [-0.005, 0.005), 5 to 30 years                   100      0     0   2.997e+4   3.56e-12   11.45   1.26e-15       0.0
+deeply negative: yield in [-0.3, -0.02), 2 to 15 years                     100      0     0       51.3    8.9e-15   14.05    6.8e-16       0.0
+all regions                                                                300      0     0   2.997e+4   3.56e-12   11.45   1.26e-15       0.0
+
+amortizingYieldNegativeDouble (300 cases)
+region                                                                   cases failed uflow  worst ulp  worst rel  digits  worst abs  tail rel
+yield in [-0.02, -0.0005), 2 to 30 years                                   100      0     0      565.8    1.0e-13    13.0   1.62e-16       0.0
+straddling zero: yield in [-0.005, 0.005), 5 to 30 years                   100      0     0     4247.0   5.04e-13    12.3   1.57e-16       0.0
+deeply negative: yield in [-0.3, -0.02), 2 to 15 years                     100      0     0       41.5   4.94e-15   14.31   1.47e-16       0.0
+all regions                                                                300      0     0     4247.0   5.04e-13    12.3   1.62e-16       0.0
+```
+
+Positive yields: the same draws as the solver sweep (400 cases each) move in their last digits, because a Newton path that used to be clamped to 0.001 or to be far from the root now takes a different (shorter) route and stops at a different iterate. Digits right, before to after (worst row): `Bond` decimal 28.91 to 28.96, `AmortizingBond` decimal 29.32 to 29.70, `Bond` `Double` 11.81 to 11.54 (low-yield region), `AmortizingBond` `Double` 12.32 to 11.98 (the same region); in the high-yield region the decimal bond goes from 31.53 to 31.38 and `Double` amortizing from 14.74 to 14.98. The two `Double` worst rows are **slightly worse** (0.3 digits); the cause is the one the previous section named, the price function's rounding limiting the yield at low yields, and it was not investigated further. Speed (`decimal-sweep bench`, positive yields; minimum of three runs, ns per call):
+
+| Operation | `Double` before | `Double` after | `RealDecimal128` before | `RealDecimal128` after |
+|---|---:|---:|---:|---:|
+| `inverseRegularizedIncompleteBeta` | 30,897 | 30,819 (-0.3%) | 8,802,361 | 8,751,096 (-0.6%) |
+| `Bond.yieldToMaturity` | 1,231,186 | 1,242,413 (+0.9%) | 2,557,334 | 2,569,994 (+0.5%) |
+| `AmortizingBond.yieldToMaturity` | 3,279,523 | 3,296,371 (+0.5%) | 5,505,135 | 5,517,865 (+0.2%) |
+
 ### What is not done
 
 - **Not all correctly rounded.** IEEE 754 recommends correct rounding. `erf`, `erfc`, `gamma`, `logGamma`, `exp2`, `expMinusOne`

@@ -13,6 +13,7 @@ import Foundation
 /// ```
 /// decimal-sweep sweep <function> <seed> <count>
 /// decimal-sweep strata <function>
+/// decimal-sweep arguments <function> <seed> <count>
 /// decimal-sweep draws <seed>
 /// decimal-sweep bench [--quick] [--only name,name]
 /// ```
@@ -62,6 +63,8 @@ enum DecimalSweepCommand {
 			guard !regions.isEmpty else { output(usage); return 2 }
 			for region in regions { output(region.label) }
 			return 0
+		case "arguments":
+			return printArguments(Array(arguments.dropFirst()), output: output)
 		case "draws":
 			return serve(Array(arguments.dropFirst()), input: input, output: output)
 		case "bench":
@@ -76,12 +79,27 @@ enum DecimalSweepCommand {
 	static let usage = """
 		usage: decimal-sweep sweep <function> <seed> <count> [only-index]   (the index form: distribution sweeps)
 		       decimal-sweep strata <function>
+		       decimal-sweep arguments <function> <seed> <count>   (a distribution sweep's draws, not evaluated)
 		       decimal-sweep draws <seed>
 		       decimal-sweep bench [--quick] [--only name,name]   (release builds only)
 		functions: \(SweepCases.functionNames.joined(separator: " "))
 		solvers: \(SolverCases.functionNames.joined(separator: " "))  (add Double to a name to evaluate in Double)
 		distributions: \(DistributionCases.functionNames.joined(separator: " "))  (likewise)
 		"""
+
+	/// `decimal-sweep arguments <function> <seed> <count>`: the drawn arguments of a distribution sweep, one case
+	/// to a line (`function argument...`), without evaluating the function. The fixture generator reads these
+	/// instead of a full sweep, which would run every case through the library first.
+	private static func printArguments(_ arguments: [String], output: (String) -> Void) -> Int32 {
+		guard arguments.count == 3, DistributionCases.isKnown(arguments[0]), let seed = UInt64(arguments[1]),
+			let count = Int(arguments[2]), count >= 0,
+			let drawn = DistributionCases.drawn(function: arguments[0], seed: seed, count: count) else {
+			output(usage)
+			return 2
+		}
+		for words in drawn { output(([arguments[0]] + words).joined(separator: " ")) }
+		return 0
+	}
 
 	private static func sweep(_ arguments: [String], output: (String) -> Void) -> Int32 {
 		let only: Int? = arguments.count == 4 ? Int(arguments[3]) : nil
