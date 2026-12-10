@@ -1261,3 +1261,7 @@ Converted to `<T: Real & Sendable>`, `shape: (gamma: T, delta: T)`, after the to
 | `RealDecimal128`, after | 3.0e-30 | 8.0e-30 | 1.3e-29 |
 
 Cost: a decimal fit takes 0.1 s (unbounded) to 2 s (bounded) in a debug build, where the `Double` fit takes under a millisecond; a fixture test builds each fit once and asks it twenty questions.
+
+### `DistributionChiSquared`'s real-valued initialiser renamed (2026-12-10, owner's decision)
+
+`init?(degreesOfFreedom: T)` is `init?(realDegreesOfFreedom: T)`; `init(degreesOfFreedom: Int)` keeps its label. The reason is in the conversion's own record ("`DistributionChiSquared(degreesOfFreedom: 5)` silently becomes an optional"): after the rename it fails to compile with `generic parameter 'T' could not be inferred` (confirmed with a throwaway snippet). `DistributionStudentT` and `DistributionCumulativeDiscrete` were examined and left (both overloads failable, so no silent change of result type).

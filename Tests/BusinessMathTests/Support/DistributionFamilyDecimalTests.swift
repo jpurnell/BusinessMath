@@ -191,7 +191,7 @@ enum DistributionFamilyDecimal {
 			}
 		case "ChiSquared":
 			guard let df = value(p, "degreesOfFreedom") else { return nil }
-			return DistributionChiSquared(degreesOfFreedom: df)
+			return DistributionChiSquared(realDegreesOfFreedom: df)
 		case "F":
 			guard let first = count(p, "df1"), let second = count(p, "df2") else { return nil }
 			return DistributionF<D>(df1: first, df2: second)

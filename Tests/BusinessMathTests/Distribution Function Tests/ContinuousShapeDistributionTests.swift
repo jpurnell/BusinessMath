@@ -34,7 +34,7 @@ struct ContinuousShapeDistributionTests {
 
 	@Test("Chi-squared with two degrees of freedom is an exponential with mean two")
 	func chiSquaredTwoIsExponential() throws {
-		let d = try #require(DistributionChiSquared<Double>(degreesOfFreedom: 2.0))
+		let d = try #require(DistributionChiSquared<Double>(realDegreesOfFreedom: 2.0))
 		var checked = 0
 		for p in [0.01, 0.1, 0.25, 0.5, 0.75, 0.9, 0.99] {
 			let got: Double = d.quantile(p)
@@ -49,7 +49,7 @@ struct ContinuousShapeDistributionTests {
 
 	@Test("Chi-squared with one degree of freedom is a squared standard normal")
 	func chiSquaredOneIsSquaredNormal() throws {
-		let d = try #require(DistributionChiSquared<Double>(degreesOfFreedom: 1.0))
+		let d = try #require(DistributionChiSquared<Double>(realDegreesOfFreedom: 1.0))
 		var checked = 0
 		for p in [0.1, 0.25, 0.5, 0.75, 0.9, 0.95, 0.99] {
 			let got: Double = d.quantile(p)
@@ -123,7 +123,7 @@ struct ContinuousShapeDistributionTests {
 		]
 		var checked = 0
 		for row in chiSquared {
-			let d = try #require(DistributionChiSquared<Double>(degreesOfFreedom: row.df))
+			let d = try #require(DistributionChiSquared<Double>(realDegreesOfFreedom: row.df))
 			let got: Double = d.quantile(row.p)
 			#expect(Swift.abs(got - row.value) < row.value * 1e-7,
 					"χ²(\(row.df)) at p=\(row.p): got \(got), scipy \(row.value)")
@@ -167,7 +167,7 @@ struct ContinuousShapeDistributionTests {
 	func chiSquaredIsAGamma() throws {
 		var checked = 0
 		for df in [0.5, 1.0, 2.0, 2.5, 7.5, 30.0] {
-			let chi = try #require(DistributionChiSquared<Double>(degreesOfFreedom: df))
+			let chi = try #require(DistributionChiSquared<Double>(realDegreesOfFreedom: df))
 			let half: Double = df / 2
 			let gamma = try #require(DistributionGamma(shape: half, scale: 2))
 			for p in [0.05, 0.5, 0.95] {
@@ -203,7 +203,7 @@ struct ContinuousShapeDistributionTests {
 	@Test("Every quantile round-trips through the CDF")
 	func quantileRoundTrips() throws {
 		let gamma = try #require(DistributionGamma(shape: 3.7, rate: 0.8))
-		let chi = try #require(DistributionChiSquared<Double>(degreesOfFreedom: 4.2))
+		let chi = try #require(DistributionChiSquared<Double>(realDegreesOfFreedom: 4.2))
 		let student = try #require(DistributionStudentT(degreesOfFreedom: 6.5))
 		var checked = 0
 		for p in [0.02, 0.15, 0.4, 0.5, 0.6, 0.85, 0.98] {
@@ -252,11 +252,29 @@ struct ContinuousShapeDistributionTests {
 		#expect(DistributionGamma(shape: 1, rate: 0) == nil)
 		#expect(DistributionGamma(shape: -1, rate: 1) == nil)
 		#expect(DistributionGamma(shape: 1, scale: 0) == nil)
-		#expect(DistributionChiSquared<Double>(degreesOfFreedom: 0.0) == nil)
-		#expect(DistributionChiSquared<Double>(degreesOfFreedom: -2.5) == nil)
+		#expect(DistributionChiSquared<Double>(realDegreesOfFreedom: 0.0) == nil)
+		#expect(DistributionChiSquared<Double>(realDegreesOfFreedom: -2.5) == nil)
+		#expect(DistributionChiSquared<Double>(realDegreesOfFreedom: Double.nan) == nil)
+		#expect(DistributionChiSquared<Double>(realDegreesOfFreedom: Double.infinity) == nil)
+		#expect(DistributionChiSquared<Double>(realDegreesOfFreedom: -Double.infinity) == nil)
 		#expect(DistributionStudentT(degreesOfFreedom: 0.0) == nil)
 		#expect(DistributionStudentT(degreesOfFreedom: -1.0) == nil)
 		#expect(DistributionStudentT(degreesOfFreedom: 0) == nil)
+	}
+
+	@Test("The whole and the real chi-squared initialisers agree, and only the real one is failable")
+	func chiSquaredInitialisersAgree() throws {
+		let whole = DistributionChiSquared<Double>(degreesOfFreedom: 5)
+		let real = try #require(DistributionChiSquared<Double>(realDegreesOfFreedom: 5.0))
+		let wholeDegrees: Double = whole.degreesOfFreedom
+		let realDegrees: Double = real.degreesOfFreedom
+		#expect(wholeDegrees.isEqual(to: realDegrees))
+		let wholeQuantile: Double = whole.quantile(0.9)
+		let realQuantile: Double = real.quantile(0.9)
+		#expect(wholeQuantile.isEqual(to: realQuantile))
+		let fractional = try #require(DistributionChiSquared<Double>(realDegreesOfFreedom: 2.5))
+		let fractionalDegrees: Double = fractional.degreesOfFreedom
+		#expect(fractionalDegrees.isEqual(to: 2.5))
 	}
 
 	// MARK: - The Alt rows these unblock
@@ -272,7 +290,7 @@ struct ContinuousShapeDistributionTests {
 			if compared > 0 { fitted += 1 }
 		}
 		for df in [1.0, 4.2, 12.0] {
-			let original = try #require(DistributionChiSquared<Double>(degreesOfFreedom: df))
+			let original = try #require(DistributionChiSquared<Double>(realDegreesOfFreedom: df))
 			let compared = PercentileFittingTests.roundTrip(original, at: [0.5],
 															tolerance: 1e-5, "chiSquared(\(df))")
 			if compared > 0 { fitted += 1 }
