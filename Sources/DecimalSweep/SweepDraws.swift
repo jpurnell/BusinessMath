@@ -13,7 +13,8 @@ import SwiftDeterminism
 /// each mapping from bits to a value is spelled out below. That is deliberate. The standard
 /// library's `Int.random(in:using:)` and `Double.random(in:using:)` do not document how they turn
 /// bits into values, so the same seed is not promised to give the same arguments on another
-/// toolchain; the rules here are fixed by this file.
+/// toolchain; the rules here are fixed by this file and, for the bounded integer, by SwiftDeterminism's
+/// `uniform(below:)` (1.4.0), which this file calls.
 ///
 /// ## The generator
 ///
@@ -25,7 +26,7 @@ import SwiftDeterminism
 ///
 /// ## The mappings
 ///
-/// - ``below(_:)``: an integer uniform on `0..<bound` by rejection. A raw word `x` is accepted
+/// - ``below(_:)``: an integer uniform on `0..<bound` by rejection (SwiftDeterminism's `uniform(below:)`). A raw word `x` is accepted
 ///   when `x >= 2^64 mod bound`, and the result is `x mod bound`; the accepted words are a whole
 ///   number of copies of `0..<bound`, so there is no modulo bias. A rejected word is discarded and
 ///   the next one is drawn.
@@ -53,25 +54,15 @@ struct SweepDraws {
 		generator.next()
 	}
 
-	/// An integer uniform on `0..<bound`, by rejection of the biased words.
+	/// An integer uniform on `0..<bound`, by rejection of the biased words: SwiftDeterminism's
+	/// `uniform(below:)` (1.4.0), whose rule is the one this file documents above and which loops until a
+	/// word is accepted (a word is rejected with probability under one half, whatever the bound).
 	///
-	/// A word is rejected with probability under one half, whatever the bound, so the loop
-	/// below is cut off after 64 rejections in a row (probability under 2^-64). The cut-off
-	/// returns the last word reduced modulo the bound, which is in range and, at that
-	/// probability, never reached.
-	///
-	/// - Parameter bound: The exclusive upper limit. A bound of 0 returns 0 without drawing.
+	/// - Parameter bound: The exclusive upper limit. A bound of 0 returns 0 without drawing, where
+	///   `uniform(below:)` traps on it.
 	mutating func below(_ bound: UInt64) -> UInt64 {
 		guard bound > 0 else { return 0 }
-		// 2^64 mod bound, computed without overflow as (2^64 - bound) mod bound.
-		let threshold: UInt64 = (0 &- bound) % bound
-		var word: UInt64 = generator.next()
-		var rejections = 0
-		while word < threshold && rejections < 64 {
-			word = generator.next()
-			rejections += 1
-		}
-		return word % bound
+		return generator.uniform(below: bound)
 	}
 
 	/// An integer uniform on the closed range.
