@@ -20,6 +20,22 @@ import Numerics
 /// alone and runs everywhere. What this leaves unproven: that the conversion moved no bit *on Linux*; no
 /// pre-conversion recording exists there.
 ///
+/// **`General` changed on purpose** when its quantile stopped cancelling (see `DistributionGeneral.quantile` and
+/// `Scripts/reference-fixtures/general_quantile_pin_change.py`): the fifth draw moved from `0x401b2940db7ffbbd` to
+/// `...bbe` (0.43 to 0.57 of a unit in the last place from the oracle: one unit apart, the oracle between them) and
+/// `quantile(0.5)` moved by one unit (0.935 to 0.065 of a unit from the oracle). No other pinned value moved.
+///
+/// **`Metalog` changed on purpose** when it became generic: its density is the closed-form `1 / q'(p)` and not a central
+/// difference with a fixed `1e-6` step (worst error against mpmath 2.7e-7 before, 1.6e-11 after, on the family fixture that
+/// has this row's coefficients), and its `cdf` bisects to adjacent values; the six draws and the digest of 200 are unchanged,
+/// so only the `functions` digest moved.
+///
+/// **`MomentFit` changed on purpose** when it became generic: the shape solve stops at residuals of 16,384 units in the last
+/// place (3.6e-12 for `Double`; it was 1e-10, so the fitted shape, and with it every draw, moved in the 12th digit: the first draw
+/// by 504 units in the last place), the bounded member is integrated by the trapezoid rule and not Simpson's, and the density
+/// is closed form. Worst relative error against mpmath on the family fixture, whose `(1, 2, 0.5, 4)` set is this row's:
+/// pdf 7.4e-10 to 2.9e-14, cdf 2.6e-11 to 1.5e-13, quantile 5.4e-11 to 3.5e-12 (`DistributionMomentFitAccuracyTests`).
+///
 /// The values were captured from the code **before** each conversion (the commit that adds this row, with the
 /// type still `Double`-only) and are unchanged by it. A NaN counts as one value, whatever its payload.
 @Suite("Double draws and values of the converted distributions are pinned bit for bit")
@@ -130,7 +146,7 @@ struct DoubleSamplingPinTests {
 	func sampledAndCounting() throws {
 		let rows: [(String, Pin)] = [
 			("ChiSquaredWhole", Self.continuous(DistributionChiSquared<Double>(degreesOfFreedom: 5))),
-			("ChiSquaredFractional", Self.continuous(try #require(DistributionChiSquared<Double>(degreesOfFreedom: 2.5)))),
+			("ChiSquaredFractional", Self.continuous(try #require(DistributionChiSquared<Double>(realDegreesOfFreedom: 2.5)))),
 			("F", Self.continuous(DistributionF<Double>(df1: 4, df2: 7))),
 			("T", Self.continuous(DistributionT<Double>(degreesOfFreedom: 5))),
 			("StudentT", Self.continuous(try #require(DistributionStudentT(degreesOfFreedom: 5.5)))),
@@ -233,7 +249,7 @@ struct DoubleSamplingPinTests {
 	]
 	static let tabulatedRecorded: [String: Pin] = [
 		"Cumul": Pin(first: [0x400312bc26e95e60, 0x40209c4fdb962bfa, 0x400d921c7e732c33, 0x40224699b9ef4cc4, 0x4012376b17afa57a, 0x3ff1748bdaebfa2a], draws: 0xff5d5dd6745fc091, functions: 0x26435cb23847dba2),
-		"General": Pin(first: [0x40122827f6f70d7c, 0x4020f6b44f76e74e, 0x40175da178ac4c43, 0x4021d59a894e4c89, 0x401b2940db7ffbbd, 0x400b34906d6037be], draws: 0xa33437c3c65e2873, functions: 0x17a93d191a13651d),
+		"General": Pin(first: [0x40122827f6f70d7c, 0x4020f6b44f76e74e, 0x40175da178ac4c43, 0x4021d59a894e4c89, 0x401b2940db7ffbbe, 0x400b34906d6037be], draws: 0x5e490866da042546, functions: 0x723c1eddd42a901c),
 		"Histogram": Pin(first: [0x4010ae4fba2b2817, 0x40231162c2c94c18, 0x401c0cc0a6394d50, 0x4023869d7988351c, 0x40203a6ab03ca179, 0x400600156f017d52], draws: 0xd8ffba33a16e1d47, functions: 0xa7d51cba78bc1f48),
 		"Discrete": Pin(first: [0x4000000000000000, 0x4014000000000000, 0x4000000000000000, 0x4014000000000000, 0x4014000000000000, 0x4000000000000000], draws: 0x1175002919a202a5, functions: 0xd09eea499e0f397f),
 		"DiscreteUniform": Pin(first: [0x4000000000000000, 0x4010000000000000, 0x4008000000000000, 0x4010000000000000, 0x4008000000000000, 0x3ff0000000000000], draws: 0xfc53a07a3fca024d, functions: 0x989e694c383047a5),
@@ -241,8 +257,8 @@ struct DoubleSamplingPinTests {
 	]
 	static let fittedRecorded: [String: Pin] = [
 		"Myerson": Pin(first: [0x4002c9cc26eb3592, 0x4021da2e0ac26f0c, 0x400bdcc816aacd58, 0x4026c605a14ca420, 0x40127c51136abc69, 0x3ffb61e1fcaca158], draws: 0x81758f403c5251de, functions: 0x299b00c5a9bd5fe8),
-		"Metalog": Pin(first: [0x3fe75749ca280b75, 0x4004786059a4a326, 0x3ff2d388f159e99e, 0x4007ff28501f49fb, 0x3ff8aa792be3efda, 0x3fd9735592b70031], draws: 0x879466d2a42ef924, functions: 0x76a6a3fb18cd46f7),
-		"MomentFit": Pin(first: [0x3fcd1b2e45fa0600, 0x40105555bc78d670, 0x3ff40d45af768164, 0x4013d7c37051ff86, 0x400040df97b1fec8, 0xbfe27ab804819723], draws: 0x3201ff7d4da64cb6, functions: 0x87ece512a7f46a53)
+		"Metalog": Pin(first: [0x3fe75749ca280b75, 0x4004786059a4a326, 0x3ff2d388f159e99e, 0x4007ff28501f49fb, 0x3ff8aa792be3efda, 0x3fd9735592b70031], draws: 0x879466d2a42ef924, functions: 0xaae963ce28b5967f),
+		"MomentFit": Pin(first: [0x3fcd1b2e45fa0408, 0x40105555bc78d684, 0x3ff40d45af768122, 0x4013d7c37051ffa8, 0x400040df97b1feb2, 0xbfe27ab804819757], draws: 0x2941d7b241e14a82, functions: 0x2583bc3a98a65d9c)
 	]
 	static let multivariateRecorded: [String: Pin] = [
 		"MVNormal": Pin(first: [0xbfc65df25cda7258, 0xc0051bbc776af289, 0x3ff3414f242bf8a4, 0x4007c5e1269d2488, 0xbff68b60e41ac084, 0x3fe286a2baee318c], draws: 0xd19a4a877bd37247, functions: 0xcbf29ce484222325),

@@ -63,7 +63,7 @@ struct SeedSelectionOracleTests {
 		return picks
 	}
 
-	@Test("Lazy CELF selection equals plain greedy, node for node and gain for gain", .timeLimit(.minutes(5)),
+	@Test("Lazy CELF selection equals plain greedy, node for node and gain for gain", .timeLimit(testHangGuard),
 		  arguments: oracleSeeds)
 	func celfEqualsPlainGreedy(seed: UInt64) throws {
 		let g = try randomWeightedGraph(nodes: 18, edgeProbability: 0.12, seed: seed, weighted: false)
@@ -84,7 +84,7 @@ struct SeedSelectionOracleTests {
 		}
 	}
 
-	@Test("Weight-scaled cascades select like plain greedy too", .timeLimit(.minutes(5)), arguments: [1, 2, 3] as [UInt64])
+	@Test("Weight-scaled cascades select like plain greedy too", .timeLimit(testHangGuard), arguments: [1, 2, 3] as [UInt64])
 	func weightScaledSelection(seed: UInt64) throws {
 		let g = try randomWeightedGraph(nodes: 14, edgeProbability: 0.2, seed: seed, weighted: true)
 		let model = try IndependentCascade(weightScaledProbability: 0.7)
@@ -98,7 +98,7 @@ struct SeedSelectionOracleTests {
 	/// the refresh logic would show here. If a future change legitimately breaks the equality,
 	/// re-derive whether the difference is the model's or the code's before touching this.
 	@Test("Lazy selection equals plain greedy under linear threshold on three fixed seeds",
-		  .timeLimit(.minutes(5)), arguments: [1, 2, 3] as [UInt64])
+		  .timeLimit(testHangGuard), arguments: [1, 2, 3] as [UInt64])
 	func linearThresholdSelection(seed: UInt64) throws {
 		let g = try randomWeightedGraph(nodes: 16, edgeProbability: 0.2, seed: seed, weighted: true)
 		let selection = try SeedSelector<Int>(model: LinearThreshold(), budget: 5, trials: 40, seed: seed).compute(on: g)
@@ -107,7 +107,7 @@ struct SeedSelectionOracleTests {
 		for (pick, want) in zip(selection.picks, oracle) { #expect(abs(pick.marginalGain - want.gain) < 1e-12) }
 	}
 
-	@Test("Marginal gains telescope to the spread of the chosen set, for both models", .timeLimit(.minutes(5)),
+	@Test("Marginal gains telescope to the spread of the chosen set, for both models", .timeLimit(testHangGuard),
 		  arguments: [1, 2, 3] as [UInt64])
 	func gainsTelescope(seed: UInt64) throws {
 		let g = try randomWeightedGraph(nodes: 16, edgeProbability: 0.18, seed: seed, weighted: true)
@@ -163,7 +163,7 @@ struct SeedSelectionOracleTests {
 		#expect(selection.picks.map(\.marginalGain) == [3, 0, 0])
 	}
 
-	@Test("The async selection equals the dispatch selection on random graphs", .timeLimit(.minutes(5)), arguments: [1, 2, 3] as [UInt64])
+	@Test("The async selection equals the dispatch selection on random graphs", .timeLimit(testHangGuard), arguments: [1, 2, 3] as [UInt64])
 	func asyncEqualsSync(seed: UInt64) async throws {
 		let g = try randomWeightedGraph(nodes: 20, edgeProbability: 0.1, seed: seed, weighted: true)
 		let selector = SeedSelector<Int>(model: try IndependentCascade(probability: 0.3), budget: 6, trials: 30, seed: seed)

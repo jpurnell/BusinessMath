@@ -74,19 +74,19 @@ public enum MVLogNormalError: Error, Sendable, Equatable {
 /// correlation off historical *values* and passing it here will get less dependence
 /// than they intended; ``impliedValueCorrelation(_:_:)`` reports what they will
 /// actually get, so the gap is visible rather than surprising.
-public struct DistributionMVLogNormal: Sendable {
+public struct DistributionMVLogNormal<T: Real & Sendable>: Sendable {
 
 	/// The mean of `log(Xᵢ)` for each component.
-	public let logMeans: [Double]
+	public let logMeans: [T]
 
 	/// The standard deviation of `log(Xᵢ)` for each component. Every entry positive.
-	public let logStandardDeviations: [Double]
+	public let logStandardDeviations: [T]
 
 	/// The correlation matrix of the logs.
-	public let correlationMatrix: [[Double]]
+	public let correlationMatrix: [[T]]
 
 	/// The correlated-normal generator underneath, which owns the Cholesky factor.
-	private let normals: CorrelatedNormals
+	private let normals: CorrelatedNormals<T>
 
 	/// The number of components.
 	public var dimension: Int { logMeans.count }
@@ -102,9 +102,9 @@ public struct DistributionMVLogNormal: Sendable {
 	///   zero scale is refused rather than treated as a degenerate component: it
 	///   would make that margin a constant, and a constant silently changes what
 	///   every covariance involving it means.
-	public init(logMeans: [Double],
-				logStandardDeviations: [Double],
-				correlationMatrix: [[Double]]) throws {
+	public init(logMeans: [T],
+				logStandardDeviations: [T],
+				correlationMatrix: [[T]]) throws {
 		guard logMeans.count == logStandardDeviations.count,
 			  logMeans.count == correlationMatrix.count,
 			  !logMeans.isEmpty else {
@@ -126,7 +126,7 @@ public struct DistributionMVLogNormal: Sendable {
 		// one place that knows what a correlation matrix must satisfy.
 		do {
 			self.normals = try CorrelatedNormals(
-				means: Array(repeating: 0.0, count: logMeans.count),
+				means: Array(repeating: T(0), count: logMeans.count),
 				correlationMatrix: correlationMatrix)
 		} catch {
 			throw MVLogNormalError.invalidCorrelationMatrix
@@ -138,13 +138,13 @@ public struct DistributionMVLogNormal: Sendable {
 	/// - Parameter generator: The random source. A seeded generator makes the stream
 	///   reproducible.
 	/// - Returns: `n` strictly positive values.
-	public func sample<G: RandomNumberGenerator>(using generator: inout G) -> [Double] {
+	public func sample<G: RandomNumberGenerator>(using generator: inout G) -> [T] {
 		let standard = normals.sample(using: &generator)
-		var result = [Double](repeating: 0, count: logMeans.count)
+		var result = [T](repeating: 0, count: logMeans.count)
 		for i in 0..<logMeans.count {
-			let scaled: Double = logStandardDeviations[i] * standard[i]
-			let logValue: Double = logMeans[i] + scaled
-			result[i] = Foundation.exp(logValue)
+			let scaled: T = logStandardDeviations[i] * standard[i]
+			let logValue: T = logMeans[i] + scaled
+			result[i] = T.exp(logValue)
 		}
 		return result
 	}
@@ -153,7 +153,7 @@ public struct DistributionMVLogNormal: Sendable {
 	///
 	/// - Parameter index: Which component, in `0..<dimension`.
 	/// - Returns: The margin, or `nil` if the index is out of range.
-	public func marginal(_ index: Int) -> DistributionLogNormal<Double>? {
+	public func marginal(_ index: Int) -> DistributionLogNormal<T>? {
 		guard index >= 0, index < logMeans.count else { return nil }
 		return DistributionLogNormal(logMeans[index], logStandardDeviations[index])
 	}
@@ -163,21 +163,21 @@ public struct DistributionMVLogNormal: Sendable {
 	/// Note this exceeds `exp(μᵢ)`, the median, for every positive scale — the mean of
 	/// a lognormal is not the exponential of its log-mean, and reading it as one is
 	/// the most common way to under-budget a right-skewed cost.
-	public var expectedValues: [Double] {
-		(0..<logMeans.count).map { index -> Double in
-			let variance: Double = logStandardDeviations[index] * logStandardDeviations[index]
-			let exponent: Double = logMeans[index] + variance / 2
-			return Foundation.exp(exponent)
+	public var expectedValues: [T] {
+		(0..<logMeans.count).map { index -> T in
+			let variance: T = logStandardDeviations[index] * logStandardDeviations[index]
+			let exponent: T = logMeans[index] + variance / 2
+			return T.exp(exponent)
 		}
 	}
 
 	/// `Var[Xᵢ] = (exp(σᵢ²) − 1)·exp(2μᵢ + σᵢ²)` for every component.
-	public var variances: [Double] {
-		(0..<logMeans.count).map { index -> Double in
-			let variance: Double = logStandardDeviations[index] * logStandardDeviations[index]
-			let growth: Double = Foundation.expm1(variance)
-			let scale: Double = 2 * logMeans[index] + variance
-			return growth * Foundation.exp(scale)
+	public var variances: [T] {
+		(0..<logMeans.count).map { index -> T in
+			let variance: T = logStandardDeviations[index] * logStandardDeviations[index]
+			let growth: T = T.expMinusOne(variance)
+			let scale: T = 2 * logMeans[index] + variance
+			return growth * T.exp(scale)
 		}
 	}
 
@@ -187,17 +187,17 @@ public struct DistributionMVLogNormal: Sendable {
 	///   - i: The first component.
 	///   - j: The second component.
 	/// - Returns: The covariance, or `nil` if either index is out of range.
-	public func covariance(_ i: Int, _ j: Int) -> Double? {
+	public func covariance(_ i: Int, _ j: Int) -> T? {
 		guard i >= 0, i < logMeans.count, j >= 0, j < logMeans.count else { return nil }
-		let varianceI: Double = logStandardDeviations[i] * logStandardDeviations[i]
-		let varianceJ: Double = logStandardDeviations[j] * logStandardDeviations[j]
-		let location: Double = logMeans[i] + logMeans[j]
-		let spread: Double = (varianceI + varianceJ) / 2
-		let base: Double = Foundation.exp(location + spread)
-		let coupling: Double = correlationMatrix[i][j] * logStandardDeviations[i] * logStandardDeviations[j]
+		let varianceI: T = logStandardDeviations[i] * logStandardDeviations[i]
+		let varianceJ: T = logStandardDeviations[j] * logStandardDeviations[j]
+		let location: T = logMeans[i] + logMeans[j]
+		let spread: T = (varianceI + varianceJ) / 2
+		let base: T = T.exp(location + spread)
+		let coupling: T = correlationMatrix[i][j] * logStandardDeviations[i] * logStandardDeviations[j]
 		// `expm1` rather than `exp(...) − 1`: for weakly correlated components the
 		// coupling is small and the subtraction loses most of its significant digits.
-		return base * Foundation.expm1(coupling)
+		return base * T.expMinusOne(coupling)
 	}
 
 	/// The correlation between the **values**, which is not the correlation between
@@ -208,10 +208,10 @@ public struct DistributionMVLogNormal: Sendable {
 	///   - j: The second component.
 	/// - Returns: The implied correlation, or `nil` if either index is out of range.
 	///   Always closer to zero than the log-scale correlation.
-	public func impliedValueCorrelation(_ i: Int, _ j: Int) -> Double? {
+	public func impliedValueCorrelation(_ i: Int, _ j: Int) -> T? {
 		guard let covar = covariance(i, j) else { return nil }
 		let all = variances
-		let product: Double = all[i] * all[j]
+		let product: T = all[i] * all[j]
 		guard product > 0 else { return nil }
 		return covar / product.squareRoot()
 	}

@@ -6,6 +6,7 @@
 //
 
 import Foundation
+import Numerics
 
 /// Error types for correlated normal variable generation.
 public enum CorrelatedNormalsError: Error {
@@ -77,15 +78,15 @@ public enum CorrelatedNormalsError: Error {
 // Every stored property is an immutable array of `Double`, so this is a value type
 // with no shared mutable state. The conformance was simply never declared, which kept
 // it out of any `Sendable` context — `DistributionMVLogNormal` needs it in one.
-public struct CorrelatedNormals: Sendable {
+public struct CorrelatedNormals<T: Real & Sendable>: Sendable {
 	/// The mean values for each variable
-	let means: [Double]
+	let means: [T]
 
 	/// The correlation matrix describing the correlation structure
-	let correlationMatrix: [[Double]]
+	let correlationMatrix: [[T]]
 
 	/// The Cholesky factor L where Σ = L × L^T (computed once during initialization)
-	private let choleskyFactor: [[Double]]
+	private let choleskyFactor: [[T]]
 
 	/// Creates a new correlated normals generator.
 	///
@@ -107,7 +108,7 @@ public struct CorrelatedNormals: Sendable {
 	/// - Throws:
 	///   - `CorrelatedNormalsError.dimensionMismatch` if means length doesn't match matrix size
 	///   - `CorrelatedNormalsError.invalidCorrelationMatrix` if matrix is not a valid correlation matrix
-	public init(means: [Double], correlationMatrix: [[Double]]) throws {
+	public init(means: [T], correlationMatrix: [[T]]) throws {
 		// Validate dimension match
 		guard means.count == correlationMatrix.count else {
 			throw CorrelatedNormalsError.dimensionMismatch
@@ -140,13 +141,13 @@ public struct CorrelatedNormals: Sendable {
 	/// 3. Add means: X = μ + Y
 	///
 	/// - Returns: A vector of correlated normal random values with the specified means and correlation
-	public func sample() -> [Double] {
+	public func sample() -> [T] {
 		let n = means.count
 
 		// Generate n independent standard normals
-		var standardNormals: [Double] = []
+		var standardNormals: [T] = []
 		for _ in 0..<n {
-			let z: Double = distributionNormal(mean: 0.0, stdDev: 1.0)
+			let z: T = distributionNormal(mean: T(0), stdDev: T(1))
 			standardNormals.append(z)
 		}
 
@@ -177,15 +178,15 @@ public struct CorrelatedNormals: Sendable {
 	///
 	/// - Parameter generator: A `RandomNumberGenerator` to use for uniform draws.
 	/// - Returns: A vector of correlated normal random values with the specified means and correlation.
-	public func sample<G: RandomNumberGenerator>(using generator: inout G) -> [Double] {
+	public func sample<G: RandomNumberGenerator>(using generator: inout G) -> [T] {
 		let n = means.count
 
 		// Generate n independent standard normals via Box-Muller
-		var standardNormals: [Double] = []
+		var standardNormals: [T] = []
 		for _ in 0..<n {
 			let u1 = openUnitUniform(Double.self, using: &generator)
 			let u2 = openUnitUniform(Double.self, using: &generator)
-			let z: Double = distributionNormal(mean: 0.0, stdDev: 1.0, u1, u2)
+			let z: T = distributionNormal(mean: T(0), stdDev: T(1), u1, u2)
 			standardNormals.append(z)
 		}
 
@@ -198,13 +199,13 @@ public struct CorrelatedNormals: Sendable {
 	///
 	/// - Parameter standardNormals: Independent standard normal draws (length n).
 	/// - Returns: Correlated normal sample with means applied.
-	private func transformAndShift(_ standardNormals: [Double]) -> [Double] {
+	private func transformAndShift(_ standardNormals: [T]) -> [T] {
 		let n = means.count
 
 		// Multiply by Cholesky factor: Y = L × Z
-		var transformed: [Double] = Array(repeating: 0.0, count: n)
+		var transformed: [T] = Array(repeating: T(0), count: n)
 		for i in 0..<n {
-			var sum = 0.0
+			var sum: T = 0
 			for j in 0..<n {
 				sum += choleskyFactor[i][j] * standardNormals[j]
 			}
@@ -212,7 +213,7 @@ public struct CorrelatedNormals: Sendable {
 		}
 
 		// Add means: X = μ + Y
-		var result: [Double] = []
+		var result: [T] = []
 		for i in 0..<n {
 			result.append(means[i] + transformed[i])
 		}

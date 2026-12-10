@@ -6,6 +6,16 @@
 //
 
 import Foundation
+import Numerics
+
+/// The absolute tolerance of the correlation-matrix checks and the pivot floor of the Cholesky decomposition: 524,288 units in
+/// the last place of the type, `1.2e-10` for `Double` (it was the literal `1e-10`) and `5e-28` for a 34-digit decimal.
+///
+/// A correlation matrix has a unit diagonal, so an absolute tolerance is a relative one.
+@usableFromInline
+func matrixTolerance<T: Real>(_ type: T.Type) -> T {
+	T.ulpOfOne * T(524_288)
+}
 
 /// Validates whether a matrix is a valid correlation matrix.
 ///
@@ -34,11 +44,12 @@ import Foundation
 ///
 /// - Parameter matrix: A 2D array representing the correlation matrix
 /// - Returns: `true` if the matrix is a valid correlation matrix, `false` otherwise
-public func isValidCorrelationMatrix(_ matrix: [[Double]]) -> Bool {
+public func isValidCorrelationMatrix<T: Real>(_ matrix: [[T]]) -> Bool {
 	// Check if matrix is empty
 	guard !matrix.isEmpty else { return false }
 
 	let n = matrix.count
+	let tolerance: T = matrixTolerance(T.self)
 
 	// Check if matrix is square
 	guard matrix.allSatisfy({ $0.count == n }) else { return false }
@@ -46,14 +57,16 @@ public func isValidCorrelationMatrix(_ matrix: [[Double]]) -> Bool {
 	// Check if matrix is symmetric and has correct diagonal
 	for i in 0..<n {
 		// Check diagonal
-		guard abs(matrix[i][i] - 1.0) < 1e-10 else { return false }
+		let diagonalGap: T = abs(matrix[i][i] - 1)
+		guard diagonalGap < tolerance else { return false }
 
 		for j in 0..<n {
 			// Check bounds [-1, 1]
-			guard matrix[i][j] >= -1.0 && matrix[i][j] <= 1.0 else { return false }
+			guard matrix[i][j] >= -1 && matrix[i][j] <= 1 else { return false }
 
 			// Check symmetry
-			guard abs(matrix[i][j] - matrix[j][i]) < 1e-10 else { return false }
+			let asymmetry: T = abs(matrix[i][j] - matrix[j][i])
+			guard asymmetry < tolerance else { return false }
 		}
 	}
 
@@ -67,7 +80,7 @@ public func isValidCorrelationMatrix(_ matrix: [[Double]]) -> Bool {
 ///
 /// - Parameter matrix: A 2D array representing the matrix
 /// - Returns: `true` if the matrix is symmetric, `false` otherwise
-public func isSymmetric(_ matrix: [[Double]]) -> Bool {
+public func isSymmetric<T: Real>(_ matrix: [[T]]) -> Bool {
 	guard !matrix.isEmpty else { return false }
 
 	let n = matrix.count
@@ -78,7 +91,8 @@ public func isSymmetric(_ matrix: [[Double]]) -> Bool {
 	// Check symmetry
 	for i in 0..<n {
 		for j in 0..<n {
-			if abs(matrix[i][j] - matrix[j][i]) > 1e-10 {
+			let asymmetry: T = abs(matrix[i][j] - matrix[j][i])
+			if asymmetry > matrixTolerance(T.self) {
 				return false
 			}
 		}
@@ -95,7 +109,7 @@ public func isSymmetric(_ matrix: [[Double]]) -> Bool {
 ///
 /// - Parameter matrix: A 2D array representing the matrix
 /// - Returns: `true` if the matrix is positive semi-definite, `false` otherwise
-public func isPositiveSemiDefinite(_ matrix: [[Double]]) -> Bool {
+public func isPositiveSemiDefinite<T: Real>(_ matrix: [[T]]) -> Bool {
 	guard !matrix.isEmpty else { return false }
 
 	let n = matrix.count
@@ -163,7 +177,7 @@ public enum MatrixError: Error, Equatable {
 /// - Parameter matrix: A symmetric positive definite matrix
 /// - Returns: The lower triangular Cholesky factor L
 /// - Throws: `MatrixError.notPositiveDefinite` if the matrix is not positive definite
-public func choleskyDecomposition(_ matrix: [[Double]]) throws -> [[Double]] {
+public func choleskyDecomposition<T: Real>(_ matrix: [[T]]) throws -> [[T]] {
 	guard !matrix.isEmpty else {
 		throw MatrixError.invalidDimensions(expected: "Non-empty matrix", actual: "Empty matrix")
 	}
@@ -176,12 +190,13 @@ public func choleskyDecomposition(_ matrix: [[Double]]) throws -> [[Double]] {
 	}
 
 	// Initialize result matrix with zeros
-	var L = Array(repeating: Array(repeating: 0.0, count: n), count: n)
+	let pivotFloor: T = matrixTolerance(T.self)
+	var L = Array(repeating: Array(repeating: T(0), count: n), count: n)
 
 	// Perform Cholesky decomposition
 	for i in 0..<n {
 		for j in 0...i {
-			var sum = 0.0
+			var sum: T = 0
 
 			if i == j {
 				// Diagonal element
@@ -192,11 +207,11 @@ public func choleskyDecomposition(_ matrix: [[Double]]) throws -> [[Double]] {
 				let value = matrix[j][j] - sum
 
 				// Check for positive definiteness
-				guard value > 1e-10 else {
+				guard value > pivotFloor else {
 					throw MatrixError.notPositiveDefinite
 				}
 
-				L[j][j] = sqrt(value)
+				L[j][j] = value.squareRoot()
 			} else {
 				// Off-diagonal element
 				for k in 0..<j {

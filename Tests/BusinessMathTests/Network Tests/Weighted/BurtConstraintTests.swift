@@ -244,7 +244,7 @@ private let burtSeeds: [UInt64] = Array(1...16)
 @Suite("Burt constraint: properties")
 struct BurtConstraintPropertyTests {
 
-	@Test("Agrees with the dense transcription on seeded random weighted graphs, at several densities", .timeLimit(.minutes(10)),
+	@Test("Agrees with the dense transcription on seeded random weighted graphs, at several densities", .timeLimit(testHangGuard),
 		  arguments: burtSeeds)
 	func agreesWithDenseOnRandomGraphs(seed: UInt64) throws {
 		for density in [0.1, 0.3, 0.7] {
@@ -366,7 +366,7 @@ struct BurtConstraintPropertyTests {
 
 	/// The size the package was built for: about 1,100 nodes and 15,000 edges.
 	@Test("Constraint on a 1,100-node, 15,000-edge graph finishes quickly and every score is finite and positive",
-		  .timeLimit(.minutes(10)))
+		  .timeLimit(testHangGuard))
 	func largeGraph() throws {
 		var rng = SplitMix64(seed: 11)
 		var edges: [(String, String, Double)] = []

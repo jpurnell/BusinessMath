@@ -308,6 +308,10 @@ def student_t(p):
             lambda q: mpf(0) if q == mpf(1) / 2 else bisect_quantile(cdf, q, mpf(-1), mpf(1)))
 
 
+def moment_fit_family(p):
+    return moment_fit(dict(zip(("mean", "standardDeviation", "skewness", "kurtosis"), p)))
+
+
 CONTINUOUS = {
     "Cauchy": (["location", "scale"], [("1", "2"), ("-3", "0.5")], cauchy),
     "Laplace": (["location", "scale"], [("0.5", "1.5"), ("-2", "4")], laplace),
@@ -320,7 +324,7 @@ CONTINUOUS = {
     "MaxExtreme": (["location", "scale"], [("1", "2"), ("-4", "0.6")], max_extreme),
     "MinExtreme": (["location", "scale"], [("1", "2"), ("-4", "0.6")], min_extreme),
     "Frechet": (["location", "scale", "shape"], [("-1", "2", "3"), ("0", "0.5", "1.4")], frechet),
-    "InverseGaussian": (["mu", "lambda"], [("2", "3"), ("0.5", "10")], inverse_gaussian),
+    "InverseGaussian": (["mu", "lambda"], [("2", "3"), ("0.5", "10"), ("1", "400"), ("2", "5000")], inverse_gaussian),
     "JohnsonSB": (["shape1", "shape2", "min", "max"], [("0.5", "1.2", "-1", "10"), ("-0.7", "0.8", "2", "3")], johnson_sb),
     "JohnsonSU": (["shape1", "shape2", "location", "scale"], [("0.3", "1.4", "1", "2"), ("-1.1", "0.9", "-5", "0.5")], johnson_su),
     "FatigueLife": (["location", "scale", "shape"], [("-1", "2", "0.7"), ("0", "5", "1.8")], fatigue_life),
@@ -334,6 +338,10 @@ CONTINUOUS = {
     "ChiSquared": (["degreesOfFreedom"], [("5",), ("2.5",)], chi_squared),
     "F": (["df1", "df2"], [("4", "7"), ("12", "30")], f_family),
     "T": (["degreesOfFreedom"], [("5",), ("30",)], student_t),
+    "MomentFit": (["mean", "standardDeviation", "skewness", "kurtosis"],
+                  [("100", "25", "1.2", "6"), ("10", "2", "0.5", "2.5"), ("0", "1", "-0.8", "5"), ("1", "2", "0.5", "4"),
+                   ("3", "1", "2.474873734152916335402955267366971637497", "15.5625"), ("5", "2", "0", "3")],
+                  moment_fit_family),
     "StudentT": (["degreesOfFreedom"], [("5.5",), ("1.5",)], student_t),
 }
 """Family -> (parameter names, parameter sets as numerals, builder). Names are the Swift initialiser labels."""
@@ -528,6 +536,167 @@ def histogram(p):
     return pdf, cdf, quantile
 
 
+def metalog(p):
+    """The metalog of Keelin (2016): the quantile is a linear combination of a fixed basis, and the density is 1 / Q'(y) at y = cdf(x).
+
+    `p["coefficients"]` is a comma-separated list and `p["boundedness"]` is `unbounded`, `below:L`, `above:U` or `bounded:L:U`. The basis,
+    the transforms and the derivative are written from the definitions (the derivative by mpmath's own `diff`, at 120 digits), and the
+    CDF is the inverse of the quantile found by 420 bisections on the probability: nothing shares a step with the Swift code.
+    """
+    a = numbers(p["coefficients"])
+    kind = p["boundedness"].split(":")
+    logit = lambda y: mp.log(y / (1 - y))
+
+    def basis(y):
+        out = []
+        for k in range(1, len(a) + 1):
+            c = y - mpf(1) / 2
+            if k == 1:
+                out.append(mpf(1))
+            elif k == 2:
+                out.append(logit(y))
+            elif k == 3:
+                out.append(c * logit(y))
+            elif k == 4:
+                out.append(c)
+            elif k % 2 == 1:
+                out.append(c ** ((k - 1) // 2))
+            else:
+                out.append(c ** (k // 2 - 1) * logit(y))
+        return out
+
+    def inner(y):
+        return sum(coefficient * term for coefficient, term in zip(a, basis(y)))
+
+    if kind[0] == "unbounded":
+        outer = lambda z: z
+    elif kind[0] == "below":
+        lower = mpf(kind[1])
+        outer = lambda z: lower + mp.exp(z)
+    elif kind[0] == "above":
+        upper = mpf(kind[1])
+        outer = lambda z: upper - mp.exp(-z)
+    else:
+        lower, upper = mpf(kind[1]), mpf(kind[2])
+        outer = lambda z: lower + (upper - lower) / (1 + mp.exp(-z))
+
+    grid = [mpf(i) / 2000 for i in range(1, 2000)] + [mpf(10) ** -k for k in range(3, 14)] + [1 - mpf(10) ** -k for k in range(3, 14)]
+    values = [inner(y) for y in sorted(set(grid))]
+    assert all(later > earlier for earlier, later in zip(values, values[1:])), "infeasible metalog in the fixture"
+
+    def quantile(q):
+        return outer(inner(q))
+
+    def probability(x):
+        low, high = mpf(10) ** -30, 1 - mpf(10) ** -30
+        for _ in range(420):
+            middle = (low + high) / 2
+            if quantile(middle) < x:
+                low = middle
+            else:
+                high = middle
+        return (low + high) / 2
+
+    def pdf(x):
+        y = probability(x)
+        return 1 / (mp.diff(lambda t: outer(inner(t)), y))
+
+    return pdf, lambda x: probability(x), quantile
+
+
+def moment_fit(p):
+    """The Johnson-system member with a given mean, standard deviation, skewness and kurtosis (Johnson 1949), by an independent solve.
+
+    Written from the definitions, with no step shared with the Swift code: the family is chosen by the lognormal line (the root of
+    `(w + 2)^2 (w - 1) = skewness^2`, kurtosis `w^4 + 2 w^3 + 3 w^2 - 3`); the standardised member is `sinh`, `exp` or the logistic of
+    `(z - gamma) / delta`; the shape `(gamma, log delta)` is found by `mpmath.findroot` (multidimensional Newton) at 120 digits from
+    several starts, the bounded member's raw moments by `mpmath.quad` of the logistic powers against the normal density; a negative
+    skewness is the mirror image. The density is mpmath's derivative of the distribution function.
+    """
+    mean, sd, skew, kurt = (mpf(p[k]) for k in ("mean", "standardDeviation", "skewness", "kurtosis"))
+    mirrored = skew < 0
+    target = abs(skew)
+    beta1 = target ** 2
+
+    def line_of(b1):
+        if b1 == 0:
+            return mpf(3)
+        w = mp.findroot(lambda t: (t + 2) ** 2 * (t - 1) - b1, mpf("1.5"))
+        return w ** 4 + 2 * w ** 3 + 3 * w ** 2 - 3
+
+    line = line_of(beta1)
+    if target == 0 and kurt == 3:
+        family = "normal"
+    elif abs(kurt - line) < mpf(10) ** -20:
+        family = "lognormal"
+    else:
+        family = "unbounded" if kurt > line else "bounded"
+
+    def raw_moments(gamma, delta):
+        if family == "bounded":
+            return [mp.quad(lambda z, k=k: (1 / (1 + mp.exp(-(z - gamma) / delta))) ** k * mp.npdf(z), [-mp.inf, -8, 0, 8, mp.inf])
+                    for k in range(1, 5)]
+        e = lambda t: mp.exp(-t * gamma / delta + t * t / (2 * delta * delta))
+        if family == "lognormal":
+            return [e(k) for k in range(1, 5)]
+        return [sum((-1) ** j * mp.binomial(k, j) * e(k - 2 * j) for j in range(k + 1)) / 2 ** k for k in range(1, 5)]
+
+    def central(gamma, delta):
+        m1, m2, m3, m4 = raw_moments(gamma, delta)
+        var = m2 - m1 ** 2
+        third = m3 - 3 * m1 * m2 + 2 * m1 ** 3
+        fourth = m4 - 4 * m1 * m3 + 6 * m1 ** 2 * m2 - 3 * m1 ** 4
+        return m1, var, third / var ** mpf("1.5"), fourth / var ** 2
+
+    if family == "normal":
+        gamma, delta = mpf(0), mpf(1)
+    elif family == "lognormal":
+        w = mp.findroot(lambda t: (t + 2) ** 2 * (t - 1) - beta1, mpf("1.5"))
+        gamma, delta = mpf(0), 1 / mp.sqrt(mp.log(w))
+    else:
+        solved = None
+        for g0 in ("0", "0.5", "-0.5", "1.5", "-1.5"):
+            for d0 in ("1", "2", "0.5", "4"):
+                try:
+                    root = mp.findroot(lambda g, ld: tuple(a - b for a, b in zip(central(g, mp.exp(ld))[2:], (target, kurt))),
+                                       (mpf(g0), mp.log(mpf(d0))), tol=mpf(10) ** -100, maxsteps=60)
+                except (ValueError, ZeroDivisionError, OverflowError):
+                    continue
+                if root[1] > -20 and root[1] < 20:
+                    solved = (root[0], mp.exp(root[1]))
+                    break
+            if solved:
+                break
+        assert solved, "the independent shape solve found no root"
+        gamma, delta = solved
+
+    m1, var, _, _ = central(gamma, delta) if family != "normal" else (mpf(0), mpf(1), 0, 0)
+    spread = sd / mp.sqrt(var)
+    effective_mean = -m1 if mirrored else m1
+    location = mean - spread * effective_mean
+
+    def transform(z):
+        inner = (z - gamma) / delta
+        return {"normal": z, "unbounded": mp.sinh(inner), "lognormal": mp.exp(inner), "bounded": 1 / (1 + mp.exp(-inner))}[family]
+
+    def inverse(w):
+        return {"normal": w, "unbounded": gamma + delta * mp.asinh(w), "lognormal": gamma + delta * mp.log(w),
+                "bounded": gamma + delta * mp.log(w / (1 - w))}[family]
+
+    def quantile(q):
+        z = mp.sqrt(2) * mp.erfinv(2 * (1 - q if mirrored else q) - 1)
+        w = transform(z)
+        return location + spread * (-w if mirrored else w)
+
+    def cdf(x):
+        w = (x - location) / spread
+        w = -w if mirrored else w
+        probability = phi(inverse(w))
+        return 1 - probability if mirrored else probability
+
+    return (lambda x: abs(mp.diff(cdf, x)), cdf, quantile)
+
+
 TABULATED = {
     "Cumul": ({"lower": "-1", "upper": "10", "values": "2,5", "probabilities": "0.3,0.8"},
               {"lower": "0", "upper": "4", "values": "0.5,1,3", "probabilities": "0.1,0.4,0.9"}, cumul),
@@ -535,19 +704,41 @@ TABULATED = {
                 {"lower": "0", "upper": "6", "values": "0,3,6", "weights": "2,1,4"}, general),
     "Histogram": ({"min": "-1", "max": "10", "weights": "1,3,2,4"},
                   {"min": "0", "max": "3", "weights": "5,1,1,2,7"}, histogram),
+    "Metalog": ({"coefficients": "1,0.5,0.2,0.05", "boundedness": "unbounded"},
+                {"coefficients": "0,1,0.4,0.3", "boundedness": "bounded:0:10"}, metalog),
 }
+
+
+# Further parameter sets for a tabulated family, each there to reach something the first two do not.
+TABULATED_EXTRA = {
+    # A five-term fit bounded below, a two-term (logistic) fit bounded above, and a six-term unbounded fit.
+    "Metalog": [{"coefficients": "2,0.4,0.15,0.1,0.02", "boundedness": "below:3"},
+                {"coefficients": "5,1.5", "boundedness": "above:20"},
+                {"coefficients": "1,0.8,0.1,0.2,0.01,0.01", "boundedness": "unbounded"}],
+    # A density that is nearly flat across a segment: the weights differ by 1e-10 and 1e-25, so the quadratic that
+    # inverts a segment's CDF is within 1e-10 (and 1e-25) of a line.
+    "General": [{"lower": "0", "upper": "6", "values": "1,3,5", "weights": "1,1.0000000001,1.0000000002"},
+                {"lower": "0", "upper": "6", "values": "1,3,5", "weights": "2,2.0000000000000000000000001,2"}],
+}
+
+
+# Quantile arguments beyond QUANTILE_PROBABILITIES, for the first parameter set only: the exact value of the uniform that the
+# fifth seeded draw of `DoubleSamplingPinTests` (seed 20261210) gives `DistributionGeneral`, whose `Double` answer moved by one
+# unit in the last place when its quantile stopped cancelling (bit pattern 0x3fe738d30e83cb92, printed exactly).
+PIN_QUANTILES = {"General": ["0.7256865771763492123369587716297246515750885009765625"]}
 
 
 def tabulated_cases(name, first, second, builder):
     cases = []
-    for parameters in (first, second):
+    for parameters in (first, second, *TABULATED_EXTRA.get(name, [])):
         pdf, cdf, quantile = builder(parameters)
         points = [eight(quantile(num(q))) for q in TABULATED_PROBABILITIES]
         for text in points:
             x = num(text)
             cases.append({"family": name, "parameters": parameters, "function": "pdf", "argument": text, "value": forty(pdf(x))})
             cases.append({"family": name, "parameters": parameters, "function": "cdf", "argument": text, "value": forty(cdf(x))})
-        for q in QUANTILE_PROBABILITIES:
+        extra = PIN_QUANTILES.get(name, []) if parameters is first else []
+        for q in QUANTILE_PROBABILITIES + extra:
             cases.append({"family": name, "parameters": parameters, "function": "quantile", "argument": q,
                           "value": forty(quantile(num(q)))})
     return cases
@@ -640,7 +831,7 @@ ENABLED = {
     "Frechet", "InverseGaussian", "JohnsonSB", "JohnsonSU", "FatigueLife", "Erf", "Erlang", "Pearson5", "Pearson6",
     "BetaGeneralised", "BetaSubjective", "Myerson",
     "ChiSquared", "F", "T", "StudentT", "Poisson", "HyperGeometric", "NegativeBinomial", "Logarithmic",
-    "Cumul", "General", "Histogram", "Discrete", "DiscreteUniform", "CumulativeDiscrete",
+    "Cumul", "General", "Histogram", "Metalog", "MomentFit", "Discrete", "DiscreteUniform", "CumulativeDiscrete",
 }
 """The families that are generic over `Real` in this commit. A family is added here in the commit that converts it, so the fixture
 never holds a family the Swift test cannot build."""

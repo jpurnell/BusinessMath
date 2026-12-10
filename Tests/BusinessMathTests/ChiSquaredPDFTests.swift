@@ -168,7 +168,7 @@ struct DistributionChiSquaredPDFTests {
     /// density is defined for any positive real.
     @Test("Fractional degrees of freedom")
     func testFractionalDegreesOfFreedom() throws {
-        guard let distribution = DistributionChiSquared<Double>(degreesOfFreedom: 2.5) else {
+        guard let distribution = DistributionChiSquared<Double>(realDegreesOfFreedom: 2.5) else {
             Issue.record("expected a distribution")
             return
         }

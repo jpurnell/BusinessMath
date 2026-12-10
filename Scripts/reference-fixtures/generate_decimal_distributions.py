@@ -52,6 +52,9 @@ EXTRA = {
                        ["100", "50", "50", "25"], ["200000", "100000", "100000", "50000"]],
     "binomial": [["100", "50", "0.5"], ["1000", "500", "0.5"], ["2000", "1000", "0.5"], ["100000", "50000", "0.5"],
                  ["67", "33", "0.3"], ["64", "32", "0.5"], ["1000", "3", "0.001"], ["5000", "0", "0.2"]],
+    "nonCentralF": [["3", "5", "20", "10"], ["0.5", "3", "10", "2"], ["30", "8", "15", "100"], ["1", "4", "50", "300"],
+                    ["8", "2", "100", "40"], ["0.05", "6", "12", "5"], ["200", "5", "30", "20"], ["12", "20", "1000", "60"],
+                    ["4", "10", "40", "2000"], ["6", "3", "9", "3000"], ["1", "1", "1", "0.001"], ["2.5", "7", "13", "800"]],
     "inverseBeta": [["1e-25", "2", "3"], ["1e-20", "0.5", "7"], ["1e-12", "10", "10"], ["1e-10", "1", "1"],
                     ["3e-15", "5", "0.5"], ["1e-8", "20", "2"], ["0.9999999999999", "2.8", "0.61"],
                     ["1e-25", "0.3", "0.3"], ["1e-18", "100", "100"], ["9e-21", "0.73", "5.089"], ["1e-16", "1.5", "30"],
@@ -62,11 +65,32 @@ threshold and degrees of freedom around the old 200 threshold for the non-centra
 overflowed (n = 67 and up) and the largest this fixture reaches; the `Double` inverse beta's lower tail."""
 
 OUTPUT = Path(__file__).resolve().parents[2] / "Tests" / "BusinessMathTests" / "Fixtures" / "decimalDistributions.json"
-INTEGER_COLUMNS = {"nonCentralChi2": {1}, "nonCentralT": {1}, "hypergeometric": {0, 1, 2, 3}, "binomial": {0, 1}}
+INTEGER_COLUMNS = {"nonCentralChi2": {1}, "nonCentralF": {1, 2}, "nonCentralT": {1}, "hypergeometric": {0, 1, 2, 3}, "binomial": {0, 1}}
 
 
 def forty(value):
     return mpmath.nstr(value, 40, min_fixed=-20, max_fixed=40)
+
+
+def non_central_f_oracle(arguments):
+    """The defining Poisson mixture, summed from j = 0 to where the weights are 1e-140 of the sum, at 120 digits.
+
+    P(F <= f) = sum_j e^-h h^j / j! * I_x(d1/2 + j, d2/2), h = lambda/2, x = d1 f / (d1 f + d2). Independent of the
+    Swift code: no mode-first walk, no recurrence; every incomplete beta is mpmath's own.
+    """
+    f, lam = sweeps.NUMBER(arguments[0]), sweeps.NUMBER(arguments[3])
+    d1, d2 = int(arguments[1]), int(arguments[2])
+    h = lam / 2
+    x = d1 * f / (d1 * f + d2)
+    total = mpf(0)
+    mode = int(h)
+    j = 0
+    while True:
+        weight = mpmath.exp(-h + j * mpmath.log(h) - mpmath.loggamma(j + 1))
+        total += weight * mpmath.betainc(mpf(d1) / 2 + j, mpf(d2) / 2, 0, x, regularized=True)
+        if j > mode and weight < mpf(10) ** -140:
+            return total
+        j += 1
 
 
 def exact(name, arguments):
@@ -77,6 +101,8 @@ def exact(name, arguments):
         start = -mpmath.sqrt(2 * mpmath.log(1 / q)) if q < mpf("0.4") else mpf("-0.3")
         # The oracle mirrors an upper tail, so the start it is given has the sign of the answer.
         return sweeps.inverse_normal_oracle(p, mpmath.nstr(-start if p > mpf("0.5") else start, 30))
+    if name == "nonCentralF":
+        return non_central_f_oracle(arguments)
     if name == "inverseBeta":
         return solvers.inverse_oracle("inverseBeta", arguments, "0.5")
     return sweeps.exact_value(name, arguments, None)
@@ -132,6 +158,12 @@ def main():
                 item["doubleArguments"] = shown
                 item["doubleValue"] = forty(double_value)
             cases.append(item)
+    for arguments in EXTRA["nonCentralF"]:
+        item = {"function": "nonCentralF", "arguments": arguments, "value": forty(exact("nonCentralF", arguments))}
+        shown, hexed = as_double("nonCentralF", arguments)
+        item["doubleArguments"] = shown
+        item["doubleValue"] = forty(exact("nonCentralF", hexed))
+        cases.append(item)
     for arguments in EXTRA["inverseBeta"]:
         value = exact("inverseBeta", arguments)
         item = {"function": "inverseBeta", "arguments": arguments, "value": forty(value)}

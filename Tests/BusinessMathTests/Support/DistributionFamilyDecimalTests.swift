@@ -159,9 +159,39 @@ enum DistributionFamilyDecimal {
 		case "Histogram":
 			guard let low = value(p, "min"), let high = value(p, "max"), let weights = list(p, "weights") else { return nil }
 			return DistributionHistogram(min: low, max: high, weights: weights)
+		case "Metalog":
+			guard let coefficients = list(p, "coefficients"), let text = p["boundedness"] else { return nil }
+			let parts = text.split(separator: ":").map { String($0) }
+			let boundedness: MetalogBoundedness<D>
+			switch parts.first {
+			case "unbounded": boundedness = .unbounded
+			case "below":
+				guard parts.count == 2, let lower = D(parts[1]) else { return nil }
+				boundedness = .boundedBelow(lower: lower)
+			case "above":
+				guard parts.count == 2, let upper = D(parts[1]) else { return nil }
+				boundedness = .boundedAbove(upper: upper)
+			case "bounded":
+				guard parts.count == 3, let lower = D(parts[1]), let upper = D(parts[2]) else { return nil }
+				boundedness = .bounded(lower: lower, upper: upper)
+			default: return nil
+			}
+			// A fixture whose coefficients are refused is a failed case (`nil`), counted by the caller; it is never skipped.
+			switch Result(catching: { try DistributionMetalog(coefficients: coefficients, boundedness: boundedness) }) {
+			case .success(let metalog): return metalog
+			case .failure: return nil
+			}
+		case "MomentFit":
+			guard let mean = value(p, "mean"), let deviation = value(p, "standardDeviation"), let skewness = value(p, "skewness"),
+				  let kurtosis = value(p, "kurtosis") else { return nil }
+			// A fixture whose moments are refused is a failed case (`nil`), counted by the caller; it is never skipped.
+			switch Result(catching: { try DistributionMomentFit(mean: mean, standardDeviation: deviation, skewness: skewness, kurtosis: kurtosis) }) {
+			case .success(let fitted): return fitted
+			case .failure: return nil
+			}
 		case "ChiSquared":
 			guard let df = value(p, "degreesOfFreedom") else { return nil }
-			return DistributionChiSquared(degreesOfFreedom: df)
+			return DistributionChiSquared(realDegreesOfFreedom: df)
 		case "F":
 			guard let first = count(p, "df1"), let second = count(p, "df2") else { return nil }
 			return DistributionF<D>(df1: first, df2: second)
@@ -210,7 +240,18 @@ enum DistributionFamilyDecimal {
 
 	/// The answer for one case, or `nil` when the family is unknown, a parameter is missing or the argument does not parse.
 	static func evaluate(_ item: Case) -> D? {
-		if let distribution = continuous(item.family, item.parameters) {
+		var builds: [String: any ContinuousDistribution<D>] = [:]
+		return evaluate(item, builds: &builds)
+	}
+
+	/// The answer for one case, building each continuous distribution once per family and parameter set: the moment-fit's shape
+	/// solve costs a second or two in decimal and a fixture asks for twenty answers from each fit.
+	static func evaluate(_ item: Case, builds: inout [String: any ContinuousDistribution<D>]) -> D? {
+		let key: String = item.family + "|" + item.parameters.sorted(by: { $0.key < $1.key }).map { $0.key + "=" + $0.value }.joined(separator: ";")
+		let cached: (any ContinuousDistribution<D>)? = builds[key]
+		let built: (any ContinuousDistribution<D>)? = cached ?? continuous(item.family, item.parameters)
+		if let distribution = built {
+			builds[key] = distribution
 			guard let argument = D(item.argument) else { return nil }
 			switch item.function {
 			case "pdf": return distribution.pdf(argument)
@@ -237,8 +278,8 @@ enum DistributionFamilyDecimal {
 	}
 
 	/// `|got - expected| / |expected|`, or `nil` when the case cannot be evaluated or the answer is not a number.
-	static func error(_ item: Case) -> D? {
-		guard let got = evaluate(item), !got.isNaN, let expected = D(item.value) else { return nil }
+	static func error(_ item: Case, builds: inout [String: any ContinuousDistribution<D>]) -> D? {
+		guard let got = evaluate(item, builds: &builds), !got.isNaN, let expected = D(item.value) else { return nil }
 		let gap: D = got - expected
 		let size: D = gap < 0 ? -gap : gap
 		// An exact zero (the median of a symmetric law) has no relative error; it is held to an absolute one.
@@ -252,9 +293,10 @@ enum DistributionFamilyDecimal {
 		var worst: D = 0
 		var cases = 0
 		var failed = 0
+		var builds: [String: any ContinuousDistribution<D>] = [:]
 		for item in fixture.cases where item.family == family && item.function == function {
 			cases += 1
-			guard let measured = error(item) else {
+			guard let measured = error(item, builds: &builds) else {
 				failed += 1
 				continue
 			}
@@ -360,7 +402,13 @@ enum DistributionFamilyDecimal {
 		("Cumul", "quantile", "1e-33"),
 		("General", "pdf", "1e-33"),
 		("General", "cdf", "1e-33"),
-		("General", "quantile", "1e-27"),
+		("General", "quantile", "1e-31"),
+		("Metalog", "pdf", "1e-28"),
+		("Metalog", "cdf", "1e-29"),
+		("Metalog", "quantile", "1e-32"),
+		("MomentFit", "pdf", "1e-29"),
+		("MomentFit", "cdf", "1e-29"),
+		("MomentFit", "quantile", "1e-28"),
 		("Histogram", "pdf", "1e-33"),
 		("Histogram", "cdf", "1e-33"),
 		("Histogram", "quantile", "0"),

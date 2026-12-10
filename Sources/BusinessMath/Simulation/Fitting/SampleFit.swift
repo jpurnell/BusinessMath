@@ -83,21 +83,21 @@ public extension DistributionMomentFit {
 	///   because that is how many moments are being estimated; a smaller sample makes
 	///   the third and fourth meaningless rather than merely imprecise.
 	/// - Throws: ``MomentFitError`` naming what the sample could not supply.
-	init(sample: [Double]) throws {
+	init(sample: [T]) throws {
 		guard sample.count >= 4 else { throw MomentFitError.nonFiniteMoment }
 		guard sample.allSatisfy({ $0.isFinite }) else { throw MomentFitError.nonFiniteMoment }
 		// Module-qualified throughout. `DistributionMomentFit` has stored properties
 		// called `mean` and `kurtosis`, so inside its own extension the bare names
 		// resolve to those rather than to the descriptors — and for `mean` that would
 		// be a self-reference during initialisation rather than a visible mistake.
-		let centre: Double = BusinessMath.mean(sample)
-		let spread: Double = BusinessMath.stdDev(sample)
+		let centre: T = BusinessMath.mean(sample)
+		let spread: T = BusinessMath.stdDev(sample)
 		guard spread > 0, spread.isFinite else {
 			throw MomentFitError.nonPositiveStandardDeviation
 		}
-		let thirdMoment: Double = BusinessMath.skew(sample)
-		let excess: Double = BusinessMath.kurtosis(sample)
-		let fourthMoment: Double = excess + 3
+		let thirdMoment: T = BusinessMath.skew(sample)
+		let excess: T = BusinessMath.kurtosis(sample)
+		let fourthMoment: T = excess + 3
 		try self.init(mean: centre, standardDeviation: spread,
 					  skewness: thirdMoment, kurtosis: fourthMoment)
 	}

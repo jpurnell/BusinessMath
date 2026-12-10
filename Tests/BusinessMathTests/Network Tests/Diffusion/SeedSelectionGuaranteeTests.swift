@@ -19,6 +19,7 @@
 import Foundation
 import SwiftDeterminism
 import Testing
+import TestSupport
 
 @testable import BusinessMath
 
@@ -82,7 +83,7 @@ struct LazySoundnessOracleTests {
 	}
 
 	@Test("Both models, several budgets (including over-budget) and refresh batches: exact pick and gain equality",
-		  .timeLimit(.minutes(5)), arguments: Array(0..<48 as Range<UInt64>))
+		  .timeLimit(testHangGuard), arguments: Array(0..<48 as Range<UInt64>))
 	func exactAgreement(seed: UInt64) throws {
 		let nodes = 8 + Int(seed % 9)
 		let graph = try seededGraph(
@@ -171,7 +172,7 @@ struct SubmodularityGateTests {
 	}
 
 	@Test("A model that does not declare submodular trials has every candidate refreshed every round, however lazy the batch",
-		  .timeLimit(.minutes(5)), arguments: [0, 1, 2, 3, 4, 5] as [UInt64])
+		  .timeLimit(testHangGuard), arguments: [0, 1, 2, 3, 4, 5] as [UInt64])
 	func undeclaredRefreshesEverything(seed: UInt64) throws {
 		let graph = try seededGraph(nodes: 14, density: 0.15, seed: seed, weighted: true)
 		let trials = 6
@@ -253,7 +254,7 @@ struct SubmodularityGateTests {
 	}
 
 	@Test("A declared model's refresh work is exactly the lazy rule's, at every batch size",
-		  .timeLimit(.minutes(5)), arguments: [1, 2, 3, 7] as [Int])
+		  .timeLimit(testHangGuard), arguments: [1, 2, 3, 7] as [Int])
 	func declaredWorkMatchesReference(batch: Int) throws {
 		for seed in [3, 9, 12] as [UInt64] {
 			let graph = try seededGraph(nodes: 36, density: 0.07, seed: seed, weighted: false)
@@ -321,7 +322,7 @@ struct GreedyGuaranteeTests {
 	/// than a 4-sigma test needs, which makes a failure meaningful. Taking the best of many
 	/// noisy subset estimates biases the optimum upward, which also only widens the margin.
 	@Test("Greedy is within (1 - 1/e) of the brute-force optimum on unseen trials, up to 4 standard errors, k = 1...3",
-		  .timeLimit(.minutes(5)), arguments: Array(1...6 as ClosedRange<UInt64>))
+		  .timeLimit(testHangGuard), arguments: Array(1...6 as ClosedRange<UInt64>))
 	func guarantee(seed: UInt64) throws {
 		let graph = try seededGraph(nodes: 9, density: 0.25, seed: seed, weighted: false)
 		let selectionSeed: UInt64 = 21 &+ seed

@@ -167,7 +167,7 @@ struct SeedSelectorTests {
 		return best
 	}
 
-	@Test("Greedy spread >= (1 - 1/e) x brute-force optimum, k = 1...3, several small graphs", .timeLimit(.minutes(5)))
+	@Test("Greedy spread >= (1 - 1/e) x brute-force optimum, k = 1...3, several small graphs", .timeLimit(testHangGuard))
 	func greedyGuarantee() throws {
 		var graphs: [(String, WeightedGraph<Int>)] = []
 		for seed in 1...5 as ClosedRange<UInt64> {
@@ -205,7 +205,7 @@ struct SeedSelectorTests {
 		#expect(matches > 0)
 	}
 
-	@Test("k = 1 pick equals the brute-force best single node", .timeLimit(.minutes(5)))
+	@Test("k = 1 pick equals the brute-force best single node", .timeLimit(testHangGuard))
 	func firstPickIsBestSingle() throws {
 		for seed in 1...5 as ClosedRange<UInt64> {
 			let g = randomGraph(nodes: 10, edgeProbability: 0.2, seed: seed)

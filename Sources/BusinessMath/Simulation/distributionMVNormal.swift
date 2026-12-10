@@ -56,22 +56,22 @@ public enum MVNormalError: Error, Sendable, Equatable {
 /// in basis points and the same portfolio quoted in dollars take the same path through
 /// the same code. It also puts one Cholesky in one place, shared with
 /// ``DistributionMVLogNormal``, rather than two that can drift apart.
-public struct DistributionMVNormal: Sendable {
+public struct DistributionMVNormal<T: Real & Sendable>: Sendable {
 
 	/// The mean of each component.
-	public let means: [Double]
+	public let means: [T]
 
 	/// The covariance matrix as supplied.
-	public let covarianceMatrix: [[Double]]
+	public let covarianceMatrix: [[T]]
 
 	/// The standard deviation of each component, `√Σᵢᵢ`.
-	public let standardDeviations: [Double]
+	public let standardDeviations: [T]
 
 	/// The correlation matrix implied by the covariance.
-	public let correlationMatrix: [[Double]]
+	public let correlationMatrix: [[T]]
 
 	/// The correlated-normal generator underneath, which owns the Cholesky factor.
-	private let normals: CorrelatedNormals
+	private let normals: CorrelatedNormals<T>
 
 	/// The number of components.
 	public var dimension: Int { means.count }
@@ -83,7 +83,7 @@ public struct DistributionMVNormal: Sendable {
 	///   - covarianceMatrix: The `n × n` covariance matrix. Symmetric, with a strictly
 	///     positive diagonal, and positive definite.
 	/// - Throws: ``MVNormalError`` naming which argument was rejected.
-	public init(means: [Double], covarianceMatrix: [[Double]]) throws {
+	public init(means: [T], covarianceMatrix: [[T]]) throws {
 		let n = means.count
 		guard n > 0, covarianceMatrix.count == n else { throw MVNormalError.dimensionMismatch }
 		guard covarianceMatrix.allSatisfy({ $0.count == n }) else {
@@ -91,9 +91,9 @@ public struct DistributionMVNormal: Sendable {
 		}
 		guard means.allSatisfy({ $0.isFinite }) else { throw MVNormalError.nonFiniteLocation }
 
-		var deviations = [Double](repeating: 0, count: n)
+		var deviations = [T](repeating: T(0), count: n)
 		for i in 0..<n {
-			let variance: Double = covarianceMatrix[i][i]
+			let variance: T = covarianceMatrix[i][i]
 			guard variance > 0, variance.isFinite else { throw MVNormalError.nonPositiveVariance }
 			deviations[i] = variance.squareRoot()
 		}
@@ -102,19 +102,21 @@ public struct DistributionMVNormal: Sendable {
 		// covariance matrix assembled from data is symmetric in exact arithmetic and
 		// usually not to the last bit, and rejecting that would refuse every matrix
 		// that came from a computation rather than from a table.
-		var correlation = [[Double]](repeating: [Double](repeating: 0, count: n), count: n)
+		var correlation = [[T]](repeating: [T](repeating: T(0), count: n), count: n)
 		for i in 0..<n {
 			for j in 0..<n {
-				let entry: Double = covarianceMatrix[i][j]
+				let entry: T = covarianceMatrix[i][j]
 				guard entry.isFinite else { throw MVNormalError.asymmetricCovariance }
-				let mirrored: Double = covarianceMatrix[j][i]
-				let gap: Double = Swift.abs(entry - mirrored)
-				let scale: Double = Swift.max(Swift.abs(entry), 1)
-				let bound: Double = scale * 1e-9
+				let mirrored: T = covarianceMatrix[j][i]
+				let gap: T = Swift.abs(entry - mirrored)
+				let scale: T = Swift.max(Swift.abs(entry), 1)
+				// 4,194,304 units in the last place relative to the entry: `9.3e-10` for `Double` (it was `1e-9`), `4e-27` in a
+				// 34-digit decimal.
+				let bound: T = scale * T.ulpOfOne * T(4_194_304)
 				guard gap <= bound else { throw MVNormalError.asymmetricCovariance }
 				// Each deviation is positive, but their product is not guaranteed to
 				// be: two scales near the smallest normal multiply to zero.
-				let denominator: Double = deviations[i] * deviations[j]
+				let denominator: T = deviations[i] * deviations[j]
 				guard denominator > 0 else { throw MVNormalError.nonPositiveVariance }
 				correlation[i][j] = entry / denominator
 			}
@@ -127,7 +129,7 @@ public struct DistributionMVNormal: Sendable {
 		self.correlationMatrix = correlation
 		do {
 			self.normals = try CorrelatedNormals(
-				means: [Double](repeating: 0, count: n),
+				means: [T](repeating: T(0), count: n),
 				correlationMatrix: correlation)
 		} catch {
 			throw MVNormalError.notPositiveDefinite
@@ -145,9 +147,9 @@ public struct DistributionMVNormal: Sendable {
 	///   - standardDeviations: The scale of each component, all strictly positive.
 	///   - correlationMatrix: The `n × n` correlation matrix.
 	/// - Throws: ``MVNormalError`` naming which argument was rejected.
-	public init(means: [Double],
-				standardDeviations: [Double],
-				correlationMatrix: [[Double]]) throws {
+	public init(means: [T],
+				standardDeviations: [T],
+				correlationMatrix: [[T]]) throws {
 		let n = means.count
 		guard n > 0, standardDeviations.count == n, correlationMatrix.count == n else {
 			throw MVNormalError.dimensionMismatch
@@ -155,11 +157,11 @@ public struct DistributionMVNormal: Sendable {
 		guard standardDeviations.allSatisfy({ $0 > 0 && $0.isFinite }) else {
 			throw MVNormalError.nonPositiveVariance
 		}
-		var covariance = [[Double]](repeating: [Double](repeating: 0, count: n), count: n)
+		var covariance = [[T]](repeating: [T](repeating: T(0), count: n), count: n)
 		for i in 0..<n {
 			guard correlationMatrix[i].count == n else { throw MVNormalError.dimensionMismatch }
 			for j in 0..<n {
-				let scales: Double = standardDeviations[i] * standardDeviations[j]
+				let scales: T = standardDeviations[i] * standardDeviations[j]
 				covariance[i][j] = correlationMatrix[i][j] * scales
 			}
 		}
@@ -170,11 +172,11 @@ public struct DistributionMVNormal: Sendable {
 	///
 	/// - Parameter generator: The random source. Seed it for a reproducible stream.
 	/// - Returns: `n` correlated values.
-	public func sample<G: RandomNumberGenerator>(using generator: inout G) -> [Double] {
+	public func sample<G: RandomNumberGenerator>(using generator: inout G) -> [T] {
 		let standard = normals.sample(using: &generator)
-		var result = [Double](repeating: 0, count: means.count)
+		var result = [T](repeating: 0, count: means.count)
 		for i in 0..<means.count {
-			let scaled: Double = standardDeviations[i] * standard[i]
+			let scaled: T = standardDeviations[i] * standard[i]
 			result[i] = means[i] + scaled
 		}
 		return result
@@ -184,7 +186,7 @@ public struct DistributionMVNormal: Sendable {
 	///
 	/// - Parameter index: Which component, in `0..<dimension`.
 	/// - Returns: The margin, or `nil` if the index is out of range.
-	public func marginal(_ index: Int) -> DistributionNormal<Double>? {
+	public func marginal(_ index: Int) -> DistributionNormal<T>? {
 		guard index >= 0, index < means.count else { return nil }
 		return DistributionNormal(means[index], standardDeviations[index])
 	}
@@ -195,7 +197,7 @@ public struct DistributionMVNormal: Sendable {
 	///   - i: The first component.
 	///   - j: The second component.
 	/// - Returns: `Σᵢⱼ`, or `nil` if either index is out of range.
-	public func covariance(_ i: Int, _ j: Int) -> Double? {
+	public func covariance(_ i: Int, _ j: Int) -> T? {
 		guard i >= 0, i < means.count, j >= 0, j < means.count else { return nil }
 		return covarianceMatrix[i][j]
 	}
@@ -206,7 +208,7 @@ public struct DistributionMVNormal: Sendable {
 	///   - i: The first component.
 	///   - j: The second component.
 	/// - Returns: `ρᵢⱼ`, or `nil` if either index is out of range.
-	public func correlation(_ i: Int, _ j: Int) -> Double? {
+	public func correlation(_ i: Int, _ j: Int) -> T? {
 		guard i >= 0, i < means.count, j >= 0, j < means.count else { return nil }
 		return correlationMatrix[i][j]
 	}

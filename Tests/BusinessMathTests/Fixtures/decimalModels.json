@@ -1,0 +1,957 @@
+{
+ "cases": [
+  {
+   "argument": "2129725606500045391,4259451213000090782,6389176819500136173,8518902426000181564,10648628032500226955,12778353639000272346",
+   "function": "sample",
+   "model": "MVNormal",
+   "parameters": {
+    "covariance": "4,1.2,0.3;1.2,2,-0.4;0.3,-0.4,1",
+    "means": "1,-2,0.5"
+   },
+   "value": "5.125984178031257235326601105910151136657,-0.3190100375203726919908908851530766124461,-0.2174020775130192105934162073738596103837"
+  },
+  {
+   "argument": "14908079245500317737,17037804852000363128,720786384790856903,2850511991290902294,4980237597790947685,7109963204290993076",
+   "function": "sample",
+   "model": "MVNormal",
+   "parameters": {
+    "covariance": "4,1.2,0.3;1.2,2,-0.4;0.3,-0.4,1",
+    "means": "1,-2,0.5"
+   },
+   "value": "0.3973411773333916017876134987334640451833,0.510926712906223132923821307475761717201,0.6231894526949232715733344636630808099105"
+  },
+  {
+   "argument": "9239688810791038467,11369414417291083858,13499140023791129249,15628865630291174640,17758591236791220031,1441572769581713806",
+   "function": "sample",
+   "model": "MVNormal",
+   "parameters": {
+    "covariance": "4,1.2,0.3;1.2,2,-0.4;0.3,-0.4,1",
+    "means": "1,-2,0.5"
+   },
+   "value": "-0.5700504409792803850992078347597015212188,-3.29995339014328585540134565105656747655,0.7484503601989718505777343008102558634657"
+  },
+  {
+   "argument": "",
+   "function": "correlation",
+   "model": "MVNormal",
+   "parameters": {
+    "covariance": "4,1.2,0.3;1.2,2,-0.4;0.3,-0.4,1",
+    "means": "1,-2,0.5"
+   },
+   "value": "1.0,0.4242640687119285146405066172629094235709,0.15,0.4242640687119285146405066172629094235709,1.0,-0.2828427124746190097603377448419396157139,0.15,-0.2828427124746190097603377448419396157139,1.0"
+  },
+  {
+   "argument": "",
+   "function": "standardDeviations",
+   "model": "MVNormal",
+   "parameters": {
+    "covariance": "4,1.2,0.3;1.2,2,-0.4;0.3,-0.4,1",
+    "means": "1,-2,0.5"
+   },
+   "value": "2.0,1.41421356237309504880168872420969807857,1.0"
+  },
+  {
+   "argument": "2129725606500045391,4259451213000090782,6389176819500136173,8518902426000181564",
+   "function": "sample",
+   "model": "MVNormal",
+   "parameters": {
+    "covariance": "1,0.9;0.9,4",
+    "means": "0,10"
+   },
+   "value": "2.062992089015628617663300552955075568329,12.47480603228377474900451196204911827551"
+  },
+  {
+   "argument": "10648628032500226955,12778353639000272346,14908079245500317737,17037804852000363128",
+   "function": "sample",
+   "model": "MVNormal",
+   "parameters": {
+    "covariance": "1,0.9;0.9,4",
+    "means": "0,10"
+   },
+   "value": "-0.9811192357051601626730678585047897659857,8.578801150316708325264067073764982186081"
+  },
+  {
+   "argument": "720786384790856903,2850511991290902294,4980237597790947685,7109963204290993076",
+   "function": "sample",
+   "model": "MVNormal",
+   "parameters": {
+    "covariance": "1,0.9;0.9,4",
+    "means": "0,10"
+   },
+   "value": "2.101883596112587922633683732050837394555,13.79721796217232081788320609139722410855"
+  },
+  {
+   "argument": "",
+   "function": "correlation",
+   "model": "MVNormal",
+   "parameters": {
+    "covariance": "1,0.9;0.9,4",
+    "means": "0,10"
+   },
+   "value": "1.0,0.45,0.45,1.0"
+  },
+  {
+   "argument": "",
+   "function": "standardDeviations",
+   "model": "MVNormal",
+   "parameters": {
+    "covariance": "1,0.9;0.9,4",
+    "means": "0,10"
+   },
+   "value": "1.0,2.0"
+  },
+  {
+   "argument": "2129725606500045391,4259451213000090782,6389176819500136173,8518902426000181564",
+   "function": "sample",
+   "model": "MVLogNormal",
+   "parameters": {
+    "correlation": "1,0.4;0.4,1",
+    "logMeans": "0.1,-0.2",
+    "logStandardDeviations": "0.5,0.3"
+   },
+   "value": "3.100291206028528868705009712598709271801,1.153400427610988693012702085150581388561"
+  },
+  {
+   "argument": "10648628032500226955,12778353639000272346,14908079245500317737,17037804852000363128",
+   "function": "sample",
+   "model": "MVLogNormal",
+   "parameters": {
+    "correlation": "1,0.4;0.4,1",
+    "logMeans": "0.1,-0.2",
+    "logStandardDeviations": "0.5,0.3"
+   },
+   "value": "0.6766780873818852182687659592060171499368,0.6699272205931682703291797540181559605687"
+  },
+  {
+   "argument": "720786384790856903,2850511991290902294,4980237597790947685,7109963204290993076",
+   "function": "sample",
+   "model": "MVLogNormal",
+   "parameters": {
+    "correlation": "1,0.4;0.4,1",
+    "logMeans": "0.1,-0.2",
+    "logStandardDeviations": "0.5,0.3"
+   },
+   "value": "3.161168690705947579839804340271284648186,1.412797393713561814421780865872560612942"
+  },
+  {
+   "argument": "",
+   "function": "expectedValues",
+   "model": "MVLogNormal",
+   "parameters": {
+    "correlation": "1,0.4;0.4,1",
+    "logMeans": "0.1,-0.2",
+    "logStandardDeviations": "0.5,0.3"
+   },
+   "value": "1.252322716191864344950039159007839852505,0.8564151774836135305078494752231420640308"
+  },
+  {
+   "argument": "",
+   "function": "variances",
+   "model": "MVLogNormal",
+   "parameters": {
+    "correlation": "1,0.4;0.4,1",
+    "logMeans": "0.1,-0.2",
+    "logStandardDeviations": "0.5,0.3"
+   },
+   "value": "0.4454405219803077104449496138898499143149,0.06907184173818921909142371967797168996236"
+  },
+  {
+   "argument": "0,0",
+   "function": "covariance",
+   "model": "MVLogNormal",
+   "parameters": {
+    "correlation": "1,0.4;0.4,1",
+    "logMeans": "0.1,-0.2",
+    "logStandardDeviations": "0.5,0.3"
+   },
+   "value": "0.4454405219803077104449496138898499143149"
+  },
+  {
+   "argument": "0,0",
+   "function": "impliedValueCorrelation",
+   "model": "MVLogNormal",
+   "parameters": {
+    "correlation": "1,0.4;0.4,1",
+    "logMeans": "0.1,-0.2",
+    "logStandardDeviations": "0.5,0.3"
+   },
+   "value": "1.0"
+  },
+  {
+   "argument": "0,1",
+   "function": "covariance",
+   "model": "MVLogNormal",
+   "parameters": {
+    "correlation": "1,0.4;0.4,1",
+    "logMeans": "0.1,-0.2",
+    "logStandardDeviations": "0.5,0.3"
+   },
+   "value": "0.06632020207040535156260865272984965330869"
+  },
+  {
+   "argument": "0,1",
+   "function": "impliedValueCorrelation",
+   "model": "MVLogNormal",
+   "parameters": {
+    "correlation": "1,0.4;0.4,1",
+    "logMeans": "0.1,-0.2",
+    "logStandardDeviations": "0.5,0.3"
+   },
+   "value": "0.3780945883930884321409635507384867648513"
+  },
+  {
+   "argument": "1,0",
+   "function": "covariance",
+   "model": "MVLogNormal",
+   "parameters": {
+    "correlation": "1,0.4;0.4,1",
+    "logMeans": "0.1,-0.2",
+    "logStandardDeviations": "0.5,0.3"
+   },
+   "value": "0.06632020207040535156260865272984965330869"
+  },
+  {
+   "argument": "1,0",
+   "function": "impliedValueCorrelation",
+   "model": "MVLogNormal",
+   "parameters": {
+    "correlation": "1,0.4;0.4,1",
+    "logMeans": "0.1,-0.2",
+    "logStandardDeviations": "0.5,0.3"
+   },
+   "value": "0.3780945883930884321409635507384867648513"
+  },
+  {
+   "argument": "1,1",
+   "function": "covariance",
+   "model": "MVLogNormal",
+   "parameters": {
+    "correlation": "1,0.4;0.4,1",
+    "logMeans": "0.1,-0.2",
+    "logStandardDeviations": "0.5,0.3"
+   },
+   "value": "0.06907184173818921909142371967797168996236"
+  },
+  {
+   "argument": "1,1",
+   "function": "impliedValueCorrelation",
+   "model": "MVLogNormal",
+   "parameters": {
+    "correlation": "1,0.4;0.4,1",
+    "logMeans": "0.1,-0.2",
+    "logStandardDeviations": "0.5,0.3"
+   },
+   "value": "1.0"
+  },
+  {
+   "argument": "2129725606500045391,4259451213000090782,6389176819500136173,8518902426000181564,10648628032500226955,12778353639000272346",
+   "function": "sample",
+   "model": "MVLogNormal",
+   "parameters": {
+    "correlation": "1,0.5,-0.2;0.5,1,0.1;-0.2,0.1,1",
+    "logMeans": "1,0,-1",
+    "logStandardDeviations": "0.2,0.6,0.1"
+   },
+   "value": "4.106612246983047697085727628105958845762,2.222703998046023033019372686492447864129,0.324104665105380084595772416699688781703"
+  },
+  {
+   "argument": "14908079245500317737,17037804852000363128,720786384790856903,2850511991290902294,4980237597790947685,7109963204290993076",
+   "function": "sample",
+   "model": "MVLogNormal",
+   "parameters": {
+    "correlation": "1,0.5,-0.2;0.5,1,0.1;-0.2,0.1,1",
+    "logMeans": "1,0,-1",
+    "logStandardDeviations": "0.2,0.6,0.1"
+   },
+   "value": "2.559300855146006639983344888515012439641,2.723102705129509103485412991051217528471,0.430054023855954433607882498251955131999"
+  },
+  {
+   "argument": "9239688810791038467,11369414417291083858,13499140023791129249,15628865630291174640,17758591236791220031,1441572769581713806",
+   "function": "sample",
+   "model": "MVLogNormal",
+   "parameters": {
+    "correlation": "1,0.5,-0.2;0.5,1,0.1;-0.2,0.1,1",
+    "logMeans": "1,0,-1",
+    "logStandardDeviations": "0.2,0.6,0.1"
+   },
+   "value": "2.323314792737416112206815992155406253467,0.5644799741491959283557086905676311775362,0.372742466338669152013437795773119917006"
+  },
+  {
+   "argument": "",
+   "function": "expectedValues",
+   "model": "MVLogNormal",
+   "parameters": {
+    "correlation": "1,0.5,-0.2;0.5,1,0.1;-0.2,0.1,1",
+    "logMeans": "1,0,-1",
+    "logStandardDeviations": "0.2,0.6,0.1"
+   },
+   "value": "2.773194763964297916799199777145443856336,1.197217363121810164876823973600479479869,0.369723444544058982601057395829204625382"
+  },
+  {
+   "argument": "",
+   "function": "variances",
+   "model": "MVLogNormal",
+   "parameters": {
+    "correlation": "1,0.5,-0.2;0.5,1,0.1;-0.2,0.1,1",
+    "logMeans": "1,0,-1",
+    "logStandardDeviations": "0.2,0.6,0.1"
+   },
+   "value": "0.3138597154173545086314123663852680703982,0.6211037960835474851747696157629397722936,0.001373811865368952608715326391177908545756"
+  },
+  {
+   "argument": "0,0",
+   "function": "covariance",
+   "model": "MVLogNormal",
+   "parameters": {
+    "correlation": "1,0.5,-0.2;0.5,1,0.1;-0.2,0.1,1",
+    "logMeans": "1,0,-1",
+    "logStandardDeviations": "0.2,0.6,0.1"
+   },
+   "value": "0.3138597154173545086314123663852680703982"
+  },
+  {
+   "argument": "0,0",
+   "function": "impliedValueCorrelation",
+   "model": "MVLogNormal",
+   "parameters": {
+    "correlation": "1,0.5,-0.2;0.5,1,0.1;-0.2,0.1,1",
+    "logMeans": "1,0,-1",
+    "logStandardDeviations": "0.2,0.6,0.1"
+   },
+   "value": "1.0"
+  },
+  {
+   "argument": "0,1",
+   "function": "covariance",
+   "model": "MVLogNormal",
+   "parameters": {
+    "correlation": "1,0.5,-0.2;0.5,1,0.1;-0.2,0.1,1",
+    "logMeans": "1,0,-1",
+    "logStandardDeviations": "0.2,0.6,0.1"
+   },
+   "value": "0.2053045646288346754429406260211076164764"
+  },
+  {
+   "argument": "0,1",
+   "function": "impliedValueCorrelation",
+   "model": "MVLogNormal",
+   "parameters": {
+    "correlation": "1,0.5,-0.2;0.5,1,0.1;-0.2,0.1,1",
+    "logMeans": "1,0,-1",
+    "logStandardDeviations": "0.2,0.6,0.1"
+   },
+   "value": "0.4649954734619095374101023140607283352449"
+  },
+  {
+   "argument": "0,2",
+   "function": "covariance",
+   "model": "MVLogNormal",
+   "parameters": {
+    "correlation": "1,0.5,-0.2;0.5,1,0.1;-0.2,0.1,1",
+    "logMeans": "1,0,-1",
+    "logStandardDeviations": "0.2,0.6,0.1"
+   },
+   "value": "-0.004093068886900187766423153328499846176648"
+  },
+  {
+   "argument": "0,2",
+   "function": "impliedValueCorrelation",
+   "model": "MVLogNormal",
+   "parameters": {
+    "correlation": "1,0.5,-0.2;0.5,1,0.1;-0.2,0.1,1",
+    "logMeans": "1,0,-1",
+    "logStandardDeviations": "0.2,0.6,0.1"
+   },
+   "value": "-0.1971140740013215443032952527913115027002"
+  },
+  {
+   "argument": "1,0",
+   "function": "covariance",
+   "model": "MVLogNormal",
+   "parameters": {
+    "correlation": "1,0.5,-0.2;0.5,1,0.1;-0.2,0.1,1",
+    "logMeans": "1,0,-1",
+    "logStandardDeviations": "0.2,0.6,0.1"
+   },
+   "value": "0.2053045646288346754429406260211076164764"
+  },
+  {
+   "argument": "1,0",
+   "function": "impliedValueCorrelation",
+   "model": "MVLogNormal",
+   "parameters": {
+    "correlation": "1,0.5,-0.2;0.5,1,0.1;-0.2,0.1,1",
+    "logMeans": "1,0,-1",
+    "logStandardDeviations": "0.2,0.6,0.1"
+   },
+   "value": "0.4649954734619095374101023140607283352449"
+  },
+  {
+   "argument": "1,1",
+   "function": "covariance",
+   "model": "MVLogNormal",
+   "parameters": {
+    "correlation": "1,0.5,-0.2;0.5,1,0.1;-0.2,0.1,1",
+    "logMeans": "1,0,-1",
+    "logStandardDeviations": "0.2,0.6,0.1"
+   },
+   "value": "0.6211037960835474851747696157629397722936"
+  },
+  {
+   "argument": "1,1",
+   "function": "impliedValueCorrelation",
+   "model": "MVLogNormal",
+   "parameters": {
+    "correlation": "1,0.5,-0.2;0.5,1,0.1;-0.2,0.1,1",
+    "logMeans": "1,0,-1",
+    "logStandardDeviations": "0.2,0.6,0.1"
+   },
+   "value": "1.0"
+  },
+  {
+   "argument": "1,2",
+   "function": "covariance",
+   "model": "MVLogNormal",
+   "parameters": {
+    "correlation": "1,0.5,-0.2;0.5,1,0.1;-0.2,0.1,1",
+    "logMeans": "1,0,-1",
+    "logStandardDeviations": "0.2,0.6,0.1"
+   },
+   "value": "0.002663819431007631379338842667170579069972"
+  },
+  {
+   "argument": "1,2",
+   "function": "impliedValueCorrelation",
+   "model": "MVLogNormal",
+   "parameters": {
+    "correlation": "1,0.5,-0.2;0.5,1,0.1;-0.2,0.1,1",
+    "logMeans": "1,0,-1",
+    "logStandardDeviations": "0.2,0.6,0.1"
+   },
+   "value": "0.0911924868514475633530035316741833409904"
+  },
+  {
+   "argument": "2,0",
+   "function": "covariance",
+   "model": "MVLogNormal",
+   "parameters": {
+    "correlation": "1,0.5,-0.2;0.5,1,0.1;-0.2,0.1,1",
+    "logMeans": "1,0,-1",
+    "logStandardDeviations": "0.2,0.6,0.1"
+   },
+   "value": "-0.004093068886900187766423153328499846176648"
+  },
+  {
+   "argument": "2,0",
+   "function": "impliedValueCorrelation",
+   "model": "MVLogNormal",
+   "parameters": {
+    "correlation": "1,0.5,-0.2;0.5,1,0.1;-0.2,0.1,1",
+    "logMeans": "1,0,-1",
+    "logStandardDeviations": "0.2,0.6,0.1"
+   },
+   "value": "-0.1971140740013215443032952527913115027002"
+  },
+  {
+   "argument": "2,1",
+   "function": "covariance",
+   "model": "MVLogNormal",
+   "parameters": {
+    "correlation": "1,0.5,-0.2;0.5,1,0.1;-0.2,0.1,1",
+    "logMeans": "1,0,-1",
+    "logStandardDeviations": "0.2,0.6,0.1"
+   },
+   "value": "0.002663819431007631379338842667170579069972"
+  },
+  {
+   "argument": "2,1",
+   "function": "impliedValueCorrelation",
+   "model": "MVLogNormal",
+   "parameters": {
+    "correlation": "1,0.5,-0.2;0.5,1,0.1;-0.2,0.1,1",
+    "logMeans": "1,0,-1",
+    "logStandardDeviations": "0.2,0.6,0.1"
+   },
+   "value": "0.0911924868514475633530035316741833409904"
+  },
+  {
+   "argument": "2,2",
+   "function": "covariance",
+   "model": "MVLogNormal",
+   "parameters": {
+    "correlation": "1,0.5,-0.2;0.5,1,0.1;-0.2,0.1,1",
+    "logMeans": "1,0,-1",
+    "logStandardDeviations": "0.2,0.6,0.1"
+   },
+   "value": "0.001373811865368952608715326391177908545756"
+  },
+  {
+   "argument": "2,2",
+   "function": "impliedValueCorrelation",
+   "model": "MVLogNormal",
+   "parameters": {
+    "correlation": "1,0.5,-0.2;0.5,1,0.1;-0.2,0.1,1",
+    "logMeans": "1,0,-1",
+    "logStandardDeviations": "0.2,0.6,0.1"
+   },
+   "value": "1.0"
+  },
+  {
+   "argument": "0.0000001",
+   "function": "yield",
+   "model": "NelsonSiegel",
+   "parameters": {
+    "beta0": "0.05",
+    "beta1": "-0.01",
+    "beta2": "0.005",
+    "lambda": "2.5"
+   },
+   "value": "0.04000000029999999466666673333333269333334"
+  },
+  {
+   "argument": "0.0000001",
+   "function": "forwardRate",
+   "model": "NelsonSiegel",
+   "parameters": {
+    "beta0": "0.05",
+    "beta1": "-0.01",
+    "beta2": "0.005",
+    "lambda": "2.5"
+   },
+   "value": "0.0400000005999999840000002666666634666667"
+  },
+  {
+   "argument": "0.01",
+   "function": "yield",
+   "model": "NelsonSiegel",
+   "parameters": {
+    "beta0": "0.05",
+    "beta1": "-0.01",
+    "beta2": "0.005",
+    "lambda": "2.5"
+   },
+   "value": "0.04002994673326938307862145129144957081108"
+  },
+  {
+   "argument": "0.01",
+   "function": "forwardRate",
+   "model": "NelsonSiegel",
+   "parameters": {
+    "beta0": "0.05",
+    "beta1": "-0.01",
+    "beta2": "0.005",
+    "lambda": "2.5"
+   },
+   "value": "0.04005984026634696510592398226193681388217"
+  },
+  {
+   "argument": "0.25",
+   "function": "yield",
+   "model": "NelsonSiegel",
+   "parameters": {
+    "beta0": "0.05",
+    "beta1": "-0.01",
+    "beta2": "0.005",
+    "lambda": "2.5"
+   },
+   "value": "0.04071768381161818079239120767508964795376"
+  },
+  {
+   "argument": "0.25",
+   "function": "forwardRate",
+   "model": "NelsonSiegel",
+   "parameters": {
+    "beta0": "0.05",
+    "beta1": "-0.01",
+    "beta2": "0.005",
+    "lambda": "2.5"
+   },
+   "value": "0.04140404452865838405493963393525885209865"
+  },
+  {
+   "argument": "1",
+   "function": "yield",
+   "model": "NelsonSiegel",
+   "parameters": {
+    "beta0": "0.05",
+    "beta1": "-0.01",
+    "beta2": "0.005",
+    "lambda": "2.5"
+   },
+   "value": "0.04252740034526729475558324693860869553953"
+  },
+  {
+   "argument": "1",
+   "function": "forwardRate",
+   "model": "NelsonSiegel",
+   "parameters": {
+    "beta0": "0.05",
+    "beta1": "-0.01",
+    "beta2": "0.005",
+    "lambda": "2.5"
+   },
+   "value": "0.0446374396317148855940445365988173914245"
+  },
+  {
+   "argument": "2.5",
+   "function": "yield",
+   "model": "NelsonSiegel",
+   "parameters": {
+    "beta0": "0.05",
+    "beta1": "-0.01",
+    "beta2": "0.005",
+    "lambda": "2.5"
+   },
+   "value": "0.045"
+  },
+  {
+   "argument": "2.5",
+   "function": "forwardRate",
+   "model": "NelsonSiegel",
+   "parameters": {
+    "beta0": "0.05",
+    "beta1": "-0.01",
+    "beta2": "0.005",
+    "lambda": "2.5"
+   },
+   "value": "0.04816060279414278839202238114919269566277"
+  },
+  {
+   "argument": "7",
+   "function": "yield",
+   "model": "NelsonSiegel",
+   "parameters": {
+    "beta0": "0.05",
+    "beta1": "-0.01",
+    "beta2": "0.005",
+    "lambda": "2.5"
+   },
+   "value": "0.04801882479870465654108550268083733287561"
+  },
+  {
+   "argument": "7",
+   "function": "forwardRate",
+   "model": "NelsonSiegel",
+   "parameters": {
+    "beta0": "0.05",
+    "beta1": "-0.01",
+    "beta2": "0.005",
+    "lambda": "2.5"
+   },
+   "value": "0.05024324025050087185998248555273576353258"
+  },
+  {
+   "argument": "30",
+   "function": "yield",
+   "model": "NelsonSiegel",
+   "parameters": {
+    "beta0": "0.05",
+    "beta1": "-0.01",
+    "beta2": "0.005",
+    "lambda": "2.5"
+   },
+   "value": "0.04958330517236004724570527270608751380798"
+  },
+  {
+   "argument": "30",
+   "function": "forwardRate",
+   "model": "NelsonSiegel",
+   "parameters": {
+    "beta0": "0.05",
+    "beta1": "-0.01",
+    "beta2": "0.005",
+    "lambda": "2.5"
+   },
+   "value": "0.05000030721061766641048793411540894027662"
+  },
+  {
+   "argument": "100",
+   "function": "yield",
+   "model": "NelsonSiegel",
+   "parameters": {
+    "beta0": "0.05",
+    "beta1": "-0.01",
+    "beta2": "0.005",
+    "lambda": "2.5"
+   },
+   "value": "0.04987499999999999997928927300545350364777"
+  },
+  {
+   "argument": "100",
+   "function": "forwardRate",
+   "model": "NelsonSiegel",
+   "parameters": {
+    "beta0": "0.05",
+    "beta1": "-0.01",
+    "beta2": "0.005",
+    "lambda": "2.5"
+   },
+   "value": "0.05000000000000000080718730850540190911255"
+  },
+  {
+   "argument": "5,0.04,100,2",
+   "function": "price",
+   "model": "NelsonSiegel",
+   "parameters": {
+    "beta0": "0.05",
+    "beta1": "-0.01",
+    "beta2": "0.005",
+    "lambda": "2.5"
+   },
+   "value": "96.6669820034118251518896282269393144835"
+  },
+  {
+   "argument": "10,0.06,1000,1",
+   "function": "price",
+   "model": "NelsonSiegel",
+   "parameters": {
+    "beta0": "0.05",
+    "beta1": "-0.01",
+    "beta2": "0.005",
+    "lambda": "2.5"
+   },
+   "value": "1080.910069880758423050444931603295589563"
+  },
+  {
+   "argument": "2.5,0.03,100,4",
+   "function": "price",
+   "model": "NelsonSiegel",
+   "parameters": {
+    "beta0": "0.05",
+    "beta1": "-0.01",
+    "beta2": "0.005",
+    "lambda": "2.5"
+   },
+   "value": "96.42505098942864624179910283580649633643"
+  },
+  {
+   "argument": "0.0000001",
+   "function": "yield",
+   "model": "NelsonSiegel",
+   "parameters": {
+    "beta0": "0.03",
+    "beta1": "0.02",
+    "beta2": "-0.03",
+    "lambda": "0.75"
+   },
+   "value": "0.04999999666666690370369283950654156377606"
+  },
+  {
+   "argument": "0.0000001",
+   "function": "forwardRate",
+   "model": "NelsonSiegel",
+   "parameters": {
+    "beta0": "0.03",
+    "beta1": "0.02",
+    "beta2": "-0.03",
+    "lambda": "0.75"
+   },
+   "value": "0.0499999933333340444444009876561646089938"
+  },
+  {
+   "argument": "0.01",
+   "function": "yield",
+   "model": "NelsonSiegel",
+   "parameters": {
+    "beta0": "0.03",
+    "beta1": "0.02",
+    "beta2": "-0.03",
+    "lambda": "0.75"
+   },
+   "value": "0.04966902620961265966438377538556032744522"
+  },
+  {
+   "argument": "0.01",
+   "function": "forwardRate",
+   "model": "NelsonSiegel",
+   "parameters": {
+    "beta0": "0.03",
+    "beta1": "0.02",
+    "beta2": "-0.03",
+    "lambda": "0.75"
+   },
+   "value": "0.04934040117142103606336143845840638771529"
+  },
+  {
+   "argument": "0.25",
+   "function": "yield",
+   "model": "NelsonSiegel",
+   "parameters": {
+    "beta0": "0.03",
+    "beta1": "0.02",
+    "beta2": "-0.03",
+    "lambda": "0.75"
+   },
+   "value": "0.04299187863442735502553624581552278004719"
+  },
+  {
+   "argument": "0.25",
+   "function": "forwardRate",
+   "model": "NelsonSiegel",
+   "parameters": {
+    "beta0": "0.03",
+    "beta1": "0.02",
+    "beta2": "-0.03",
+    "lambda": "0.75"
+   },
+   "value": "0.03716531310573789250425604096925379667453"
+  },
+  {
+   "argument": "1",
+   "function": "yield",
+   "model": "NelsonSiegel",
+   "parameters": {
+    "beta0": "0.03",
+    "beta1": "0.02",
+    "beta2": "-0.03",
+    "lambda": "0.75"
+   },
+   "value": "0.03238489267933975387796377296126262123259"
+  },
+  {
+   "argument": "1",
+   "function": "forwardRate",
+   "model": "NelsonSiegel",
+   "parameters": {
+    "beta0": "0.03",
+    "beta1": "0.02",
+    "beta2": "-0.03",
+    "lambda": "0.75"
+   },
+   "value": "0.02472805723768546459841932108732660200929"
+  },
+  {
+   "argument": "2.5",
+   "function": "yield",
+   "model": "NelsonSiegel",
+   "parameters": {
+    "beta0": "0.03",
+    "beta1": "0.02",
+    "beta2": "-0.03",
+    "lambda": "0.75"
+   },
+   "value": "0.02817724178045932912094646984791108294567"
+  },
+  {
+   "argument": "2.5",
+   "function": "forwardRate",
+   "model": "NelsonSiegel",
+   "parameters": {
+    "beta0": "0.03",
+    "beta1": "0.02",
+    "beta2": "-0.03",
+    "lambda": "0.75"
+   },
+   "value": "0.02714608053221980819164492158082161710141"
+  },
+  {
+   "argument": "7",
+   "function": "yield",
+   "model": "NelsonSiegel",
+   "parameters": {
+    "beta0": "0.03",
+    "beta1": "0.02",
+    "beta2": "-0.03",
+    "lambda": "0.75"
+   },
+   "value": "0.02893131898143336065253630077269613064758"
+  },
+  {
+   "argument": "7",
+   "function": "forwardRate",
+   "model": "NelsonSiegel",
+   "parameters": {
+    "beta0": "0.03",
+    "beta1": "0.02",
+    "beta2": "-0.03",
+    "lambda": "0.75"
+   },
+   "value": "0.02997700898294843040176520732732433205242"
+  },
+  {
+   "argument": "30",
+   "function": "yield",
+   "model": "NelsonSiegel",
+   "parameters": {
+    "beta0": "0.03",
+    "beta1": "0.02",
+    "beta2": "-0.03",
+    "lambda": "0.75"
+   },
+   "value": "0.02975000000000000012851271622257056710871"
+  },
+  {
+   "argument": "30",
+   "function": "forwardRate",
+   "model": "NelsonSiegel",
+   "parameters": {
+    "beta0": "0.03",
+    "beta1": "0.02",
+    "beta2": "-0.03",
+    "lambda": "0.75"
+   },
+   "value": "0.0299999999999999949869419787559249855115"
+  },
+  {
+   "argument": "100",
+   "function": "yield",
+   "model": "NelsonSiegel",
+   "parameters": {
+    "beta0": "0.03",
+    "beta1": "0.02",
+    "beta2": "-0.03",
+    "lambda": "0.75"
+   },
+   "value": "0.029925"
+  },
+  {
+   "argument": "100",
+   "function": "forwardRate",
+   "model": "NelsonSiegel",
+   "parameters": {
+    "beta0": "0.03",
+    "beta1": "0.02",
+    "beta2": "-0.03",
+    "lambda": "0.75"
+   },
+   "value": "0.03"
+  },
+  {
+   "argument": "5,0.04,100,2",
+   "function": "price",
+   "model": "NelsonSiegel",
+   "parameters": {
+    "beta0": "0.03",
+    "beta1": "0.02",
+    "beta2": "-0.03",
+    "lambda": "0.75"
+   },
+   "value": "105.1961516179849582545935874561849479677"
+  },
+  {
+   "argument": "10,0.06,1000,1",
+   "function": "price",
+   "model": "NelsonSiegel",
+   "parameters": {
+    "beta0": "0.03",
+    "beta1": "0.02",
+    "beta2": "-0.03",
+    "lambda": "0.75"
+   },
+   "value": "1259.876034507296178388581034796956817088"
+  },
+  {
+   "argument": "2.5,0.03,100,4",
+   "function": "price",
+   "model": "NelsonSiegel",
+   "parameters": {
+    "beta0": "0.03",
+    "beta1": "0.02",
+    "beta2": "-0.03",
+    "lambda": "0.75"
+   },
+   "value": "100.3955113719614495072511939035618737863"
+  }
+ ],
+ "reference": "mpmath 1.4.1 at 120 digits; scripted words WORD_STRIDE*(k+1) mod 2^64, none drawn"
+}

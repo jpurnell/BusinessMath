@@ -66,8 +66,8 @@ import Numerics
 /// ```
 ///
 /// where `A` is the total unnormalised area. For a segment of constant weight the
-/// quadratic term vanishes and the inverse is linear; ``quantile(_:)`` takes that
-/// branch rather than dividing by a zero coefficient.
+/// quadratic term vanishes and the inverse is linear; ``quantile(_:)`` solves the
+/// quadratic in a form that reduces to that line, with no division by the vanishing coefficient.
 ///
 /// - SeeAlso: ``DistributionCumul``
 public struct DistributionGeneral<T: Real & Sendable>: ContinuousDistribution, Sendable {
@@ -204,9 +204,8 @@ public struct DistributionGeneral<T: Real & Sendable>: ContinuousDistribution, S
 
 	/// The value at which the CDF equals `p`.
 	///
-	/// Inverts the per-segment quadratic. Where a segment has constant density the
-	/// quadratic degenerates and the linear branch is taken instead, rather than
-	/// dividing by a vanishing leading coefficient.
+	/// Inverts the per-segment quadratic in the form with no cancellation, which is also exact for a segment of
+	/// constant density (the quadratic degenerates to a line) without a flatness threshold.
 	///
 	/// - Parameter p: A probability. Values at or outside the endpoints clamp to the
 	///   bounds, which are finite here.
@@ -226,26 +225,25 @@ public struct DistributionGeneral<T: Real & Sendable>: ContinuousDistribution, S
 			let target: T = needed * inverseSpans[i - 1]
 			guard target > 0 else { return xs[i - 1] }
 
-			let flatTolerance: T = T(1) / T(1_000_000_000_000_000)
-			if Swift.abs(rise) < flatTolerance {
-				// Constant density: the segment is a rectangle. The guard makes the
-				// division safe and also catches a zero-density segment, which carries
-				// no mass and so is first reached at its left edge.
-				guard startDensity > 0 else { return xs[i - 1] }
-				let t: T = target / startDensity
-				return xs[i - 1] + span * Swift.min(t, 1)
-			}
-
-			// (rise/2)·t² + startDensity·t − target = 0
-			let a: T = rise / 2
+			// (rise/2)·t² + startDensity·t − target = 0, and `startDensity >= 0`, so the root that lies in [0, 1] is
+			//
+			//     t = (√(startDensity² + 2·rise·target) − startDensity) / rise
+			//       = 2·target / (startDensity + √(startDensity² + 2·rise·target)).
+			//
+			// The first form subtracts two nearly equal numbers when the density is nearly flat across the segment
+			// and divides the loss by a small `rise`; it was limited to about 2e-28 in a 34-digit type. The second has
+			// no subtraction and no `rise` in a denominator, and for `rise == 0` it is the rectangle's
+			// `target / startDensity` exactly, so no flatness threshold is needed.
+			let scaledRise: T = 2 * rise
+			let curvature: T = scaledRise * target
 			let squaredDensity: T = startDensity * startDensity
-			let scaledA: T = 4 * a
-			let curvature: T = scaledA * target
 			let discriminant: T = squaredDensity + curvature
 			let root: T = Swift.max(discriminant, 0).squareRoot()
-			// `rise` is non-zero: the branch above handles the degenerate case.
-			guard rise != 0 else { return xs[i - 1] }
-			let t: T = (root - startDensity) / rise
+			let denominator: T = startDensity + root
+			// Zero only for a zero-density segment, which carries no mass and so is first reached at its left edge.
+			guard denominator > 0 else { return xs[i - 1] }
+			let numerator: T = 2 * target
+			let t: T = numerator / denominator
 			let clamped: T = Swift.min(Swift.max(t, 0), 1)
 			return xs[i - 1] + span * clamped
 		}

@@ -1023,7 +1023,7 @@ extension DistributionChiSquared: PercentileParameterisable where T == Double {
 	/// - Returns: The distribution, or `nil` for a non-positive `ν`.
 	public static func make(parameters: [Double]) -> DistributionChiSquared? {
 		guard parameters.count == 1 else { return nil }
-		return DistributionChiSquared(degreesOfFreedom: parameters[0])
+		return DistributionChiSquared(realDegreesOfFreedom: parameters[0])
 	}
 
 	/// Mean `ν` and variance `2ν`.

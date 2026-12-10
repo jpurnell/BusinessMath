@@ -1207,16 +1207,82 @@ The one that is not within ten units of the type is `DistributionGeneral.quantil
 1e-15 is a rectangle by a fixed tolerance. Both are older than this work; the `Double` answers are pinned, so neither was touched. An evaluation point exactly on a knot or a bin edge is ambiguous for a piecewise-linear density (which side the argument rounds to), and
 the first measurement tripped on one (a relative error of 0.67 in `DistributionHistogram.pdf`); the generator now keeps its points off the knots.
 
-#### What is not converted, and why (at the end of the conversion pass)
+#### What is not converted, and why (updated at the end of the follow-up, 2026-12-10)
+
+The first version of this table (at the end of the conversion pass) listed the metalog, the moment fit, the multivariate normals and Nelson-Siegel as not converted, each "needs the tolerances derived from `T` first". All four now are (sections below); what remains:
 
 | Type | State | Reason |
 |---|---|---|
-| `DistributionMetalog`, `MetalogBoundedness`, `DistributionMetalogShape` (shape analysis) | `Double` | Not attempted in this pass. The `pdf` is a central difference with a fixed `1e-6` probability step, the `cdf` a bisection from `1e-12` to `1 - 1e-12` with a fixed `1e-15` width test, `isFeasible` a fixed grid with literal refinement probabilities, and `MetalogBoundedness` is a public enum with `Double` payloads that would become `MetalogBoundedness<T>`. Making it generic is mechanical; making it **correct** in decimal is not (those tolerances would cap its accuracy near 1e-12), so it needs the tolerances derived from `T` first. |
-| `DistributionMomentFit`, `JohnsonFamily` | `Double` | Not attempted in this pass. A Newton solve for the Johnson shape and numerical raw moments (`boundedRawMoments`, `exponentialRawMoments`) with fixed step counts and tolerances; its `shape` is a `(gamma: Double, delta: Double)` tuple in public API. Same reason as the metalog. |
-| `DistributionMVNormal`, `DistributionMVLogNormal`, `CorrelatedNormals`, `CorrelationMatrix` | `Double` | Do not conform to a distribution protocol; hold `[[Double]]` and a `Double` Cholesky factor with a Box-Muller draw (`CorrelatedNormals.sample(using:)`), whose uniform pairs are drawn as `openUnitUniform(Double.self, ...)`. Contained, but a `CorrelatedNormals<T>` and `DenseMatrix` Cholesky in `T` is its own change; not attempted. |
-| `NelsonSiegelParameters`, `NelsonSiegelYieldCurve`, `NelsonSiegelCalibrationResult` | `Double` | Not attempted. The calibration uses `MultivariateLBFGS<VectorN<Double>>` (generic, so possible) with a fixed `1e-6` tolerance and a hand-chosen start; the curve itself is closed form. |
+| `DistributionMetalog`, `MetalogBoundedness`, shape analysis | **generic** (2026-12-10) | Tolerances derived; analytic density. See "Disposition and measurement: `DistributionMetalog`". |
+| `DistributionMomentFit`, `JohnsonFamily` | **generic** (`JohnsonFamily` is a plain enum) | See "Disposition and measurement: `DistributionMomentFit`". `MomentFitError.impossibleMoments` keeps `Double` payloads (a message, not a result). |
+| `DistributionMVNormal`, `DistributionMVLogNormal`, `CorrelatedNormals`, and the matrix functions | **generic** | See "Disposition and measurement: `DistributionMVNormal`...". The uniforms are still `Double` words mapped by `openUnitUniform` (the package's one sampling seam). |
+| `NelsonSiegelParameters`, `NelsonSiegelYieldCurve`, `BondMarketData`, `NelsonSiegelCalibrationResult` | **generic** (curve, pricing, errors); **`calibrate` and `calibrateWithDiagnostics` stay `Double`** | The fit runs `MultivariateLBFGS<VectorN<Double>>` with a gradient tolerance, memory size and line-search constants written for `Double`; its accuracy in another type is unmeasured, and `VectorN` requires `Codable`. A decimal curve is priced and measured; its parameters come from a `Double` fit or from the caller. |
 | `DiscountCurve`, `ForwardCurve`, `MultiCurveEnvironment` | `Double` | Not distributions; out of this task. |
 | `CompoundLossModel` | `where Frequency.T == Double, Severity.T == Double` | Accepts any converted distribution as `<Double>`; a generic model needs its own aggregation code in `T`. |
 | `PercentileParameterisable` fitting for all 51 conformers | `where T == Double` | The fitter's solver and the Monte Carlo engine's `SimulationInput` are `Double` (HANDOFF, "Decisions in force"). |
 
-After this pass `grep -rn "typealias T = Double" Sources/` finds `DistributionMetalog` and `DistributionMomentFit` (rows above) and three documentation examples (`ContinuousDistribution.swift`, `DistributionRandom.swift`, `AsyncOptimization.swift`) that show how to write a conformer.
+After the follow-up `grep -rn "typealias T = Double" Sources/` finds three documentation examples (`ContinuousDistribution.swift`, `DistributionRandom.swift`, `AsyncOptimization.swift`) that show how to write a conformer.
+
+
+### Defects the conversion left, fixed (2026-12-10)
+
+Three defects noticed (and not changed, because `Double` answers were pinned) while the structs were made generic. Each is fixed; each moves `Double` answers, and the figures are measured by committed tools (`generate_decimal_distribution_families.py` and `generate_decimal_distributions.py` against mpmath at 120 digits; `general_quantile_pin_change.py` for the pin).
+
+| Defect | Cause | Before | After |
+|---|---|---|---|
+| `DistributionInverseGaussian.cdf` for `2λ/μ >= 700` | returned the first term only (a guard against `exp` overflow), dropping `exp(2λ/μ)·Φ(−z)`, which is `exp(−λ(x−μ)²/(2μ²x)) · Φ(−z)e^{z²/2}` and not negligible | worst relative error 5.7e-2 (`Double` and decimal; the "1%" estimate was the value near the median only); quantile 1.3e-3 in `Double` | cdf 6.2e-15 `Double`, 5.0e-33 decimal; quantile 5.4e-13 `Double`, 2.1e-30 decimal (the quantile is a bisection on the cdf, as before) |
+| `DistributionGeneral.quantile` | a fixed `1e-15` flatness threshold, and `(√(s² + 2·rise·target) − s) / rise`, which cancels when the density is nearly flat | `Double` 6.3e-11, decimal 2.0e-28 on near-flat segments | `Double` 1.7e-14, decimal 6.7e-32; the stable form `2·target / (s + √(…))` needs no threshold (at `rise = 0` it is `target / s`) |
+| `nonCentralFCDF` | summed from `j = 0` with `2^-50` and a 500-term cap that ended silently; for `lambda` above about 1,400 the first weight underflows and the answer was 0 | relative error 1.0 | `Double` 6.8e-13, decimal 1.0e-29 over 12 cases (fixture-level; the seeded sweep of the non-central F is not done): mode-first Poisson series, `ulpOfOne / 16`, derived cap, cap reached throws |
+
+The Mills-ratio continued fraction that supplies `Φ(−z)e^{z²/2}` for `z >= 3` had its depth set from the asymptotic error `exp(−2z√(2n))` alone; the first measurement left 1e-29 at `z = 40` in decimal, because at large `z` with few terms the error is `n!/z^(2n)`; the depth now takes both (`L/2` more terms, `L = ln(1/ulpOfOne)`).
+
+**The pinned `Double` values that moved** (`DoubleSamplingPinTests`, `General`): the fifth seeded draw, `0x401b2940db7ffbbd` to `0x401b2940db7ffbbe` (0.43 unit in the last place from the oracle before, 0.57 after: **one unit apart with the oracle between them, and the new value is not the nearer**) and `quantile(0.5)` (0.94 before, 0.07 after). The pin's other quantiles did not move; two of them are far from the oracle for a reason this change does not touch (`needed = p − cumulative[i−1]` subtracts a rounded running sum: 13.9 units at `p = 0.01`, 855 units at `p = 1 − 1e-9`). No inverse Gaussian pin moved (its pinned parameters have `2λ/μ = 3`).
+
+**Two overloads, one label, in other converted types** (the `DistributionChiSquared` shape, found by listing every `init` of the converted distributions): `DistributionStudentT.init?(degreesOfFreedom: T)` and `init?(degreesOfFreedom: Int)`, and `DistributionCumulativeDiscrete.init?(values: [Int], cumulative:)` and `init?(values: [T], cumulative:)`. Unlike the chi-squared, both overloads of each are failable, so the optionality of the result cannot change; what changes is only that an integer literal needs `<Double>` (or a typed array) to pick `T`. `DistributionGamma(r: Int, λ:)` and `DistributionErlang(stages: Int, …)` differ in label from their `T` initialisers.
+
+### Disposition and measurement: `DistributionMetalog` and `MetalogBoundedness` (2026-12-10)
+
+Converted to `<T: Real & Sendable>`, no alias, after the tolerances were derived from the type (what the earlier "not converted" row said had to come first): the density is the closed-form `1 / q'(p)` (the analytic slope the shape analysis already had) and not a central difference with a `1e-6` step; the `cdf` bisects to adjacent probabilities inside `[tail, 1 − tail]`; `isFeasible` and the shape grid refine by decades down to `tail`; `tail` is 4,096 units in the last place (`9.1e-13` for `Double`, `4e-30` in decimal). `Fixtures/decimalDistributionFamilies.json` gained a `Metalog` family (7 parameter sets: unbounded, bounded below, above and both, two to six terms; oracle by 420 bisections on the probability and mpmath's own derivative, `generate_decimal_distribution_families.py`).
+
+| | pdf | cdf | quantile |
+|---|---|---|---|
+| `Double`, before (`1e-6` central difference) | 2.7e-7 | 1.4e-12 | 1.4e-11 |
+| `Double`, after | 1.6e-11 | 1.4e-12 | 1.4e-11 |
+| `RealDecimal128`, after | 2.5e-29 | 2.1e-30 | 3.7e-33 |
+
+The `Double` `cdf` and `quantile` rows are at the conditioning of the 8-digit arguments (`0.000001` is not a `Double`), not at the method. The decimal `cdf` and `pdf` are 1e-30 and 1e-29, three or four digits short of the quantile: the inverse of a function evaluated to 33 digits is conditioned by `x / (p q'(p))`, and the density inherits it through `p`. A Newton polish of `p` after the bisection would not change that. Bug found on the way: swift-numerics' `pow(x, y)` with a `T` exponent returns NaN for a negative base (the basis powers `c^k`), where `Foundation.pow(Double, Double)` does not; `T.pow(x, Int)` is right.
+
+### Disposition and measurement: `DistributionMomentFit` (2026-12-10)
+
+Converted to `<T: Real & Sendable>`, `shape: (gamma: T, delta: T)`, after the tolerances were derived from the type: residual tolerance 16,384 ulp, finite-difference step `sqrt(ulpOfOne)`, family-selection tolerances in ulp, a closed-form density (`φ(z)·|dz/dw|/scale`), and the bounded member's moments by the trapezoid rule (geometric convergence for an analytic, Gaussian-decaying integrand; step `2πd / (1.5 (L + d²/2 + 2))` with `d = min(0.9πδ, 2)` and `L = ln(1/ulpOfOne)`, range `±(√(2(L+1)) + 1)`), centred in two passes. Two things the first draft got wrong. (1) The raw-moment route (`m₄ − 4m₁m₃ + …`) loses about `log10(m₁⁴ / μ₄)` digits for a narrow bounded member (estimated at five or six for a large `δ`, **not measured**), which would keep a residual tolerance of 3.6e-12 out of reach and run every start to its 200 iterations; the first run of the suite did not finish, and I removed that cancellation (two-pass centring) on that suspicion. **Whether the cancellation was the cause was not isolated:** several `swift test` processes had queued behind SwiftPM's lock at the time (see `HANDOFF.md`), and the run that finished afterwards already had the two-pass form. (2) A very narrow `δ` asks the quadrature for millions of nodes (`fatal error: failed to allocate 1.5e18 bytes`, seen), so a member needing more than 100,003 nodes returns `nan` and the solve abandons that start, as it does for overflow. The oracle (`moment_fit` in `generate_decimal_distribution_families.py`) is an independent solve in mpmath: `mpmath.findroot` on `(gamma, log delta)` at 120 digits, `mp.quad` for the bounded moments, the derivative of the cdf by `mp.diff`.
+
+| | pdf | cdf | quantile |
+|---|---|---|---|
+| `Double`, before | 7.4e-10 | 2.6e-11 | 5.4e-11 |
+| `Double`, after | 1.9e-14 | 6.7e-14 | 3.5e-12 |
+| `RealDecimal128`, after | 3.0e-30 | 8.0e-30 | 1.3e-29 |
+
+Cost: a decimal fit takes 0.1 s (unbounded) to 2 s (bounded) in a debug build, where the `Double` fit takes under a millisecond; a fixture test builds each fit once and asks it twenty questions.
+
+### `DistributionChiSquared`'s real-valued initialiser renamed (2026-12-10, owner's decision)
+
+`init?(degreesOfFreedom: T)` is `init?(realDegreesOfFreedom: T)`; `init(degreesOfFreedom: Int)` keeps its label. The reason is in the conversion's own record ("`DistributionChiSquared(degreesOfFreedom: 5)` silently becomes an optional"): after the rename it fails to compile with `generic parameter 'T' could not be inferred` (confirmed with a throwaway snippet). `DistributionStudentT` and `DistributionCumulativeDiscrete` were examined and left (both overloads failable, so no silent change of result type).
+
+### Disposition and measurement: `DistributionMVNormal`, `DistributionMVLogNormal`, `CorrelatedNormals` (2026-12-10)
+
+Converted to `<T: Real & Sendable>`, with the four matrix functions (`isValidCorrelationMatrix`, `isSymmetric`, `isPositiveSemiDefinite`, `choleskyDecomposition`) generic. What the brief asked to check first: the package has a generic `DenseMatrix.cholesky()` and a generic normal sampler (`distributionNormal<T>`, `boxMuller`); the sampler is used as it is (its uniform arguments are `Double`, the package's one seam, so a decimal draw has 52 bits of uniform and a full-precision transform), and the Cholesky is the existing free function made generic and not `DenseMatrix.cholesky()`, because the free function's pivot floor (`1e-10`, now 524,288 ulp) is part of what it means for `CorrelatedNormals` to refuse a near-singular matrix, and it is pinned. The `Double` samplers are bit-identical (`DoubleSamplingPinTests`, `MVNormal` and `MVLogNormal`, unchanged).
+
+Measured in `RealDecimal128` against mpmath (`DecimalModelsTests`; the oracle applies the package's `openUnitUniform` mapping to scripted generator words and the Box-Muller sine branch, then the Cholesky factor; 48 cases):
+
+| Model | function | worst relative error |
+|---|---|---|
+| MVNormal | sample | 1.9e-33 |
+| MVNormal | correlation, standardDeviations | exact |
+| MVLogNormal | sample | 8.7e-34 |
+| MVLogNormal | expectedValues | exact |
+| MVLogNormal | variances, covariance | 7.3e-34 |
+| MVLogNormal | impliedValueCorrelation | 5.1e-34 |
+
+### Disposition and measurement: Nelson-Siegel (2026-12-10)
+
+`NelsonSiegelParameters`, `NelsonSiegelYieldCurve`, `BondMarketData` and `NelsonSiegelCalibrationResult` are `<T: Real & Sendable>` (`Codable` where `T` is); `price(bond:)` and `sumSquaredErrors(bonds:)` are generic; `calibrate(to:)` and `calibrateWithDiagnostics(to:)` are in an `extension where T == Double` (reason in the table above). Two fixed numbers went: `yield` returned `β₀ + β₁` for any maturity under `1e-6` (an error of about `7.5e-9` relative at `τ = 1e-7` for the fixture's first parameter set, estimated, and no better in a type with more digits) and used `(1 − e^{−x})/x`, which cancels for a small `x`; it is now `−expm1(−x)/x`, exact down to the smallest `τ`, with the limit taken only at `τ/λ == 0`. A zero `λ` returns `nan` where it returned a plausible-looking number built from an infinity. Measured in `RealDecimal128` against mpmath (`DecimalModelsTests`; maturities from `1e-7` to 100, 36 cases): `yield` 2.5e-34, `forwardRate` 2.7e-34, `price` 1.0e-34 relative, i.e. within one unit in the last place.

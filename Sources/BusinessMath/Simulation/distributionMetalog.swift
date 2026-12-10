@@ -14,19 +14,19 @@ import Numerics
 /// fitted there, and the inverse map is applied to every quantile coming out. The
 /// shape flexibility survives the round trip and the bounds are exact rather than
 /// approximate.
-public enum MetalogBoundedness: Sendable, Equatable {
+public enum MetalogBoundedness<T: Real & Sendable>: Sendable, Equatable {
 
 	/// The whole real line.
 	case unbounded
 
 	/// `[lower, ∞)`. Fitted through `z = log(x − lower)`.
-	case boundedBelow(lower: Double)
+	case boundedBelow(lower: T)
 
 	/// `(−∞, upper]`. Fitted through `z = −log(upper − x)`.
-	case boundedAbove(upper: Double)
+	case boundedAbove(upper: T)
 
 	/// `[lower, upper]`. Fitted through the logit `z = log((x − lower)/(upper − x))`.
-	case bounded(lower: Double, upper: Double)
+	case bounded(lower: T, upper: T)
 }
 
 /// Why a metalog could not be built.
@@ -107,16 +107,13 @@ public enum MetalogError: Error, Sendable, Equatable {
 /// it, so ``cdf(_:)`` bisects on the monotone quantile. That is exact to the
 /// tolerance it converges to and costs about fifty evaluations; sampling does not use
 /// it, because inverse-transform sampling calls `quantile` directly.
-public struct DistributionMetalog: ContinuousDistribution, Sendable {
-
-	/// The numeric type produced by this distribution.
-	public typealias T = Double
+public struct DistributionMetalog<T: Real & Sendable>: ContinuousDistribution, Sendable {
 
 	/// The fitted coefficients, `a₁` first.
-	public let coefficients: [Double]
+	public let coefficients: [T]
 
 	/// Where the support ends, and which transform was used to get there.
-	public let boundedness: MetalogBoundedness
+	public let boundedness: MetalogBoundedness<T>
 
 	/// The number of terms, which is `coefficients.count`.
 	public var terms: Int { coefficients.count }
@@ -131,7 +128,7 @@ public struct DistributionMetalog: ContinuousDistribution, Sendable {
 	/// - Throws: ``MetalogError/insufficientData(pairs:terms:)`` for fewer than two
 	///   coefficients, or ``MetalogError/infeasible`` if they do not give an
 	///   increasing quantile function.
-	public init(coefficients: [Double], boundedness: MetalogBoundedness = .unbounded) throws {
+	public init(coefficients: [T], boundedness: MetalogBoundedness<T> = .unbounded) throws {
 		guard coefficients.count >= 2 else {
 			throw MetalogError.insufficientData(pairs: 0, terms: coefficients.count)
 		}
@@ -157,10 +154,10 @@ public struct DistributionMetalog: ContinuousDistribution, Sendable {
 	///   - boundedness: Where the support ends. Defaults to unbounded.
 	/// - Throws: ``MetalogError`` naming which argument was rejected, or
 	///   ``MetalogError/infeasible`` if the fit does not increase.
-	public init(fittingProbabilities: [Double],
-				values: [Double],
+	public init(fittingProbabilities: [T],
+				values: [T],
 				terms: Int? = nil,
-				boundedness: MetalogBoundedness = .unbounded) throws {
+				boundedness: MetalogBoundedness<T> = .unbounded) throws {
 		guard fittingProbabilities.count == values.count else { throw MetalogError.dimensionMismatch }
 		let pairs = fittingProbabilities.count
 		let requested = terms ?? pairs
@@ -170,7 +167,9 @@ public struct DistributionMetalog: ContinuousDistribution, Sendable {
 		guard fittingProbabilities.allSatisfy({ $0 > 0 && $0 < 1 }) else {
 			throw MetalogError.invalidProbability
 		}
-		guard Set(fittingProbabilities.map { $0.bitPattern }).count == pairs else {
+		// Distinct: after sorting, equal neighbours are the only way two can coincide.
+		let ordered: [T] = fittingProbabilities.sorted()
+		for index in 1..<ordered.count where !(ordered[index] > ordered[index - 1]) {
 			throw MetalogError.invalidProbability
 		}
 		guard values.allSatisfy({ $0.isFinite }) else { throw MetalogError.valueOutsideBounds }
@@ -183,14 +182,14 @@ public struct DistributionMetalog: ContinuousDistribution, Sendable {
 		// Least squares by normal equations: (XᵀX)a = Xᵀz. XᵀX is symmetric positive
 		// definite when the columns are independent, so this is a Cholesky solve —
 		// the package's own, which is checked against LAPACK.
-		var design = [[Double]]()
+		var design = [[T]]()
 		design.reserveCapacity(pairs)
 		for probability in fittingProbabilities {
 			design.append(Self.basis(at: probability, terms: requested))
 		}
 
-		var normal = [[Double]](repeating: [Double](repeating: 0, count: requested), count: requested)
-		var rightHandSide = [Double](repeating: 0, count: requested)
+		var normal = [[T]](repeating: [T](repeating: 0, count: requested), count: requested)
+		var rightHandSide = [T](repeating: 0, count: requested)
 		for row in 0..<pairs {
 			for i in 0..<requested {
 				rightHandSide[i] += design[row][i] * transformed[row]
@@ -200,7 +199,7 @@ public struct DistributionMetalog: ContinuousDistribution, Sendable {
 			}
 		}
 
-		let solved: [Double]
+		let solved: [T]
 		do {
 			let matrix = try DenseMatrix(normal)
 			solved = try matrix.choleskySolve(rightHandSide)
@@ -246,14 +245,15 @@ public struct DistributionMetalog: ContinuousDistribution, Sendable {
 	///   documentation does not settle. It most plausibly selects the boundedness, so
 	///   that choice is an explicit parameter here and the decoding belongs at the
 	///   binding boundary, where the argument as written is still available.
-	public init(symmetricPercentileTriplet triplet: (low: Double, median: Double, high: Double),
-				at probability: Double,
-				boundedness: MetalogBoundedness = .unbounded) throws {
-		guard probability > 0, probability < 0.5 else {
+	public init(symmetricPercentileTriplet triplet: (low: T, median: T, high: T),
+				at probability: T,
+				boundedness: MetalogBoundedness<T> = .unbounded) throws {
+		let half: T = T(1) / T(2)
+		guard probability > 0, probability < half else {
 			throw MetalogError.invalidProbability
 		}
-		let upper: Double = 1 - probability
-		try self.init(fittingProbabilities: [probability, 0.5, upper],
+		let upper: T = 1 - probability
+		try self.init(fittingProbabilities: [probability, half, upper],
 					  values: [triplet.low, triplet.median, triplet.high],
 					  terms: 3,
 					  boundedness: boundedness)
@@ -265,8 +265,8 @@ public struct DistributionMetalog: ContinuousDistribution, Sendable {
 	///
 	/// - Parameter p: A probability in the open interval (0, 1).
 	/// - Returns: The quantile, inside the declared bounds; `nan` for a `nan` `p`.
-	public func quantile(_ p: Double) -> Double {
-		guard !p.isNaN else { return Double.nan } // NaN in, NaN out — no probability, so no value. ``ContinuousDistribution/quantile(_:)``
+	public func quantile(_ p: T) -> T {
+		guard !p.isNaN else { return T.nan } // NaN in, NaN out — no probability, so no value. ``ContinuousDistribution/quantile(_:)``
 		guard p > 0, p < 1 else {
 			return p <= 0 ? Self.lowerLimit(boundedness) : Self.upperLimit(boundedness)
 		}
@@ -276,76 +276,82 @@ public struct DistributionMetalog: ContinuousDistribution, Sendable {
 
 	/// The density: `1 / q′(p)` at `p = cdf(x)`.
 	///
-	/// **The one density in this module taken numerically, and deliberately.** A metalog is
-	/// defined by its *quantile* — there is no closed-form CDF, which is why `cdf(_:)` below
-	/// bisects — and the density of a quantile-defined distribution is the reciprocal of that
-	/// quantile's slope. The differentiation happens on `quantile(_:)`, which *is* closed
-	/// form and smooth, so the central difference is accurate; it is not a shortcut around a
-	/// formula that exists.
-	///
-	/// The alternative was to differentiate the metalog basis by hand. That is closed form
-	/// and it is also a second place for the coefficients to be interpreted, which is the
-	/// kind of duplication this module has already been bitten by.
+	/// A metalog is defined by its *quantile*, and the density of a quantile-defined
+	/// distribution is the reciprocal of that quantile's slope. The slope is closed form
+	/// (``quantileSlope(at:)``: the derivative of the basis through the boundedness
+	/// transform), so this is the exact `1 / q′` at the probability ``cdf(_:)`` finds, with
+	/// no differencing step. It was a central difference with a fixed `1e-6` step in
+	/// probability, whose error is about `1e-10` relative in `Double` and could not be made
+	/// smaller for a type with more digits.
 	///
 	/// - Parameter x: Any finite value.
 	/// - Returns: The density, zero outside the support.
-	public func pdf(_ x: Double) -> Double {
+	public func pdf(_ x: T) -> T {
 		guard x.isFinite else { return 0 }
 		if x <= Self.lowerLimit(boundedness) { return 0 }
 		if x >= Self.upperLimit(boundedness) { return 0 }
 
-		let p = cdf(x)
+		let p: T = cdf(x)
 		guard p > 0, p < 1 else { return 0 }
-
-		// Stepped in probability, and kept clear of both ends: the quantile is unbounded
-		// there for an unbounded metalog, and a difference across an infinity is not one.
-		let step = Swift.min(1e-6, Swift.min(p, 1 - p) / 2)
-		guard step > 0 else { return 0 }
-		let slope = (quantile(p + step) - quantile(p - step)) / (2 * step)
-		guard slope.isFinite, slope > 0 else { return 0 }
+		guard let slope = quantileSlope(at: p), slope > 0 else { return 0 }
 		return 1 / slope
 	}
 
 	/// The probability that a draw falls at or below `x`.
 	///
 	/// No closed form exists, so this bisects on the quantile function, which the
-	/// initialiser has already established is increasing.
+	/// initialiser has already established is increasing. The bracket is
+	/// `[tail, 1 − tail]` with `tailProbability` a few thousand units in the last place
+	/// of the type, and the bisection runs until the interval closes to adjacent
+	/// representable values (it was a fixed `1e-15` width, which is above the resolution of
+	/// a 34-digit type).
 	///
 	/// - Parameter x: Any value. An infinity is answered with its limit, 0 or 1; a `nan`
 	///   is answered with `nan`, not with the 0 the `isFinite` guard below used to give it.
 	/// - Returns: A probability in [0, 1]; 0 or 1 outside the support, and `nan` for a
 	///   `nan` `x` — see ``ContinuousDistribution/cdf(_:)``.
-	public func cdf(_ x: Double) -> Double {
-		guard !x.isNaN else { return Double.nan } // NaN in, NaN out — no point on the line, so no probability. ``ContinuousDistribution/cdf(_:)``
+	public func cdf(_ x: T) -> T {
+		guard !x.isNaN else { return T.nan } // NaN in, NaN out — no point on the line, so no probability. ``ContinuousDistribution/cdf(_:)``
 		guard x.isFinite else { return x > 0 ? 1 : 0 }
 		if x <= Self.lowerLimit(boundedness) { return 0 }
 		if x >= Self.upperLimit(boundedness) { return 1 }
 
-		var low = 1e-12
-		var high = 1 - 1e-12
+		let tail: T = Self.tailProbability
+		var low: T = tail
+		var high: T = 1 - tail
 		if x <= quantile(low) { return 0 }
 		if x >= quantile(high) { return 1 }
 
-		// Fifty halvings take the interval below 1e-15, which is past the resolution
-		// of a Double probability, so this always exits on the width test in practice
-		// and the loop bound is a backstop rather than the mechanism.
-		for _ in 0..<80 {
-			let middle: Double = (low + high) / 2
+		// Enough halvings to close the bracket to adjacent values, derived from the type;
+		// the loop leaves on adjacency, so the bound is a backstop and not the mechanism.
+		let steps: Int = bisectionStepsToFullPrecision(of: T.self)
+		for _ in 0..<steps {
+			let middle: T = (low + high) / 2
+			if middle <= low || middle >= high { break }
 			if quantile(middle) < x { low = middle } else { high = middle }
-			if high - low < 1e-15 { break }
 		}
 		return (low + high) / 2
 	}
+
+	/// The probability within which the quantile function is sampled, and the cut-off for ``cdf(_:)``.
+	///
+	/// The basis carries `ln(y/(1−y))`, which is unbounded at both ends, so a bracket has
+	/// to stop short of them; `4,096` units in the last place of the type is `9e-13` for
+	/// `Double` (it was the literal `1e-12`) and `4e-30` for a 34-digit decimal, far enough
+	/// from 0 and 1 that `1 − tail` is not rounded to 1.
+	static var tailProbability: T { T.ulpOfOne * T(4_096) }
 
 	// MARK: - The basis and the transforms
 
 	/// The basis functions evaluated at one probability.
 	///
 	/// `[1, L, c·L, c, c², c²·L, c³, c³·L, …]` with `L = ln(y/(1−y))` and `c = y − 0.5`.
-	static func basis(at y: Double, terms: Int) -> [Double] {
-		let logit: Double = Foundation.log(y / (1 - y))
-		let centred: Double = y - 0.5
-		var out = [Double](repeating: 0, count: terms)
+	static func basis(at y: T, terms: Int) -> [T] {
+		let ratio: T = y / (1 - y)
+		let logit: T = T.log(ratio)
+		let half: T = T(1) / T(2)
+		let centred: T = y - half
+		var out = [T](repeating: 0, count: terms)
 		for index in 0..<terms {
 			let k = index + 1
 			switch k {
@@ -356,10 +362,10 @@ public struct DistributionMetalog: ContinuousDistribution, Sendable {
 			default:
 				if k % 2 == 1 {
 					let power = (k - 1) / 2
-					out[index] = Foundation.pow(centred, Double(power))
+					out[index] = T.pow(centred, power)
 				} else {
 					let power = k / 2 - 1
-					let raised: Double = Foundation.pow(centred, Double(power))
+					let raised: T = T.pow(centred, power)
 					out[index] = raised * logit
 				}
 			}
@@ -368,13 +374,41 @@ public struct DistributionMetalog: ContinuousDistribution, Sendable {
 	}
 
 	/// `M(y)`, the unbounded quantile before any boundedness transform.
-	static func evaluate(coefficients: [Double], at y: Double) -> Double {
+	static func evaluate(coefficients: [T], at y: T) -> T {
 		let functions = basis(at: y, terms: coefficients.count)
-		var total = 0.0
+		var total: T = 0
 		for index in 0..<coefficients.count {
 			total += coefficients[index] * functions[index]
 		}
 		return total
+	}
+
+	/// The probabilities a quantile function is checked at: a uniform grid of `gridSteps` cells, and a decade-by-decade
+	/// refinement at both ends from `1e-4` down to `tailProbability`, in increasing order.
+	static func probabilityGrid(gridSteps: Int) -> [T] {
+		guard gridSteps > 1 else { return [] }
+		let stepCount: T = T(gridSteps)
+		guard stepCount > 0 else { return [] }
+		let stride: T = 1 / stepCount
+		var probabilities: [T] = []
+		probabilities.reserveCapacity(gridSteps + 64)
+		for step in 1..<gridSteps {
+			probabilities.append(T(step) * stride)
+		}
+		let floor: T = tailProbability
+		let ten: T = 10
+		var epsilon: T = T(1) / T(10_000)
+		// At most one pass per bit of precision, which is more than the decades between 1e-4 and the floor.
+		let passes: Int = -Int(T.ulpOfOne.exponent) * bitsPerDigit(of: T.self)
+		for _ in 0..<passes {
+			guard epsilon >= floor else { break }
+			probabilities.append(epsilon)
+			let upper: T = 1 - epsilon
+			probabilities.append(upper)
+			epsilon = epsilon / ten
+		}
+		probabilities.sort()
+		return probabilities
 	}
 
 	/// Whether the quantile function increases across the whole open interval.
@@ -389,8 +423,8 @@ public struct DistributionMetalog: ContinuousDistribution, Sendable {
 	///   - gridSteps: How finely to sample the interval. A parameter rather than a
 	///     literal so the resolution is stateable, and so the guard below is a real
 	///     runtime check rather than one the optimiser folds away.
-	public static func isFeasible(coefficients: [Double],
-						   boundedness: MetalogBoundedness,
+	public static func isFeasible(coefficients: [T],
+						   boundedness: MetalogBoundedness<T>,
 						   gridSteps: Int = 1_000) -> Bool {
 		// The boundedness transforms are all strictly increasing, so they preserve
 		// monotonicity exactly: checking the unbounded quantile settles it for every
@@ -400,33 +434,21 @@ public struct DistributionMetalog: ContinuousDistribution, Sendable {
 		// A uniform grid plus a geometric refinement at each end. The refinement is
 		// the part that matters: the basis carries `ln(y/(1−y))`, so all the curvature
 		// lives within a whisker of 0 and 1, and a uniform grid alone would miss a
-		// quantile that turns back only in the last 1e-4 of the interval.
+		// quantile that turns back only in the last 1e-4 of the interval. The
+		// refinement runs by decades down to `tailProbability`, the probability the
+		// type can resolve (it stopped at the literal `1e-9`, which left a 34-digit
+		// type's last twenty decades unchecked).
 		// A grid too coarse to resolve anything cannot establish feasibility, and
 		// saying so is better than sampling three points and returning true.
 		guard gridSteps > 1 else { return false }
 		// `gridSteps` is a parameter, so this guard is a real runtime check rather
 		// than one the optimiser folds away — which is what made the previous version
 		// of it dead code.
-		let stepCount: Double = Double(gridSteps)
-		guard stepCount > 0 else { return false }
-		let stride: Double = 1 / stepCount
+		let probabilities: [T] = probabilityGrid(gridSteps: gridSteps)
 
-		var probabilities: [Double] = []
-		probabilities.reserveCapacity(gridSteps + 16)
-		for step in 1..<gridSteps {
-			probabilities.append(Double(step) * stride)
-		}
-		let refinements: [Double] = [1e-4, 1e-5, 1e-6, 1e-7, 1e-8, 1e-9]
-		for epsilon in refinements {
-			probabilities.append(epsilon)
-			let upper: Double = 1 - epsilon
-			probabilities.append(upper)
-		}
-		probabilities.sort()
-
-		var previous = -Double.infinity
+		var previous: T = -T.infinity
 		for y in probabilities {
-			let value = evaluate(coefficients: coefficients, at: y)
+			let value: T = evaluate(coefficients: coefficients, at: y)
 			guard value.isFinite else { return false }
 			guard value >= previous else { return false }
 			previous = value
@@ -434,7 +456,7 @@ public struct DistributionMetalog: ContinuousDistribution, Sendable {
 		return true
 	}
 
-	static func validateBounds(_ boundedness: MetalogBoundedness) throws {
+	static func validateBounds(_ boundedness: MetalogBoundedness<T>) throws {
 		switch boundedness {
 		case .unbounded:
 			return
@@ -450,50 +472,55 @@ public struct DistributionMetalog: ContinuousDistribution, Sendable {
 	}
 
 	/// Maps a value onto the whole real line, where the basis is fitted.
-	static func toUnbounded(_ x: Double, _ boundedness: MetalogBoundedness) throws -> Double {
+	static func toUnbounded(_ x: T, _ boundedness: MetalogBoundedness<T>) throws -> T {
 		switch boundedness {
 		case .unbounded:
 			return x
 		case .boundedBelow(let lower):
 			guard x > lower else { throw MetalogError.valueOutsideBounds }
-			return Foundation.log(x - lower)
+			return T.log(x - lower)
 		case .boundedAbove(let upper):
 			guard x < upper else { throw MetalogError.valueOutsideBounds }
-			return -Foundation.log(upper - x)
+			return -T.log(upper - x)
 		case .bounded(let lower, let upper):
 			guard x > lower, x < upper else { throw MetalogError.valueOutsideBounds }
-			return Foundation.log((x - lower) / (upper - x))
+			let numerator: T = x - lower
+			let denominator: T = upper - x
+			return T.log(numerator / denominator)
 		}
 	}
 
 	/// The inverse of ``toUnbounded(_:_:)``.
-	static func fromUnbounded(_ z: Double, _ boundedness: MetalogBoundedness) -> Double {
+	static func fromUnbounded(_ z: T, _ boundedness: MetalogBoundedness<T>) -> T {
 		switch boundedness {
 		case .unbounded:
 			return z
 		case .boundedBelow(let lower):
-			return lower + Foundation.exp(z)
+			return lower + T.exp(z)
 		case .boundedAbove(let upper):
-			return upper - Foundation.exp(-z)
+			return upper - T.exp(-z)
 		case .bounded(let lower, let upper):
 			// Written with `expit` rather than `(l + u·e^z)/(1 + e^z)` so a large
 			// positive `z` saturates at `upper` instead of overflowing to a NaN.
-			let weight: Double = 1 / (1 + Foundation.exp(-z))
-			return lower + (upper - lower) * weight
+			let weight: T = 1 / (1 + T.exp(-z))
+			let range: T = upper - lower
+			return lower + range * weight
 		}
 	}
 
-	static func lowerLimit(_ boundedness: MetalogBoundedness) -> Double {
+	/// The lowest value the support reaches.
+	static func lowerLimit(_ boundedness: MetalogBoundedness<T>) -> T {
 		switch boundedness {
-		case .unbounded, .boundedAbove: return -.infinity
+		case .unbounded, .boundedAbove: return -T.infinity
 		case .boundedBelow(let lower): return lower
 		case .bounded(let lower, _): return lower
 		}
 	}
 
-	static func upperLimit(_ boundedness: MetalogBoundedness) -> Double {
+	/// The highest value the support reaches.
+	static func upperLimit(_ boundedness: MetalogBoundedness<T>) -> T {
 		switch boundedness {
-		case .unbounded, .boundedBelow: return .infinity
+		case .unbounded, .boundedBelow: return T.infinity
 		case .boundedAbove(let upper): return upper
 		case .bounded(_, let upper): return upper
 		}

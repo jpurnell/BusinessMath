@@ -397,7 +397,7 @@ struct DiffusionEstimatorOracleTests {
 		}
 	}
 
-	@Test("A large graph finishes within a time limit", .timeLimit(.minutes(10)))
+	@Test("A large graph finishes within a time limit", .timeLimit(testHangGuard))
 	func largeGraph() throws {
 		let g = try F.randomWeightedGraph(nodes: 3000, edgeProbability: 0.002, seed: 9, weighted: true)
 		let estimator = try SpreadEstimator(trials: 20, seed: 1)

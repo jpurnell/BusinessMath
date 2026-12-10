@@ -227,15 +227,20 @@ public struct DistributionChiSquared<T: Real & Sendable>: DistributionRandom, Se
 
 	/// Creates a chi-squared with any positive real degrees of freedom.
 	///
-	/// - Parameter degreesOfFreedom: `ν`, strictly positive and finite.
+	/// - Parameter realDegreesOfFreedom: `ν`, strictly positive and finite.
 	/// - Returns: `nil` otherwise. Failable rather than trapping, unlike the integer
 	///   initialiser above: a fractional `ν` usually arrives from a computation such as
 	///   a Satterthwaite correction rather than from a literal, and a computation that
 	///   produced a non-positive `ν` is a result to handle, not a programmer error.
+	///
+	/// The label differs from the integer initialiser's on purpose. With one label for both,
+	/// `DistributionChiSquared(degreesOfFreedom: 5)` named no type and bound this failable
+	/// initialiser with `T = Double`, returning an optional where it had returned a value; now it
+	/// does not compile until the type is named (`DistributionChiSquared<Double>(degreesOfFreedom: 5)`).
 	@inlinable
-	public init?(degreesOfFreedom: T) {
-		guard degreesOfFreedom > 0, degreesOfFreedom.isFinite else { return nil }
-		self.degreesOfFreedom = degreesOfFreedom
+	public init?(realDegreesOfFreedom: T) {
+		guard realDegreesOfFreedom > 0, realDegreesOfFreedom.isFinite else { return nil }
+		self.degreesOfFreedom = realDegreesOfFreedom
 	}
 
 	/// Generates a random value from the Chi-squared distribution.

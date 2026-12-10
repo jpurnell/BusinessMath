@@ -80,12 +80,12 @@ struct DistributionNaNContractTests {
 	}
 
 	private static func nonFailableConformers() -> [Conformer] {
-		// `5 as Int` rather than `5`: both `DistributionChiSquared` and `DistributionStudentT`
-		// declare an `Int` and a `Double` initialiser under the same label, and an untyped
-		// integer literal satisfies either.
+		// `5 as Int` rather than `5`: `DistributionStudentT` declares an `Int` and a `T` initialiser
+		// under the same label, and an untyped integer literal satisfies either. (`DistributionChiSquared`
+		// used to, and its real-valued initialiser is now `init?(realDegreesOfFreedom:)`.)
 		[
 			entry("Beta", DistributionBeta(alpha: 2, beta: 3)),
-			entry("ChiSquared", DistributionChiSquared<Double>(degreesOfFreedom: 5 as Int)),
+			entry("ChiSquared", DistributionChiSquared<Double>(degreesOfFreedom: 5)),
 			entry("Exponential", DistributionExponential(0.5)),
 			entry("F", DistributionF<Double>(df1: 5, df2: 9)),
 			entry("LogNormal", DistributionLogNormal(logMean: 0, logStdDev: 1)),

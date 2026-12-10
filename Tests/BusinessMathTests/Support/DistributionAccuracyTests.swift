@@ -63,6 +63,10 @@ struct DistributionAccuracyTests {
 			guard arguments.count == 3, let t = parse(arguments[0]), let df = Int(arguments[1]), let delta = parse(arguments[2])
 			else { return nil }
 			return number { try nonCentralTCDF(t: t, df: df, delta: delta) }
+		case "nonCentralF":
+			guard arguments.count == 4, let f = parse(arguments[0]), let df1 = Int(arguments[1]), let df2 = Int(arguments[2]),
+				let lambda = parse(arguments[3]) else { return nil }
+			return number { try nonCentralFCDF(f: f, df1: df1, df2: df2, lambda: lambda) }
 		case "hypergeometric":
 			guard arguments.count == 4, let total = Int(arguments[0]), let r = Int(arguments[1]), let n = Int(arguments[2]),
 				let x = Int(arguments[3]) else { return nil }
@@ -88,7 +92,7 @@ struct DistributionAccuracyTests {
 	/// Each is a power of ten above the error measured on the fixture, and ``ceilingsAreNotLoose()`` fails if
 	/// one is more than two decades above it.
 	static let decimalCeilings: [(function: String, relative: String)] = [
-		("inverseNormal", "1e-33"), ("nonCentralChi2", "1e-28"), ("nonCentralT", "1e-27"), ("hypergeometric", "1e-26"), ("binomial", "1e-27")
+		("inverseNormal", "1e-33"), ("nonCentralChi2", "1e-28"), ("nonCentralT", "1e-27"), ("nonCentralF", "1e-28"), ("hypergeometric", "1e-26"), ("binomial", "1e-27")
 	]
 
 	@available(anyAppleOS 26.0, *)
@@ -148,7 +152,7 @@ struct DistributionAccuracyTests {
 
 	/// The largest relative error each function may show on the fixture, in `Double`.
 	static let doubleCeilings: [(function: String, relative: Double)] = [
-		("inverseBeta", 1e-13), ("inverseNormal", 1e-15), ("nonCentralChi2", 1e-10), ("nonCentralT", 1e-9), ("hypergeometric", 1e-8), ("binomial", 1e-9)
+		("inverseBeta", 1e-13), ("inverseNormal", 1e-15), ("nonCentralChi2", 1e-10), ("nonCentralT", 1e-9), ("nonCentralF", 1e-12), ("hypergeometric", 1e-8), ("binomial", 1e-9)
 	]
 
 	static func doubleError(_ item: Case) -> Double? {

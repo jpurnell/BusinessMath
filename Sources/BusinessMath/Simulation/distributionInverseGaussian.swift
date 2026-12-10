@@ -102,11 +102,24 @@ public struct DistributionInverseGaussian<T: Real & Sendable>: ContinuousDistrib
 		let ratio: T = x * inverseMu
 		let lower: T = normalCDF(x: root * (ratio - 1))
 		let upper: T = normalCDF(x: -root * (ratio + 1))
-		// `exp(2λ/μ)` overflows for a large ratio, but it multiplies a normal tail that
-		// underflows faster, and the product's true value is negligible there. Guarding
-		// on the exponent keeps `inf × 0` from becoming a NaN.
+		// `exp(2λ/μ)` overflows `Double` for a ratio above about 709, and it multiplies a normal tail that
+		// underflows with it. The product does not vanish: with `z = √(λ/x)(x/μ + 1)` it is
+		// `exp(−λ(x−μ)²/(2μ²x)) · Φ(−z)·exp(z²/2)`, which is about 1% of the answer near `x = μ` at
+		// λ/μ = 400. Both factors are well scaled, so the second term is formed from them.
 		let exponent: T = 2 * lambda * inverseMu
-		guard exponent < 700 else { return lower }
+		guard exponent < 700 else {
+			let z: T = root * (ratio + 1)
+			let displacement: T = x - mu
+			let weighted: T = lambda * displacement
+			let numerator: T = weighted * displacement
+			let twiceMu: T = 2 * mu
+			let scaledMu: T = twiceMu * mu
+			let denominator: T = scaledMu * x
+			let decay: T = numerator / denominator
+			let tail: T = scaledNormalUpperTail(z)
+			let second: T = T.exp(-decay) * tail
+			return Swift.min(lower + second, 1)
+		}
 		let growth: T = T.exp(exponent)
 		return lower + growth * upper
 	}
@@ -148,4 +161,40 @@ public struct DistributionInverseGaussian<T: Real & Sendable>: ContinuousDistrib
 		}
 		return (low + high) / 2
 	}
+}
+
+/// `Φ(−z)·exp(z²/2)` for `z >= 0`: the normal upper tail with its Gaussian factor taken out, so that the product of
+/// a huge exponential and an underflowing tail can be formed without either.
+///
+/// Below `z = 3` the tail (at least 1e-3) is multiplied by the exponential directly. From there the Mills ratio
+/// continued fraction `1 / (z + 1/(z + 2/(z + 3/(z + …))))` is evaluated backwards from a depth derived from the
+/// type. With `L = ln(1/ulpOfOne)` the truncation error falls like `exp(−2z√(2n))` once `n` is large, which asks for
+/// `n = (L / 2z)²/2` terms at `z` near 3, and like `n!/z^(2n)` while `n` is small, which at large `z` asks for about
+/// `L/2` terms (the first measurement, with only the first count, left 1e-29 at `z = 40` in a 34-digit type). The
+/// depth is the sum of the two counts at their largest, doubled for the first, plus ten.
+///
+/// - Parameter z: A non-negative number.
+@usableFromInline
+func scaledNormalUpperTail<T: Real>(_ z: T) -> T {
+	let switchPoint: T = 3
+	if z < switchPoint {
+		let tail: T = normalCDF(x: -z)
+		let squared: T = z * z
+		let half: T = squared / 2
+		return tail * T.exp(half)
+	}
+	let digits: T = -T.log(T.ulpOfOne)
+	let twiceZ: T = 2 * z
+	let ratio: T = digits / twiceZ
+	let squaredRatio: T = ratio * ratio
+	let halfDigits: T = digits / 2
+	let depth: Int = (truncatedInteger(of: squaredRatio) ?? 0) + (truncatedInteger(of: halfDigits) ?? 0) + 10
+	var fraction: T = z
+	for k in stride(from: depth, to: 0, by: -1) {
+		let step: T = T(k) / fraction
+		fraction = z + step
+	}
+	let normaliser: T = (2 * T.pi).squareRoot()
+	let product: T = fraction * normaliser
+	return 1 / product
 }

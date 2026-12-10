@@ -24,18 +24,18 @@ import Numerics
 /// - **β₁** (slope): Short-term component (determines Y(0) - Y(∞))
 /// - **β₂** (curvature): Medium-term hump or trough
 /// - **λ** (decay): Controls the decay rate and location of maximum curvature
-public struct NelsonSiegelParameters: Sendable, Codable {
+public struct NelsonSiegelParameters<T: Real & Sendable>: Sendable {
 	/// Long-term interest rate level
-	public var beta0: Double
+	public var beta0: T
 
 	/// Short-term slope component
-	public var beta1: Double
+	public var beta1: T
 
 	/// Medium-term curvature component
-	public var beta2: Double
+	public var beta2: T
 
 	/// Decay parameter (controls shape flexibility)
-	public var lambda: Double
+	public var lambda: T
 
 	/// Creates Nelson-Siegel parameters with specified values
 	///
@@ -44,7 +44,7 @@ public struct NelsonSiegelParameters: Sendable, Codable {
 	///   - beta1: Slope parameter (typically -0.03 to 0.03)
 	///   - beta2: Curvature parameter (typically -0.03 to 0.03)
 	///   - lambda: Decay parameter (typically 1.0-5.0, default: 2.5)
-	public init(beta0: Double, beta1: Double, beta2: Double, lambda: Double = 2.5) {
+	public init(beta0: T, beta1: T, beta2: T, lambda: T = T(5) / T(2)) {
 		self.beta0 = beta0
 		self.beta1 = beta1
 		self.beta2 = beta2
@@ -53,7 +53,7 @@ public struct NelsonSiegelParameters: Sendable, Codable {
 
 	/// Creates parameters with typical starting values for calibration
 	public static func defaultInitial() -> NelsonSiegelParameters {
-		NelsonSiegelParameters(beta0: 0.05, beta1: -0.01, beta2: 0.005, lambda: 2.5)
+		NelsonSiegelParameters(beta0: T(5) / T(100), beta1: -T(1) / T(100), beta2: T(5) / T(1000), lambda: T(5) / T(2))
 	}
 }
 
@@ -101,12 +101,12 @@ public struct NelsonSiegelParameters: Sendable, Codable {
 /// let bond = BondMarketData(maturity: 10.0, couponRate: 0.05, faceValue: 100.0, marketPrice: 102.5)
 /// let price = curve.price(bond: bond)
 /// ```
-public struct NelsonSiegelYieldCurve: Sendable, Codable {
+public struct NelsonSiegelYieldCurve<T: Real & Sendable>: Sendable {
 	/// Model parameters
-	public var parameters: NelsonSiegelParameters
+	public var parameters: NelsonSiegelParameters<T>
 
 	/// Creates a Nelson-Siegel yield curve with specified parameters
-	public init(parameters: NelsonSiegelParameters) {
+	public init(parameters: NelsonSiegelParameters<T>) {
 		self.parameters = parameters
 	}
 
@@ -116,44 +116,40 @@ public struct NelsonSiegelYieldCurve: Sendable, Codable {
 	///
 	/// - Parameter maturity: Time to maturity in years
 	/// - Returns: Continuously compounded yield (as decimal, e.g., 0.05 = 5%)
-	public func yield(maturity: Double) -> Double {
+	public func yield(maturity: T) -> T {
 		let tau = maturity
 		let beta0 = parameters.beta0
 		let beta1 = parameters.beta1
 		let beta2 = parameters.beta2
 		let lambda = parameters.lambda
 
-		// Handle very short maturities (numerical stability)
-		guard tau > 1e-6 else {
-			// Limit as tau → 0: Y(0) = β₀ + β₁
-			return beta0 + beta1
-		}
+		// A zero decay parameter has no curve; saying so is better than the infinities it used to produce.
+		guard lambda != 0 else { return T.nan }
+		let scaled: T = tau / lambda
 
-		// Calculate factors
-		let expTerm = exp(-tau / lambda) // fp-safety:disable — lambda validated at init (default 2.5, must be nonzero for model)
-		let tauOverLambda = tau / lambda // fp-safety:disable — lambda validated at init
+		// Limit as tau → 0: Y(0) = β₀ + β₁ (f₁ → 1, f₂ → 0). The fixed threshold of `1e-6` that stood
+		// here returned this limit for any maturity under it, an error of about `β₁ τ / 2λ` and no better
+		// in a type with more digits; `expMinusOne` makes the formula below exact down to the smallest τ.
+		guard scaled != 0 else { return beta0 + beta1 }
 
-		// f₁(τ) = (1 - exp(-τ/λ)) / (τ/λ)
-		let factor1: Double
-		if abs(tauOverLambda) > 1e-10 {
-			factor1 = (1.0 - expTerm) / tauOverLambda // fp-safety:disable — guarded above
-		} else {
-			// Taylor expansion for small τ/λ: f₁ ≈ 1 - τ/(2λ)
-			factor1 = 1.0 - tauOverLambda / 2.0
-		}
+		// f₁(τ) = (1 − exp(−τ/λ)) / (τ/λ), as −expm1(−τ/λ)/(τ/λ): no cancellation for a small τ/λ.
+		let expTerm: T = T.exp(-scaled)
+		let factor1: T = -T.expMinusOne(-scaled) / scaled
 
-		// f₂(τ) = f₁(τ) - exp(-τ/λ)
-		let factor2 = factor1 - expTerm
+		// f₂(τ) = f₁(τ) − exp(−τ/λ)
+		let factor2: T = factor1 - expTerm
 
 		// Y(τ) = β₀ + β₁·f₁(τ) + β₂·f₂(τ)
-		return beta0 + beta1 * factor1 + beta2 * factor2
+		let slope: T = beta1 * factor1
+		let curvature: T = beta2 * factor2
+		return beta0 + slope + curvature
 	}
 
 	/// Calculate yields for multiple maturities
 	///
 	/// - Parameter maturities: Array of maturities in years
 	/// - Returns: Array of yields (same length as input)
-	public func yields(maturities: [Double]) -> [Double] {
+	public func yields(maturities: [T]) -> [T] {
 		maturities.map { yield(maturity: $0) }
 	}
 
@@ -168,38 +164,38 @@ public struct NelsonSiegelYieldCurve: Sendable, Codable {
 	///
 	/// - Parameter maturity: Time to maturity in years
 	/// - Returns: Instantaneous forward rate
-	public func forwardRate(maturity: Double) -> Double {
+	public func forwardRate(maturity: T) -> T {
 		let tau = maturity
 		let beta1 = parameters.beta1
 		let beta2 = parameters.beta2
 		let lambda = parameters.lambda
 
-		guard tau > 1e-6 else {
-			return parameters.beta0 + beta1
-		}
+		guard lambda != 0 else { return T.nan }
+		let scaled: T = tau / lambda
+		let expTerm: T = T.exp(-scaled)
 
-		let expTerm = exp(-tau / lambda) // fp-safety:disable — lambda validated at init
-
-		// f(τ) = β₀ + β₁·exp(-τ/λ) + β₂·(τ/λ)·exp(-τ/λ)
-		return parameters.beta0 + beta1 * expTerm + beta2 * (tau / lambda) * expTerm // fp-safety:disable — lambda validated at init
+		// f(τ) = β₀ + β₁·exp(−τ/λ) + β₂·(τ/λ)·exp(−τ/λ); at τ = 0 this is β₀ + β₁.
+		let slope: T = beta1 * expTerm
+		let hump: T = beta2 * scaled * expTerm
+		return parameters.beta0 + slope + hump
 	}
 }
 
 // MARK: - Bond Market Data
 
 /// Market data for a bond used in yield curve calibration
-public struct BondMarketData: Sendable, Codable {
+public struct BondMarketData<T: Real & Sendable>: Sendable {
 	/// Years to maturity
-	public let maturity: Double
+	public let maturity: T
 
 	/// Annual coupon rate (as decimal, e.g., 0.05 = 5%)
-	public let couponRate: Double
+	public let couponRate: T
 
 	/// Face value (par value)
-	public let faceValue: Double
+	public let faceValue: T
 
 	/// Observed market price
-	public let marketPrice: Double
+	public let marketPrice: T
 
 	/// Payment frequency (payments per year)
 	public let frequency: Int
@@ -220,7 +216,7 @@ public struct BondMarketData: Sendable, Codable {
 	///   - marketPrice: Observed market price for the bond
 	///   - frequency: Number of coupon payments per year (default: 2 for semiannual). Must be
 	///     at least 1 for the bond to be schedulable.
-	public init(maturity: Double, couponRate: Double, faceValue: Double, marketPrice: Double, frequency: Int = 2) {
+	public init(maturity: T, couponRate: T, faceValue: T, marketPrice: T, frequency: Int = 2) {
 		self.maturity = maturity
 		self.couponRate = couponRate
 		self.faceValue = faceValue
@@ -235,7 +231,7 @@ public struct BondMarketData: Sendable, Codable {
 	/// `NelsonSiegelYieldCurve.price(bond:)`, so screening only for a value `Int` accepts
 	/// would replace a crash with a loop of 10¹⁸ discountings. A million coupon dates is two
 	/// orders of magnitude past a 1,000-year monthly-pay bond.
-	private static let maxCouponPayments = 1_000_000.0
+	private static var maxCouponPayments: T { T(1_000_000) }
 
 	/// Whether this bond can be placed on a coupon schedule at all.
 	///
@@ -254,12 +250,16 @@ public struct BondMarketData: Sendable, Codable {
 	///   and the implied number of coupon dates is representable.
 	public var isSchedulable: Bool {
 		guard maturity.isFinite, maturity > 0, frequency >= 1 else { return false }
-		let payments = maturity * Double(frequency)
+		let payments = maturity * T(frequency)
 		return payments.isFinite && payments <= Self.maxCouponPayments
 	}
 }
 
-// MARK: - Calibration
+// Codable only where the number type is: a stored `T` is encoded as itself.
+extension NelsonSiegelParameters: Codable where T: Codable {}
+extension NelsonSiegelYieldCurve: Codable where T: Codable {}
+extension BondMarketData: Codable where T: Codable {}
+
 
 extension NelsonSiegelYieldCurve {
 	/// Bond pricing using the Nelson-Siegel yield curve
@@ -270,30 +270,35 @@ extension NelsonSiegelYieldCurve {
 	/// - Parameter bond: Bond market data
 	/// - Returns: Theoretical price based on the yield curve, or `nan` when the bond cannot be
 	///   placed on a coupon schedule — see ``BondMarketData/isSchedulable``.
-	public func price(bond: BondMarketData) -> Double {
+	public func price(bond: BondMarketData<T>) -> T {
 		// Without this the next line traps and the process dies: `Int(_:)` refuses a
 		// non-finite product and an out-of-range one. A price is a number a caller charts and
 		// sums, so there is no safe substitute to hand back — zero would be "this bond is
 		// worthless" and the face value would be "it is priced at par". Contract §3.1.
-		guard bond.isSchedulable else { return Double.nan }
+		guard bond.isSchedulable else { return T.nan }
 
-		let periodsPerYear = Double(bond.frequency)
-		let totalPeriods = Int(bond.maturity * periodsPerYear)
-		let couponPayment = bond.faceValue * bond.couponRate / periodsPerYear // fp-safety:disable — frequency >= 1 by BondMarketData init
+		let periodsPerYear: T = T(bond.frequency)
+		let periods: T = bond.maturity * periodsPerYear
+		// `isSchedulable` bounds the product, so the conversion cannot fail; `nan` if it somehow does.
+		guard let totalPeriods = truncatedInteger(of: periods) else { return T.nan }
+		let faceCoupon: T = bond.faceValue * bond.couponRate
+		let couponPayment: T = faceCoupon / periodsPerYear // `frequency >= 1`, checked by `isSchedulable`
 
-		var price = 0.0
+		var price: T = 0
 
 		// Present value of coupons
 		for t in 1...max(1, totalPeriods) {
-			let timeToPayment = Double(t) / periodsPerYear // fp-safety:disable — frequency >= 1 by BondMarketData init
-			let yieldRate = yield(maturity: timeToPayment)
-			let discountFactor = exp(-yieldRate * timeToPayment)
+			let timeToPayment: T = T(t) / periodsPerYear
+			let yieldRate: T = yield(maturity: timeToPayment)
+			let exponent: T = -yieldRate * timeToPayment
+			let discountFactor: T = T.exp(exponent)
 			price += couponPayment * discountFactor
 		}
 
 		// Present value of face value
-		let finalYield = yield(maturity: bond.maturity)
-		price += bond.faceValue * exp(-finalYield * bond.maturity)
+		let finalYield: T = yield(maturity: bond.maturity)
+		let finalExponent: T = -finalYield * bond.maturity
+		price += bond.faceValue * T.exp(finalExponent)
 
 		return price
 	}
@@ -307,14 +312,21 @@ extension NelsonSiegelYieldCurve {
 	///
 	/// - Parameter bonds: Array of bond market data
 	/// - Returns: Sum of squared errors
-	public func sumSquaredErrors(bonds: [BondMarketData]) -> Double {
-		bonds.reduce(0.0) { sum, bond in
+	public func sumSquaredErrors(bonds: [BondMarketData<T>]) -> T {
+		bonds.reduce(T(0)) { sum, bond in
 			let modelPrice = price(bond: bond)
 			let error = bond.marketPrice - modelPrice
 			return sum + error * error
 		}
 	}
+}
 
+// MARK: - Calibration
+
+/// Calibration is in `Double`: the minimiser (`MultivariateLBFGS`) carries a gradient tolerance, a memory size and
+/// line-search constants written for `Double`, and its accuracy in another type is unmeasured. The curve, its bond pricing
+/// and the pricing error are generic; a `RealDecimal128` curve is priced as it is, and takes the parameters of a `Double` fit.
+extension NelsonSiegelYieldCurve where T == Double {
 	/// Calibrate Nelson-Siegel parameters to fit bond market prices
 	///
 	/// Uses L-BFGS optimization to minimize sum of squared pricing errors.
@@ -337,18 +349,18 @@ extension NelsonSiegelYieldCurve {
 	/// ```swift
 	/// let marketPrice = TimeSeries(periods: Period.documentationQuarters, values: [45, 47, 49, 51])
 	/// let treasuries = [
-	///     BondMarketData(maturity: 1, couponRate: 0.05, faceValue: 100, marketPrice: 98.8),
-	///     BondMarketData(maturity: 5, couponRate: 0.06, faceValue: 100, marketPrice: 96.5),
-	///     BondMarketData(maturity: 10, couponRate: 0.062, faceValue: 100, marketPrice: 95.2)
+	///     BondMarketData<Double>(maturity: 1, couponRate: 0.05, faceValue: 100, marketPrice: 98.8),
+	///     BondMarketData<Double>(maturity: 5, couponRate: 0.06, faceValue: 100, marketPrice: 96.5),
+	///     BondMarketData<Double>(maturity: 10, couponRate: 0.062, faceValue: 100, marketPrice: 95.2)
 	/// ]
 	///
 	/// let curve = try NelsonSiegelYieldCurve.calibrate(to: treasuries)
 	/// print("Calibrated β₀: \(curve.parameters.beta0)")
 	/// ```
 	public static func calibrate(
-		to bonds: [BondMarketData],
+		to bonds: [BondMarketData<Double>],
 		fixedLambda: Double = 2.5,
-		initialGuess: NelsonSiegelParameters? = nil,
+		initialGuess: NelsonSiegelParameters<Double>? = nil,
 		maxIterations: Int = 200,
 		tolerance: Double = 1e-6
 	) throws -> NelsonSiegelYieldCurve {
@@ -423,9 +435,9 @@ extension NelsonSiegelYieldCurve {
 	///   - lambda: Fixed decay parameter
 	/// - Returns: Initial parameter guess
 	private static func estimateInitialParameters(
-		bonds: [BondMarketData],
+		bonds: [BondMarketData<Double>],
 		lambda: Double
-	) -> NelsonSiegelParameters {
+	) -> NelsonSiegelParameters<Double> {
 		// Approximate yields from bond prices
 		let approxYields = bonds.map { bond -> Double in
 			// Simple yield approximation: (FV - Price) / Price / Maturity + Coupon
@@ -457,18 +469,18 @@ extension NelsonSiegelYieldCurve {
 // MARK: - Calibration Result
 
 /// Result of Nelson-Siegel calibration with diagnostics
-public struct NelsonSiegelCalibrationResult: Sendable {
+public struct NelsonSiegelCalibrationResult<T: Real & Sendable>: Sendable {
 	/// Calibrated yield curve
-	public let curve: NelsonSiegelYieldCurve
+	public let curve: NelsonSiegelYieldCurve<T>
 
 	/// Sum of squared pricing errors
-	public let sumSquaredErrors: Double
+	public let sumSquaredErrors: T
 
 	/// Mean absolute pricing error
-	public let meanAbsoluteError: Double
+	public let meanAbsoluteError: T
 
 	/// Root mean squared error
-	public let rootMeanSquaredError: Double
+	public let rootMeanSquaredError: T
 
 	/// Number of optimization iterations
 	public let iterations: Int
@@ -477,7 +489,7 @@ public struct NelsonSiegelCalibrationResult: Sendable {
 	public let converged: Bool
 
 	/// Individual bond pricing errors
-	public let bondErrors: [(maturity: Double, marketPrice: Double, modelPrice: Double, error: Double)]
+	public let bondErrors: [(maturity: T, marketPrice: T, modelPrice: T, error: T)]
 
 	/// Creates calibration result with error statistics.
 	///
@@ -489,8 +501,8 @@ public struct NelsonSiegelCalibrationResult: Sendable {
 	///   - iterations: Number of optimization iterations performed
 	///   - converged: Whether the optimization converged to a solution
 	public init(
-		curve: NelsonSiegelYieldCurve,
-		bonds: [BondMarketData],
+		curve: NelsonSiegelYieldCurve<T>,
+		bonds: [BondMarketData<T>],
 		iterations: Int,
 		converged: Bool
 	) {
@@ -499,26 +511,28 @@ public struct NelsonSiegelCalibrationResult: Sendable {
 		self.converged = converged
 
 		// Calculate pricing errors
-		var errors: [(Double, Double, Double, Double)] = []
-		var sumSquaredErr = 0.0
-		var sumAbsErr = 0.0
+		var errors: [(T, T, T, T)] = []
+		var sumSquaredErr: T = 0
+		var sumAbsErr: T = 0
 
 		for bond in bonds {
-			let modelPrice = curve.price(bond: bond)
-			let error = bond.marketPrice - modelPrice
+			let modelPrice: T = curve.price(bond: bond)
+			let error: T = bond.marketPrice - modelPrice
 			errors.append((bond.maturity, bond.marketPrice, modelPrice, error))
 			sumSquaredErr += error * error
 			sumAbsErr += abs(error)
 		}
 
 		self.sumSquaredErrors = sumSquaredErr
-		self.meanAbsoluteError = sumAbsErr / Double(bonds.count) // fp-safety:disable — bonds nonempty (required for calibration)
-		self.rootMeanSquaredError = sqrt(sumSquaredErr / Double(bonds.count)) // fp-safety:disable — bonds nonempty
+		// An empty list has no mean: `nan`, not a division by zero.
+		let count: T = T(bonds.count)
+		self.meanAbsoluteError = count > 0 ? sumAbsErr / count : T.nan
+		self.rootMeanSquaredError = count > 0 ? (sumSquaredErr / count).squareRoot() : T.nan
 		self.bondErrors = errors
 	}
 }
 
-extension NelsonSiegelYieldCurve {
+extension NelsonSiegelYieldCurve where T == Double {
 	/// Calibrate with detailed diagnostic results
 	///
 	/// Same as `calibrate(to:)` but returns comprehensive calibration diagnostics
@@ -536,12 +550,12 @@ extension NelsonSiegelYieldCurve {
 	///   placed on a coupon schedule (see ``BondMarketData/isSchedulable``), or
 	///   `OptimizationError` if the fit itself fails.
 	public static func calibrateWithDiagnostics(
-		to bonds: [BondMarketData],
+		to bonds: [BondMarketData<Double>],
 		fixedLambda: Double = 2.5,
-		initialGuess: NelsonSiegelParameters? = nil,
+		initialGuess: NelsonSiegelParameters<Double>? = nil,
 		maxIterations: Int = 200,
 		tolerance: Double = 1e-6
-	) throws -> NelsonSiegelCalibrationResult {
+	) throws -> NelsonSiegelCalibrationResult<Double> {
 		// The same screen as `calibrate(to:...)`, for the same reason: this is the second entry
 		// point into the same objective, and a sibling that refused a bond while its twin
 		// crashed on it would be the inconsistency this sweep exists to remove. Contract §3.2.
