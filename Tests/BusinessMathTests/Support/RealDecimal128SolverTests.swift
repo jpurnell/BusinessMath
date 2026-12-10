@@ -130,5 +130,39 @@ struct RealDecimal128SolverTests {
 			#expect(measured.error >= floor, "\(ceiling.function): worst \(measured.error) is far below its ceiling \(limit)")
 		}
 	}
+
+	/// A bond priced at a known yield, and the yield asked back, in `RealDecimal128`.
+	///
+	/// The yield is the expected value, to within the price's own rounding (a unit in the 34th
+	/// digit of the price over the duration). The bound is a power of ten above the largest
+	/// relative error measured over these bonds on 2026-12-09, 4.7e-32; the old rule (a price
+	/// within 1/10,000) gave about 1e-7 and, at a face value of 1e12, did not return at all.
+	@Test("A bond priced at a yield returns that yield to 30 digits, whatever the face value")
+	@available(anyAppleOS 26.0, *)
+	func yieldRoundTrip() throws {
+		var calendar = Calendar(identifier: .gregorian)
+		calendar.timeZone = TimeZone(identifier: "UTC") ?? TimeZone.current
+		let issue: Date = calendar.date(from: DateComponents(year: 2026, month: 1, day: 15)) ?? Date(timeIntervalSince1970: 0)
+		let ceiling: RealDecimal128 = try #require(RealDecimal128("1e-30"))
+		let cases: [(face: Int, coupon: String, yield: String, years: Int, frequency: PaymentFrequency)] = [
+			(1000, "0.05", "0.0537", 10, .semiAnnual), (1_000_000_000_000, "0.05", "0.0537", 10, .semiAnnual),
+			(1000, "0.031", "0.0125", 30, .quarterly), (500, "0.07", "0.21", 5, .monthly),
+			(1000, "0.02", "0.0041", 2, .annual)
+		]
+		for item in cases {
+			let maturity: Date = calendar.date(byAdding: .year, value: item.years, to: issue) ?? issue
+			let coupon: RealDecimal128 = try #require(RealDecimal128(item.coupon))
+			let known: RealDecimal128 = try #require(RealDecimal128(item.yield))
+			let bond = Bond<RealDecimal128>(
+				faceValue: RealDecimal128(item.face), couponRate: coupon, maturityDate: maturity,
+				paymentFrequency: item.frequency, issueDate: issue)
+			let price: RealDecimal128 = bond.price(yield: known, asOf: issue)
+			let solved: RealDecimal128 = try bond.yieldToMaturity(price: price, asOf: issue)
+			let gap: RealDecimal128 = solved - known
+			let size: RealDecimal128 = gap < 0 ? -gap : gap
+			let relative: RealDecimal128 = size / known
+			#expect(relative < ceiling, "yield \(known) came back as \(solved), relative error \(relative)")
+		}
+	}
 }
 #endif

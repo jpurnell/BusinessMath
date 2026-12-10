@@ -546,6 +546,51 @@ By region (before in brackets): inverse beta 31.5 central (17.0), 32.0 lower tai
 
 **`Double`, AFTER** (same draws, `--double`; before in brackets): inverse gamma 13.19 digits worst (3.03), the lower-tail region 14.15 (13.66), and **3 of the 80 small-shape cases now throw `calculationFailed` instead of returning a value** (one of them was more than 1e-3 from the root before, and the worst before, 9.3e-4, is gone); inverse beta **unchanged**: 9.70 worst (the lower tail, `p` down to 1e-25: 2.0e-10 relative) and the same one case more than 1e-3 from the root as before. The beta inverse's `Double` lower-tail error and its one wrong case are **not fixed by this work and not explained**; the stopping rule does not touch them (the digits are identical before and after), so the cause is elsewhere in the function or in the forward function at extreme `x`, and should be a separate task.
 
+#### After: `Bond.yieldToMaturity` and `AmortizingBond.yieldToMaturity` (commit 5 of 5)
+
+**What was wrong.** Newton's method stopped when `|price(y) - target| < 1/10000`, an absolute residual in currency units for a function that returns a
+rate. For a price near 1,000 that is a relative price error of 1e-7 and, through the duration, a yield right to 5 to 7 digits in `Double` and in decimal
+alike (BEFORE: 5.5 and 4.3 digits worst, in both types). It is also not scale-invariant: with a face value of 1e12 the test cannot be met and the function
+**throws `failedToConverge`**, which `YieldToMaturityPrecisionTests.scaleInvariance` shows on the old code. `irr` had the same defect and the same cure (commit `c6c28ba2`).
+
+**What changed.** `solveYieldToMaturity` (one function, replacing two copies) stops when the Newton correction `(price(y) - target) / (-price(y) × modifiedDuration)` is at most
+`sqrt(T.ulpOfOne) × max(|y|, sqrt(T.ulpOfOne))`, tested after the step, so the corrected value is returned. The correction has the price's units in numerator and denominator, so it
+does not care whether the face value is 1,000 or 1e12; it is relative to the yield; and because Newton squares its error, a correction under the square root of the precision leaves the corrected
+yield at the precision itself. An exact price match returns immediately; a non-finite correction (a NaN price, a zero derivative) throws `failedToConverge`; 100 iterations without convergence still throws it. A step that would make the
+yield negative is still moved to 0.001, as before, and convergence is not declared on a moved step (new: otherwise a yield within 1e-16 of zero could return 0.001). Negative yields remain unsupported.
+
+AFTER, `RealDecimal128` (400 cases each; before in brackets):
+
+| Solver | Worst error, ulps | Worst relative error | Digits right |
+|---|---:|---:|---:|
+| `Bond.yieldToMaturity` | 5.4e4 (1.2e28) | 1.2e-29 (3.0e-6) | 28.91 (5.52) |
+| `AmortizingBond.yieldToMaturity` | 7.9e3 (5.6e28) | 4.8e-30 (5.0e-5) | 29.32 (4.30) |
+
+By region, digits right: bond 30.1 (2 to 30 years, yield 0.5% to 12%), 30.4 (1 to 3 years), 31.5 (yield 12% to 60%), 28.9 (yield 0.01% to 0.5%, 5 to 30 years); amortizing 31.4, 31.4, 32.3, 29.3. In `Double`: bond 11.81 worst (13.05, 13.26, 14.12, 11.81), amortizing
+12.32 (13.92, 13.77, 14.74, 12.32), from 5.52 and 4.30. **Neither reaches the type's digits.** The relative error grows as the yield falls, and the worst relative error times the largest yield in the region (0.005) bounds the absolute error of the yield at 6e-32 in decimal and 8e-15 in `Double`. That is consistent with the price function, not the stopping rule, being the limit: `price(yield:)` is a sum of up to 360 `pow` calls each rounded, and the duration divides that error into the yield. This was not separately demonstrated (the price's own error was not swept). The oracle solves the exact equation on the cash flows and year fractions
+the bond printed, so the 34-digit rounding of the price is not charged to the solver. If the price is the limit, tightening the rule would not help; the price would have to be computed with guard digits.
+
+**What this costs.** More Newton steps (the old rule stopped at 1e-7; the new one runs to 1e-16 or 1e-33), and each step is a price and a duration, each a full pass over the cash flows. Measured by `decimal-sweep bench` (the
+bond is priced at a drawn yield and the yield asked back; 10 years, semiannual, or ten annual instalments):
+
+| Operation (ns per call, minimum of three runs) | `Double` before | `Double` after | `RealDecimal128` before | `RealDecimal128` after |
+|---|---:|---:|---:|---:|
+| `Bond.yieldToMaturity` | 1,011,768 | 1,253,162 (+24%) | 1,725,571 | 2,598,817 (+51%) |
+| `AmortizingBond.yieldToMaturity` | 2,619,841 | 3,322,682 (+27%) | 3,585,578 | 5,611,420 (+56%) |
+
+A `Double` call is a millisecond and a decimal call only 1.7 times that, which says most of the time is not in the arithmetic of the type (the schedule is rebuilt from `Date`s at every price); that was not profiled.
+
+### Speed of the solver rows, before and after (`decimal-sweep bench --only incompleteBeta,incompleteGamma,inverseBeta,inverseGamma,bondYield,amortizingYield`; ns per call, minimum of three runs, run-to-run spread under 2% except where noted)
+
+| Operation | `Double` before | `Double` after | `RealDecimal128` before | `RealDecimal128` after |
+|---|---:|---:|---:|---:|
+| `regularizedIncompleteBeta` | 2,179 | 2,344 (+7.6%) | 785,403 | 818,082 (+4.2%) |
+| `regularizedLowerIncompleteGamma` | 2,028 | 2,141 (+5.6%) | 263,333 | 274,173 (+4.1%) |
+| `inverseRegularizedIncompleteBeta` | 29,344 | 31,305 (+6.7%) | 7,611,671 | 8,933,470 (+17%) |
+| `inverseRegularizedLowerIncompleteGamma` | 22,199 | 22,698 (+2.2%) | 3,133,610 | 2,994,061 (-4.5%) |
+
+The +4 to +8% on the kernels is not the tolerance (the same loop, the same count in `Double`) but the per-call work of the new cap; a first version computed the cap with logarithms and a search and cost 17%, so the cap is a comparison for shapes up to 100. The beta inverse's forward function is itself 4% slower in decimal, and the rest of its +17% is not decomposed; the gamma inverse is faster in decimal and the reason was not looked into. No iteration counts are reported: the solvers' loops are private, and exposing a count would change a signature.
+
 ### What is not done
 
 - **Not all correctly rounded.** IEEE 754 recommends correct rounding. `erf`, `erfc`, `gamma`, `logGamma`, `exp2`, `expMinusOne`
