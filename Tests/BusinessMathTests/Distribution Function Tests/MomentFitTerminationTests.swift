@@ -31,7 +31,7 @@ struct MomentFitTerminationTests {
 	}
 
 	/// A draw in `[low, high)`.
-	static func uniform(_ generator: inout Xoshiro256StarStar, _ low: Double, _ high: Double) -> Double {
+	static func drawBetween(_ generator: inout Xoshiro256StarStar, _ low: Double, _ high: Double) -> Double {
 		let unit: Double = openUnitUniform(Double.self, using: &generator)
 		let width: Double = high - low
 		let offset: Double = unit * width
@@ -43,42 +43,42 @@ struct MomentFitTerminationTests {
 		var generator = Xoshiro256StarStar(seed: seed)
 		var out: [Moments] = []
 		for _ in 0..<12 {
-			let skewness: Double = uniform(&generator, -0.05, 0.05)
-			let kurtosis: Double = uniform(&generator, 2.95, 3.05)
+			let skewness: Double = drawBetween(&generator, -0.05, 0.05)
+			let kurtosis: Double = drawBetween(&generator, 2.95, 3.05)
 			out.append(Moments(band: "near normal", skewness: skewness, kurtosis: kurtosis, mustFit: true))
 		}
 		for _ in 0..<12 {
-			let skewness: Double = uniform(&generator, 0.005, 0.8)
+			let skewness: Double = drawBetween(&generator, 0.005, 0.8)
 			let line: Double = DistributionMomentFit<Double>.lognormalLineKurtosis(skewness: skewness)
-			let offset: Double = uniform(&generator, -1e-3, 1e-3)
+			let offset: Double = drawBetween(&generator, -1e-3, 1e-3)
 			out.append(Moments(band: "around the lognormal line", skewness: skewness, kurtosis: line + offset, mustFit: true))
 		}
 		for _ in 0..<12 {
-			let skewness: Double = uniform(&generator, 0.005, 0.8)
+			let skewness: Double = drawBetween(&generator, 0.005, 0.8)
 			let line: Double = DistributionMomentFit<Double>.lognormalLineKurtosis(skewness: skewness)
 			// Between 1e-5 and 3e-5 on either side. Closer than that the bounded member's shape solve can still return
 			// `didNotConverge` (measured: gaps of 7e-7 and 3.5e-6 at skewness 0.75 and 0.037); the unbounded side was not seen to fail.
-			let magnitude: Double = uniform(&generator, 1e-5, 3e-5)
-			let side: Double = uniform(&generator, -1, 1)
+			let magnitude: Double = drawBetween(&generator, 1e-5, 3e-5)
+			let side: Double = drawBetween(&generator, -1, 1)
 			let offset: Double = side < 0 ? -magnitude : magnitude
 			out.append(Moments(band: "1e-5 to 3e-5 from the lognormal line", skewness: skewness, kurtosis: line + offset, mustFit: true))
 		}
 		for _ in 0..<12 {
-			let skewness: Double = uniform(&generator, -2.5, 2.5)
-			let excess: Double = uniform(&generator, 0.5, 30)
+			let skewness: Double = drawBetween(&generator, -2.5, 2.5)
+			let excess: Double = drawBetween(&generator, 0.5, 30)
 			let boundary: Double = skewness * skewness + 1
 			out.append(Moments(band: "feasible region", skewness: skewness, kurtosis: boundary + excess, mustFit: true))
 		}
 		for _ in 0..<12 {
-			let skewness: Double = uniform(&generator, -2, 2)
-			let exponent: Double = uniform(&generator, -6, -1)
+			let skewness: Double = drawBetween(&generator, -2, 2)
+			let exponent: Double = drawBetween(&generator, -6, -1)
 			let margin: Double = Foundation.pow(10, exponent)
 			let boundary: Double = skewness * skewness + 1
 			out.append(Moments(band: "near the impossible-moments boundary", skewness: skewness, kurtosis: boundary + margin, mustFit: false))
 		}
 		for _ in 0..<12 {
-			let skewness: Double = uniform(&generator, -2, 2)
-			let shortfall: Double = uniform(&generator, 0, 1)
+			let skewness: Double = drawBetween(&generator, -2, 2)
+			let shortfall: Double = drawBetween(&generator, 0, 1)
 			let boundary: Double = skewness * skewness + 1
 			out.append(Moments(band: "at or below the boundary", skewness: skewness, kurtosis: boundary - shortfall, mustFit: false))
 		}
