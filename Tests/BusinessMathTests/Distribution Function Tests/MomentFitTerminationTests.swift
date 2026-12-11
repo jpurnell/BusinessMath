@@ -8,6 +8,12 @@
 //  boundary `kurtosis = skewness^2 + 1`. Each must fit, and the fit must reproduce the moments, or throw the documented error;
 //  a set that is above the boundary by a fixed margin must fit, not merely terminate.
 //
+//  The test runs 64 of the 72 draws. The eight draws of the boundary band within 1e-3 of the boundary are refused with
+//  `didNotConverge` only after every start has walked to the quadrature's node limit, which took 22 to 57 s each in a debug
+//  build (measured alone: 300 s of the test's 304 s). They are drawn here, so the draws and their order do not move, and
+//  fitted under the same assertions by `Scripts/reference-fixtures/time_moment_fit_unit_sets.py` (`decimal-sweep
+//  moment-fit-time`, release or debug, `Double` and `RealDecimal128`); `MomentFitDrawsAgreementTests` holds the two draws equal.
+//
 
 import Foundation
 import Numerics
@@ -85,11 +91,23 @@ struct MomentFitTerminationTests {
 		return out
 	}
 
+	/// The margin above the boundary below which a draw costs tens of seconds in a debug build; those draws run in the tooling.
+	static let slowMargin: Double = 1e-3
+
+	/// Whether the unit test fits the set: every set except a boundary-band draw within `slowMargin` of the boundary.
+	static func isAffordable(_ set: Moments) -> Bool {
+		guard set.band == "near the impossible-moments boundary" else { return true }
+		let boundary: Double = set.skewness * set.skewness + 1
+		let margin: Double = set.kurtosis - boundary
+		return margin >= slowMargin
+	}
+
 	@Test("The draws are the same on every run", .timeLimit(testHangGuard))
 	func drawsAreReproducible() {
 		let first = Self.draws()
 		let second = Self.draws()
 		#expect(first.count == 72)
+		#expect(first.filter { !Self.isAffordable($0) }.count == 8, "eight draws are left to the tooling")
 		#expect(zip(first, second).allSatisfy { $0.skewness == $1.skewness && $0.kurtosis == $1.kurtosis })
 	}
 
@@ -98,7 +116,7 @@ struct MomentFitTerminationTests {
 	func everyDrawFitsOrIsRefused() {
 		var fitted = 0
 		var refused: [String: Int] = [:]
-		for set in Self.draws() {
+		for set in Self.draws().filter(Self.isAffordable) {
 			let label = "\(set.band): skewness \(set.skewness), kurtosis \(set.kurtosis)"
 			do {
 				let fit = try DistributionMomentFit<Double>(mean: 1, standardDeviation: 2, skewness: set.skewness, kurtosis: set.kurtosis)
@@ -126,6 +144,6 @@ struct MomentFitTerminationTests {
 				Issue.record("\(label): unexpected error \(error)")
 			}
 		}
-		#expect(fitted >= 48, "only \(fitted) of 72 sets fitted; refused: \(refused)")
+		#expect(fitted >= 48, "only \(fitted) of 64 sets fitted; refused: \(refused)")
 	}
 }

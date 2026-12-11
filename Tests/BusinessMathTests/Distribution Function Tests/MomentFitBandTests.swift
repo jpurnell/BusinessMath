@@ -60,14 +60,15 @@ enum MomentFitBands {
 		return seen
 	}
 
-	/// Worst relative error by function over a type's fits, the number of cases, and those that could not be evaluated.
+	/// Worst relative error by function over a type's fits (`builds` holds each parameter set's fit, so the three functions share
+	/// one construction: a bounded decimal fit takes 3 to 6 s in a debug build and was built three times), the number of cases, and those that could not be evaluated.
 	static func worst<T: Real & Sendable>(
-		_ type: T.Type, _ function: String, in fixture: Fixture, parse: (String) -> T?
+		_ type: T.Type, _ function: String, in fixture: Fixture, builds: inout [String: DistributionMomentFit<T>],
+		parse: (String) -> T?
 	) -> (error: T, cases: Int, failed: Int) {
 		var worst: T = 0
 		var cases = 0
 		var failed = 0
-		var builds: [String: DistributionMomentFit<T>] = [:]
 		for item in fixture.cases where item.function == function {
 			cases += 1
 			let name: String = key(item.parameters)
@@ -115,8 +116,9 @@ struct MomentFitBandTests {
 	func doubleFixture() throws {
 		let fixture = try MomentFitBands.fixture()
 		#expect(MomentFitBands.labels(fixture).count == 8, "the fixture has \(MomentFitBands.labels(fixture).count) moment sets")
+		var builds: [String: DistributionMomentFit<Double>] = [:]
 		for ceiling in Self.doubleCeilings {
-			let measured = MomentFitBands.worst(Double.self, ceiling.function, in: fixture, parse: { Double($0) })
+			let measured = MomentFitBands.worst(Double.self, ceiling.function, in: fixture, builds: &builds, parse: { Double($0) })
 			#expect(measured.cases == 50, "\(ceiling.function): \(measured.cases) cases")
 			#expect(measured.failed == 0, "\(ceiling.function): \(measured.failed) cases failed to fit or to return")
 			#expect(measured.error <= ceiling.relative, "\(ceiling.function): worst relative error \(measured.error)")
@@ -130,9 +132,10 @@ struct MomentFitBandTests {
 	func decimalFixture() throws {
 		let fixture = try MomentFitBands.fixture()
 		let ceilings: [(function: String, relative: String)] = [("pdf", "1e-29"), ("cdf", "1e-21"), ("quantile", "1e-23")]
+		var builds: [String: DistributionMomentFit<RealDecimal128>] = [:]
 		for ceiling in ceilings {
 			let limit: RealDecimal128 = try #require(RealDecimal128(ceiling.relative))
-			let measured = MomentFitBands.worst(RealDecimal128.self, ceiling.function, in: fixture, parse: { RealDecimal128($0) })
+			let measured = MomentFitBands.worst(RealDecimal128.self, ceiling.function, in: fixture, builds: &builds, parse: { RealDecimal128($0) })
 			#expect(measured.cases == 50, "\(ceiling.function): \(measured.cases) cases")
 			#expect(measured.failed == 0, "\(ceiling.function): \(measured.failed) cases failed to fit or to return")
 			#expect(measured.error <= limit, "\(ceiling.function): worst relative error \(measured.error)")

@@ -267,7 +267,7 @@ public struct DistributionMomentFit<T: Real & Sendable>: ContinuousDistribution,
 	// MARK: - Family selection
 
 	/// The kurtosis of the lognormal with the given skewness — the dividing line.
-	static func lognormalLineKurtosis(skewness: T) -> T {
+	package static func lognormalLineKurtosis(skewness: T) -> T {
 		guard skewness > 0 else { return 3 }
 		let beta1: T = skewness * skewness
 		// `(ω + 2)²(ω − 1)` increases strictly on ω > 1, so bisection is exact enough
@@ -371,7 +371,7 @@ public struct DistributionMomentFit<T: Real & Sendable>: ContinuousDistribution,
 	///   - family: Which member of the system.
 	///   - gamma: The location shape parameter.
 	///   - delta: The scale shape parameter.
-	static func standardisedMoments(family: JohnsonFamily, gamma: T, delta: T)
+	package static func standardisedMoments(family: JohnsonFamily, gamma: T, delta: T)
 	-> (mean: T, variance: T, skewness: T, kurtosis: T) {
 		switch family {
 		case .normal:
