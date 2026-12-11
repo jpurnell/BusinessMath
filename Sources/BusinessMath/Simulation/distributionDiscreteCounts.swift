@@ -93,56 +93,76 @@ public struct DistributionNegativeBinomial<T: Real & Sendable>: DiscreteDistribu
 		}
 	}
 
+	/// `P(X > k)`, the mass above `k`: the incomplete beta `I(1 - p; k + 1, s)`, with the success probability handed over
+	/// as the exact distance of its argument from one so that a small `p` is not rounded away.
+	///
+	/// - Returns: The tail, or `nan` if the continued fraction did not converge.
+	@usableFromInline
+	func upperTail(after k: Int) -> T {
+		let failure: T = 1 - p
+		let trials: T = T(k) + 1
+		do {
+			return try regularizedIncompleteBeta(x: failure, complement: p, a: trials, b: successesReal, iterationLimit: nil)
+		} catch { // logging: a shape too large for the continued fraction; the caller reads nan as "not reached"
+			return .nan
+		}
+	}
+
 	/// The smallest `k` for which `cdf(k) >= p`.
 	///
 	/// Monotone in the argument, as the protocol requires for quasi-random sampling.
 	///
-	/// - Parameter p: A probability. At or below zero the answer is zero.
-	/// - Note: The search is linear in the outcome, so its ceiling is a trip count as
-	///   well as a bound. It stops after ten million accumulation steps; a distribution
-	///   whose mean + 20σ exceeds that — roughly `p` below `2e-6` at `s = 1` — saturates
-	///   there rather than continuing. That is stated rather than hidden because the
-	///   alternative was `Int(_:)` trapping on the unbounded count.
+	/// Found by bracketing and bisection on ``cdf(_:)``, the regularized incomplete beta, so the cost is logarithmic in the
+	/// answer and no ceiling can be returned in its place. (It was a linear scan that stopped at the mean plus twenty
+	/// standard deviations and returned that stop: one success at `p = 0.002955` and probability `1 - 2e-25` gave 7195 where
+	/// the answer is 18748, because a geometric tail is longer than twenty deviations.)
+	///
+	/// - Parameter p: A probability. At or below zero, or `nan`, the answer is zero. At or above one the answer is
+	///   `Int.max`: no count reaches certainty, which is how ``DistributionGeometric/quantile(_:)`` answers it.
+	/// - Returns: The count, or `Int.max` when the true answer does not fit in an `Int` (a success probability of
+	///   `1e-300` puts the median near `7e299` failures). `Int.max` there means "at least this many".
 	@inlinable
 	public func quantile(_ p: T) -> Int {
 		guard p > 0 else { return 0 }
 		if self.p.isEqual(to: 1) { return 0 }
-
-		// Accumulate the mass rather than calling `cdf` per candidate, which would make
-		// the search quadratic in the number of outcomes examined.
-		var cumulative: T = 0
-		var k = 0
-		// The mean is s(1−p)/p and the standard deviation √(s(1−p))/p; twenty standard
-		// deviations past the mean leaves nothing a Double can represent, and bounds the
-		// loop for an argument at or above one.
-		let failureRate: T = 1 - self.p
-		let weighted: T = successesReal * failureRate
-		let mean: T = weighted / self.p
-		let deviation: T = weighted.squareRoot() / self.p
-		let spread: T = 20 * deviation
-		let span: T = mean + spread
-		// `p = 1e-300` satisfies every condition the initialiser imposes and puts that span
-		// at 1e301, which `Int(_:)` cannot hold: the conversion **traps**, and the caller is
-		// told nothing at all — the process ends mid-simulation. The bound below is also the
-		// loop's trip count, so it has to be small enough to finish rather than merely
-		// representable; past ten million accumulation steps this linear scan is the wrong
-		// algorithm, not a slow one, and the closed-form `cdf` above is the way out. The
-		// sibling ``DistributionLogarithmic/quantile(_:)`` stops at 100,000 for the same
-		// reason. Every distribution whose mean + 20σ fits under the bound is unaffected,
-		// step for step.
-		let searchLimit: T = 10_000_000
-		// Written as a comparison rather than `Swift.min`: `Swift.min(.nan, limit)` returns
-		// the `nan`, which would put the trap straight back.
-		let bounded: T = (span.isFinite && span < searchLimit) ? span : searchLimit
-		let wholeBound: Int = truncatedInteger(of: bounded) ?? 10_000_000
-		let ceiling: Int = wholeBound + 100
-
-		while k <= ceiling {
-			cumulative += pmf(k)
-			if cumulative >= p { return k }
-			k += 1
+		guard p < 1 else { return Int.max }
+		// In the upper half the question is asked of the tail, `P(X > k) <= 1 - p`: `1 - p` is exact there, and the tail has
+		// its own relative precision, where `cdf(k) >= p` compares two numbers that share their leading digits and cannot
+		// tell a count that falls short by one part in 1e15 from one that does not. Both comparisons are false for a `nan`,
+		// so a failed evaluation never reads as "reached".
+		let half: T = T(1) / T(2)
+		let useTail: Bool = p >= half
+		let allowed: T = 1 - p
+		func reaches(_ k: Int) -> Bool {
+			// A count the type cannot tell from its neighbour (`T(k) + 1 == T(k)`, above 2^53 in `Double`) gives an
+			// incomplete beta of the wrong shape and a value that looks like an answer. It reads as "not reached", so a
+			// quantile beyond what the type can count is `Int.max`: at least this many.
+			let counted: T = T(k)
+			let next: T = counted + 1
+			guard next > counted else { return false }
+			guard useTail else { return cdf(k) >= p }
+			return upperTail(after: k) <= allowed
 		}
-		return ceiling
+		if reaches(0) { return 0 }
+
+		// `low` has not reached `p`; double `high` until it has. The step is capped at `Int.max`, which is tested before it
+		// is declared the answer.
+		var low = 0
+		var high = 1
+		while !reaches(high) {
+			low = high
+			if high > Int.max / 2 {
+				guard reaches(Int.max) else { return Int.max }
+				high = Int.max
+				break
+			}
+			high *= 2
+		}
+		while high - low > 1 {
+			let middle: Int = low + (high - low) / 2
+			if reaches(middle) { high = middle } else { low = middle }
+		}
+		return high
 	}
 }
 
@@ -224,25 +244,97 @@ public struct DistributionLogarithmic<T: Real & Sendable>: DiscreteDistribution,
 		return Swift.min(total, 1)
 	}
 
+	/// The mass above `k`, `P(X > k) = normaliser * sum_{i > k} p^i / i`.
+	///
+	/// The sum is the incomplete beta `B(p; k + 1, 0)`, whose continued fraction needs no `b`: `p^(k+1)/(k+1)` times the
+	/// fraction `continuedFractionBeta(x:a:b:maxIterations:)` evaluates at `b = 0`. It is a small number with its own
+	/// relative precision, which `1 - cdf(k)` is not.
+	///
+	/// - Returns: The tail, or `nil` when the fraction has not converged within its derived cap.
+	@usableFromInline
+	func upperTail(after k: Int) -> T? {
+		let shape: T = T(k) + 1
+		let limit: Int = incompleteFunctionIterationBudget(shape: shape)
+		guard let fraction = continuedFractionBeta(x: p, a: shape, b: 0, maxIterations: limit) else { return nil }
+		let power: T = T.pow(p, shape)
+		let mass: T = power * fraction / shape
+		return normaliser * mass
+	}
+
+	/// Whether `cdf(count) >= q`, asked of whichever quantity is accurate where `count` is.
+	///
+	/// The tail's continued fraction converges only below `(count + 2)/(count + 3)`, which a shape `p` near one exceeds for
+	/// every count short of about `1/(1 - p)`. There the distribution function is summed (those counts are few enough
+	/// to add) and compared with `q`. Above it the tail is compared with `allowed = 1 - q`, which is exact and has its own
+	/// relative precision. Either comparison is false for a `nan`.
+	@usableFromInline
+	func reachesProbability(_ q: T, allowed: T, atCount count: Int) -> Bool {
+		// A count the type cannot tell from its neighbour reads as "not reached" (see ``DistributionNegativeBinomial/quantile(_:)``).
+		let counted: T = T(count)
+		let following: T = counted + 1
+		guard following > counted else { return false }
+		let above: T = T(count) + 2
+		let threshold: T = above / (above + 1)
+		if p < threshold, let tail = upperTail(after: count) { return tail <= allowed }
+		var power: T = 1
+		var total: T = 0
+		for index in 1...count {
+			power *= p
+			total += power / T(index)
+		}
+		return normaliser * total >= q
+	}
+
 	/// The smallest `k` for which `cdf(k) >= p`.
 	///
 	/// Monotone in the argument, as the protocol requires.
 	///
-	/// - Parameter p: A probability. At or below zero the answer is one, the lower bound
-	///   of the support.
+	/// Below the median the first sixty-four counts are accumulated as the pmf is summed, which is what the distribution
+	/// function does and is exact there. Otherwise, and beyond that, the search brackets by doubling and bisects on the tail mass (`upperTail(after:)`),
+	/// asking whether `P(X > k) <= 1 - p`, so the cost is logarithmic in the answer and no ceiling can be returned in its
+	/// place. (It was a scan that stopped at 100,000 and returned that.)
+	///
+	/// - Parameter p: A probability. At or below zero, or `nan`, the answer is one, the lower bound of the support. At or
+	///   above one the answer is `Int.max`: no count reaches certainty.
+	/// - Returns: The count, or `Int.max` when the true answer does not fit in an `Int`, or when the tail's continued
+	///   fraction does not converge (`Int.max` there means "at least this many", never a count the search did not reach).
 	@inlinable
 	public func quantile(_ p: T) -> Int {
 		guard p > 0 else { return 1 }
-		var cumulative: T = 0
-		var k = 1
-		// The terms fall geometrically by a factor of `self.p`, so the accumulated mass
-		// reaches one to within a Double's resolution in a bounded number of steps. The
-		// bound is generous and only stops a runaway for an argument at or above one.
-		while k < 100_000 {
-			cumulative += pmf(k)
-			if cumulative >= p { return k }
-			k += 1
+		guard p < 1 else { return Int.max }
+		// Below the median the answer is a handful of counts, found as the distribution function is summed. In the upper
+		// half a running total near one carries the rounding of every term (in a 53-bit type a probability of
+		// `1 - 1e-16` is out of its reach, and the scan stopped at 100,000 and returned that), so the question there is
+		// put to the tail from the first count.
+		let half: T = T(1) / T(2)
+		let accumulated = 64
+		var low = 0
+		if p < half {
+			var cumulative: T = 0
+			var k = 1
+			while k <= accumulated {
+				cumulative += pmf(k)
+				if cumulative >= p { return k }
+				k += 1
+			}
+			low = accumulated
 		}
-		return k
+		let allowed: T = 1 - p
+		func reaches(_ count: Int) -> Bool { reachesProbability(p, allowed: allowed, atCount: count) }
+		var high = low == 0 ? 1 : low * 2
+		while !reaches(high) {
+			low = high
+			if high > Int.max / 2 {
+				guard reaches(Int.max - 1) else { return Int.max }
+				high = Int.max
+				break
+			}
+			high *= 2
+		}
+		while high - low > 1 {
+			let middle: Int = low + (high - low) / 2
+			if reaches(middle) { high = middle } else { low = middle }
+		}
+		return high
 	}
 }

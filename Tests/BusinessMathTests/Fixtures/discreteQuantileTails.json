@@ -1,0 +1,1193 @@
+{
+ "reference": "mpmath 1.4.1 at 80 digits",
+ "cases": [
+  {
+   "type": "decimal",
+   "family": "NegativeBinomial",
+   "parameters": {
+    "successes": "1",
+    "p": "0.002955"
+   },
+   "probability": "0.5",
+   "k": 234
+  },
+  {
+   "type": "decimal",
+   "family": "NegativeBinomial",
+   "parameters": {
+    "successes": "1",
+    "p": "0.002955"
+   },
+   "probability": "0.999",
+   "k": 2334
+  },
+  {
+   "type": "decimal",
+   "family": "NegativeBinomial",
+   "parameters": {
+    "successes": "1",
+    "p": "0.002955"
+   },
+   "probability": "0.999999999",
+   "k": 7002
+  },
+  {
+   "type": "decimal",
+   "family": "NegativeBinomial",
+   "parameters": {
+    "successes": "1",
+    "p": "0.002955"
+   },
+   "probability": "0.999999999999999",
+   "k": 11670
+  },
+  {
+   "type": "decimal",
+   "family": "NegativeBinomial",
+   "parameters": {
+    "successes": "1",
+    "p": "0.002955"
+   },
+   "probability": "0.9999999999999999999999992",
+   "k": 18748
+  },
+  {
+   "type": "decimal",
+   "family": "NegativeBinomial",
+   "parameters": {
+    "successes": "1",
+    "p": "0.02"
+   },
+   "probability": "0.5",
+   "k": 34
+  },
+  {
+   "type": "decimal",
+   "family": "NegativeBinomial",
+   "parameters": {
+    "successes": "1",
+    "p": "0.02"
+   },
+   "probability": "0.999",
+   "k": 341
+  },
+  {
+   "type": "decimal",
+   "family": "NegativeBinomial",
+   "parameters": {
+    "successes": "1",
+    "p": "0.02"
+   },
+   "probability": "0.999999999",
+   "k": 1025
+  },
+  {
+   "type": "decimal",
+   "family": "NegativeBinomial",
+   "parameters": {
+    "successes": "1",
+    "p": "0.02"
+   },
+   "probability": "0.999999999999999",
+   "k": 1709
+  },
+  {
+   "type": "decimal",
+   "family": "NegativeBinomial",
+   "parameters": {
+    "successes": "1",
+    "p": "0.02"
+   },
+   "probability": "0.9999999999999999999999992",
+   "k": 2746
+  },
+  {
+   "type": "decimal",
+   "family": "NegativeBinomial",
+   "parameters": {
+    "successes": "3",
+    "p": "0.0002"
+   },
+   "probability": "0.5",
+   "k": 13367
+  },
+  {
+   "type": "decimal",
+   "family": "NegativeBinomial",
+   "parameters": {
+    "successes": "3",
+    "p": "0.0002"
+   },
+   "probability": "0.999",
+   "k": 56137
+  },
+  {
+   "type": "decimal",
+   "family": "NegativeBinomial",
+   "parameters": {
+    "successes": "3",
+    "p": "0.0002"
+   },
+   "probability": "0.999999999",
+   "k": 133347
+  },
+  {
+   "type": "decimal",
+   "family": "NegativeBinomial",
+   "parameters": {
+    "successes": "3",
+    "p": "0.0002"
+   },
+   "probability": "0.999999999999999",
+   "k": 206666
+  },
+  {
+   "type": "decimal",
+   "family": "NegativeBinomial",
+   "parameters": {
+    "successes": "3",
+    "p": "0.0002"
+   },
+   "probability": "0.9999999999999999999999992",
+   "k": 315535
+  },
+  {
+   "type": "decimal",
+   "family": "NegativeBinomial",
+   "parameters": {
+    "successes": "10",
+    "p": "0.05"
+   },
+   "probability": "0.5",
+   "k": 184
+  },
+  {
+   "type": "decimal",
+   "family": "NegativeBinomial",
+   "parameters": {
+    "successes": "10",
+    "p": "0.05"
+   },
+   "probability": "0.999",
+   "k": 437
+  },
+  {
+   "type": "decimal",
+   "family": "NegativeBinomial",
+   "parameters": {
+    "successes": "10",
+    "p": "0.05"
+   },
+   "probability": "0.999999999",
+   "k": 809
+  },
+  {
+   "type": "decimal",
+   "family": "NegativeBinomial",
+   "parameters": {
+    "successes": "10",
+    "p": "0.05"
+   },
+   "probability": "0.999999999999999",
+   "k": 1136
+  },
+  {
+   "type": "decimal",
+   "family": "NegativeBinomial",
+   "parameters": {
+    "successes": "10",
+    "p": "0.05"
+   },
+   "probability": "0.9999999999999999999999992",
+   "k": 1604
+  },
+  {
+   "type": "decimal",
+   "family": "NegativeBinomial",
+   "parameters": {
+    "successes": "50",
+    "p": "0.3"
+   },
+   "probability": "0.5",
+   "k": 116
+  },
+  {
+   "type": "decimal",
+   "family": "NegativeBinomial",
+   "parameters": {
+    "successes": "50",
+    "p": "0.3"
+   },
+   "probability": "0.999",
+   "k": 186
+  },
+  {
+   "type": "decimal",
+   "family": "NegativeBinomial",
+   "parameters": {
+    "successes": "50",
+    "p": "0.3"
+   },
+   "probability": "0.999999999",
+   "k": 270
+  },
+  {
+   "type": "decimal",
+   "family": "NegativeBinomial",
+   "parameters": {
+    "successes": "50",
+    "p": "0.3"
+   },
+   "probability": "0.999999999999999",
+   "k": 336
+  },
+  {
+   "type": "decimal",
+   "family": "NegativeBinomial",
+   "parameters": {
+    "successes": "50",
+    "p": "0.3"
+   },
+   "probability": "0.9999999999999999999999992",
+   "k": 424
+  },
+  {
+   "type": "decimal",
+   "family": "NegativeBinomial",
+   "parameters": {
+    "successes": "2",
+    "p": "0.0008"
+   },
+   "probability": "0.5",
+   "k": 2096
+  },
+  {
+   "type": "decimal",
+   "family": "NegativeBinomial",
+   "parameters": {
+    "successes": "2",
+    "p": "0.0008"
+   },
+   "probability": "0.999",
+   "k": 11536
+  },
+  {
+   "type": "decimal",
+   "family": "NegativeBinomial",
+   "parameters": {
+    "successes": "2",
+    "p": "0.0008"
+   },
+   "probability": "0.999999999",
+   "k": 29912
+  },
+  {
+   "type": "decimal",
+   "family": "NegativeBinomial",
+   "parameters": {
+    "successes": "2",
+    "p": "0.0008"
+   },
+   "probability": "0.999999999999999",
+   "k": 47739
+  },
+  {
+   "type": "decimal",
+   "family": "NegativeBinomial",
+   "parameters": {
+    "successes": "2",
+    "p": "0.0008"
+   },
+   "probability": "0.9999999999999999999999992",
+   "k": 74456
+  },
+  {
+   "type": "decimal",
+   "family": "Logarithmic",
+   "parameters": {
+    "p": "0.6"
+   },
+   "probability": "0.5",
+   "k": 1
+  },
+  {
+   "type": "decimal",
+   "family": "Logarithmic",
+   "parameters": {
+    "p": "0.6"
+   },
+   "probability": "0.999",
+   "k": 10
+  },
+  {
+   "type": "decimal",
+   "family": "Logarithmic",
+   "parameters": {
+    "p": "0.6"
+   },
+   "probability": "0.999999999",
+   "k": 35
+  },
+  {
+   "type": "decimal",
+   "family": "Logarithmic",
+   "parameters": {
+    "p": "0.6"
+   },
+   "probability": "0.999999999999999",
+   "k": 61
+  },
+  {
+   "type": "decimal",
+   "family": "Logarithmic",
+   "parameters": {
+    "p": "0.6"
+   },
+   "probability": "0.9999999999999999999999992",
+   "k": 101
+  },
+  {
+   "type": "decimal",
+   "family": "Logarithmic",
+   "parameters": {
+    "p": "0.95"
+   },
+   "probability": "0.5",
+   "k": 3
+  },
+  {
+   "type": "decimal",
+   "family": "Logarithmic",
+   "parameters": {
+    "p": "0.95"
+   },
+   "probability": "0.999",
+   "k": 82
+  },
+  {
+   "type": "decimal",
+   "family": "Logarithmic",
+   "parameters": {
+    "p": "0.95"
+   },
+   "probability": "0.999999999",
+   "k": 327
+  },
+  {
+   "type": "decimal",
+   "family": "Logarithmic",
+   "parameters": {
+    "p": "0.95"
+   },
+   "probability": "0.999999999999999",
+   "k": 585
+  },
+  {
+   "type": "decimal",
+   "family": "Logarithmic",
+   "parameters": {
+    "p": "0.95"
+   },
+   "probability": "0.9999999999999999999999992",
+   "k": 984
+  },
+  {
+   "type": "decimal",
+   "family": "Logarithmic",
+   "parameters": {
+    "p": "0.999"
+   },
+   "probability": "0.5",
+   "k": 18
+  },
+  {
+   "type": "decimal",
+   "family": "Logarithmic",
+   "parameters": {
+    "p": "0.999"
+   },
+   "probability": "0.999",
+   "k": 3506
+  },
+  {
+   "type": "decimal",
+   "family": "Logarithmic",
+   "parameters": {
+    "p": "0.999"
+   },
+   "probability": "0.999999999",
+   "k": 15955
+  },
+  {
+   "type": "decimal",
+   "family": "Logarithmic",
+   "parameters": {
+    "p": "0.999"
+   },
+   "probability": "0.999999999999999",
+   "k": 29185
+  },
+  {
+   "type": "decimal",
+   "family": "Logarithmic",
+   "parameters": {
+    "p": "0.999"
+   },
+   "probability": "0.9999999999999999999999992",
+   "k": 49604
+  },
+  {
+   "type": "decimal",
+   "family": "Logarithmic",
+   "parameters": {
+    "p": "0.99999"
+   },
+   "probability": "0.5",
+   "k": 178
+  },
+  {
+   "type": "decimal",
+   "family": "Logarithmic",
+   "parameters": {
+    "p": "0.99999"
+   },
+   "probability": "0.999",
+   "k": 309871
+  },
+  {
+   "type": "decimal",
+   "family": "Logarithmic",
+   "parameters": {
+    "p": "0.99999"
+   },
+   "probability": "0.999999999",
+   "k": 1548084
+  },
+  {
+   "type": "decimal",
+   "family": "Logarithmic",
+   "parameters": {
+    "p": "0.99999"
+   },
+   "probability": "0.999999999999999",
+   "k": 2870491
+  },
+  {
+   "type": "decimal",
+   "family": "Logarithmic",
+   "parameters": {
+    "p": "0.99999"
+   },
+   "probability": "0.9999999999999999999999992",
+   "k": 4912728
+  },
+  {
+   "type": "decimal",
+   "family": "Poisson",
+   "parameters": {
+    "lambda": "1"
+   },
+   "probability": "0.5",
+   "k": 1
+  },
+  {
+   "type": "decimal",
+   "family": "Poisson",
+   "parameters": {
+    "lambda": "1"
+   },
+   "probability": "0.999",
+   "k": 5
+  },
+  {
+   "type": "decimal",
+   "family": "Poisson",
+   "parameters": {
+    "lambda": "1"
+   },
+   "probability": "0.999999999",
+   "k": 11
+  },
+  {
+   "type": "decimal",
+   "family": "Poisson",
+   "parameters": {
+    "lambda": "1"
+   },
+   "probability": "0.999999999999999",
+   "k": 17
+  },
+  {
+   "type": "decimal",
+   "family": "Poisson",
+   "parameters": {
+    "lambda": "1"
+   },
+   "probability": "0.9999999999999999999999992",
+   "k": 23
+  },
+  {
+   "type": "decimal",
+   "family": "Poisson",
+   "parameters": {
+    "lambda": "100"
+   },
+   "probability": "0.5",
+   "k": 100
+  },
+  {
+   "type": "decimal",
+   "family": "Poisson",
+   "parameters": {
+    "lambda": "100"
+   },
+   "probability": "0.999",
+   "k": 132
+  },
+  {
+   "type": "decimal",
+   "family": "Poisson",
+   "parameters": {
+    "lambda": "100"
+   },
+   "probability": "0.999999999",
+   "k": 166
+  },
+  {
+   "type": "decimal",
+   "family": "Poisson",
+   "parameters": {
+    "lambda": "100"
+   },
+   "probability": "0.999999999999999",
+   "k": 189
+  },
+  {
+   "type": "decimal",
+   "family": "Poisson",
+   "parameters": {
+    "lambda": "100"
+   },
+   "probability": "0.9999999999999999999999992",
+   "k": 218
+  },
+  {
+   "type": "decimal",
+   "family": "Poisson",
+   "parameters": {
+    "lambda": "10000"
+   },
+   "probability": "0.5",
+   "k": 10000
+  },
+  {
+   "type": "decimal",
+   "family": "Poisson",
+   "parameters": {
+    "lambda": "10000"
+   },
+   "probability": "0.999",
+   "k": 10310
+  },
+  {
+   "type": "decimal",
+   "family": "Poisson",
+   "parameters": {
+    "lambda": "10000"
+   },
+   "probability": "0.999999999",
+   "k": 10606
+  },
+  {
+   "type": "decimal",
+   "family": "Poisson",
+   "parameters": {
+    "lambda": "10000"
+   },
+   "probability": "0.999999999999999",
+   "k": 10804
+  },
+  {
+   "type": "decimal",
+   "family": "Poisson",
+   "parameters": {
+    "lambda": "10000"
+   },
+   "probability": "0.9999999999999999999999992",
+   "k": 11039
+  },
+  {
+   "type": "decimal",
+   "family": "Poisson",
+   "parameters": {
+    "lambda": "1000000"
+   },
+   "probability": "0.5",
+   "k": 1000000
+  },
+  {
+   "type": "decimal",
+   "family": "Poisson",
+   "parameters": {
+    "lambda": "1000000"
+   },
+   "probability": "0.999",
+   "k": 1003092
+  },
+  {
+   "type": "decimal",
+   "family": "Poisson",
+   "parameters": {
+    "lambda": "1000000"
+   },
+   "probability": "0.999999999",
+   "k": 1006004
+  },
+  {
+   "type": "decimal",
+   "family": "Poisson",
+   "parameters": {
+    "lambda": "1000000"
+   },
+   "probability": "0.999999999999999",
+   "k": 1007952
+  },
+  {
+   "type": "decimal",
+   "family": "Poisson",
+   "parameters": {
+    "lambda": "1000000"
+   },
+   "probability": "0.9999999999999999999999992",
+   "k": 1010238
+  },
+  {
+   "type": "double",
+   "family": "NegativeBinomial",
+   "parameters": {
+    "successes": "1",
+    "p": "0.002955"
+   },
+   "probability": "0.5",
+   "k": 234
+  },
+  {
+   "type": "double",
+   "family": "NegativeBinomial",
+   "parameters": {
+    "successes": "1",
+    "p": "0.002955"
+   },
+   "probability": "0.999",
+   "k": 2334
+  },
+  {
+   "type": "double",
+   "family": "NegativeBinomial",
+   "parameters": {
+    "successes": "1",
+    "p": "0.002955"
+   },
+   "probability": "0.999999999",
+   "k": 7002
+  },
+  {
+   "type": "double",
+   "family": "NegativeBinomial",
+   "parameters": {
+    "successes": "1",
+    "p": "0.002955"
+   },
+   "probability": "0.999999999999999",
+   "k": 11671
+  },
+  {
+   "type": "double",
+   "family": "NegativeBinomial",
+   "parameters": {
+    "successes": "1",
+    "p": "0.02"
+   },
+   "probability": "0.5",
+   "k": 34
+  },
+  {
+   "type": "double",
+   "family": "NegativeBinomial",
+   "parameters": {
+    "successes": "1",
+    "p": "0.02"
+   },
+   "probability": "0.999",
+   "k": 341
+  },
+  {
+   "type": "double",
+   "family": "NegativeBinomial",
+   "parameters": {
+    "successes": "1",
+    "p": "0.02"
+   },
+   "probability": "0.999999999",
+   "k": 1025
+  },
+  {
+   "type": "double",
+   "family": "NegativeBinomial",
+   "parameters": {
+    "successes": "1",
+    "p": "0.02"
+   },
+   "probability": "0.999999999999999",
+   "k": 1709
+  },
+  {
+   "type": "double",
+   "family": "NegativeBinomial",
+   "parameters": {
+    "successes": "3",
+    "p": "0.0002"
+   },
+   "probability": "0.5",
+   "k": 13367
+  },
+  {
+   "type": "double",
+   "family": "NegativeBinomial",
+   "parameters": {
+    "successes": "3",
+    "p": "0.0002"
+   },
+   "probability": "0.999",
+   "k": 56137
+  },
+  {
+   "type": "double",
+   "family": "NegativeBinomial",
+   "parameters": {
+    "successes": "3",
+    "p": "0.0002"
+   },
+   "probability": "0.999999999",
+   "k": 133347
+  },
+  {
+   "type": "double",
+   "family": "NegativeBinomial",
+   "parameters": {
+    "successes": "3",
+    "p": "0.0002"
+   },
+   "probability": "0.999999999999999",
+   "k": 206670
+  },
+  {
+   "type": "double",
+   "family": "NegativeBinomial",
+   "parameters": {
+    "successes": "10",
+    "p": "0.05"
+   },
+   "probability": "0.5",
+   "k": 184
+  },
+  {
+   "type": "double",
+   "family": "NegativeBinomial",
+   "parameters": {
+    "successes": "10",
+    "p": "0.05"
+   },
+   "probability": "0.999",
+   "k": 437
+  },
+  {
+   "type": "double",
+   "family": "NegativeBinomial",
+   "parameters": {
+    "successes": "10",
+    "p": "0.05"
+   },
+   "probability": "0.999999999",
+   "k": 809
+  },
+  {
+   "type": "double",
+   "family": "NegativeBinomial",
+   "parameters": {
+    "successes": "10",
+    "p": "0.05"
+   },
+   "probability": "0.999999999999999",
+   "k": 1136
+  },
+  {
+   "type": "double",
+   "family": "NegativeBinomial",
+   "parameters": {
+    "successes": "50",
+    "p": "0.3"
+   },
+   "probability": "0.5",
+   "k": 116
+  },
+  {
+   "type": "double",
+   "family": "NegativeBinomial",
+   "parameters": {
+    "successes": "50",
+    "p": "0.3"
+   },
+   "probability": "0.999",
+   "k": 186
+  },
+  {
+   "type": "double",
+   "family": "NegativeBinomial",
+   "parameters": {
+    "successes": "50",
+    "p": "0.3"
+   },
+   "probability": "0.999999999",
+   "k": 270
+  },
+  {
+   "type": "double",
+   "family": "NegativeBinomial",
+   "parameters": {
+    "successes": "50",
+    "p": "0.3"
+   },
+   "probability": "0.999999999999999",
+   "k": 336
+  },
+  {
+   "type": "double",
+   "family": "NegativeBinomial",
+   "parameters": {
+    "successes": "2",
+    "p": "0.0008"
+   },
+   "probability": "0.5",
+   "k": 2096
+  },
+  {
+   "type": "double",
+   "family": "NegativeBinomial",
+   "parameters": {
+    "successes": "2",
+    "p": "0.0008"
+   },
+   "probability": "0.999",
+   "k": 11536
+  },
+  {
+   "type": "double",
+   "family": "NegativeBinomial",
+   "parameters": {
+    "successes": "2",
+    "p": "0.0008"
+   },
+   "probability": "0.999999999",
+   "k": 29912
+  },
+  {
+   "type": "double",
+   "family": "NegativeBinomial",
+   "parameters": {
+    "successes": "2",
+    "p": "0.0008"
+   },
+   "probability": "0.999999999999999",
+   "k": 47740
+  },
+  {
+   "type": "double",
+   "family": "Logarithmic",
+   "parameters": {
+    "p": "0.6"
+   },
+   "probability": "0.5",
+   "k": 1
+  },
+  {
+   "type": "double",
+   "family": "Logarithmic",
+   "parameters": {
+    "p": "0.6"
+   },
+   "probability": "0.999",
+   "k": 10
+  },
+  {
+   "type": "double",
+   "family": "Logarithmic",
+   "parameters": {
+    "p": "0.6"
+   },
+   "probability": "0.999999999",
+   "k": 35
+  },
+  {
+   "type": "double",
+   "family": "Logarithmic",
+   "parameters": {
+    "p": "0.6"
+   },
+   "probability": "0.999999999999999",
+   "k": 61
+  },
+  {
+   "type": "double",
+   "family": "Logarithmic",
+   "parameters": {
+    "p": "0.95"
+   },
+   "probability": "0.5",
+   "k": 3
+  },
+  {
+   "type": "double",
+   "family": "Logarithmic",
+   "parameters": {
+    "p": "0.95"
+   },
+   "probability": "0.999",
+   "k": 82
+  },
+  {
+   "type": "double",
+   "family": "Logarithmic",
+   "parameters": {
+    "p": "0.95"
+   },
+   "probability": "0.999999999",
+   "k": 327
+  },
+  {
+   "type": "double",
+   "family": "Logarithmic",
+   "parameters": {
+    "p": "0.95"
+   },
+   "probability": "0.999999999999999",
+   "k": 585
+  },
+  {
+   "type": "double",
+   "family": "Logarithmic",
+   "parameters": {
+    "p": "0.999"
+   },
+   "probability": "0.5",
+   "k": 18
+  },
+  {
+   "type": "double",
+   "family": "Logarithmic",
+   "parameters": {
+    "p": "0.999"
+   },
+   "probability": "0.999",
+   "k": 3506
+  },
+  {
+   "type": "double",
+   "family": "Logarithmic",
+   "parameters": {
+    "p": "0.999"
+   },
+   "probability": "0.999999999",
+   "k": 15955
+  },
+  {
+   "type": "double",
+   "family": "Logarithmic",
+   "parameters": {
+    "p": "0.999"
+   },
+   "probability": "0.999999999999999",
+   "k": 29186
+  },
+  {
+   "type": "double",
+   "family": "Logarithmic",
+   "parameters": {
+    "p": "0.99999"
+   },
+   "probability": "0.5",
+   "k": 178
+  },
+  {
+   "type": "double",
+   "family": "Logarithmic",
+   "parameters": {
+    "p": "0.99999"
+   },
+   "probability": "0.999",
+   "k": 309871
+  },
+  {
+   "type": "double",
+   "family": "Logarithmic",
+   "parameters": {
+    "p": "0.99999"
+   },
+   "probability": "0.999999999",
+   "k": 1548084
+  },
+  {
+   "type": "double",
+   "family": "Logarithmic",
+   "parameters": {
+    "p": "0.99999"
+   },
+   "probability": "0.999999999999999",
+   "k": 2870569
+  },
+  {
+   "type": "double",
+   "family": "Poisson",
+   "parameters": {
+    "lambda": "1.0"
+   },
+   "probability": "0.5",
+   "k": 1
+  },
+  {
+   "type": "double",
+   "family": "Poisson",
+   "parameters": {
+    "lambda": "1.0"
+   },
+   "probability": "0.999",
+   "k": 5
+  },
+  {
+   "type": "double",
+   "family": "Poisson",
+   "parameters": {
+    "lambda": "1.0"
+   },
+   "probability": "0.999999999",
+   "k": 11
+  },
+  {
+   "type": "double",
+   "family": "Poisson",
+   "parameters": {
+    "lambda": "1.0"
+   },
+   "probability": "0.999999999999999",
+   "k": 17
+  },
+  {
+   "type": "double",
+   "family": "Poisson",
+   "parameters": {
+    "lambda": "100.0"
+   },
+   "probability": "0.5",
+   "k": 100
+  },
+  {
+   "type": "double",
+   "family": "Poisson",
+   "parameters": {
+    "lambda": "100.0"
+   },
+   "probability": "0.999",
+   "k": 132
+  },
+  {
+   "type": "double",
+   "family": "Poisson",
+   "parameters": {
+    "lambda": "100.0"
+   },
+   "probability": "0.999999999",
+   "k": 166
+  },
+  {
+   "type": "double",
+   "family": "Poisson",
+   "parameters": {
+    "lambda": "100.0"
+   },
+   "probability": "0.999999999999999",
+   "k": 189
+  },
+  {
+   "type": "double",
+   "family": "Poisson",
+   "parameters": {
+    "lambda": "10000.0"
+   },
+   "probability": "0.5",
+   "k": 10000
+  },
+  {
+   "type": "double",
+   "family": "Poisson",
+   "parameters": {
+    "lambda": "10000.0"
+   },
+   "probability": "0.999",
+   "k": 10310
+  },
+  {
+   "type": "double",
+   "family": "Poisson",
+   "parameters": {
+    "lambda": "10000.0"
+   },
+   "probability": "0.999999999",
+   "k": 10606
+  },
+  {
+   "type": "double",
+   "family": "Poisson",
+   "parameters": {
+    "lambda": "10000.0"
+   },
+   "probability": "0.999999999999999",
+   "k": 10804
+  },
+  {
+   "type": "double",
+   "family": "Poisson",
+   "parameters": {
+    "lambda": "1000000.0"
+   },
+   "probability": "0.5",
+   "k": 1000000
+  },
+  {
+   "type": "double",
+   "family": "Poisson",
+   "parameters": {
+    "lambda": "1000000.0"
+   },
+   "probability": "0.999",
+   "k": 1003092
+  },
+  {
+   "type": "double",
+   "family": "Poisson",
+   "parameters": {
+    "lambda": "1000000.0"
+   },
+   "probability": "0.999999999",
+   "k": 1006004
+  },
+  {
+   "type": "double",
+   "family": "Poisson",
+   "parameters": {
+    "lambda": "1000000.0"
+   },
+   "probability": "0.999999999999999",
+   "k": 1007952
+  }
+ ]
+}
