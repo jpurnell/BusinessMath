@@ -136,6 +136,21 @@ public struct DistributionStudentT<T: Real & Sendable>: ContinuousDistribution, 
 		let half: T = T(1) / T(2)
 		if p.isEqual(to: half) { return 0 }
 		let lower: Bool = p < half
+		// Within a quarter of the median `x` is near one and `1 - x` keeps none of its digits; hold `y = 1 - x`,
+		// the root of `I_y(1/2, ν/2) = |2p - 1|` (exact for `p` in [1/4, 3/4]). See ``tQuantile(p:df:)``.
+		let central: T = lower ? 1 - 2 * p : 2 * p - 1
+		if central < half {
+			let halfDegrees: T = degreesOfFreedom / 2
+			let y = totalizedResult {
+				try inverseRegularizedIncompleteBeta(p: central, a: half, b: halfDegrees)
+			}
+			guard y.isFinite, y > 0, y < 1 else { return lower ? -.infinity : .infinity }
+			let remainder: T = 1 - y
+			let odds: T = y / remainder
+			let magnitude: T = degreesOfFreedom * odds
+			let root: T = magnitude.squareRoot()
+			return lower ? -root : root
+		}
 		let tail: T = lower ? p : 1 - p
 		let doubled: T = 2 * tail
 		let halfDegrees: T = degreesOfFreedom / 2

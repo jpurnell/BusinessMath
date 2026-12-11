@@ -42,6 +42,12 @@ public func fCDF<T: Real>(f: T, df1: Int, df2: Int) throws -> T {
 	// f = 1.65e-16 with (1, 10) degrees of freedom it returned exactly zero where the
 	// answer is 1e-8. This form subtracts nothing anywhere.
 	let scaled: T = d1 * f
-	let x: T = scaled / (scaled + d2)
-	return try regularizedIncompleteBeta(x: x, a: d1 / T(2), b: d2 / T(2))
+	let total: T = scaled + d2
+	let x: T = scaled / total
+	// Above the median `x` is within rounding of one and cannot say how far: at `f = 1.4e34` with 2 and 1 degrees of
+	// freedom it is exactly 1 in 34 digits and the answer came back as 1 where it is `1 - 6e-18`. The distance from one
+	// is `d2 / (d1 f + d2)`, formed without a subtraction, and the incomplete beta takes it beside `x`.
+	guard scaled > d2 else { return try regularizedIncompleteBeta(x: x, a: d1 / T(2), b: d2 / T(2)) }
+	let distance: T = d2 / total
+	return try regularizedIncompleteBeta(x: x, complement: distance, a: d1 / T(2), b: d2 / T(2), iterationLimit: nil)
 }

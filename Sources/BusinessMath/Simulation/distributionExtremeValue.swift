@@ -171,8 +171,8 @@ public struct DistributionMinExtreme<T: Real & Sendable>: ContinuousDistribution
 		guard !x.isNaN else { return T.nan } // NaN in, NaN out — no point on the line, so no probability. ``ContinuousDistribution/cdf(_:)``
 		let standardised: T = (x - location) * inverseScale
 		let inner: T = T.exp(standardised)
-		let survival: T = T.exp(-inner)
-		return 1 - survival
+		// `1 - exp(-inner)` as `-expm1(-inner)`: in the lower tail `inner` is small and the exponential is within rounding of one.
+		return -T.expMinusOne(-inner)
 	}
 
 	/// The value at which the CDF equals `p`.

@@ -28,6 +28,21 @@ public func tQuantile<T: Real>(p: T, df: Int) throws -> T {
 	let nu = T(df)
 	let shape: T = nu / T(2)
 
+	// Within a quarter of the median, the variate `x = ν/(ν + t²)` is near one (within 1e-9 of it at 1e5
+	// degrees of freedom and a `p` within 1e-4 of a half), and `1 - x`, which the quantile is made of, would keep
+	// none of its digits: 9.2e-26 in a 34-digit type. Hold `y = 1 - x = t²/(ν + t²)` instead, the root of
+	// `I_y(1/2, ν/2) = |2p - 1|`, which is a small number found directly; `|2p - 1|` is exact for `p` in
+	// [1/4, 3/4].
+	let central: T = p < half ? T(1) - T(2) * p : T(2) * p - T(1)
+	if central < half {
+		let y: T = try inverseRegularizedIncompleteBeta(p: central, a: half, b: shape)
+		guard y > T.zero, y < T(1) else { return T.nan }
+		let remainder: T = T(1) - y
+		let odds: T = y / remainder
+		let centralMagnitude: T = T.sqrt(nu * odds)
+		return p < half ? -centralMagnitude : centralMagnitude
+	}
+
 	// The two-sided tail probability, P(|T| > |t|). Taking it from whichever side is
 	// small keeps the argument away from 1, where the beta inverse would be inverting
 	// a quantity that has lost its digits to the subtraction.

@@ -289,6 +289,44 @@ extension DistributionBeta: ContinuousDistribution {
 		return T.exp(logDensity)
 	}
 
+	/// The density at `x` when the caller knows the distance `1 - x` more accurately than `x` does.
+	///
+	/// A bounded variable stretched onto `[0, 1]` has its distance to the upper bound as `(max - x)/width`, exact where
+	/// `1 - (x - min)/width` rounds a gap of 1e-30 away in 34 digits. Each logarithm is taken at the argument that is
+	/// accurate for it.
+	///
+	/// - Parameters:
+	///   - x: The position in `[0, 1]`.
+	///   - complement: `1 - x`, to full precision.
+	@usableFromInline
+	func pdf(_ x: T, complement: T) -> T {
+		guard x.isFinite, complement.isFinite else { return 0 }
+		guard alpha > 0, beta > 0 else { return T.nan }
+		guard x >= 0, complement >= 0 else { return 0 }
+		if x <= 0 { return alpha < 1 ? T.infinity : (alpha == 1 ? beta : 0) }
+		if complement <= 0 { return beta < 1 ? T.infinity : (beta == 1 ? alpha : 0) }
+		let half: T = T(1) / T(2)
+		let logX: T = x <= half ? T.log(x) : T.log(onePlus: -complement)
+		let logComplement: T = complement <= half ? T.log(complement) : T.log(onePlus: -x)
+		let gammaSum: T = T.logGamma(alpha) + T.logGamma(beta)
+		let logBeta: T = gammaSum - T.logGamma(alpha + beta)
+		let leftTerm: T = (alpha - 1) * logX
+		let rightTerm: T = (beta - 1) * logComplement
+		let combined: T = leftTerm + rightTerm
+		let logDensity: T = combined - logBeta
+		return T.exp(logDensity)
+	}
+
+	/// P(X ≤ x) at an `x` whose distance `1 - x` the caller knows more accurately than `x` itself (see
+	/// `pdf(_:complement:)`).
+	@usableFromInline
+	func cdf(_ x: T, complement: T) -> T {
+		guard !x.isNaN, !complement.isNaN else { return T.nan }
+		guard x > 0 else { return 0 }
+		guard complement > 0 else { return 1 }
+		return totalizedResult { try regularizedIncompleteBeta(x: x, complement: complement, a: alpha, b: beta, iterationLimit: nil) }
+	}
+
 	/// P(X ≤ x) = I_x(α, β), the regularized incomplete beta.
 	///
 	/// The support is `[0, 1]`, and the two guards below carry the whole of the rest of

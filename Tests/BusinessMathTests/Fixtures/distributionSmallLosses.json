@@ -1,0 +1,893 @@
+{
+ "reference": "mpmath 1.4.1 at 70 digits",
+ "cases": [
+  {
+   "family": "General",
+   "function": "quantile",
+   "precision": "decimal",
+   "note": "sweep case 290 (quantile 9.4e-22)",
+   "parameters": {
+    "lower": "-5.114769498943011108178862641392194",
+    "upper": "1.654621722641156345241964317698686",
+    "values": "-4.500098185830369930912026701156759,-2.985783437187385721927855997953316,-0.528187769844374923658481732923525",
+    "weights": "8.820261566462367639181643003958909,9.601956261410629509660541779148964,6.255647751201080537110290064952671"
+   },
+   "argument": "0.9999999999999999999999996",
+   "expected": "1.65462172263769286878801985313747708907"
+  },
+  {
+   "family": "General",
+   "function": "quantile",
+   "precision": "decimal",
+   "note": "sweep case 290 (quantile 9.4e-22)",
+   "parameters": {
+    "lower": "-5.114769498943011108178862641392194",
+    "upper": "1.654621722641156345241964317698686",
+    "values": "-4.500098185830369930912026701156759,-2.985783437187385721927855997953316,-0.528187769844374923658481732923525",
+    "weights": "8.820261566462367639181643003958909,9.601956261410629509660541779148964,6.255647751201080537110290064952671"
+   },
+   "argument": "0.999999999",
+   "expected": "1.654448548818459122013903872152192413505"
+  },
+  {
+   "family": "General",
+   "function": "quantile",
+   "precision": "decimal",
+   "note": "sweep case 290 (quantile 9.4e-22)",
+   "parameters": {
+    "lower": "-5.114769498943011108178862641392194",
+    "upper": "1.654621722641156345241964317698686",
+    "values": "-4.500098185830369930912026701156759,-2.985783437187385721927855997953316,-0.528187769844374923658481732923525",
+    "weights": "8.820261566462367639181643003958909,9.601956261410629509660541779148964,6.255647751201080537110290064952671"
+   },
+   "argument": "0.99999999999999",
+   "expected": "1.654621175017445503853113603613328421369"
+  },
+  {
+   "family": "General",
+   "function": "quantile",
+   "precision": "decimal",
+   "note": "sweep case 290 (quantile 9.4e-22)",
+   "parameters": {
+    "lower": "-5.114769498943011108178862641392194",
+    "upper": "1.654621722641156345241964317698686",
+    "values": "-4.500098185830369930912026701156759,-2.985783437187385721927855997953316,-0.528187769844374923658481732923525",
+    "weights": "8.820261566462367639181643003958909,9.601956261410629509660541779148964,6.255647751201080537110290064952671"
+   },
+   "argument": "0.75",
+   "expected": "-1.116468749284041418744393916905859612504"
+  },
+  {
+   "family": "General",
+   "function": "pdf",
+   "precision": "decimal",
+   "note": "sweep case 208 (pdf 2.3e-22)",
+   "parameters": {
+    "lower": "-7.723011427409083523025877131656904",
+    "upper": "6.252839992242376150460085063430516",
+    "values": "-7.305421180134482706077670955134900,-2.878860763300124453309934695828560,-2.721474068011195979360981066578355",
+    "weights": "2.697225159504419779450571728259816,3.633917729185448432095199087044755,3.135087998998448474048853454991180"
+   },
+   "argument": "6.252839992230115164300770234043589",
+   "expected": "0.0000000000001468071145074379561147340254480301211585"
+  },
+  {
+   "family": "General",
+   "function": "pdf",
+   "precision": "decimal",
+   "note": "sweep case 208 (pdf 2.3e-22)",
+   "parameters": {
+    "lower": "-7.723011427409083523025877131656904",
+    "upper": "6.252839992242376150460085063430516",
+    "values": "-7.305421180134482706077670955134900,-2.878860763300124453309934695828560,-2.721474068011195979360981066578355",
+    "weights": "2.697225159504419779450571728259816,3.633917729185448432095199087044755,3.135087998998448474048853454991180"
+   },
+   "argument": "6.2528399922",
+   "expected": "0.0000000000005073915174638593092829782835734296767629"
+  },
+  {
+   "family": "General",
+   "function": "pdf",
+   "precision": "decimal",
+   "note": "sweep case 208 (pdf 2.3e-22)",
+   "parameters": {
+    "lower": "-7.723011427409083523025877131656904",
+    "upper": "6.252839992242376150460085063430516",
+    "values": "-7.305421180134482706077670955134900,-2.878860763300124453309934695828560,-2.721474068011195979360981066578355",
+    "weights": "2.697225159504419779450571728259816,3.633917729185448432095199087044755,3.135087998998448474048853454991180"
+   },
+   "argument": "6.25",
+   "expected": "0.0000340046926820811309406334862653600837128"
+  },
+  {
+   "family": "T",
+   "function": "quantile",
+   "precision": "decimal",
+   "note": "sweep case 420 (quantile 9.2e-26)",
+   "parameters": {
+    "degreesOfFreedom": "652176"
+   },
+   "argument": "0.5042957902438919842022273406161300",
+   "expected": "0.01076816151227268484940489884956065700077"
+  },
+  {
+   "family": "StudentT",
+   "function": "quantile",
+   "precision": "decimal",
+   "note": "sweep case 420 (quantile 9.2e-26)",
+   "parameters": {
+    "degreesOfFreedom": "652176"
+   },
+   "argument": "0.5042957902438919842022273406161300",
+   "expected": "0.01076816151227268484940489884956065700077"
+  },
+  {
+   "family": "T",
+   "function": "quantile",
+   "precision": "decimal",
+   "note": "sweep case 498",
+   "parameters": {
+    "degreesOfFreedom": "305190"
+   },
+   "argument": "0.1216035838333500870605219649951018",
+   "expected": "-1.167010186519869515761796396816585230908"
+  },
+  {
+   "family": "StudentT",
+   "function": "quantile",
+   "precision": "decimal",
+   "note": "sweep case 498",
+   "parameters": {
+    "degreesOfFreedom": "305190"
+   },
+   "argument": "0.1216035838333500870605219649951018",
+   "expected": "-1.167010186519869515761796396816585230908"
+  },
+  {
+   "family": "T",
+   "function": "quantile",
+   "precision": "decimal",
+   "note": "chosen: within 1e-9 of the median, df 1e5",
+   "parameters": {
+    "degreesOfFreedom": "100000"
+   },
+   "argument": "0.5000000010",
+   "expected": "0.000000002506634541209520197984800135503138718447"
+  },
+  {
+   "family": "StudentT",
+   "function": "quantile",
+   "precision": "decimal",
+   "note": "chosen: within 1e-9 of the median, df 1e5",
+   "parameters": {
+    "degreesOfFreedom": "100000"
+   },
+   "argument": "0.5000000010",
+   "expected": "0.000000002506634541209520197984800135503138718447"
+  },
+  {
+   "family": "T",
+   "function": "quantile",
+   "precision": "decimal",
+   "note": "chosen: central, df 1e6",
+   "parameters": {
+    "degreesOfFreedom": "1000000"
+   },
+   "argument": "0.4",
+   "expected": "-0.2533471705378416794768660080947675152883"
+  },
+  {
+   "family": "StudentT",
+   "function": "quantile",
+   "precision": "decimal",
+   "note": "chosen: central, df 1e6",
+   "parameters": {
+    "degreesOfFreedom": "1000000"
+   },
+   "argument": "0.4",
+   "expected": "-0.2533471705378416794768660080947675152883"
+  },
+  {
+   "family": "T",
+   "function": "quantile",
+   "precision": "decimal",
+   "note": "chosen: lower tail, df 3",
+   "parameters": {
+    "degreesOfFreedom": "3"
+   },
+   "argument": "0.00001",
+   "expected": "-47.92772837593392418349709631997309859768"
+  },
+  {
+   "family": "StudentT",
+   "function": "quantile",
+   "precision": "decimal",
+   "note": "chosen: lower tail, df 3",
+   "parameters": {
+    "degreesOfFreedom": "3"
+   },
+   "argument": "0.00001",
+   "expected": "-47.92772837593392418349709631997309859768"
+  },
+  {
+   "family": "Levy",
+   "function": "quantile",
+   "precision": "decimal",
+   "note": "sweep case 100",
+   "parameters": {
+    "location": "3.69999427263919461554305931403525",
+    "scale": "3.318472176941069025923045887946219"
+   },
+   "argument": "9e-15",
+   "expected": "3.7552069373681800886508478698468350744"
+  },
+  {
+   "family": "Levy",
+   "function": "quantile",
+   "precision": "decimal",
+   "note": "sweep case 101",
+   "parameters": {
+    "location": "-8.551750136634406298562998611056902",
+    "scale": "3.029728692687071906534636062516256"
+   },
+   "argument": "7e-9",
+   "expected": "-8.461404346628535599932142233980713711049"
+  },
+  {
+   "family": "Levy",
+   "function": "quantile",
+   "precision": "decimal",
+   "note": "sweep case 102",
+   "parameters": {
+    "location": "9.20212411753632006182422340578889",
+    "scale": "3.634127643811590743786856930524445"
+   },
+   "argument": "2e-13",
+   "expected": "9.26941679085124461715624125325686178992"
+  },
+  {
+   "family": "Levy",
+   "function": "quantile",
+   "precision": "decimal",
+   "note": "chosen: p below the Double epsilon",
+   "parameters": {
+    "location": "0",
+    "scale": "1"
+   },
+   "argument": "1e-20",
+   "expected": "0.01147292465034048566692424100156665492061"
+  },
+  {
+   "family": "Levy",
+   "function": "quantile",
+   "precision": "decimal",
+   "note": "chosen: p above one half",
+   "parameters": {
+    "location": "0",
+    "scale": "1"
+   },
+   "argument": "0.999999999",
+   "expected": "636619772367581342.7422017201567241147521"
+  },
+  {
+   "family": "Levy",
+   "function": "quantile",
+   "precision": "decimal",
+   "note": "chosen: central",
+   "parameters": {
+    "location": "0",
+    "scale": "1"
+   },
+   "argument": "0.3",
+   "expected": "0.9309303914781512425282049683160647737426"
+  },
+  {
+   "family": "General",
+   "function": "quantile",
+   "precision": "double",
+   "note": "sweep case 290 (quantile 9.4e-22)",
+   "parameters": {
+    "lower": "-5.114769498943011108178862641392194",
+    "upper": "1.654621722641156345241964317698686",
+    "values": "-4.500098185830369930912026701156759,-2.985783437187385721927855997953316,-0.528187769844374923658481732923525",
+    "weights": "8.820261566462367639181643003958909,9.601956261410629509660541779148964,6.255647751201080537110290064952671"
+   },
+   "argument": "0.999999999",
+   "expected": "1.654448548820907989098465650321961151076"
+  },
+  {
+   "family": "General",
+   "function": "quantile",
+   "precision": "double",
+   "note": "sweep case 290 (quantile 9.4e-22)",
+   "parameters": {
+    "lower": "-5.114769498943011108178862641392194",
+    "upper": "1.654621722641156345241964317698686",
+    "values": "-4.500098185830369930912026701156759,-2.985783437187385721927855997953316,-0.528187769844374923658481732923525",
+    "weights": "8.820261566462367639181643003958909,9.601956261410629509660541779148964,6.255647751201080537110290064952671"
+   },
+   "argument": "0.99999999999999",
+   "expected": "1.654621175236341021795519957444015890202"
+  },
+  {
+   "family": "General",
+   "function": "quantile",
+   "precision": "double",
+   "note": "sweep case 290 (quantile 9.4e-22)",
+   "parameters": {
+    "lower": "-5.114769498943011108178862641392194",
+    "upper": "1.654621722641156345241964317698686",
+    "values": "-4.500098185830369930912026701156759,-2.985783437187385721927855997953316,-0.528187769844374923658481732923525",
+    "weights": "8.820261566462367639181643003958909,9.601956261410629509660541779148964,6.255647751201080537110290064952671"
+   },
+   "argument": "0.75",
+   "expected": "-1.116468749284041412723122415052599988631"
+  },
+  {
+   "family": "General",
+   "function": "pdf",
+   "precision": "double",
+   "note": "sweep case 208 (pdf 2.3e-22)",
+   "parameters": {
+    "lower": "-7.723011427409083523025877131656904",
+    "upper": "6.252839992242376150460085063430516",
+    "values": "-7.305421180134482706077670955134900,-2.878860763300124453309934695828560,-2.721474068011195979360981066578355",
+    "weights": "2.697225159504419779450571728259816,3.633917729185448432095199087044755,3.135087998998448474048853454991180"
+   },
+   "argument": "6.252839992230115164300770234043589",
+   "expected": "0.0000000000001468109092097647384723616152578058778467"
+  },
+  {
+   "family": "General",
+   "function": "pdf",
+   "precision": "double",
+   "note": "sweep case 208 (pdf 2.3e-22)",
+   "parameters": {
+    "lower": "-7.723011427409083523025877131656904",
+    "upper": "6.252839992242376150460085063430516",
+    "values": "-7.305421180134482706077670955134900,-2.878860763300124453309934695828560,-2.721474068011195979360981066578355",
+    "weights": "2.697225159504419779450571728259816,3.633917729185448432095199087044755,3.135087998998448474048853454991180"
+   },
+   "argument": "6.2528399922",
+   "expected": "0.0000000000005073882860780214007428355686754926648277"
+  },
+  {
+   "family": "General",
+   "function": "pdf",
+   "precision": "double",
+   "note": "sweep case 208 (pdf 2.3e-22)",
+   "parameters": {
+    "lower": "-7.723011427409083523025877131656904",
+    "upper": "6.252839992242376150460085063430516",
+    "values": "-7.305421180134482706077670955134900,-2.878860763300124453309934695828560,-2.721474068011195979360981066578355",
+    "weights": "2.697225159504419779450571728259816,3.633917729185448432095199087044755,3.135087998998448474048853454991180"
+   },
+   "argument": "6.25",
+   "expected": "0.00003400469268208025230489458866817517047854"
+  },
+  {
+   "family": "T",
+   "function": "quantile",
+   "precision": "double",
+   "note": "sweep case 420 (quantile 9.2e-26)",
+   "parameters": {
+    "degreesOfFreedom": "652176"
+   },
+   "argument": "0.5042957902438919842022273406161300",
+   "expected": "0.01076816151227282278789738918641474924936"
+  },
+  {
+   "family": "StudentT",
+   "function": "quantile",
+   "precision": "double",
+   "note": "sweep case 420 (quantile 9.2e-26)",
+   "parameters": {
+    "degreesOfFreedom": "652176"
+   },
+   "argument": "0.5042957902438919842022273406161300",
+   "expected": "0.01076816151227282278789738918641474924936"
+  },
+  {
+   "family": "T",
+   "function": "quantile",
+   "precision": "double",
+   "note": "sweep case 498",
+   "parameters": {
+    "degreesOfFreedom": "305190"
+   },
+   "argument": "0.1216035838333500870605219649951018",
+   "expected": "-1.167010186519869528014549367439517878506"
+  },
+  {
+   "family": "StudentT",
+   "function": "quantile",
+   "precision": "double",
+   "note": "sweep case 498",
+   "parameters": {
+    "degreesOfFreedom": "305190"
+   },
+   "argument": "0.1216035838333500870605219649951018",
+   "expected": "-1.167010186519869528014549367439517878506"
+  },
+  {
+   "family": "T",
+   "function": "quantile",
+   "precision": "double",
+   "note": "chosen: within 1e-9 of the median, df 1e5",
+   "parameters": {
+    "degreesOfFreedom": "100000"
+   },
+   "argument": "0.5000000010",
+   "expected": "0.000000002506634470317053899642677767625553880497"
+  },
+  {
+   "family": "StudentT",
+   "function": "quantile",
+   "precision": "double",
+   "note": "chosen: within 1e-9 of the median, df 1e5",
+   "parameters": {
+    "degreesOfFreedom": "100000"
+   },
+   "argument": "0.5000000010",
+   "expected": "0.000000002506634470317053899642677767625553880497"
+  },
+  {
+   "family": "T",
+   "function": "quantile",
+   "precision": "double",
+   "note": "chosen: central, df 1e6",
+   "parameters": {
+    "degreesOfFreedom": "1000000"
+   },
+   "argument": "0.4",
+   "expected": "-0.2533471705378416220033413833694608363897"
+  },
+  {
+   "family": "StudentT",
+   "function": "quantile",
+   "precision": "double",
+   "note": "chosen: central, df 1e6",
+   "parameters": {
+    "degreesOfFreedom": "1000000"
+   },
+   "argument": "0.4",
+   "expected": "-0.2533471705378416220033413833694608363897"
+  },
+  {
+   "family": "T",
+   "function": "quantile",
+   "precision": "double",
+   "note": "chosen: lower tail, df 3",
+   "parameters": {
+    "degreesOfFreedom": "3"
+   },
+   "argument": "0.00001",
+   "expected": "-47.92772837593392287525372807375261343801"
+  },
+  {
+   "family": "StudentT",
+   "function": "quantile",
+   "precision": "double",
+   "note": "chosen: lower tail, df 3",
+   "parameters": {
+    "degreesOfFreedom": "3"
+   },
+   "argument": "0.00001",
+   "expected": "-47.92772837593392287525372807375261343801"
+  },
+  {
+   "family": "Levy",
+   "function": "quantile",
+   "precision": "double",
+   "note": "sweep case 100",
+   "parameters": {
+    "location": "3.69999427263919461554305931403525",
+    "scale": "3.318472176941069025923045887946219"
+   },
+   "argument": "9e-15",
+   "expected": "3.755206937368180035315325034589322137021"
+  },
+  {
+   "family": "Levy",
+   "function": "quantile",
+   "precision": "double",
+   "note": "sweep case 101",
+   "parameters": {
+    "location": "-8.551750136634406298562998611056902",
+    "scale": "3.029728692687071906534636062516256"
+   },
+   "argument": "7e-9",
+   "expected": "-8.461404346628536379626498197819261723189"
+  },
+  {
+   "family": "Levy",
+   "function": "quantile",
+   "precision": "double",
+   "note": "sweep case 102",
+   "parameters": {
+    "location": "9.20212411753632006182422340578889",
+    "scale": "3.634127643811590743786856930524445"
+   },
+   "argument": "2e-13",
+   "expected": "9.269416790851244310994327997022634152954"
+  },
+  {
+   "family": "Levy",
+   "function": "quantile",
+   "precision": "double",
+   "note": "chosen: p below the Double epsilon",
+   "parameters": {
+    "location": "0",
+    "scale": "1"
+   },
+   "argument": "1e-20",
+   "expected": "0.01147292465034048565264576668784997311845"
+  },
+  {
+   "family": "Levy",
+   "function": "quantile",
+   "precision": "double",
+   "note": "chosen: p above one half",
+   "parameters": {
+    "location": "0",
+    "scale": "1"
+   },
+   "argument": "0.999999999",
+   "expected": "636619808377256411.0996155342062845032336"
+  },
+  {
+   "family": "Levy",
+   "function": "quantile",
+   "precision": "double",
+   "note": "chosen: central",
+   "parameters": {
+    "location": "0",
+    "scale": "1"
+   },
+   "argument": "0.3",
+   "expected": "0.9309303914781511997586946970181198552808"
+  },
+  {
+   "family": "Pearson6",
+   "function": "cdf",
+   "precision": "decimal",
+   "note": "sweep case 357 shapes, argument with its bits",
+   "parameters": {
+    "beta": "0.6900884319474292534703962219020564",
+    "alpha1": "0.07153451505885401613490460186452838",
+    "alpha2": "0.1359887226870219819782503878610502"
+   },
+   "argument": "1e-300",
+   "expected": "2.364013967841805130914764827614299961937e-22"
+  },
+  {
+   "family": "Pearson6",
+   "function": "pdf",
+   "precision": "decimal",
+   "note": "sweep case 357 shapes, argument with its bits",
+   "parameters": {
+    "beta": "0.6900884319474292534703962219020564",
+    "alpha1": "0.07153451505885401613490460186452838",
+    "alpha2": "0.1359887226870219819782503878610502"
+   },
+   "argument": "1e-300",
+   "expected": "1.691085927819208429710006560600699368638e+277"
+  },
+  {
+   "family": "Pearson6",
+   "function": "cdf",
+   "precision": "decimal",
+   "note": "sweep case 357 shapes, argument with its bits",
+   "parameters": {
+    "beta": "0.6900884319474292534703962219020564",
+    "alpha1": "0.07153451505885401613490460186452838",
+    "alpha2": "0.1359887226870219819782503878610502"
+   },
+   "argument": "1e-200",
+   "expected": "0.000000000000003365902597008519039004783339474704477796"
+  },
+  {
+   "family": "Pearson6",
+   "function": "pdf",
+   "precision": "decimal",
+   "note": "sweep case 357 shapes, argument with its bits",
+   "parameters": {
+    "beta": "0.6900884319474292534703962219020564",
+    "alpha1": "0.07153451505885401613490460186452838",
+    "alpha2": "0.1359887226870219819782503878610502"
+   },
+   "argument": "1e-200",
+   "expected": "2.407782100123417460763299402915118563129e+184"
+  },
+  {
+   "family": "Pearson6",
+   "function": "cdf",
+   "precision": "decimal",
+   "note": "sweep case 357 shapes, argument with its bits",
+   "parameters": {
+    "beta": "0.6900884319474292534703962219020564",
+    "alpha1": "0.07153451505885401613490460186452838",
+    "alpha2": "0.1359887226870219819782503878610502"
+   },
+   "argument": "0.5",
+   "expected": "0.6439215167098683325852604746516203144324"
+  },
+  {
+   "family": "Pearson6",
+   "function": "pdf",
+   "precision": "decimal",
+   "note": "sweep case 357 shapes, argument with its bits",
+   "parameters": {
+    "beta": "0.6900884319474292534703962219020564",
+    "alpha1": "0.07153451505885401613490460186452838",
+    "alpha2": "0.1359887226870219819782503878610502"
+   },
+   "argument": "0.5",
+   "expected": "0.08296610436509715936600386042536048822071"
+  },
+  {
+   "family": "Pearson6",
+   "function": "cdf",
+   "precision": "double",
+   "note": "sweep case 357 shapes, argument with its bits",
+   "parameters": {
+    "beta": "0.6900884319474292534703962219020564",
+    "alpha1": "0.07153451505885401613490460186452838",
+    "alpha2": "0.1359887226870219819782503878610502"
+   },
+   "argument": "1e-300",
+   "expected": "2.364013967841812112336285123296913232041e-22"
+  },
+  {
+   "family": "Pearson6",
+   "function": "pdf",
+   "precision": "double",
+   "note": "sweep case 357 shapes, argument with its bits",
+   "parameters": {
+    "beta": "0.6900884319474292534703962219020564",
+    "alpha1": "0.07153451505885401613490460186452838",
+    "alpha2": "0.1359887226870219819782503878610502"
+   },
+   "argument": "1e-300",
+   "expected": "1.69108592781921328012983629330196220379e+277"
+  },
+  {
+   "family": "Pearson6",
+   "function": "cdf",
+   "precision": "double",
+   "note": "sweep case 357 shapes, argument with its bits",
+   "parameters": {
+    "beta": "0.6900884319474292534703962219020564",
+    "alpha1": "0.07153451505885401613490460186452838",
+    "alpha2": "0.1359887226870219819782503878610502"
+   },
+   "argument": "1e-200",
+   "expected": "0.000000000000003365902597008525646852706691507909583831"
+  },
+  {
+   "family": "Pearson6",
+   "function": "pdf",
+   "precision": "double",
+   "note": "sweep case 357 shapes, argument with its bits",
+   "parameters": {
+    "beta": "0.6900884319474292534703962219020564",
+    "alpha1": "0.07153451505885401613490460186452838",
+    "alpha2": "0.1359887226870219819782503878610502"
+   },
+   "argument": "1e-200",
+   "expected": "2.407782100123422086480695615638507675072e+184"
+  },
+  {
+   "family": "Pearson6",
+   "function": "cdf",
+   "precision": "double",
+   "note": "sweep case 357 shapes, argument with its bits",
+   "parameters": {
+    "beta": "0.6900884319474292534703962219020564",
+    "alpha1": "0.07153451505885401613490460186452838",
+    "alpha2": "0.1359887226870219819782503878610502"
+   },
+   "argument": "0.5",
+   "expected": "0.643921516709868329361856146024859438597"
+  },
+  {
+   "family": "Pearson6",
+   "function": "pdf",
+   "precision": "double",
+   "note": "sweep case 357 shapes, argument with its bits",
+   "parameters": {
+    "beta": "0.6900884319474292534703962219020564",
+    "alpha1": "0.07153451505885401613490460186452838",
+    "alpha2": "0.1359887226870219819782503878610502"
+   },
+   "argument": "0.5",
+   "expected": "0.08296610436509715496457381252025419958119"
+  },
+  {
+   "family": "Pearson6",
+   "function": "cdf",
+   "precision": "double",
+   "note": "sweep case 357: the smallest subnormal (one significant bit)",
+   "parameters": {
+    "beta": "0.6900884319474292534703962219020564",
+    "alpha1": "0.07153451505885401613490460186452838",
+    "alpha2": "0.1359887226870219819782503878610502"
+   },
+   "argument": "4.9406564584124654e-324",
+   "expected": "5.08687687413751380692197527249350909318e-24"
+  },
+  {
+   "family": "Levy",
+   "function": "quantile",
+   "precision": "double",
+   "note": "sweep cases 332, 493: p = 1 - 2^-53",
+   "parameters": {
+    "location": "0",
+    "scale": "1"
+   },
+   "argument": "0.99999999999999988897769753748434595763683319091796875",
+   "expected": "51648731939771088622523416266708.49270142"
+  },
+  {
+   "family": "Levy",
+   "function": "quantile",
+   "precision": "double",
+   "note": "sweep cases 332, 493: p = 1 - 2^-53",
+   "parameters": {
+    "location": "-8.551750136634406298562998611056902",
+    "scale": "3.029728692687071906534636062516256"
+   },
+   "argument": "0.99999999999999988897769753748434595763683319091796875",
+   "expected": "156481645098827686986139541444988.2781544"
+  },
+  {
+   "family": "NonCentralF",
+   "function": "cdf",
+   "precision": "decimal",
+   "note": "sweep case 300 (4.2e-24)",
+   "parameters": {
+    "df1": "5",
+    "df2": "1",
+    "lambda": "0.00662673"
+   },
+   "argument": "4.847399270173347900580765367106770e+21",
+   "expected": "0.9999999999890881826362576168645941514324"
+  },
+  {
+   "family": "NonCentralF",
+   "function": "cdf",
+   "precision": "double",
+   "note": "sweep case 406 (threw: more terms than the cap)",
+   "parameters": {
+    "df1": "5",
+    "df2": "19",
+    "lambda": "6654.836523066052903791454681608160"
+   },
+   "argument": "1.978451106897098e-06",
+   "expected": "1.65008864221924137588522878834368054366e-1459"
+  },
+  {
+   "family": "NonCentralF",
+   "function": "cdf",
+   "precision": "double",
+   "note": "sweep case 409 (threw: more terms than the cap)",
+   "parameters": {
+    "df1": "2",
+    "df2": "29",
+    "lambda": "6989.719153131759049997733183650116"
+   },
+   "argument": "3.096974288323475e-17",
+   "expected": "4.928428615095048443143383893049002388992e-1535"
+  },
+  {
+   "family": "NonCentralF",
+   "function": "cdf",
+   "precision": "double",
+   "note": "sweep case 421 (threw: more terms than the cap)",
+   "parameters": {
+    "df1": "7",
+    "df2": "8",
+    "lambda": "7376.665194013302482617599454480781"
+   },
+   "argument": "0.13645478518030116",
+   "expected": "3.245422275198727226251317746009060746036e-1428"
+  },
+  {
+   "family": "NonCentralF",
+   "function": "cdf",
+   "precision": "decimal",
+   "note": "chosen: x = 1 - 2e-12",
+   "parameters": {
+    "df1": "4",
+    "df2": "2",
+    "lambda": "3"
+   },
+   "argument": "2e12",
+   "expected": "0.9999999999991250000000005390624999997178"
+  },
+  {
+   "family": "Myerson",
+   "function": "cdf",
+   "precision": "decimal",
+   "note": "sweep case 382 (3.8e-24)",
+   "parameters": {
+    "low": "-4.149722955542298890313789052447800",
+    "mode": "-2.938206020790789726782321716612373",
+    "high": "3.659206499089570759784686188984751",
+    "probability": "0.5280229215561883874686617580381923"
+   },
+   "argument": "-4.422244629705663527365425073131204",
+   "expected": "9.000000000000000000000018127220642317373e-22"
+  },
+  {
+   "family": "Myerson",
+   "function": "pdf",
+   "precision": "decimal",
+   "note": "sweep case 382 (2.8e-24)",
+   "parameters": {
+    "low": "-4.149722955542298890313789052447800",
+    "mode": "-2.938206020790789726782321716612373",
+    "high": "3.659206499089570759784686188984751",
+    "probability": "0.5280229215561883874686617580381923"
+   },
+   "argument": "-4.422244629705663527365425073131204",
+   "expected": "0.00000000001354109958843321493323783306302747386429"
+  },
+  {
+   "family": "Myerson",
+   "function": "cdf",
+   "precision": "decimal",
+   "note": "sweep case 382 (3.8e-24)",
+   "parameters": {
+    "low": "-4.149722955542298890313789052447800",
+    "mode": "-2.938206020790789726782321716612373",
+    "high": "3.659206499089570759784686188984751",
+    "probability": "0.5280229215561883874686617580381923"
+   },
+   "argument": "-4.4",
+   "expected": "0.0373227303959560213795015715274085477093"
+  },
+  {
+   "family": "Myerson",
+   "function": "pdf",
+   "precision": "decimal",
+   "note": "sweep case 382 (2.8e-24)",
+   "parameters": {
+    "low": "-4.149722955542298890313789052447800",
+    "mode": "-2.938206020790789726782321716612373",
+    "high": "3.659206499089570759784686188984751",
+    "probability": "0.5280229215561883874686617580381923"
+   },
+   "argument": "-4.4",
+   "expected": "1.553837871062638570944577846443940134952"
+  },
+  {
+   "family": "Myerson",
+   "function": "cdf",
+   "precision": "decimal",
+   "note": "sweep case 382 (3.8e-24)",
+   "parameters": {
+    "low": "-4.149722955542298890313789052447800",
+    "mode": "-2.938206020790789726782321716612373",
+    "high": "3.659206499089570759784686188984751",
+    "probability": "0.5280229215561883874686617580381923"
+   },
+   "argument": "-4.0",
+   "expected": "0.2968653331678615973316869471378062393038"
+  },
+  {
+   "family": "Myerson",
+   "function": "pdf",
+   "precision": "decimal",
+   "note": "sweep case 382 (2.8e-24)",
+   "parameters": {
+    "low": "-4.149722955542298890313789052447800",
+    "mode": "-2.938206020790789726782321716612373",
+    "high": "3.659206499089570759784686188984751",
+    "probability": "0.5280229215561883874686617580381923"
+   },
+   "argument": "-4.0",
+   "expected": "0.3477966395472689779659192101676932992302"
+  }
+ ]
+}

@@ -130,6 +130,40 @@ public struct DistributionPoisson<T: Real & Sendable>: DiscreteDistribution, Sen
 		// the whole support to discover that the mass never gets there.
 		guard p < 1 else { return ceiling }
 
+		// In the upper half the question is put to the tail: `P(X > k) = P(k + 1, lambda)`, the lower regularized gamma, is
+		// compared with `1 - p`, which is exact. The sum below cannot answer it: it stops at ten deviations past the mean,
+		// where the tail is still near 1e-23 and more than `1 - 1e-25`, and even summed past that, a running total near one
+		// carries the rounding of every term (about 1e-10 relative in a 53-bit type at a rate of 1e6) and cannot tell a count
+		// short by one part in 1e15 from one that is not. Bracketing by doubling and bisecting costs a logarithmic number of
+		// evaluations, and there is no ceiling to be returned in the answer's place.
+		let half: T = T(1) / T(2)
+		if p >= half {
+			let allowed: T = 1 - p
+			// A comparison that is false for a `nan`, so a failed evaluation never reads as "reached".
+			func reaches(_ k: Int) -> Bool {
+				let counted: T = T(k)
+				let shape: T = counted + 1
+				// A count the type cannot tell from its neighbour is not evaluated: it reads as "not reached".
+				guard shape > counted else { return false }
+				return regularizedLowerIncompleteGamma(a: shape, x: lambda) <= allowed
+			}
+			// The answer may be zero itself (`P(X = 0) = exp(-lambda)` can exceed `p`); `low` below is a count known to fall short.
+			if reaches(0) { return 0 }
+			var low = 0
+			var high: Int = Swift.max(1, truncatedInteger(of: lambda) ?? 1)
+			while !reaches(high) {
+				low = high
+				// `lambda` is at most 2^53 (see `init(lambda:)`), so a working tail reaches `allowed` long before this.
+				guard high <= Int.max / 2 else { return Int.max }
+				high *= 2
+			}
+			while high - low > 1 {
+				let middle: Int = low + (high - low) / 2
+				if reaches(middle) { high = middle } else { low = middle }
+			}
+			return high
+		}
+
 		let start: Int = Self.firstCountWithRepresentableMass(lambda)
 		var cumulative: T = 0
 		for k in start...ceiling {

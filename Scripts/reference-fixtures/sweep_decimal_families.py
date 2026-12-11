@@ -402,7 +402,10 @@ def build_oracle(family, raw, in_double):
     """The oracle for a family at the printed parameters; cached by the caller."""
     if family in gen.CONTINUOUS:
         names, _, builder = gen.CONTINUOUS[family]
-        pdf, cdf, quantile = builder(tuple(NUMBER(raw[n]) for n in names))
+        parameters = tuple(NUMBER(raw[n]) for n in names)
+        pdf, cdf, quantile = builder(parameters)
+        if family == "Pearson6":
+            cdf = pearson6_upper_tail_cdf(*parameters)
         return Oracle(pdf, cdf, quantile if family in CLOSED_GENERATOR else None)
     if family in gen.DISCRETE:
         names, _, builder, _ = gen.DISCRETE[family]
@@ -420,6 +423,25 @@ def build_oracle(family, raw, in_double):
         pmf, cdf, quantile, _ = gen.TABULATED_DISCRETE[family][2](texts)
         return Oracle(pmf, cdf, quantile, None, None, True)
     return new_oracle(family, scalars(raw))
+
+
+def pearson6_upper_tail_cdf(a1, a2, b):
+    """The Pearson VI cdf with the upper tail held directly (2026-12-10).
+
+    The generator's `I_z(a1, a2)` at `z = y/(1 + y)` rounds `z` to one once `y` passes `10^dps`, and the cdf of a case
+    at `x = 1e176` came out as one where the survival is about `x^-a2`. Above the median this takes the survival
+    `I_w(a2, a1)` at `w = 1/(1 + y)`, which keeps its own relative accuracy at any `y`, and forms `1 - survival` at a
+    precision raised by the digits the survival's size takes (`a2 * log10(y)`), so the cdf keeps `DPS` digits.
+    """
+    def cdf(x):
+        y = x / b
+        if y <= 1:
+            return fast_beta_cdf(a1, a2, y / (1 + y))
+        raised = mp.dps + int(a2 * mpmath.log10(y)) + 2
+        with mpmath.workdps(raised):
+            survival = fast_beta_cdf(a2, a1, 1 / (1 + y))
+            return 1 - survival
+    return cdf
 
 
 def real(value):

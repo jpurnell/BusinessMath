@@ -162,7 +162,12 @@ public struct DistributionPert<T: Real & Sendable>: ContinuousDistribution, Send
 		guard x.isFinite else { return 0 }
 		guard max > min else { return T.nan }
 		guard x >= min, x <= max else { return 0 }
-		return beta.pdf((x - min) * inverseWidth) * inverseWidth
+		let position: T = (x - min) * inverseWidth
+		let half: T = T(1) / T(2)
+		guard position > half else { return beta.pdf(position) * inverseWidth }
+		// The distance to the upper bound from the bound itself (see ``DistributionBetaGeneralised/pdf(_:)``).
+		let gap: T = (max - x) * inverseWidth
+		return beta.pdf(position, complement: gap) * inverseWidth
 	}
 
 	/// The probability that a draw falls at or below `x`.
@@ -177,7 +182,10 @@ public struct DistributionPert<T: Real & Sendable>: ContinuousDistribution, Send
 		guard x < max else { return 1 }
 		let offset: T = x - min
 		let scaled: T = offset * inverseWidth
-		return beta.cdf(scaled)
+		let half: T = T(1) / T(2)
+		guard scaled > half else { return beta.cdf(scaled) }
+		let gap: T = (max - x) * inverseWidth
+		return beta.cdf(scaled, complement: gap)
 	}
 
 	/// The value below which a draw falls with probability `p`.

@@ -1,0 +1,429 @@
+{
+ "reference": "mpmath 1.4.1 at 120 digits (sweep_decimal_families oracle)",
+ "cases": [
+  {
+   "type": "decimal",
+   "name": "cauchy-lower-tail",
+   "family": "Cauchy",
+   "function": "cdf",
+   "parameters": {
+    "location": "358.568298884432316958211469245072",
+    "scale": "30611.9"
+   },
+   "argument": "-9.744070404869581658046985716109314e+28",
+   "value": "1.000000000000000000000000000000000093378e-25"
+  },
+  {
+   "type": "double",
+   "name": "cauchy-lower-tail",
+   "family": "Cauchy",
+   "function": "cdf",
+   "parameters": {
+    "location": "358.5682988844323",
+    "scale": "30611.9"
+   },
+   "argument": "-9.744070404869582e+28",
+   "value": "9.999999999999999891128464529656403141407e-26"
+  },
+  {
+   "type": "decimal",
+   "name": "burr12-lower-tail",
+   "family": "Burr12",
+   "function": "cdf",
+   "parameters": {
+    "location": "0.143088176074653420230748976460717",
+    "scale": "4.384535942373754775127581729852395",
+    "shape1": "4.912633061195156431126058276053465",
+    "shape2": "4.955760531151622945764027586048796"
+   },
+   "argument": "0.1431139694691365231288540462292975",
+   "value": "1.000000000000000000000000000000788634166e-25"
+  },
+  {
+   "type": "double",
+   "name": "burr12-lower-tail",
+   "family": "Burr12",
+   "function": "cdf",
+   "parameters": {
+    "location": "0.14308817607465343",
+    "scale": "4.384535942373755",
+    "shape1": "4.912633061195156",
+    "shape2": "4.955760531151623"
+   },
+   "argument": "0.14311396946913651",
+   "value": "9.999999999958843898024123953477426771702e-26"
+  },
+  {
+   "type": "decimal",
+   "name": "reciprocal-beside-min",
+   "family": "Reciprocal",
+   "function": "cdf",
+   "parameters": {
+    "min": "9.642432294744326728545355513820778",
+    "max": "9.651843029033460643846940652986957"
+   },
+   "argument": "9.642432294744326728545355521345694",
+   "value": "8.000000022929679724047239334649613181941e-25"
+  },
+  {
+   "type": "double",
+   "name": "reciprocal-beside-min",
+   "family": "Reciprocal",
+   "function": "cdf",
+   "parameters": {
+    "min": "9.642432294744326",
+    "max": "9.651843029033461"
+   },
+   "argument": "9.642432294744333",
+   "value": "0.0000000000007554027051428276413020669917423098999276"
+  },
+  {
+   "type": "decimal",
+   "name": "minextreme-lower-tail",
+   "family": "MinExtreme",
+   "function": "cdf",
+   "parameters": {
+    "location": "-0.8756958729305345060791278942992760",
+    "scale": "1.69588e-8"
+   },
+   "argument": "-0.8756962281565020329298258132463692",
+   "value": "0.0000000007999999999999999999999999989828755037057"
+  },
+  {
+   "type": "double",
+   "name": "minextreme-lower-tail",
+   "family": "MinExtreme",
+   "function": "cdf",
+   "parameters": {
+    "location": "-0.8756958729305345",
+    "scale": "1.69588e-08"
+   },
+   "argument": "-0.875696228156502",
+   "value": "0.0000000007999999998559605579516956708291376820376"
+  },
+  {
+   "type": "decimal",
+   "name": "johnsonsb-beside-max",
+   "family": "JohnsonSB",
+   "function": "pdf",
+   "parameters": {
+    "shape1": "-1.467937718252403386011039904243949",
+    "shape2": "0.07224475145479177960336805912600798",
+    "min": "1.667469049002026002584707703397925",
+    "max": "20.59566404066131250882262831563002"
+   },
+   "argument": "20.59566404066131250882262831563000",
+   "value": "450452713759816154211585250.3339483735301"
+  },
+  {
+   "type": "double",
+   "name": "johnsonsb-beside-max",
+   "family": "JohnsonSB",
+   "function": "pdf",
+   "parameters": {
+    "shape1": "-1.4679377182524034",
+    "shape2": "0.07224475145479178",
+    "min": "1.667469049002026",
+    "max": "20.595664040661312"
+   },
+   "argument": "20.595664040661298",
+   "value": "1171102918885.441277273621236705669142327"
+  },
+  {
+   "type": "decimal",
+   "name": "johnsonsb-beside-max",
+   "family": "JohnsonSB",
+   "function": "cdf",
+   "parameters": {
+    "shape1": "-1.467937718252403386011039904243949",
+    "shape2": "0.07224475145479177960336805912600798",
+    "min": "1.667469049002026002584707703397925",
+    "max": "20.59566404066131250882262831563002"
+   },
+   "argument": "20.59566404066131250882262831563000",
+   "value": "0.9999706058945848425043394996550004503322"
+  },
+  {
+   "type": "double",
+   "name": "johnsonsb-beside-max",
+   "family": "JohnsonSB",
+   "function": "cdf",
+   "parameters": {
+    "shape1": "-1.4679377182524034",
+    "shape2": "0.07224475145479178",
+    "min": "1.667469049002026",
+    "max": "20.595664040661312"
+   },
+   "argument": "20.595664040661298",
+   "value": "0.8526844525186333606490246618218070528638"
+  },
+  {
+   "type": "decimal",
+   "name": "kumaraswamy-beside-max",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "min": "3.912524869876918865573553451501914",
+    "max": "18.35949216098767805035464742905684",
+    "shape1": "0.1921753073502919829583628846090335",
+    "shape2": "0.2125377954816403010962782682196594"
+   },
+   "argument": "18.35949216098767805035464742905683",
+   "value": "1341185961828302466470455.199577583059461"
+  },
+  {
+   "type": "double",
+   "name": "kumaraswamy-beside-max",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "min": "3.912524869876919",
+    "max": "18.359492160987678",
+    "shape1": "0.19217530735029198",
+    "shape2": "0.2125377954816403"
+   },
+   "argument": "18.359492160987664",
+   "value": "6807484779.213959305226753468190939869626"
+  },
+  {
+   "type": "decimal",
+   "name": "kumaraswamy-beside-max",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "min": "3.912524869876918865573553451501914",
+    "max": "18.35949216098767805035464742905684",
+    "shape1": "0.1921753073502919829583628846090335",
+    "shape2": "0.2125377954816403010962782682196594"
+   },
+   "argument": "18.35949216098767805035464742905683",
+   "value": "0.99999993689659014346187537515538912151"
+  },
+  {
+   "type": "double",
+   "name": "kumaraswamy-beside-max",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "min": "3.912524869876919",
+    "max": "18.359492160987678",
+    "shape1": "0.19217530735029198",
+    "shape2": "0.2125377954816403"
+   },
+   "argument": "18.359492160987664",
+   "value": "0.9995448330639069075642650300024527483244"
+  },
+  {
+   "type": "decimal",
+   "name": "kumaraswamy-lower-tail-quantile",
+   "family": "Kumaraswamy",
+   "function": "quantile",
+   "parameters": {
+    "min": "-2.128560088405444548249780523119776",
+    "max": "8.792250581256810238962572685895384",
+    "shape1": "44.66815929419482577727017529984365",
+    "shape2": "81.83021454443726892410594579993725"
+   },
+   "argument": "2e-24",
+   "value": "0.7880183272520707145340019883920658556413"
+  },
+  {
+   "type": "double",
+   "name": "kumaraswamy-lower-tail-quantile",
+   "family": "Kumaraswamy",
+   "function": "quantile",
+   "parameters": {
+    "min": "-2.1285600884054445",
+    "max": "8.79225058125681",
+    "shape1": "44.66815929419482",
+    "shape2": "81.83021454443727"
+   },
+   "argument": "2e-24",
+   "value": "0.788018327252070588917608194408511626886"
+  },
+  {
+   "type": "decimal",
+   "name": "f-upper-tail",
+   "family": "F",
+   "function": "cdf",
+   "parameters": {
+    "df1": "2",
+    "df2": "1"
+   },
+   "argument": "1.388888888888888888888888888888873e+34",
+   "value": "0.999999999999999994"
+  },
+  {
+   "type": "double",
+   "name": "f-upper-tail",
+   "family": "F",
+   "function": "cdf",
+   "parameters": {
+    "df1": "2",
+    "df2": "1"
+   },
+   "argument": "1.388888888888889e+34",
+   "value": "0.9999999999999999940000000000000000719217"
+  },
+  {
+   "type": "decimal",
+   "name": "hypsecant-upper-tail-quantile",
+   "family": "HypSecant",
+   "function": "quantile",
+   "parameters": {
+    "loc": "-9.602149939825008623346604008826918",
+    "scale": "1.899826789137346344997290232799051"
+   },
+   "argument": "0.9999999999999999999999998",
+   "value": "58.63587097133091503923272396275608187753"
+  },
+  {
+   "type": "double",
+   "name": "hypsecant-upper-tail-quantile",
+   "family": "HypSecant",
+   "function": "quantile",
+   "parameters": {
+    "loc": "-9.602149939825008",
+    "scale": "1.8998267891373464"
+   },
+   "argument": "0.9999999999999999",
+   "value": "34.28363446935243080939595642645509278245"
+  },
+  {
+   "type": "decimal",
+   "name": "inversegaussian-upper-tail-quantile",
+   "family": "InverseGaussian",
+   "function": "quantile",
+   "parameters": {
+    "mu": "1.515687416993185219592471252371582",
+    "lambda": "0.8869914227644983241163243210067022"
+   },
+   "argument": "0.9999999999999999999999999",
+   "value": "261.2637744892335883838243949596030365617"
+  },
+  {
+   "type": "double",
+   "name": "inversegaussian-upper-tail-quantile",
+   "family": "InverseGaussian",
+   "function": "quantile",
+   "parameters": {
+    "mu": "1.5156874169931853",
+    "lambda": "0.8869914227644983"
+   },
+   "argument": "0.9999999999999999",
+   "value": "157.222588521659702255753903938247966684"
+  },
+  {
+   "type": "decimal",
+   "name": "betageneralised-beside-max",
+   "family": "BetaGeneralised",
+   "function": "pdf",
+   "parameters": {
+    "min": "-0.848288973175073622118349880017771",
+    "max": "15.74989790237777778939170440887559",
+    "shape1": "0.1314508566165484859317655890316670",
+    "shape2": "0.2331031891286094306286333451319658"
+   },
+   "argument": "15.74989790237777778939170440886966",
+   "value": "1179126180241195170072.096810901237584469"
+  },
+  {
+   "type": "double",
+   "name": "betageneralised-beside-max",
+   "family": "BetaGeneralised",
+   "function": "pdf",
+   "parameters": {
+    "min": "-0.8482889731750736",
+    "max": "15.749897902377779",
+    "shape1": "0.13145085661654848",
+    "shape2": "0.23310318912860942"
+   },
+   "argument": "15.749897902377771",
+   "value": "3220175093.262378310989464576602495435082"
+  },
+  {
+   "type": "decimal",
+   "name": "betageneralised-beside-max",
+   "family": "BetaGeneralised",
+   "function": "cdf",
+   "parameters": {
+    "min": "-0.848288973175073622118349880017771",
+    "max": "15.74989790237777778939170440887559",
+    "shape1": "0.1314508566165484859317655890316670",
+    "shape2": "0.2331031891286094306286333451319658"
+   },
+   "argument": "15.74989790237777778939170440886966",
+   "value": "0.9999999700037641056361157755279760917139"
+  },
+  {
+   "type": "double",
+   "name": "betageneralised-beside-max",
+   "family": "BetaGeneralised",
+   "function": "cdf",
+   "parameters": {
+    "min": "-0.8482889731750736",
+    "max": "15.749897902377779",
+    "shape1": "0.13145085661654848",
+    "shape2": "0.23310318912860942"
+   },
+   "argument": "15.749897902377771",
+   "value": "0.9999018429550901256300795070795254622272"
+  },
+  {
+   "type": "decimal",
+   "name": "pert-beside-max",
+   "family": "Pert",
+   "function": "pdf",
+   "parameters": {
+    "min": "-4.443640772218828523626027339411152",
+    "likely": "6.420698752350540013929421629593588",
+    "max": "15.06273875433164514042131750045816",
+    "lambda": "0.03621389758950680305676739068304467"
+   },
+   "argument": "15.06273875433164514042129436628171",
+   "value": "0.02195980661214423767336469823932866429862"
+  },
+  {
+   "type": "double",
+   "name": "pert-beside-max",
+   "family": "Pert",
+   "function": "pdf",
+   "parameters": {
+    "min": "-4.443640772218829",
+    "likely": "6.42069875235054",
+    "max": "15.062738754331646",
+    "lambda": "0.036213897589506806"
+   },
+   "argument": "15.062738754331638",
+   "value": "0.03004692466177616861412472173070638101016"
+  },
+  {
+   "type": "decimal",
+   "name": "betasubjective-beside-max",
+   "family": "BetaSubjective",
+   "function": "pdf",
+   "parameters": {
+    "min": "0.220350668577773019439686617945563",
+    "likely": "4.586206880055169997499136783877856",
+    "mean": "2.882427118005556630515918161593443",
+    "max": "5.428712718028825481243716897993787"
+   },
+   "argument": "5.428712718028825481243655293463835",
+   "value": "0.1148771672377259957550127725179890362196"
+  },
+  {
+   "type": "double",
+   "name": "betasubjective-beside-max",
+   "family": "BetaSubjective",
+   "function": "pdf",
+   "parameters": {
+    "min": "0.22035066857777302",
+    "likely": "4.58620688005517",
+    "mean": "2.8824271180055567",
+    "max": "5.428712718028826"
+   },
+   "argument": "5.428712718028822",
+   "value": "0.13981475896450245006796644679798594088"
+  }
+ ]
+}

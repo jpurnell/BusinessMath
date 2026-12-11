@@ -87,6 +87,11 @@ public struct DistributionGeneral<T: Real & Sendable>: ContinuousDistribution, S
 	/// Cumulative probability at each knot. First entry 0, last exactly 1.
 	@usableFromInline let cumulative: [T]
 
+	/// The probability above each knot: the area of the segments to its right, summed from the top. First entry
+	/// exactly 1, last 0. The quantile of an upper-tail probability reads this instead of `1 - cumulative`, which
+	/// subtracts a rounded running sum from one and so keeps none of a probability like `1e-25`.
+	@usableFromInline let survival: [T]
+
 	/// Creates a distribution from the shape of its density.
 	///
 	/// - Parameters:
@@ -158,11 +163,24 @@ public struct DistributionGeneral<T: Real & Sendable>: ContinuousDistribution, S
 		// `cdf` and `quantile` rely on the last entry being exactly the upper limit.
 		sums[sums.count - 1] = 1
 
+		// The same areas summed from the other end, so that a probability in the upper tail is measured from the
+		// top. The first entry is pinned for the reason the last of `sums` is.
+		var above: [T] = [T](repeating: 0, count: knotX.count)
+		var fromTop: T = 0
+		for i in stride(from: knotX.count - 1, to: 0, by: -1) {
+			let span: T = knotX[i] - knotX[i - 1]
+			let averageHeight: T = (normalised[i] + normalised[i - 1]) / 2
+			fromTop += span * averageHeight
+			above[i - 1] = fromTop
+		}
+		above[0] = 1
+
 		self.lower = lower
 		self.upper = upper
 		self.xs = knotX
 		self.densities = normalised
 		self.cumulative = sums
+		self.survival = above
 		self.inverseSpans = spanReciprocals
 	}
 
@@ -177,7 +195,11 @@ public struct DistributionGeneral<T: Real & Sendable>: ContinuousDistribution, S
 		for i in 1..<xs.count where x <= xs[i] {
 			let position: T = (x - xs[i - 1]) * inverseSpans[i - 1]
 			let rise: T = densities[i] - densities[i - 1]
-			return densities[i - 1] + position * rise
+			// Interpolate from the nearer knot. From the left knot, a density that falls to zero at the right knot is
+			// a difference of two numbers of the size of `densities[i - 1]` and keeps nothing of a value 1e-13 of that.
+			guard position > T(1) / T(2) else { return densities[i - 1] + position * rise }
+			let remaining: T = (xs[i] - x) * inverseSpans[i - 1]
+			return densities[i] - remaining * rise
 		}
 		return densities[densities.count - 1]
 	}
@@ -214,6 +236,34 @@ public struct DistributionGeneral<T: Real & Sendable>: ContinuousDistribution, S
 		guard !p.isNaN else { return T.nan } // NaN in, NaN out — no probability, so no value. ``ContinuousDistribution/quantile(_:)``
 		guard p > 0 else { return lower }
 		guard p < 1 else { return upper }
+
+		// From the median up, measure from the top: `1 - p` is exact for `p` in [1/2, 1], and `survival` is summed from
+		// the top, so a probability of `1 - 1e-25` is resolved to the digits of the type. `p - cumulative[i - 1]`
+		// below subtracts a running sum that carries an absolute error of a few units in the last place, which is all of
+		// a tail probability that small (9.4e-22 relative error in the quantile, 855 ulp in `Double` at `p = 1 - 1e-9`).
+		if p >= T(1) / T(2) {
+			let tail: T = 1 - p
+			for i in stride(from: xs.count - 1, to: 0, by: -1) where tail <= survival[i - 1] {
+				let span: T = xs[i] - xs[i - 1]
+				// Distance from the right knot `u`: the density is `densities[i] + (densities[i - 1] - densities[i])·u`.
+				let startDensity: T = densities[i]
+				let rise: T = densities[i - 1] - densities[i]
+				let target: T = (tail - survival[i]) * inverseSpans[i - 1]
+				guard target > 0 else { return xs[i] }
+				let scaledRise: T = 2 * rise
+				let curvature: T = scaledRise * target
+				let squaredDensity: T = startDensity * startDensity
+				let discriminant: T = squaredDensity + curvature
+				let root: T = Swift.max(discriminant, 0).squareRoot()
+				let denominator: T = startDensity + root
+				guard denominator > 0 else { return xs[i] }
+				let numerator: T = 2 * target
+				let u: T = numerator / denominator
+				let clamped: T = Swift.min(Swift.max(u, 0), 1)
+				return xs[i] - span * clamped
+			}
+			return lower
+		}
 
 		for i in 1..<cumulative.count where p <= cumulative[i] {
 			let needed: T = p - cumulative[i - 1]
