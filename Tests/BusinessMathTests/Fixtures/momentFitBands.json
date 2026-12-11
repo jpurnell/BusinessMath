@@ -1261,6 +1261,90 @@
    "value": "16.53351643128732096565133857705565126874"
   },
   {
+   "argument": "-29.5537276495",
+   "family": "MomentFit",
+   "function": "pdf",
+   "label": "skewness -0.04, 1e-3 above 3",
+   "member": "unbounded",
+   "parameters": {
+    "kurtosis": "3.004",
+    "mean": "10",
+    "skewness": "-0.04",
+    "standardDeviation": "4"
+   },
+   "value": "2.047140963235188131918173611871522576647e-20"
+  },
+  {
+   "argument": "-29.5537276495",
+   "family": "MomentFit",
+   "function": "cdf",
+   "label": "skewness -0.04, 1e-3 above 3",
+   "member": "unbounded",
+   "parameters": {
+    "kurtosis": "3.004",
+    "mean": "10",
+    "skewness": "-0.04",
+    "standardDeviation": "4"
+   },
+   "value": "1.000000000046898648994873089203332352649e-20"
+  },
+  {
+   "argument": "1e-20",
+   "family": "MomentFit",
+   "function": "quantile",
+   "label": "skewness -0.04, 1e-3 above 3",
+   "member": "unbounded",
+   "parameters": {
+    "kurtosis": "3.004",
+    "mean": "10",
+    "skewness": "-0.04",
+    "standardDeviation": "4"
+   },
+   "value": "-29.55372764952290934031325632354879807375"
+  },
+  {
+   "argument": "-48.692482477",
+   "family": "MomentFit",
+   "function": "pdf",
+   "label": "skewness -0.04, 1e-3 above 3",
+   "member": "unbounded",
+   "parameters": {
+    "kurtosis": "3.004",
+    "mean": "10",
+    "skewness": "-0.04",
+    "standardDeviation": "4"
+   },
+   "value": "2.740363645933091736923849889895043656864e-40"
+  },
+  {
+   "argument": "-48.692482477",
+   "family": "MomentFit",
+   "function": "cdf",
+   "label": "skewness -0.04, 1e-3 above 3",
+   "member": "unbounded",
+   "parameters": {
+    "kurtosis": "3.004",
+    "mean": "10",
+    "skewness": "-0.04",
+    "standardDeviation": "4"
+   },
+   "value": "1.000000000031358737655953025375428861883e-40"
+  },
+  {
+   "argument": "1e-40",
+   "family": "MomentFit",
+   "function": "quantile",
+   "label": "skewness -0.04, 1e-3 above 3",
+   "member": "unbounded",
+   "parameters": {
+    "kurtosis": "3.004",
+    "mean": "10",
+    "skewness": "-0.04",
+    "standardDeviation": "4"
+   },
+   "value": "-48.69248247701144327604197738678917523799"
+  },
+  {
    "argument": "-1.78962254609",
    "family": "MomentFit",
    "function": "pdf",

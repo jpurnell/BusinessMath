@@ -31,6 +31,9 @@ OUTPUT = Path(__file__).resolve().parents[2] / "Tests" / "BusinessMathTests" / "
 # (`(x - location) / scale` of a number within 1e-6 of `location` loses 1e-10 of the answer to the subtraction), which measures the
 # argument and not the fit; the existing fixture has the tails.
 PROBABILITIES = ["0.02", "0.1", "0.3", "0.5", "0.75", "0.95"]
+# Added for a negative skewness only: the mirrored fit reads the opposite end of the scale, and `1 - p` is 1 in `Double` for
+# p = 1e-20 and in `RealDecimal128` for p = 1e-40 (the sweep: 23 quantiles infinite or wrong by a factor of three).
+TAIL_PROBABILITIES = ["1e-20", "1e-40"]
 
 # (label, mean, standard deviation, skewness, kurtosis); the first is the sweep's failing set, seed 20261212, cases 340 to 349.
 # The others are chosen by the rule in the label, with the line's kurtosis computed here.
@@ -79,7 +82,7 @@ def moments(family, gamma, delta):
     """The member's mean, variance, skewness and kurtosis. The unbounded member's raw moments are closed-form sums of
     exponentials; the bounded member's central moments are `mpmath.quad` of `(W - mean)^k` against the normal density, in two
     passes (the mean first), because near the lognormal line `W` varies by about 1e-2 of itself and the raw route
-    `m4 - 4 m1 m3 + ...` loses most of the digits a 20-digit solve has."""
+    `m4 - 4 m1 m3 + ...` loses most of the digits a 30-digit solve has."""
     if family == "unbounded":
         e = lambda t: mpmath.exp(-t * gamma / delta + t * t / (2 * delta * delta))
         raw = [sum((-1) ** j * mpmath.binomial(k, j) * e(k - 2 * j) for j in range(k + 1)) / 2 ** k for k in range(1, 5)]
@@ -97,7 +100,7 @@ def moments(family, gamma, delta):
 
 
 def solve(skewness, kurtosis):
-    """The family and `(gamma, delta)`. A start is tried at 20 digits, where a quadrature costs a tenth of a second, and the
+    """The family and `(gamma, delta)`. A start is tried at 30 digits (20 left the residual at the noise floor, 1.6e-14 against a tolerance of 1e-14, for the sweep's double-precision moments), and the
     root it reaches is polished at 60 (Newton from an accurate start doubles the digits each step); the result is accepted only
     if it reproduces the moments to three quarters of the working digits (1e-45 at the 60 this script runs at)."""
     certified = mpf(10) ** -(3 * mp.dps // 4)
@@ -110,7 +113,7 @@ def solve(skewness, kurtosis):
 
     for gamma0, delta0 in shape_start(target, kurtosis, family):
         try:
-            with mp.workdps(20):
+            with mp.workdps(30):
                 rough = mpmath.findroot(residual, (gamma0, mpmath.log(delta0)), tol=mpf(10) ** -14, maxsteps=25)
             root = mpmath.findroot(residual, (rough[0], rough[1]), tol=mpf(10) ** -(5 * mp.dps // 6), maxsteps=10)
         except (ValueError, ZeroDivisionError, OverflowError):
@@ -168,7 +171,7 @@ def main():
     for label, mean, sd, skew, kurt in cases():
         parameters = {"mean": mean, "standardDeviation": sd, "skewness": skew, "kurtosis": kurt}
         family, pdf, cdf, quantile = build(mpf(mean), mpf(sd), mpf(skew), mpf(kurt))
-        for text in PROBABILITIES:
+        for text in PROBABILITIES + (TAIL_PROBABILITIES if mpf(skew) < 0 else []):
             p = mpf(text)
             x = quantile(p)
             argument = mpmath.nstr(x, 12, min_fixed=-20, max_fixed=20)

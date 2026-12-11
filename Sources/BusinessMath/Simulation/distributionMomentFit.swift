@@ -206,8 +206,10 @@ public struct DistributionMomentFit<T: Real & Sendable>: ContinuousDistribution,
 		guard p > 0, p < 1 else { return p <= 0 ? -.infinity : .infinity }
 		// Reflection swaps the tails, so the mirrored fit is read from the opposite
 		// end of the probability scale.
-		let effective: T = reflected ? 1 - p : p
-		let z: T = inverseNormalCDF(p: effective, mean: 0, stdDev: 1)
+		// `Φ⁻¹(1 − p) = −Φ⁻¹(p)`, and the right-hand side is the one that survives a small `p`: `1 − p` is `1` in the type
+		// for `p` below its epsilon (1e-16 in `Double`), where the left-hand side is infinite or, one ulp from 1, wrong by a factor of three.
+		let lower: T = inverseNormalCDF(p: p, mean: 0, stdDev: 1)
+		let z: T = reflected ? -lower : lower
 		let w: T = Self.transform(family: family, z: z, gamma: shape.gamma, delta: shape.delta)
 		let signed: T = reflected ? -w : w
 		return location + scale * signed
@@ -257,8 +259,9 @@ public struct DistributionMomentFit<T: Real & Sendable>: ContinuousDistribution,
 			let answer: T = belowSupport ? 0 : 1
 			return reflected ? 1 - answer : answer
 		}
-		let probability: T = normalCDF(x: z, mean: 0, stdDev: 1)
-		return reflected ? 1 - probability : probability
+		// `1 − Φ(z) = Φ(−z)`: the second is accurate where the first is `1 − 1`.
+		let signed: T = reflected ? -z : z
+		return normalCDF(x: signed, mean: 0, stdDev: 1)
 	}
 
 	// MARK: - Family selection
