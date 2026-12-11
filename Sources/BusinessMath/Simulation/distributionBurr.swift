@@ -101,9 +101,10 @@ public struct DistributionBurr12<T: Real & Sendable>: ContinuousDistribution, Se
 		guard x > location else { return 0 }
 		let standardised: T = (x - location) * inverseScale
 		let raised: T = T.pow(standardised, shape1)
-		let base: T = 1 + raised
-		let tail: T = T.pow(base, -shape2)
-		return 1 - tail
+		// `1 - (1 + r)^(-d)` as `-expm1(-d log1p(r))`: near the lower end the power is within rounding of one.
+		let logBase: T = T.log(onePlus: raised)
+		let exponent: T = -shape2 * logBase
+		return -T.expMinusOne(exponent)
 	}
 
 	/// The value at which the CDF equals `p`.

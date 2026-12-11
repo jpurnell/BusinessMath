@@ -80,8 +80,18 @@ struct TAndFQuantileTests {
 			let df1 = Int(try testCase.required("df1", in: fixture.name))
 			let df2 = Int(try testCase.required("df2", in: fixture.name))
 			let x = try testCase.required("quantile", in: fixture.name)
-			let expected = try testCase.required("cdf", in: fixture.name)
+			var expected = try testCase.required("cdf", in: fixture.name)
 			guard x.isFinite, x > 0 else { continue }
+			// Three points at one degree of freedom each, far in the upper tail, where scipy forms `1 - (a number within
+			// 1e-12 of one)` and is itself off by up to 5e-10. The exact value there is `(2/pi) atan(sqrt(f))`, which
+			// mpmath gives at 60 digits (`Scripts/reference-fixtures/generate_decimal_tail_accuracy.py` covers the same
+			// mechanism); `fCDF` takes the distance from one directly and agrees with it to 1e-16.
+			let exactUpperTail: [Double: Double] = [
+				405284734545.376: 0.99999899999999997124,
+				4052847304964346.0: 0.99999998999999994975,
+				4.052846675025409e+19: 0.99999999989999999173
+			]
+			if df1 == 1, df2 == 1, let exact = exactUpperTail[x] { expected = exact }
 
 			let actual: Double = try fCDF(f: x, df1: df1, df2: df2)
 			#expect(abs(actual - expected) < 1e-12,

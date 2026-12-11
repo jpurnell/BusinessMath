@@ -36,6 +36,17 @@ import Numerics
 /// is closed form. Worst relative error against mpmath on the family fixture, whose `(1, 2, 0.5, 4)` set is this row's:
 /// pdf 7.4e-10 to 2.9e-14, cdf 2.6e-11 to 1.5e-13, quantile 5.4e-11 to 3.5e-12 (`DistributionMomentFitAccuracyTests`).
 ///
+/// **Six `functions` digests moved on purpose** when the tails and the upper bound were computed without a difference near one
+/// (2026-12-10): `Burr12` (cdf as `-expm1(-d log1p(r))`), `MinExtreme` (cdf as `-expm1(-exp z)`), `InverseGaussian`,
+/// `JohnsonSB` (distance to the bound as `(max - x)/width`), `BetaGeneralised` and `BetaSubjective` (the same distance, into the
+/// beta's pdf and cdf). Each differs in the last bits of some grid values, and each is closer to mpmath at the sweep's reproducing
+/// inputs (`TailAccuracyTests`: for example Burr12 `cdf` at 1e-25 was off by 100% in `Double` and is now 3.4e-16). The draws and
+/// their digests did not move, except for **`InverseGaussian`: draws 1, 3 and 4 of the first six and the digest of 200**. Above the
+/// median the quantile bisects the survival function against the exact `1 - p` where it bisected the distribution function
+/// against `p`; `inverse_gaussian_pin_change.py` replays the six uniforms against mpmath: old 1.0, 4.5 and 3.9 units in the last
+/// place, new 3.0, 0.5 and 0.1, so two of the three moved draws are closer to the exact quantile and one (draw 1, `p = 0.93`)
+/// is two units further, the cost of the difference of two scaled normal tails that the survival function forms.
+///
 /// The values were captured from the code **before** each conversion (the commit that adds this row, with the
 /// type still `Double`-only) and are unchanged by it. A NaN counts as one value, whatever its payload.
 @Suite("Double draws and values of the converted distributions are pinned bit for bit")
@@ -217,24 +228,24 @@ struct DoubleSamplingPinTests {
 		"Cauchy": Pin(first: [0x3fb6ee8d1dda5ca0, 0x40247f71273e9533, 0x3ff8823cee8ca647, 0x4033638b8f6b7cde, 0x4005b99f46f4cda8, 0xbff97f4441ee5212], draws: 0x8f2a9a7c71a7bbbe, functions: 0x27d0302465e5f2a6),
 		"Laplace": Pin(first: [0x3f987e8d07cd52a0, 0x400bfa88f06fab95, 0x3fe8ae68554ed7dc, 0x40120b6c0b1565ac, 0x3ff6687816a4a17d, 0xbfe9d8e52951e0cc], draws: 0x906717320a194d51, functions: 0xbf85cf992dcf529a),
 		"Levy": Pin(first: [0x3ff6d6386984efc2, 0x40713694df5b4a55, 0x401680c9fb932762, 0x4090b41e64504542, 0x402e7dd33d2761ee, 0x3fd121c11fabc790], draws: 0xa3094230bb0b1fd2, functions: 0xcbdf0324e94bce0d),
-		"Burr12": Pin(first: [0x3fed3265da031c56, 0x400763072ba6d8be, 0x3ff597910532f435, 0x400c93221bc8fdb6, 0x3ffb8764064c6c18, 0x3fe367489d3605b6], draws: 0xbcf6e7f117dea9e6, functions: 0x74cb14db41a2e789),
+		"Burr12": Pin(first: [0x3fed3265da031c56, 0x400763072ba6d8be, 0x3ff597910532f435, 0x400c93221bc8fdb6, 0x3ffb8764064c6c18, 0x3fe367489d3605b6], draws: 0xbcf6e7f117dea9e6, functions: 0x78509df3f66ec97),
 		"Dagum": Pin(first: [0x3ff86c0707c09fb8, 0x401406da98022806, 0x4001249db3ba370d, 0x4019dcc0128f4542, 0x4005ce7f6fc59a7d, 0x3ff21ef1fdbb5039], draws: 0xb13f1558f6d1e421, functions: 0x5940793f8baeacc1),
 		"LogLogistic": Pin(first: [0x3fe5237b9ad0046a, 0x400e55444ef11746, 0x3ff3c4a5293e683e, 0x40144ad60287e270, 0x3ffc41d83917e2bc, 0x3fd226d80a965f84], draws: 0x51ba368d4d624aff, functions: 0xd36b9c7dae40763),
 		"Reciprocal": Pin(first: [0x3ffea3ab67e6059c, 0x402f266c773c909d, 0x401129ae90406a52, 0x40319c6a80e60f12, 0x401d14fa40bd141b, 0x3ff14d13d561a6cc], draws: 0x68655ed8e3501cdc, functions: 0x3a13337a02fbefa7),
 		"Pareto2": Pin(first: [0x3fd4d7efae23b2b4, 0x40073d96bd4650ba, 0x3fe5a54b6717896a, 0x4010940246c422e1, 0x3ff13fd8c998fa2d, 0x3fc4d21aa5650763], draws: 0x6d27754e5bff997a, functions: 0xcab8baa0d5c70896),
 		"MaxExtreme": Pin(first: [0x3fef5451a04f7620, 0x401940766fd9323f, 0x4001db94dbd16a1a, 0x401ecc4c4d4edc63, 0x400a32f9f83aa9a7, 0x3fbab1a7d8d43d58], draws: 0x38cc69724981ffa5, functions: 0x73b8d2f427d9ec45),
-		"MinExtreme": Pin(first: [0xbfe2bc85ddcb48f8, 0x4007d73e55f7d31b, 0x3fe7619eec60ff3a, 0x400b6cf05b4b5ef4, 0x3ff83c1fa752f3f2, 0xbffe6622791d3a10], draws: 0xc4ed1bb990efefd7, functions: 0x475f9274f72b5bfd),
+		"MinExtreme": Pin(first: [0xbfe2bc85ddcb48f8, 0x4007d73e55f7d31b, 0x3fe7619eec60ff3a, 0x400b6cf05b4b5ef4, 0x3ff83c1fa752f3f2, 0xbffe6622791d3a10], draws: 0xc4ed1bb990efefd7, functions: 0xd6490bdf436386),
 		"Frechet": Pin(first: [0x3fefc6df6e5ac128, 0x400ec96d854bad0e, 0x3ff74b9a3ffa2d86, 0x40146f6c249dd2af, 0x3ffec0d6d807cd34, 0x3fe71fe2fba21dce], draws: 0x6b0a3e58347d46f5, functions: 0xaeec52eb50d28132),
-		"InverseGaussian": Pin(first: [0x3ff2adfd017fe726, 0x4012945fa0d2c4aa, 0x3ffc572fbf1554dc, 0x401760f4e606a0a8, 0x400317c5d3102748, 0x3fead7a0f3e9cd42], draws: 0xb196c998898d80d3, functions: 0x98ce86494649c0ec),
-		"JohnsonSB": Pin(first: [0x400512f61e3133f6, 0x401a9cbac2cfead2, 0x400eb0472578ed54, 0x401d0082bbd80eae, 0x4012ea1b6656df8f, 0x3ffc3ddba4488118], draws: 0x7d543c50ed31cc94, functions: 0x84afce919a1e44ce),
+		"InverseGaussian": Pin(first: [0x3ff2adfd017fe726, 0x4012945fa0d2c4a8, 0x3ffc572fbf1554dc, 0x401760f4e606a0ac, 0x400317c5d310274c, 0x3fead7a0f3e9cd42], draws: 0xa5fdd69f39337a94, functions: 0x18bd2af0947fa843),
+		"JohnsonSB": Pin(first: [0x400512f61e3133f6, 0x401a9cbac2cfead2, 0x400eb0472578ed54, 0x401d0082bbd80eae, 0x4012ea1b6656df8f, 0x3ffc3ddba4488118], draws: 0x7d543c50ed31cc94, functions: 0xc8261ff8f7649552),
 		"JohnsonSU": Pin(first: [0x3fa5278afe5d9f50, 0x4007564034ec3e83, 0x3febd4ba6b46d1c6, 0x400cf719d365ce0f, 0x3ff6e7cf80f4ffcb, 0xbfe833ca6c616056], draws: 0x426c7106b85a4082, functions: 0x4bc943f755938c8),
 		"FatigueLife": Pin(first: [0x3fe233f82ab56ace, 0x4011cb94892720fe, 0x3ff5087adc0b665a, 0x40168e0d72c2ef9f, 0x400046572f7a2404, 0x3fc25237a10104c0], draws: 0x87a0992fb3df8aa, functions: 0x3578ed1dca0da619),
 		"Erf": Pin(first: [0xbfdf78df9bb9c0fb, 0x4000e2a6d7d0788d, 0x3fd2e78b3217084e, 0x4004934ce7e6820f, 0x3feb250bc5bb1f89, 0xbff2517f0cefb7b7], draws: 0xd7bdecd7f41eb245, functions: 0x20f66d943538b548),
 		"Erlang": Pin(first: [0x4011348597d44a5e, 0x40277fea3ad06ab3, 0x4018364d1f97b145, 0x402b315b0ce9c530, 0x401e22414409339a, 0x4009218b2ae88889], draws: 0xd589f202ef10e592, functions: 0x9d6bf36a03ff90c7),
 		"Pearson5": Pin(first: [0x3fe3876157464f75, 0x40013709541393bd, 0x3feb3ac745bfb132, 0x4006c408baecd236, 0x3ff1990981c10043, 0x3fde69da79956e03], draws: 0xf317a5b012a0441b, functions: 0xae0d5988f6754069),
 		"Pearson6": Pin(first: [0x3ff1a664a928d2fd, 0x4012f96496fb49a3, 0x3ffb7cc7b61f3c2d, 0x4018cc02cf1623d4, 0x4002aebe9f39afba, 0x3fe8269d157be7d8], draws: 0x4807eda8491db0af, functions: 0x92d20b61aceaefb0),
-		"BetaGeneralised": Pin(first: [0x4000b6367118334a, 0x4018e4d9b2349cc4, 0x400ab9ddd6e93706, 0x401b4bd7babeccce, 0x40110beebb2639d8, 0x3ff2e2c16e3aed46], draws: 0xf5ea08adcb325752, functions: 0xe308895b4306aec5),
-		"BetaSubjective": Pin(first: [0x40041ae413b4604a, 0x401c095b6501c808, 0x400fb5fe7cca459c, 0x401e3bd78a53dcf6, 0x4013f8a2752488aa, 0x3ff70b04fa0b833c], draws: 0xe54120a32096a007, functions: 0xdb7c230c7de783)
+		"BetaGeneralised": Pin(first: [0x4000b6367118334a, 0x4018e4d9b2349cc4, 0x400ab9ddd6e93706, 0x401b4bd7babeccce, 0x40110beebb2639d8, 0x3ff2e2c16e3aed46], draws: 0xf5ea08adcb325752, functions: 0x383dd9c91bfd92e3),
+		"BetaSubjective": Pin(first: [0x40041ae413b4604a, 0x401c095b6501c808, 0x400fb5fe7cca459c, 0x401e3bd78a53dcf6, 0x4013f8a2752488aa, 0x3ff70b04fa0b833c], draws: 0xe54120a32096a007, functions: 0xfe410005a412ae4e)
 	]
 	static let sampledAndCountingRecorded: [String: Pin] = [
 		"ChiSquaredWhole": Pin(first: [0x3fff7720dac3dbea, 0x402b38017434f027, 0x4020be1e4ceb414d, 0x40161d53bffb3c6e, 0x400634a96aff18cc, 0x400a9238b6200e58], draws: 0x1fc745586d155a7c, functions: 0xa02794ad76713660),

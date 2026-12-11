@@ -87,6 +87,15 @@ public struct DistributionCauchy<T: Real & Sendable>: ContinuousDistribution, Se
 	public func cdf(_ x: T) -> T {
 		guard !x.isNaN else { return T.nan } // NaN in, NaN out — no point on the line, so no probability. ``ContinuousDistribution/cdf(_:)``
 		let standardised: T = (x - location) * inverseScale
+		let negativeOne: T = -1
+		if standardised < negativeOne {
+			// `1/2 + atan(z)/pi` is `1/2 - (pi/2 - atan(1/|z|))/pi` for `z` below minus one, a difference of two numbers
+			// near one half that is a probability of 1e-25 far out: it kept nine digits of thirty-four. The angle's
+			// complement, `atan(1/|z|)`, is the small quantity itself.
+			let reciprocal: T = -1 / standardised
+			let tailAngle: T = T.atan(reciprocal)
+			return tailAngle * inversePi
+		}
 		let angle: T = T.atan(standardised)
 		let scaledAngle: T = angle * inversePi
 		let half: T = T(1) / T(2)

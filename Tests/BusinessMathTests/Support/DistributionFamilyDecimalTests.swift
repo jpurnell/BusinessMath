@@ -343,7 +343,7 @@ enum DistributionFamilyDecimal {
 		("Frechet", "quantile", "1e-32"),
 		("InverseGaussian", "pdf", "1e-32"),
 		("InverseGaussian", "cdf", "1e-32"),
-		("InverseGaussian", "quantile", "1e-29"),
+		("InverseGaussian", "quantile", "1e-31"),
 		("JohnsonSB", "pdf", "1e-32"),
 		("JohnsonSB", "cdf", "1e-32"),
 		("JohnsonSB", "quantile", "1e-32"),

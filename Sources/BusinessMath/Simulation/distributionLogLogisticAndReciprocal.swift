@@ -194,7 +194,12 @@ public struct DistributionReciprocal<T: Real & Sendable>: ContinuousDistribution
 		guard !x.isNaN else { return T.nan } // NaN in, NaN out — no point on the line, so no probability. ``ContinuousDistribution/cdf(_:)``
 		guard x > min else { return 0 }
 		guard x < max else { return 1 }
-		let position: T = T.log(x * inverseMin)
+		// Within a factor of two of the lower bound `x/min` is within rounding of one in the digits that matter and its
+		// logarithm is lost; `log1p((x - min)/min)` takes the gap from the subtraction, which is exact there.
+		let ratio: T = x * inverseMin
+		let two: T = 2
+		let gap: T = (x - min) * inverseMin
+		let position: T = ratio < two ? T.log(onePlus: gap) : T.log(ratio)
 		return position * inverseLogRange
 	}
 

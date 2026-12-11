@@ -108,21 +108,27 @@ public struct DistributionKumaraswamy<T: Real & Sendable>: ContinuousDistributio
 		guard shape1 > 0, shape2 > 0, max > min else { return T.nan }
 		guard x >= min, x <= max else { return 0 }
 		let z: T = (x - min) * inverseWidth
+		// The distance to the upper bound, taken from the bound itself: `1 - z` rounds away a gap of 1e-30 in 34 digits.
+		let gap: T = (max - x) * inverseWidth
 		if z <= 0 {
 			return shape1 < 1 ? T.infinity
 				: (shape1.isEqual(to: 1) ? shape2 * inverseWidth : 0)
 		}
-		if z >= 1 {
+		if gap <= 0 {
 			return shape2 < 1 ? T.infinity
 				: (shape2.isEqual(to: 1) ? shape1 * inverseWidth : 0)
 		}
-		let inner = 1 - T.pow(z, shape1)
+		let half: T = T(1) / T(2)
+		let logZ: T = z <= half ? T.log(z) : T.log(onePlus: -gap)
+		// `1 - z^a` as `-expm1(a ln z)`: with `z` near one, or `a` small, the power is within rounding of one.
+		let exponent: T = shape1 * logZ
+		let inner: T = -T.expMinusOne(exponent)
 		guard inner > 0 else { return 0 }
-		// Summed left to right, as the `Double` version always was, so a `Double`
-		// Kumaraswamy returns the same bits it did before the type was generic.
+		let logInner: T = logOneMinusExp(exponent)
+		// Summed left to right, as the `Double` version always was.
 		let shapeLogs: T = T.log(shape1) + T.log(shape2)
-		let firstTerm: T = (shape1 - 1) * T.log(z)
-		let secondTerm: T = (shape2 - 1) * T.log(inner)
+		let firstTerm: T = (shape1 - 1) * logZ
+		let secondTerm: T = (shape2 - 1) * logInner
 		let withFirst: T = shapeLogs + firstTerm
 		let logDensity: T = withFirst + secondTerm
 		return T.exp(logDensity) * inverseWidth
@@ -135,8 +141,14 @@ public struct DistributionKumaraswamy<T: Real & Sendable>: ContinuousDistributio
 		guard x > min else { return 0 }
 		guard x < max else { return 1 }
 		let z: T = (x - min) * inverseWidth
-		let inner: T = 1 - T.pow(z, shape1)
-		return 1 - T.pow(inner, shape2)
+		let gap: T = (max - x) * inverseWidth
+		// `F = 1 - (1 - z^a)^b` is `-expm1(b ln(1 - z^a))`: the subtraction `1 - (near 1)` is where the lower tail was lost,
+		// and `1 - z` is taken from the bound for the upper one.
+		let half: T = T(1) / T(2)
+		let logZ: T = z <= half ? T.log(z) : T.log(onePlus: -gap)
+		let exponent: T = shape1 * logZ
+		let logInner: T = logOneMinusExp(exponent)
+		return -T.expMinusOne(shape2 * logInner)
 	}
 
 	/// The value at which the CDF equals `p`.
@@ -149,9 +161,13 @@ public struct DistributionKumaraswamy<T: Real & Sendable>: ContinuousDistributio
 		guard !p.isNaN else { return T.nan } // NaN in, NaN out — no probability, so no value. ``ContinuousDistribution/quantile(_:)``
 		guard p > 0 else { return min }
 		guard p < 1 else { return max }
-		let complement: T = 1 - p
-		let root: T = T.pow(complement, inverseShape2)
-		let z: T = T.pow(1 - root, inverseShape1)
+		// `(1 - root)` is `-expm1(ln(1 - p)/b)`: for a small `p` the root is within rounding of one. `ln(1 - p)` is `log1p(-p)`
+		// below the median and `log` of the exact complement above it.
+		let half: T = T(1) / T(2)
+		let logComplement: T = p < half ? T.log(onePlus: -p) : T.log(1 - p)
+		let rootExponent: T = logComplement * inverseShape2
+		let logOneMinusRoot: T = logOneMinusExp(rootExponent)
+		let z: T = T.exp(logOneMinusRoot * inverseShape1)
 		return min + width * z
 	}
 }

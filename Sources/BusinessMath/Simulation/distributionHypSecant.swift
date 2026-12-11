@@ -140,6 +140,15 @@ public struct DistributionHypSecant<T: Real & Sendable>: ContinuousDistribution,
 		guard !p.isNaN else { return T.nan } // NaN in, NaN out — no probability, so no value. ``ContinuousDistribution/quantile(_:)``
 		guard p > 0 else { return -.infinity }
 		guard p < 1 else { return .infinity }
+		// `tan(pi p / 2)` for `p` near one sits beside the pole and loses the answer. `tan(pi/2 - t) = 1/tan t`, so above the
+		// median the quantile is the mirror image taken at the exact complement `1 - p`.
+		let half: T = T(1) / T(2)
+		if p > half {
+			let mirrored: T = (1 - p) * piOverTwo
+			let mirroredTangent: T = T.tan(mirrored)
+			let mirroredStandard: T = T.log(mirroredTangent)
+			return loc - spread * mirroredStandard
+		}
 		let angle: T = p * piOverTwo
 		let tangent: T = T.tan(angle)
 		let standardised: T = T.log(tangent)
