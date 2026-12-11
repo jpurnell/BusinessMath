@@ -125,31 +125,42 @@ enum MomentFitTimes {
 
 	/// Fits one set and applies the termination test's assertions; returns the status line.
 	static func check<T: Real & Sendable>(_ type: T.Type, skewness: T, kurtosis: T, mustFit: Bool) -> String {
-		do {
-			let fit = try DistributionMomentFit<T>(mean: 1, standardDeviation: 2, skewness: skewness, kurtosis: kurtosis)
-			guard fit.family != .normal else { return "fitted" }
-			let member = DistributionMomentFit<T>.standardisedMoments(family: fit.family, gamma: fit.shape.gamma, delta: fit.shape.delta)
-			let wantedSkewness: T = skewness < 0 ? -skewness : skewness
-			let skewDifference: T = member.skewness - wantedSkewness
-			let skewGap: T = skewDifference < 0 ? -skewDifference : skewDifference
-			let kurtDifference: T = member.kurtosis - kurtosis
-			let kurtGap: T = kurtDifference < 0 ? -kurtDifference : kurtDifference
-			let tolerance: T = T(1) / T(100_000_000)
-			guard skewGap < tolerance else { return "VIOLATION the fit's skewness is \(member.skewness)" }
-			guard kurtGap < tolerance else { return "VIOLATION the fit's kurtosis is \(member.kurtosis)" }
-			return "fitted"
-		} catch let error as MomentFitError {
-			let boundary: T = skewness * skewness + 1
-			switch error {
-			case .impossibleMoments:
-				return kurtosis <= boundary ? "refused impossibleMoments" : "VIOLATION refused as impossible above the boundary"
-			case .didNotConverge:
-				return mustFit ? "VIOLATION the shape solve did not converge" : "refused didNotConverge"
-			default:
-				return "VIOLATION unexpected error \(error)"
-			}
-		} catch {
-			return "VIOLATION unexpected error \(error)"
+		let outcome = Result { try DistributionMomentFit<T>(mean: 1, standardDeviation: 2, skewness: skewness, kurtosis: kurtosis) }
+		switch outcome {
+		case .success(let fit):
+			return verify(fit, skewness: skewness, kurtosis: kurtosis)
+		case .failure(let error):
+			return classify(error, skewness: skewness, kurtosis: kurtosis, mustFit: mustFit)
+		}
+	}
+
+	/// `fitted`, or a violation if the fit's member does not reproduce the requested skewness and kurtosis to 1e-8.
+	static func verify<T: Real & Sendable>(_ fit: DistributionMomentFit<T>, skewness: T, kurtosis: T) -> String {
+		guard fit.family != .normal else { return "fitted" }
+		let member = DistributionMomentFit<T>.standardisedMoments(family: fit.family, gamma: fit.shape.gamma, delta: fit.shape.delta)
+		let wantedSkewness: T = skewness < 0 ? -skewness : skewness
+		let skewDifference: T = member.skewness - wantedSkewness
+		let skewGap: T = skewDifference < 0 ? -skewDifference : skewDifference
+		let kurtDifference: T = member.kurtosis - kurtosis
+		let kurtGap: T = kurtDifference < 0 ? -kurtDifference : kurtDifference
+		let tolerance: T = T(1) / T(100_000_000)
+		guard skewGap < tolerance else { return "VIOLATION the fit's skewness is \(member.skewness)" }
+		guard kurtGap < tolerance else { return "VIOLATION the fit's kurtosis is \(member.kurtosis)" }
+		return "fitted"
+	}
+
+	/// The status of a refusal: allowed only as `impossibleMoments` at or below `skewness^2 + 1`, or as `didNotConverge` where
+	/// a fit is not required; any other error is a violation and is named in the status line.
+	static func classify<T: Real & Sendable>(_ error: any Error, skewness: T, kurtosis: T, mustFit: Bool) -> String {
+		guard let known = error as? MomentFitError else { return "VIOLATION unexpected error \(error)" }
+		let boundary: T = skewness * skewness + 1
+		switch known {
+		case .impossibleMoments:
+			return kurtosis <= boundary ? "refused impossibleMoments" : "VIOLATION refused as impossible above the boundary"
+		case .didNotConverge:
+			return mustFit ? "VIOLATION the shape solve did not converge" : "refused didNotConverge"
+		default:
+			return "VIOLATION unexpected error \(known)"
 		}
 	}
 }
