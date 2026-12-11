@@ -11,11 +11,13 @@ import Testing
 /// The ceilings are measured, and the second test fails if one is more than two decades above what is measured. Before the shape
 /// solve stopped at residuals of `1e-10`, integrated the bounded member by Simpson's rule and took the density as a central
 /// difference of the cdf, the worst errors here were
-/// **7.4e-10** (pdf), **2.6e-11** (cdf) and **5.4e-11** (quantile).
+/// **7.4e-10** (pdf), **2.6e-11** (cdf) and **5.4e-11** (quantile). The unbounded and lognormal members' moments are now Johnson's
+/// closed-form central moments (no cancellation) and the bounded member's variate is centred through `sinh/cosh` differences, which took the
+/// cdf from 6.7e-14 to 3.1e-15 on this fixture (its ceiling is 1e-13).
 @Suite("Moment fit in Double against a 40-digit reference")
 struct DistributionMomentFitAccuracyTests {
 
-	static let ceilings: [(function: String, relative: Double)] = [("pdf", 1e-13), ("cdf", 1e-12), ("quantile", 1e-11)]
+	static let ceilings: [(function: String, relative: Double)] = [("pdf", 1e-13), ("cdf", 1e-13), ("quantile", 1e-11)]
 
 	static func fit(_ p: [String: String]) -> DistributionMomentFit<Double>? {
 		guard let mean = p["mean"].flatMap({ Double($0) }), let deviation = p["standardDeviation"].flatMap({ Double($0) }),

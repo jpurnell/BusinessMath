@@ -374,7 +374,7 @@ public struct DistributionMomentFit<T: Real & Sendable>: ContinuousDistribution,
 		case .normal:
 			return (mean: 0, variance: 1, skewness: 0, kurtosis: 3)
 		case .unbounded, .lognormal:
-			return centralise(exponentialRawMoments(family: family, gamma: gamma, delta: delta))
+			return exponentialCentralMoments(family: family, gamma: gamma, delta: delta)
 		case .bounded:
 			return boundedMoments(gamma: gamma, delta: delta)
 		}
@@ -463,34 +463,53 @@ public struct DistributionMomentFit<T: Real & Sendable>: ContinuousDistribution,
 		// as "abandon this start", as it does for a member whose moments overflow.
 		let nodeLimit = 50_000
 		guard step > 0, let halfCount = truncatedInteger(of: reach / step), halfCount <= nodeLimit else { return invalid }
-		// The nodes, with the density and the variate at each: the second pass reuses them.
+		// The nodes, with the density and the variate's offset from its value at `z = 0` at each: the second pass reuses them.
+		// The offset is `σ(a) − σ(b) = sinh((a − b)/2) / (2 cosh(a/2) cosh(b/2))` for the logistic `σ`, with `a − b = z/δ` exactly,
+		// so a narrow member (`δ` large, whose variate varies by about `1/δ` of itself) keeps its relative precision: subtracting
+		// `σ(a)` from `σ(b)` in the type would leave `ulp · δ` of it, and the fourth power of that is what the kurtosis is made of.
+		let reference: T = -gamma / delta
+		let base: T = 1 / (1 + T.exp(-reference))
+		let referenceCosh: T = T.cosh(reference / 2)
 		var densities: [T] = []
-		var variates: [T] = []
+		var offsets: [T] = []
 		densities.reserveCapacity(2 * halfCount + 3)
-		variates.reserveCapacity(2 * halfCount + 3)
+		offsets.reserveCapacity(2 * halfCount + 3)
 		for index in -(halfCount + 1)...(halfCount + 1) {
 			let z: T = T(index) * step
 			densities.append(normalPDF(x: z, mean: 0, stdDev: 1))
-			variates.append(transform(family: .bounded, z: z, gamma: gamma, delta: delta))
+			let argument: T = (z - gamma) / delta
+			let halfArgument: T = argument / 2
+			let halfSpan: T = z / (2 * delta)
+			let numerator: T = T.sinh(halfSpan)
+			let product: T = T.cosh(halfArgument) * referenceCosh
+			let denominator: T = 2 * product
+			if numerator.isFinite, denominator.isFinite, denominator > 0 {
+				offsets.append(numerator / denominator)
+			} else {
+				// A logistic this far into its tail is `0` or `1` to the type and the direct difference is exact there.
+				let direct: T = 1 / (1 + T.exp(-argument))
+				offsets.append(direct - base)
+			}
 		}
 		var weightedSum: T = 0
 		var weights: T = 0
 		for index in 0..<densities.count {
-			weightedSum += densities[index] * variates[index]
+			weightedSum += densities[index] * offsets[index]
 			weights += densities[index]
 		}
 		// The weights sum to one up to the quadrature's error; dividing by them makes the moments those of a
 		// probability distribution to the last digit.
 		guard weights > 0 else { return invalid }
-		let mean: T = weightedSum / weights
+		let meanOffset: T = weightedSum / weights
+		let mean: T = base + meanOffset
 		var second: T = 0
 		var third: T = 0
 		var fourth: T = 0
 		for index in 0..<densities.count {
-			let offset: T = variates[index] - mean
-			let squared: T = offset * offset
+			let centred: T = offsets[index] - meanOffset
+			let squared: T = centred * centred
 			second += densities[index] * squared
-			third += densities[index] * squared * offset
+			third += densities[index] * squared * centred
 			fourth += densities[index] * squared * squared
 		}
 		let variance: T = second / weights
@@ -504,32 +523,79 @@ public struct DistributionMomentFit<T: Real & Sendable>: ContinuousDistribution,
 		return (mean, variance, skewness, kurtosis)
 	}
 
-	/// Central moments from raw ones, then standardised.
-	static func centralise(_ raw: [T]) -> (mean: T, variance: T, skewness: T, kurtosis: T) {
-		let m1 = raw[1], m2 = raw[2], m3 = raw[3], m4 = raw[4]
-		let variance: T = m2 - m1 * m1
-		guard variance > 0 else { return (m1, 0, 0, 3) }
-
-		let thirdA: T = m3 - 3 * m1 * m2
-		let thirdB: T = 2 * m1 * m1 * m1
-		let third: T = thirdA + thirdB
-
-		let fourthA: T = m4 - 4 * m1 * m3
-		let fourthB: T = 6 * m1 * m1 * m2
-		let squaredMean: T = m1 * m1
-		let fourthC: T = 3 * squaredMean * squaredMean
-		let fourth: T = fourthA + fourthB - fourthC
-
-		// `variance > 0` is guarded at the top of this function, so both powers of it
-		// are strictly positive.
+	/// The mean, variance, skewness and kurtosis of the unbounded and lognormal members, in closed form and without cancellation.
+	///
+	/// With `ω = e^{1/δ²}` and `Ω = γ/δ`, Johnson's (1949) central moments of `W = sinh((z − γ)/δ)` are
+	///
+	/// - mean `−√ω sinh Ω`,
+	/// - variance `(ω − 1)(ω cosh 2Ω + 1) / 2`,
+	/// - third `−√ω (ω − 1)² [ω(ω + 2) sinh 3Ω + 3 sinh Ω] / 4`,
+	/// - fourth `(ω − 1)² [ω²(ω⁴ + 2ω³ + 3ω² − 3) cosh 4Ω + 4ω²(ω + 2) cosh 2Ω + 3(2ω + 1)] / 8`,
+	///
+	/// and the lognormal member (`W = e^{(z − γ)/δ}`) has mean `√ω e^{−Ω}`, variance `ω(ω − 1) e^{−2Ω}`, skewness `(ω + 2)√(ω − 1)` and
+	/// kurtosis `ω⁴ + 2ω³ + 3ω² − 3`. **Why not the raw moments of ``exponentialRawMoments(family:gamma:delta:)``
+	/// centred afterwards:** that route subtracts terms of the size of `m₁⁴` to leave a `μ₄` smaller by `(σ/m₁)⁴`, which near the
+	/// lognormal line (`δ` large, `γ` large and negative) is five or more digits. The 40-digit mpmath value of the raw route
+	/// disagrees with these formulas by `1e-36` in the kurtosis at `δ = 6.7`, `γ = −22`, and in `Double` the residual
+	/// carried noise of `1e-12`, the size of the stopping tolerance, so a Newton step from a start next to the solution
+	/// took the finite-difference Jacobian's noise for slope and walked away from it. Here `ω − 1` is `expm1(1/δ²)`, every
+	/// factor is a product, and every sum has terms of one sign (`Ω` and `γ` agree in sign), so nothing cancels.
+	///
+	/// - Returns: The moments, or `nan`s where `delta` is not positive or a power overflows.
+	static func exponentialCentralMoments(family: JohnsonFamily, gamma: T, delta: T)
+	-> (mean: T, variance: T, skewness: T, kurtosis: T) {
+		let invalid: (mean: T, variance: T, skewness: T, kurtosis: T) = (T.nan, T.nan, T.nan, T.nan)
+		guard delta > 0, delta.isFinite, gamma.isFinite else { return invalid }
+		let reciprocal: T = 1 / delta
+		let exponent: T = reciprocal * reciprocal
+		let excess: T = T.expMinusOne(exponent)
+		let omega: T = excess + 1
+		let root: T = omega.squareRoot()
+		let omegaSquared: T = omega * omega
+		let omegaCubed: T = omegaSquared * omega
+		// The kurtosis of the lognormal with this `ω`: `ω⁴ + 2ω³ + 3ω² − 3`, and `ω(ω + 2)` etc. below are built from the same powers.
+		let lineA: T = omegaSquared * omegaSquared + 2 * omegaCubed
+		let lineB: T = 3 * omegaSquared - 3
+		let line: T = lineA + lineB
+		let capital: T = gamma * reciprocal
+		if family == .lognormal {
+			// `W = e^{(z − γ)/δ}`: the shape is unchanged by `γ` (a positive factor `e^{−γ/δ}`), the mean and spread are not.
+			let factor: T = T.exp(-capital)
+			let baseVariance: T = omega * excess
+			let variance: T = baseVariance * factor * factor
+			let mean: T = root * factor
+			let spread: T = excess.squareRoot()
+			let skewness: T = (omega + 2) * spread
+			guard variance > 0, variance.isFinite, skewness.isFinite, line.isFinite else { return invalid }
+			return (mean: mean, variance: variance, skewness: skewness, kurtosis: line)
+		}
+		let double: T = 2 * capital
+		let triple: T = 3 * capital
+		let quadruple: T = 4 * capital
+		let coshDouble: T = T.cosh(double)
+		let varianceFactor: T = omega * coshDouble + 1
+		let variance: T = excess * varianceFactor / 2
+		let mean: T = -root * T.sinh(capital)
+		let excessSquared: T = excess * excess
+		let shifted: T = omega + 2
+		let thirdLeading: T = omega * shifted * T.sinh(triple)
+		let thirdBracket: T = thirdLeading + 3 * T.sinh(capital)
+		let thirdScale: T = root * excessSquared / 4
+		let third: T = -thirdScale * thirdBracket
+		let fourthLeading: T = omegaSquared * line * T.cosh(quadruple)
+		let fourthFactor: T = omegaSquared * shifted
+		let fourthMiddle: T = 4 * fourthFactor * coshDouble
+		let fourthTail: T = 3 * (2 * omega + 1)
+		let fourthBracket: T = fourthLeading + fourthMiddle + fourthTail
+		let fourth: T = excessSquared * fourthBracket / 8
+		guard variance > 0, variance.isFinite else { return invalid }
 		let sigma: T = variance.squareRoot()
 		let cubedSigma: T = variance * sigma
 		let fourthSigma: T = variance * variance
-		guard cubedSigma > 0, fourthSigma > 0 else { return (m1, variance, 0, 3) }
-		let standardisedThird: T = third / cubedSigma
-		let standardisedFourth: T = fourth / fourthSigma
-		return (mean: m1, variance: variance,
-				skewness: standardisedThird, kurtosis: standardisedFourth)
+		guard cubedSigma > 0, fourthSigma > 0 else { return invalid }
+		let skewness: T = third / cubedSigma
+		let kurtosis: T = fourth / fourthSigma
+		return (mean: mean, variance: variance, skewness: skewness, kurtosis: kurtosis)
 	}
 
 	static func binomial(_ n: Int, _ k: Int) -> Int {
@@ -577,7 +643,60 @@ public struct DistributionMomentFit<T: Real & Sendable>: ContinuousDistribution,
 				}
 			}
 		}
+
+		// Near the normal and near the lognormal line the member's `delta` is large (about 91 for a skewness of 0.033 and a
+		// kurtosis 3e-5 above the line; it grows without bound as the moments approach the normal), which no start above
+		// reaches: they stop at `delta = 4`. These are tried only after the grid above has failed, so a set that the grid
+		// solved is solved exactly as before.
+		for start in Self.nearNormalStarts(family: family, skewness: skewness, kurtosis: kurtosis) {
+			if let solved = newtonShapeSolve(
+				family: family, skewness: skewness, kurtosis: kurtosis,
+				gammaStart: start.gamma, deltaStart: start.delta) {
+				return solved
+			}
+		}
 		throw MomentFitError.didNotConverge
+	}
+
+	/// Starting positions for moments close to the normal or to the lognormal line, where `delta` is large.
+	///
+	/// Two constructions, both read off the member's own expansions rather than searched for.
+	///
+	/// - **Near the normal.** For `W = sinh(z/δ)` the kurtosis is `3 + 4/δ² + O(δ⁻⁴)` and for the logistic
+	///   `W = 1/(1 + e^{-(z-γ)/δ})` at `γ = 0` it is `3 − 2/δ² + O(δ⁻⁴)`, so a kurtosis `e` away from three puts `δ` at about
+	///   `2/√e` (unbounded) or `√(2/e)` (bounded). With `γ` at zero, and at `±δ` and `±δ/2` for a skewed target.
+	/// - **Near the lognormal line.** The member is that lognormal, `δ = 1/√(ln ω)` with `ω` the root of
+	///   `(ω + 2)²(ω − 1) = skewness²`, displaced along `γ`: `γ = −mδ` for the unbounded member and `+mδ` for the bounded
+	///   one, the member then differing from the lognormal by a term that falls off exponentially in `m`. The solution sits at
+	///   `m = 2.06` for an unbounded member 3e-5 above the line and near 6 for a bounded one 2e-5 below it, and a start much
+	///   past the solution makes the Jacobian nearly singular, so the ladder is wide and each rung is an independent try.
+	///
+	/// A start that is not finite or not positive is left out, so a target whose expansion has no real `δ` contributes none.
+	static func nearNormalStarts(family: JohnsonFamily, skewness: T, kurtosis: T) -> [(gamma: T, delta: T)] {
+		var starts: [(gamma: T, delta: T)] = []
+		let three: T = 3
+		let excess: T = abs(kurtosis - three)
+		if excess > 0 {
+			let root: T = excess.squareRoot()
+			let estimate: T = family == .unbounded ? 2 / root : (2 / excess).squareRoot()
+			if estimate.isFinite, estimate > 0 {
+				let half: T = estimate / 2
+				let sign: T = family == .unbounded ? -1 : 1
+				starts.append((gamma: 0, delta: estimate))
+				starts.append((gamma: 0, delta: half))
+				starts.append((gamma: 0, delta: estimate * 2))
+				starts.append((gamma: sign * estimate, delta: estimate))
+				starts.append((gamma: sign * half, delta: estimate))
+			}
+		}
+		guard skewness > 0, let lognormal = try? lognormalShape(skewness: skewness) else { return starts }
+		let sign: T = family == .unbounded ? -1 : 1
+		let ladder: [T] = [1, 2, 3, 4, 5, 6, 8, 10, 12, 16, 20]
+		for multiple in ladder {
+			let displacement: T = sign * multiple * lognormal.delta
+			starts.append((gamma: displacement, delta: lognormal.delta))
+		}
+		return starts
 	}
 
 	/// The lognormal member's shape, which skewness alone fixes.
