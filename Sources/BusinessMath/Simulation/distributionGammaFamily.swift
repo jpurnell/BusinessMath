@@ -293,8 +293,15 @@ public struct DistributionPearson6<T: Real & Sendable>: ContinuousDistribution, 
 		let denominator: T = 1 + y
 		guard denominator > 0 else { return 0 }
 		let mapped: T = y / denominator
+		// Above the median `mapped` is within rounding of one and cannot say how far: for `y` beyond `1/epsilon` it is
+		// exactly one, and the cdf came back as 1 where the survival is `y^-α₂` (a relative error of 4e-6 in `RealDecimal128`
+		// at the far points of the seeded sweep). The distance from one is `1/(1 + y)`, formed without a subtraction, and
+		// the incomplete beta takes it beside `mapped`, as `fCDF` does.
+		let half: T = T(1) / T(2)
 		do {
-			return try regularizedIncompleteBeta(x: mapped, a: alpha1, b: alpha2)
+			guard mapped > half else { return try regularizedIncompleteBeta(x: mapped, a: alpha1, b: alpha2) }
+			let distance: T = 1 / denominator
+			return DistributionBeta(alpha: alpha1, beta: alpha2).cdf(mapped, complement: distance)
 		} catch { // logging: unreachable — mapped lies in (0,1) and both shapes are positive
 			return .nan
 		}

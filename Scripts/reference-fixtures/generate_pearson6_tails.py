@@ -90,6 +90,34 @@ def quantile(a1, a2, beta, p):
     return beta * z / (1 - z)
 
 
+# Upper-tail cdf cases (2026-12-10): (note, beta, alpha1, alpha2, [x]). Small shapes in [0.05, 0.3) and shapes near one,
+# x from 1e3 up to 1e170. A case is kept only where the survival 1 - cdf is at least 1e-15, so that it is
+# representable in `Double` and keeps digits in decimal; that rule drops (x, alpha2) pairs with x**-alpha2 < 1e-15
+# (for alpha2 = 0.3 that is every x above 1e50), so the long arguments appear only with the smallest shapes.
+CDF_CASES = [
+    ("shapes of sweep case 301", "3.317141163301433190140868160101852", "0.1935780754665667793190669930609593",
+     "0.05151083130548765222401481286829040", ["1e3", "1e10", "1e20", "1e40", "1e100", "1e170"]),
+    ("shapes of sweep case 303", "0.8742422698702630552962372130430086", "0.07318119830026883801151898857229790",
+     "0.1849184740053866832090998631150661", ["1e3", "1e10", "1e20", "1e40", "1e80"]),
+    ("shapes of sweep case 304", "1.022330713481919445348866511978110", "0.06616084926898694720863083651932710",
+     "0.1645520776875655201324695894462619", ["1e3", "1e12", "1e30", "1e60"]),
+    ("shapes of sweep case 219 (near one)", "4.727185121937204679054700088836757", "0.8977727163537364140963524057601752",
+     "0.8909423739103552096392626638956416", ["1e3", "1e8", "1e12", "1e16"]),
+]
+
+
+def cdf_and_survival(a1, a2, beta, x):
+    """(cdf, survival) of the beta prime at x. The survival is the beta integral up to `w = 1/(1+y)` with the shapes
+    swapped, held directly; `y` is formed at a precision that grows with the size of `x`, so `w` keeps 120 digits."""
+    digits = 120 + max(0, int(mpmath.floor(mpmath.log10(x))))
+    with mpmath.workdps(digits):
+        y = x / beta
+        w = 1 / (1 + y)
+        survival = regularized_beta(w, a2, a1)
+        cdf = 1 - survival
+    return cdf, survival
+
+
 def forty(value):
     return mpmath.nstr(value, 40, min_fixed=-20, max_fixed=40)
 
@@ -109,10 +137,19 @@ def main():
                 continue
             cases.append({"note": note, "precision": precision, "beta": beta, "alpha1": a1, "alpha2": a2,
                           "p": p, "quantile": forty(exact)})
+    cdf_cases = []
+    for note, beta, a1, a2, xs in CDF_CASES:
+        for precision, make in (("decimal", mpf), ("double", as_double)):
+            for x in xs:
+                cdf, survival = cdf_and_survival(make(a1), make(a2), make(beta), make(x))
+                if survival < mpf("1e-15"):
+                    continue
+                cdf_cases.append({"note": note, "precision": precision, "beta": beta, "alpha1": a1, "alpha2": a2,
+                                  "x": x, "cdf": forty(cdf), "survival": forty(survival)})
     document = {"reference": f"mpmath {mpmath.__version__} at {mp.dps} digits, bisection on log x, residual-checked",
-                "cases": cases}
+                "cases": cases, "cdfCases": cdf_cases}
     OUTPUT.write_text(json.dumps(document, indent=1) + "\n")
-    print(f"wrote {len(cases)} cases to {OUTPUT}")
+    print(f"wrote {len(cases)} quantile cases and {len(cdf_cases)} cdf cases to {OUTPUT}")
 
 
 if __name__ == "__main__":

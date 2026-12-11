@@ -1317,7 +1317,7 @@ The tool is `decimal-sweep family <Name>[Double] <seed> <per-region> [from-case]
 | Laplace | quantile | 500 | 0 | 32.78 | 430 | 0 | 15.2 |
 | Levy | pdf | 500 | 0 | 31.01 | 355 | 0 | 13.74 |
 | Levy | cdf | 500 | 0 | 31.66 | 355 | 0 | 14.23 |
-| Levy | quantile | 500 | 0 | 30.69 | 425 | 2 | -0.002611 |
+| Levy | quantile | 500 | 0 | 30.69 | 425 | 0 | 12.93 |
 | Burr12 | pdf | 469 | 0 | 29.97 | 393 | 0 | 12.58 |
 | Burr12 | cdf | 500 | 0 | 31.74 | 426 | 0 | 14.01 |
 | Burr12 | quantile | 500 | 0 | 29.79 | 426 | 13 | 13.12 |
@@ -1363,9 +1363,9 @@ The tool is `decimal-sweep family <Name>[Double] <seed> <per-region> [from-case]
 | Pearson5 | pdf | 500 | 0 | 29.97 | 360 | 0 | 12.5 |
 | Pearson5 | cdf | 500 | 0 | 29.96 | 360 | 0 | 12.45 |
 | Pearson5 | quantile | 500 | 0 | 31.01 | 360 | 78 | 2.027 |
-| Pearson6 | pdf | 473 | 0 | 29.93 | 418 | 0 | 0.386 |
-| Pearson6 | cdf | 473 | 0 | 29.93 | 418 | 0 | 1.582 |
-| Pearson6 | quantile | 473 | 27 | 8.715 | 417 | 19 | 5.578 |
+| Pearson6 | pdf | 500 | 0 | 29.92 | 437 | 0 | 0.386 |
+| Pearson6 | cdf | 500 | 0 | 29.93 | 437 | 0 | 1.582 |
+| Pearson6 | quantile | 500 | 0 | 31.0 | 436 | 0 | 13.21 |
 | BetaGeneralised | pdf | 442 | 0 | 29.95 | 390 | 0 | 12.11 |
 | BetaGeneralised | cdf | 500 | 0 | 30.13 | 437 | 0 | 12.19 |
 | BetaGeneralised | quantile | 442 | 0 | 28.84 | 384 | 0 | 11.15 |
@@ -1383,7 +1383,7 @@ The tool is `decimal-sweep family <Name>[Double] <seed> <per-region> [from-case]
 | F | quantile | 500 | 0 | 29.57 | 443 | 0 | 11.79 |
 | T | pdf | 500 | 0 | 27.04 | 434 | 0 | 8.961 |
 | T | cdf | 500 | 0 | 26.64 | 434 | 0 | 8.797 |
-| T | quantile | 500 | 0 | 25.03 | 434 | 0 | 6.862 |
+| T | quantile | 500 | 0 | 26.79 | 434 | 0 | 8.726 |
 | StudentT | pdf | 500 | 0 | 27.03 | 435 | 0 | 8.943 |
 | StudentT | cdf | 500 | 0 | 26.43 | 435 | 0 | 8.984 |
 | StudentT | quantile | 500 | 0 | 24.96 | 435 | 5 | 7.635 |
@@ -1435,9 +1435,9 @@ The tool is `decimal-sweep family <Name>[Double] <seed> <per-region> [from-case]
 | Cumul | pdf | 500 | 0 | 33.12 | 431 | 0 | 15.66 |
 | Cumul | cdf | 500 | 0 | 32.99 | 431 | 0 | 15.59 |
 | Cumul | quantile | 500 | 0 | 31.69 | 431 | 0 | 14.93 |
-| General | pdf | 500 | 0 | 21.63 | 443 | 0 | 8.255 |
+| General | pdf | 500 | 0 | 32.94 | 443 | 0 | 15.41 |
 | General | cdf | 500 | 0 | 32.8 | 443 | 0 | 15.25 |
-| General | quantile | 500 | 0 | 21.03 | 432 | 0 | 7.196 |
+| General | quantile | 500 | 0 | 31.43 | 432 | 0 | 13.97 |
 | Histogram | pdf | 500 | 0 | 30.4 | 434 | 0 | 13.01 |
 | Histogram | cdf | 500 | 0 | 32.38 | 434 | 0 | 7.918 |
 | Histogram | quantile | 500 | 0 | 31.58 | 434 | 0 | 14.03 |
@@ -1471,7 +1471,7 @@ The tool is `decimal-sweep family <Name>[Double] <seed> <per-region> [from-case]
 | CumulativeDiscrete | pmf | 500 | 0 | 34.06 | 441 | 0 | 15.99 |
 | CumulativeDiscrete | cdf | 500 | 0 | exact | 441 | 0 | exact |
 | CumulativeDiscrete | quantile | 500 | 0 | exact | 441 | 0 | exact |
-| NonCentralF | cdf | 500 | 0 | 23.38 | 425 | 10 | 10.76 |
+| NonCentralF | cdf | 500 | 0 | 28.73 | 425 | 0 | 10.76 |
 | NelsonSiegel | yield | 500 | 0 | 32.34 | 432 | 0 | 14.89 |
 | NelsonSiegel | forwardRate | 500 | 0 | 32.84 | 432 | 0 | 15.09 |
 | NelsonSiegel | price | 500 | 0 | 32.33 | 432 | 0 | 14.83 |
@@ -1486,21 +1486,21 @@ Each reproduces with `decimal-sweep family <Name> 20261212 100 <case>` (prints f
 *Wrong answers.*
 
 1. ~~`DistributionNegativeBinomial.quantile`, upper tail: `successes=1 p=0.00295500`, probability `0.9999999999999999999999992` returns 7195; the answer is 18748 (`F(7195) = 1 - 5.6e-10`, by the closed form `1 - (1-p)^(k+1)`). Region 3 is wrong by up to 83,600 places, region 2 by up to 4. Case 393.~~ **Fixed 2026-12-10** (see "Fixes of 2026-12-10" below): bracketing and bisection on the tail; the case now returns 18748, and the quantile is exact in every region in decimal and `Double`.
-2. `DistributionPearson6.quantile`, upper tail, `alpha` near 1: `beta=4.727185121937204679054700088836757 alpha1=0.8977727163537364140963524057601752 alpha2=0.8909423739103552096392626638956416`, probability `0.999999999999999999999993` returns `4.121139604293859379839e26`, the answer is `4.121139596351131845839e26` (1.9e-9 relative). Case 219. **Reassigned 2026-12-10** to another agent (owner's instruction); not changed here.
+2. ~~`DistributionPearson6.quantile`, upper tail, `alpha` near 1: `beta=4.727185121937204679054700088836757 alpha1=0.8977727163537364140963524057601752 alpha2=0.8909423739103552096392626638956416`, probability `0.999999999999999999999993` returns `4.121139604293859379839e26`, the answer is `4.121139596351131845839e26` (1.9e-9 relative). Case 219.~~ **Fixed 2026-12-10** (second set, below): from the median up the quantile inverts the complementary beta; the case now returns the exact value (31.0 digits worst in the family, 0 failed).
 3. ~~A bounded argument within about 1e-30 of the support's upper bound loses most digits in `DistributionKumaraswamy.pdf` (0.25 relative), `DistributionJohnsonSB.pdf` (0.04), the bounded `DistributionMetalog` pdf (0.12) and cdf (1.4e-4), `DistributionBetaGeneralised` pdf (1.5e-4) and cdf (1.3e-12), `DistributionBetaSubjective` and `DistributionPert` pdf (1e-13, 2e-12): the library forms `(x - min)/width` and then `1 - z`, so the distance to the bound, known to a full 34 digits, is rounded away. Computing `(max - x)/width` would keep it. Example: Kumaraswamy, `min=3.912524869876918865573553451501914 max=18.35949216098767805035464742905684 shape1=0.1921753073502919829583628846090335 shape2=0.2125377954816403010962782682196594`, `x=18.35949216098767805035464742905683`: the density is `1.34118596182830246647e24`, the library returns `1.679082441065900872388e24` (case 387). The same near the lower bound: the bounded metalog cdf (case 172).~~ **Fixed 2026-12-10 for every family named except the bounded metalog**, which is a different mechanism and is diagnosed, not changed (below).
 4. ~~Small distribution functions from a difference near 1, lower tail: `DistributionCauchy.cdf` (`1/2 + atan(z)/pi`; 1e-9 relative, case 483: `location=358.568298884432316958211469245072 scale=30611.9`, `x=-9.744070404869581658046985716109314e+28`, the answer is `1.0e-25`, the library returns `1.000000001e-25`), `DistributionBurr12.cdf` (2.2e-8, case 124), `DistributionReciprocal.cdf` (5.4e-8, `log(x/min)` for `x/min` within 1e-24 of 1, case 369), `DistributionKumaraswamy.cdf` (3.7e-9), `DistributionJohnsonSB.cdf` (4.9e-7), `DistributionMinExtreme.cdf` (1.3e-27). `expMinusOne`, `onePlus`-style functions already in the library are the fix.~~ **Fixed 2026-12-10** (all six): `atan(1/|z|)`, `-expm1`, `log1p` forms.
 5. ~~`DistributionF.cdf` upper tail, `df1=2 df2=1`, probability `0.999999999999999994`: the answer is `0.999999999999999994`, the library returns `1.0` (6e-18; case 311).~~ **Fixed 2026-12-10**: the incomplete beta takes `d2/(d1 f + d2)` beside its argument.
 
 *Throws, NaN, infinity, refusal.*
 
-6. `DistributionPearson6.quantile` returns infinity where the answer is finite: `alpha1, alpha2` in `[0.05, 0.3)`, 27 of 100 cases, e.g. `beta=3.317141163301433190140868160101852 alpha1=0.1935780754665667793190669930609593 alpha2=0.05151083130548765222401481286829040` at probability `0.9999999992` (the answer is of the order of 1e176, inside the type's range). Case 301. **Reassigned 2026-12-10** to another agent; not changed here. It is the group 2 mistake: `1 - z` with `z`, the beta's root, within rounding of one; `fQuantile` already mirrors at `1 - p`.
+6. ~~`DistributionPearson6.quantile` returns infinity where the answer is finite: `alpha1, alpha2` in `[0.05, 0.3)`, 27 of 100 cases, e.g. `beta=3.317141163301433190140868160101852 alpha1=0.1935780754665667793190669930609593 alpha2=0.05151083130548765222401481286829040` at probability `0.9999999992` (the answer is of the order of 1e176, inside the type's range). Case 301.~~ **Fixed 2026-12-10** (second set, below): it was the group 2 mistake, `1 - z` with `z` within rounding of one; the quantile now holds `w = 1 - z` directly.
 7. `DistributionMomentFit.init` throws for valid moments close to the normal: `mean=13.92781216360058120612506398598256 standardDeviation=6.814178614753476426630769425370137 skewness=0.03301144851092196690306407959846821 kurtosis=3.001969694599281223460762451914977` (10 of the 100 cases of region 3, which draws skewness within 0.05 and kurtosis within 0.05 of 3). Cases 340 to 349. **Reassigned 2026-12-10** to another agent; not changed here.
 8. ~~`DistributionNegativeBinomial.quantile` is slow rather than wrong in the same tails (a linear search): the 500 cases take about 25 minutes, and case 320 (`successes=3 p=0.000194916`, probability `0.99999999991`) ran past 300 seconds in a loaded run, which the sweep records as HUNG and skips.~~ **Fixed 2026-12-10**: logarithmic in the answer; the family's 500 cases, sweep and oracle together, take about a minute, where the old scan took about 25.
 
 *Lost accuracy (digits, decimal; the best a 34-digit type can do is 33 to 34).*
 
 9. ~~Upper-tail quantiles of `DistributionHypSecant` (6.0e-11: `tan(pi p / 2)` with `p` near 1), `DistributionInverseGaussian` (2.1e-11) and `DistributionKumaraswamy` (3.5e-11) at probability `1 - 1e-25`.~~ **Fixed 2026-12-10**: the hyperbolic secant mirrors at `1 - p`; the inverse Gaussian bisects its survival function; the Kumaraswamy 3.5e-11 was its lower tail (`1 - root` for `root` within rounding of one), fixed with `log1p`/`expm1`.
-10. `DistributionGeneral` pdf 2.3e-22 and quantile 9.4e-22 in the upper tail; `DistributionStudentT` and `DistributionT` quantile 1.1e-25 and 9.2e-26 at 1e5 or more degrees of freedom; `DistributionMyerson` 2.8e-24 and 3.8e-24; `nonCentralFCDF` 4.2e-24; and 1e-27 to 1e-29 for the chi-squared, F, T, Student t, log-normal, gamma, beta, Erlang, Poisson, hypergeometric and negative binomial at extreme shapes (the incomplete beta and gamma prefactor, known).
+10. ~~`DistributionGeneral` pdf 2.3e-22 and quantile 9.4e-22 in the upper tail;~~ ~~`DistributionStudentT` and `DistributionT` quantile 1.1e-25 and 9.2e-26 at 1e5 or more degrees of freedom;~~ `DistributionMyerson` 2.8e-24 and 3.8e-24; ~~`nonCentralFCDF` 4.2e-24;~~ (the struck ones **fixed 2026-12-10**, second set, below; Myerson stays, see the open list) and 1e-27 to 1e-29 for the chi-squared, F, T, Student t, log-normal, gamma, beta, Erlang, Poisson, hypergeometric and negative binomial at extreme shapes (the incomplete beta and gamma prefactor, known).
 11. In `Double` the same families lose far more, because a `Double` cannot hold `1 - 1e-15`'s complement and because the same cancellations have 16 digits to lose: see the `Double` columns (a distribution function of 1.0 where the answer is 0.99999999999999 shows as relative error 1, e.g. Cauchy, Burr XII, Min extreme, Metalog). Beta's `Double` quantile in the region of shapes near 0.02 is a denormal where the answer, 1e-390, is below `Double`'s range; that is a range limit, not a defect.
 
 #### Fixes of 2026-12-10 (groups 1 to 3 of the defect list)
@@ -1546,6 +1546,30 @@ A function not in the table keeps its row; a few `pdf` and `pmf` rows moved by u
 **The bounded metalog (`DistributionMetalog` pdf and cdf, 0.12 and 1.4e-4 relative error at 1e-30 from a bound) is not a group 3 case and is not changed.** Its distribution function is not a formula in `x - min` but a bisection on the probability that compares `quantile(p)` with `x`, and the quantile is `lower + range * expit(z)` (and `upper - ...` above). Near a bound that sum rounds to the type's grid at the bound (spacing 1e-33 near 2.2), which is 4e-4 of a distance of 2.4e-27: the bisection cannot resolve `x - lower` better than the grid, whatever `x` says (case 172). The density is `1/q'(p)` at the `p` found, and `p` itself near one has an absolute resolution of 1e-34 against a tail of 1e-26, so the slope at that `p` is wrong by 8 digits (case 289). The fix is a different design, not a rearranged formula: bisect on the offset from the nearer bound (`range * expit(z)` or `range * expit(-z)`, which keep their relative precision) against `x - lower` or `upper - x`, which are exact, and carry the probability's complement through `quantileSlope` (the basis terms `(y - 1/2)` and `ln(y/(1-y))` can take `1 - y` directly). The risk is every caller of the basis (`isFeasible`, `modes`, the fit); `DistributionMetalogAccuracyTests` and the fixture would hold it. Not measured beyond the two sweep cases.
 
 **Other findings, not changed.** `DistributionBetaSubjective.init?` refuses a mean within `1e-12` of the mode (a `Double`-sized literal in generic code). The sweep's `Reciprocal` pdf `Double` row (0.0 digits) is an argument one ulp beyond the support (the quantile of `1 - 1.1e-16` rounds past `max`), not a defect.
+
+#### Fixes of 2026-12-10, second set (Pearson VI, General, T and Student t, Levy, non-central F)
+
+The first five items were written in a separate clone by an agent that could not edit the shared docs (cherry-picked as `ce494f51` and `f9caa4cd`); the Pearson VI cdf is this session's. Figures are worst digits, decimal / `Double`, re-measured on the combined tree with the same seed and arguments (`sweep_decimal_families.py --only <family> [--double]`); "before" is the table above before this edit.
+
+| Function | Mechanism | decimal | `Double` |
+|---|---|---|---|
+| Pearson6.quantile | `1 - z` with `z` within rounding of one gave infinity (27 of 100 cases at shapes 0.05 to 0.3) and 1.9e-9 at shapes near one; from the median up it inverts the complementary beta, `w = I⁻¹(1 - p; α₂, α₁)`; draws above one half move by 1 to 2 ulp | 8.715 (27 failed) to 31.0 (0 failed) | 5.578 (19 failed) to 13.21 (0 failed) |
+| Pearson6.cdf | `y/(1 + y)` rounds to one for `y > 1/epsilon`, so the cdf was 1 where the survival is `y^-α₂`; above the median the distance `1/(1 + y)` goes to the incomplete beta beside the argument | 5.398 to 29.93 | 1.582 to 1.582 (a range limit: the worst case has a subnormal `x`; the rest of the family is 12 to 14) |
+| General.quantile, pdf | upper-tail quantile up to 855 ulp off at `p = 1 - 1e-9` in `Double` (9.4e-22 in decimal); pdf near the upper bound lost 12 digits; draws above one half move by 1 ulp | pdf 21.63 to 32.94; quantile 21.03 to 31.43 | pdf 8.255 to 15.41; quantile 7.196 to 13.97 |
+| T.quantile, StudentT.quantile | no `1 - x` near the median (at 1e5 degrees of freedom `Double` returned 0 for `p = 0.5000000010`); StudentT draws move | T 25.03 to 26.79; StudentT 24.96 (unchanged) | T 6.862 to 8.726; StudentT 7.635 (unchanged, 5 failed) |
+| Levy.quantile | the normal quantile is taken at `p/2`, not `1 - p/2` (wrong below `p = 2.2e-16`, lost digits above); draws move | 30.69 (unchanged) | -0.002611 (2 failed) to 12.93 (0 failed) |
+| nonCentralFCDF | no longer rounds `x` onto the beta density for large `f`; a `Double` lower tail that underflows is 0, where it threw "More than N terms are needed below the mode" | 23.38 to 28.73 | 10.76 (10 failed to 0) |
+
+**The Pearson VI cdf test.** `Pearson6TailTests` (`pearson6Tails.json`, `generate_pearson6_tails.py`, mpmath, nothing drawn) now holds 18 cdf cases per type with `x` from 1e3 to 1e170 (kept only where the survival is at least 1e-15, so it is representable in `Double`: the long arguments belong to the smallest shapes) and asserts the cdf by relative error and the survival `1 - cdf` in epsilons, since a number near one cannot give a survival better than an epsilon. It failed on the unfixed code (cdf relative error 7.5e-3 at `x = 1e40`, 6.0e-6 at 1e100, 1.5e-9 at 1e170, and a survival of zero in decimal; 8.6e-2 at `x = 1e20` in `Double`) and passes with ceilings a little above the fixed code's worst (decimal 6.8e-34 and 1.25 epsilon; `Double` 9.6e-16 and 1.5). **The sweep's own oracle was wrong here:** the generator's Pearson VI cdf rounded `z = y/(1 + y)` to one at 120 digits for `x` beyond 1e120 ("rechecked 23, moved 9"), so a correct library result read as 3e-27 worse than it was. `sweep_decimal_families.py` now overrides the cdf for this family (`pearson6_upper_tail_cdf`): the survival at `w = 1/(1 + y)`, and `1 - survival` at a precision raised by `α₂·log10(y)` digits; the generator itself is unchanged. Other same-shape sites in `distributionGammaFamily.swift`: the Pearson VI `pdf` uses `log1p(y)` and has no `1 - mapped` (fine); the Pearson V cdf is the upper incomplete gamma at `β/x`, which has no mapping near one (fine); the Pearson V quantile calls the lower inverse at `1 - p` and is open below.
+
+**Still open (diagnosed by the agent that found them, read from the code and not isolated by experiment).**
+
+- `DistributionMyerson` pdf and cdf near its bounded end (23.5 digits): conditioning; `inner = 1 + displacement` is about 2e-10 there and the derived bound is not stored better than the type's epsilon.
+- `DistributionPearson5.quantile` in `Double` (2.0 digits, 78 failed): it calls `inverseRegularizedLowerIncompleteGamma(p: 1 - p)`; needs an upper-tail entry point on the shared inverse.
+- `DistributionStudentT.quantile` at small real degrees of freedom (24.96 digits) and 5 `Double` cases returning plus or minus infinity for finite answers (1e161 to 1e235): the shared beta inverse returns `1 - mirrored` for `q > 1/2` and an intermediate underflows; needs a log-scale or complement-returning inverse.
+- `DistributionChiSquared` (8) and `DistributionGamma` (2) quantile "failed" in `Double`: the true answers are below the smallest `Double`; the library returns NaN where 0 is the rounded value. A decision, not a defect.
+- The bounded `DistributionMetalog` pdf and cdf near a bound: its cdf bisects on probability; needs a redesign that bisects on the offset from the nearer bound (see above).
+- `DistributionMomentFit`: another agent's work in progress.
 
 #### Excluded, skipped and unresolved (every one counted in the output)
 
