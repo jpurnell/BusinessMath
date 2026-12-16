@@ -52,6 +52,15 @@ import Numerics
 /// 1.7 and 5.7 (`StudentT`: 10,732 and 10,741 at one probe, `p = 0.50006`, in both). Old and new bit patterns, and the
 /// measurement: `Scripts/reference-fixtures/beta_inverse_pin_change.py`. Of the first six draws, 4 moved in `Pearson6`, 3 in `BetaGeneralised`, 1 in `BetaSubjective`, 4 in `StudentT` and none in `F` and `T`.
 ///
+/// **`Metalog` changed on purpose** again when its distribution function stopped bisecting on the probability and comparing
+/// `quantile(p)` with `x` (it now maps `x` onto the unbounded scale and bisects on the smaller of `p` and `1 - p`, with the
+/// bracket reaching the smallest normal number instead of stopping at `tailProbability`). Only the `functions` digest moved: of
+/// the 20 pinned density and distribution values, 6 moved (the density at 2, 3.5, 7 and 25 and the distribution function at 2
+/// and 7), the quantile and the draws not at all. Against mpmath at the exact argument (`Scripts/reference-fixtures/metalog_pin_change.py`,
+/// which replays both versions in IEEE arithmetic and reproduces both digests): the new value is nearer for 4 of the 6 and the old
+/// for 2 (by 0.2 ulp for the distribution function at 2 and 0.4 ulp for the density at 2); the density at 7 went from 8,470 units
+/// in the last place off to 11, and at 25 from 0 (the old bracket ended at `p = 9e-13`, and the density there is about 7e-18) to 31.
+///
 /// **`General`, `StudentT` and `Levy` changed on purpose** (the small accuracy losses of the 2026-12-10 family sweep; the tables
 /// of every moved value, with old and new bit patterns, are in `Scripts/reference-fixtures/distribution_pin_changes.py`, which
 /// measures each against mpmath at the exact `Double` argument). `General.quantile` measures an upper-tail probability from the
@@ -312,7 +321,7 @@ struct DoubleSamplingPinTests {
 	]
 	static let fittedRecorded: [String: Pin] = [
 		"Myerson": Pin(first: [0x4002c9cc26eb3592, 0x4021da2e0ac26f0c, 0x400bdcc816aacd58, 0x4026c605a14ca420, 0x40127c51136abc69, 0x3ffb61e1fcaca158], draws: 0x81758f403c5251de, functions: 0x299b00c5a9bd5fe8),
-		"Metalog": Pin(first: [0x3fe75749ca280b75, 0x4004786059a4a326, 0x3ff2d388f159e99e, 0x4007ff28501f49fb, 0x3ff8aa792be3efda, 0x3fd9735592b70031], draws: 0x879466d2a42ef924, functions: 0xaae963ce28b5967f),
+		"Metalog": Pin(first: [0x3fe75749ca280b75, 0x4004786059a4a326, 0x3ff2d388f159e99e, 0x4007ff28501f49fb, 0x3ff8aa792be3efda, 0x3fd9735592b70031], draws: 0x879466d2a42ef924, functions: 0x211295cc835ed23a),
 		"MomentFit": Pin(first: [0x3fcd1b2e45fa05c0, 0x40105555bc78d672, 0x3ff40d45af768146, 0x4013d7c37051ff90, 0x400040df97b1feb5, 0xbfe27ab804819704], draws: 0x9899e5b21e4cba1c, functions: 0xf281908b8f014b93)
 	]
 	static let multivariateRecorded: [String: Pin] = [

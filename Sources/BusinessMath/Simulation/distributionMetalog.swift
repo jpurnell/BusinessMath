@@ -284,53 +284,112 @@ public struct DistributionMetalog<T: Real & Sendable>: ContinuousDistribution, S
 	/// probability, whose error is about `1e-10` relative in `Double` and could not be made
 	/// smaller for a type with more digits.
 	///
+	/// Beside a bound, and in a tail, the probability is found as a *pair*, `p` and `1 − p`, each held at
+	/// full relative precision (see ``cdf(_:)``), and the transform's derivative is taken at the
+	/// unbounded point the argument maps to, which is exact in `x − lower` and `upper − x`. A
+	/// probability alone has an absolute resolution of one unit in the last place near one, which for a
+	/// tail of `1e-26` in a 34-digit type is eight digits short.
+	///
 	/// - Parameter x: Any finite value.
-	/// - Returns: The density, zero outside the support.
+	/// - Returns: The density, zero outside the support. At exactly a bound it is zero, as it has
+	///   always been; the limit there is zero, finite or infinite according to the coefficients.
 	public func pdf(_ x: T) -> T {
 		guard x.isFinite else { return 0 }
 		if x <= Self.lowerLimit(boundedness) { return 0 }
 		if x >= Self.upperLimit(boundedness) { return 0 }
 
-		let p: T = cdf(x)
-		guard p > 0, p < 1 else { return 0 }
-		guard let slope = quantileSlope(at: p), slope > 0 else { return 0 }
+		guard let z = Self.unboundedPoint(of: x, boundedness),
+			  let pair = probabilityPair(forUnbounded: z),
+			  pair.probability > 0, pair.complement > 0 else { return 0 }
+		guard let derivative = Self.basisDerivative(at: pair.probability, complement: pair.complement,
+													terms: coefficients.count) else { return 0 }
+		var inner: T = 0
+		for index in 0..<coefficients.count {
+			inner += coefficients[index] * derivative[index]
+		}
+		let outer: T = Self.transformDerivative(z, boundedness)
+		let slope: T = outer * inner
+		guard slope.isFinite, slope > 0 else { return 0 }
 		return 1 / slope
 	}
 
 	/// The probability that a draw falls at or below `x`.
 	///
-	/// No closed form exists, so this bisects on the quantile function, which the
-	/// initialiser has already established is increasing. The bracket is
-	/// `[tail, 1 − tail]` with `tailProbability` a few thousand units in the last place
-	/// of the type, and the bisection runs until the interval closes to adjacent
-	/// representable values (it was a fixed `1e-15` width, which is above the resolution of
-	/// a 34-digit type).
+	/// No closed form exists. The argument is mapped onto the whole line (`log(x − lower)`, the logit
+	/// of its place between the bounds, and so on), which is exact in the *distances* from the bounds, and
+	/// the probability whose unbounded quantile is that point is found by bisection. Comparing
+	/// `quantile(p)` with `x` instead, as this once did, cannot resolve a distance from a bound finer than
+	/// the type's grid at the bound.
+	///
+	/// The bisection runs on whichever of `p` and `1 − p` is smaller, so that probability keeps its full
+	/// relative precision (a probability alone near one resolves only to one unit in the last place,
+	/// which for a tail of `1e-26` is eight digits short), first geometrically, to find the decade, then
+	/// arithmetically, until the interval closes to adjacent representable values. The bracket reaches the
+	/// type's smallest normal number, so a probability of `1e-31` is answered as such and not as zero;
+	/// a point below it is answered with 0 or 1, the value it rounds to, and ``isFeasible(coefficients:boundedness:gridSteps:)``
+	/// has checked that the quantile function still increases out there.
 	///
 	/// - Parameter x: Any value. An infinity is answered with its limit, 0 or 1; a `nan`
 	///   is answered with `nan`, not with the 0 the `isFinite` guard below used to give it.
 	/// - Returns: A probability in [0, 1]; 0 or 1 outside the support, and `nan` for a
-	///   `nan` `x` — see ``ContinuousDistribution/cdf(_:)``.
+	///   `nan` `x` (see ``ContinuousDistribution/cdf(_:)``) or if the bisection did not close.
 	public func cdf(_ x: T) -> T {
 		guard !x.isNaN else { return T.nan } // NaN in, NaN out — no point on the line, so no probability. ``ContinuousDistribution/cdf(_:)``
 		guard x.isFinite else { return x > 0 ? 1 : 0 }
 		if x <= Self.lowerLimit(boundedness) { return 0 }
 		if x >= Self.upperLimit(boundedness) { return 1 }
 
-		let tail: T = Self.tailProbability
-		var low: T = tail
-		var high: T = 1 - tail
-		if x <= quantile(low) { return 0 }
-		if x >= quantile(high) { return 1 }
+		guard let z = Self.unboundedPoint(of: x, boundedness),
+			  let pair = probabilityPair(forUnbounded: z) else { return T.nan }
+		let half: T = T(1) / T(2)
+		if pair.probability <= half { return pair.probability }
+		return 1 - pair.complement
+	}
 
-		// Enough halvings to close the bracket to adjacent values, derived from the type;
-		// the loop leaves on adjacency, so the bound is a backstop and not the mechanism.
-		let steps: Int = bisectionStepsToFullPrecision(of: T.self)
-		for _ in 0..<steps {
-			let middle: T = (low + high) / 2
-			if middle <= low || middle >= high { break }
-			if quantile(middle) < x { low = middle } else { high = middle }
+	/// The probability whose unbounded quantile is `z`, as the pair `(p, 1 − p)`.
+	///
+	/// Bisects the increasing function `M` of the basis on the smaller of the two, between the type's smallest
+	/// normal number and one half, geometrically while the bracket spans more than a factor of two and arithmetically after.
+	/// Each probe carries both `p` and `1 − p`, the one not being searched as its (correctly rounded)
+	/// difference from one, so the basis never subtracts two nearly equal numbers.
+	///
+	/// - Parameter z: A point on the unbounded scale.
+	/// - Returns: `(0, 1)` or `(1, 0)` when `z` is beyond what `M` reaches at the smallest normal probability (the probability
+	///   is below the type's range); `nil` for a `nan` or a bisection that did not close.
+	func probabilityPair(forUnbounded z: T) -> (probability: T, complement: T)? {
+		guard !z.isNaN else { return nil }
+		let half: T = T(1) / T(2)
+		let atMedian: T = Self.evaluate(coefficients: coefficients, at: half, complement: half)
+		guard atMedian.isFinite else { return nil }
+		let lowerSide: Bool = z <= atMedian
+
+		func pair(_ searched: T) -> (probability: T, complement: T) {
+			let other: T = 1 - searched
+			return lowerSide ? (searched, other) : (other, searched)
 		}
-		return (low + high) / 2
+
+		var low: T = T.leastNormalMagnitude
+		var high: T = half
+		let atLow: T = Self.evaluate(coefficients: coefficients, at: pair(low).probability, complement: pair(low).complement)
+		guard atLow.isFinite else { return nil }
+		if lowerSide ? (z < atLow) : (z > atLow) { return lowerSide ? (0, 1) : (1, 0) }
+
+		// The geometric phase halves the decades, the arithmetic phase the significand: the type's own count of both.
+		let steps: Int = bisectionStepsToFullPrecision(of: T.self)
+		var closed: Bool = false
+		for _ in 0..<steps {
+			let wide: Bool = high > low * 2
+			let middle: T = wide ? low.squareRoot() * high.squareRoot() : (low + high) / 2
+			if middle <= low || middle >= high { closed = true; break }
+			let probe = pair(middle)
+			let value: T = Self.evaluate(coefficients: coefficients, at: probe.probability, complement: probe.complement)
+			guard value.isFinite else { return nil }
+			// `M` increases with `p`, and with `1 − p` decreasing: on the upper side a larger searched value is a smaller `M`.
+			let below: Bool = lowerSide ? (value < z) : (value > z)
+			if below { low = middle } else { high = middle }
+		}
+		guard closed else { return nil }
+		return pair((low + high) / 2)
 	}
 
 	/// The probability within which the quantile function is sampled, and the cut-off for ``cdf(_:)``.
@@ -347,7 +406,16 @@ public struct DistributionMetalog<T: Real & Sendable>: ContinuousDistribution, S
 	///
 	/// `[1, L, c·L, c, c², c²·L, c³, c³·L, …]` with `L = ln(y/(1−y))` and `c = y − 0.5`.
 	static func basis(at y: T, terms: Int) -> [T] {
-		let ratio: T = y / (1 - y)
+		basis(at: y, complement: 1 - y, terms: terms)
+	}
+
+	/// The basis functions at a probability given with its complement.
+	///
+	/// `y` and `complement = 1 − y` are both arguments so a caller that holds the smaller of the two at full
+	/// relative precision (the bisection in ``cdf(_:)``) need not form `1 − y` from a `y` that has already lost it.
+	/// `c = y − 0.5` is the same either way to the type's resolution: it is of order one wherever `y` is not.
+	static func basis(at y: T, complement: T, terms: Int) -> [T] {
+		let ratio: T = y / complement
 		let logit: T = T.log(ratio)
 		let half: T = T(1) / T(2)
 		let centred: T = y - half
@@ -375,7 +443,12 @@ public struct DistributionMetalog<T: Real & Sendable>: ContinuousDistribution, S
 
 	/// `M(y)`, the unbounded quantile before any boundedness transform.
 	static func evaluate(coefficients: [T], at y: T) -> T {
-		let functions = basis(at: y, terms: coefficients.count)
+		evaluate(coefficients: coefficients, at: y, complement: 1 - y)
+	}
+
+	/// `M(y)` for a probability given with its complement.
+	static func evaluate(coefficients: [T], at y: T, complement: T) -> T {
+		let functions = basis(at: y, complement: complement, terms: coefficients.count)
 		var total: T = 0
 		for index in 0..<coefficients.count {
 			total += coefficients[index] * functions[index]
@@ -453,6 +526,34 @@ public struct DistributionMetalog<T: Real & Sendable>: ContinuousDistribution, S
 			guard value >= previous else { return false }
 			previous = value
 		}
+		return beyondTheGridIncreases(coefficients: coefficients, probabilities: probabilities)
+	}
+
+	/// Whether the quantile function still increases between the grid's ends and the smallest normal number, on both sides.
+	///
+	/// ``cdf(_:)`` and ``pdf(_:)`` bisect all the way out there, not only to `tailProbability`, so the check has to reach it. The
+	/// logit term dominates that far out, which the sample points (the squares of the tail probability: `1e-59`, `1e-118`,
+	/// and so on) are enough to confirm; a probability is held beside its complement, not as `1 − p`, so an upper-side point
+	/// does not round to one.
+	private static func beyondTheGridIncreases(coefficients: [T], probabilities: [T]) -> Bool {
+		guard let first = probabilities.first, let last = probabilities.last else { return false }
+		var lowerPrevious: T = evaluate(coefficients: coefficients, at: first, complement: 1 - first)
+		var upperPrevious: T = evaluate(coefficients: coefficients, at: last, complement: 1 - last)
+		var far: T = Swift.min(first, 1 - last)
+		let floor: T = T.leastNormalMagnitude
+		// Squaring halves the exponent's distance from zero each time: at most one pass per bit of the exponent range.
+		let passes: Int = exponentRangeInDoublings(of: T.self) + 1
+		for _ in 0..<passes {
+			let squared: T = far * far
+			guard squared >= floor, squared < far else { break }
+			far = squared
+			let lowerValue: T = evaluate(coefficients: coefficients, at: far, complement: 1 - far)
+			let upperValue: T = evaluate(coefficients: coefficients, at: 1 - far, complement: far)
+			guard lowerValue.isFinite, upperValue.isFinite else { return false }
+			guard lowerValue <= lowerPrevious, upperValue >= upperPrevious else { return false }
+			lowerPrevious = lowerValue
+			upperPrevious = upperValue
+		}
 		return true
 	}
 
@@ -473,17 +574,27 @@ public struct DistributionMetalog<T: Real & Sendable>: ContinuousDistribution, S
 
 	/// Maps a value onto the whole real line, where the basis is fitted.
 	static func toUnbounded(_ x: T, _ boundedness: MetalogBoundedness<T>) throws -> T {
+		guard let z = unboundedPoint(of: x, boundedness) else { throw MetalogError.valueOutsideBounds }
+		return z
+	}
+
+	/// ``toUnbounded(_:_:)`` without the throw: `nil` where `x` is not strictly inside the support.
+	///
+	/// Every form is written through the distances from the bounds (`x − lower`, `upper − x`), which a subtraction of two
+	/// nearby numbers of the type keeps at full relative precision, so a point 1e-30 from a bound maps to a point
+	/// whose error is a unit in the last place of the *distance*, not of the bound.
+	static func unboundedPoint(of x: T, _ boundedness: MetalogBoundedness<T>) -> T? {
 		switch boundedness {
 		case .unbounded:
-			return x
+			return x.isNaN ? nil : x
 		case .boundedBelow(let lower):
-			guard x > lower else { throw MetalogError.valueOutsideBounds }
+			guard x > lower else { return nil }
 			return T.log(x - lower)
 		case .boundedAbove(let upper):
-			guard x < upper else { throw MetalogError.valueOutsideBounds }
+			guard x < upper else { return nil }
 			return -T.log(upper - x)
 		case .bounded(let lower, let upper):
-			guard x > lower, x < upper else { throw MetalogError.valueOutsideBounds }
+			guard x > lower, x < upper else { return nil }
 			let numerator: T = x - lower
 			let denominator: T = upper - x
 			return T.log(numerator / denominator)
