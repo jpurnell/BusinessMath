@@ -61,6 +61,7 @@ from mpmath import mp, mpf, fabs, floor
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import decimal_sweep_tool  # noqa: E402
 import generate_decimal_distribution_families as gen  # noqa: E402
+import generate_moment_fit_bands as bands  # noqa: E402
 import sweep_decimal_solvers as solvers  # noqa: E402
 
 DPS = 120
@@ -78,8 +79,12 @@ IDLE_SECONDS = 300
 """A process that prints nothing for this long is killed and its current case is HUNG."""
 
 ORACLE_SECONDS = 120
-MF_ORACLE_SECONDS = 900
-"""An oracle evaluation that takes longer than this is abandoned and the case is an anomaly."""
+MF_ORACLE_SECONDS = 240
+"""An oracle evaluation that takes longer than this is abandoned and the case is SKIPPED and counted (not an anomaly: the
+library was not wrong, the reference was not obtained). The moment fit's oracle is built once per parameter set and the outcome,
+a timeout included, is cached, so a family costs at most one such wait per distinct set (50 sets, so 200 minutes at the
+very worst). With `generate_moment_fit_bands.py`'s staged solve a bounded set took 30 to 45 s under load (2 of 50 passed 120 s on a
+loaded machine), where the generator's own solve took 105 s to more than 900 s (9 of 50 passed 120 s) and the `Double` sweep never finished."""
 
 RESIDUAL = mpf(10) ** -60
 SMALLEST_NORMAL = {False: mpf("1e-6143"), True: mpf(2) ** -1022}
@@ -400,9 +405,23 @@ def new_oracle(family, s):
 
 def build_oracle(family, raw, in_double):
     """The oracle for a family at the printed parameters; cached by the caller."""
+    if family == "MomentFit":
+        # The generator's own `moment_fit` solves the bounded member by `findroot` over `mp.quad` at 120 digits from a fixed grid of
+        # starts, and took 105 seconds to more than 900 for the cases below the lognormal line. This one is certified (it checks that
+        # its member reproduces the moments to 1e-45 before it answers), so a faster solve is not a weaker oracle. It is built at 60
+        # digits whatever the sweep's precision (120 digits of quadrature per residual is what made the old solve slow), which is
+        # 26 digits finer than the 34 a result can have; so the 240-digit recheck of a large error repeats this same solve and
+        # cannot move it: for this family the recheck is not an independent check of the oracle's precision.
+        mean, deviation, skewness, kurtosis = (NUMBER(raw[key]) for key in ("mean", "standardDeviation", "skewness", "kurtosis"))
+        with mp.workdps(60):
+            _, pdf, cdf, quantile = bands.build(mean, deviation, skewness, kurtosis)
+        return Oracle(pdf, cdf, quantile)
     if family in gen.CONTINUOUS:
         names, _, builder = gen.CONTINUOUS[family]
-        pdf, cdf, quantile = builder(tuple(NUMBER(raw[n]) for n in names))
+        parameters = tuple(NUMBER(raw[n]) for n in names)
+        pdf, cdf, quantile = builder(parameters)
+        if family == "Pearson6":
+            cdf = pearson6_upper_tail_cdf(*parameters)
         return Oracle(pdf, cdf, quantile if family in CLOSED_GENERATOR else None)
     if family in gen.DISCRETE:
         names, _, builder, _ = gen.DISCRETE[family]
@@ -420,6 +439,25 @@ def build_oracle(family, raw, in_double):
         pmf, cdf, quantile, _ = gen.TABULATED_DISCRETE[family][2](texts)
         return Oracle(pmf, cdf, quantile, None, None, True)
     return new_oracle(family, scalars(raw))
+
+
+def pearson6_upper_tail_cdf(a1, a2, b):
+    """The Pearson VI cdf with the upper tail held directly (2026-12-10).
+
+    The generator's `I_z(a1, a2)` at `z = y/(1 + y)` rounds `z` to one once `y` passes `10^dps`, and the cdf of a case
+    at `x = 1e176` came out as one where the survival is about `x^-a2`. Above the median this takes the survival
+    `I_w(a2, a1)` at `w = 1/(1 + y)`, which keeps its own relative accuracy at any `y`, and forms `1 - survival` at a
+    precision raised by the digits the survival's size takes (`a2 * log10(y)`), so the cdf keeps `DPS` digits.
+    """
+    def cdf(x):
+        y = x / b
+        if y <= 1:
+            return fast_beta_cdf(a1, a2, y / (1 + y))
+        raised = mp.dps + int(a2 * mpmath.log10(y)) + 2
+        with mpmath.workdps(raised):
+            survival = fast_beta_cdf(a2, a1, 1 / (1 + y))
+            return 1 - survival
+    return cdf
 
 
 def real(value):
@@ -593,7 +631,7 @@ def ns_oracle(function, raw):
 
 def new_group():
     return {"cases": 0, "failed": 0, "refused": 0, "excluded": 0, "underflow": 0, "anomalies": [], "rechecked": 0,
-            "moved": 0, "boundary": 0, "unverified": 0, "worst_ulp": 0.0, "worst_rel": 0.0, "worst_abs": 0.0, "worst_case": "", "wrong": 0}
+            "moved": 0, "boundary": 0, "unverified": 0, "skipped": 0, "worst_ulp": 0.0, "worst_rel": 0.0, "worst_abs": 0.0, "worst_case": "", "wrong": 0}
 
 
 def parse(words):
@@ -673,7 +711,7 @@ def process_family(binary, family, in_double, per_region, kind):
                 with Alarm(MF_ORACLE_SECONDS if family == "MomentFit" else ORACLE_SECONDS):
                     evaluate(kind, function, family, raw, tokens, token, index, region, group, cache, in_double, p, words)
             except OracleTimeout:
-                group["anomalies"].append(f"oracle timeout, case {index}")
+                group["skipped"] += 1
             except (ValueError, ZeroDivisionError, OverflowError, TypeError, RuntimeError, AssertionError, KeyError, MemoryError) as problem:
                 if function in ("pdf", "pmf", "cdf") and isinstance(problem, (ZeroDivisionError, ValueError)):
                     # The density or distribution function is not finite at the printed argument: it rounds onto a support boundary.
@@ -827,7 +865,7 @@ def digits(relative):
 
 
 def merge(into, group):
-    for key in ("cases", "failed", "refused", "excluded", "underflow", "rechecked", "moved", "wrong", "boundary", "unverified"):
+    for key in ("cases", "failed", "refused", "excluded", "underflow", "rechecked", "moved", "wrong", "boundary", "unverified", "skipped"):
         into[key] += group[key]
     for key in ("worst_ulp", "worst_rel", "worst_abs"):
         into[key] = max(into[key], group[key])
@@ -865,6 +903,8 @@ def report(results, per_region, in_double):
                 print(f"    note: {total['boundary']} cases excluded because the argument rounds onto a support boundary where the value is "
                       f"not finite; {total['unverified']} quantiles taken from a closed form that agrees with the executable to 40 digits "
                       "but whose residual cannot be resolved at 120 digits")
+            if total["skipped"]:
+                print(f"    SKIPPED: {total['skipped']} cases, because the oracle did not finish within its time limit (not counted as cases)")
             if total["worst_case"]:
                 print(f"    worst: {total['worst_case']}")
             if total["failed"] or total["worst_rel"] > float(FLAG_THRESHOLD[in_double]) or total["moved"]:

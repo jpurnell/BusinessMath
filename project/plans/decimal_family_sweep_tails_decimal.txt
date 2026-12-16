@@ -1,0 +1,458 @@
+decimal-sweep seed 20261212, 100 cases a region; reference mpmath 1.4.1 at 120+ digits
+Multivariate distributions (DistributionMVNormal, DistributionMVLogNormal, CorrelatedNormals) are not swept.
+
+Cauchy (500 cases)
+region                                                            function cases  fail refus  excl uflow  worst ulp  worst rel  digits  worst abs
+central parameters, p in [0.001, 0.999)                                pdf   100     0     0     0     0      4.932   9.63e-34   33.02   2.01e-34
+central parameters, lower tail p = d e-k, k 3 to 25                    pdf   100     0     0     0     0      8.313   1.67e-33   32.78   1.48e-38
+central parameters, upper tail p = 1 - d e-k, k 3 to 25                pdf   100     0     0     0     0      8.749   9.85e-34   33.01   1.65e-38
+scale in 1e-8 to 1e-4; p central or either tail                        pdf   100     0     0     0     0      7.106   1.46e-33   32.84   3.12e-27
+scale in 1e4 to 1e8; p central or either tail                          pdf   100     0     0     0     0      7.328   1.35e-33   32.87   3.54e-39
+all regions                                                            pdf   500     0     0     0     0      8.749   1.67e-33   32.78   3.12e-27
+    worst: case 128 region 1: location=-4.662434910441195134423737168023512 scale=1.798649633579647764880542872336666 | p=3e-5 x=-19088.92771671267894184959661758198 exact=1.571975623863998566769e-9 got=1.571975623863998566769e-9
+central parameters, p in [0.001, 0.999)                                cdf   100     0     0     0     0      2.942   4.06e-34   33.39   2.04e-34
+central parameters, lower tail p = d e-k, k 3 to 25                    cdf   100     0     0     0     0      6.791   7.92e-34    33.1   3.83e-36
+central parameters, upper tail p = 1 - d e-k, k 3 to 25                cdf   100     0     0     0     0      2.024   2.04e-34   33.69   2.02e-34
+scale in 1e-8 to 1e-4; p central or either tail                        cdf   100     0     0     0     0      4.271   9.35e-34   33.03      2e-34
+scale in 1e4 to 1e8; p central or either tail                          cdf   100     0     0     0     0      3.491   8.07e-34   33.09      2e-34
+all regions                                                            cdf   500     0     0     0     0      6.791   9.35e-34   33.03   2.04e-34
+    worst: case 307 region 3: location=-0.4181754301052595554672503341031834 scale=9.65772e-7 | p=2e-14 x=-15370739.18815002432687819643900324 exact=2.0e-14 got=2.0e-14
+central parameters, p in [0.001, 0.999)                           quantile   100     0     0     0     0      24.81   4.13e-33   32.38   1.62e-32
+central parameters, lower tail p = d e-k, k 3 to 25               quantile   100     0     0     0     0       3.15   1.11e-33   32.95   8.45e-10
+central parameters, upper tail p = 1 - d e-k, k 3 to 25           quantile   100     0     0     0     0       2.95   9.18e-34   33.04   9.19e-10
+scale in 1e-8 to 1e-4; p central or either tail                   quantile   100     0     0     0     0      4.806   5.94e-34   33.23   2.07e-14
+scale in 1e4 to 1e8; p central or either tail                     quantile   100     0     0     0     0      12.62   6.69e-33   32.17   0.000358
+all regions                                                       quantile   500     0     0     0     0      24.81   6.69e-33   32.17   0.000358
+    worst: case 425 region 4: location=193.872689624293848449844196209235 scale=3.01331e+7 | p=0.5150214658786251434488339614798727 x=1423271.408691652277498729323675194 exact=1423271.408691652277499 got=1423271.408691652277499
+
+Burr12 (500 cases)
+region                                                            function cases  fail refus  excl uflow  worst ulp  worst rel  digits  worst abs
+central parameters, p in [0.001, 0.999)                                pdf   100     0     0     0     0      11.24   2.47e-33   32.61   2.63e-33
+central parameters, lower tail p = d e-k, k 3 to 25                    pdf   100     0     0     0     0      76.69   2.05e-32   31.69   1.17e-34
+central parameters, upper tail p = 1 - d e-k, k 3 to 25                pdf   100     0     0     0     0      128.5   2.06e-32   31.69   5.32e-35
+shape1, shape2 in [0.05, 0.3); p central or either tail                pdf    69     0     0    31     0       4491   1.06e-30   29.97   8.08e-11
+shape1, shape2 in [30, 100); p central or either tail                  pdf   100     0     0     0     0       1944   7.46e-31   30.13   1.56e-31
+all regions                                                            pdf   469     0     0    31     0       4491   1.06e-30   29.97   8.08e-11
+    note: 31 cases excluded because the argument rounds onto a support boundary where the value is not finite; 0 quantiles taken from a closed form that agrees with the executable to 40 digits but whose residual cannot be resolved at 120 digits
+    worst: case 307 region 3: location=-1.510052179259932657274057971244059 scale=4.156583495670546761574393726366347 shape1=0.07031942268035040298519482857808515 shape2=0.1981656581491880996360076911888795 | p=0.9999999 x=9.011356791165239992477261023987110e+502 exact=1.546370319038348694258e-512 got=1.546370319038348694258e-512
+central parameters, p in [0.001, 0.999)                                cdf   100     0     0     0     0        6.8    1.3e-33   32.89   4.94e-34
+central parameters, lower tail p = d e-k, k 3 to 25                    cdf   100     0     0     0     0      32.65   3.63e-33   32.44    1.5e-36
+central parameters, upper tail p = 1 - d e-k, k 3 to 25                cdf   100     0     0     0     0     0.1301   1.31e-35   34.88    1.3e-35
+shape1, shape2 in [0.05, 0.3); p central or either tail                cdf   100     0     0     0     0      1.422   4.66e-34   33.33   1.42e-34
+shape1, shape2 in [30, 100); p central or either tail                  cdf   100     0     0     0     0        143   1.83e-32   31.74   1.01e-32
+all regions                                                            cdf   500     0     0     0     0        143   1.83e-32   31.74   1.01e-32
+    worst: case 477 region 4: location=2.163244900689149601674234353433488 scale=0.9150439000899581813268452951750826 shape1=46.05564034460766877953531465716584 shape2=78.32537337769623354558899125592004 | p=5e-5 x=2.834569286733804828900802151920861 exact=0.00005 got=0.00005
+central parameters, p in [0.001, 0.999)                           quantile   100     0     0     0     0      630.1   3.84e-31   30.42   1.15e-32
+central parameters, lower tail p = d e-k, k 3 to 25               quantile   100     0     0     0     0      7.048   2.03e-33   32.69   4.93e-34
+central parameters, upper tail p = 1 - d e-k, k 3 to 25           quantile   100     0     0     0     0      370.3    5.9e-32   31.23   7.42e-22
+shape1, shape2 in [0.05, 0.3); p central or either tail           quantile   100     0     0     0     0  1.284e+04   1.61e-30   29.79        inf
+shape1, shape2 in [30, 100); p central or either tail             quantile   100     0     0     0     0      111.5   1.34e-32   31.87   1.61e-33
+all regions                                                       quantile   500     0     0     0     0  1.284e+04   1.61e-30   29.79        inf
+    note: 0 cases excluded because the argument rounds onto a support boundary where the value is not finite; 25 quantiles taken from a closed form that agrees with the executable to 40 digits but whose residual cannot be resolved at 120 digits
+    worst: case 371 region 3: location=-1.906647112403826740157659782594344 scale=3.597829374953421344133105659858257 shape1=0.08757027797045193040039323928133655 shape2=0.09576641996219952040699809738805382 | p=0.99999999999999993 x=7.984811716229898979855678804369389e+1926 exact=7.984811716229898979856e+1926 got=7.984811716229898979856e+1926
+
+Reciprocal (500 cases)
+region                                                            function cases  fail refus  excl uflow  worst ulp  worst rel  digits  worst abs
+central parameters, p in [0.001, 0.999)                                pdf   100     0     0     0     0      2.915   4.86e-34   33.31   4.84e-34
+central parameters, lower tail p = d e-k, k 3 to 25                    pdf   100     0     0     0     0      2.073    4.9e-34   33.31   9.79e-34
+central parameters, upper tail p = 1 - d e-k, k 3 to 25                pdf   100     0     0     0     0       3.63   5.97e-34   33.22   2.73e-35
+max/min - 1 in 1e-6 to 1e-3; p central or either tail                  pdf   100     0     0     0     0  1.979e+05   8.21e-29   28.09   1.91e-22
+max/min in 1e8 to 1e15; p central or either tail                       pdf   100     0     0     0     0      3.198   6.42e-34   33.19   5.83e-35
+all regions                                                            pdf   500     0     0     0     0  1.979e+05   8.21e-29   28.09   1.91e-22
+    worst: case 362 region 3: min=0.1162170364908005776718482707827084 max=0.1162174667378913702646668697321917 | p=2e-5 x=0.1162170364994055035598804529886467 exact=2324250.116677446725577 got=2324250.116677446725577
+central parameters, p in [0.001, 0.999)                                cdf   100     0     0     0     0      3.966   6.61e-34   33.18   3.97e-34
+central parameters, lower tail p = d e-k, k 3 to 25                    cdf   100     0     0     0     0      6.829   9.82e-34   33.01   2.77e-36
+central parameters, upper tail p = 1 - d e-k, k 3 to 25                cdf   100     0     0     0     0      4.838   4.84e-34   33.32   4.84e-34
+max/min - 1 in 1e-6 to 1e-3; p central or either tail                  cdf   100     0     0     0     0  1.977e+05   8.21e-29   28.09   1.81e-29
+max/min in 1e8 to 1e15; p central or either tail                       cdf   100     0     0     0     0      5.505   7.86e-34    33.1   2.64e-34
+all regions                                                            cdf   500     0     0     0     0  1.977e+05   8.21e-29   28.09   1.81e-29
+    worst: case 362 region 3: min=0.1162170364908005776718482707827084 max=0.1162174667378913702646668697321917 | p=2e-5 x=0.1162170364994055035598804529886467 exact=0.00002 got=0.00002
+central parameters, p in [0.001, 0.999)                           quantile   100     0     0     0     0      4.897   7.82e-34   33.11   4.74e-31
+central parameters, lower tail p = d e-k, k 3 to 25               quantile   100     0     0     0     0      4.804   6.55e-34   33.18    4.8e-33
+central parameters, upper tail p = 1 - d e-k, k 3 to 25           quantile   100     0     0     0     0      7.139   1.18e-33   32.93   4.36e-31
+max/min - 1 in 1e-6 to 1e-3; p central or either tail             quantile   100     0     0     0     0      4.763   6.73e-34   33.17   4.76e-33
+max/min in 1e8 to 1e15; p central or either tail                  quantile   100     0     0     0     0      76.13   9.09e-33   32.04   7.61e-17
+all regions                                                       quantile   500     0     0     0     0      76.13   9.09e-33   32.04   7.61e-17
+    worst: case 439 region 4: min=1.323644277507070631708452355629582 max=56193464699574.17377029795292495602 | p=0.99992 x=56052576089664.24934769372626119454 exact=56052576089664.24934769 got=56052576089664.24934769
+
+MinExtreme (500 cases)
+region                                                            function cases  fail refus  excl uflow  worst ulp  worst rel  digits  worst abs
+central parameters, p in [0.001, 0.999)                                pdf   100     0     0     0     0      5.909   1.28e-33   32.89   4.17e-34
+central parameters, lower tail p = d e-k, k 3 to 25                    pdf   100     0     0     0     0      141.4   2.15e-32   31.67   4.34e-36
+central parameters, upper tail p = 1 - d e-k, k 3 to 25                pdf   100     0     0     0     0      346.4   9.65e-32   31.02    2.6e-35
+scale in 1e-8 to 1e-4; p central or either tail                        pdf   100     0     0     0     0      207.4   4.94e-32   31.31   2.74e-27
+scale in 1e4 to 1e8; p central or either tail                          pdf   100     0     0     0     0      462.4   1.08e-31   30.97   2.96e-39
+all regions                                                            pdf   500     0     0     0     0      462.4   1.08e-31   30.97   2.74e-27
+    worst: case 453 region 4: location=636.017043922650548933144068383357 scale=27065.2 | p=0.9999999999999999999998 x=106496.0590885404587236444533380546 exact=3.69210091669812598754e-25 got=3.69210091669812598754e-25
+central parameters, p in [0.001, 0.999)                                cdf   100     0     0     0     0      3.153    9.1e-34   33.04   1.44e-34
+central parameters, lower tail p = d e-k, k 3 to 25                    cdf   100     0     0     0     0      131.8    2.2e-32   31.66   1.35e-35
+central parameters, upper tail p = 1 - d e-k, k 3 to 25                cdf   100     0     0     0     0     0.1348   1.35e-35   34.87   1.35e-35
+scale in 1e-8 to 1e-4; p central or either tail                        cdf   100     0     0     0     0      148.8      2e-32    31.7   2.03e-34
+scale in 1e4 to 1e8; p central or either tail                          cdf   100     0     0     0     0      114.7   2.09e-32   31.68   1.71e-34
+all regions                                                            cdf   500     0     0     0     0      148.8    2.2e-32   31.66   2.03e-34
+    worst: case 119 region 1: location=-5.528846145121332821635035989745174 scale=0.9137158098605675811738326386621882 | p=6e-24 x=-54.38548886305047426731869493754845 exact=6.0e-24 got=6.0e-24
+central parameters, p in [0.001, 0.999)                           quantile   100     0     0     0     0      26.66   1.83e-32   31.74   6.53e-33
+central parameters, lower tail p = d e-k, k 3 to 25               quantile   100     0     0     0     0      2.051   6.75e-34   33.17   8.01e-32
+central parameters, upper tail p = 1 - d e-k, k 3 to 25           quantile   100     0     0     0     0       1479   1.94e-31   30.71   7.42e-33
+scale in 1e-8 to 1e-4; p central or either tail                   quantile   100     0     0     0     0     0.5538   4.08e-34   33.39   4.95e-35
+scale in 1e4 to 1e8; p central or either tail                     quantile   100     0     0     0     0      10.28    2.8e-33   32.55   7.67e-24
+all regions                                                       quantile   500     0     0     0     0       1479   1.94e-31   30.71   7.67e-24
+    worst: case 268 region 2: location=-4.539530418126698491728780740946386 scale=1.138865190841485233189490387360673 | p=0.999999999999999999999996 x=0.000761150516987446774891653953442 exact=0.0007611505169874467748917 got=0.0007611505169874467748917
+
+JohnsonSB (500 cases)
+region                                                            function cases  fail refus  excl uflow  worst ulp  worst rel  digits  worst abs
+central parameters, p in [0.001, 0.999)                                pdf   100     0     0     0     0      34.46   3.64e-33   32.44   1.57e-33
+central parameters, lower tail p = d e-k, k 3 to 25                    pdf   100     0     0     0     0      315.9   7.77e-32   31.11   9.93e-35
+central parameters, upper tail p = 1 - d e-k, k 3 to 25                pdf   100     0     0     0     0      368.6   5.94e-32   31.23   9.77e-34
+shape2 in [0.05, 0.2); p central or either tail                        pdf    77     0     0    23     0      84.66   5.75e-32   31.24   6.86e-07
+shape2 in [10, 50); p central or either tail                           pdf   100     0     0     0     0       1168   2.04e-31   30.69   5.34e-32
+all regions                                                            pdf   477     0     0    23     0       1168   2.04e-31   30.69   6.86e-07
+    note: 23 cases excluded because the argument rounds onto a support boundary where the value is not finite; 0 quantiles taken from a closed form that agrees with the executable to 40 digits but whose residual cannot be resolved at 120 digits
+    worst: case 414 region 4: shape1=-1.199451760161155124402967181501870 min=0.736216753010033291665574852484625 max=18.68480835846239535710082076748422 shape2=30.22077709047776361707947430459397 | p=0.999999999999997 x=11.03752682926240355881537845966084 exact=1.637690076214923211411e-13 got=1.637690076214923211411e-13
+central parameters, p in [0.001, 0.999)                                cdf   100     0     0     0     0      11.55   1.53e-33   32.82   5.68e-34
+central parameters, lower tail p = d e-k, k 3 to 25                    cdf   100     0     0     0     0      338.1   8.67e-32   31.06   3.59e-35
+central parameters, upper tail p = 1 - d e-k, k 3 to 25                cdf   100     0     0     0     0      1.139   1.15e-34   33.94   1.14e-34
+shape2 in [0.05, 0.2); p central or either tail                        cdf    92     0     0     8     0        144    1.8e-32   31.74   3.34e-34
+shape2 in [10, 50); p central or either tail                           cdf   100     0     0     0     0      719.4   8.99e-32   31.05   4.21e-33
+all regions                                                            cdf   492     0     0     8     0      719.4   8.99e-32   31.05   4.21e-33
+    note: 8 cases excluded because the argument rounds onto a support boundary where the value is not finite; 0 quantiles taken from a closed form that agrees with the executable to 40 digits but whose residual cannot be resolved at 120 digits
+    worst: case 420 region 4: shape1=-0.170656534414899332995190157898477 min=1.606029502718804077712101542465567 max=17.37621106025392571615215863727828 shape2=36.09451522998849975895693348296404 | p=8e-25 x=8.400396209043085363856201591430931 exact=8.0e-25 got=8.0e-25
+central parameters, p in [0.001, 0.999)                           quantile   100     0     0     0     0      25.97   9.39e-33   32.03   8.81e-33
+central parameters, lower tail p = d e-k, k 3 to 25               quantile   100     0     0     0     0      62.26   5.76e-32   31.24   1.33e-33
+central parameters, upper tail p = 1 - d e-k, k 3 to 25           quantile   100     0     0     0     0      9.608   1.45e-33   32.84   1.92e-32
+shape2 in [0.05, 0.2); p central or either tail                   quantile   100     0     0     0     0      13.25   6.88e-33   32.16   1.26e-32
+shape2 in [10, 50); p central or either tail                      quantile   100     0     0     0     0      11.36   4.74e-33   32.32   6.13e-33
+all regions                                                       quantile   500     0     0     0     0      62.26   5.76e-32   31.24   1.92e-32
+    note: 0 cases excluded because the argument rounds onto a support boundary where the value is not finite; 3 quantiles taken from a closed form that agrees with the executable to 40 digits but whose residual cannot be resolved at 120 digits
+    worst: case 131 region 1: shape1=-0.498833588037504671759772901717871 min=-0.149159467250527805481041472328904 max=7.699201823869751679996689902337382 shape2=1.897661905420403863154311287317235 | p=8e-16 x=0.0010807894613234710660606172096591 exact=0.001080789461323471066061 got=0.001080789461323471066061
+
+Kumaraswamy (500 cases)
+region                                                            function cases  fail refus  excl uflow  worst ulp  worst rel  digits  worst abs
+central parameters, p in [0.001, 0.999)                                pdf   100     0     0     0     0       12.9   2.23e-33   32.65   1.44e-33
+central parameters, lower tail p = d e-k, k 3 to 25                    pdf    99     0     0     1     0      64.76   1.28e-32   31.89   9.55e-22
+central parameters, upper tail p = 1 - d e-k, k 3 to 25                pdf    99     0     0     1     0      173.3   2.15e-32   31.67   4.62e-25
+shape1, shape2 in [0.05, 0.3); p central or either tail                pdf    52     0     0    48     0      55.56   1.32e-32   31.88   3.22e-09
+shape1, shape2 in [30, 100); p central or either tail                  pdf   100     0     0     0     0      220.7   2.74e-32   31.56   1.71e-32
+all regions                                                            pdf   450     0     0    50     0      220.7   2.74e-32   31.56   3.22e-09
+    note: 50 cases excluded because the argument rounds onto a support boundary where the value is not finite; 0 quantiles taken from a closed form that agrees with the executable to 40 digits but whose residual cannot be resolved at 120 digits
+    worst: case 408 region 4: min=2.454931932555436754497389644469007 max=5.338178964630289883549293021023753 shape1=87.64991602040363436044259829568046 shape2=62.30783159752236577042533550351383 | p=0.99999999999997 x=5.307645575063213273301676151752278 exact=3.723281717302661467284e-11 got=3.723281717302661467284e-11
+central parameters, p in [0.001, 0.999)                                cdf   100     0     0     0     0      25.57   2.95e-33   32.53    4.6e-34
+central parameters, lower tail p = d e-k, k 3 to 25                    cdf   100     0     0     0     0      115.7   1.81e-32   31.74   7.78e-36
+central parameters, upper tail p = 1 - d e-k, k 3 to 25                cdf   100     0     0     0     0     0.4627   4.63e-35   34.33   4.63e-35
+shape1, shape2 in [0.05, 0.3); p central or either tail                cdf   100     0     0     0     0      44.05   4.93e-33   32.31   2.08e-34
+shape1, shape2 in [30, 100); p central or either tail                  cdf   100     0     0     0     0      328.8   3.29e-32   31.48   7.01e-34
+all regions                                                            cdf   500     0     0     0     0      328.8   3.29e-32   31.48   7.01e-34
+    worst: case 495 region 4: min=-0.995172425826557479637894472179065 max=12.61684336868615683920231762804952 shape1=86.61190283096387143665589598804179 shape2=56.38641531750879692447609007023250 | p=1e-20 x=6.639469362578190900791728971261496 exact=1.0e-20 got=1.0e-20
+central parameters, p in [0.001, 0.999)                           quantile   100     0     0     0     0      71.32    3.1e-32   31.51   7.53e-33
+central parameters, lower tail p = d e-k, k 3 to 25               quantile   100     0     0     0     0      13.89   1.53e-33   32.81   8.83e-34
+central parameters, upper tail p = 1 - d e-k, k 3 to 25           quantile   100     0     0     0     0       4.64   1.08e-33   32.97   1.25e-32
+shape1, shape2 in [0.05, 0.3); p central or either tail           quantile   100     0     0     0     0      3.988   1.03e-33   32.99   4.92e-33
+shape1, shape2 in [30, 100); p central or either tail             quantile   100     0     0     0     0      17.71    3.1e-33   32.51   5.64e-33
+all regions                                                       quantile   500     0     0     0     0      71.32    3.1e-32   31.51   1.25e-32
+    note: 0 cases excluded because the argument rounds onto a support boundary where the value is not finite; 33 quantiles taken from a closed form that agrees with the executable to 40 digits but whose residual cannot be resolved at 120 digits
+    worst: case 42 region 0: min=-4.468808245454714784876622209441957 max=2.674969740479789709352299682852546 shape1=1.211415034031647398011555134374596 shape2=4.062912203783197013632617692176704 | p=0.9653660541042212555906841418586939 x=-0.023040825575315088350964967977200 exact=-0.02304082557531508835096 got=-0.02304082557531508835096
+
+F (500 cases)
+region                                                            function cases  fail refus  excl uflow  worst ulp  worst rel  digits  worst abs
+central parameters, p in [0.001, 0.999)                                pdf   100     0     0     0     0       1441   1.49e-31   30.83   1.39e-31
+central parameters, lower tail p = d e-k, k 3 to 25                    pdf   100     0     0     0     0       1028   1.51e-31   30.82   3.62e-29
+central parameters, upper tail p = 1 - d e-k, k 3 to 25                pdf   100     0     0     0     0       1061   1.56e-31   30.81   3.88e-33
+df1, df2 in 1 to 2; p central or either tail                           pdf   100     0     0     0     0      192.3   5.69e-32   31.24   1.75e-15
+df1, df2 in 1000 to 100000; p central or either tail                   pdf   100     0     0     0     0  5.136e+06   7.09e-28   27.15   2.86e-26
+all regions                                                            pdf   500     0     0     0     0  5.136e+06   7.09e-28   27.15   1.75e-15
+    worst: case 409 region 4: df1=90432 df2=77100 | p=9e-18 x=0.9427792293357673541910259252915683 exact=1.188708517040998360215e-14 got=1.188708517040998360215e-14
+central parameters, p in [0.001, 0.999)                                cdf   100     0     0     0     0      420.8   7.87e-32    31.1   4.21e-32
+central parameters, lower tail p = d e-k, k 3 to 25                    cdf   100     0     0     0     0      449.9   7.35e-32   31.13   2.87e-34
+central parameters, upper tail p = 1 - d e-k, k 3 to 25                cdf   100     0     0     0     0      5.051    5.1e-34   33.29   5.05e-34
+df1, df2 in 1 to 2; p central or either tail                           cdf   100     0     0     0     0      52.92   1.06e-32   31.97   1.48e-33
+df1, df2 in 1000 to 100000; p central or either tail                   cdf   100     0     0     0     0  1.044e+06   1.14e-28   27.94   4.56e-29
+all regions                                                            cdf   500     0     0     0     0  1.044e+06   1.14e-28   27.94   4.56e-29
+    worst: case 407 region 4: df1=30921 df2=60477 | p=0.09162027236432943270212297516452885 x=0.9869084855892854687898272766901547 exact=0.09162027236432943270212 got=0.09162027236432943270212
+central parameters, p in [0.001, 0.999)                           quantile   100     0     0     0     0      192.3   3.09e-32   31.51   3.15e-32
+central parameters, lower tail p = d e-k, k 3 to 25               quantile   100     0     0     0     0       37.9   6.64e-33   32.18   2.87e-33
+central parameters, upper tail p = 1 - d e-k, k 3 to 25           quantile   100     0     0     0     0      36.56   2.33e-32   31.63   3.66e-09
+df1, df2 in 1 to 2; p central or either tail                      quantile   100     0     0     0     0        126   1.42e-32   31.85    4.3e+03
+df1, df2 in 1000 to 100000; p central or either tail              quantile   100     0     0     0     0  2.283e+04   2.71e-30   29.57   2.76e-30
+all regions                                                       quantile   500     0     0     0     0  2.283e+04   2.71e-30   29.57    4.3e+03
+    worst: case 495 region 4: df1=2048 df2=83417 | p=0.7248718050893818749333858943418130 x=1.018696851624453584459160833447939 exact=1.018696851624453584459 got=1.018696851624453584459
+
+HypSecant (500 cases)
+region                                                            function cases  fail refus  excl uflow  worst ulp  worst rel  digits  worst abs
+central parameters, p in [0.001, 0.999)                                pdf   100     0     0     0     0      5.065   1.89e-33   32.72   2.85e-34
+central parameters, lower tail p = d e-k, k 3 to 25                    pdf   100     0     0     0     0      177.8    2.9e-32   31.54   4.54e-36
+central parameters, upper tail p = 1 - d e-k, k 3 to 25                pdf   100     0     0     0     0      160.2   2.92e-32   31.53   5.06e-36
+scale in 1e-8 to 1e-4; p central or either tail                        pdf   100     0     0     0     0      154.4   1.76e-32   31.75   5.75e-27
+scale in 1e4 to 1e8; p central or either tail                          pdf   100     0     0     0     0      137.9   2.63e-32   31.58   6.31e-39
+all regions                                                            pdf   500     0     0     0     0      177.8   2.92e-32   31.53   5.75e-27
+    worst: case 257 region 2: loc=-4.958490791970701147337991794373356 scale=4.353455406707367136473545564717334 | p=0.99999999999999999999997 x=137.5220628112071664456147932442561 exact=1.082447972965179314088e-23 got=1.082447972965179314088e-23
+central parameters, p in [0.001, 0.999)                                cdf   100     0     0     0     0      8.744   2.21e-33   32.66   3.61e-34
+central parameters, lower tail p = d e-k, k 3 to 25                    cdf   100     0     0     0     0      263.5   2.93e-32   31.53   1.04e-35
+central parameters, upper tail p = 1 - d e-k, k 3 to 25                cdf   100     0     0     0     0          4      4e-34    33.4      4e-34
+scale in 1e-8 to 1e-4; p central or either tail                        cdf   100     0     0     0     0      110.2   1.54e-32   31.81      4e-34
+scale in 1e4 to 1e8; p central or either tail                          cdf   100     0     0     0     0      103.1   1.78e-32   31.75      4e-34
+all regions                                                            cdf   500     0     0     0     0      263.5   2.93e-32   31.53      4e-34
+    worst: case 185 region 1: loc=-7.567018499227808250547384007421948 scale=4.799958223506427448141946270454804 | p=9e-21 x=-147.2314608334913917991398347071146 exact=9.0e-21 got=9.0e-21
+central parameters, p in [0.001, 0.999)                           quantile   100     0     0     0     0      124.5    1.7e-32   31.77   4.15e-33
+central parameters, lower tail p = d e-k, k 3 to 25               quantile   100     0     0     0     0      6.634   1.57e-33    32.8    9.9e-32
+central parameters, upper tail p = 1 - d e-k, k 3 to 25           quantile   100     0     0     0     0      8.027   2.65e-33   32.58   8.51e-32
+scale in 1e-8 to 1e-4; p central or either tail                   quantile   100     0     0     0     0     0.5116   3.34e-34   33.48   5.12e-35
+scale in 1e4 to 1e8; p central or either tail                     quantile   100     0     0     0     0      30.34   1.16e-32   31.94   7.85e-24
+all regions                                                       quantile   500     0     0     0     0      124.5    1.7e-32   31.77   7.85e-24
+    worst: case 64 region 0: loc=-2.681180904301594430696002285736924 scale=1.508360888132986377070345246901376 | p=0.9579582717410866290175237261337266 x=-0.073082933953328819310159232299180 exact=-0.07308293395332881931016 got=-0.07308293395332881931016
+
+InverseGaussian (500 cases)
+region                                                            function cases  fail refus  excl uflow  worst ulp  worst rel  digits  worst abs
+central parameters, p in [0.001, 0.999)                                pdf   100     0     0     0     0      14.03   2.34e-33   32.63   1.06e-33
+central parameters, lower tail p = d e-k, k 3 to 25                    pdf   100     0     0     0     0        194   3.85e-32   31.41   4.29e-34
+central parameters, upper tail p = 1 - d e-k, k 3 to 25                pdf   100     0     0     0     0      197.9   6.47e-32   31.19    4.8e-36
+lambda in 1e-6 to 1e-3; p central or either tail                       pdf   100     0     0     0     0      304.9   3.53e-32   31.45   8.44e-28
+lambda in 1e4 to 1e8; p central or either tail                         pdf   100     0     0     0     0      113.2   2.65e-32   31.58    6.6e-30
+all regions                                                            pdf   500     0     0     0     0      304.9   6.47e-32   31.19   8.44e-28
+    worst: case 204 region 2: mu=0.8837948634542271568964035336060337 lambda=6.773359435236571230955612142785822 | p=0.9999999999999999999994 x=11.78304893604985106473642807902474 exact=2.662358672666647251233e-21 got=2.662358672666647251233e-21
+central parameters, p in [0.001, 0.999)                                cdf   100     0     0     0     0      16.53   3.86e-33   32.41   1.12e-33
+central parameters, lower tail p = d e-k, k 3 to 25                    cdf   100     0     0     0     0      541.9   6.77e-32   31.17   1.54e-35
+central parameters, upper tail p = 1 - d e-k, k 3 to 25                cdf   100     0     0     0     0      2.109   2.11e-34   33.68   2.11e-34
+lambda in 1e-6 to 1e-3; p central or either tail                       cdf   100     0     0     0     0      495.4   7.08e-32   31.15    3.5e-34
+lambda in 1e4 to 1e8; p central or either tail                         cdf   100     0     0     0     0  6.196e+04   1.95e-29   28.71   9.83e-31
+all regions                                                            cdf   500     0     0     0     0  6.196e+04   1.95e-29   28.71   9.83e-31
+    worst: case 433 region 4: mu=0.8107069778066293868841074709646374 lambda=3.62505e+7 | p=2e-25 x=0.809452602402808041330537934234705 exact=2.0e-25 got=2.0e-25
+central parameters, p in [0.001, 0.999)                           quantile   100     0     0     0     0      11.52   1.41e-33   32.85    1.2e-32
+central parameters, lower tail p = d e-k, k 3 to 25               quantile   100     0     0     0     0      8.109   1.24e-33   32.91   3.14e-34
+central parameters, upper tail p = 1 - d e-k, k 3 to 25           quantile   100     0     0     0     0      52.13   1.75e-32   31.76   5.21e-30
+lambda in 1e-6 to 1e-3; p central or either tail                  quantile   100     0     0     0     0  3.326e+06   3.71e-28   27.43   3.33e-20
+lambda in 1e4 to 1e8; p central or either tail                    quantile   100     0     0     0     0      8.694   9.25e-34   33.03   1.33e-33
+all regions                                                       quantile   500     0     0     0     0  3.326e+06   3.71e-28   27.43   3.33e-20
+    worst: case 379 region 3: mu=3.471948883616356758698064311581906 lambda=4.18150e-6 | p=0.9999999999999991 x=89631723.2094541040251213370195656 exact=89631723.20945410402512 got=89631723.20945410402512
+
+BetaGeneralised (500 cases)
+region                                                            function cases  fail refus  excl uflow  worst ulp  worst rel  digits  worst abs
+central parameters, p in [0.001, 0.999)                                pdf   100     0     0     0     0      84.77    1.8e-32   31.74   2.09e-32
+central parameters, lower tail p = d e-k, k 3 to 25                    pdf   100     0     0     0     0      235.5   2.39e-32   31.62   5.68e-32
+central parameters, upper tail p = 1 - d e-k, k 3 to 25                pdf   100     0     0     0     0      137.7   2.36e-32   31.63   1.43e-34
+shape1, shape2 in [0.05, 0.3); p central or either tail                pdf    42     0     0    58     0      70.51   8.96e-33   32.05   1.78e-07
+shape1, shape2 in [30, 300); p central or either tail                  pdf   100     0     0     0     0       6159   1.11e-30   29.95   4.46e-30
+all regions                                                            pdf   442     0     0    58     0       6159   1.11e-30   29.95   1.78e-07
+    note: 58 cases excluded because the argument rounds onto a support boundary where the value is not finite; 0 quantiles taken from a closed form that agrees with the executable to 40 digits but whose residual cannot be resolved at 120 digits
+    worst: case 494 region 4: min=-0.928109498268815044591403818171934 max=2.612495193991269111731102726727102 shape1=84.32188628772371003126984709007397 shape2=288.9907573739384933502755468133381 | p=0.7524859811901627610182501375814054 x=-0.0770418179578849006289845583963289 exact=4.005058466058868779358 got=4.005058466058868779358
+central parameters, p in [0.001, 0.999)                                cdf   100     0     0     0     0      70.14   1.47e-32   31.83   7.01e-33
+central parameters, lower tail p = d e-k, k 3 to 25                    cdf   100     0     0     0     0      193.2   2.42e-32   31.62   8.34e-35
+central parameters, upper tail p = 1 - d e-k, k 3 to 25                cdf   100     0     0     0     0     0.4372   4.38e-35   34.36   4.37e-35
+shape1, shape2 in [0.05, 0.3); p central or either tail                cdf   100     0     0     0     0      27.98   8.03e-33    32.1   1.54e-33
+shape1, shape2 in [30, 300); p central or either tail                  cdf   100     0     0     0     0       7442   7.44e-31   30.13   2.77e-31
+all regions                                                            cdf   500     0     0     0     0       7442   7.44e-31   30.13   2.77e-31
+    worst: case 421 region 4: min=-4.971387899577477155821781474299334 max=5.108652188742598049954251044363236 shape1=184.7892828161871399393647272382411 shape2=213.9959381836618263429480332492115 | p=1e-13 x=-2.059021245874103460980444933145262 exact=1.0e-13 got=1.0e-13
+central parameters, p in [0.001, 0.999)                           quantile   100     0     0     0     0      134.9   1.92e-32   31.72    2.7e-32
+central parameters, lower tail p = d e-k, k 3 to 25               quantile   100     0     0     0     0      8.485   1.99e-33    32.7   4.04e-33
+central parameters, upper tail p = 1 - d e-k, k 3 to 25           quantile   100     0     0     0     0      6.232   1.15e-33   32.94   1.87e-32
+shape1, shape2 in [0.05, 0.3); p central or either tail           quantile    42     0     0     0     0  5.096e+04   1.45e-29   28.84   8.42e-32
+    ANOMALY: no trustworthy oracle value, case 300: min=-2.404466623536392474686498947979691 max=5.862361283350827406369841892513285 shape1=0.2814418557771609138992016864485348 shape2=0.20809900617837094474422375
+    ANOMALY: no trustworthy oracle value, case 302: min=4.100330864806983879592453025374842 max=12.18651348184663824956966177681030 shape1=0.07236672269762108227865143829344068 shape2=0.06034446045221786618141979
+    ANOMALY: no trustworthy oracle value, case 303: min=-3.012860630395943174908995390887062 max=1.548122145383568538734482671254191 shape1=0.1209523250683545158770921387173846 shape2=0.24359978358301465808593001
+shape1, shape2 in [30, 300); p central or either tail             quantile   100     0     0     0     0  1.247e+04   2.58e-30   29.59   2.59e-31
+all regions                                                       quantile   442     0     0     0     0  5.096e+04   1.45e-29   28.84   2.59e-31
+    worst: case 356 region 3: min=-2.104593758407705446922806160610562 max=6.872986340417054812483466379317945 shape1=0.1660769264439544622262675982906100 shape2=0.2332016984985551396978202039228726 | p=0.4961372580876502077095210262701433 x=-0.003507674512338361527167672426355 exact=-0.003507674512338361527168 got=-0.003507674512338361527168
+
+BetaSubjective (500 cases)
+region                                                            function cases  fail refus  excl uflow  worst ulp  worst rel  digits  worst abs
+central parameters, p in [0.001, 0.999)                                pdf   100     0     0     0     0        103    7.2e-32   31.14   1.14e-33
+central parameters, lower tail p = d e-k, k 3 to 25                    pdf   100     0     0     0     0       5462   8.37e-31   30.08   1.04e-33
+central parameters, upper tail p = 1 - d e-k, k 3 to 25                pdf   100     0     0     0     0       9266   1.37e-30   29.86   2.15e-34
+PERT weight lambda in [0.01, 0.1) (shapes near 1); p central o         pdf   100     0     0     0     0       4037   4.37e-31   30.36   4.04e-32
+PERT weight lambda in [50, 200) (shapes in the hundreds); p ce         pdf   100     0     0     0     0       2931   4.01e-31    30.4   9.22e-31
+all regions                                                            pdf   500     0     0     0     0       9266   1.37e-30   29.86   9.22e-31
+    worst: case 269 region 2: min=2.162907153929067853086198188422521 likely=5.248037867192533689217709803747359 mean=5.238803076392721582616052146384638 max=8.265144658549255132552500693681022 | p=0.9999999999999999999992 x=8.265140348466986586435419944454706 exact=6.780593243639741353663e-16 got=6.780593243639741353663e-16
+central parameters, p in [0.001, 0.999)                                cdf   100     0     0     0     0      183.5   4.48e-32   31.35   3.85e-33
+central parameters, lower tail p = d e-k, k 3 to 25                    cdf   100     0     0     0     0       7774   8.64e-31   30.06   8.47e-35
+central parameters, upper tail p = 1 - d e-k, k 3 to 25                cdf   100     0     0     0     0     0.6347    6.4e-35   34.19   6.35e-35
+PERT weight lambda in [0.01, 0.1) (shapes near 1); p central o         cdf   100     0     0     0     0       3332   2.59e-30   29.59   3.33e-31
+PERT weight lambda in [50, 200) (shapes in the hundreds); p ce         cdf   100     0     0     0     0       1940   3.88e-31   30.41   1.37e-31
+all regions                                                            cdf   500     0     0     0     0       7774   2.59e-30   29.59   3.33e-31
+    worst: case 354 region 3: min=3.660069119947080027435387212314008 likely=9.038789127702814164722774733965138 mean=9.039202889854233619334316330675197 max=14.41836694161723323484047766173311 | p=0.1284965086938190307696402038380260 x=5.098107348455413132784589892681503 exact=0.1284965086938190307696 got=0.1284965086938190307696
+central parameters, p in [0.001, 0.999)                           quantile   100     0     0     0     0      352.2   4.07e-32   31.39   3.99e-32
+central parameters, lower tail p = d e-k, k 3 to 25               quantile   100     0     0     0     0      65.09   2.87e-32   31.54   1.97e-33
+central parameters, upper tail p = 1 - d e-k, k 3 to 25           quantile   100     0     0     0     0      4.139   1.01e-33    33.0   1.44e-32
+PERT weight lambda in [0.01, 0.1) (shapes near 1); p central o    quantile   100     0     0     0     0       3612   7.08e-31   30.15   3.61e-30
+PERT weight lambda in [50, 200) (shapes in the hundreds); p ce    quantile   100     0     0     0     0       1136   1.69e-31   30.77   1.38e-31
+all regions                                                       quantile   500     0     0     0     0       3612   7.08e-31   30.15   3.61e-30
+    worst: case 354 region 3: min=3.660069119947080027435387212314008 likely=9.038789127702814164722774733965138 mean=9.039202889854233619334316330675197 max=14.41836694161723323484047766173311 | p=0.1284965086938190307696402038380260 x=5.098107348455413132784589892681503 exact=5.098107348455413132785 got=5.098107348455413132785
+
+Pert (500 cases)
+region                                                            function cases  fail refus  excl uflow  worst ulp  worst rel  digits  worst abs
+central parameters, p in [0.001, 0.999)                                pdf   100     0     0     0     0      12.07   2.13e-33   32.67   1.08e-33
+central parameters, lower tail p = d e-k, k 3 to 25                    pdf   100     0     0     0     0        121   2.28e-32   31.64   7.69e-35
+central parameters, upper tail p = 1 - d e-k, k 3 to 25                pdf   100     0     0     0     0        102   2.65e-32   31.58   3.95e-35
+lambda in [0.01, 0.1); p central or either tail                        pdf   100     0     0     0     0      153.5    2.7e-32   31.57   2.46e-33
+lambda in [50, 200); p central or either tail                          pdf   100     0     0     0     0       1419   2.91e-31   30.54      7e-31
+all regions                                                            pdf   500     0     0     0     0       1419   2.91e-31   30.54      7e-31
+    worst: case 465 region 4: min=0.859115899575842726656731953166088 likely=4.513339741394296569867774021600513 max=20.48048376117654272465419885237859 lambda=147.8802693778220921284266289057409 | p=7e-14 x=1.525219428497102982230508352491434 exact=2.572808346080699457392e-12 got=2.572808346080699457392e-12
+central parameters, p in [0.001, 0.999)                                cdf   100     0     0     0     0      19.34   5.04e-33    32.3   1.93e-33
+central parameters, lower tail p = d e-k, k 3 to 25                    cdf   100     0     0     0     0      120.2   2.74e-32   31.56   3.81e-35
+central parameters, upper tail p = 1 - d e-k, k 3 to 25                cdf   100     0     0     0     0     0.2704   2.72e-35   34.57    2.7e-35
+lambda in [0.01, 0.1); p central or either tail                        cdf   100     0     0     0     0      265.7   3.32e-32   31.48   2.93e-33
+lambda in [50, 200); p central or either tail                          cdf   100     0     0     0     0       1819    2.6e-31   30.59   4.94e-32
+all regions                                                            cdf   500     0     0     0     0       1819    2.6e-31   30.59   4.94e-32
+    worst: case 465 region 4: min=0.859115899575842726656731953166088 likely=4.513339741394296569867774021600513 max=20.48048376117654272465419885237859 lambda=147.8802693778220921284266289057409 | p=7e-14 x=1.525219428497102982230508352491434 exact=7.0e-14 got=7.0e-14
+central parameters, p in [0.001, 0.999)                           quantile   100     0     0     0     0      210.1   5.06e-32    31.3   2.06e-32
+central parameters, lower tail p = d e-k, k 3 to 25               quantile   100     0     0     0     0       7.57    4.1e-33   32.39   4.57e-33
+central parameters, upper tail p = 1 - d e-k, k 3 to 25           quantile   100     0     0     0     0      28.88   5.16e-33   32.29   1.42e-32
+lambda in [0.01, 0.1); p central or either tail                   quantile   100     0     0     0     0       2621   5.49e-31   30.26   2.62e-32
+lambda in [50, 200); p central or either tail                     quantile   100     0     0     0     0      701.2   9.96e-32    31.0   1.09e-31
+all regions                                                       quantile   500     0     0     0     0       2621   5.49e-31   30.26   1.09e-31
+    worst: case 359 region 3: min=-4.596627548187681734926635998472482 likely=0.817056462214726146271627299010654 max=5.302821119211788272081513561563076 lambda=0.06446886384653443393251481029216372 | p=0.4665116743107111966481286061538878 x=0.047776749794326723355418242225992 exact=0.04777674979432672335542 got=0.04777674979432672335542
+
+NegativeBinomial (500 cases)
+region                                                            function cases  fail refus  excl uflow  worst ulp  worst rel  digits  worst abs
+central parameters, p in [0.001, 0.999)                                pmf   100     0     0     0     0       1406   5.06e-31    30.3   2.88e-33
+central parameters, lower tail p = d e-k, k 3 to 25                    pmf   100     0     0     0     0      86.94   3.36e-32   31.47   1.53e-34
+central parameters, upper tail p = 1 - d e-k, k 3 to 25                pmf   100     0     0     0     0  1.669e+04   8.88e-30   29.05   1.11e-35
+1 to 3 successes, p in 1e-4 to 1e-2; p central or either tail          pmf   100     0     0     0     0    6.1e+06   7.54e-28   27.12   3.45e-34
+100 to 5000 successes, p in [0.2, 0.9); p central or either ta         pmf   100     0     0     0     0  1.661e+05   4.15e-29   28.38   1.44e-31
+all regions                                                            pmf   500     0     0     0     0    6.1e+06   7.54e-28   27.12   1.44e-31
+    worst: case 361 region 3: successes=3 p=0.000621157 | p=0.9999999999999999999999996 x=102725 exact=2.408315660317540494134e-28 got=2.408315660317540494134e-28
+central parameters, p in [0.001, 0.999)                                cdf   100     0     0     0     0      853.2   1.64e-31   30.78   8.53e-32
+central parameters, lower tail p = d e-k, k 3 to 25                    cdf   100     0     0     0     0        424   5.99e-32   31.22    5.4e-33
+central parameters, upper tail p = 1 - d e-k, k 3 to 25                cdf   100     0     0     0     0     0.6182   6.19e-35   34.21   6.18e-35
+1 to 3 successes, p in 1e-4 to 1e-2; p central or either tail          cdf   100     0     0     0     0  1.982e+04   3.82e-30   29.42   1.98e-30
+100 to 5000 successes, p in [0.2, 0.9); p central or either ta         cdf   100     0     0     0     0  1.386e+05   4.85e-29   28.31   1.39e-29
+all regions                                                            cdf   500     0     0     0     0  1.386e+05   4.85e-29   28.31   1.39e-29
+    worst: case 451 region 4: successes=4169 p=0.2831964788541619046158496341736991 | p=1e-15 x=9081 exact=1.001676105234112014949e-15 got=1.001676105234112014949e-15
+central parameters, p in [0.001, 0.999)                           quantile   100     0     0     0     0          0          0   exact          0
+central parameters, lower tail p = d e-k, k 3 to 25               quantile   100     0     0     0     0          0          0   exact          0
+central parameters, upper tail p = 1 - d e-k, k 3 to 25           quantile   100     0     0     0     0          0          0   exact          0
+1 to 3 successes, p in 1e-4 to 1e-2; p central or either tail     quantile   100     0     0     0     0          0          0   exact          0
+100 to 5000 successes, p in [0.2, 0.9); p central or either ta    quantile   100     0     0     0     0          0          0   exact          0
+all regions                                                       quantile   500     0     0     0     0          0          0   exact          0
+    worst: case 499 region 4: successes=145 p=0.7674214352883429719493193375794758 | p=2e-10 x=7 exact=7.0 got=7.0
+
+Logarithmic (500 cases)
+region                                                            function cases  fail refus  excl uflow  worst ulp  worst rel  digits  worst abs
+central parameters, p in [0.001, 0.999)                                pmf   100     0     0     0     0      3.255    5.7e-34   33.24   2.28e-34
+central parameters, lower tail p = d e-k, k 3 to 25                    pmf   100     0     0     0     0      3.536   3.88e-34   33.41   3.54e-34
+central parameters, upper tail p = 1 - d e-k, k 3 to 25                pmf   100     0     0     0     0      4.872   7.45e-34   33.13    8.1e-37
+p in 1e-6 to 1e-3; p central or either tail                            pmf   100     0     0     0     0      4.266   6.55e-34   33.18   4.27e-34
+p = 1 - d e-k, k 2 to 4; p central or either tail                      pmf   100     0     0     0     0      4.212   7.77e-34   33.11   1.05e-34
+all regions                                                            pmf   500     0     0     0     0      4.872   7.77e-34   33.11   4.27e-34
+    worst: case 465 region 4: p=0.998 | p=0.9999999999994 x=11555 exact=1.250895064878377597925e-15 got=1.250895064878377597925e-15
+central parameters, p in [0.001, 0.999)                                cdf   100     0     0     0     0      3.543   3.74e-34   33.43   3.54e-34
+central parameters, lower tail p = d e-k, k 3 to 25                    cdf   100     0     0     0     0      3.536   3.88e-34   33.41   3.54e-34
+central parameters, upper tail p = 1 - d e-k, k 3 to 25                cdf   100     0     0     0     0      7.824   7.82e-34   33.11   7.82e-34
+p in 1e-6 to 1e-3; p central or either tail                            cdf   100     0     0     0     0      4.266   4.27e-34   33.37   4.27e-34
+p = 1 - d e-k, k 2 to 4; p central or either tail                      cdf   100     0     0     0     0        138   1.38e-32   31.86   1.38e-32
+all regions                                                            cdf   500     0     0     0     0        138   1.38e-32   31.86   1.38e-32
+    worst: case 404 region 4: p=0.9993 | p=0.9999999999999999999999998 x=72744 exact=1.0 got=1.0
+central parameters, p in [0.001, 0.999)                           quantile   100     0     0     0     0          0          0   exact          0
+central parameters, lower tail p = d e-k, k 3 to 25               quantile   100     0     0     0     0          0          0   exact          0
+central parameters, upper tail p = 1 - d e-k, k 3 to 25           quantile   100     0     0     0     0          0          0   exact          0
+p in 1e-6 to 1e-3; p central or either tail                       quantile   100     0     0     0     0          0          0   exact          0
+p = 1 - d e-k, k 2 to 4; p central or either tail                 quantile   100     0     0     0     0          0          0   exact          0
+all regions                                                       quantile   500     0     0     0     0          0          0   exact          0
+    worst: case 499 region 4: p=0.997 | p=2e-9 x=1 exact=1.0 got=1.0
+
+Poisson (500 cases)
+region                                                            function cases  fail refus  excl uflow  worst ulp  worst rel  digits  worst abs
+central parameters, p in [0.001, 0.999)                                pmf   100     0     0     0     0      535.2    1.2e-31   30.92   5.35e-33
+central parameters, lower tail p = d e-k, k 3 to 25                    pmf   100     0     0     0     0      86.14   1.67e-32   31.78   4.59e-35
+central parameters, upper tail p = 1 - d e-k, k 3 to 25                pmf   100     0     0     0     0       1285   1.34e-31   30.87   1.99e-34
+lambda in 1e-6 to 1e-2; p central or either tail                       pmf   100     0     0     0     0      90.78   1.21e-32   31.92   4.86e-35
+lambda in [500, 20000); p central or either tail                       pmf   100     0     0     0     0  7.466e+05   1.04e-28   27.98   3.15e-31
+all regions                                                            pmf   500     0     0     0     0  7.466e+05   1.04e-28   27.98   3.15e-31
+    worst: case 428 region 4: lambda=15474.71113593565103151078958306245 | p=7e-7 x=14878 exact=2.836047236816014350994e-8 got=2.836047236816014350994e-8
+central parameters, p in [0.001, 0.999)                                cdf   100     0     0     0     0        316    4.1e-32   31.39   3.16e-32
+central parameters, lower tail p = d e-k, k 3 to 25                    cdf   100     0     0     0     0      49.47   2.17e-32   31.66   4.59e-35
+central parameters, upper tail p = 1 - d e-k, k 3 to 25                cdf   100     0     0     0     0      506.7   5.07e-32    31.3   5.07e-32
+lambda in 1e-6 to 1e-2; p central or either tail                       cdf   100     0     0     0     0      1.513   1.51e-34   33.82   1.51e-34
+lambda in [500, 20000); p central or either tail                       cdf   100     0     0     0     0  4.491e+05   4.54e-29   28.34   4.49e-29
+all regions                                                            cdf   500     0     0     0     0  4.491e+05   4.54e-29   28.34   4.49e-29
+    worst: case 437 region 4: lambda=18420.56025570353127664879481613977 | p=1e-24 x=17054 exact=1.073370688301824722508e-24 got=1.073370688301824722508e-24
+central parameters, p in [0.001, 0.999)                           quantile   100     0     0     0     0          0          0   exact          0
+central parameters, lower tail p = d e-k, k 3 to 25               quantile   100     0     0     0     0          0          0   exact          0
+central parameters, upper tail p = 1 - d e-k, k 3 to 25           quantile   100     0     0     0     0          0          0   exact          0
+lambda in 1e-6 to 1e-2; p central or either tail                  quantile   100     0     0     0     0          0          0   exact          0
+lambda in [500, 20000); p central or either tail                  quantile   100     0     0     0     0          0          0   exact          0
+all regions                                                       quantile   500     0     0     0     0          0          0   exact          0
+    worst: case 499 region 4: lambda=12176.58288708997522115536915124156 | p=0.9999999997 x=12866 exact=12866.0 got=12866.0
+
+Summary: family, function, cases, failed, refused, worst relative error, digits
+Cauchy             pdf            500     0     0   1.67e-33   32.78
+Cauchy             cdf            500     0     0   9.35e-34   33.03
+Cauchy             quantile       500     0     0   6.69e-33   32.17
+Burr12             pdf            469     0     0   1.06e-30   29.97
+Burr12             cdf            500     0     0   1.83e-32   31.74
+Burr12             quantile       500     0     0   1.61e-30   29.79
+Reciprocal         pdf            500     0     0   8.21e-29   28.09
+Reciprocal         cdf            500     0     0   8.21e-29   28.09
+Reciprocal         quantile       500     0     0   9.09e-33   32.04
+MinExtreme         pdf            500     0     0   1.08e-31   30.97
+MinExtreme         cdf            500     0     0    2.2e-32   31.66
+MinExtreme         quantile       500     0     0   1.94e-31   30.71
+JohnsonSB          pdf            477     0     0   2.04e-31   30.69
+JohnsonSB          cdf            492     0     0   8.99e-32   31.05
+JohnsonSB          quantile       500     0     0   5.76e-32   31.24
+Kumaraswamy        pdf            450     0     0   2.74e-32   31.56
+Kumaraswamy        cdf            500     0     0   3.29e-32   31.48
+Kumaraswamy        quantile       500     0     0    3.1e-32   31.51
+F                  pdf            500     0     0   7.09e-28   27.15
+F                  cdf            500     0     0   1.14e-28   27.94
+F                  quantile       500     0     0   2.71e-30   29.57
+HypSecant          pdf            500     0     0   2.92e-32   31.53
+HypSecant          cdf            500     0     0   2.93e-32   31.53
+HypSecant          quantile       500     0     0    1.7e-32   31.77
+InverseGaussian    pdf            500     0     0   6.47e-32   31.19
+InverseGaussian    cdf            500     0     0   1.95e-29   28.71
+InverseGaussian    quantile       500     0     0   3.71e-28   27.43
+BetaGeneralised    pdf            442     0     0   1.11e-30   29.95
+BetaGeneralised    cdf            500     0     0   7.44e-31   30.13
+BetaGeneralised    quantile       442     0     0   1.45e-29   28.84
+BetaSubjective     pdf            500     0     0   1.37e-30   29.86
+BetaSubjective     cdf            500     0     0   2.59e-30   29.59
+BetaSubjective     quantile       500     0     0   7.08e-31   30.15
+Pert               pdf            500     0     0   2.91e-31   30.54
+Pert               cdf            500     0     0    2.6e-31   30.59
+Pert               quantile       500     0     0   5.49e-31   30.26
+NegativeBinomial   pmf            500     0     0   7.54e-28   27.12
+NegativeBinomial   cdf            500     0     0   4.85e-29   28.31
+NegativeBinomial   quantile       500     0     0          0   exact
+Logarithmic        pmf            500     0     0   7.77e-34   33.11
+Logarithmic        cdf            500     0     0   1.38e-32   31.86
+Logarithmic        quantile       500     0     0          0   exact
+Poisson            pmf            500     0     0   1.04e-28   27.98
+Poisson            cdf            500     0     0   4.54e-29   28.34
+Poisson            quantile       500     0     0          0   exact
+
+Flagged (a failure, a relative error above 1.0e-30, or an oracle that moved at 240 digits):
+  Burr12 pdf: failed 0, worst rel 1.06e-30, rechecked 0, moved 0
+    case 307 region 3: location=-1.510052179259932657274057971244059 scale=4.156583495670546761574393726366347 shape1=0.07031942268035040298519482857808515 shape2=0.1981656581491880996360076911888795 | p=0.9999999 x=9.011356791165239992477261023987110e+502 exact=1.546370319038348694258e-512 got=1.546370319038348694258e-512
+  Burr12 quantile: failed 0, worst rel 1.61e-30, rechecked 0, moved 0
+    case 371 region 3: location=-1.906647112403826740157659782594344 scale=3.597829374953421344133105659858257 shape1=0.08757027797045193040039323928133655 shape2=0.09576641996219952040699809738805382 | p=0.99999999999999993 x=7.984811716229898979855678804369389e+1926 exact=7.984811716229898979856e+1926 got=7.984811716229898979856e+1926
+  Reciprocal pdf: failed 0, worst rel 8.21e-29, rechecked 0, moved 0
+    case 362 region 3: min=0.1162170364908005776718482707827084 max=0.1162174667378913702646668697321917 | p=2e-5 x=0.1162170364994055035598804529886467 exact=2324250.116677446725577 got=2324250.116677446725577
+  Reciprocal cdf: failed 0, worst rel 8.21e-29, rechecked 0, moved 0
+    case 362 region 3: min=0.1162170364908005776718482707827084 max=0.1162174667378913702646668697321917 | p=2e-5 x=0.1162170364994055035598804529886467 exact=0.00002 got=0.00002
+  F pdf: failed 0, worst rel 7.09e-28, rechecked 0, moved 0
+    case 409 region 4: df1=90432 df2=77100 | p=9e-18 x=0.9427792293357673541910259252915683 exact=1.188708517040998360215e-14 got=1.188708517040998360215e-14
+  F cdf: failed 0, worst rel 1.14e-28, rechecked 0, moved 0
+    case 407 region 4: df1=30921 df2=60477 | p=0.09162027236432943270212297516452885 x=0.9869084855892854687898272766901547 exact=0.09162027236432943270212 got=0.09162027236432943270212
+  F quantile: failed 0, worst rel 2.71e-30, rechecked 0, moved 0
+    case 495 region 4: df1=2048 df2=83417 | p=0.7248718050893818749333858943418130 x=1.018696851624453584459160833447939 exact=1.018696851624453584459 got=1.018696851624453584459
+  InverseGaussian cdf: failed 0, worst rel 1.95e-29, rechecked 0, moved 0
+    case 433 region 4: mu=0.8107069778066293868841074709646374 lambda=3.62505e+7 | p=2e-25 x=0.809452602402808041330537934234705 exact=2.0e-25 got=2.0e-25
+  InverseGaussian quantile: failed 0, worst rel 3.71e-28, rechecked 0, moved 0
+    case 379 region 3: mu=3.471948883616356758698064311581906 lambda=4.18150e-6 | p=0.9999999999999991 x=89631723.2094541040251213370195656 exact=89631723.20945410402512 got=89631723.20945410402512
+  BetaGeneralised pdf: failed 0, worst rel 1.11e-30, rechecked 0, moved 0
+    case 494 region 4: min=-0.928109498268815044591403818171934 max=2.612495193991269111731102726727102 shape1=84.32188628772371003126984709007397 shape2=288.9907573739384933502755468133381 | p=0.7524859811901627610182501375814054 x=-0.0770418179578849006289845583963289 exact=4.005058466058868779358 got=4.005058466058868779358
+  BetaGeneralised quantile: failed 0, worst rel 1.45e-29, rechecked 0, moved 0
+    case 356 region 3: min=-2.104593758407705446922806160610562 max=6.872986340417054812483466379317945 shape1=0.1660769264439544622262675982906100 shape2=0.2332016984985551396978202039228726 | p=0.4961372580876502077095210262701433 x=-0.003507674512338361527167672426355 exact=-0.003507674512338361527168 got=-0.003507674512338361527168
+  BetaSubjective pdf: failed 0, worst rel 1.37e-30, rechecked 0, moved 0
+    case 269 region 2: min=2.162907153929067853086198188422521 likely=5.248037867192533689217709803747359 mean=5.238803076392721582616052146384638 max=8.265144658549255132552500693681022 | p=0.9999999999999999999992 x=8.265140348466986586435419944454706 exact=6.780593243639741353663e-16 got=6.780593243639741353663e-16
+  BetaSubjective cdf: failed 0, worst rel 2.59e-30, rechecked 0, moved 0
+    case 354 region 3: min=3.660069119947080027435387212314008 likely=9.038789127702814164722774733965138 mean=9.039202889854233619334316330675197 max=14.41836694161723323484047766173311 | p=0.1284965086938190307696402038380260 x=5.098107348455413132784589892681503 exact=0.1284965086938190307696 got=0.1284965086938190307696
+  NegativeBinomial pmf: failed 0, worst rel 7.54e-28, rechecked 0, moved 0
+    case 361 region 3: successes=3 p=0.000621157 | p=0.9999999999999999999999996 x=102725 exact=2.408315660317540494134e-28 got=2.408315660317540494134e-28
+  NegativeBinomial cdf: failed 0, worst rel 4.85e-29, rechecked 0, moved 0
+    case 451 region 4: successes=4169 p=0.2831964788541619046158496341736991 | p=1e-15 x=9081 exact=1.001676105234112014949e-15 got=1.001676105234112014949e-15
+  Poisson pmf: failed 0, worst rel 1.04e-28, rechecked 0, moved 0
+    case 428 region 4: lambda=15474.71113593565103151078958306245 | p=7e-7 x=14878 exact=2.836047236816014350994e-8 got=2.836047236816014350994e-8
+  Poisson cdf: failed 0, worst rel 4.54e-29, rechecked 0, moved 0
+    case 437 region 4: lambda=18420.56025570353127664879481613977 | p=1e-24 x=17054 exact=1.073370688301824722508e-24 got=1.073370688301824722508e-24
+
+anomalies: 58

@@ -1,0 +1,36 @@
+decimal-sweep seed 20261212, 100 cases a region; reference mpmath 1.4.1 at 120+ digits
+(Double: ulps are of the result's binary exponent, 2^-52 relative; arguments are the nearest Doubles)
+Multivariate distributions (DistributionMVNormal, DistributionMVLogNormal, CorrelatedNormals) are not swept.
+
+Logarithmic (500 cases)
+region                                                            function cases  fail refus  excl uflow  worst ulp  worst rel  digits  worst abs
+central parameters, p in [0.001, 0.999)                                pmf   100     0     0     0     0      1.365   1.97e-16   15.71   1.32e-16
+central parameters, lower tail p = d e-k, k 3 to 25                    pmf   100     0     0     0     0      1.063   1.42e-16   15.85   1.18e-16
+central parameters, upper tail p = 1 - d e-k, k 3 to 25                pmf    73     0     0    27     0      1.821   2.75e-16   15.56   1.69e-18
+p in 1e-6 to 1e-3; p central or either tail                            pmf    82     0     0    18     0      1.509   1.67e-16   15.78   1.67e-16
+p = 1 - d e-k, k 2 to 4; p central or either tail                      pmf    90     0     0    10     0      1.477   2.81e-16   15.55   2.25e-17
+all regions                                                            pmf   445     0     0    55     0      1.821   2.81e-16   15.55   1.67e-16
+    worst: case 468 region 4: p=d3fefef9db22d0e56 | p=d3fe4b5da258957fb x=33 exact=0.004564362997491808982946 got=0.004564362997491810264306
+central parameters, p in [0.001, 0.999)                                cdf   100     0     0     0     0      1.552   1.73e-16   15.76   1.72e-16
+central parameters, lower tail p = d e-k, k 3 to 25                    cdf   100     0     0     0     0      1.063   1.42e-16   15.85   1.18e-16
+central parameters, upper tail p = 1 - d e-k, k 3 to 25                cdf    73     0     0    27     0      7.645   8.49e-16   15.07   8.49e-16
+p in 1e-6 to 1e-3; p central or either tail                            cdf    82     0     0    18     0      1.845   2.05e-16   15.69   2.05e-16
+p = 1 - d e-k, k 2 to 4; p central or either tail                      cdf    90     0     0    10     0        181   2.01e-14    13.7   2.01e-14
+all regions                                                            cdf   445     0     0    55     0        181   2.01e-14    13.7   2.01e-14
+    worst: case 467 region 4: p=d3fefef9db22d0e56 | p=d3feffffffffffffe x=15364 exact=0.9999999999999997780184 got=0.9999999999999796829186
+central parameters, p in [0.001, 0.999)                           quantile   100     0     0     0     0          0          0   exact          0
+central parameters, lower tail p = d e-k, k 3 to 25               quantile   100     0     0     0     0          0          0   exact          0
+central parameters, upper tail p = 1 - d e-k, k 3 to 25           quantile    73     0     0    27     0          0          0   exact          0
+p in 1e-6 to 1e-3; p central or either tail                       quantile    82     0     0    18     0          0          0   exact          0
+p = 1 - d e-k, k 2 to 4; p central or either tail                 quantile    90     0     0    10     0          0          0   exact          0
+all regions                                                       quantile   445     0     0    55     0          0          0   exact          0
+    worst: case 499 region 4: p=d3fefe76c8b439581 | p=d3e212e0be826d695 x=1 exact=1.0 got=1.0
+
+Summary: family, function, cases, failed, refused, worst relative error, digits
+Logarithmic        pmf            445     0     0   2.81e-16   15.55
+Logarithmic        cdf            445     0     0   2.01e-14    13.7
+Logarithmic        quantile       445     0     0          0   exact
+
+Flagged (a failure, a relative error above 1.0e-13, or an oracle that moved at 240 digits):
+
+anomalies: 0

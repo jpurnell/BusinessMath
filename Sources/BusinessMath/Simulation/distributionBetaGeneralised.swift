@@ -88,7 +88,13 @@ public struct DistributionBetaGeneralised<T: Real & Sendable>: ContinuousDistrib
 		guard x.isFinite else { return 0 }
 		guard max > min else { return T.nan }
 		guard x >= min, x <= max else { return 0 }
-		return beta.pdf((x - min) * inverseWidth) * inverseWidth
+		let position: T = (x - min) * inverseWidth
+		let half: T = T(1) / T(2)
+		guard position > half else { return beta.pdf(position) * inverseWidth }
+		// Above the middle the distance to the upper bound is taken from the bound: `1 - position` rounds away a gap
+		// below an ulp of one, and with it every digit of a density that diverges at the bound.
+		let gap: T = (max - x) * inverseWidth
+		return beta.pdf(position, complement: gap) * inverseWidth
 	}
 
 	/// The probability that a draw falls at or below `x`.
@@ -102,7 +108,11 @@ public struct DistributionBetaGeneralised<T: Real & Sendable>: ContinuousDistrib
 		guard x > min else { return 0 }
 		guard x < max else { return 1 }
 		let offset: T = x - min
-		return beta.cdf(offset * inverseWidth)
+		let position: T = offset * inverseWidth
+		let half: T = T(1) / T(2)
+		guard position > half else { return beta.cdf(position) }
+		let gap: T = (max - x) * inverseWidth
+		return beta.cdf(position, complement: gap)
 	}
 
 	/// The value below which a draw falls with probability `p`.

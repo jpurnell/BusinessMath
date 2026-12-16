@@ -293,8 +293,15 @@ public struct DistributionPearson6<T: Real & Sendable>: ContinuousDistribution, 
 		let denominator: T = 1 + y
 		guard denominator > 0 else { return 0 }
 		let mapped: T = y / denominator
+		// Above the median `mapped` is within rounding of one and cannot say how far: for `y` beyond `1/epsilon` it is
+		// exactly one, and the cdf came back as 1 where the survival is `y^-α₂` (a relative error of 4e-6 in `RealDecimal128`
+		// at the far points of the seeded sweep). The distance from one is `1/(1 + y)`, formed without a subtraction, and
+		// the incomplete beta takes it beside `mapped`, as `fCDF` does.
+		let half: T = T(1) / T(2)
 		do {
-			return try regularizedIncompleteBeta(x: mapped, a: alpha1, b: alpha2)
+			guard mapped > half else { return try regularizedIncompleteBeta(x: mapped, a: alpha1, b: alpha2) }
+			let distance: T = 1 / denominator
+			return DistributionBeta(alpha: alpha1, beta: alpha2).cdf(mapped, complement: distance)
 		} catch { // logging: unreachable — mapped lies in (0,1) and both shapes are positive
 			return .nan
 		}
@@ -302,18 +309,37 @@ public struct DistributionPearson6<T: Real & Sendable>: ContinuousDistribution, 
 
 	/// The value at which the CDF equals `p`.
 	///
+	/// `x = β·z/(1 − z)` for `z = I⁻¹(p; α₁, α₂)`, but `z` is the wrong thing to hold when `p` is near one: it
+	/// is within rounding of one there, so `1 − z` keeps no digits (infinity when `z` rounds to one, which it
+	/// did for 27 of 100 cases with both shapes in `[0.05, 0.3)`, and a relative error of 1.9e-9 for shapes
+	/// near one). From the median up this takes the complementary variate directly, `w = I⁻¹(1 − p; α₂, α₁)`
+	/// (that is `1 − z`, held with its own relative accuracy), and answers `β·(1 − w)/w`. `1 − p` is exact
+	/// for `p` in `[1/2, 1]`.
+	///
 	/// - Parameter p: A probability in (0, 1). At or below zero the answer is zero; at
 	///   or above one it is infinite.
+	/// - Returns: The quantile, or infinity where the true value is beyond the range of `T`.
 	@inlinable
 	public func quantile(_ p: T) -> T {
 		guard !p.isNaN else { return T.nan } // NaN in, NaN out — no probability, so no value. ``ContinuousDistribution/quantile(_:)``
 		guard p > 0 else { return 0 }
 		guard p < 1 else { return .infinity }
+		let half: T = T(1) / T(2)
 		do {
-			let z = try inverseRegularizedIncompleteBeta(p: p, a: alpha1, b: alpha2)
+			if p >= half {
+				let upperTail: T = 1 - p
+				let complement: T = try inverseRegularizedIncompleteBeta(p: upperTail, a: alpha2, b: alpha1)
+				// The variate underflowed: the quantile is beyond the range of `T`.
+				guard complement > 0 else { return .infinity }
+				let lower: T = 1 - complement
+				let odds: T = lower / complement
+				return beta * odds
+			}
+			let z: T = try inverseRegularizedIncompleteBeta(p: p, a: alpha1, b: alpha2)
 			let complement: T = 1 - z
 			guard complement > 0 else { return .infinity }
-			return beta * z / complement
+			let odds: T = z / complement
+			return beta * odds
 		} catch { // logging: unreachable — p lies in (0,1) and both shapes are positive
 			return .nan
 		}

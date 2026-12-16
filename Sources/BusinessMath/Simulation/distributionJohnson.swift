@@ -103,7 +103,8 @@ public struct DistributionJohnsonSB<T: Real & Sendable>: ContinuousDistribution,
 		guard shape2 > 0, max > min else { return T.nan }
 		guard x > min, x < max else { return 0 }
 		let y: T = (x - min) * inverseWidth
-		let complement: T = 1 - y
+		// The distance to the upper bound from the bound itself: `1 - y` rounds away a gap of 1e-30 in 34 digits.
+		let complement: T = (max - x) * inverseWidth
 		guard y > 0, complement > 0 else { return 0 }
 		let ratio: T = y / complement
 		let z: T = shape1 + shape2 * T.log(ratio)
@@ -125,7 +126,7 @@ public struct DistributionJohnsonSB<T: Real & Sendable>: ContinuousDistribution,
 		// `x < max` was checked above, but the scaled `y` can still round to exactly 1
 		// for an `x` within an ulp of the bound. The limit there is 1, so say so rather
 		// than dividing by zero and arriving at the same answer through an infinity.
-		let complement: T = 1 - y
+		let complement: T = (max - x) * inverseWidth
 		guard complement > 0 else { return 1 }
 		let odds: T = y / complement
 		let logOdds: T = T.log(odds)

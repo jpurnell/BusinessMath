@@ -134,12 +134,22 @@ public struct DistributionInverseGaussian<T: Real & Sendable>: ContinuousDistrib
 		guard p > 0 else { return 0 }
 		guard p < 1 else { return .infinity }
 
+		// Above the median the root is found on the survival function, `P(X > x) <= 1 - p`: `1 - p` is exact there, and the
+		// survival function has its own relative precision, where `cdf(x) < p` compares two numbers that share their
+		// leading digits (at `p = 1 - 1e-25` in 34 digits it resolves the tail to about one part in 1e9).
+		let half: T = T(1) / T(2)
+		let useSurvival: Bool = p > half
+		let allowed: T = 1 - p
+		func reaches(_ x: T) -> Bool {
+			useSurvival ? survival(x) <= allowed : cdf(x) >= p
+		}
+
 		// Bracket by doubling out from the mean. The CDF is increasing, so the first
 		// point whose CDF exceeds `p` is an upper bound and the one before it a lower.
 		var low: T = 0
 		var high: T = mu
 		var guard_ = 0
-		while cdf(high) < p, guard_ < 200 {
+		while !reaches(high), guard_ < 200 {
 			low = high
 			high *= 2
 			guard_ += 1
@@ -153,13 +163,39 @@ public struct DistributionInverseGaussian<T: Real & Sendable>: ContinuousDistrib
 			// The interval has closed to adjacent representable values; halving again
 			// would return one of the endpoints for ever.
 			if middle <= low || middle >= high { break }
-			if cdf(middle) < p {
-				low = middle
-			} else {
+			if reaches(middle) {
 				high = middle
+			} else {
+				low = middle
 			}
 		}
 		return (low + high) / 2
+	}
+
+	/// P(X > x): the upper tail, formed without subtracting from one.
+	///
+	/// With `z₁ = √(λ/x)(x/μ − 1)` and `z₂ = √(λ/x)(x/μ + 1)` the two normal tails of the distribution function share
+	/// the Gaussian factor `exp(−z₁²/2)`, so the survival function is `exp(−z₁²/2) · (S(z₁) − S(z₂))` with
+	/// `S(z) = Φ(−z) exp(z²/2)`: `scaledNormalUpperTail(_:)`. The difference loses about `log10(x/μ)` digits, far
+	/// fewer than `1 − cdf` loses in the tail. At or below the mean the survival function is not small, and `1 − cdf`
+	/// is used.
+	@usableFromInline
+	func survival(_ x: T) -> T {
+		guard x > 0 else { return 1 }
+		let root: T = (lambda / x).squareRoot()
+		let ratio: T = x * inverseMu
+		let first: T = root * (ratio - 1)
+		guard first > 0 else { return 1 - cdf(x) }
+		let second: T = root * (ratio + 1)
+		let displacement: T = x - mu
+		let weighted: T = lambda * displacement
+		let numerator: T = weighted * displacement
+		let twiceMu: T = 2 * mu
+		let scaledMu: T = twiceMu * mu
+		let denominator: T = scaledMu * x
+		let decay: T = numerator / denominator
+		let difference: T = scaledNormalUpperTail(first) - scaledNormalUpperTail(second)
+		return T.exp(-decay) * difference
 	}
 }
 

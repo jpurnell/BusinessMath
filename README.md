@@ -11,12 +11,12 @@ Build DCF models, optimize portfolios, run Monte Carlo simulations, and value se
 
 ---
 
-## Pre-release: 3.0.0-alpha.21
+## Pre-release: 3.0.0-alpha.22
 
 **The breaking set shipped first, in alpha.1 and alpha.2** — the items that had been waiting
 for a major since August. Everything since has been correctness work and one protocol
 requirement. **alpha.8 is source-breaking again**, in a handful of signatures listed below;
-alpha.9 through alpha.20 are source-compatible; **alpha.21 is source-breaking** for debt covenants (now generic), the operational driver parameters, `VectorSpace` generic code, two error payloads and one description, as listed in the CHANGELOG; alpha.11 changes four *answers*, alpha.12
+alpha.9 through alpha.20 are source-compatible; **alpha.21 is source-breaking** for debt covenants (now generic), the operational driver parameters, `VectorSpace` generic code, two error payloads and one description, as listed in the CHANGELOG; **alpha.22 is source-breaking** for the distribution types, which are now generic over the number type (a bare type name needs `<Double>`), and adds the `BusinessMathDecimal` library; alpha.11 changes four *answers*, alpha.12
 adds a validating form of one optimiser and bounds its table, alpha.13 adds
 `ConcordanceResult.friedmanCorrected` and changes what an all-tied panel answers (`nan`, as in
 SciPy and R, where it was a χ² of 0 and p = 1), and alpha.14 adds exact, tie-aware rank-sum
@@ -37,7 +37,7 @@ at alpha.7 found out by failing to compile: see *What alpha.8 breaks* below.
 `from: "2.7.0"` you stay on 2.18.0 and nothing changes. To try the alpha, ask for it by name:
 
 ```swift
-.package(url: "https://github.com/jpurnell/BusinessMath.git", exact: "3.0.0-alpha.21")
+.package(url: "https://github.com/jpurnell/BusinessMath.git", exact: "3.0.0-alpha.22")
 ```
 
 What breaks:
@@ -516,7 +516,7 @@ The package vends three products: **`BusinessMath`** (the library), **`BusinessM
 ## Requirements
 
 - **Swift 6.2** or later — the manifest declares `swift-tools-version: 6.2`
-- **`BusinessMathDecimal` (unreleased, on `main` after 3.0.0-alpha.21) needs Swift 6.4 and, on Apple platforms, OS 26.** It provides `RealDecimal128`, an IEEE 754 decimal128 number that every `Real`-generic API accepts, built on [DecimalAnnex](https://github.com/xwu/DecimalAnnex). The module is absent on an older compiler and the rest of the package is unaffected. Every elementary and special function of `Real` is computed in decimal (none through `Double`); the trigonometric functions, `erf`, `erfc`, `gamma`, `logGamma` and `exp2` are correctly rounded in every argument of the committed sweeps. See the CHANGELOG for the measured accuracy of each.
+- **`BusinessMathDecimal` (from 3.0.0-alpha.22) needs Swift 6.4 and, on Apple platforms, OS 26.** It provides `RealDecimal128`, an IEEE 754 decimal128 number that every `Real`-generic API accepts, built on [DecimalAnnex](https://github.com/xwu/DecimalAnnex). The module is absent on an older compiler and the rest of the package is unaffected. Every elementary and special function of `Real` is computed in decimal (none through `Double`); the trigonometric functions, `erf`, `erfc`, `gamma`, `logGamma` and `exp2` are correctly rounded in every argument of the committed sweeps. See the CHANGELOG for the measured accuracy of each.
 - **Platforms**: iOS 17+, macOS 14+, tvOS 17+, watchOS 10+, visionOS 1+, as declared in `Package.swift`. Linux and Android build too, with `BusinessMathMacros` excluded on Linux; Metal-backed GPU paths require Apple Silicon and fall back to CPU elsewhere.
 - **Dependencies**: [Swift Numerics](https://github.com/apple/swift-numerics) (for `Real`), [Swift Collections](https://github.com/apple/swift-collections), [swift-docc-plugin](https://github.com/swiftlang/swift-docc-plugin), SwiftDeterminism (seeded generators), and [swift-crypto](https://github.com/apple/swift-crypto) — linked only where CryptoKit is absent (Linux, Android)
 

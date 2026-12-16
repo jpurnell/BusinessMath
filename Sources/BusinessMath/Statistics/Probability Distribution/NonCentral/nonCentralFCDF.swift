@@ -146,7 +146,19 @@ func poissonMixtureOfBeta<T: Real>(x: T, complement: T, shape: T, other: T, half
 
 	// The central beta CDF at the top of the window, directly.
 	let topShape: T = shape + T(top)
-	var value: T = try regularizedIncompleteBeta(x: x, a: topShape, b: other)
+	// Above the mean of the beta the value is near one, and `x` itself is the wrong thing to hand over: for a large `f`,
+	// `x` is within `1e-22` of one and rounds to the digits of the type, which moves the answer by the beta density
+	// there (`~1e11` at a second shape of one half) times that rounding: 4.2e-24, where the distribution function is
+	// good to one unit in the last place of one. `complement` was formed without cancellation by the caller, so the
+	// symmetry `I_x(a, b) = 1 - I_{1-x}(b, a)` is taken on it. The threshold is the usual one for choosing the side.
+	let flipThreshold: T = (topShape + one) / (topShape + other + T(2))
+	var value: T
+	if x > flipThreshold {
+		let flipped: T = try regularizedIncompleteBeta(x: complement, a: other, b: topShape)
+		value = one - flipped
+	} else {
+		value = try regularizedIncompleteBeta(x: x, a: topShape, b: other)
+	}
 	guard !value.isNaN else {
 		throw BusinessMathError.calculationFailed(
 			operation: operation, reason: "The central beta CDF is not a number at shape \(topShape)", suggestions: [])
@@ -162,6 +174,13 @@ func poissonMixtureOfBeta<T: Real>(x: T, complement: T, shape: T, other: T, half
 	var term: T = T.zero
 	var termKnown = false
 	var below = 0
+	// How many terms below the mode the walk may take. The cap was `2 * budget`, sized for the central beta function's
+	// iteration, but a term of this walk costs one multiplication, and a distribution function in its far lower tail
+	// (`p` of 1e-13 and below) is dominated by terms near `j = 0`, `mode` of them away: at a non-centrality of 6,500
+	// `Double`'s cap of 2,244 stopped the walk a thousand terms short and threw (ten of the sweep's cases). The walk can
+	// never take more than `top` steps (it ends at `j = 0`), so the cap is that, bounded by the same ten million the
+	// budget is clamped to.
+	let belowLimit: Int = Swift.max(2 * budget, Swift.min(top + 1, 10_000_000))
 	// One pass for each index from `top` down to 0 at most.
 	for _ in 0...top {
 		let contribution: T = weight * value
@@ -178,9 +197,9 @@ func poissonMixtureOfBeta<T: Real>(x: T, complement: T, shape: T, other: T, half
 				if tail < floor { break }
 			}
 			below += 1
-			if below > 2 * budget {
+			if below > belowLimit {
 				throw BusinessMathError.calculationFailed(
-					operation: operation, reason: "More than \(2 * budget) terms are needed below the mode",
+					operation: operation, reason: "More than \(belowLimit) terms are needed below the mode",
 					suggestions: ["The non-centrality is too large for the budget"])
 			}
 		}
