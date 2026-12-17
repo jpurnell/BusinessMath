@@ -142,4 +142,56 @@ struct SharedInverseTailTests {
 	}
 	#endif
 
+	// MARK: - Student t
+
+	@Test("Double: the Student t quantile at small real degrees of freedom is finite where the answer is, and accurate")
+	func studentTDouble() throws {
+		let fixture = try Self.fixture()
+		var checked = 0
+		var huge = 0
+		var worst: Double = 0
+		var worstNote = ""
+		// Measured after the fix: worst 6.9e-14 (sweep case 392, an answer of 2.6e194 from a logarithm of size 900). Before it five cases were infinite where the answer is 1e161 to 1e235
+		// and the worst finite one was 1.9e-10 (nu = 0.064, p = 0.3).
+		let ceiling: Double = 2e-13
+		for item in fixture.studentT where item.precision == "double" {
+			guard let nu = Double(item.degreesOfFreedom), let p = Double(item.p), let expected = Double(item.quantile),
+				let distribution = DistributionStudentT<Double>(degreesOfFreedom: nu) else {
+				Issue.record("\(item.note): the case did not build a distribution")
+				continue
+			}
+			let got: Double = distribution.quantile(p)
+			let error: Double = Self.doubleError(got: got, expected: expected)
+			if abs(expected) > 1e150 { huge += 1 }
+			if error > worst { worst = error; worstNote = "\(item.note) p = \(item.p): \(got) against \(expected)" }
+			checked += 1
+		}
+		#expect(worst <= ceiling, "worst relative error \(worst) at \(worstNote)")
+		#expect(checked >= 30, "\(checked) Double Student t cases")
+		#expect(huge >= 5, "\(huge) cases with an answer beyond 1e150 (the five infinities of the sweep)")
+	}
+
+	#if canImport(BusinessMathDecimal)
+	@Test("RealDecimal128: the Student t quantile at small real degrees of freedom keeps its digits")
+	@available(anyAppleOS 26.0, *)
+	func studentTDecimal() throws {
+		typealias D = RealDecimal128
+		let fixture = try Self.fixture()
+		var checked = 0
+		var worst: D = 0
+		var worstNote = ""
+		// Measured after the fix: worst 6.5e-32 (nu = 0.064, p = 1e-6). Before it the worst was 1.1e-25 (sweep case 317, nu = 0.064).
+		let ceiling: D = try #require(D("2e-31"))
+		for item in fixture.studentT where item.precision == "decimal" {
+			let nu = try #require(D(item.degreesOfFreedom)), p = try #require(D(item.p)), expected = try #require(D(item.quantile))
+			let distribution = try #require(DistributionStudentT<D>(degreesOfFreedom: nu))
+			let got: D = distribution.quantile(p)
+			let error: D = Self.relativeError(got: got, expected: expected)
+			if error > worst { worst = error; worstNote = "\(item.note) p = \(item.p)" }
+			checked += 1
+		}
+		#expect(worst <= ceiling, "worst relative error \(worst) at \(worstNote)")
+		#expect(checked >= 30, "\(checked) decimal Student t cases")
+	}
+	#endif
 }
