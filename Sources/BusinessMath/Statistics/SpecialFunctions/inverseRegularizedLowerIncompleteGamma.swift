@@ -56,6 +56,16 @@ import Numerics
 /// own, not a library's; the sweep in `project/plans/DECIMAL_READINESS.md` measures what it
 /// returns.
 ///
+/// ## Roots below the smallest normal number
+///
+/// For a small shape the root can be far below what the type holds (`a = 0.03`, `p = 1e-10` is 1e-331 in `Double`). The
+/// iteration cannot run there, and the old code threw, which the quantiles turned into NaN. The correctly rounded value of such
+/// a root is zero, or a subnormal where one is nearest, as `exp(-800)` is, and that is returned: it is read off the leading
+/// term of the series, `P(a, x) = x^a / Γ(a + 1) · (1 + O(x))`, whose error is below the smallest normal number in relative terms
+/// there, so `log x = (log P + log Γ(a + 1)) / a` is exact to rounding and the result is its exponential. A caller that scales the
+/// root (a gamma's scale, a chi-squared's 2, Pearson V's `β / x`) forms the product from that logarithm
+/// (`scaledInverseGammaQuantile`), so a root that underflowed does not drag an answer that is representable down with it.
+///
 /// ## Accuracy
 ///
 /// Agrees with `scipy.special.gammaincinv` to better than 1e-9 relative across shapes
@@ -87,7 +97,7 @@ public func inverseRegularizedLowerIncompleteGamma<T: Real>(p: T, a: T) throws -
 			message: "Shape parameter must be positive",
 			value: "\(a)", expectedRange: "(0, ∞)")
 	}
-	return try inverseIncompleteGammaRoot(lower: p, a: a)
+	return try inverseIncompleteGammaRoot(lower: p, a: a).value
 }
 
 /// The inverse of the regularized *upper* incomplete gamma function: solves `Q(a, x) = q` for `x`.
@@ -121,24 +131,77 @@ public func inverseRegularizedUpperIncompleteGamma<T: Real>(q: T, a: T) throws -
 			message: "Shape parameter must be positive",
 			value: "\(a)", expectedRange: "(0, ∞)")
 	}
-	return try inverseIncompleteGammaRoot(upper: q, a: a)
+	return try inverseIncompleteGammaRoot(upper: q, a: a).value
+}
+
+/// `scale · P⁻¹(p, a)`: the quantile of a gamma-family variate of scale `scale`.
+///
+/// Where the unit-scale root is below the smallest normal number the product is formed from the root's logarithm
+/// (`exp(log x + log scale)`), so a root that underflowed to zero or a subnormal does not carry its lost digits into an
+/// answer that is itself representable (a scale of 1e300 turns a root of 1e-320 into 1e-20).
+///
+/// - Throws: As ``inverseRegularizedLowerIncompleteGamma(p:a:)``.
+@usableFromInline
+internal func scaledInverseGammaQuantile<T: Real>(p: T, shape: T, scale: T) throws -> T {
+	try validateGammaInverse(probability: p, shape: shape)
+	let root: GammaRoot<T> = try inverseIncompleteGammaRoot(lower: p, a: shape)
+	guard let logRoot = root.logValue else { return scale * root.value }
+	let logScale: T = T.log(scale)
+	let logAnswer: T = logRoot + logScale
+	return T.exp(logAnswer)
 }
 
 /// `scale / Q⁻¹(q, a)`: the quantile of a variate whose distribution function is `Q(a, scale / x)` (Pearson V).
 ///
-/// A root that is zero (the true root is below the smallest number the type holds) gives infinity, as the answer
-/// `scale / 0` is beyond the type's range.
+/// A root below the smallest normal number is a quotient that may still be representable (`β / 1e-320` is 1e320 for
+/// `β = 1`, which overflows, but `β = 1e-300` gives 1e20), so it is formed from the logarithm,
+/// `exp(log scale - log root)`. A root of exactly zero cannot occur: the logarithm is finite.
 ///
 /// - Throws: As ``inverseRegularizedUpperIncompleteGamma(q:a:)``.
 @usableFromInline
 internal func scaledReciprocalInverseUpperGammaQuantile<T: Real>(q: T, shape: T, scale: T) throws -> T {
-	let root: T = try inverseRegularizedUpperIncompleteGamma(q: q, a: shape)
-	guard root > T.zero else { return T.infinity }
-	return scale / root
+	try validateGammaInverse(probability: q, shape: shape)
+	let root: GammaRoot<T> = try inverseIncompleteGammaRoot(upper: q, a: shape)
+	guard let logRoot = root.logValue else {
+		guard root.value > T.zero else { return T.infinity }
+		return scale / root.value
+	}
+	let logScale: T = T.log(scale)
+	let logAnswer: T = logScale - logRoot
+	return T.exp(logAnswer)
+}
+
+private func validateGammaInverse<T: Real>(probability: T, shape: T) throws {
+	guard !probability.isNaN, probability > T.zero, probability < T(1) else {
+		throw BusinessMathError.invalidInput(
+			message: "Probability must lie in the open interval (0, 1)",
+			value: "\(probability)", expectedRange: "(0, 1)")
+	}
+	guard !shape.isNaN, shape.isFinite, shape > T.zero else {
+		throw BusinessMathError.invalidInput(
+			message: "Shape parameter must be positive",
+			value: "\(shape)", expectedRange: "(0, ∞)")
+	}
+}
+
+/// The root of `P(a, x) = p` or `Q(a, x) = q`, with its logarithm where the root is too small to hold.
+///
+/// `logValue` is `nil` for every root a type can hold as a normal number. Below `T.leastNormalMagnitude` the iteration
+/// below cannot run (its tolerance is relative to an `x` that has no digits left), and the root is instead read off
+/// the leading term of the series, `P(a, x) = x^a / Γ(a + 1) · (1 - a x / (a + 1) + …)`. The correction is smaller
+/// than `T.leastNormalMagnitude` in relative terms, so `log x = (log P + log Γ(a + 1)) / a` is the root's logarithm
+/// to rounding. `value` is its exponential, which is the correctly rounded zero or subnormal the type can hold;
+/// a caller that scales the root (a gamma's scale, a chi-squared's 2, Pearson V's `β / x`) uses `logValue` so the
+/// scaled answer is not the product of a number that has already lost its digits.
+internal struct GammaRoot<T: Real> {
+	/// The root, rounded to `T`: zero or a subnormal where the true root is below the smallest normal number.
+	let value: T
+	/// `log` of the root, present only where the root is below `T.leastNormalMagnitude`.
+	let logValue: T?
 }
 
 /// The root of `P(a, x) = p`, `p` in (0, 1), `a` positive and finite (checked by the caller).
-internal func inverseIncompleteGammaRoot<T: Real>(lower p: T, a: T) throws -> T {
+internal func inverseIncompleteGammaRoot<T: Real>(lower p: T, a: T) throws -> GammaRoot<T> {
 	// Above the median, iterate on Q(a, x) = 1 − p rather than P(a, x) = p. The two
 	// are the same equation, but the residual `P(a, x) − p` subtracts two numbers that
 	// are both within 1e-10 of 1, which leaves roughly six significant digits of a
@@ -153,7 +216,7 @@ internal func inverseIncompleteGammaRoot<T: Real>(lower p: T, a: T) throws -> T 
 }
 
 /// The root of `Q(a, x) = q`, `q` in (0, 1), `a` positive and finite (checked by the caller).
-internal func inverseIncompleteGammaRoot<T: Real>(upper q: T, a: T) throws -> T {
+internal func inverseIncompleteGammaRoot<T: Real>(upper q: T, a: T) throws -> GammaRoot<T> {
 	// The same split as the lower entry: the tail under one half is iterated on directly, and only the other half
 	// forms a complement (`1 - q` is then exact in binary, and at most one rounding in decimal).
 	let median: T = T(1) / T(2)
@@ -166,7 +229,17 @@ internal func inverseIncompleteGammaRoot<T: Real>(upper q: T, a: T) throws -> T 
 
 /// The iteration, on whichever tail `target` belongs to (`P(a, x) = target`, or `Q(a, x) = target` when
 /// `useUpperTail`); `target` is at most one half.
-private func inverseIncompleteGammaRoot<T: Real>(target: T, useUpperTail: Bool, a: T) throws -> T {
+private func inverseIncompleteGammaRoot<T: Real>(target: T, useUpperTail: Bool, a: T) throws -> GammaRoot<T> {
+	// A root below the smallest normal number: read off the series, before the bracket search (whose first
+	// residual is computed at the mean and whose bisection would collapse into the subnormals).
+	let logGammaPlusOne: T = T.logGamma(a + T(1))
+	let logLower: T = useUpperTail ? T.log(onePlus: -target) : T.log(target)
+	let logEstimate: T = (logLower + logGammaPlusOne) / a
+	let logSmallestNormal: T = T.log(T.leastNormalMagnitude)
+	if logEstimate < logSmallestNormal {
+		return GammaRoot(value: T.exp(logEstimate), logValue: logEstimate)
+	}
+
 	// The bracket. `P(a, 0) = 0` for every shape, so zero is a lower bound without
 	// any search; the residual there is `-target`, which is negative by construction.
 	// The upper end starts at the distribution's mean — `a`, for unit scale — and
@@ -252,7 +325,7 @@ private func inverseIncompleteGammaRoot<T: Real>(target: T, useUpperTail: Bool, 
 		// remaining bracket and then break, returning a converged-looking value that is
 		// wrong in the third digit.
 		if insideBracket, size < tolerance {
-			return candidate
+			return GammaRoot(value: candidate, logValue: nil)
 		}
 
 		if insideBracket {
@@ -260,7 +333,7 @@ private func inverseIncompleteGammaRoot<T: Real>(target: T, useUpperTail: Bool, 
 			let noiseFloor: T = noiseCeiling * x
 			let halfPrevious: T = previousStep / T(2)
 			if size < noiseFloor, size >= halfPrevious {
-				return candidate
+				return GammaRoot(value: candidate, logValue: nil)
 			}
 			previousStep = size
 			x = candidate
@@ -286,7 +359,7 @@ private func inverseIncompleteGammaRoot<T: Real>(target: T, useUpperTail: Bool, 
 			]
 		)
 	}
-	return x
+	return GammaRoot(value: x, logValue: nil)
 }
 
 /// The quantity the iteration drives to zero, computed through whichever tail keeps

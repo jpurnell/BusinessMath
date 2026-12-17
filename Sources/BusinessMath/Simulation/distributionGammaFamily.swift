@@ -101,8 +101,7 @@ public struct DistributionErlang<T: Real & Sendable>: ContinuousDistribution, Se
 		// quantile. The catch is written out rather than hidden behind `try?` so the
 		// conversion is visible at the point it happens.
 		do {
-			let standardised = try inverseRegularizedLowerIncompleteGamma(p: p, a: shape)
-			return scale * standardised
+			return try scaledInverseGammaQuantile(p: p, shape: shape, scale: scale)
 		} catch { // logging: unreachable — the initialiser and the guards above exclude every input this throws on
 			return .nan
 		}

@@ -88,6 +88,52 @@ struct SharedInverseTailTests {
 		return relativeError(got: got, expected: expected)
 	}
 
+	// MARK: - Chi-squared and gamma, below the smallest Double
+
+	static func gammaGot(_ item: GammaCase) -> (got: Double, expected: Double)? {
+		guard let p = Double(item.p), let expected = Double(item.quantile) else { return nil }
+		if item.family == "chiSquared" {
+			guard let text = item.degreesOfFreedom, let df = Double(text),
+				let distribution = DistributionChiSquared<Double>(realDegreesOfFreedom: df) else { return nil }
+			return (distribution.quantile(p), expected)
+		}
+		guard let shapeText = item.shape, let shape = Double(shapeText), let scaleText = item.scale,
+			let scale = Double(scaleText), let distribution = DistributionGamma<Double>(shape: shape, scale: scale) else {
+			return nil
+		}
+		return (distribution.quantile(p), expected)
+	}
+
+	@Test("Double: a chi-squared or gamma quantile below the smallest Double is the correctly rounded value, not NaN")
+	func tinyRootsAreRoundedNotNaN() throws {
+		let fixture = try Self.fixture()
+		var checked = 0
+		var underflowed = 0
+		var worst: Double = 0
+		var worstNote = ""
+		// Measured after the fix: worst 1 unit of the smallest subnormal where the answer is subnormal or zero, 1.1e-13 relative where it is a normal number (tiny shape 0.01 at p = 1e-3, a root near 1e-300 found by the iteration). Before it every case below the smallest normal was NaN.
+		let ceiling: Double = 2e-13
+		for item in fixture.gamma where item.precision == "double" {
+			guard let pair = Self.gammaGot(item) else {
+				Issue.record("\(item.note): the case did not build a distribution")
+				continue
+			}
+			#expect(!pair.got.isNaN, "\(item.note): NaN where the true value is \(pair.expected)")
+			if abs(pair.expected) < Double.leastNormalMagnitude {
+				underflowed += 1
+				let units: Double = Self.doubleError(got: pair.got, expected: pair.expected)
+				#expect(units <= 1, "\(item.note): \(pair.got) against \(pair.expected), \(units) units of the smallest subnormal")
+			} else {
+				let error: Double = Self.doubleError(got: pair.got, expected: pair.expected)
+				if error > worst { worst = error; worstNote = item.note }
+			}
+			checked += 1
+		}
+		#expect(worst <= ceiling, "worst relative error \(worst) at \(worstNote)")
+		#expect(checked >= 20, "\(checked) Double gamma cases")
+		#expect(underflowed >= 10, "\(underflowed) cases below the smallest normal Double")
+	}
+
 	// MARK: - Pearson V
 
 	@Test("Double: the Pearson V quantile at a small probability keeps its digits (it was NaN below 1.1e-16)")
@@ -99,9 +145,7 @@ struct SharedInverseTailTests {
 		// Measured after the fix: worst 1.1e-15 (the median case; the tail rungs are 1e-15 or better). Before it, 12 of the 12 sweep cases were NaN and the ladder lost
 		// `epsilon / p` between 1e-16 and 1e-3 (2.3e-12 at p = 1e-6, 3.9e-9 at 1e-10, 2.6e-5 at 1e-14).
 		let ceiling: Double = 3e-15
-		// The two cases with alpha = 0.001 have a lower-gamma root below the smallest Double; they are asserted with the
-		// chi-squared and gamma roots (`tinyRootsAreRoundedNotNaN`, next to the fix for them).
-		for item in fixture.pearson5 where item.precision == "double" && !item.note.hasPrefix("Pearson5 upper alpha 0.001") {
+				for item in fixture.pearson5 where item.precision == "double" {
 			guard let alpha = Double(item.alpha), let beta = Double(item.beta), let p = Double(item.p),
 				let expected = Double(item.quantile), let distribution = DistributionPearson5<Double>(alpha: alpha, beta: beta) else {
 				Issue.record("\(item.note): the case did not build a distribution")
@@ -128,7 +172,7 @@ struct SharedInverseTailTests {
 		// Measured after the fix: worst 9.3e-31 (alpha = 0.001, p = 0.9). Before it the ladder lost `epsilon / p`: 6 of the 27 cases were
 		// above 1e-30, the worst at p = 1e-33 and below.
 		let ceiling: D = try #require(D("2e-30"))
-		for item in fixture.pearson5 where item.precision == "decimal" && !item.note.hasPrefix("Pearson5 upper alpha 0.001") {
+		for item in fixture.pearson5 where item.precision == "decimal" {
 			let alpha = try #require(D(item.alpha)), beta = try #require(D(item.beta)), p = try #require(D(item.p))
 			let expected = try #require(D(item.quantile))
 			let distribution = try #require(DistributionPearson5<D>(alpha: alpha, beta: beta))
