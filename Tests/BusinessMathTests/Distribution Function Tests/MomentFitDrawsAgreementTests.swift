@@ -29,5 +29,19 @@ struct MomentFitDrawsAgreementTests {
 			#expect(actual.mustFit == expected.mustFit, "\(expected.band): must fit")
 		}
 	}
+
+	@Test("the margin fixture's 40 sets are the ones decimal-sweep draws, in the same order", .timeLimit(testHangGuard))
+	@available(anyAppleOS 26.0, *)
+	func marginFixtureAgreesWithTool() throws {
+		let fixture = try MomentFitMargins.fixture()
+		let tool = MomentFitTimes.marginDraws()
+		#expect(fixture.sets.count == 40)
+		#expect(tool.count == fixture.sets.count)
+		for (row, drawn) in zip(fixture.sets, tool) {
+			#expect(row.band == drawn.band)
+			#expect(Double(row.skewness)?.bitPattern == drawn.skewness.bitPattern, "\(row.band): skewness")
+			#expect(Double(row.kurtosis)?.bitPattern == drawn.kurtosis.bitPattern, "\(row.band): kurtosis")
+		}
+	}
 }
 #endif

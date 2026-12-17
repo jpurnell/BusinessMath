@@ -78,7 +78,7 @@ import Numerics
 /// has this row's coefficients), and its `cdf` bisects to adjacent values; the six draws and the digest of 200 are unchanged,
 /// so only the `functions` digest moved.
 ///
-/// **`MomentFit` changed on purpose** twice. (1) When it became generic: the shape solve stops at residuals of 16,384 units in the last
+/// **`MomentFit` changed on purpose** three times. (1) When it became generic: the shape solve stops at residuals of 16,384 units in the last
 /// place (3.6e-12 for `Double`; it was 1e-10, so the fitted shape, and with it every draw, moved in the 12th digit: the first draw
 /// by 504 units in the last place), the bounded member is integrated by the trapezoid rule and not Simpson's, and the density
 /// is closed form. Worst relative error against mpmath on the family fixture, whose `(1, 2, 0.5, 4)` set is this row's:
@@ -88,6 +88,11 @@ import Numerics
 /// is unbounded, so the shape converges to the same root by a slightly different path and every draw moved in the 13th or 14th digit
 /// (the first draw by 440 units in the last place of `0x...0408` to `0x...05c0`). On the same fixture the worst cdf error went from
 /// 6.7e-14 to 3.1e-15; the worst pdf and quantile errors stayed inside their ceilings (1.9e-14, 3.5e-12 before).
+/// (3) 2026-12-16, when the shape solve took one more Newton step after meeting its tolerance, tried starts read off the moments before
+/// the grid, and gave the bounded member an analytic Jacobian: the first draw moved from `0x...05c0` to `0x...05b8` (8 units in the last
+/// place), the second by 2, the fourth by 3 and the sixth by 3. `moment_fit_pin_change.py` measures each against the mpmath quantile at
+/// the stream's uniform: draws 4 and 6 are nearer after (2.02 to 0.98 and 2.89 to 0.11 ulp), draws 1 and 2 farther (3.27 to 4.73 and 0.27 to
+/// 1.73 ulp), all within 5. The decimal family fixture's worst errors fell from 1e-29 to 1.2e-32.
 ///
 /// **Six `functions` digests moved on purpose** when the tails and the upper bound were computed without a difference near one
 /// (2026-12-10): `Burr12` (cdf as `-expm1(-d log1p(r))`), `MinExtreme` (cdf as `-expm1(-exp z)`), `InverseGaussian`,
@@ -322,7 +327,7 @@ struct DoubleSamplingPinTests {
 	static let fittedRecorded: [String: Pin] = [
 		"Myerson": Pin(first: [0x4002c9cc26eb3592, 0x4021da2e0ac26f0c, 0x400bdcc816aacd58, 0x4026c605a14ca420, 0x40127c51136abc69, 0x3ffb61e1fcaca158], draws: 0x81758f403c5251de, functions: 0x299b00c5a9bd5fe8),
 		"Metalog": Pin(first: [0x3fe75749ca280b75, 0x4004786059a4a326, 0x3ff2d388f159e99e, 0x4007ff28501f49fb, 0x3ff8aa792be3efda, 0x3fd9735592b70031], draws: 0x879466d2a42ef924, functions: 0x211295cc835ed23a),
-		"MomentFit": Pin(first: [0x3fcd1b2e45fa05c0, 0x40105555bc78d672, 0x3ff40d45af768146, 0x4013d7c37051ff90, 0x400040df97b1feb5, 0xbfe27ab804819704], draws: 0x9899e5b21e4cba1c, functions: 0xf281908b8f014b93)
+		"MomentFit": Pin(first: [0x3fcd1b2e45fa05b8, 0x40105555bc78d674, 0x3ff40d45af768146, 0x4013d7c37051ff93, 0x400040df97b1feb5, 0xbfe27ab804819701], draws: 0xfa37ca9d3bffe9e8, functions: 0xffb59af66a64b81c)
 	]
 	static let multivariateRecorded: [String: Pin] = [
 		"MVNormal": Pin(first: [0xbfc65df25cda7258, 0xc0051bbc776af289, 0x3ff3414f242bf8a4, 0x4007c5e1269d2488, 0xbff68b60e41ac084, 0x3fe286a2baee318c], draws: 0xd19a4a877bd37247, functions: 0xcbf29ce484222325),

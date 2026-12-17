@@ -292,7 +292,7 @@ public struct DistributionMomentFit<T: Real & Sendable>: ContinuousDistribution,
 		return offset * offset * (omega - 1)
 	}
 
-	static func selectFamily(skewness: T, kurtosis: T) -> JohnsonFamily {
+	package static func selectFamily(skewness: T, kurtosis: T) -> JohnsonFamily {
 		// A tolerance on how close to the normal and to the lognormal line a request must be to be taken as sitting on it:
 		// 4,096 and 4,194,304 units in the last place, `9.1e-13` and `9.3e-10` for `Double` (they were the literals `1e-12` and
 		// `1e-9`), `4e-30` and `4e-27` in a 34-digit decimal. Near the line the shape solve is ill-conditioned (`delta` grows
@@ -430,100 +430,247 @@ public struct DistributionMomentFit<T: Real & Sendable>: ContinuousDistribution,
 		return raw
 	}
 
-	/// The moments of the bounded member, by the trapezoid rule on the centred variate.
+	/// The logistic `1/(1 + e^{-a})`, with the exponential taken of a non-positive number so that neither sign of `a` overflows it.
+	static func logistic(_ argument: T) -> T {
+		if argument >= 0 {
+			let decay: T = T.exp(-argument)
+			return 1 / (1 + decay)
+		}
+		let growth: T = T.exp(argument)
+		return growth / (1 + growth)
+	}
+
+	/// What one pass of the bounded member's quadrature yields: its moments and, when asked, their derivatives.
 	///
-	/// The transform is a logistic, so `W` lies in `(0, 1)` and the integrand is dominated by the normal
-	/// density: no growth. Quadrature is used here and nowhere else because this is the one member with no
-	/// closed form.
+	/// `jacobian` is `(∂S/∂γ, ∂S/∂ln δ, ∂K/∂γ, ∂K/∂ln δ)` for the skewness `S` and kurtosis `K`.
+	struct BoundedEvaluation {
+		let mean: T
+		let variance: T
+		let skewness: T
+		let kurtosis: T
+		let jacobian: (T, T, T, T)?
+	}
+
+	/// The nodes of the bounded member's quadrature: `z = γ + δ sinh t` at `count` equal steps of `t` from `low`.
 	///
-	/// **Centred in two passes, because the raw route cancels.** Raw moments `E[W^k]` followed by
-	/// `m₄ − 4m₁m₃ + …` lose about `log10(m₁⁴ / μ₄)` digits, which is five or six for a narrow member (a large
-	/// `δ`): the solve then cannot reach a residual below `1e-11` however it iterates, and a tolerance derived from
-	/// the type found that out by running every start to its iteration limit. The first pass finds the mean; the
-	/// second sums `(W − m₁)^k` directly.
+	/// **Why the substitution.** The member is `W = σ((z − γ)/δ)` for the logistic `σ`, and for a small `δ` (a member near
+	/// the impossible-moments boundary has `δ` of the order of its margin to it) the integrand changes over a width `δ` of
+	/// `z` while the normal density lives on a width of about ten. The trapezoid rule in `z` needs a step that is a fraction of
+	/// `δ` and so about `10/δ` nodes: 50,000 a side at `δ = 6e-4`, a million at `δ = 1e-5`. In `t` the map `z = γ + δ sinh t`
+	/// puts the nodes a fixed fraction of the layer's width apart where the logistic changes and spreads them geometrically where
+	/// it does not, so the count grows as `ln(1/δ)` and not as `1/δ`.
 	///
-	/// **The trapezoid rule, not Simpson's, and its step comes from the type.** The integrand is analytic and
-	/// decays like a Gaussian, and for such an integrand the trapezoid rule converges geometrically: the error
-	/// is of order `exp(−2π d / h)` for a step `h`, where `d` is how far the strip of analyticity reaches
-	/// (the logistic's poles are at `±iπδ` from the real axis, and the Gaussian grows like `exp(d²/2)` along
-	/// them). Simpson over `[−12, 12]` in 4,000 steps has an error of order `h⁴` however many digits the type
-	/// has, which was about `1e-11` here and could not reach a 34-digit answer. With `L = ln(1/ulpOfOne)` the
-	/// strip is taken as `d = min(0.9πδ, 2)` and the step as `h = 2πd / (1.5 (L + d²/2 + 2))`, and the range
-	/// is `±(√(2(L + 1)) + 1)`, past which the density is below an ulp.
+	/// **The step.** The integrand in `t` is analytic in the strip `|Im t| < d`, whose edge is the logistic's first pole
+	/// (`sinh t = iπ`, at `Im t = π/2`) and the density's growth: along `Im t = d` the density is at most
+	/// `exp(sin²d (γ²/cos 2d + δ²)/2)` times its largest real value, with `cos 2d ≥ 1/3` for `d ≤ 3/5`, so `d` is taken as
+	/// `min(3/5, asin(2/√(3γ² + δ²)))` and that growth is at most `e²`. The trapezoid rule's error is then of order
+	/// `exp(growth − 2πd/h)`, and `h = 2πd/(1.5 (L + growth + 2))` with `L = ln(1/ulpOfOne)` puts it below an ulp with the safety factor
+	/// the former rule used. The range is the image of `z ∈ [−reach, reach]`, `t = asinh((z − γ)/δ)`, where `reach` is the point
+	/// beyond which the density is below an ulp.
 	///
-	/// - Returns: The mean, variance, skewness and kurtosis, or `nan`s where `delta` is not positive.
-	static func boundedMoments(gamma: T, delta: T) -> (mean: T, variance: T, skewness: T, kurtosis: T) {
-		let invalid: (mean: T, variance: T, skewness: T, kurtosis: T) = (T.nan, T.nan, T.nan, T.nan)
-		guard delta > 0, delta.isFinite, gamma.isFinite else { return invalid }
+	/// **Two refusals, both `nil`.** A `δ` below the type's epsilon is a member within an ulp of the two-point distribution that is
+	/// the impossible-moments boundary (its kurtosis excess over `S² + 1` is about `1.06 δ` at skewness zero), so no representable
+	/// request is answered by it. A member whose logistic is 0 or 1 to an ulp across the whole range of the density has no
+	/// variance. The node count that a `δ` at the epsilon needs, `2 (ln(2 reach/ε) + 1)/h` with the widest step, is the limit; it
+	/// is reached only by a `γ` far out where the strip is narrow.
+	static func boundedQuadratureNodes(gamma: T, delta: T) -> (low: T, step: T, count: Int)? {
+		guard delta.isFinite, gamma.isFinite, delta >= T.ulpOfOne else { return nil }
 		let digits: T = -T.log(T.ulpOfOne)
 		let reach: T = (2 * (digits + 1)).squareRoot() + 1
-		let strip: T = Swift.min(T.pi * delta * 9 / 10, 2)
-		let exponent: T = digits + strip * strip / 2 + 2
+		let outside: T = abs(gamma) - reach
+		let saturation: T = delta * digits
+		guard outside <= saturation else { return nil }
+		let lowEdge: T = (-reach - gamma) / delta
+		let highEdge: T = (reach - gamma) / delta
+		let low: T = T.asinh(lowEdge)
+		let high: T = T.asinh(highEdge)
+		let gammaSquared: T = gamma * gamma
+		let deltaSquared: T = delta * delta
+		let spread: T = 3 * gammaSquared + deltaSquared
+		guard spread > 0, spread.isFinite else { return nil }
+		let widest: T = T.sin(T(3) / T(5))
+		let sine: T = Swift.min(widest, 2 / spread.squareRoot())
+		let strip: T = T.asin(sine)
+		let growth: T = sine * sine * spread / 2
+		let exponent: T = digits + growth + 2
 		let denominator: T = exponent * 3 / 2
 		let numerator: T = 2 * T.pi * strip
 		let step: T = numerator / denominator
-		// A member this narrow (`δ` below about `1e-3`) needs more nodes than are worth building; the shape solve treats `nan`
-		// as "abandon this start", as it does for a member whose moments overflow.
-		let nodeLimit = 50_000
-		guard step > 0, let halfCount = truncatedInteger(of: reach / step), halfCount <= nodeLimit else { return invalid }
-		// The nodes, with the density and the variate's offset from its value at `z = 0` at each: the second pass reuses them.
-		// The offset is `σ(a) − σ(b) = sinh((a − b)/2) / (2 cosh(a/2) cosh(b/2))` for the logistic `σ`, with `a − b = z/δ` exactly,
-		// so a narrow member (`δ` large, whose variate varies by about `1/δ` of itself) keeps its relative precision: subtracting
-		// `σ(a)` from `σ(b)` in the type would leave `ulp · δ` of it, and the fourth power of that is what the kurtosis is made of.
-		let reference: T = -gamma / delta
-		let base: T = 1 / (1 + T.exp(-reference))
-		let referenceCosh: T = T.cosh(reference / 2)
-		var densities: [T] = []
+		let span: T = high - low
+		guard step > 0, span > 0, let intervals = truncatedInteger(of: span / step) else { return nil }
+		let widestExponent: T = digits + 4
+		let widestDenominator: T = widestExponent * 3 / 2
+		let widestNumerator: T = 2 * T.pi * T(3) / T(5)
+		let widestStep: T = widestNumerator / widestDenominator
+		let farthest: T = T.log(2 * reach / T.ulpOfOne) + 1
+		guard let limit = truncatedInteger(of: 2 * farthest / widestStep), intervals <= limit else { return nil }
+		let count: Int = intervals + 1
+		return (low: low, step: span / T(count), count: count)
+	}
+
+	/// The moments of the bounded member and, if asked, their derivatives with respect to `γ` and `ln δ`, by the trapezoid rule
+	/// in `t` where `z = γ + δ sinh t` (see ``boundedQuadratureNodes(gamma:delta:)``).
+	///
+	/// The transform is a logistic, so `W` lies in `(0, 1)` and the integrand is dominated by the normal density: no growth.
+	/// Quadrature is used here and nowhere else because this is the one member with no closed form.
+	///
+	/// **Centred in two passes, because the raw route cancels.** Raw moments `E[W^k]` followed by
+	/// `m₄ − 4m₁m₃ + …` lose about `log10(m₁⁴ / μ₄)` digits, which is five or six for a narrow member (a large
+	/// `δ`). The first pass finds the mean; the second sums `(W − m₁)^k` directly. The offset `W − σ(−γ/δ)` is
+	/// `σ(a) − σ(b) = sinh((a − b)/2) / (2 cosh(a/2) cosh(b/2))` with `a − b = z/δ = γ/δ + sinh t` exactly, so a narrow member
+	/// (`δ` large, whose variate varies by about `1/δ` of itself) keeps its relative precision.
+	///
+	/// **The derivatives are integrals, not differences.** At a fixed `z`, `∂W/∂γ = −W(1 − W)/δ` and
+	/// `∂W/∂ln δ = −u W(1 − W)` with `u = (z − γ)/δ = sinh t` and `W(1 − W) = 1/(4 cosh²(u/2))`, so with `m` the mean and `c_k`
+	/// the central moments `∂c₂ = 2E[(W − m) ∂W]`, `∂c₃ = 3E[(W − m)² ∂W] − 3 c₂ ∂m`, `∂c₄ = 4E[(W − m)³ ∂W] − 4 c₃ ∂m`, and
+	/// `∂S = ∂c₃/c₂^{3/2} − 1.5 S ∂c₂/c₂`, `∂K = ∂c₄/c₂² − 2K ∂c₂/c₂`, summed over the same nodes and weights as the moments. A
+	/// finite difference of the moments has a floor of noise near `ulp/√ulp`, which near the lognormal line (where `W` varies by
+	/// about 1e-2 of itself) is as large as the slope the Newton step needs.
+	///
+	/// - Returns: The evaluation, or `nil` where `delta` is not positive and finite, the member is within an ulp of the
+	///   two-point distribution, or it has no variance in the type.
+	static func boundedEvaluation(gamma: T, delta: T, derivatives: Bool) -> BoundedEvaluation? {
+		guard let nodes = boundedQuadratureNodes(gamma: gamma, delta: delta) else { return nil }
+		let ratio: T = gamma / delta
+		let halfRatio: T = ratio / 2
+		// `cosh` of an argument beyond this is not worth forming in either type (`e^300` is `1e130`); the direct difference is exact there.
+		let formulaLimit: T = 300
+		let formulaReference: Bool = abs(halfRatio) < formulaLimit
+		let referenceCosh: T = formulaReference ? T.cosh(halfRatio) : 1
+		let base: T = logistic(-ratio)
+		var weights: [T] = []
 		var offsets: [T] = []
-		densities.reserveCapacity(2 * halfCount + 3)
-		offsets.reserveCapacity(2 * halfCount + 3)
-		for index in -(halfCount + 1)...(halfCount + 1) {
-			let z: T = T(index) * step
-			densities.append(normalPDF(x: z, mean: 0, stdDev: 1))
-			let argument: T = (z - gamma) / delta
-			let halfArgument: T = argument / 2
-			let halfSpan: T = z / (2 * delta)
-			let numerator: T = T.sinh(halfSpan)
-			let product: T = T.cosh(halfArgument) * referenceCosh
-			let denominator: T = 2 * product
-			if numerator.isFinite, denominator.isFinite, denominator > 0 {
-				offsets.append(numerator / denominator)
+		var slopes: [T] = []
+		var abscissae: [T] = []
+		weights.reserveCapacity(nodes.count)
+		offsets.reserveCapacity(nodes.count)
+		if derivatives {
+			slopes.reserveCapacity(nodes.count)
+			abscissae.reserveCapacity(nodes.count)
+		}
+		for index in 0..<nodes.count {
+			let advance: T = T(index) * nodes.step
+			let t: T = nodes.low + advance
+			let u: T = T.sinh(t)
+			let jacobian: T = T.cosh(t)
+			let z: T = gamma + delta * u
+			let density: T = normalPDF(x: z, mean: 0, stdDev: 1)
+			weights.append(density * jacobian)
+			let halfArgument: T = u / 2
+			let halfSpan: T = (ratio + u) / 2
+			let formula: Bool = formulaReference && abs(halfArgument) < formulaLimit && abs(halfSpan) < formulaLimit
+			if formula {
+				let halfCosh: T = T.cosh(halfArgument)
+				let product: T = halfCosh * referenceCosh
+				let denominator: T = 2 * product
+				offsets.append(T.sinh(halfSpan) / denominator)
+				if derivatives {
+					let square: T = halfCosh * halfCosh
+					slopes.append(1 / (4 * square))
+					abscissae.append(u)
+				}
 			} else {
 				// A logistic this far into its tail is `0` or `1` to the type and the direct difference is exact there.
-				let direct: T = 1 / (1 + T.exp(-argument))
+				let direct: T = logistic(u)
 				offsets.append(direct - base)
+				if derivatives {
+					let tail: T = direct * (1 - direct)
+					slopes.append(tail)
+					abscissae.append(u)
+				}
 			}
 		}
 		var weightedSum: T = 0
-		var weights: T = 0
-		for index in 0..<densities.count {
-			weightedSum += densities[index] * offsets[index]
-			weights += densities[index]
+		var total: T = 0
+		for index in 0..<weights.count {
+			weightedSum += weights[index] * offsets[index]
+			total += weights[index]
 		}
-		// The weights sum to one up to the quadrature's error; dividing by them makes the moments those of a
-		// probability distribution to the last digit.
-		guard weights > 0 else { return invalid }
-		let meanOffset: T = weightedSum / weights
+		// The weights sum to the integral of the density up to the quadrature's error; dividing by them makes the moments those of
+		// a probability distribution to the last digit.
+		guard total > 0, total.isFinite else { return nil }
+		let meanOffset: T = weightedSum / total
 		let mean: T = base + meanOffset
 		var second: T = 0
 		var third: T = 0
 		var fourth: T = 0
-		for index in 0..<densities.count {
+		// Sums for the derivatives: `E[∂W]`, `E[(W − m) ∂W]`, `E[(W − m)² ∂W]` and `E[(W − m)³ ∂W]`, for `γ` and for `ln δ`.
+		var meanGamma: T = 0
+		var meanLog: T = 0
+		var firstGamma: T = 0
+		var firstLog: T = 0
+		var secondGamma: T = 0
+		var secondLog: T = 0
+		var thirdGamma: T = 0
+		var thirdLog: T = 0
+		let reciprocalDelta: T = 1 / delta
+		for index in 0..<weights.count {
+			let weight: T = weights[index]
 			let centred: T = offsets[index] - meanOffset
 			let squared: T = centred * centred
-			second += densities[index] * squared
-			third += densities[index] * squared * centred
-			fourth += densities[index] * squared * squared
+			second += weight * squared
+			third += weight * squared * centred
+			fourth += weight * squared * squared
+			if derivatives {
+				let slope: T = slopes[index]
+				let gammaRate: T = -slope * reciprocalDelta
+				let logRate: T = -abscissae[index] * slope
+				let gammaWeight: T = weight * gammaRate
+				let logWeight: T = weight * logRate
+				meanGamma += gammaWeight
+				meanLog += logWeight
+				firstGamma += gammaWeight * centred
+				firstLog += logWeight * centred
+				secondGamma += gammaWeight * squared
+				secondLog += logWeight * squared
+				thirdGamma += gammaWeight * squared * centred
+				thirdLog += logWeight * squared * centred
+			}
 		}
-		let variance: T = second / weights
-		guard variance > 0 else { return (mean, 0, 0, 3) }
+		let variance: T = second / total
+		guard variance > 0, variance.isFinite else { return nil }
 		let sigma: T = variance.squareRoot()
 		let cubedSigma: T = variance * sigma
 		let fourthSigma: T = variance * variance
-		guard cubedSigma > 0, fourthSigma > 0 else { return (mean, variance, 0, 3) }
-		let skewness: T = (third / weights) / cubedSigma
-		let kurtosis: T = (fourth / weights) / fourthSigma
-		return (mean, variance, skewness, kurtosis)
+		guard cubedSigma > 0, fourthSigma > 0 else { return nil }
+		let centralThird: T = third / total
+		let centralFourth: T = fourth / total
+		let skewness: T = centralThird / cubedSigma
+		let kurtosis: T = centralFourth / fourthSigma
+		guard skewness.isFinite, kurtosis.isFinite else { return nil }
+		guard derivatives else {
+			return BoundedEvaluation(mean: mean, variance: variance, skewness: skewness, kurtosis: kurtosis, jacobian: nil)
+		}
+		func rates(mean slopeOfMean: T, first: T, second twice: T, third thrice: T) -> (T, T) {
+			let meanRate: T = slopeOfMean / total
+			let secondRate: T = 2 * first / total
+			let thirdTerm: T = 3 * twice / total
+			let thirdShift: T = 3 * variance * meanRate
+			let thirdRate: T = thirdTerm - thirdShift
+			let fourthTerm: T = 4 * thrice / total
+			let fourthShift: T = 4 * centralThird * meanRate
+			let fourthRate: T = fourthTerm - fourthShift
+			let relativeSecond: T = secondRate / variance
+			let skewnessScale: T = T(3) / 2 * skewness
+			let skewnessRate: T = thirdRate / cubedSigma - skewnessScale * relativeSecond
+			let kurtosisScale: T = 2 * kurtosis
+			let kurtosisRate: T = fourthRate / fourthSigma - kurtosisScale * relativeSecond
+			return (skewnessRate, kurtosisRate)
+		}
+		let wrtGamma = rates(mean: meanGamma, first: firstGamma, second: secondGamma, third: thirdGamma)
+		let wrtLog = rates(mean: meanLog, first: firstLog, second: secondLog, third: thirdLog)
+		let jacobian: (T, T, T, T) = (wrtGamma.0, wrtLog.0, wrtGamma.1, wrtLog.1)
+		return BoundedEvaluation(mean: mean, variance: variance, skewness: skewness, kurtosis: kurtosis, jacobian: jacobian)
+	}
+
+	/// The moments of the bounded member (see ``boundedEvaluation(gamma:delta:derivatives:)``).
+	///
+	/// - Returns: The mean, variance, skewness and kurtosis, or `nan`s where the member has no evaluation.
+	static func boundedMoments(gamma: T, delta: T) -> (mean: T, variance: T, skewness: T, kurtosis: T) {
+		guard let evaluation = boundedEvaluation(gamma: gamma, delta: delta, derivatives: false) else {
+			return (T.nan, T.nan, T.nan, T.nan)
+		}
+		return (evaluation.mean, evaluation.variance, evaluation.skewness, evaluation.kurtosis)
 	}
 
 	/// The mean, variance, skewness and kurtosis of the unbounded and lognormal members, in closed form and without cancellation.
@@ -615,13 +762,44 @@ public struct DistributionMomentFit<T: Real & Sendable>: ContinuousDistribution,
 	/// Solves `(γ, δ)` so the standardised member has the requested skewness and
 	/// kurtosis.
 	///
-	/// Two equations in two unknowns, by Newton with a numerical Jacobian. `δ` is
+	/// Two equations in two unknowns, by Newton. The bounded member's Jacobian is analytic (see
+	/// ``boundedEvaluation(gamma:delta:derivatives:)``); the others' is a finite difference of closed forms. `δ` is
 	/// carried as `log δ` so it cannot step to zero or below, which is where the
 	/// transforms lose their meaning.
 	static func solveShape(family: JohnsonFamily, skewness: T, kurtosis: T) throws
 	-> (gamma: T, delta: T) {
-		if family == .normal { return (gamma: 0, delta: 1) }
-		if family == .lognormal { return try lognormalShape(skewness: skewness) }
+		guard let solved = solveShapeCounting(family: family, skewness: skewness, kurtosis: kurtosis).shape else {
+			throw MomentFitError.didNotConverge
+		}
+		return solved
+	}
+
+	/// ``solveShape(family:skewness:kurtosis:)`` that also says how much work it did, and does not throw.
+	///
+	/// - Returns: The shape, or `nil` where no start converged, and the number of Newton iterations summed over every start tried
+	///   (a deterministic measure of cost, which a wall-clock time is not), and the count of each start in the order tried.
+	package static func solveShapeCounting(family: JohnsonFamily, skewness: T, kurtosis: T)
+	-> (shape: (gamma: T, delta: T)?, iterations: Int, perStart: [Int]) {
+		if family == .normal { return (shape: (gamma: 0, delta: 1), iterations: 0, perStart: []) }
+		if family == .lognormal { return (shape: try? lognormalShape(skewness: skewness), iterations: 0, perStart: []) }
+
+		var iterations = 0
+		var perStart: [Int] = []
+		// Three kinds of start. The grid below is a spread over `γ ∈ [−3, 3]`, `δ ∈ [1/4, 4]`, with no knowledge of the moments. The
+		// others are read off the moments themselves: the leading-order member next to the impossible-moments boundary (width of
+		// the order of the margin), the expansion about the normal, and the lognormal member displaced along `γ`. A derived
+		// start whose position lies outside the grid's box is one the grid cannot reach and is tried first; one inside the box
+		// is tried after the grid has failed, so a set that the grid solved is solved as before.
+		var derived: [(gamma: T, delta: T)] = []
+		if family == .bounded, let start = Self.boundaryStart(skewness: skewness, kurtosis: kurtosis) { derived.append(start) }
+		derived.append(contentsOf: Self.nearNormalStarts(family: family, skewness: skewness, kurtosis: kurtosis))
+		let reachGamma: T = 3
+		let reachLow: T = T(1) / T(4)
+		let reachHigh: T = 4
+		func insideGrid(_ start: (gamma: T, delta: T)) -> Bool {
+			abs(start.gamma) <= reachGamma && start.delta >= reachLow && start.delta <= reachHigh
+		}
+		var candidates: [(gamma: T, delta: T)] = derived.filter { !insideGrid($0) }
 
 		// Several starting points rather than one clever one. The residual surface is
 		// smooth but not globally convex, and a fixed start fails on perfectly ordinary
@@ -636,29 +814,50 @@ public struct DistributionMomentFit<T: Real & Sendable>: ContinuousDistribution,
 		let threeHalves: T = T(3) / T(2)
 		let gammaStarts: [T] = [0, -half, half, -threeHalves, threeHalves, -3, 3]
 		let deltaStarts: [T] = [half, 1, 2, 4, T(1) / T(4)]
-
 		for gammaStart in gammaStarts {
-			for deltaStart in deltaStarts {
-				if let solved = newtonShapeSolve(
-					family: family, skewness: skewness, kurtosis: kurtosis,
-					gammaStart: gammaStart, deltaStart: deltaStart) {
-					return solved
-				}
-			}
+			for deltaStart in deltaStarts { candidates.append((gamma: gammaStart, delta: deltaStart)) }
 		}
+		candidates.append(contentsOf: derived.filter { insideGrid($0) })
 
-		// Near the normal and near the lognormal line the member's `delta` is large (about 91 for a skewness of 0.033 and a
-		// kurtosis 3e-5 above the line; it grows without bound as the moments approach the normal), which no start above
-		// reaches: they stop at `delta = 4`. These are tried only after the grid above has failed, so a set that the grid
-		// solved is solved exactly as before.
-		for start in Self.nearNormalStarts(family: family, skewness: skewness, kurtosis: kurtosis) {
-			if let solved = newtonShapeSolve(
+		for start in candidates {
+			let attempt = newtonShapeSolve(
 				family: family, skewness: skewness, kurtosis: kurtosis,
-				gammaStart: start.gamma, deltaStart: start.delta) {
-				return solved
-			}
+				gammaStart: start.gamma, deltaStart: start.delta)
+			iterations += attempt.iterations
+			perStart.append(attempt.iterations)
+			if let solved = attempt.shape { return (shape: solved, iterations: iterations, perStart: perStart) }
 		}
-		throw MomentFitError.didNotConverge
+		return (shape: nil, iterations: iterations, perStart: perStart)
+	}
+
+	/// The bounded member that the moments' margin to the impossible-moments boundary selects, to leading order.
+	///
+	/// The boundary `K = S² + 1` is the two-point distribution, and the bounded member tends to it as `δ → 0`: `W` becomes `1`
+	/// with probability `p` and `0` otherwise, where `S = (1 − 2p)/√(p(1 − p))`, that is `p = 2/(r(r + S))` with `r = √(S² + 4)`,
+	/// and `γ` is the point with `P(z > γ) = p`. The margin `K − S² − 1` is `E[g(W)²]` for `g(w) = w(w − 1)/(p(1 − p))`
+	/// in that limit (the quadratic `x² − Sx − 1` of the standardised variate, which vanishes on the two-point support), and
+	/// `g` differs from zero only across the transition, where `W = σ(u)`: the margin is `φ(γ) δ ∫σ²(1 − σ)² du/(pq)²`
+	/// with `∫σ²(1 − σ)² du = ∫₀¹ s(1 − s) ds = 1/6`. So `δ = 6 p²q² margin / φ(γ)`: `1.06 margin` at skewness zero, which
+	/// an mpmath solve of the member at margin `1e-3` confirms (`9.39e-4`).
+	///
+	/// - Returns: The start, or `nil` where the expansion has no finite positive `δ`.
+	static func boundaryStart(skewness: T, kurtosis: T) -> (gamma: T, delta: T)? {
+		let beta1: T = skewness * skewness
+		let margin: T = kurtosis - beta1 - 1
+		guard skewness >= 0, margin > 0, margin.isFinite else { return nil }
+		let root: T = (beta1 + 4).squareRoot()
+		let denominator: T = root * (root + skewness)
+		guard denominator > 0 else { return nil }
+		let p: T = 2 / denominator
+		let q: T = 1 - p
+		guard p > 0, q > 0 else { return nil }
+		let gamma: T = -inverseNormalCDF(p: p, mean: 0, stdDev: 1)
+		let density: T = normalPDF(x: gamma, mean: 0, stdDev: 1)
+		let spread: T = p * q
+		let scaled: T = 6 * spread * spread
+		let delta: T = scaled * margin / density
+		guard gamma.isFinite, delta.isFinite, delta > 0 else { return nil }
+		return (gamma: gamma, delta: delta)
 	}
 
 	/// Starting positions for moments close to the normal or to the lognormal line, where `delta` is large.
@@ -748,61 +947,131 @@ public struct DistributionMomentFit<T: Real & Sendable>: ContinuousDistribution,
 		return (moments.skewness - skewness, moments.kurtosis - kurtosis)
 	}
 
+	/// The residual at a position and, for the bounded member, its analytic Jacobian
+	/// `(∂f₁/∂γ, ∂f₁/∂ln δ, ∂f₂/∂γ, ∂f₂/∂ln δ)`; `nil` where the member has no moments there.
+	static func shapeEvaluation(
+		family: JohnsonFamily, gamma: T, logDelta: T,
+		skewness: T, kurtosis: T
+	) -> (residual: (T, T), jacobian: (T, T, T, T)?)? {
+		guard family == .bounded else {
+			guard let residual = shapeResidual(
+				family: family, gamma: gamma, logDelta: logDelta, skewness: skewness, kurtosis: kurtosis) else { return nil }
+			return (residual: residual, jacobian: nil)
+		}
+		let delta: T = T.exp(logDelta)
+		guard delta.isFinite, delta > 0,
+			  let evaluation = boundedEvaluation(gamma: gamma, delta: delta, derivatives: true) else { return nil }
+		return (residual: (evaluation.skewness - skewness, evaluation.kurtosis - kurtosis), jacobian: evaluation.jacobian)
+	}
+
 	/// One Newton run from one starting position.
 	///
 	/// - Returns: The converged `(gamma, delta)`, or `nil` when this start does not reach
-	///   the requested moments — the caller tries the next one.
-	static func newtonShapeSolve(
+	///   the requested moments — the caller tries the next one — and the iterations used.
+	package static func newtonShapeSolve(
 		family: JohnsonFamily, skewness: T, kurtosis: T,
-		gammaStart: T, deltaStart: T
-	) -> (gamma: T, delta: T)? {
+		gammaStart: T, deltaStart: T,
+		trace: ((_ iteration: Int, _ gamma: T, _ logDelta: T, _ residual: (T, T), _ damping: T) -> Void)? = nil
+	) -> (shape: (gamma: T, delta: T)?, iterations: Int) {
 		var gamma = gammaStart
 		var logDelta = T.log(deltaStart)
 		// Both residuals within 16,384 units in the last place: `3.6e-12` for `Double` (it was the literal `1e-10`), `1.6e-29`
 		// for a 34-digit decimal.
 		let tolerance: T = T.ulpOfOne * T(16_384)
+		var iterations = 0
+		guard var current = shapeEvaluation(
+			family: family, gamma: gamma, logDelta: logDelta,
+			skewness: skewness, kurtosis: kurtosis) else { return (shape: nil, iterations: 0) }
 
-		for _ in 0..<200 {
-			guard let (f1, f2) = shapeResidual(
-				family: family, gamma: gamma, logDelta: logDelta,
-				skewness: skewness, kurtosis: kurtosis) else { return nil }
-
-			if abs(f1) < tolerance && abs(f2) < tolerance {
-				let delta: T = T.exp(logDelta)
-				guard delta.isFinite, delta > 0 else { return nil }
-				return (gamma: gamma, delta: delta)
+		let bound: Int = iterationBound()
+		for _ in 0..<bound {
+			if family == .bounded, current.jacobian == nil {
+				// The accepted position of a damped step was evaluated without derivatives (see `dampedStep`).
+				guard let refreshed = shapeEvaluation(
+					family: family, gamma: gamma, logDelta: logDelta,
+					skewness: skewness, kurtosis: kurtosis) else { return (shape: nil, iterations: iterations) }
+				current = refreshed
 			}
+			let (f1, f2) = current.residual
+			if abs(f1) < tolerance && abs(f2) < tolerance {
+				let polished = polishedPosition(
+					family: family, gamma: gamma, logDelta: logDelta, skewness: skewness, kurtosis: kurtosis, current: current)
+				let delta: T = T.exp(polished.logDelta)
+				guard delta.isFinite, delta > 0 else { return (shape: nil, iterations: iterations) }
+				return (shape: (gamma: polished.gamma, delta: delta), iterations: iterations + 1)
+			}
+			iterations += 1
 
-			guard let direction = newtonDirection(
-				family: family, gamma: gamma, logDelta: logDelta,
-				skewness: skewness, kurtosis: kurtosis, residual: (f1, f2)) else { return nil }
-
+			let jacobian: (T, T, T, T)
+			if let analytic = current.jacobian {
+				jacobian = analytic
+			} else {
+				guard let differenced = finiteDifferenceJacobian(
+					family: family, gamma: gamma, logDelta: logDelta,
+					skewness: skewness, kurtosis: kurtosis, residual: (f1, f2)) else {
+					return (shape: nil, iterations: iterations)
+				}
+				jacobian = differenced
+			}
+			guard let direction = newtonDirection(jacobian: jacobian, residual: (f1, f2)) else {
+				return (shape: nil, iterations: iterations)
+			}
 			guard let stepped = dampedStep(
 				family: family, gamma: gamma, logDelta: logDelta,
 				skewness: skewness, kurtosis: kurtosis,
-				residual: (f1, f2), direction: direction) else { return nil }
-
+				residual: (f1, f2), direction: direction) else {
+				return (shape: nil, iterations: iterations)
+			}
 			gamma = stepped.gamma
 			logDelta = stepped.logDelta
+			current = stepped.evaluation
+			trace?(iterations, gamma, logDelta, stepped.evaluation.residual, stepped.damping)
 		}
-		return nil
+		return (shape: nil, iterations: iterations)
 	}
 
-	/// The undamped Newton direction, from a numerical Jacobian.
+	/// One more Newton step from a position that has met the tolerance, kept only if it lowers the residual.
 	///
-	/// - Returns: The step to subtract from `(gamma, logDelta)`, or `nil` when the Jacobian
-	///   is singular enough that the direction means nothing.
-	static func newtonDirection(
+	/// The stopping rule is a residual of 16,384 units in the last place, so a run that reaches it by a quadratic step from
+	/// `1e-6` has a shape that is off by up to that (`3.6e-12` in `Double`), which a function of the shape such as the
+	/// distribution function can amplify by its conditioning (measured: `1e-9` at moments near the lognormal line). A Newton step
+	/// from there squares the error, to the noise of the moments themselves, for the price of one evaluation.
+	static func polishedPosition(
+		family: JohnsonFamily, gamma: T, logDelta: T, skewness: T, kurtosis: T,
+		current: (residual: (T, T), jacobian: (T, T, T, T)?)
+	) -> (gamma: T, logDelta: T) {
+		let unchanged: (gamma: T, logDelta: T) = (gamma, logDelta)
+		let jacobian: (T, T, T, T)
+		if let analytic = current.jacobian {
+			jacobian = analytic
+		} else {
+			guard let differenced = finiteDifferenceJacobian(
+				family: family, gamma: gamma, logDelta: logDelta,
+				skewness: skewness, kurtosis: kurtosis, residual: current.residual) else { return unchanged }
+			jacobian = differenced
+		}
+		guard let direction = newtonDirection(jacobian: jacobian, residual: current.residual) else { return unchanged }
+		let trialGamma: T = gamma - direction.gamma
+		let trialLog: T = logDelta - direction.logDelta
+		guard let trial = shapeResidual(
+			family: family, gamma: trialGamma, logDelta: trialLog, skewness: skewness, kurtosis: kurtosis) else { return unchanged }
+		let before: T = abs(current.residual.0) + abs(current.residual.1)
+		let after: T = abs(trial.0) + abs(trial.1)
+		return after < before ? (trialGamma, trialLog) : unchanged
+	}
+
+	/// The Jacobian of the residual by forward differences, for the members whose moments are closed forms.
+	///
+	/// The step is the square root of the type's epsilon (`1.5e-8` for `Double`, `3.2e-17` for a
+	/// 34-digit decimal; it was the literal `1e-6`), the step at which truncation and rounding errors balance, and it is
+	/// reciprocated once rather than divided four times. The Jacobian only steers a Newton iteration, whose stopping
+	/// rule is the residual, so its own error costs iterations and not accuracy. The square root of a positive number
+	/// is positive, so no zero check on the reciprocal is needed.
+	static func finiteDifferenceJacobian(
 		family: JohnsonFamily, gamma: T, logDelta: T,
 		skewness: T, kurtosis: T, residual: (T, T)
-	) -> (gamma: T, logDelta: T)? {
+	) -> (T, T, T, T)? {
 		let (f1, f2) = residual
-
-		// The finite-difference step is the square root of the type's epsilon (`1.5e-8` for `Double`, `3.2e-17` for a
-		// 34-digit decimal; it was the literal `1e-6`), the step at which truncation and rounding errors balance, and it is
-		// reciprocated once rather than divided four times. The Jacobian only steers a Newton iteration, whose stopping
-		// rule is the residual, so its own error costs iterations and not accuracy. The square root of a positive number
-		// is positive, so no zero check on the reciprocal is needed.
 		let step: T = T.ulpOfOne.squareRoot()
 		let inverseStep: T = 1 / step
 		guard let (g1, g2) = shapeResidual(
@@ -811,12 +1080,20 @@ public struct DistributionMomentFit<T: Real & Sendable>: ContinuousDistribution,
 			  let (h1, h2) = shapeResidual(
 				family: family, gamma: gamma, logDelta: logDelta + step,
 				skewness: skewness, kurtosis: kurtosis) else { return nil }
-
 		let j11: T = (g1 - f1) * inverseStep
 		let j12: T = (h1 - f1) * inverseStep
 		let j21: T = (g2 - f2) * inverseStep
 		let j22: T = (h2 - f2) * inverseStep
+		return (j11, j12, j21, j22)
+	}
 
+	/// The undamped Newton direction for a Jacobian.
+	///
+	/// - Returns: The step to subtract from `(gamma, logDelta)`, or `nil` when the Jacobian
+	///   is singular enough that the direction means nothing.
+	static func newtonDirection(jacobian: (T, T, T, T), residual: (T, T)) -> (gamma: T, logDelta: T)? {
+		let (f1, f2) = residual
+		let (j11, j12, j21, j22) = jacobian
 		let determinant: T = j11 * j22 - j12 * j21
 		let singularBelow: T = T.ulpOfOne * T(64)
 		guard abs(determinant) > singularBelow else { return nil }
@@ -825,29 +1102,71 @@ public struct DistributionMomentFit<T: Real & Sendable>: ContinuousDistribution,
 		return (gamma: deltaGamma, logDelta: deltaLog)
 	}
 
-	/// Halves the step until it actually reduces the residual.
+	/// The digits of the type, `ln(1/ulpOfOne)`: 36 for `Double`, 78 for a 34-digit decimal. The scale of every bound below.
+	static func typeDigits() -> T { -T.log(T.ulpOfOne) }
+
+	/// How many halvings of a Newton step one line search may make: `⌈log₂ digits⌉`, which is also how many full steps the
+	/// quadratic phase of a Newton iteration needs to take the correct digits from one to all of them (6 for `Double`, 7 for
+	/// a 34-digit decimal).
+	///
+	/// A step that has to be cut by more than that is one on which the residual's curvature exceeds the linear model's
+	/// prediction by a factor of `digits` or more; the iterate is then not within the quadratic convergence radius of any root, and
+	/// the iterations that follow creep at a damping that does not recover (the runs this replaces went on for 50 to 170
+	/// iterations at damping `1/128` and below, with the residual falling by a fraction of a percent each step). The
+	/// start is abandoned, and the next one is tried: the shape solve's starts are many, and its cost is the failing ones.
+	static func halvingLimit() -> Int {
+		let digits: T = typeDigits()
+		let levels: T = T.log2(digits)
+		return truncatedInteger(of: levels.rounded(.up)) ?? 7
+	}
+
+	/// How many Newton iterations one start may take: `⌈1.5 digits⌉ + ⌈log₂ digits⌉ + 2`, 62 for `Double` and 126 for a
+	/// 34-digit decimal.
+	///
+	/// `ln δ` of a representable solution lies between `ln ulpOfOne` (a narrower member is the two-point distribution to the
+	/// type; see ``boundedQuadratureNodes(gamma:delta:)``) and `½ ln(1/ulpOfOne)` (a member closer to the normal than
+	/// the family's own tolerance is selected as the normal), a range of `1.5 digits`; a Newton step on a residual that
+	/// varies like `δ` or `δ⁻²` moves `ln δ` by at least `½`, so a start that converges has crossed the range by then, and
+	/// takes `⌈log₂ digits⌉` steps more to finish. Reaching the bound is `didNotConverge`, never an answer.
+	static func iterationBound() -> Int {
+		let digits: T = typeDigits()
+		let range: T = digits * 3 / 2
+		let finishing: T = T.log2(digits)
+		let total: T = range.rounded(.up) + finishing.rounded(.up) + 2
+		return truncatedInteger(of: total) ?? 200
+	}
+
+	/// Halves the step until it actually reduces the residual, at most ``halvingLimit()`` times.
 	///
 	/// An undamped Newton step from a poor start routinely throws `logDelta` far enough
 	/// that the moments overflow, so the direction is accepted only where it improves on
-	/// where it started.
+	/// where it started. The undamped step is evaluated with its derivatives (a converging start accepts it, and the next
+	/// iteration needs them); the halved ones without, and the next iteration evaluates the one it accepts.
 	///
-	/// - Returns: The accepted position, or `nil` when twenty halvings do not improve — at
+	/// - Returns: The accepted position and its evaluation, or `nil` when the halvings do not improve — at
 	///   which point this start is abandoned rather than stepped anyway.
 	static func dampedStep(
 		family: JohnsonFamily, gamma: T, logDelta: T,
 		skewness: T, kurtosis: T,
 		residual: (T, T), direction: (gamma: T, logDelta: T)
-	) -> (gamma: T, logDelta: T)? {
+	) -> (gamma: T, logDelta: T, damping: T, evaluation: (residual: (T, T), jacobian: (T, T, T, T)?))? {
 		let (f1, f2) = residual
 		var damping: T = 1
-		for _ in 0..<20 {
+		for halving in 0...halvingLimit() {
 			let trialGamma: T = gamma - damping * direction.gamma
 			let trialLog: T = logDelta - damping * direction.logDelta
-			if let (t1, t2) = shapeResidual(
-				family: family, gamma: trialGamma, logDelta: trialLog,
-				skewness: skewness, kurtosis: kurtosis),
-			   abs(t1) + abs(t2) < abs(f1) + abs(f2) {
-				return (gamma: trialGamma, logDelta: trialLog)
+			let trial: (residual: (T, T), jacobian: (T, T, T, T)?)?
+			if halving == 0 {
+				trial = shapeEvaluation(
+					family: family, gamma: trialGamma, logDelta: trialLog, skewness: skewness, kurtosis: kurtosis)
+			} else if let value = shapeResidual(
+				family: family, gamma: trialGamma, logDelta: trialLog, skewness: skewness, kurtosis: kurtosis) {
+				trial = (residual: value, jacobian: nil)
+			} else {
+				trial = nil
+			}
+			if let accepted = trial, abs(accepted.residual.0) + abs(accepted.residual.1) < abs(f1) + abs(f2) {
+				return (gamma: trialGamma, logDelta: trialLog, damping: damping, evaluation: accepted)
 			}
 			damping /= 2
 		}

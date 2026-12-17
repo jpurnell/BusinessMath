@@ -1,13 +1,14 @@
 """Time `DistributionMomentFit.init` on every moment set the unit tests use, per type, one process per fit.
 
-The sets are the 72 draws of `MomentFitTerminationTests` (printed by `decimal-sweep moment-fit-draws`) and the eight sets of
-`Fixtures/momentFitBands.json`. Each is fitted in `Double` and in `RealDecimal128` by `decimal-sweep moment-fit-time`, which
+The sets are the 72 draws of `MomentFitTerminationTests` (printed by `decimal-sweep moment-fit-draws`), the eight sets of
+`Fixtures/momentFitBands.json`, and the 40 margin sets and 4 line sets of `Fixtures/momentFitMargins.json`. Each is fitted in `Double` and in `RealDecimal128` by `decimal-sweep moment-fit-time`, which
 applies the termination test's assertions (a fit reproduces the moments to 1e-8; a refusal is `impossibleMoments` at or below
 `skewness^2 + 1`, or `didNotConverge` only where a fit is not required). A fit that takes longer than --case-seconds is killed
-and counted TIMEOUT, so the run is bounded by 160 * --case-seconds. Exit status is 1 if any set violates an assertion.
+and counted TIMEOUT, so the run is bounded by twice the number of sets times --case-seconds. Exit status is 1 if any set violates an assertion.
 
-This is also where the sets the unit test leaves out run: the termination test skips the eight draws within 1e-3 of the
-boundary (22 to 57 s each in a debug build), and every set runs here.
+Until 2026-12-16 the termination test skipped the eight draws within 1e-3 of the boundary (22 to 57 s each in `Double`, past
+120 s in decimal, each refused with `didNotConverge`) and this was where they ran. They now fit in milliseconds in both types
+and the test runs all 72; this script remains the per-type timing of every set the unit tests use, in `RealDecimal128` too.
 
 Usage: time_moment_fit_unit_sets.py [--release] [--no-build] [--case-seconds N]
 Debug build by default (the unit tests' build); --release for the optimised one. No other arguments.
@@ -62,6 +63,14 @@ def main():
         if key not in seen:
             seen.add(key)
             sets.append((f"fixture {case['label']}", "1", key[0], key[1]))
+
+    margins = subprocess.run([str(binary), "moment-fit-margins"], capture_output=True, text=True, check=True).stdout.splitlines()
+    for line in margins:
+        band, skewness, margin, kurtosis = line.split("\t")
+        sets.append((f"margin {band} ({float(margin):.2e})", "1", skewness, kurtosis))
+    margin_fixture = json.loads((FIXTURE.parent / "momentFitMargins.json").read_text())
+    for row in margin_fixture["lineSets"]:
+        sets.append((f"line set, {row['gap']} below the line", "1", row["skewness"], row["kurtosis"]))
 
     rows = []
     for label, must, skewness, kurtosis in sets:

@@ -69,7 +69,7 @@ enum DecimalSweepCommand {
 			return family(command, Array(arguments.dropFirst()), output: output)
 		case "draws":
 			return serve(Array(arguments.dropFirst()), input: input, output: output)
-		case "moment-fit-draws", "moment-fit-time":
+		case "moment-fit-draws", "moment-fit-margins", "moment-fit-time", "moment-fit-work", "moment-fit-trace", "moment-fit-member":
 			return MomentFitTimes.run(command, Array(arguments.dropFirst()), output: output)
 		case "bench":
 			return Benchmark.run(arguments: Array(arguments.dropFirst()), output: output)
@@ -91,7 +91,10 @@ enum DecimalSweepCommand {
 		       decimal-sweep family-regions <Name>
 		       decimal-sweep family-names
 		       decimal-sweep moment-fit-draws   (the moment-fit termination test's draws; see MomentFitTimes)
+		       decimal-sweep moment-fit-margins   (moment sets 1e-6 to 1e-1 above the boundary; see MomentFitTimes)
 		       decimal-sweep moment-fit-time <double|decimal> <must-fit 0|1> <skewness> <kurtosis>
+		       decimal-sweep moment-fit-work <double|decimal> <skewness> <kurtosis>   (Newton iterations the shape solve spends)
+		       decimal-sweep moment-fit-trace <double|decimal> <skewness> <kurtosis> <gamma> <delta>   (one Newton run, per iteration)
 		functions: \(SweepCases.functionNames.joined(separator: " "))
 		solvers: \(SolverCases.functionNames.joined(separator: " "))  (add Double to a name to evaluate in Double)
 		distributions: \(DistributionCases.functionNames.joined(separator: " "))  (likewise)

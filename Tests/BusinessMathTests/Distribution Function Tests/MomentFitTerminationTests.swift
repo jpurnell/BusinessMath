@@ -6,13 +6,14 @@
 //  `Xoshiro256StarStar` (the seed is the constant below, so a failure names a set that can be drawn again) across the
 //  feasible region and its edges: near the normal, on either side of the lognormal line, and near the impossible-moments
 //  boundary `kurtosis = skewness^2 + 1`. Each must fit, and the fit must reproduce the moments, or throw the documented error;
-//  a set that is above the boundary by a fixed margin must fit, not merely terminate.
+//  a set above the boundary must fit, not merely terminate (a bounded member exists for every margin above zero; see
+//  `MomentFitMarginTests`).
 //
-//  The test runs 64 of the 72 draws. The eight draws of the boundary band within 1e-3 of the boundary are refused with
-//  `didNotConverge` only after every start has walked to the quadrature's node limit, which took 22 to 57 s each in a debug
-//  build (measured alone: 300 s of the test's 304 s). They are drawn here, so the draws and their order do not move, and
-//  fitted under the same assertions by `Scripts/reference-fixtures/time_moment_fit_unit_sets.py` (`decimal-sweep
-//  moment-fit-time`, release or debug, `Double` and `RealDecimal128`); `MomentFitDrawsAgreementTests` holds the two draws equal.
+//  All 72 draws run. Until 2026-12-16 the eight draws within 1e-3 of the boundary were left to `decimal-sweep moment-fit-time`
+//  (22 to 57 s each in a debug build, each refused with `didNotConverge` after every start had walked to the quadrature's node
+//  limit); the shape solve now starts the bounded member at its leading-order position next to the boundary and its quadrature
+//  no longer costs `1/delta` nodes, so each fits in milliseconds, in both types (`time_moment_fit_unit_sets.py` runs the same
+//  sets in `RealDecimal128`; `MomentFitDrawsAgreementTests` holds the tool's copy of the draws equal to these).
 //
 
 import Foundation
@@ -62,8 +63,8 @@ struct MomentFitTerminationTests {
 		for _ in 0..<12 {
 			let skewness: Double = drawBetween(&generator, 0.005, 0.8)
 			let line: Double = DistributionMomentFit<Double>.lognormalLineKurtosis(skewness: skewness)
-			// Between 1e-5 and 3e-5 on either side. Closer than that the bounded member's shape solve can still return
-			// `didNotConverge` (measured: gaps of 7e-7 and 3.5e-6 at skewness 0.75 and 0.037); the unbounded side was not seen to fail.
+			// Between 1e-5 and 3e-5 on either side. Closer gaps (7e-7 and 3.5e-6, which the finite-difference Jacobian could not
+			// fit) are `MomentFitMarginTests`' line sets, against an independent solve.
 			let magnitude: Double = drawBetween(&generator, 1e-5, 3e-5)
 			let side: Double = drawBetween(&generator, -1, 1)
 			let offset: Double = side < 0 ? -magnitude : magnitude
@@ -80,7 +81,7 @@ struct MomentFitTerminationTests {
 			let exponent: Double = drawBetween(&generator, -6, -1)
 			let margin: Double = Foundation.pow(10, exponent)
 			let boundary: Double = skewness * skewness + 1
-			out.append(Moments(band: "near the impossible-moments boundary", skewness: skewness, kurtosis: boundary + margin, mustFit: false))
+			out.append(Moments(band: "near the impossible-moments boundary", skewness: skewness, kurtosis: boundary + margin, mustFit: true))
 		}
 		for _ in 0..<12 {
 			let skewness: Double = drawBetween(&generator, -2, 2)
@@ -91,23 +92,11 @@ struct MomentFitTerminationTests {
 		return out
 	}
 
-	/// The margin above the boundary below which a draw costs tens of seconds in a debug build; those draws run in the tooling.
-	static let slowMargin: Double = 1e-3
-
-	/// Whether the unit test fits the set: every set except a boundary-band draw within `slowMargin` of the boundary.
-	static func isAffordable(_ set: Moments) -> Bool {
-		guard set.band == "near the impossible-moments boundary" else { return true }
-		let boundary: Double = set.skewness * set.skewness + 1
-		let margin: Double = set.kurtosis - boundary
-		return margin >= slowMargin
-	}
-
 	@Test("The draws are the same on every run", .timeLimit(testHangGuard))
 	func drawsAreReproducible() {
 		let first = Self.draws()
 		let second = Self.draws()
 		#expect(first.count == 72)
-		#expect(first.filter { !Self.isAffordable($0) }.count == 8, "eight draws are left to the tooling")
 		#expect(zip(first, second).allSatisfy { $0.skewness == $1.skewness && $0.kurtosis == $1.kurtosis })
 	}
 
@@ -116,7 +105,7 @@ struct MomentFitTerminationTests {
 	func everyDrawFitsOrIsRefused() {
 		var fitted = 0
 		var refused: [String: Int] = [:]
-		for set in Self.draws().filter(Self.isAffordable) {
+		for set in Self.draws() {
 			let label = "\(set.band): skewness \(set.skewness), kurtosis \(set.kurtosis)"
 			do {
 				let fit = try DistributionMomentFit<Double>(mean: 1, standardDeviation: 2, skewness: set.skewness, kurtosis: set.kurtosis)
@@ -144,6 +133,8 @@ struct MomentFitTerminationTests {
 				Issue.record("\(label): unexpected error \(error)")
 			}
 		}
-		#expect(fitted >= 48, "only \(fitted) of 64 sets fitted; refused: \(refused)")
+		// Every set above the boundary fits (60 of 72); the 12 at or below it are refused as impossible.
+		#expect(fitted == 60, "\(fitted) of 72 sets fitted; refused: \(refused)")
+		#expect(refused.values.reduce(0, +) == 12, "refused: \(refused)")
 	}
 }
