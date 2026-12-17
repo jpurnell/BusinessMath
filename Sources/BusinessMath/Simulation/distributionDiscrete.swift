@@ -28,6 +28,9 @@ import Numerics
 /// ``cdf(_:)`` and ``quantile(_:)`` here take and return **positions in `values`**,
 /// while ``next(using:)`` returns the **value itself**, which is what a caller drawing
 /// from the distribution wants. ``valueAt(_:)`` converts when you need it explicitly.
+/// ``quantileValue(_:)`` is the inversion stated as a value, `values[quantile(p)]`, and is
+/// what quasi-random sampling uses: sampling through ``quantile(_:)`` would give
+/// positions where the table holds values.
 ///
 /// ## Two algorithms, deliberately
 ///
@@ -146,6 +149,21 @@ public struct DistributionDiscrete<T: Real & Sendable>: DiscreteDistribution, Se
 			return index
 		}
 		return cumulative.count - 1
+	}
+
+	/// The value at probability `p`: `values[quantile(p)]`.
+	///
+	/// Monotone in `p` when `values` is ascending, and always a member of ``values``.
+	/// This, not ``quantile(_:)``, is what quasi-random sampling inverts through.
+	///
+	/// - Parameter p: A probability. At or below zero gives the first value; at or
+	///   above one, the last.
+	/// - Returns: The value at the quantile's position.
+	@inlinable
+	public func quantileValue(_ p: T) -> T {
+		let index: Int = quantile(p)
+		guard let value = valueAt(index) else { return T.nan }
+		return value
 	}
 
 	/// Draws an outcome, in O(1), through the alias table.
