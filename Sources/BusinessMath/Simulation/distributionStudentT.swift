@@ -82,7 +82,15 @@ public struct DistributionStudentT<T: Real & Sendable>: ContinuousDistribution, 
 		let normaliser: T = logGammaRatio - logSpread
 		let squared: T = t * t
 		let scaled: T = squared / degreesOfFreedom
-		let logKernel: T = T.log(1 + scaled)
+		// Beyond about 1.3e154 `t * t` is infinity and the kernel `log(1 + t²/ν)` with it, where the density is 1e-250: the one
+		// then lost is below rounding, so the logarithm is `2 log|t| - log ν`.
+		let logKernel: T
+		if squared.isFinite {
+			logKernel = T.log(1 + scaled)
+		} else {
+			let logMagnitude: T = T.log(abs(t))
+			logKernel = 2 * logMagnitude - T.log(degreesOfFreedom)
+		}
 		let shaped: T = halfPlus * logKernel
 		let total: T = normaliser - shaped
 		return T.exp(total)
@@ -109,6 +117,18 @@ public struct DistributionStudentT<T: Real & Sendable>: ContinuousDistribution, 
 		guard denominator > 0 else { return T.nan }
 		let x: T = degreesOfFreedom / denominator
 		let halfDegrees: T = degreesOfFreedom / 2
+		// `x = ν/(ν + t²)` is zero or subnormal for |t| beyond 1e154, where the lower tail is a tiny number but not zero
+		// (1e-12 for ν near 0.05 at |t| = 1e235). The incomplete beta's leading term `x^a / (a B(a, 1/2))` is exact there
+		// (the correction is `O(x)`, below rounding), taken in logs from `log x = log ν - log(ν + t²)`.
+		if !(x >= T.leastNormalMagnitude) {
+			let logDegrees: T = T.log(degreesOfFreedom)
+			let logTotal: T = denominator.isFinite ? T.log(denominator) : 2 * T.log(abs(t))
+			let logX: T = logDegrees - logTotal
+			let logBetaFunction: T = T.logGamma(halfDegrees) + T.logGamma(half) - T.logGamma(halfDegrees + half)
+			let logIncomplete: T = halfDegrees * logX - T.log(halfDegrees) - logBetaFunction
+			let tail: T = T.exp(logIncomplete) / 2
+			return t > 0 ? 1 - tail : tail
+		}
 		let incomplete = totalizedResult {
 			try regularizedIncompleteBeta(x: x, a: halfDegrees, b: half)
 		}
