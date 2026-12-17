@@ -1,0 +1,1452 @@
+{
+ "reference": "mpmath 1.4.1 at 120 digits, bisection on the logarithm of the root, residual-checked",
+ "gamma": [
+  {
+   "note": "ChiSquared sweep case 301",
+   "family": "chiSquared",
+   "precision": "double",
+   "degreesOfFreedom": "0.059244077301636625",
+   "p": "3e-10",
+   "quantile": "3.812942207404273134147259801058671410229e-322"
+  },
+  {
+   "note": "ChiSquared sweep case 306",
+   "family": "chiSquared",
+   "precision": "double",
+   "degreesOfFreedom": "0.0589987773692117",
+   "p": "2e-12",
+   "quantile": "3.000988294328906196909443955132541902969e-397"
+  },
+  {
+   "note": "ChiSquared sweep case 312",
+   "family": "chiSquared",
+   "precision": "double",
+   "degreesOfFreedom": "0.0687436203534613",
+   "p": "4e-12",
+   "quantile": "2.85244177249856054264275204783343356296e-332"
+  },
+  {
+   "note": "ChiSquared sweep case 320",
+   "family": "chiSquared",
+   "precision": "double",
+   "degreesOfFreedom": "0.09832296860752074",
+   "p": "9e-23",
+   "quantile": "4.284958263637684143993647112166532524679e-449"
+  },
+  {
+   "note": "ChiSquared sweep case 343",
+   "family": "chiSquared",
+   "precision": "double",
+   "degreesOfFreedom": "0.1278439733338928",
+   "p": "1e-22",
+   "quantile": "7.997805090980229206016967375140906991709e-345"
+  },
+  {
+   "note": "ChiSquared sweep case 358",
+   "family": "chiSquared",
+   "precision": "double",
+   "degreesOfFreedom": "0.06609112784175859",
+   "p": "3e-25",
+   "quantile": "9.312248879248219561738179752258057019315e-743"
+  },
+  {
+   "note": "ChiSquared sweep case 373",
+   "family": "chiSquared",
+   "precision": "double",
+   "degreesOfFreedom": "0.10309073874566126",
+   "p": "5e-23",
+   "quantile": "2.628754653378490013893364975384183014155e-433"
+  },
+  {
+   "note": "ChiSquared sweep case 392",
+   "family": "chiSquared",
+   "precision": "double",
+   "degreesOfFreedom": "0.06193270098276455",
+   "p": "7e-23",
+   "quantile": "4.077463883013169011110743924300306065105e-716"
+  },
+  {
+   "note": "Gamma sweep case 308",
+   "family": "gamma",
+   "precision": "double",
+   "shape": "0.03499954559463397",
+   "scale": "2.2140834593814254",
+   "p": "6e-15",
+   "quantile": "5.794213214530466476824147349359463293349e-407"
+  },
+  {
+   "note": "Gamma sweep case 364",
+   "family": "gamma",
+   "precision": "double",
+   "shape": "0.03932209823555659",
+   "scale": "3.5764307438135496",
+   "p": "3e-21",
+   "quantile": "2.508236993188208190547248916106382150449e-522"
+  },
+  {
+   "note": "tiny shape 0.01 at p = 0.5",
+   "family": "gamma",
+   "precision": "decimal",
+   "shape": "0.01",
+   "scale": "3",
+   "p": "0.5",
+   "quantile": "1.339660505673104603197456879393584202376e-30"
+  },
+  {
+   "note": "tiny shape 0.01 at p = 0.5",
+   "family": "chiSquared",
+   "precision": "decimal",
+   "degreesOfFreedom": "0.02",
+   "p": "0.5",
+   "quantile": "8.931070037820697354649712529290561349176e-31"
+  },
+  {
+   "note": "tiny shape 0.01 at p = 0.5",
+   "family": "gamma",
+   "precision": "double",
+   "shape": "0.01",
+   "scale": "3",
+   "p": "0.5",
+   "quantile": "1.339660505673106536423998800857256741538e-30"
+  },
+  {
+   "note": "tiny shape 0.01 at p = 0.5",
+   "family": "chiSquared",
+   "precision": "double",
+   "degreesOfFreedom": "0.020000000000000000416",
+   "p": "0.5",
+   "quantile": "8.931070037820710242826658672381711610254e-31"
+  },
+  {
+   "note": "tiny shape 0.01 at p = 1e-3",
+   "family": "gamma",
+   "precision": "decimal",
+   "shape": "0.01",
+   "scale": "3",
+   "p": "1e-3",
+   "quantile": "1.698221444118564369524561564318216169092e-300"
+  },
+  {
+   "note": "tiny shape 0.01 at p = 1e-3",
+   "family": "chiSquared",
+   "precision": "decimal",
+   "degreesOfFreedom": "0.02",
+   "p": "1e-3",
+   "quantile": "1.132147629412376246349707709545477446062e-300"
+  },
+  {
+   "note": "tiny shape 0.01 at p = 1e-3",
+   "family": "gamma",
+   "precision": "double",
+   "shape": "0.01",
+   "scale": "3",
+   "p": "1e-3",
+   "quantile": "1.698221444118592324783326648757678516413e-300"
+  },
+  {
+   "note": "tiny shape 0.01 at p = 1e-3",
+   "family": "chiSquared",
+   "precision": "double",
+   "degreesOfFreedom": "0.020000000000000000416",
+   "p": "1e-3",
+   "quantile": "1.132147629412394883188884432505119010942e-300"
+  },
+  {
+   "note": "tiny shape 0.02 at p = 1e-6",
+   "family": "gamma",
+   "precision": "decimal",
+   "shape": "0.02",
+   "scale": "3",
+   "p": "1e-6",
+   "quantile": "1.712043732674175568076049788305454079224e-300"
+  },
+  {
+   "note": "tiny shape 0.02 at p = 1e-6",
+   "family": "chiSquared",
+   "precision": "decimal",
+   "degreesOfFreedom": "0.04",
+   "p": "1e-6",
+   "quantile": "1.141362488449450378717366525536969386149e-300"
+  },
+  {
+   "note": "tiny shape 0.02 at p = 1e-6",
+   "family": "gamma",
+   "precision": "double",
+   "shape": "0.02",
+   "scale": "3",
+   "p": "1e-6",
+   "quantile": "1.712043732674196313587534501226814382609e-300"
+  },
+  {
+   "note": "tiny shape 0.02 at p = 1e-6",
+   "family": "chiSquared",
+   "precision": "double",
+   "degreesOfFreedom": "0.040000000000000000833",
+   "p": "1e-6",
+   "quantile": "1.141362488449464209058356334151209588406e-300"
+  },
+  {
+   "note": "tiny shape 0.05 at p = 1e-20",
+   "family": "gamma",
+   "precision": "decimal",
+   "shape": "0.05",
+   "scale": "3",
+   "p": "1e-20",
+   "quantile": "1.753389617185949904375701948463108884967e-400"
+  },
+  {
+   "note": "tiny shape 0.05 at p = 1e-20",
+   "family": "chiSquared",
+   "precision": "decimal",
+   "degreesOfFreedom": "0.1",
+   "p": "1e-20",
+   "quantile": "1.168926411457299936250467965642072589978e-400"
+  },
+  {
+   "note": "tiny shape 0.05 at p = 1e-20",
+   "family": "gamma",
+   "precision": "double",
+   "shape": "0.05",
+   "scale": "3",
+   "p": "1e-20",
+   "quantile": "1.753389617186037631546775569698296456415e-400"
+  },
+  {
+   "note": "tiny shape 0.05 at p = 1e-20",
+   "family": "chiSquared",
+   "precision": "double",
+   "degreesOfFreedom": "0.10000000000000000555",
+   "p": "1e-20",
+   "quantile": "1.16892641145735842103118371313219763761e-400"
+  },
+  {
+   "note": "tiny shape 0.05 at p = 0.9",
+   "family": "gamma",
+   "precision": "decimal",
+   "shape": "0.05",
+   "scale": "3",
+   "p": "0.9",
+   "quantile": "0.2289513417275653610693545152848135089793"
+  },
+  {
+   "note": "tiny shape 0.05 at p = 0.9",
+   "family": "chiSquared",
+   "precision": "decimal",
+   "degreesOfFreedom": "0.1",
+   "p": "0.9",
+   "quantile": "0.1526342278183769073795696768565423393195"
+  },
+  {
+   "note": "tiny shape 0.05 at p = 0.9",
+   "family": "gamma",
+   "precision": "double",
+   "shape": "0.05",
+   "scale": "3",
+   "p": "0.9",
+   "quantile": "0.2289513417275655118588953997269591698475"
+  },
+  {
+   "note": "tiny shape 0.05 at p = 0.9",
+   "family": "chiSquared",
+   "precision": "double",
+   "degreesOfFreedom": "0.10000000000000000555",
+   "p": "0.9",
+   "quantile": "0.152634227818377007905930266484639446565"
+  },
+  {
+   "note": "tiny shape 0.001 at p = 0.2",
+   "family": "gamma",
+   "precision": "decimal",
+   "shape": "0.001",
+   "scale": "3",
+   "p": "0.2",
+   "quantile": "1.80631030490934287186602340376685412619e-699"
+  },
+  {
+   "note": "tiny shape 0.001 at p = 0.2",
+   "family": "chiSquared",
+   "precision": "decimal",
+   "degreesOfFreedom": "0.002",
+   "p": "0.2",
+   "quantile": "1.20420686993956191457734893584456941746e-699"
+  },
+  {
+   "note": "tiny shape 0.001 at p = 0.2",
+   "family": "gamma",
+   "precision": "double",
+   "shape": "0.001",
+   "scale": "3",
+   "p": "0.2",
+   "quantile": "1.80631030490950365935872443288263938218e-699"
+  },
+  {
+   "note": "tiny shape 0.001 at p = 0.2",
+   "family": "chiSquared",
+   "precision": "double",
+   "degreesOfFreedom": "0.0020000000000000000416",
+   "p": "0.2",
+   "quantile": "1.20420686993966910623914962192175958812e-699"
+  },
+  {
+   "note": "tiny shape 0.003 at p = 1e-3",
+   "family": "gamma",
+   "precision": "decimal",
+   "shape": "0.003",
+   "scale": "3",
+   "p": "1e-3",
+   "quantile": "1.68853354262471961912132122521340166462e-1000"
+  },
+  {
+   "note": "tiny shape 0.003 at p = 1e-3",
+   "family": "chiSquared",
+   "precision": "decimal",
+   "degreesOfFreedom": "0.006",
+   "p": "1e-3",
+   "quantile": "1.12568902841647974608088081680893444308e-1000"
+  },
+  {
+   "note": "tiny shape 0.003 at p = 1e-3",
+   "family": "gamma",
+   "precision": "double",
+   "shape": "0.003",
+   "scale": "3",
+   "p": "1e-3",
+   "quantile": "1.688533542624812270858283505891549058954e-1000"
+  },
+  {
+   "note": "tiny shape 0.003 at p = 1e-3",
+   "family": "chiSquared",
+   "precision": "double",
+   "degreesOfFreedom": "0.0060000000000000001249",
+   "p": "1e-3",
+   "quantile": "1.125689028416541513905522337261032705969e-1000"
+  },
+  {
+   "note": "tiny shape 0.0004 at p = 0.5",
+   "family": "gamma",
+   "precision": "decimal",
+   "shape": "0.0004",
+   "scale": "3",
+   "p": "0.5",
+   "quantile": "4.483254220059597736355141720797171341198e-753"
+  },
+  {
+   "note": "tiny shape 0.0004 at p = 0.5",
+   "family": "chiSquared",
+   "precision": "decimal",
+   "degreesOfFreedom": "0.0008",
+   "p": "0.5",
+   "quantile": "2.988836146706398490903427813864780894132e-753"
+  },
+  {
+   "note": "tiny shape 0.0004 at p = 0.5",
+   "family": "gamma",
+   "precision": "double",
+   "shape": "0.0004",
+   "scale": "3",
+   "p": "0.5",
+   "quantile": "4.483254220059970035004449297099767671036e-753"
+  },
+  {
+   "note": "tiny shape 0.0004 at p = 0.5",
+   "family": "chiSquared",
+   "precision": "double",
+   "degreesOfFreedom": "0.00080000000000000003834",
+   "p": "0.5",
+   "quantile": "2.988836146706646690002966198066511780691e-753"
+  }
+ ],
+ "pearson5": [
+  {
+   "note": "Pearson5 sweep case 100",
+   "precision": "double",
+   "alpha": "4.637826839742656",
+   "beta": "1.1726774799517716",
+   "p": "7e-22",
+   "quantile": "0.0191979658484648448483289172092278191323"
+  },
+  {
+   "note": "Pearson5 sweep case 102",
+   "precision": "double",
+   "alpha": "4.404558584630609",
+   "beta": "3.4406078012499655",
+   "p": "4e-23",
+   "quantile": "0.05423916526468923875159953769869817785084"
+  },
+  {
+   "note": "Pearson5 sweep case 107",
+   "precision": "double",
+   "alpha": "6.151183082451669",
+   "beta": "3.9430509314279507",
+   "p": "7e-19",
+   "quantile": "0.0682893409254832950158052922784104704632"
+  },
+  {
+   "note": "Pearson5 sweep case 119",
+   "precision": "double",
+   "alpha": "2.0954782116658732",
+   "beta": "1.9288195215031183",
+   "p": "3e-17",
+   "quantile": "0.04578732536926662944250705885747026738235"
+  },
+  {
+   "note": "Pearson5 sweep case 142",
+   "precision": "double",
+   "alpha": "3.823816748246319",
+   "beta": "2.840854668436805",
+   "p": "1e-25",
+   "quantile": "0.04181152228889276368026269429744654775711"
+  },
+  {
+   "note": "Pearson5 sweep case 181",
+   "precision": "double",
+   "alpha": "5.176800478411892",
+   "beta": "0.5189913239227951",
+   "p": "7e-18",
+   "quantile": "0.009849420134571288041430603540073738903766"
+  },
+  {
+   "note": "Pearson5 sweep case 192",
+   "precision": "double",
+   "alpha": "4.769848030782393",
+   "beta": "0.5645717590908061",
+   "p": "2e-23",
+   "quantile": "0.008654022331444008226842035065950058795717"
+  },
+  {
+   "note": "Pearson5 sweep case 303",
+   "precision": "double",
+   "alpha": "0.1862472474116655",
+   "beta": "4.577284965392",
+   "p": "3e-22",
+   "quantile": "0.1020659396225451901954780210728412906786"
+  },
+  {
+   "note": "Pearson5 sweep case 369",
+   "precision": "double",
+   "alpha": "0.22436237690561586",
+   "beta": "4.749370210047297",
+   "p": "9e-19",
+   "quantile": "0.1272542466440536991916172233052601702796"
+  },
+  {
+   "note": "Pearson5 sweep case 426",
+   "precision": "double",
+   "alpha": "114.96774191606491",
+   "beta": "0.5424766184196883",
+   "p": "7e-18",
+   "quantile": "0.002341029680684031061535082509150142318963"
+  },
+  {
+   "note": "Pearson5 sweep case 458",
+   "precision": "double",
+   "alpha": "73.29500588116386",
+   "beta": "4.471213145042646",
+   "p": "3e-17",
+   "quantile": "0.02639745553756797063195022497874492548535"
+  },
+  {
+   "note": "Pearson5 sweep case 498",
+   "precision": "double",
+   "alpha": "136.75838885067859",
+   "beta": "3.031071489939561",
+   "p": "2e-25",
+   "quantile": "0.01026020654244678900589472242986888879127"
+  },
+  {
+   "note": "Pearson5 ladder alpha 0.5 beta 1",
+   "precision": "decimal",
+   "alpha": "0.5",
+   "beta": "1",
+   "p": "0.4",
+   "quantile": "2.82355744483709369426892325020343932302"
+  },
+  {
+   "note": "Pearson5 ladder alpha 0.5 beta 1",
+   "precision": "decimal",
+   "alpha": "0.5",
+   "beta": "1",
+   "p": "1e-3",
+   "quantile": "0.1847137176052542428712820250194766671176"
+  },
+  {
+   "note": "Pearson5 ladder alpha 0.5 beta 1",
+   "precision": "decimal",
+   "alpha": "0.5",
+   "beta": "1",
+   "p": "1e-6",
+   "quantile": "0.08358364204301786801699999580913947512379"
+  },
+  {
+   "note": "Pearson5 ladder alpha 0.5 beta 1",
+   "precision": "decimal",
+   "alpha": "0.5",
+   "beta": "1",
+   "p": "1e-10",
+   "quantile": "0.04782234225791327174368924398530224629712"
+  },
+  {
+   "note": "Pearson5 ladder alpha 0.5 beta 1",
+   "precision": "decimal",
+   "alpha": "0.5",
+   "beta": "1",
+   "p": "1e-20",
+   "quantile": "0.02294584930068097133384848200313330984123"
+  },
+  {
+   "note": "Pearson5 ladder alpha 0.5 beta 1",
+   "precision": "decimal",
+   "alpha": "0.5",
+   "beta": "1",
+   "p": "1e-30",
+   "quantile": "0.01506025313169913891126599389711428570349"
+  },
+  {
+   "note": "Pearson5 ladder alpha 0.5 beta 1",
+   "precision": "decimal",
+   "alpha": "0.5",
+   "beta": "1",
+   "p": "1e-33",
+   "quantile": "0.01365015737233022396822334817839056196659"
+  },
+  {
+   "note": "Pearson5 ladder alpha 0.5 beta 1",
+   "precision": "decimal",
+   "alpha": "0.5",
+   "beta": "1",
+   "p": "1e-40",
+   "quantile": "0.0112007635087395614680107103853250998506"
+  },
+  {
+   "note": "Pearson5 ladder alpha 0.5 beta 1",
+   "precision": "decimal",
+   "alpha": "0.5",
+   "beta": "1",
+   "p": "1e-300",
+   "quantile": "0.001455739021615499505777589687898843548777"
+  },
+  {
+   "note": "Pearson5 ladder alpha 2.5 beta 3.7",
+   "precision": "decimal",
+   "alpha": "2.5",
+   "beta": "3.7",
+   "p": "0.4",
+   "quantile": "1.441970318543871385356968368201146256815"
+  },
+  {
+   "note": "Pearson5 ladder alpha 2.5 beta 3.7",
+   "precision": "decimal",
+   "alpha": "2.5",
+   "beta": "3.7",
+   "p": "1e-3",
+   "quantile": "0.3607115749988805188956385097941428398337"
+  },
+  {
+   "note": "Pearson5 ladder alpha 2.5 beta 3.7",
+   "precision": "decimal",
+   "alpha": "2.5",
+   "beta": "3.7",
+   "p": "1e-6",
+   "quantile": "0.2061959837873941882760379580108206051968"
+  },
+  {
+   "note": "Pearson5 ladder alpha 2.5 beta 3.7",
+   "precision": "decimal",
+   "alpha": "2.5",
+   "beta": "3.7",
+   "p": "1e-10",
+   "quantile": "0.1331835953332887639074971009389337104462"
+  },
+  {
+   "note": "Pearson5 ladder alpha 2.5 beta 3.7",
+   "precision": "decimal",
+   "alpha": "2.5",
+   "beta": "3.7",
+   "p": "1e-20",
+   "quantile": "0.07154668060759421402705402997890240487798"
+  },
+  {
+   "note": "Pearson5 ladder alpha 2.5 beta 3.7",
+   "precision": "decimal",
+   "alpha": "2.5",
+   "beta": "3.7",
+   "p": "1e-30",
+   "quantile": "0.04914015221210523441979147477244744817503"
+  },
+  {
+   "note": "Pearson5 ladder alpha 2.5 beta 3.7",
+   "precision": "decimal",
+   "alpha": "2.5",
+   "beta": "3.7",
+   "p": "1e-33",
+   "quantile": "0.0449383716169393189585400156524612949799"
+  },
+  {
+   "note": "Pearson5 ladder alpha 2.5 beta 3.7",
+   "precision": "decimal",
+   "alpha": "2.5",
+   "beta": "3.7",
+   "p": "1e-40",
+   "quantile": "0.03747885114038809780303485287454457351818"
+  },
+  {
+   "note": "Pearson5 ladder alpha 2.5 beta 3.7",
+   "precision": "decimal",
+   "alpha": "2.5",
+   "beta": "3.7",
+   "p": "1e-300",
+   "quantile": "0.00528329685416752734779213213646732556954"
+  },
+  {
+   "note": "Pearson5 ladder alpha 7.3 beta 0.02",
+   "precision": "decimal",
+   "alpha": "7.3",
+   "beta": "0.02",
+   "p": "0.4",
+   "quantile": "0.002611945600335162400040716919211966958786"
+  },
+  {
+   "note": "Pearson5 ladder alpha 7.3 beta 0.02",
+   "precision": "decimal",
+   "alpha": "7.3",
+   "beta": "0.02",
+   "p": "1e-3",
+   "quantile": "0.00107903749908326378230441673711121178554"
+  },
+  {
+   "note": "Pearson5 ladder alpha 7.3 beta 0.02",
+   "precision": "decimal",
+   "alpha": "7.3",
+   "beta": "0.02",
+   "p": "1e-6",
+   "quantile": "0.0007174424307480642278696843270288855796586"
+  },
+  {
+   "note": "Pearson5 ladder alpha 7.3 beta 0.02",
+   "precision": "decimal",
+   "alpha": "7.3",
+   "beta": "0.02",
+   "p": "1e-10",
+   "quantile": "0.0005108156864966727400720310899385811554639"
+  },
+  {
+   "note": "Pearson5 ladder alpha 7.3 beta 0.02",
+   "precision": "decimal",
+   "alpha": "7.3",
+   "beta": "0.02",
+   "p": "1e-20",
+   "quantile": "0.0003061172786289692253768587758472021097265"
+  },
+  {
+   "note": "Pearson5 ladder alpha 7.3 beta 0.02",
+   "precision": "decimal",
+   "alpha": "7.3",
+   "beta": "0.02",
+   "p": "1e-30",
+   "quantile": "0.0002212973871894799480422647420067388136638"
+  },
+  {
+   "note": "Pearson5 ladder alpha 7.3 beta 0.02",
+   "precision": "decimal",
+   "alpha": "7.3",
+   "beta": "0.02",
+   "p": "1e-33",
+   "quantile": "0.0002045532827399108160091526222184348497604"
+  },
+  {
+   "note": "Pearson5 ladder alpha 7.3 beta 0.02",
+   "precision": "decimal",
+   "alpha": "7.3",
+   "beta": "0.02",
+   "p": "1e-40",
+   "quantile": "0.0001740660541732396294407172626255636679566"
+  },
+  {
+   "note": "Pearson5 ladder alpha 7.3 beta 0.02",
+   "precision": "decimal",
+   "alpha": "7.3",
+   "beta": "0.02",
+   "p": "1e-300",
+   "quantile": "0.00002758124746838042380474230291678876435159"
+  },
+  {
+   "note": "Pearson5 upper alpha 0.001",
+   "precision": "decimal",
+   "alpha": "0.001",
+   "beta": "1",
+   "p": "0.9",
+   "quantile": "1.779608859464562591445833525881443170927e+1000"
+  },
+  {
+   "note": "Pearson5 upper alpha 0.001",
+   "precision": "decimal",
+   "alpha": "0.001",
+   "beta": "1",
+   "p": "0.999999",
+   "quantile": "1.779608859464562591445833525881443170927e+6000"
+  },
+  {
+   "note": "Pearson5 upper alpha 0.05",
+   "precision": "decimal",
+   "alpha": "0.05",
+   "beta": "2",
+   "p": "0.99",
+   "quantile": "3.421943383940826629736531255872513588175e+40"
+  },
+  {
+   "note": "Pearson5 upper alpha 3",
+   "precision": "decimal",
+   "alpha": "3",
+   "beta": "1",
+   "p": "0.9999999999",
+   "quantile": "1185.381080405929379563934490493173689301"
+  },
+  {
+   "note": "Pearson5 ladder alpha 0.5 beta 1",
+   "precision": "double",
+   "alpha": "0.5",
+   "beta": "1",
+   "p": "0.4",
+   "quantile": "2.823557444837093960354421167811807610853"
+  },
+  {
+   "note": "Pearson5 ladder alpha 0.5 beta 1",
+   "precision": "double",
+   "alpha": "0.5",
+   "beta": "1",
+   "p": "1e-3",
+   "quantile": "0.1847137176052542435288055294394461181068"
+  },
+  {
+   "note": "Pearson5 ladder alpha 0.5 beta 1",
+   "precision": "double",
+   "alpha": "0.5",
+   "beta": "1",
+   "p": "1e-6",
+   "quantile": "0.08358364204301786771268711715941186498416"
+  },
+  {
+   "note": "Pearson5 ladder alpha 0.5 beta 1",
+   "precision": "double",
+   "alpha": "0.5",
+   "beta": "1",
+   "p": "1e-10",
+   "quantile": "0.0478223422579132718251447468068460317783"
+  },
+  {
+   "note": "Pearson5 ladder alpha 0.5 beta 1",
+   "precision": "double",
+   "alpha": "0.5",
+   "beta": "1",
+   "p": "1e-14",
+   "quantile": "0.03339116216313054744953329012654267253373"
+  },
+  {
+   "note": "Pearson5 ladder alpha 0.5 beta 1",
+   "precision": "double",
+   "alpha": "0.5",
+   "beta": "1",
+   "p": "1e-17",
+   "quantile": "0.02720625113630320197398380347396302323272"
+  },
+  {
+   "note": "Pearson5 ladder alpha 0.5 beta 1",
+   "precision": "double",
+   "alpha": "0.5",
+   "beta": "1",
+   "p": "1e-25",
+   "quantile": "0.01818847102271829577457995189713216557952"
+  },
+  {
+   "note": "Pearson5 ladder alpha 0.5 beta 1",
+   "precision": "double",
+   "alpha": "0.5",
+   "beta": "1",
+   "p": "1e-60",
+   "quantile": "0.00740050190159938938557347700960708946017"
+  },
+  {
+   "note": "Pearson5 ladder alpha 0.5 beta 1",
+   "precision": "double",
+   "alpha": "0.5",
+   "beta": "1",
+   "p": "1e-300",
+   "quantile": "0.00145573902161549950583065574723798990807"
+  },
+  {
+   "note": "Pearson5 ladder alpha 2.5 beta 3.7",
+   "precision": "double",
+   "alpha": "2.5",
+   "beta": "3.7",
+   "p": "0.4",
+   "quantile": "1.441970318543871507101253958622206003752"
+  },
+  {
+   "note": "Pearson5 ladder alpha 2.5 beta 3.7",
+   "precision": "double",
+   "alpha": "2.5",
+   "beta": "3.7",
+   "p": "1e-3",
+   "quantile": "0.3607115749988805370573469617093354601532"
+  },
+  {
+   "note": "Pearson5 ladder alpha 2.5 beta 3.7",
+   "precision": "double",
+   "alpha": "2.5",
+   "beta": "3.7",
+   "p": "1e-6",
+   "quantile": "0.2061959837873941976107958458272886497746"
+  },
+  {
+   "note": "Pearson5 ladder alpha 2.5 beta 3.7",
+   "precision": "double",
+   "alpha": "2.5",
+   "beta": "3.7",
+   "p": "1e-10",
+   "quantile": "0.1331835953332887704858479030951268745386"
+  },
+  {
+   "note": "Pearson5 ladder alpha 2.5 beta 3.7",
+   "precision": "double",
+   "alpha": "2.5",
+   "beta": "3.7",
+   "p": "1e-14",
+   "quantile": "0.09886488283634340037637907311112671119773"
+  },
+  {
+   "note": "Pearson5 ladder alpha 2.5 beta 3.7",
+   "precision": "double",
+   "alpha": "2.5",
+   "beta": "3.7",
+   "p": "1e-17",
+   "quantile": "0.08298021776874398580357223902221872399014"
+  },
+  {
+   "note": "Pearson5 ladder alpha 2.5 beta 3.7",
+   "precision": "double",
+   "alpha": "2.5",
+   "beta": "3.7",
+   "p": "1e-25",
+   "quantile": "0.05823951690995873308842911426476775593566"
+  },
+  {
+   "note": "Pearson5 ladder alpha 2.5 beta 3.7",
+   "precision": "double",
+   "alpha": "2.5",
+   "beta": "3.7",
+   "p": "1e-60",
+   "quantile": "0.02545589514452121034330065537611893603589"
+  },
+  {
+   "note": "Pearson5 ladder alpha 2.5 beta 3.7",
+   "precision": "double",
+   "alpha": "2.5",
+   "beta": "3.7",
+   "p": "1e-300",
+   "quantile": "0.00528329685416752760163078875875455781516"
+  },
+  {
+   "note": "Pearson5 ladder alpha 7.3 beta 0.02",
+   "precision": "double",
+   "alpha": "7.3",
+   "beta": "0.02",
+   "p": "0.4",
+   "quantile": "0.002611945600335162572786137128831193245732"
+  },
+  {
+   "note": "Pearson5 ladder alpha 7.3 beta 0.02",
+   "precision": "double",
+   "alpha": "7.3",
+   "beta": "0.02",
+   "p": "1e-3",
+   "quantile": "0.001079037499083263822796766335970513738353"
+  },
+  {
+   "note": "Pearson5 ladder alpha 7.3 beta 0.02",
+   "precision": "double",
+   "alpha": "7.3",
+   "beta": "0.02",
+   "p": "1e-6",
+   "quantile": "0.0007174424307480642497991424468963837580636"
+  },
+  {
+   "note": "Pearson5 ladder alpha 7.3 beta 0.02",
+   "precision": "double",
+   "alpha": "7.3",
+   "beta": "0.02",
+   "p": "1e-10",
+   "quantile": "0.0005108156864966727561555743454188677158901"
+  },
+  {
+   "note": "Pearson5 ladder alpha 7.3 beta 0.02",
+   "precision": "double",
+   "alpha": "7.3",
+   "beta": "0.02",
+   "p": "1e-14",
+   "quantile": "0.0004012305332667500096415506143401349783386"
+  },
+  {
+   "note": "Pearson5 ladder alpha 7.3 beta 0.02",
+   "precision": "double",
+   "alpha": "7.3",
+   "beta": "0.02",
+   "p": "1e-17",
+   "quantile": "0.0003469065901828866028304885936993192303164"
+  },
+  {
+   "note": "Pearson5 ladder alpha 7.3 beta 0.02",
+   "precision": "double",
+   "alpha": "7.3",
+   "beta": "0.02",
+   "p": "1e-25",
+   "quantile": "0.0002565996085589382449013527754933859732975"
+  },
+  {
+   "note": "Pearson5 ladder alpha 7.3 beta 0.02",
+   "precision": "double",
+   "alpha": "7.3",
+   "beta": "0.02",
+   "p": "1e-60",
+   "quantile": "0.0001225922328199013827999541881204772748821"
+  },
+  {
+   "note": "Pearson5 ladder alpha 7.3 beta 0.02",
+   "precision": "double",
+   "alpha": "7.3",
+   "beta": "0.02",
+   "p": "1e-300",
+   "quantile": "0.00002758124746838042441168276805169736077639"
+  },
+  {
+   "note": "Pearson5 upper alpha 0.001",
+   "precision": "double",
+   "alpha": "0.001",
+   "beta": "1",
+   "p": "0.9",
+   "quantile": "1.779608859464872443427563177347494043533e+1000"
+  },
+  {
+   "note": "Pearson5 upper alpha 0.001",
+   "precision": "double",
+   "alpha": "0.001",
+   "beta": "1",
+   "p": "0.999999",
+   "quantile": "1.779608808290216191890678200789584146753e+6000"
+  },
+  {
+   "note": "Pearson5 upper alpha 0.05",
+   "precision": "double",
+   "alpha": "0.05",
+   "beta": "2",
+   "p": "0.99",
+   "quantile": "3.421943383940748340766093662402726079068e+40"
+  },
+  {
+   "note": "Pearson5 upper alpha 3",
+   "precision": "double",
+   "alpha": "3",
+   "beta": "1",
+   "p": "0.9999999999",
+   "quantile": "1185.381047706078199508362081294700659827"
+  }
+ ],
+ "studentT": [
+  {
+   "note": "StudentT sweep case 311",
+   "precision": "double",
+   "degreesOfFreedom": "0.09689928149867295",
+   "p": "6e-17",
+   "quantile": "-3.243775559353335419172474733006119959051e+163"
+  },
+  {
+   "note": "StudentT sweep case 322",
+   "precision": "double",
+   "degreesOfFreedom": "0.11135195984329134",
+   "p": "4e-19",
+   "quantile": "-5.762667335590065961460521182483245401709e+161"
+  },
+  {
+   "note": "StudentT sweep case 386",
+   "precision": "double",
+   "degreesOfFreedom": "0.06975414355608073",
+   "p": "0.9999999999999999",
+   "quantile": "3.492010987642039361769999052404426017392e+223"
+  },
+  {
+   "note": "StudentT sweep case 388",
+   "precision": "double",
+   "degreesOfFreedom": "0.0807832358331061",
+   "p": "4e-20",
+   "quantile": "-3.657636637941115297104015916491264196596e+235"
+  },
+  {
+   "note": "StudentT sweep case 392",
+   "precision": "double",
+   "degreesOfFreedom": "0.06616098999049942",
+   "p": "6e-14",
+   "quantile": "-2.595115926435709678127726626776745597942e+194"
+  },
+  {
+   "note": "StudentT sweep case 317",
+   "precision": "decimal",
+   "degreesOfFreedom": "0.06407998792659772467111930944412760",
+   "p": "0.2620581784071421744905641083867908",
+   "quantile": "-3102.667090833596928635292830227541837557"
+  },
+  {
+   "note": "StudentT sweep case 319",
+   "precision": "decimal",
+   "degreesOfFreedom": "0.1393383818643210673914444974463075",
+   "p": "0.9999999999992",
+   "quantile": "8.911792506703466178717165430125922956711e+83"
+  },
+  {
+   "note": "StudentT nu 0.064",
+   "precision": "decimal",
+   "degreesOfFreedom": "0.064",
+   "p": "0.3",
+   "quantile": "-379.6364131967383691431402344084370285843"
+  },
+  {
+   "note": "StudentT nu 0.064",
+   "precision": "decimal",
+   "degreesOfFreedom": "0.064",
+   "p": "0.45",
+   "quantile": "-0.6483511587386538436403996645432610393863"
+  },
+  {
+   "note": "StudentT nu 0.064",
+   "precision": "decimal",
+   "degreesOfFreedom": "0.064",
+   "p": "0.2",
+   "quantile": "-214187.3580669426159520415375323004458171"
+  },
+  {
+   "note": "StudentT nu 0.064",
+   "precision": "decimal",
+   "degreesOfFreedom": "0.064",
+   "p": "0.6",
+   "quantile": "4.234490377506768638960148275183213247241"
+  },
+  {
+   "note": "StudentT nu 0.064",
+   "precision": "decimal",
+   "degreesOfFreedom": "0.064",
+   "p": "0.8",
+   "quantile": "214187.3580669426159520415375323004458171"
+  },
+  {
+   "note": "StudentT nu 0.064",
+   "precision": "decimal",
+   "degreesOfFreedom": "0.064",
+   "p": "1e-6",
+   "quantile": "-1.443402709605024882584527591250494117103e+88"
+  },
+  {
+   "note": "StudentT nu 0.064",
+   "precision": "decimal",
+   "degreesOfFreedom": "0.064",
+   "p": "1e-12",
+   "quantile": "-8.116849925026302975434497209146290884018e+181"
+  },
+  {
+   "note": "StudentT nu 0.064",
+   "precision": "decimal",
+   "degreesOfFreedom": "0.064",
+   "p": "0.999999",
+   "quantile": "1.443402709605024882584527591250494117103e+88"
+  },
+  {
+   "note": "StudentT nu 0.2",
+   "precision": "decimal",
+   "degreesOfFreedom": "0.2",
+   "p": "0.3",
+   "quantile": "-3.072169976111832060459827423235013405573"
+  },
+  {
+   "note": "StudentT nu 0.2",
+   "precision": "decimal",
+   "degreesOfFreedom": "0.2",
+   "p": "0.45",
+   "quantile": "-0.270063010104288605303442856887342788015"
+  },
+  {
+   "note": "StudentT nu 0.2",
+   "precision": "decimal",
+   "degreesOfFreedom": "0.2",
+   "p": "0.2",
+   "quantile": "-23.46106882653391356981930275246649511887"
+  },
+  {
+   "note": "StudentT nu 0.2",
+   "precision": "decimal",
+   "degreesOfFreedom": "0.2",
+   "p": "0.6",
+   "quantile": "0.6583629733076497534597115554162542318642"
+  },
+  {
+   "note": "StudentT nu 0.2",
+   "precision": "decimal",
+   "degreesOfFreedom": "0.2",
+   "p": "0.8",
+   "quantile": "23.46106882653391356981930275246649511887"
+  },
+  {
+   "note": "StudentT nu 0.2",
+   "precision": "decimal",
+   "degreesOfFreedom": "0.2",
+   "p": "1e-6",
+   "quantile": "-7508285934583009781691259498.069056726519"
+  },
+  {
+   "note": "StudentT nu 0.2",
+   "precision": "decimal",
+   "degreesOfFreedom": "0.2",
+   "p": "1e-12",
+   "quantile": "-7.508285934583009781691259498069056726519e+57"
+  },
+  {
+   "note": "StudentT nu 0.2",
+   "precision": "decimal",
+   "degreesOfFreedom": "0.2",
+   "p": "0.999999",
+   "quantile": "7508285934583009781691259498.069056726519"
+  },
+  {
+   "note": "StudentT nu 0.5",
+   "precision": "decimal",
+   "degreesOfFreedom": "0.5",
+   "p": "0.3",
+   "quantile": "-1.009525878607166020855842551289903850285"
+  },
+  {
+   "note": "StudentT nu 0.5",
+   "precision": "decimal",
+   "degreesOfFreedom": "0.5",
+   "p": "0.45",
+   "quantile": "-0.1886442088463066988126520823144814890889"
+  },
+  {
+   "note": "StudentT nu 0.5",
+   "precision": "decimal",
+   "degreesOfFreedom": "0.5",
+   "p": "0.2",
+   "quantile": "-2.512717953665918927657698839738302796836"
+  },
+  {
+   "note": "StudentT nu 0.5",
+   "precision": "decimal",
+   "degreesOfFreedom": "0.5",
+   "p": "0.6",
+   "quantile": "0.3979754267847906885876248396810913428738"
+  },
+  {
+   "note": "StudentT nu 0.5",
+   "precision": "decimal",
+   "degreesOfFreedom": "0.5",
+   "p": "0.8",
+   "quantile": "2.512717953665918927657698839738302796836"
+  },
+  {
+   "note": "StudentT nu 0.5",
+   "precision": "decimal",
+   "degreesOfFreedom": "0.5",
+   "p": "1e-6",
+   "quantile": "-102849115631.6340011845425502429520178309"
+  },
+  {
+   "note": "StudentT nu 0.5",
+   "precision": "decimal",
+   "degreesOfFreedom": "0.5",
+   "p": "1e-12",
+   "quantile": "-102849115631634001184544.0086901061697669"
+  },
+  {
+   "note": "StudentT nu 0.5",
+   "precision": "decimal",
+   "degreesOfFreedom": "0.5",
+   "p": "0.999999",
+   "quantile": "102849115631.6340011845425502429520178309"
+  },
+  {
+   "note": "StudentT nu 0.9",
+   "precision": "decimal",
+   "degreesOfFreedom": "0.9",
+   "p": "0.3",
+   "quantile": "-0.7532776137282438540561308298501333994257"
+  },
+  {
+   "note": "StudentT nu 0.9",
+   "precision": "decimal",
+   "degreesOfFreedom": "0.9",
+   "p": "0.45",
+   "quantile": "-0.1618929318521954127368742884651122448881"
+  },
+  {
+   "note": "StudentT nu 0.9",
+   "precision": "decimal",
+   "degreesOfFreedom": "0.9",
+   "p": "0.2",
+   "quantile": "-1.463896826753812459582129149590397676321"
+  },
+  {
+   "note": "StudentT nu 0.9",
+   "precision": "decimal",
+   "degreesOfFreedom": "0.9",
+   "p": "0.6",
+   "quantile": "0.3329775727226395749175966162942114485039"
+  },
+  {
+   "note": "StudentT nu 0.9",
+   "precision": "decimal",
+   "degreesOfFreedom": "0.9",
+   "p": "0.8",
+   "quantile": "1.463896826753812459582129149590397676321"
+  },
+  {
+   "note": "StudentT nu 0.9",
+   "precision": "decimal",
+   "degreesOfFreedom": "0.9",
+   "p": "1e-6",
+   "quantile": "-1278354.148615658047766007771751667774234"
+  },
+  {
+   "note": "StudentT nu 0.9",
+   "precision": "decimal",
+   "degreesOfFreedom": "0.9",
+   "p": "1e-12",
+   "quantile": "-5933594341618.079735178356301069715367734"
+  },
+  {
+   "note": "StudentT nu 0.9",
+   "precision": "decimal",
+   "degreesOfFreedom": "0.9",
+   "p": "0.999999",
+   "quantile": "1278354.148615658047766007771751667774234"
+  },
+  {
+   "note": "StudentT nu 0.064",
+   "precision": "double",
+   "degreesOfFreedom": "0.064",
+   "p": "0.3",
+   "quantile": "-379.6364131967385297287228683392649398504"
+  },
+  {
+   "note": "StudentT nu 0.064",
+   "precision": "double",
+   "degreesOfFreedom": "0.064",
+   "p": "0.45",
+   "quantile": "-0.6483511587386535579528044997827149267743"
+  },
+  {
+   "note": "StudentT nu 0.064",
+   "precision": "double",
+   "degreesOfFreedom": "0.064",
+   "p": "0.2",
+   "quantile": "-214187.3580669423686756346293224757618209"
+  },
+  {
+   "note": "StudentT nu 0.064",
+   "precision": "double",
+   "degreesOfFreedom": "0.064",
+   "p": "0.6",
+   "quantile": "4.234490377506764697663563800301271638607"
+  },
+  {
+   "note": "StudentT nu 0.064",
+   "precision": "double",
+   "degreesOfFreedom": "0.064",
+   "p": "0.8",
+   "quantile": "214187.3580669432975652303704307645150341"
+  },
+  {
+   "note": "StudentT nu 0.064",
+   "precision": "double",
+   "degreesOfFreedom": "0.064",
+   "p": "1e-6",
+   "quantile": "-1.443402709605019758188625598584034821543e+88"
+  },
+  {
+   "note": "StudentT nu 0.064",
+   "precision": "double",
+   "degreesOfFreedom": "0.064",
+   "p": "1e-12",
+   "quantile": "-8.116849925026234496406787301417070976005e+181"
+  },
+  {
+   "note": "StudentT nu 0.064",
+   "precision": "double",
+   "degreesOfFreedom": "0.064",
+   "p": "0.999999",
+   "quantile": "1.443402708956487424032860307523353353803e+88"
+  },
+  {
+   "note": "StudentT nu 0.2",
+   "precision": "double",
+   "degreesOfFreedom": "0.2",
+   "p": "0.3",
+   "quantile": "-3.072169976111832290912370145612418712505"
+  },
+  {
+   "note": "StudentT nu 0.2",
+   "precision": "double",
+   "degreesOfFreedom": "0.2",
+   "p": "0.45",
+   "quantile": "-0.2700630101042885301815303939439999941394"
+  },
+  {
+   "note": "StudentT nu 0.2",
+   "precision": "double",
+   "degreesOfFreedom": "0.2",
+   "p": "0.2",
+   "quantile": "-23.46106882653390182198028406861496363572"
+  },
+  {
+   "note": "StudentT nu 0.2",
+   "precision": "double",
+   "degreesOfFreedom": "0.2",
+   "p": "0.6",
+   "quantile": "0.6583629733076494995513248935711946463449"
+  },
+  {
+   "note": "StudentT nu 0.2",
+   "precision": "double",
+   "degreesOfFreedom": "0.2",
+   "p": "0.8",
+   "quantile": "23.46106882653393438720620807912526210494"
+  },
+  {
+   "note": "StudentT nu 0.2",
+   "precision": "double",
+   "degreesOfFreedom": "0.2",
+   "p": "1e-6",
+   "quantile": "-7508285934582984368523630474.459416987524"
+  },
+  {
+   "note": "StudentT nu 0.2",
+   "precision": "double",
+   "degreesOfFreedom": "0.2",
+   "p": "1e-12",
+   "quantile": "-7.508285934582954633705426233444558595518e+57"
+  },
+  {
+   "note": "StudentT nu 0.2",
+   "precision": "double",
+   "degreesOfFreedom": "0.2",
+   "p": "0.999999",
+   "quantile": "7508285933503453912662901122.753493606604"
+  },
+  {
+   "note": "StudentT nu 0.5",
+   "precision": "double",
+   "degreesOfFreedom": "0.5",
+   "p": "0.3",
+   "quantile": "-1.009525878607166115597031360802324757536"
+  },
+  {
+   "note": "StudentT nu 0.5",
+   "precision": "double",
+   "degreesOfFreedom": "0.5",
+   "p": "0.45",
+   "quantile": "-0.1886442088463066554653328166873819609394"
+  },
+  {
+   "note": "StudentT nu 0.5",
+   "precision": "double",
+   "degreesOfFreedom": "0.5",
+   "p": "0.2",
+   "quantile": "-2.512717953665918635659842387888421847264"
+  },
+  {
+   "note": "StudentT nu 0.5",
+   "precision": "double",
+   "degreesOfFreedom": "0.5",
+   "p": "0.6",
+   "quantile": "0.3979754267847905873761835918632645412381"
+  },
+  {
+   "note": "StudentT nu 0.5",
+   "precision": "double",
+   "degreesOfFreedom": "0.5",
+   "p": "0.8",
+   "quantile": "2.512717953665920095649124647138298232308"
+  },
+  {
+   "note": "StudentT nu 0.5",
+   "precision": "double",
+   "degreesOfFreedom": "0.5",
+   "p": "1e-6",
+   "quantile": "-102849115631.6340104927759089813434338429"
+  },
+  {
+   "note": "StudentT nu 0.5",
+   "precision": "double",
+   "degreesOfFreedom": "0.5",
+   "p": "1e-12",
+   "quantile": "-102849115631634005321825.0161270844663199"
+  },
+  {
+   "note": "StudentT nu 0.5",
+   "precision": "double",
+   "degreesOfFreedom": "0.5",
+   "p": "0.999999",
+   "quantile": "102849115625.7190118550131121846317335944"
+  },
+  {
+   "note": "StudentT nu 0.9",
+   "precision": "double",
+   "degreesOfFreedom": "0.9",
+   "p": "0.3",
+   "quantile": "-0.7532776137282439040160757790634047008268"
+  },
+  {
+   "note": "StudentT nu 0.9",
+   "precision": "double",
+   "degreesOfFreedom": "0.9",
+   "p": "0.45",
+   "quantile": "-0.1618929318521953752698910948576026098749"
+  },
+  {
+   "note": "StudentT nu 0.9",
+   "precision": "double",
+   "degreesOfFreedom": "0.9",
+   "p": "0.2",
+   "quantile": "-1.463896826753812323750566885632640928095"
+  },
+  {
+   "note": "StudentT nu 0.9",
+   "precision": "double",
+   "degreesOfFreedom": "0.9",
+   "p": "0.6",
+   "quantile": "0.332977572722639493373203190631630233344"
+  },
+  {
+   "note": "StudentT nu 0.9",
+   "precision": "double",
+   "degreesOfFreedom": "0.9",
+   "p": "0.8",
+   "quantile": "1.463896826753812890365072323854662510727"
+  },
+  {
+   "note": "StudentT nu 0.9",
+   "precision": "double",
+   "degreesOfFreedom": "0.9",
+   "p": "1e-6",
+   "quantile": "-1278354.148615657672405422824473560255264"
+  },
+  {
+   "note": "StudentT nu 0.9",
+   "precision": "double",
+   "degreesOfFreedom": "0.9",
+   "p": "1e-12",
+   "quantile": "-5933594341618.075579982386022676363681482"
+  },
+  {
+   "note": "StudentT nu 0.9",
+   "precision": "double",
+   "degreesOfFreedom": "0.9",
+   "p": "0.999999",
+   "quantile": "1278354.148574813249208383740243504304059"
+  }
+ ]
+}

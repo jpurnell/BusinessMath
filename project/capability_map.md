@@ -2,7 +2,7 @@
 
 **Purpose:** Scannable inventory of what this project can do — feature areas, key types, external interfaces, and application domains.
 
-**Last reviewed:** 2026-09-01 (created for v2.8.0)
+**Last reviewed:** 2026-12-16 (added Decimal Arithmetic; Distribution family generic over `Real`)
 
 > **Format reference:** See `development-guidelines/rules/capability_map.md` for field definitions,
 > naming conventions, and maintenance rules.
@@ -105,6 +105,22 @@ programmer's.
 **Interfaces:** `runMonteCarlo`, `runScenarioAnalysis`, `runTwoWaySensitivity`, tornado analysis, VaR
 **Applications:** Quantifying uncertainty, stress testing, sensitivity grids
 **Dependencies:** SwiftDeterminism for reproducible sampling
+
+The `Distribution` family is generic over `Real` (3.0.0-alpha.22): `DistributionNormal<Double>`,
+`DistributionNormal<RealDecimal128>` and so on, with no compatibility aliases. Seeded `Double` draws are pinned
+by bit pattern on macOS; they are not bit-identical on Linux, whose C library rounds `exp`, `log` and `pow`
+differently (`RealDecimal128` is immune).
+
+## Decimal Arithmetic
+
+**Key types:** `RealDecimal128` (module `BusinessMathDecimal`; Swift 6.4+, `anyAppleOS 26.0`)
+**Interfaces:** every `Real` function computed in decimal, none via `Double`; the incomplete beta and gamma, their inverses, bond yield and the distribution families in 34 digits
+**Applications:** Financial calculations that must not carry binary rounding, and a second type against which `Double` results can be checked
+**Dependencies:** DecimalAnnex
+
+Accuracy is measured, not asserted: `decimal-sweep` and `Scripts/reference-fixtures/sweep_decimal_*.py` compare
+seeded draws with mpmath at 120 digits (functions, solvers, distribution families); results are in
+`project/plans/DECIMAL_READINESS.md`. Open accuracy items are listed there.
 
 ## Streaming and Forecasting
 

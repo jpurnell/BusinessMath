@@ -237,9 +237,22 @@ extension DistributionMetalog {
 	/// - Returns: One derivative per term, or `nil` outside the open interval.
 	static func basisDerivative(at y: T, terms: Int) -> [T]? {
 		guard y > 0, y < 1 else { return nil }
-		let span: T = y * (1 - y)
+		return basisDerivative(at: y, complement: 1 - y, terms: terms)
+	}
+
+	/// ``basisDerivative(at:terms:)`` for a probability given with its complement, so a tail probability held
+	/// as `1 − y` at full relative precision (see ``cdf(_:)``) is not rebuilt from a `y` that has lost it.
+	///
+	/// - Parameters:
+	///   - y: The probability.
+	///   - complement: `1 − y`.
+	///   - terms: How many basis functions to differentiate.
+	/// - Returns: One derivative per term, or `nil` unless both `y` and `complement` are positive.
+	static func basisDerivative(at y: T, complement: T, terms: Int) -> [T]? {
+		guard y > 0, complement > 0 else { return nil }
+		let span: T = y * complement
 		guard span > 0 else { return nil }
-		let logit: T = T.log(y / (1 - y))
+		let logit: T = T.log(y / complement)
 		let logitSlope: T = 1 / span
 		let half: T = T(1) / T(2)
 		let centred: T = y - half
@@ -288,9 +301,10 @@ extension DistributionMetalog {
 			return T.exp(-z)
 		case .bounded(let lower, let upper):
 			// σ(z)(1 − σ(z)), written through `expit` for the same saturation reason
-			// `fromUnbounded` is.
+			// `fromUnbounded` is. The complement is `expit(−z)` itself and not `1 − σ(z)`: beside the upper
+			// bound `σ` rounds to one and the difference is the digits that say how near the bound the point is.
 			let weight: T = 1 / (1 + T.exp(-z))
-			let complement: T = 1 - weight
+			let complement: T = 1 / (1 + T.exp(z))
 			let range: T = upper - lower
 			let bell: T = weight * complement
 			return range * bell

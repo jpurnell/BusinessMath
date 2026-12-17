@@ -1362,9 +1362,9 @@ The tool is `decimal-sweep family <Name>[Double] <seed> <per-region> [from-case]
 | Erlang | quantile | 500 | 0 | 30.8 | 439 | 0 | 13.2 |
 | Pearson5 | pdf | 500 | 0 | 29.97 | 360 | 0 | 12.5 |
 | Pearson5 | cdf | 500 | 0 | 29.96 | 360 | 0 | 12.45 |
-| Pearson5 | quantile | 500 | 0 | 31.01 | 360 | 78 | 2.027 |
-| Pearson6 | pdf | 500 | 0 | 29.92 | 437 | 0 | 0.386 |
-| Pearson6 | cdf | 500 | 0 | 29.93 | 437 | 0 | 1.582 |
+| Pearson5 | quantile | 500 | 0 | 31.01 | 360 | 0 | 13.33 |
+| Pearson6 | pdf | 500 | 0 | 29.92 | 437 | 0 | 12.15 |
+| Pearson6 | cdf | 500 | 0 | 29.93 | 437 | 0 | 12.19 |
 | Pearson6 | quantile | 500 | 0 | 31.0 | 436 | 0 | 13.21 |
 | BetaGeneralised | pdf | 442 | 0 | 29.95 | 390 | 0 | 12.11 |
 | BetaGeneralised | cdf | 500 | 0 | 30.13 | 437 | 0 | 12.19 |
@@ -1376,17 +1376,17 @@ The tool is `decimal-sweep family <Name>[Double] <seed> <per-region> [from-case]
 | Myerson | cdf | 500 | 0 | 23.42 | 422 | 0 | 7.45 |
 | Myerson | quantile | 500 | 0 | 31.19 | 422 | 0 | 11.18 |
 | ChiSquared | pdf | 500 | 0 | 27.51 | 429 | 0 | 10.09 |
-| ChiSquared | cdf | 500 | 0 | 27.58 | 429 | 0 | 10.03 |
-| ChiSquared | quantile | 500 | 0 | 29.91 | 429 | 8 | 12.39 |
+| ChiSquared | cdf | 500 | 0 | 27.58 | 429 | 0 | 3.412 |
+| ChiSquared | quantile | 500 | 0 | 29.91 | 429 | 0 | 2.645 |
 | F | pdf | 500 | 0 | 27.15 | 443 | 0 | 9.67 |
 | F | cdf | 500 | 0 | 27.94 | 443 | 0 | 9.943 |
 | F | quantile | 500 | 0 | 29.57 | 443 | 0 | 11.79 |
 | T | pdf | 500 | 0 | 27.04 | 434 | 0 | 8.961 |
 | T | cdf | 500 | 0 | 26.64 | 434 | 0 | 8.797 |
-| T | quantile | 500 | 0 | 26.79 | 434 | 0 | 8.726 |
-| StudentT | pdf | 500 | 0 | 27.03 | 435 | 0 | 8.943 |
-| StudentT | cdf | 500 | 0 | 26.43 | 435 | 0 | 8.984 |
-| StudentT | quantile | 500 | 0 | 24.96 | 435 | 5 | 7.635 |
+| T | quantile | 500 | 0 | 26.93 | 434 | 0 | 8.726 |
+| StudentT | pdf | 500 | 0 | 27.03 | 435 | 0 | 8.951 |
+| StudentT | cdf | 500 | 0 | 26.43 | 435 | 0 | 8.986 |
+| StudentT | quantile | 500 | 0 | 26.73 | 435 | 0 | 8.858 |
 | Normal | pdf | 500 | 0 | 31.33 | 438 | 0 | 13.82 |
 | Normal | cdf | 500 | 0 | 31.38 | 438 | 0 | 13.59 |
 | Normal | quantile | 500 | 0 | 31.8 | 438 | 0 | 13.9 |
@@ -1398,10 +1398,10 @@ The tool is `decimal-sweep family <Name>[Double] <seed> <per-region> [from-case]
 | Exponential | quantile | 500 | 0 | 33.14 | 446 | 0 | 15.74 |
 | Gamma | pdf | 500 | 0 | 28.94 | 449 | 0 | 10.87 |
 | Gamma | cdf | 500 | 0 | 28.92 | 449 | 0 | 10.88 |
-| Gamma | quantile | 500 | 0 | 30.64 | 449 | 2 | 13.09 |
+| Gamma | quantile | 500 | 0 | 30.64 | 449 | 0 | 13.09 |
 | Beta | pdf | 477 | 0 | 28.91 | 417 | 0 | 11.35 |
 | Beta | cdf | 500 | 0 | 28.93 | 436 | 0 | 11.36 |
-| Beta | quantile | 477 | 0 | 30.37 | 417 | 0 | -66.56 |
+| Beta | quantile | 477 | 0 | 30.37 | 417 | 0 | 12.41 |
 | Weibull | pdf | 500 | 0 | 30.13 | 446 | 0 | 12.68 |
 | Weibull | cdf | 500 | 0 | 32.19 | 446 | 0 | 14.36 |
 | Weibull | quantile | 500 | 0 | 31.59 | 446 | 0 | 13.46 |
@@ -1441,12 +1441,12 @@ The tool is `decimal-sweep family <Name>[Double] <seed> <per-region> [from-case]
 | Histogram | pdf | 500 | 0 | 30.4 | 434 | 0 | 13.01 |
 | Histogram | cdf | 500 | 0 | 32.38 | 434 | 0 | 7.918 |
 | Histogram | quantile | 500 | 0 | 31.58 | 434 | 0 | 14.03 |
-| Metalog | pdf | 420 | 0 | 0.936 | 354 | 0 | 0.0 |
-| Metalog | cdf | 420 | 0 | 3.853 | 355 | 0 | 0.0 |
+| Metalog | pdf | 420 | 0 | 27.61 | 354 | 0 | 9.49 |
+| Metalog | cdf | 420 | 0 | 27.67 | 355 | 0 | 9.63 |
 | Metalog | quantile | 500 | 0 | 30.23 | 430 | 9 | 12.91 |
-| MomentFit | pdf | 490 | 0 | 27.95 | 433 | 0 | 8.77 |
-| MomentFit | cdf | 490 | 0 | 29.02 | 433 | 0 | 8.753 |
-| MomentFit | quantile | 490 | 0 | 29.17 | 433 | 0 | 10.56 |
+| MomentFit | pdf | 490 | 0 | 29.31 | 430 | 0 | 10.74 |
+| MomentFit | cdf | 490 | 0 | 29.29 | 433 | 0 | 10.72 |
+| MomentFit | quantile | 490 | 0 | 31.03 | 433 | 0 | 12.67 |
 | Poisson | pmf | 500 | 0 | 27.98 | 451 | 0 | 10.46 |
 | Poisson | cdf | 500 | 0 | 28.34 | 451 | 0 | 10.63 |
 | Poisson | quantile | 500 | 0 | exact | 451 | 0 | exact |
@@ -1565,10 +1565,10 @@ The first five items were written in a separate clone by an agent that could not
 **Still open (diagnosed by the agent that found them, read from the code and not isolated by experiment).**
 
 - `DistributionMyerson` pdf and cdf near its bounded end (23.5 digits): conditioning; `inner = 1 + displacement` is about 2e-10 there and the derived bound is not stored better than the type's epsilon.
-- `DistributionPearson5.quantile` in `Double` (2.0 digits, 78 failed): it calls `inverseRegularizedLowerIncompleteGamma(p: 1 - p)`; needs an upper-tail entry point on the shared inverse.
-- `DistributionStudentT.quantile` at small real degrees of freedom (24.96 digits) and 5 `Double` cases returning plus or minus infinity for finite answers (1e161 to 1e235): the shared beta inverse returns `1 - mirrored` for `q > 1/2` and an intermediate underflows; needs a log-scale or complement-returning inverse.
-- `DistributionChiSquared` (8) and `DistributionGamma` (2) quantile "failed" in `Double`: the true answers are below the smallest `Double`; the library returns NaN where 0 is the rounded value. A decision, not a defect.
-- The bounded `DistributionMetalog` pdf and cdf near a bound: its cdf bisects on probability; needs a redesign that bisects on the offset from the nearer bound (see above).
+- ~~`DistributionPearson5.quantile` in `Double` (2.0 digits, 78 failed): it calls `inverseRegularizedLowerIncompleteGamma(p: 1 - p)`; needs an upper-tail entry point on the shared inverse.~~ **Fixed 2026-12-16** (fourth set).
+- ~~`DistributionStudentT.quantile` at small real degrees of freedom (24.96 digits) and 5 `Double` cases returning plus or minus infinity for finite answers (1e161 to 1e235): the shared beta inverse returns `1 - mirrored` for `q > 1/2` and an intermediate underflows; needs a log-scale or complement-returning inverse.~~ **Fixed 2026-12-16** (fourth set).
+- ~~`DistributionChiSquared` (8) and `DistributionGamma` (2) quantile "failed" in `Double`: the true answers are below the smallest `Double`; the library returns NaN where 0 is the rounded value. A decision, not a defect.~~ **Decided and fixed 2026-12-16:** the correctly rounded value (zero or a subnormal) is returned, never NaN.
+- ~~The bounded `DistributionMetalog` pdf and cdf near a bound: its cdf bisects on probability; needs a redesign that bisects on the offset from the nearer bound (see above).~~ **Fixed 2026-12-16** (fourth set).
 - `DistributionMomentFit`: fixed in the third set (below); what it left open is listed there (two bounded sets within 7e-7 and 3.5e-6 of the lognormal line, moments just above `skewness^2 + 1`, slow decimal bounded fits near the line, the decimal band ceilings at probabilities 1e-20 and 1e-40).
 
 #### Fixes of 2026-12-10, third set (`DistributionMomentFit`)
@@ -1596,6 +1596,29 @@ Run on this tree: decimal 490 compared, 0 refused, 0 failed, 0 anomalies, 10 ski
 **Cost of the tests, measured alone in a debug build (2026-12-10).** The commit that fixed the fit added three tests; the suite went from about 300 s to 537 s. Per test: `Every drawn moment set fits ...` (`Double`, 72 seeded sets) 304 s; `Every band's moments fit in RealDecimal128` 45 s (three builds of each of eight fits, 15 s of fitting); `... in Double` 0.03 s. The 304 s were eight sets: draws of the near-boundary band within 1e-3 of `skewness^2 + 1` (margins 1.5e-6 to 2.6e-4), each refused with `didNotConverge` after 22 to 57 s (traced for three of the sets, four grid starts each: the starts that fail stop after 15 to 46 iterations, most at `logDelta` about -7.4, `delta` 6e-4, where the quadrature reaches its node limit of 50,000 a side, so each evaluation there costs up to 100,000 nodes; the other 64 sets cost 1.5 s together; the remaining starts were not traced). Measured by `time_moment_fit_unit_sets.py` (new, no arguments, debug build; `--release`): 80 sets (72 draws and the eight fixture sets) fitted in each type, one process per fit, with the termination test's assertions. Debug: `Double` median 0.008 s, 90th percentile 22.7 s, total 312 s; the ten slowest are the eight boundary draws (59.1, 57.6, 48.2, 46.8, 26.4, 25.8, 23.1, 22.7 s) and then 0.44 s and 0.36 s. Decimal, debug: median 0.106 s, 18 of 80 fits did not finish in 120 s (draws 12, 15, 17 within 1e-3 of the lognormal line, 24, 26, 27 at 1e-5 to 3e-5 from it, 47 in the feasible region, and boundary draws 48, 50, 51; which member each selects was not recorded), 2,294 s in all with the timeouts counted at 120 s. Release, 30 s per fit: `Double` median 0.007 s, the same eight boundary draws at 21.2 to 24.8 s or past 30 s (a release build is not faster there than a debug one, so the cost is not interpretive overhead; the cause was not isolated), decimal median 0.011 s and 13 of 80 fits past 30 s (nine boundary draws among them, including the 1.4e-3 one that `Double` fits in 0.4 s). The debug run, at 120 s per fit, finished all 80 `Double` fits with 0 violations (the eight boundary draws refused with `didNotConverge`, as the test allows); the decimal boundary draws did not finish in either run, so **the decimal behaviour within 1e-3 of the boundary is unverified** (a timeout is counted, not a pass). **Changed:** the unit termination test fits 64 of the 72 draws (2.2 s alone); the eight within 1e-3 of the boundary are fitted by `decimal-sweep moment-fit-time` (driven by the script, any build, `Double` and decimal, same assertions: reproduces the moments to 1e-8, or `impossibleMoments` at or below the boundary, or `didNotConverge` only where a fit is not required), and `MomentFitDrawsAgreementTests` holds the tool's copy of the draws equal to the test's. The decimal band test builds each fit once for its three functions (45 s to 15 s). The decimal fixture's eight sets (near the normal and the line, 1e-3 and 1e-6 off it) are unchanged. The termination test never ran decimal; the decimal near-the-line coverage in unit tests is the fixture's eight sets and nothing else; the seeded decimal draws near the line (12 to 27) are exercised only by the sweep (`--only MomentFit`, which includes the 3e-5 case 340) and the script, and in debug they time out at 120 s. **No library change** to cut the cost was made: the cost is the node count of the bounded member's quadrature at small `delta`; whether the slow decimal fits are the same members was not isolated, and every rule that stops a start earlier (an iteration cap, a stall test on the residual, a ceiling on `logDelta`) is a threshold chosen by looking at these sets; a derived one would need the margin of a member at the node limit, which is itself a solve.
 
 **Still open.** (1) Two bounded sets within 7e-7 and 3.5e-6 of the lognormal line return `didNotConverge` (a finite-difference Jacobian limited by noise). (2) Moments just above `skewness^2 + 1` fit only partly: termination is tested there, fitting is not (8 of 12 draws in that band, those within 3e-4, are refused with `didNotConverge` in `Double`). (3) A decimal bounded fit near the line is slow: bounded members at 1e-5 to 3e-5 from the line exceed 120 s in a debug build (910 s was reported for one 2e-5 below the line; 500 fits took 328 s in a release build against 99 s before the change). (4) The decimal band ceilings at probabilities 1e-20 and 1e-40 (cdf 1e-21, quantile 1e-23) probably reflect the shared `normalCDF` and `inverseNormalCDF` at `z = -9` and `-13`, not isolated.
+
+#### Fixes of 2026-12-16, fourth set (shared inverses, bounded Metalog, moment-fit residuals)
+
+Written in three separate clones by Sonnet agents and cherry-picked onto `main` (`d62e9bdd` to `7278cf34`); the combined tree passed each commit's pre-commit hook. The owner's rule behind it: never return a sentinel that looks like an answer (`Int.max`, NaN standing in for a number, a rounded 0 standing in for "failed"); return the real number, and where the type cannot hold it, say so.
+
+| Function | Before | After |
+|---|---|---|
+| `Pearson5.quantile` | 2.03 digits, 78 failed (`Double`) | 13.33, 0 failed |
+| `StudentT.quantile` | 24.96 (decimal); 7.64, 5 failed (`Double`) | 26.73; 8.86, 0 failed |
+| `T.quantile` | 26.79 (decimal) | 26.93 |
+| `Beta.quantile` (`Double`) | -66.56 | 12.41 |
+| `Metalog` pdf / cdf | 0.94 / 3.85 (decimal); 0.0 / 0.0 (`Double`) | 27.61 / 27.67; 9.49 / 9.63 |
+| `MomentFit` pdf / cdf / quantile | 27.95 / 29.02 / 29.17 (decimal); 8.77 / 8.75 / 10.56 (`Double`) | 29.31 / 29.29 / 31.03; 10.74 / 10.72 / 12.67 |
+
+- **Pearson V** inverts the upper incomplete gamma at `p` (new public `inverseRegularizedUpperIncompleteGamma(q:a:)`) instead of the lower at `1 - p`.
+- **Student t, the beta inverse:** `inverseRegularizedIncompleteBeta` carries the root and its complement and iterates on whichever is at most a half; a root below the smallest normal is read from the leading series term. `t = sqrt(nu * odds)` comes from the pair. Five `Double` quantiles that were infinity (true t 1e161 to 1e235) are finite. A failed inversion in `DistributionStudentT.quantile` is now NaN, not plus or minus infinity.
+- **Student t pdf and cdf** are exact where `t*t` overflows (beyond 1.3e154); found only because the quantile became finite there. `DistributionT` and `tCDF` were not checked for the same overflow.
+- **Chi-squared and gamma quantiles below the smallest `Double`** return the correctly rounded value: `log x = (log P + logGamma(a+1))/a` is compared with `log(leastNormal)` first. Ten sweep cases now read 0 or 3.8e-322. The `Double` ChiSquared quantile and cdf rows (12.39 to 2.645 and 10.03 to 3.412) fall because the formerly failed cases are now compared and their answers are subnormal, so the relative error is quantization, not a loss. This is a separate commit (`757d1f46`) and reverses on its own.
+- **Bounded Metalog:** the cdf maps `x` onto the unbounded scale from the exact distances to the bounds and bisects on the smaller of `p` and `1 - p`, the bracket reaching the smallest normal number. The fault was also in the unbounded and one-bound forms. The remaining loss is attributed to conditioning (small second coefficient, about 5e-6), argued and not isolated by experiment. The modes and anti-modes search still forms `1 - p` (unmeasured).
+- **Moment fit:** the bounded member's Jacobian is analytic (a forward difference was off by 34 times the derivative at the oracle's solution), the quadrature runs in `z = gamma + delta sinh t` so its cost grows as ln(1/delta), and starts are read off the moments. The two bounded sets near the lognormal line fit, 40 seeded sets just above `skewness^2 + 1` all fit, and the eight boundary draws take about 0.05 s in release decimal (22 to 59 s in `Double`, never in decimal, before). The line-search halving bound and the iteration bound are derivations (doc comments `halvingLimit()`, `iterationBound()`), not proofs.
+- **Still open:** decimal moment fits next to the line take up to 18 s in debug (failing starts before the right one); the decimal band ceilings at probabilities 1e-20 and 1e-40; the unbounded member's finite-difference Jacobian; `StudentT.quantile` near the median (`p = 0.50006`) is 1e-12 relative off in old and new code (oracle or forward beta limiting, not isolated); `Myerson` near its bounded end (23.5 digits).
+- **Pins moved** (`DoubleSamplingPinTests`): `Pearson5`, `Pearson6`, `BetaGeneralised`, `BetaSubjective`, `F`, `T`, `StudentT`, `Metalog`, `MomentFit`; old and new bit patterns and the distance to mpmath for each are in `pearson5_pin_change.py`, `beta_inverse_pin_change.py`, `metalog_pin_change.py` and `moment_fit_pin_change.py`. Roughly half of each row's values moved nearer the oracle and half farther, within a few ulp, except where the old value was off by millions.
+- **Not verified:** Linux/glibc pins and sweeps (macOS only); CI type-check timeouts; timings of the moment-fit work were taken at load average 230 to 500.
 
 #### Excluded, skipped and unresolved (every one counted in the output)
 

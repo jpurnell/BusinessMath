@@ -12,6 +12,11 @@ inside the range of `Double` (smallest subnormal 4.9e-324, largest 1.8e308): a f
 is a range limit; one whose true value is inside is a defect, or a limit of an intermediate (the line says which
 quantity underflowed or overflowed when the script can tell).
 
+Since 2026-12-16 it also prints, for every case it classifies or that the sweep reported as failed before the fix of the shared
+inverse gamma and beta (`BEFORE_THE_FIX`: 8 chi-squared, 2 gamma, 5 Student t), the value the library now returns beside the
+true quantile rounded correctly to a `Double` (`float` of the exact value, so 0 below the smallest subnormal and a subnormal
+where one is nearest), and says whether they agree: a case that is no longer a failure is listed as `now returned`.
+
 This script draws nothing; the arguments are the sweep's.
 """
 
@@ -34,6 +39,13 @@ LARGEST = mpf(2) ** 1024
 
 FAMILIES = ["ChiSquared", "Gamma", "Pearson5", "StudentT", "Levy"]
 
+# The sweep cases that returned NaN (chi-squared, gamma) or infinity (Student t) before the shared inverses were fixed.
+BEFORE_THE_FIX = {
+    "ChiSquared": [301, 306, 312, 320, 343, 358, 373, 392],
+    "Gamma": [308, 364],
+    "StudentT": [311, 322, 386, 388, 392],
+}
+
 
 def build_tool():
     subprocess.run(["swift", "build", "-c", "release", "--product", "decimal-sweep"], cwd=REPOSITORY, check=True)
@@ -44,8 +56,9 @@ def build_tool():
 
 def number(token):
     """A sweep token as an exact number: `d` and sixteen hex digits are a `Double`'s bit pattern."""
-    if token.startswith("d") and len(token) == 17:
-        return mpf(struct.unpack(">d", bytes.fromhex(token[1:]))[0])
+    if token.startswith("d") and 1 < len(token) <= 17 and all(c in "0123456789abcdef" for c in token[1:]):
+        # The sweep prints a bit pattern without leading zeros (`d4d` is 0x4d, a subnormal), so pad it to 16 digits.
+        return mpf(struct.unpack(">d", bytes.fromhex(token[1:].rjust(16, "0")))[0])
     return mpf(token)
 
 
@@ -91,6 +104,19 @@ def exact_quantile(family, params, p):
     return None
 
 
+def report_now_returned(family, words, named, rest, result):
+    """A case that failed before the fix and returns a number now: the number beside the correctly rounded true quantile."""
+    params = {k: number(v) for k, v in named.items()}
+    p = number(rest[0])
+    exact = exact_quantile(family, params, p)
+    log10, sign = exact
+    true_value = float(sign * mp.mpf(10) ** log10)  # correctly rounded: 0.0 below the smallest subnormal
+    got = float(number(result))
+    agree = got == true_value or (true_value != 0 and abs(got - true_value) <= 1e-11 * abs(true_value))
+    print(f"  case {words[2]}: now returned {got!r}, true quantile 1e{mpmath.nstr(log10, 6)} rounds to {true_value!r}: "
+          f"{'agrees' if agree else 'DISAGREES'}")
+
+
 def verdict(log10):
     if log10 < mp.log10(SMALLEST):
         return "below the smallest Double: a range limit (the answer is 0 to the type)"
@@ -119,6 +145,8 @@ def main():
                 continue
             total += 1
             if result not in ("ERROR", "INF", "NAN", "-INF"):
+                if int(words[2]) in BEFORE_THE_FIX.get(family, []):
+                    report_now_returned(family, words, named, rest, result)
                 continue
             failed += 1
             params = {k: number(v) for k, v in named.items()}

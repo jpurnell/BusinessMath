@@ -59,8 +59,7 @@ public func gammaCDF<T: Real>(_ x: T, shape: T, scale: T) -> T {
 /// - Throws: `BusinessMathError.invalidInput` for a probability outside (0, 1) or a
 ///   non-positive shape.
 public func gammaQuantile<T: Real>(p: T, shape: T, scale: T) throws -> T {
-	let unitScale: T = try inverseRegularizedLowerIncompleteGamma(p: p, a: shape)
-	return unitScale * scale
+	try scaledInverseGammaQuantile(p: p, shape: shape, scale: scale)
 }
 
 /// Cumulative distribution function of the Erlang distribution.

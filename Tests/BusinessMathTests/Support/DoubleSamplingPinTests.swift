@@ -34,6 +34,33 @@ import Numerics
 /// place either way, and the grid point went from 43.6 units off to 3.6. The draws are not closer on the whole: the beta inverse
 /// they both go through is good to a few units in the last place at these shapes.
 ///
+/// **`Pearson5` changed on purpose** when its quantile stopped asking the lower gamma inverse for `1 - p` (2026-12-16): it asks the
+/// upper inverse for `p` (`inverseRegularizedUpperIncompleteGamma`). `1 - p` keeps only `epsilon / p` of the answer, so 75 of the
+/// 207 probed values moved (the first six draws did not: 73 of the 200 draws, and the quantile at `1e-9` and at `0.1`; the `draws`
+/// and the `functions` digest moved). Against mpmath (`Scripts/reference-fixtures/pearson5_pin_change.py`, which holds the old and
+/// new bit patterns): the new value is nearer for 43 of the 75 and the old for 32; the worst distance from the true value was
+/// 6.2e6 units in the last place before (the quantile at `1e-9`) and 7.9 after. The grid point at `0.1` moved from 0.0 to 4.0
+/// units from the true value (the old `1 - p` happened to be exact there): the iteration's noise floor, not a loss of a digit.
+///
+/// **Six rows moved on purpose** when the shared beta inverse stopped mirroring and began to carry the root and its complement
+/// (2026-12-16; `Pearson6`, `BetaGeneralised`, `BetaSubjective`, `F`, `T` and `StudentT`). It iterates on whichever of `x` and
+/// `1 - x` is at most a half, so a root near one is no longer formed as `1 - w`, and the residual and density take each
+/// logarithm of the accurate variable (`log1p` for the large one). In the last bits of the middle of the distribution that is a
+/// different rounding, not a better or worse one: of the values that moved (of 207 probed each: `Pearson6` 110, `BetaGeneralised`
+/// 102, `BetaSubjective` 100, `F` 4, `T` 4, `StudentT` 152) the new value is nearer to mpmath for 52, 50, 52, 3, 3 and 75, the old for 58,
+/// 52, 48, 1, 1 and 77, and the worst distance fell from 10.6, 49.0, 29.4, 3.6 and 4.7 units in the last place to 8.6, 23.7, 19.7,
+/// 1.7 and 5.7 (`StudentT`: 10,732 and 10,741 at one probe, `p = 0.50006`, in both). Old and new bit patterns, and the
+/// measurement: `Scripts/reference-fixtures/beta_inverse_pin_change.py`. Of the first six draws, 4 moved in `Pearson6`, 3 in `BetaGeneralised`, 1 in `BetaSubjective`, 4 in `StudentT` and none in `F` and `T`.
+///
+/// **`Metalog` changed on purpose** again when its distribution function stopped bisecting on the probability and comparing
+/// `quantile(p)` with `x` (it now maps `x` onto the unbounded scale and bisects on the smaller of `p` and `1 - p`, with the
+/// bracket reaching the smallest normal number instead of stopping at `tailProbability`). Only the `functions` digest moved: of
+/// the 20 pinned density and distribution values, 6 moved (the density at 2, 3.5, 7 and 25 and the distribution function at 2
+/// and 7), the quantile and the draws not at all. Against mpmath at the exact argument (`Scripts/reference-fixtures/metalog_pin_change.py`,
+/// which replays both versions in IEEE arithmetic and reproduces both digests): the new value is nearer for 4 of the 6 and the old
+/// for 2 (by 0.2 ulp for the distribution function at 2 and 0.4 ulp for the density at 2); the density at 7 went from 8,470 units
+/// in the last place off to 11, and at 25 from 0 (the old bracket ended at `p = 9e-13`, and the density there is about 7e-18) to 31.
+///
 /// **`General`, `StudentT` and `Levy` changed on purpose** (the small accuracy losses of the 2026-12-10 family sweep; the tables
 /// of every moved value, with old and new bit patterns, are in `Scripts/reference-fixtures/distribution_pin_changes.py`, which
 /// measures each against mpmath at the exact `Double` argument). `General.quantile` measures an upper-tail probability from the
@@ -51,7 +78,7 @@ import Numerics
 /// has this row's coefficients), and its `cdf` bisects to adjacent values; the six draws and the digest of 200 are unchanged,
 /// so only the `functions` digest moved.
 ///
-/// **`MomentFit` changed on purpose** twice. (1) When it became generic: the shape solve stops at residuals of 16,384 units in the last
+/// **`MomentFit` changed on purpose** three times. (1) When it became generic: the shape solve stops at residuals of 16,384 units in the last
 /// place (3.6e-12 for `Double`; it was 1e-10, so the fitted shape, and with it every draw, moved in the 12th digit: the first draw
 /// by 504 units in the last place), the bounded member is integrated by the trapezoid rule and not Simpson's, and the density
 /// is closed form. Worst relative error against mpmath on the family fixture, whose `(1, 2, 0.5, 4)` set is this row's:
@@ -61,6 +88,11 @@ import Numerics
 /// is unbounded, so the shape converges to the same root by a slightly different path and every draw moved in the 13th or 14th digit
 /// (the first draw by 440 units in the last place of `0x...0408` to `0x...05c0`). On the same fixture the worst cdf error went from
 /// 6.7e-14 to 3.1e-15; the worst pdf and quantile errors stayed inside their ceilings (1.9e-14, 3.5e-12 before).
+/// (3) 2026-12-16, when the shape solve took one more Newton step after meeting its tolerance, tried starts read off the moments before
+/// the grid, and gave the bounded member an analytic Jacobian: the first draw moved from `0x...05c0` to `0x...05b8` (8 units in the last
+/// place), the second by 2, the fourth by 3 and the sixth by 3. `moment_fit_pin_change.py` measures each against the mpmath quantile at
+/// the stream's uniform: draws 4 and 6 are nearer after (2.02 to 0.98 and 2.89 to 0.11 ulp), draws 1 and 2 farther (3.27 to 4.73 and 0.27 to
+/// 1.73 ulp), all within 5. The decimal family fixture's worst errors fell from 1e-29 to 1.2e-32.
 ///
 /// **Six `functions` digests moved on purpose** when the tails and the upper bound were computed without a difference near one
 /// (2026-12-10): `Burr12` (cdf as `-expm1(-d log1p(r))`), `MinExtreme` (cdf as `-expm1(-exp z)`), `InverseGaussian`,
@@ -268,17 +300,17 @@ struct DoubleSamplingPinTests {
 		"FatigueLife": Pin(first: [0x3fe233f82ab56ace, 0x4011cb94892720fe, 0x3ff5087adc0b665a, 0x40168e0d72c2ef9f, 0x400046572f7a2404, 0x3fc25237a10104c0], draws: 0x87a0992fb3df8aa, functions: 0x3578ed1dca0da619),
 		"Erf": Pin(first: [0xbfdf78df9bb9c0fb, 0x4000e2a6d7d0788d, 0x3fd2e78b3217084e, 0x4004934ce7e6820f, 0x3feb250bc5bb1f89, 0xbff2517f0cefb7b7], draws: 0xd7bdecd7f41eb245, functions: 0x20f66d943538b548),
 		"Erlang": Pin(first: [0x4011348597d44a5e, 0x40277fea3ad06ab3, 0x4018364d1f97b145, 0x402b315b0ce9c530, 0x401e22414409339a, 0x4009218b2ae88889], draws: 0xd589f202ef10e592, functions: 0x9d6bf36a03ff90c7),
-		"Pearson5": Pin(first: [0x3fe3876157464f75, 0x40013709541393bd, 0x3feb3ac745bfb132, 0x4006c408baecd236, 0x3ff1990981c10043, 0x3fde69da79956e03], draws: 0xf317a5b012a0441b, functions: 0xae0d5988f6754069),
-		"Pearson6": Pin(first: [0x3ff1a664a928d2fd, 0x4012f96496fb49a4, 0x3ffb7cc7b61f3c2d, 0x4018cc02cf1623d4, 0x4002aebe9f39afb9, 0x3fe8269d157be7d8], draws: 0xcefec2f30219b980, functions: 0x44a21e2a4249208),
-		"BetaGeneralised": Pin(first: [0x4000b6367118334a, 0x4018e4d9b2349cc4, 0x400ab9ddd6e93706, 0x401b4bd7babeccce, 0x40110beebb2639d8, 0x3ff2e2c16e3aed46], draws: 0xf5ea08adcb325752, functions: 0x383dd9c91bfd92e3),
-		"BetaSubjective": Pin(first: [0x40041ae413b4604a, 0x401c095b6501c808, 0x400fb5fe7cca459c, 0x401e3bd78a53dcf6, 0x4013f8a2752488aa, 0x3ff70b04fa0b833c], draws: 0xe54120a32096a007, functions: 0xfe410005a412ae4e)
+		"Pearson5": Pin(first: [0x3fe3876157464f75, 0x40013709541393bd, 0x3feb3ac745bfb132, 0x4006c408baecd236, 0x3ff1990981c10043, 0x3fde69da79956e03], draws: 0xc70cb59f76ae64a, functions: 0x4f1a5092964e4af2),
+		"Pearson6": Pin(first: [0x3ff1a664a928d2fb, 0x4012f96496fb49a4, 0x3ffb7cc7b61f3c31, 0x4018cc02cf1623d5, 0x4002aebe9f39afb9, 0x3fe8269d157be7d6], draws: 0x94026afa9f5a0fc3, functions: 0xaeac12f7fb68b3fb),
+		"BetaGeneralised": Pin(first: [0x4000b63671183348, 0x4018e4d9b2349cc5, 0x400ab9ddd6e9370c, 0x401b4bd7babeccce, 0x40110beebb2639d8, 0x3ff2e2c16e3aed46], draws: 0xf2948c0b5f27be92, functions: 0xdbf2c2edeb566678),
+		"BetaSubjective": Pin(first: [0x40041ae413b4604a, 0x401c095b6501c808, 0x400fb5fe7cca459e, 0x401e3bd78a53dcf6, 0x4013f8a2752488aa, 0x3ff70b04fa0b833c], draws: 0x1f3767e449c770b8, functions: 0xbc74d0190a5674c9)
 	]
 	static let sampledAndCountingRecorded: [String: Pin] = [
 		"ChiSquaredWhole": Pin(first: [0x3fff7720dac3dbea, 0x402b38017434f027, 0x4020be1e4ceb414d, 0x40161d53bffb3c6e, 0x400634a96aff18cc, 0x400a9238b6200e58], draws: 0x1fc745586d155a7c, functions: 0xa02794ad76713660),
 		"ChiSquaredFractional": Pin(first: [0x3fed88a105ca9347, 0x3ff6052dcd9011c7, 0x4011c5a6c24e577b, 0x3ff4588732057512, 0x401585e35772b39b, 0x3ff1a3a11bb897e0], draws: 0x6278e542bd6c38ad, functions: 0xe340af918d3250fc),
-		"F": Pin(first: [0x3fe4ecda4c838b73, 0x40019d8f63c88023, 0x3f72a653df505a55, 0x3ff3e0277d2a785c, 0x3fe546e599402809, 0x3ff23efd29f9c2e0], draws: 0xc01e455ccb559c4c, functions: 0x33dd9daab19eeab9),
-		"T": Pin(first: [0xbfe5d343f1b6182e, 0x3fdd659320b7309a, 0xbfdcfee2639762e3, 0x40009c22d3db8491, 0xbff5bf92bd7d2611, 0xbfc3dad23193df8a], draws: 0x10daba07a720b07d, functions: 0xae1a380a70116514),
-		"StudentT": Pin(first: [0xbfd76c022b2da6d5, 0x3ffbf6f053d7f070, 0x3fcc0803349a51f6, 0x40020abaf2a34fba, 0x3fe470d19a3d619b, 0xbfebff2afdbc155f], draws: 0x3b2243a29c677984, functions: 0xa95c241892c9701b),
+		"F": Pin(first: [0x3fe4ecda4c838b73, 0x40019d8f63c88023, 0x3f72a653df505a55, 0x3ff3e0277d2a785c, 0x3fe546e599402809, 0x3ff23efd29f9c2e0], draws: 0xc01e455ccb559c4c, functions: 0x373e57e84e93d231),
+		"T": Pin(first: [0xbfe5d343f1b6182e, 0x3fdd659320b7309a, 0xbfdcfee2639762e3, 0x40009c22d3db8491, 0xbff5bf92bd7d2611, 0xbfc3dad23193df8a], draws: 0x10daba07a720b07d, functions: 0x626f9d3536b34840),
+		"StudentT": Pin(first: [0xbfd76c022b2da6d4, 0x3ffbf6f053d7f073, 0x3fcc0803349a51f8, 0x40020abaf2a34fbc, 0x3fe470d19a3d619b, 0xbfebff2afdbc155f], draws: 0x5b59201604ab3073, functions: 0xd24f309965a324b5),
 		"Poisson": Pin(first: [0x4008000000000000, 0x401c000000000000, 0x4010000000000000, 0x4020000000000000, 0x4014000000000000, 0x4000000000000000], draws: 0x4e3b0764a6f4bbba, functions: 0x115e4cd5c2367801),
 		"HyperGeometric": Pin(first: [0x4008000000000000, 0x4014000000000000, 0x4008000000000000, 0x4014000000000000, 0x4010000000000000, 0x4000000000000000], draws: 0x4aeb85e279f24fc1, functions: 0x50939a4af117b909),
 		"NegativeBinomial": Pin(first: [0x4008000000000000, 0x4024000000000000, 0x4014000000000000, 0x4028000000000000, 0x4018000000000000, 0x4000000000000000], draws: 0xe4b75789fc034baa, functions: 0xb072942609f7e46b),
@@ -294,8 +326,8 @@ struct DoubleSamplingPinTests {
 	]
 	static let fittedRecorded: [String: Pin] = [
 		"Myerson": Pin(first: [0x4002c9cc26eb3592, 0x4021da2e0ac26f0c, 0x400bdcc816aacd58, 0x4026c605a14ca420, 0x40127c51136abc69, 0x3ffb61e1fcaca158], draws: 0x81758f403c5251de, functions: 0x299b00c5a9bd5fe8),
-		"Metalog": Pin(first: [0x3fe75749ca280b75, 0x4004786059a4a326, 0x3ff2d388f159e99e, 0x4007ff28501f49fb, 0x3ff8aa792be3efda, 0x3fd9735592b70031], draws: 0x879466d2a42ef924, functions: 0xaae963ce28b5967f),
-		"MomentFit": Pin(first: [0x3fcd1b2e45fa05c0, 0x40105555bc78d672, 0x3ff40d45af768146, 0x4013d7c37051ff90, 0x400040df97b1feb5, 0xbfe27ab804819704], draws: 0x9899e5b21e4cba1c, functions: 0xf281908b8f014b93)
+		"Metalog": Pin(first: [0x3fe75749ca280b75, 0x4004786059a4a326, 0x3ff2d388f159e99e, 0x4007ff28501f49fb, 0x3ff8aa792be3efda, 0x3fd9735592b70031], draws: 0x879466d2a42ef924, functions: 0x211295cc835ed23a),
+		"MomentFit": Pin(first: [0x3fcd1b2e45fa05b8, 0x40105555bc78d674, 0x3ff40d45af768146, 0x4013d7c37051ff93, 0x400040df97b1feb5, 0xbfe27ab804819701], draws: 0xfa37ca9d3bffe9e8, functions: 0xffb59af66a64b81c)
 	]
 	static let multivariateRecorded: [String: Pin] = [
 		"MVNormal": Pin(first: [0xbfc65df25cda7258, 0xc0051bbc776af289, 0x3ff3414f242bf8a4, 0x4007c5e1269d2488, 0xbff68b60e41ac084, 0x3fe286a2baee318c], draws: 0xd19a4a877bd37247, functions: 0xcbf29ce484222325),

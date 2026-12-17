@@ -23,7 +23,8 @@ import Numerics
 /// ## Method
 ///
 /// Newton's method inside a bracket, with bisection whenever a Newton step would leave
-/// it.
+/// it. The iteration runs on the root or on its complement `1 - x`, whichever is at most a half, and
+/// carries both, so a root near zero or near one keeps its digits (see `inverseIncompleteBetaRoot`).
 ///
 /// **Every quantity here is derived.** The textbook opening — Abramowitz & Stegun
 /// 26.5.22, a normal approximation in a transformed variable — needs a rational fit to
@@ -88,53 +89,123 @@ public func inverseRegularizedIncompleteBeta<T: Real>(p: T, a: T, b: T) throws -
 			message: "Shape parameter b must be positive",
 			value: "\(b)", expectedRange: "(0, ∞)")
 	}
+	return try inverseIncompleteBetaRoot(p: p, a: a, b: b).value
+}
 
-	// Above the median, solve the mirrored problem. I is symmetric under
-	// `I_x(a, b) = 1 − I_{1−x}(b, a)`, so inverting the small tail and reflecting gives
-	// the same root while keeping the residual away from the cancellation that destroys
-	// `I_x(a, b) − p` when both are within 1e-10 of 1. The recursion is one level deep
-	// by construction: the mirrored probability is below the median, so this guard
-	// cannot be taken twice.
-	let median: T = T(1) / T(2)
-	if p > median {
-		let complementProbability: T = T(1) - p
-		let mirrored: T = try inverseRegularizedIncompleteBeta(p: complementProbability,
-															   a: b, b: a)
-		return T(1) - mirrored
+/// The root of `I_x(a, b) = p` held both ways: as `x` and as `1 - x`, each to full relative precision.
+///
+/// A root within rounding of one cannot say how far from one it is, and a root below the smallest normal number cannot
+/// be held at all. This carries what each needs: `complement` is `1 - x` formed from whichever side was iterated (so a
+/// root of `1 - 1e-30` has a complement of `1e-30`, not `0`), and `logOdds` is `log(x / (1 - x))` where either `x` or
+/// `1 - x` is below `T.leastNormalMagnitude`. The odds are what a Student t, an F or a beta prime is made of
+/// (`t² = ν · x / (1 - x)`), and they are exact where `x` and `1 - x` are not.
+internal struct BetaRoot<T: Real> {
+	/// `x`, rounded to `T`: zero where the true root is below the smallest normal number.
+	let value: T
+	/// `1 - x`, held to full relative precision whenever `x` is within one half of one.
+	let complement: T
+	/// `log(x / (1 - x))`, present only where `x` or `1 - x` is below `T.leastNormalMagnitude`.
+	let logOdds: T?
+}
+
+/// Which variable the iteration runs on: the root `x` itself, or its complement `w = 1 - x`.
+///
+/// The iteration always runs on the one that is at most a half, so it is held to relative precision.
+private enum BetaSide { case x, complement }
+
+/// The root of `I_x(a, b) = p`, with the arguments already validated.
+///
+/// ## Method
+///
+/// `I_{1/2}(a, b)` against `p` says which half of `(0, 1)` holds the root. The iteration then runs on the variable that is
+/// at most a half, `v`: the root `x` if it lies below one half, and its complement `w = 1 - x` if above. Both `x` and `w`
+/// are carried at every step (`regularizedIncompleteBeta(x:complement:a:b:iterationLimit:)` takes the pair), so
+/// neither is ever formed as `1 - the other` where the other is within rounding of one. This replaces the mirrored
+/// inversion that returned `1 - mirrored` for `p` above one half, which could not return a root near zero to relative
+/// accuracy and, for `p` below one half with a root near one, formed `1 - w` and lost the whole complement.
+///
+/// The residual is `I_x(a, b) - p` for `p` up to one half and `(1 - p) - I_w(b, a)` above it, which is the same
+/// quantity without the cancellation of two numbers near one.
+internal func inverseIncompleteBetaRoot<T: Real>(p: T, a: T, b: T) throws -> BetaRoot<T> {
+	let half: T = T(1) / T(2)
+	let upperForm: Bool = p > half
+	let target: T = upperForm ? T(1) - p : p
+
+	// Which half holds the root: the residual at x = 1/2, where x and w are both exactly one half.
+	let atHalf: T = try betaResidual(x: half, complement: half, a: a, b: b, target: target, upperForm: upperForm)
+	let side: BetaSide = atHalf >= T.zero ? .x : .complement
+
+	let logBeta: T = betaLogNormalization(a: a, b: b)
+
+	// A root below the smallest normal number cannot be iterated to (the tolerance is relative to a number with no
+	// digits left). Read it off the leading term, `I_x(a, b) = x^a / (a B(a, b)) · (1 + O(x))`: the correction is under
+	// `T.leastNormalMagnitude` in relative terms, so the logarithm is exact to rounding. On the complement side the same
+	// term is `1 - I = I_w(b, a) = w^b / (b B)`.
+	let logSmallestNormal: T = T.log(T.leastNormalMagnitude)
+	let logTail: T
+	let shape: T
+	switch side {
+	case .x:
+		// P(x) = p, as `log p` (through `log1p` of the target when p is above one half).
+		logTail = upperForm ? T.log(onePlus: -target) : T.log(target)
+		shape = a
+	case .complement:
+		// 1 - p, from the target above one half and `log1p(-p)` below.
+		logTail = upperForm ? T.log(target) : T.log(onePlus: -target)
+		shape = b
+	}
+	let logShape: T = T.log(shape)
+	let numerator: T = logTail + logShape + logBeta
+	let logEstimate: T = numerator / shape
+	if logEstimate < logSmallestNormal {
+		let tiny: T = T.exp(logEstimate)
+		switch side {
+		case .x:
+			return BetaRoot(value: tiny, complement: T(1) - tiny, logOdds: logEstimate)
+		case .complement:
+			return BetaRoot(value: T(1) - tiny, complement: tiny, logOdds: -logEstimate)
+		}
 	}
 
-	// The support is [0, 1], so the bracket is the support and needs no search. The
-	// iteration starts at the distribution's mean.
+	// The iteration runs on `v` in (0, 1/2]: the bracket is the half of the support that holds the root, and needs no
+	// search. It starts at that variable's mean when that is inside the bracket, and at its middle otherwise.
 	var low: T = T.zero
-	var high: T = T(1)
-	var x: T = a / (a + b)
+	var high: T = half
+	let mean: T = side == .x ? a / (a + b) : b / (a + b)
+	let quarter: T = half / T(2)
+	var v: T = mean < half ? mean : quarter
 
-	// Convergence is measured in ulps of the running estimate, so the same code is
-	// right for Float and for Double. The factor of four is the slack a safeguarded
-	// iteration needs: the residual, the density and the division each cost up to half
-	// an ulp, so demanding a step below one ulp would loop until the cap without ever
-	// improving the answer.
+	// Convergence is measured in ulps of the running estimate, so the same code is right for Float and for Double. The
+	// factor of four is the slack a safeguarded iteration needs: the residual, the density and the division each cost up
+	// to half an ulp, so demanding a step below one ulp would loop until the cap without ever improving the answer.
 	let relativeTolerance: T = T.ulpOfOne * T(4)
-	let logBeta: T = betaLogNormalization(a: a, b: b)
 	let aMinusOne: T = a - T(1)
 	let bMinusOne: T = b - T(1)
-	// The step size under which, once a step has stopped shrinking by half, the iteration is at the
-	// noise floor of the forward function. See "Stopping rule" above.
+	// The step size under which, once a step has stopped shrinking by half, the iteration is at the noise floor of the
+	// forward function. See "Stopping rule" above.
 	let noiseCeiling: T = T.ulpOfOne * T(1024)
 	let iterationLimit = bisectionStepsToFullPrecision(of: T.self)
 	var previousStep: T = T.infinity
 	var bracketClosed = false
 
 	for _ in 0..<iterationLimit {
-		let value: T = try regularizedIncompleteBeta(x: x, a: a, b: b)
-		let error: T = value - p
-		if error > T.zero { high = x } else { low = x }
+		let other: T = T(1) - v
+		let x: T = side == .x ? v : other
+		let w: T = side == .x ? other : v
+		let residual: T = try betaResidual(x: x, complement: w, a: a, b: b, target: target, upperForm: upperForm)
+		// Increasing in v: on the complement side the residual falls as w rises.
+		let error: T = side == .x ? residual : -residual
+		if error > T.zero { high = v } else { low = v }
 
-		// The Beta density: x^(a−1)(1−x)^(b−1) / B(a, b), in log space so that a shape
-		// of 50 against an x of 1e-8 does not underflow before the division.
-		let complement: T = T(1) - x
-		let logLeft: T = aMinusOne * T.log(x)
-		let logRight: T = bMinusOne * T.log(complement)
+		// The Beta density: x^(a−1)(1−x)^(b−1) / B(a, b), in log space so that a shape of 50 against an x of 1e-8 does
+		// not underflow before the division. Each logarithm is taken of the variable that is accurate: `log1p` of the
+		// small one for the large one.
+		let logSmall: T = T.log(v)
+		let logLarge: T = T.log(onePlus: -v)
+		let logX: T = side == .x ? logSmall : logLarge
+		let logW: T = side == .x ? logLarge : logSmall
+		let logLeft: T = aMinusOne * logX
+		let logRight: T = bMinusOne * logW
 		let logDensity: T = logLeft + logRight - logBeta
 		let density: T = T.exp(logDensity)
 
@@ -143,23 +214,21 @@ public func inverseRegularizedIncompleteBeta<T: Real>(p: T, a: T, b: T) throws -
 			step = error / density
 		}
 
-		let candidate: T = x - step
+		let candidate: T = v - step
 		let insideBracket = candidate > low && candidate < high
-		// Relative to the estimate, with the smallest normal number as the floor that keeps the scale
-		// positive. The floor used to be `ulpOfOne`, an absolute 2.2e-16 in `Double`: for a root below
-		// that (a lower-tail probability of 1e-20 with a shape under one has a root near 1e-29) the
-		// tolerance was 9e-16 *absolute*, a step of that size was accepted as converged, and the answer
-		// was right to 2e-10 relative instead of 1e-15.
-		let scale: T = Swift.max(x, T.leastNormalMagnitude)
+		// Relative to the estimate, with the smallest normal number as the floor that keeps the scale positive. The floor
+		// used to be `ulpOfOne`, an absolute 2.2e-16 in `Double`: for a root below that (a lower-tail probability of 1e-20
+		// with a shape under one has a root near 1e-29) the tolerance was 9e-16 *absolute*, a step of that size was
+		// accepted as converged, and the answer was right to 2e-10 relative instead of 1e-15.
+		let scale: T = Swift.max(v, T.leastNormalMagnitude)
 		let tolerance: T = relativeTolerance * scale
 		let size: T = abs(step)
 
-		// Convergence before bisection — see the note in
-		// ``inverseRegularizedLowerIncompleteGamma(p:a:)``. An exact hit makes
-		// `candidate == x == low`, which the strict comparison rejects; bisecting first
-		// would throw the answer away on the one iteration that found it.
+		// Convergence before bisection — see the note in ``inverseRegularizedLowerIncompleteGamma(p:a:)``. An exact hit
+		// makes `candidate == v == low`, which the strict comparison rejects; bisecting first would throw the answer away
+		// on the one iteration that found it.
 		if insideBracket, size < tolerance {
-			return candidate
+			return betaRoot(side: side, small: candidate)
 		}
 
 		if insideBracket {
@@ -167,15 +236,15 @@ public func inverseRegularizedIncompleteBeta<T: Real>(p: T, a: T, b: T) throws -
 			let noiseFloor: T = noiseCeiling * scale
 			let halfPrevious: T = previousStep / T(2)
 			if size < noiseFloor, size >= halfPrevious {
-				return candidate
+				return betaRoot(side: side, small: candidate)
 			}
 			previousStep = size
-			x = candidate
+			v = candidate
 		} else {
 			previousStep = T.infinity
 			let span: T = high - low
-			let half: T = span / T(2)
-			x = low + half
+			let middle: T = span / T(2)
+			v = low + middle
 			if span < tolerance {
 				bracketClosed = true
 				break
@@ -186,14 +255,36 @@ public func inverseRegularizedIncompleteBeta<T: Real>(p: T, a: T, b: T) throws -
 	guard bracketClosed else {
 		throw BusinessMathError.calculationFailed(
 			operation: "inverseRegularizedIncompleteBeta",
-			reason: "No convergence within \(iterationLimit) iterations for p = \(p), a = \(a), b = \(b); the last estimate was \(x)",
+			reason: "No convergence within \(iterationLimit) iterations for p = \(p), a = \(a), b = \(b); the last estimate was \(v)",
 			suggestions: [
 				"Check that p, a and b are finite and not extreme",
 				"The forward function may be too inaccurate here to resolve the root"
 			]
 		)
 	}
-	return x
+	return betaRoot(side: side, small: v)
+}
+
+/// The root as a pair, from the iterated variable (the one at most a half).
+private func betaRoot<T: Real>(side: BetaSide, small: T) -> BetaRoot<T> {
+	let large: T = T(1) - small
+	switch side {
+	case .x: return BetaRoot(value: small, complement: large, logOdds: nil)
+	case .complement: return BetaRoot(value: large, complement: small, logOdds: nil)
+	}
+}
+
+/// The residual the iteration drives to zero, increasing in `x`, through whichever tail keeps its digits.
+///
+/// `I_x(a, b) - p` up to a target of one half, and `target - I_w(b, a)` (with `target = 1 - p`) above it. Both equal
+/// `I_x(a, b) - p` in exact arithmetic; the second does not subtract two numbers within 1e-10 of one.
+private func betaResidual<T: Real>(x: T, complement: T, a: T, b: T, target: T, upperForm: Bool) throws -> T {
+	if upperForm {
+		let upper: T = try regularizedIncompleteBeta(x: complement, complement: x, a: b, b: a, iterationLimit: nil)
+		return target - upper
+	}
+	let lower: T = try regularizedIncompleteBeta(x: x, complement: complement, a: a, b: b, iterationLimit: nil)
+	return lower - target
 }
 
 /// `log B(a, b)` — the log of the complete beta function, the density's normalizer.

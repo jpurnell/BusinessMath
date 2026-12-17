@@ -355,10 +355,9 @@ extension DistributionChiSquared: ContinuousDistribution {
 	public func quantile(_ p: T) -> T {
 		guard !p.isNaN else { return T.nan } // NaN in, NaN out — no probability, so no value. ``ContinuousDistribution/quantile(_:)``
 		let shape: T = degreesOfFreedom / 2
-		let unitScale: T = totalizedResult {
-			try inverseRegularizedLowerIncompleteGamma(p: p, a: shape)
+		return totalizedResult {
+			try scaledInverseGammaQuantile(p: p, shape: shape, scale: T(2))
 		}
-		return 2 * unitScale
 	}
 
 	// Keeps its own `next(using:)`: a sum of ν squared normals, so 2ν uniforms.
