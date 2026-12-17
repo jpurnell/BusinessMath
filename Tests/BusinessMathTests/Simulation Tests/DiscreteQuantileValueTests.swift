@@ -18,6 +18,11 @@ import BusinessMathDecimal
 @Suite("Discrete quantileValue")
 struct DiscreteQuantileValueTests {
 
+	/// Counts and table values are exactly representable, so the claim is bit identity.
+	private static func bitIdentical(_ a: [Double], _ b: [Double]) -> Bool {
+		a.count == b.count && zip(a, b).allSatisfy { $0.bitPattern == $1.bitPattern }
+	}
+
 	// MARK: - The defect: quasi-random sampling turned a position into a value
 
 	/// Expected values come from the definition: the smallest value whose cumulative
@@ -30,7 +35,8 @@ struct DiscreteQuantileValueTests {
 		let probabilities: [Double] = [0.05, 0.25, 0.5, 0.95]
 		let expected: [Double] = [10, 20, 30, 40]
 		let got: [Double] = probabilities.map { closure($0) }
-		#expect(got == expected, "quasi-random quantile gave \(got)")
+		let agrees: Bool = Self.bitIdentical(got, expected)
+		#expect(agrees, "quasi-random quantile gave \(got)")
 	}
 
 	@Test("A quasi-random quantile over a uniform list returns the values, not their positions")
@@ -41,7 +47,8 @@ struct DiscreteQuantileValueTests {
 		let probabilities: [Double] = [0.1, 0.5, 0.9]
 		let expected: [Double] = [5, 7, 11]
 		let got: [Double] = probabilities.map { closure($0) }
-		#expect(got == expected, "quasi-random quantile gave \(got)")
+		let agrees: Bool = Self.bitIdentical(got, expected)
+		#expect(agrees, "quasi-random quantile gave \(got)")
 	}
 
 	@Test("Latin hypercube and Sobol runs over a value table sample exactly the table",
@@ -114,7 +121,9 @@ struct DiscreteQuantileValueTests {
 		for p in Self.grid {
 			let count: Int = poisson.quantile(p)
 			let expected: Double = Double(count)
-			#expect(poisson.quantileValue(p) == expected, "p = \(p)")
+			let value: Double = poisson.quantileValue(p)
+			let agrees: Bool = value.bitPattern == expected.bitPattern
+			#expect(agrees, "p = \(p)")
 		}
 	}
 
