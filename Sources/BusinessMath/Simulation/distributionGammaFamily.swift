@@ -190,13 +190,11 @@ public struct DistributionPearson5<T: Real & Sendable>: ContinuousDistribution, 
 		guard !p.isNaN else { return T.nan } // NaN in, NaN out — no probability, so no value. ``ContinuousDistribution/quantile(_:)``
 		guard p > 0 else { return 0 }
 		guard p < 1 else { return .infinity }
-		// Inverting `Q(α, β/x) = p` means solving `P(α, β/x) = 1 − p`, so the inverse of
-		// the *lower* function is asked for the complement. NaN on failure, for the
-		// reason given on ``DistributionErlang/quantile(_:)``.
+		// Inverting `Q(α, β/x) = p` is the *upper* inverse at `p` itself. It used to ask the lower inverse
+		// for `1 − p`, which is exactly one below 1.1e-16 (NaN) and keeps `ε/p` of the answer above it. NaN on
+		// failure, for the reason given on ``DistributionErlang/quantile(_:)``.
 		do {
-			let inner = try inverseRegularizedLowerIncompleteGamma(p: 1 - p, a: alpha)
-			guard inner > 0 else { return .infinity }
-			return beta / inner
+			return try scaledReciprocalInverseUpperGammaQuantile(q: p, shape: alpha, scale: beta)
 		} catch { // logging: unreachable — alpha is positive and 1-p lies in (0,1) by the guards above
 			return .nan
 		}

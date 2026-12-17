@@ -34,6 +34,14 @@ import Numerics
 /// place either way, and the grid point went from 43.6 units off to 3.6. The draws are not closer on the whole: the beta inverse
 /// they both go through is good to a few units in the last place at these shapes.
 ///
+/// **`Pearson5` changed on purpose** when its quantile stopped asking the lower gamma inverse for `1 - p` (2026-12-16): it asks the
+/// upper inverse for `p` (`inverseRegularizedUpperIncompleteGamma`). `1 - p` keeps only `epsilon / p` of the answer, so 75 of the
+/// 207 probed values moved (the first six draws did not: 73 of the 200 draws, and the quantile at `1e-9` and at `0.1`; the `draws`
+/// and the `functions` digest moved). Against mpmath (`Scripts/reference-fixtures/pearson5_pin_change.py`, which holds the old and
+/// new bit patterns): the new value is nearer for 43 of the 75 and the old for 32; the worst distance from the true value was
+/// 6.2e6 units in the last place before (the quantile at `1e-9`) and 7.9 after. The grid point at `0.1` moved from 0.0 to 4.0
+/// units from the true value (the old `1 - p` happened to be exact there): the iteration's noise floor, not a loss of a digit.
+///
 /// **`General`, `StudentT` and `Levy` changed on purpose** (the small accuracy losses of the 2026-12-10 family sweep; the tables
 /// of every moved value, with old and new bit patterns, are in `Scripts/reference-fixtures/distribution_pin_changes.py`, which
 /// measures each against mpmath at the exact `Double` argument). `General.quantile` measures an upper-tail probability from the
@@ -268,7 +276,7 @@ struct DoubleSamplingPinTests {
 		"FatigueLife": Pin(first: [0x3fe233f82ab56ace, 0x4011cb94892720fe, 0x3ff5087adc0b665a, 0x40168e0d72c2ef9f, 0x400046572f7a2404, 0x3fc25237a10104c0], draws: 0x87a0992fb3df8aa, functions: 0x3578ed1dca0da619),
 		"Erf": Pin(first: [0xbfdf78df9bb9c0fb, 0x4000e2a6d7d0788d, 0x3fd2e78b3217084e, 0x4004934ce7e6820f, 0x3feb250bc5bb1f89, 0xbff2517f0cefb7b7], draws: 0xd7bdecd7f41eb245, functions: 0x20f66d943538b548),
 		"Erlang": Pin(first: [0x4011348597d44a5e, 0x40277fea3ad06ab3, 0x4018364d1f97b145, 0x402b315b0ce9c530, 0x401e22414409339a, 0x4009218b2ae88889], draws: 0xd589f202ef10e592, functions: 0x9d6bf36a03ff90c7),
-		"Pearson5": Pin(first: [0x3fe3876157464f75, 0x40013709541393bd, 0x3feb3ac745bfb132, 0x4006c408baecd236, 0x3ff1990981c10043, 0x3fde69da79956e03], draws: 0xf317a5b012a0441b, functions: 0xae0d5988f6754069),
+		"Pearson5": Pin(first: [0x3fe3876157464f75, 0x40013709541393bd, 0x3feb3ac745bfb132, 0x4006c408baecd236, 0x3ff1990981c10043, 0x3fde69da79956e03], draws: 0xc70cb59f76ae64a, functions: 0x4f1a5092964e4af2),
 		"Pearson6": Pin(first: [0x3ff1a664a928d2fd, 0x4012f96496fb49a4, 0x3ffb7cc7b61f3c2d, 0x4018cc02cf1623d4, 0x4002aebe9f39afb9, 0x3fe8269d157be7d8], draws: 0xcefec2f30219b980, functions: 0x44a21e2a4249208),
 		"BetaGeneralised": Pin(first: [0x4000b6367118334a, 0x4018e4d9b2349cc4, 0x400ab9ddd6e93706, 0x401b4bd7babeccce, 0x40110beebb2639d8, 0x3ff2e2c16e3aed46], draws: 0xf5ea08adcb325752, functions: 0x383dd9c91bfd92e3),
 		"BetaSubjective": Pin(first: [0x40041ae413b4604a, 0x401c095b6501c808, 0x400fb5fe7cca459c, 0x401e3bd78a53dcf6, 0x4013f8a2752488aa, 0x3ff70b04fa0b833c], draws: 0xe54120a32096a007, functions: 0xfe410005a412ae4e)

@@ -87,16 +87,86 @@ public func inverseRegularizedLowerIncompleteGamma<T: Real>(p: T, a: T) throws -
 			message: "Shape parameter must be positive",
 			value: "\(a)", expectedRange: "(0, ∞)")
 	}
+	return try inverseIncompleteGammaRoot(lower: p, a: a)
+}
 
+/// The inverse of the regularized *upper* incomplete gamma function: solves `Q(a, x) = q` for `x`.
+///
+/// The same root as ``inverseRegularizedLowerIncompleteGamma(p:a:)`` at `p = 1 - q`, for a caller that holds the
+/// upper-tail probability. Forming `1 - q` is the mistake this entry point exists to avoid: for `q` below
+/// `T.ulpOfOne / 2` it is exactly one (the lower inverse then throws), and above that it keeps only
+/// `epsilon / q` of the answer. The iteration already runs on `Q` whenever `q` is under one half, so this passes `q`
+/// to it unchanged.
+///
+/// Pearson V is the case: `F(x) = Q(α, β/x)`, so its quantile at probability `p` is `β / Q⁻¹(p, α)`.
+///
+/// - Parameters:
+///   - q: The upper-tail probability, in the open interval (0, 1).
+///   - a: The shape parameter. Must be positive.
+/// - Returns: The `x` for which `Q(a, x) == q`.
+/// - Throws: `BusinessMathError.invalidInput` if `q` is outside (0, 1) or `a` is not positive;
+///   `BusinessMathError.calculationFailed` if the iteration does not converge within its cap.
+///
+/// ## See Also
+/// - ``inverseRegularizedLowerIncompleteGamma(p:a:)``
+/// - ``regularizedUpperIncompleteGamma(a:x:)``
+public func inverseRegularizedUpperIncompleteGamma<T: Real>(q: T, a: T) throws -> T {
+	guard !q.isNaN, q > T.zero, q < T(1) else {
+		throw BusinessMathError.invalidInput(
+			message: "Probability must lie in the open interval (0, 1)",
+			value: "\(q)", expectedRange: "(0, 1)")
+	}
+	guard !a.isNaN, a.isFinite, a > T.zero else {
+		throw BusinessMathError.invalidInput(
+			message: "Shape parameter must be positive",
+			value: "\(a)", expectedRange: "(0, ∞)")
+	}
+	return try inverseIncompleteGammaRoot(upper: q, a: a)
+}
+
+/// `scale / Q⁻¹(q, a)`: the quantile of a variate whose distribution function is `Q(a, scale / x)` (Pearson V).
+///
+/// A root that is zero (the true root is below the smallest number the type holds) gives infinity, as the answer
+/// `scale / 0` is beyond the type's range.
+///
+/// - Throws: As ``inverseRegularizedUpperIncompleteGamma(q:a:)``.
+@usableFromInline
+internal func scaledReciprocalInverseUpperGammaQuantile<T: Real>(q: T, shape: T, scale: T) throws -> T {
+	let root: T = try inverseRegularizedUpperIncompleteGamma(q: q, a: shape)
+	guard root > T.zero else { return T.infinity }
+	return scale / root
+}
+
+/// The root of `P(a, x) = p`, `p` in (0, 1), `a` positive and finite (checked by the caller).
+internal func inverseIncompleteGammaRoot<T: Real>(lower p: T, a: T) throws -> T {
 	// Above the median, iterate on Q(a, x) = 1 − p rather than P(a, x) = p. The two
 	// are the same equation, but the residual `P(a, x) − p` subtracts two numbers that
 	// are both within 1e-10 of 1, which leaves roughly six significant digits of a
 	// quantity Q computes in full. The tail is where a risk model reads a quantile, so
 	// this is not a corner case.
 	let median: T = T(1) / T(2)
-	let useUpperTail = p > median
-	let target: T = useUpperTail ? T(1) - p : p
+	if p > median {
+		let complement: T = T(1) - p
+		return try inverseIncompleteGammaRoot(target: complement, useUpperTail: true, a: a)
+	}
+	return try inverseIncompleteGammaRoot(target: p, useUpperTail: false, a: a)
+}
 
+/// The root of `Q(a, x) = q`, `q` in (0, 1), `a` positive and finite (checked by the caller).
+internal func inverseIncompleteGammaRoot<T: Real>(upper q: T, a: T) throws -> T {
+	// The same split as the lower entry: the tail under one half is iterated on directly, and only the other half
+	// forms a complement (`1 - q` is then exact in binary, and at most one rounding in decimal).
+	let median: T = T(1) / T(2)
+	if q < median {
+		return try inverseIncompleteGammaRoot(target: q, useUpperTail: true, a: a)
+	}
+	let complement: T = T(1) - q
+	return try inverseIncompleteGammaRoot(target: complement, useUpperTail: false, a: a)
+}
+
+/// The iteration, on whichever tail `target` belongs to (`P(a, x) = target`, or `Q(a, x) = target` when
+/// `useUpperTail`); `target` is at most one half.
+private func inverseIncompleteGammaRoot<T: Real>(target: T, useUpperTail: Bool, a: T) throws -> T {
 	// The bracket. `P(a, 0) = 0` for every shape, so zero is a lower bound without
 	// any search; the residual there is `-target`, which is negative by construction.
 	// The upper end starts at the distribution's mean — `a`, for unit scale — and
@@ -119,7 +189,7 @@ public func inverseRegularizedLowerIncompleteGamma<T: Real>(p: T, a: T) throws -
 	guard bracketFound else {
 		throw BusinessMathError.calculationFailed(
 			operation: "inverseRegularizedLowerIncompleteGamma",
-			reason: "No upper bracket found for p = \(p), a = \(a) after \(doublingLimit) doublings",
+			reason: "No upper bracket found for the \(useUpperTail ? "upper" : "lower") tail probability \(target), a = \(a) after \(doublingLimit) doublings",
 			suggestions: ["Check that p and a are finite and not extreme"]
 		)
 	}
@@ -209,7 +279,7 @@ public func inverseRegularizedLowerIncompleteGamma<T: Real>(p: T, a: T) throws -
 	guard bracketClosed else {
 		throw BusinessMathError.calculationFailed(
 			operation: "inverseRegularizedLowerIncompleteGamma",
-			reason: "No convergence within \(iterationLimit) iterations for p = \(p), a = \(a); the last estimate was \(x)",
+			reason: "No convergence within \(iterationLimit) iterations for the \(useUpperTail ? "upper" : "lower") tail probability \(target), a = \(a); the last estimate was \(x)",
 			suggestions: [
 				"Check that p and a are finite and not extreme",
 				"The forward function may be too inaccurate here to resolve the root"
