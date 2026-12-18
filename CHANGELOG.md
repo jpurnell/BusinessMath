@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### [Unreleased]
 
+**Added: `DiscreteDistribution.quantileValue(_:) -> T`**, the value an outcome at probability `p` stands for. The protocol extension supplies `T(quantile(p))` (right for the count distributions and `DistributionCumulativeDiscrete`); `DistributionDiscrete` and `DistributionDiscreteUniform` override it as `values[quantile(p)]`, because their `quantile`, `pmf` and `cdf` are by design positions in `values`. Those three are unchanged, as are seeded `next(using:)` draws.
+
+**Fixed: Latin hypercube and Sobol sampling of a `DistributionDiscrete` or `DistributionDiscreteUniform` input returned positions, not values** (a table of `[10, 20, 30, 40]` was sampled as 0, 1, 2, 3). `SimulationInput` now inverts through `quantileValue`. The quasi-random sampling guide (4.6) says so. A custom `DiscreteDistribution` whose `quantile` is a position keeps the old behaviour until it overrides `quantileValue`.
+
 **Fixed (distribution families, `Double` and `RealDecimal128`): the shared inverses, the bounded metalog and the moment-fit residuals.** Details and figures are in `project/plans/DECIMAL_READINESS.md` ("Fixes of 2026-12-16, fourth set").
 - `DistributionPearson5.quantile` no longer forms `1 - p`: it inverts the upper incomplete gamma at `p`. New public `inverseRegularizedUpperIncompleteGamma(q:a:)`.
 - `inverseRegularizedIncompleteBeta` carries the root and its complement, so Student t quantiles keep their digits at small real degrees of freedom and are finite where the true t is 1e161 to 1e235. **Behaviour change:** a failed inversion in `DistributionStudentT.quantile` is NaN, not plus or minus infinity.

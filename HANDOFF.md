@@ -2,6 +2,10 @@
 
 The previous handoff (2026-12-08 morning, the decimal-readiness merge and branch cleanup) is in git history at `43a85907`.
 
+## `quantileValue` (2026-12-17, branch `feat/quantile-value`)
+
+**Done:** `DiscreteDistribution.quantileValue(_:)` (default `T(quantile(p))`; table types return `values[quantile(p)]`) and the `SimulationInput` fix: its quasi-random closure was `Double(quantile(p))`, so Latin hypercube and Sobol runs over a value table sampled 0..n-1. `DiscreteQuantileValueTests` covers it, including the run-level check that the observed set equals the table. The NaN fallback in `DistributionDiscrete.quantileValue` is an unreachable guard (the initialiser excludes empty `values`); the owner accepted it. **Left open:** `CompoundLossModel` reads `frequency.quantile(u)` as a count (right for the count types, a position for a table-type frequency); the `Int.max` sentinel for uncountable negative binomial and logarithmic quantiles awaits the throwing `quantile` design (`DiscreteQuantileError`).
+
 ## Fourth set of sweep fixes (2026-12-16, branch `fix/conformance-batch-2`)
 
 **Done:** shared inverses (Pearson V upper-tail gamma inverse; beta inverse carrying root and complement; Student t from odds; chi-squared and gamma below the smallest `Double` return the correctly rounded value), Student t pdf/cdf where `t*t` overflows, the bounded Metalog cdf, and the moment-fit residuals (analytic Jacobian, ln(1/delta) quadrature). Commits `d62e9bdd` to `7278cf34`, from three Sonnet agents' clones; measured figures in DECIMAL_READINESS "fourth set". **Open:** `DistributionT`/`tCDF` pdf/cdf at huge `|t|` unchecked; Metalog modes search still forms `1 - p`; decimal moment fits near the lognormal line are slow in debug; Myerson near its bounded end; the discrete quantile API (`Int.max` sentinel for uncountable negative binomial and logarithmic quantiles) awaits the owner's decision on a total `quantileValue` plus a throwing `quantile`. **3.0.0 is not tagged.**

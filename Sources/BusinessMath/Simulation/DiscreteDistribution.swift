@@ -39,6 +39,15 @@ import Numerics
 /// - ``pmf(_:)``
 /// - ``cdf(_:)``
 /// - ``quantile(_:)``
+/// - ``quantileValue(_:)``
+///
+/// ## Position, count or value
+///
+/// ``quantile(_:)`` returns an `Int`, which is a *count* for Poisson and its relatives
+/// and a *position in a table* for ``DistributionDiscrete`` and
+/// ``DistributionDiscreteUniform``. ``quantileValue(_:)`` is the same inversion stated
+/// as a value of `T`, and is what anything that wants the sampled number (quasi-random
+/// sampling, ``SimulationInput``) must use.
 public protocol DiscreteDistribution<T>: SeedableDistribution {
 
 	/// The probability mass at `k`: P(X = k).
@@ -59,9 +68,31 @@ public protocol DiscreteDistribution<T>: SeedableDistribution {
 	/// - Parameter p: A probability in the open interval (0, 1).
 	/// - Returns: The corresponding outcome.
 	func quantile(_ p: T) -> Int
+
+	/// The value the outcome at probability `p` stands for.
+	///
+	/// For the count distributions this is the count itself; for the table types
+	/// (``DistributionDiscrete``, ``DistributionDiscreteUniform``), where
+	/// ``quantile(_:)`` is a *position* in `values`, it is `values[quantile(p)]`.
+	/// Total (defined for every `p`) and monotone non-decreasing in `p`. Quasi-random
+	/// sampling inverts through this, not through ``quantile(_:)``.
+	///
+	/// - Parameter p: A probability. At or below zero gives the smallest outcome; at or
+	///   above one, the largest.
+	/// - Returns: The outcome as a value of `T`.
+	func quantileValue(_ p: T) -> T
 }
 
 extension DiscreteDistribution {
+
+	/// The count at probability `p`, converted to `T`.
+	///
+	/// The default for distributions whose outcome *is* the count returned by
+	/// ``quantile(_:)``. Table types override it, because there ``quantile(_:)`` is a
+	/// position.
+	public func quantileValue(_ p: T) -> T {
+		T(quantile(p))
+	}
 
 	/// Draws by inverting the CDF at a uniform from the open interval (0, 1).
 	///
@@ -72,8 +103,7 @@ extension DiscreteDistribution {
 	/// - Returns: The drawn outcome, as an exactly-representable integral value.
 	public func next<G: RandomNumberGenerator>(using generator: inout G) -> T {
 		let uniform = Double.openUnitRandom(using: &generator)
-		let outcome = quantile(realValue(of: uniform))
-		return T(outcome)
+		return quantileValue(realValue(of: uniform))
 	}
 
 	/// Draws from the system random source.
@@ -82,7 +112,6 @@ extension DiscreteDistribution {
 	/// same law as `next(using:)` and differs only in where the randomness comes
 	/// from; prefer the seeded form anywhere the result has to be reproducible.
 	public func next() -> T {
-		let outcome = quantile(realValue(of: Double.openUnitRandom()))
-		return T(outcome)
+		return quantileValue(realValue(of: Double.openUnitRandom()))
 	}
 }
