@@ -263,7 +263,9 @@ struct SubnormalArgumentTests {
 		let worst = try Self.worst(precision: "decimal", floor: try #require(D("1e-6000"))) { D($0) }
 		#expect(worst.count >= 14, "\(worst.count) family functions")
 		for (key, entry) in worst.sorted(by: { $0.key < $1.key }) {
-			let ceiling: D = try #require(D(Self.decimalCeilings[key] ?? "1e-33"))
+			// A key with no entry measured 0 against the oracle and is held to 1e-33, three digits under the type's epsilon.
+			let text: String = Self.decimalCeilings[key] ?? "1e-33"
+			let ceiling: D = try #require(D(text))
 			#expect(entry.error <= ceiling, "\(key): worst \(entry.error); \(entry.note)")
 		}
 	}
