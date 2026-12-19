@@ -347,7 +347,9 @@ extension DistributionChiSquared: ContinuousDistribution {
 		guard degreesOfFreedom > 0 else { return T.nan }
 		guard x >= 0 else { return 0 }
 		let shape: T = degreesOfFreedom / 2
-		return regularizedLowerIncompleteGamma(a: shape, x: x / 2)
+		let half: T = T(1) / T(2)
+		let scaled: T = x / 2
+		return regularizedLowerIncompleteGamma(a: shape, x: x, scaled: scaled, inverseScale: half)
 	}
 
 	/// The value at which the CDF equals `p`: 2·P⁻¹(p, ν/2).

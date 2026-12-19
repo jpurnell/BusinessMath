@@ -95,6 +95,48 @@ func regularizedLowerIncompleteGamma<T: Real>(a: T, x: T, iterationLimit: Int?) 
 	return T(1) - upper
 }
 
+/// P(a, y) for `y = x * inverseScale`, with `y` supplied by the caller and the product kept for the case where `y` is not exact.
+///
+/// A cumulative distribution function of a scaled gamma (a gamma, an Erlang, a chi-squared) evaluates `P(a, x / θ)`. Once
+/// `y = x / θ` is smaller than the smallest normal number it has fewer than 53 significant bits: `y` is *rounded*, to a
+/// subnormal or to zero, and `P` inherits the error as `a` times the relative rounding of `y`. The case that found it:
+/// chi-squared with 0.0592 degrees of freedom at `x` = 77 units of 2^-1074 (3.8e-322) gave 2.99864e-10 for 2.99980e-10, a
+/// relative error of 3.9e-4, and at `x` = one unit `x / 2` rounded to zero and the answer was 0 for 0.0242.
+///
+/// Below the smallest normal number the series has one term that matters:
+/// `P(a, y) = y^a e^(-y) / Γ(a + 1) · (1 + y / (a + 1) + …)`, and `e^(-y)` and the sum's later terms differ from one by
+/// at most `y`, under `T.leastNormalMagnitude` and so far below `T.ulpOfOne` (2.2e-308 against 2.2e-16 in `Double`, 1e-6143
+/// against 1e-34 in `RealDecimal128`) that they are dropped without changing the answer in its last place. The power is then
+/// formed from `x` and `inverseScale` separately, `x^a · (inverseScale^a / Γ(a + 1))`, so no rounded `y` enters.
+///
+/// - Parameters:
+///   - a: The shape; positive and finite.
+///   - x: The argument before scaling.
+///   - scaled: `x` scaled the way the caller has always scaled it (`x / 2`, `x / scale`, `x * inverseScale`), used unchanged
+///     whenever it is a normal number, so the answer there is bit-identical to calling ``regularizedLowerIncompleteGamma(a:x:)``.
+///   - inverseScale: The factor that takes `x` to `scaled`.
+/// - Returns: P(a, scaled), or `nan` where ``regularizedLowerIncompleteGamma(a:x:)`` would answer `nan`.
+@usableFromInline
+func regularizedLowerIncompleteGamma<T: Real>(a: T, x: T, scaled: T, inverseScale: T) -> T {
+	guard a > T.zero, a.isFinite, x > T.zero, x.isFinite, inverseScale > T.zero, inverseScale.isFinite else {
+		return regularizedLowerIncompleteGamma(a: a, x: scaled)
+	}
+	guard scaled < T.leastNormalMagnitude else { return regularizedLowerIncompleteGamma(a: a, x: scaled) }
+	let power: T = T.pow(x, a)
+	let logRate: T = T.log(inverseScale)
+	let logGammaTerm: T = T.logGamma(a + T(1))
+	let exponent: T = a * logRate - logGammaTerm
+	let factor: T = T.exp(exponent)
+	let product: T = power * factor
+	if power > T.zero, factor > T.zero, product.isFinite { return product }
+	// The power or the factor left the range of `T` although their product need not have (a large shape with a small
+	// argument): the same value from one exponential of the summed logarithms.
+	let logX: T = T.log(x)
+	let logArgument: T = logX + logRate
+	let logValue: T = a * logArgument - logGammaTerm
+	return T.exp(logValue)
+}
+
 /// The regularized **upper** incomplete gamma function, Q(a, x) = 1 − P(a, x).
 ///
 /// This is the survival function of a unit-scale gamma: the probability of exceeding
@@ -178,6 +220,15 @@ private func gammaSeries<T: Real>(a: T, x: T, maxIterations: Int) -> T? {
 private func gammaContinuedFraction<T: Real>(a: T, x: T, maxIterations: Int) -> T? {
 	let epsilon: T = T.ulpOfOne
 	let tiny: T = T.ulpOfOne * T.ulpOfOne
+
+	// The prefix `x^a e^(-x) / Γ(a)` multiplies a fraction `h` that is at most one for `x ≥ a + 1`. Below the smallest
+	// subnormal number (the normal minimum times two epsilons) the product is zero whatever `h` is, and the fraction need
+	// not be iterated: for `x` above half of `T.greatestFiniteMagnitude` its first term `1/(x + 1 - a)` is itself subnormal,
+	// so the recurrence loses its digits, does not reach `epsilon` and the answer was `nan` where the tail is 0.
+	let smallestExponent: T = T.log(T.leastNormalMagnitude) + 2 * T.log(epsilon)
+	let earlyPower: T = a * T.log(x)
+	let earlyPrefix: T = earlyPower - x - T.logGamma(a)
+	if earlyPrefix < smallestExponent { return T.zero }
 
 	var b: T = x + T(1) - a
 	var c: T = T(1) / tiny

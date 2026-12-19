@@ -82,12 +82,15 @@ public struct DistributionBurr12<T: Real & Sendable>: ContinuousDistribution, Se
 		guard x.isFinite else { return 0 }
 		guard scale > 0, shape1 > 0, shape2 > 0 else { return T.nan }
 		guard x > location else { return 0 }
-		let z: T = (x - location) * inverseScale
-		guard z > 0 else { return 0 }
-		let raised: T = T.pow(z, shape1)
+		let distance: T = x - location
+		let z: T = distance * inverseScale
+		// `z` is a rounded product once it is below the smallest normal number: its logarithm is taken from the factors.
+		let logZ: T = logOfScaledProduct(distance, inverseScale, product: z)
+		guard logZ.isFinite else { return 0 }
+		let raised: T = powerOfScaledProduct(z, logBase: logZ, exponent: shape1)
 		let scaleProduct: T = shape1 * shape2 * inverseScale
 		let logScale: T = T.log(scaleProduct)
-		let shapeTerm: T = (shape1 - 1) * T.log(z)
+		let shapeTerm: T = (shape1 - 1) * logZ
 		let afterShape: T = logScale + shapeTerm
 		let tailTerm: T = (shape2 + 1) * T.log(onePlus: raised)
 		let logDensity: T = afterShape - tailTerm
@@ -99,8 +102,10 @@ public struct DistributionBurr12<T: Real & Sendable>: ContinuousDistribution, Se
 	public func cdf(_ x: T) -> T {
 		guard !x.isNaN else { return T.nan } // NaN in, NaN out — no point on the line, so no probability. ``ContinuousDistribution/cdf(_:)``
 		guard x > location else { return 0 }
-		let standardised: T = (x - location) * inverseScale
-		let raised: T = T.pow(standardised, shape1)
+		let distance: T = x - location
+		let standardised: T = distance * inverseScale
+		let logStandardised: T = logOfScaledProduct(distance, inverseScale, product: standardised)
+		let raised: T = powerOfScaledProduct(standardised, logBase: logStandardised, exponent: shape1)
 		// `1 - (1 + r)^(-d)` as `-expm1(-d log1p(r))`: near the lower end the power is within rounding of one.
 		let logBase: T = T.log(onePlus: raised)
 		let exponent: T = -shape2 * logBase
@@ -213,12 +218,14 @@ public struct DistributionDagum<T: Real & Sendable>: ContinuousDistribution, Sen
 		guard x.isFinite else { return 0 }
 		guard scale > 0, shape1 > 0, shape2 > 0 else { return T.nan }
 		guard x > location else { return 0 }
-		let z: T = (x - location) * inverseScale
-		guard z > 0 else { return 0 }
-		let raised: T = T.pow(z, -shape1)
+		let distance: T = x - location
+		let z: T = distance * inverseScale
+		let logZ: T = logOfScaledProduct(distance, inverseScale, product: z)
+		guard logZ.isFinite else { return 0 }
+		let raised: T = powerOfScaledProduct(z, logBase: logZ, exponent: -shape1)
 		let scaleProduct: T = shape1 * shape2 * inverseScale
 		let logScale: T = T.log(scaleProduct)
-		let shapeTerm: T = (shape1 + 1) * T.log(z)
+		let shapeTerm: T = (shape1 + 1) * logZ
 		let afterShape: T = logScale - shapeTerm
 		let tailTerm: T = (shape2 + 1) * T.log(onePlus: raised)
 		let logDensity: T = afterShape - tailTerm
@@ -230,8 +237,10 @@ public struct DistributionDagum<T: Real & Sendable>: ContinuousDistribution, Sen
 	public func cdf(_ x: T) -> T {
 		guard !x.isNaN else { return T.nan } // NaN in, NaN out — no point on the line, so no probability. ``ContinuousDistribution/cdf(_:)``
 		guard x > location else { return 0 }
-		let standardised: T = (x - location) * inverseScale
-		let raised: T = T.pow(standardised, -shape1)
+		let distance: T = x - location
+		let standardised: T = distance * inverseScale
+		let logStandardised: T = logOfScaledProduct(distance, inverseScale, product: standardised)
+		let raised: T = powerOfScaledProduct(standardised, logBase: logStandardised, exponent: -shape1)
 		let base: T = 1 + raised
 		return T.pow(base, -shape2)
 	}

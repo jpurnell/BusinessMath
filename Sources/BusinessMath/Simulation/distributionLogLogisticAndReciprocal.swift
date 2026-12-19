@@ -73,15 +73,18 @@ public struct DistributionLogLogistic<T: Real & Sendable>: ContinuousDistributio
 		guard x.isFinite else { return 0 }
 		guard scale > 0, shape > 0 else { return T.nan }
 		guard x > location else { return 0 }
-		let z: T = (x - location) * inverseScale
-		guard z > 0 else {
+		let distance: T = x - location
+		let z: T = distance * inverseScale
+		// `z` is a rounded product once it is below the smallest normal number: its logarithm is taken from the factors.
+		let logZ: T = logOfScaledProduct(distance, inverseScale, product: z)
+		guard logZ.isFinite else {
 			if shape > 1 { return 0 }
 			return shape.isEqual(to: 1) ? inverseScale : T.infinity
 		}
 		let logScale: T = T.log(shape * inverseScale)
-		let shapeTerm: T = (shape - 1) * T.log(z)
+		let shapeTerm: T = (shape - 1) * logZ
 		let afterShape: T = logScale + shapeTerm
-		let raised: T = T.pow(z, shape)
+		let raised: T = powerOfScaledProduct(z, logBase: logZ, exponent: shape)
 		let tailTerm: T = 2 * T.log(onePlus: raised)
 		let logDensity: T = afterShape - tailTerm
 		return T.exp(logDensity)
@@ -92,8 +95,10 @@ public struct DistributionLogLogistic<T: Real & Sendable>: ContinuousDistributio
 	public func cdf(_ x: T) -> T {
 		guard !x.isNaN else { return T.nan } // NaN in, NaN out — no point on the line, so no probability. ``ContinuousDistribution/cdf(_:)``
 		guard x > location else { return 0 }
-		let standardised: T = (x - location) * inverseScale
-		let raised: T = T.pow(standardised, -shape)
+		let distance: T = x - location
+		let standardised: T = distance * inverseScale
+		let logStandardised: T = logOfScaledProduct(distance, inverseScale, product: standardised)
+		let raised: T = powerOfScaledProduct(standardised, logBase: logStandardised, exponent: -shape)
 		let denominator: T = 1 + raised
 		return 1 / denominator
 	}

@@ -88,7 +88,13 @@ public struct DistributionInverseGaussian<T: Real & Sendable>: ContinuousDistrib
 		let twiceMu: T = 2 * mu
 		let scaledMu: T = twiceMu * mu
 		let denominator: T = scaledMu * x
-		let exponentTerm: T = numerator / denominator
+		let direct: T = numerator / denominator
+		// Both the numerator and the denominator overflow for `x` near the largest finite number (`inf / inf = nan`); the same
+		// term, `λ/(2μ²) · (x - μ) · ((x - μ)/x)`, is finite there.
+		let ratioToX: T = displacement / x
+		let rate: T = lambda / scaledMu
+		let spread: T = displacement * ratioToX
+		let exponentTerm: T = direct.isNaN ? rate * spread : direct
 		let logDensity: T = afterPower - exponentTerm
 		return T.exp(logDensity)
 	}
