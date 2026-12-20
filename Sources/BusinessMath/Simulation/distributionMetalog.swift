@@ -615,7 +615,8 @@ public struct DistributionMetalog<T: Real & Sendable>: ContinuousDistribution, S
 			// positive `z` saturates at `upper` instead of overflowing to a NaN.
 			let weight: T = 1 / (1 + T.exp(-z))
 			let range: T = upper - lower
-			return lower + range * weight
+			let point: T = lower + range * weight
+			return point > upper ? upper : point // the sum can round past `upper`; a point of a bounded metalog is inside its bounds
 		}
 	}
 

@@ -181,8 +181,11 @@ def inverse_gaussian(p):
 def johnson_sb(p):
     g, d, lo, hi = p
     w = hi - lo
-    return (lambda x: d / (w * ((x - lo) / w) * (1 - (x - lo) / w)) * small_phi(g + d * mp.log(((x - lo) / w) / (1 - (x - lo) / w))),
-            lambda x: phi(g + d * mp.log(((x - lo) / w) / (1 - (x - lo) / w))),
+    # Outside the support (an argument a library quantile can round onto the wrong side of a bound) the log below takes a negative
+    # number and returns a complex value: there is no density, and the distribution function is 0 below and 1 above.
+    return (lambda x: mpf(0) if x < lo or x > hi
+            else d / (w * ((x - lo) / w) * (1 - (x - lo) / w)) * small_phi(g + d * mp.log(((x - lo) / w) / (1 - (x - lo) / w))),
+            lambda x: mpf(0) if x < lo else (mpf(1) if x > hi else phi(g + d * mp.log(((x - lo) / w) / (1 - (x - lo) / w)))),
             lambda q: lo + w / (1 + mp.exp(-(mp.sqrt(2) * mp.erfinv(2 * q - 1) - g) / d)))
 
 
@@ -242,7 +245,8 @@ def beta_generalised(p):
     a, b, lo, hi = p
     w = hi - lo
     cdf = lambda x: beta_cdf(a, b, (x - lo) / w)
-    return (lambda x: ((x - lo) / w) ** (a - 1) * (1 - (x - lo) / w) ** (b - 1) / (mp.beta(a, b) * w),
+    return (lambda x: mpf(0) if x < lo or x > hi
+            else ((x - lo) / w) ** (a - 1) * (1 - (x - lo) / w) ** (b - 1) / (mp.beta(a, b) * w),
             cdf,
             lambda q: lo + w * bisect_quantile(lambda t: beta_cdf(a, b, t), q, mpf(0), mpf(1)))
 
