@@ -233,6 +233,10 @@ extension DistributionT: ContinuousDistribution {
 	@inlinable
 	public func quantile(_ p: T) -> T {
 		guard !p.isNaN else { return T.nan } // NaN in, NaN out — no probability, so no value. ``ContinuousDistribution/quantile(_:)``
+		// The two ends of the support, the whole line, are answered here: `tQuantile` is defined on the open interval and throws at
+		// them, which `totalizedResult` turned into `nan`. A `p` outside [0, 1] still reaches it and still answers `nan`.
+		if p.isZero { return -T.infinity }
+		if p.isEqual(to: 1) { return T.infinity }
 		return totalizedResult { try tQuantile(p: p, df: degreesOfFreedom) }
 	}
 

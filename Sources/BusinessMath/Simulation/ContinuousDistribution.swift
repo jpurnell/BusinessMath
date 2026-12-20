@@ -145,9 +145,17 @@ public protocol ContinuousDistribution<T>: SeedableDistribution {
 	/// The sampling path is unaffected: `next(using:)` draws from
 	/// `openUnitRandom(using:)`, which is strictly inside (0, 1) and never NaN.
 	///
-	/// - Parameter p: A probability in the **open** interval (0, 1). The endpoints
-	///   are excluded because they are infinite for any unbounded support, and a
-	///   caller that needs a bound should read the support directly.
+	/// ## The two endpoints
+	///
+	/// `quantile(0)` is the lower end of the support and `quantile(1)` the upper end, or `-infinity` / `+infinity` where the
+	/// support is unbounded on that side. ``quantileResult(_:)`` answers `.value(bound)` for a finite end and
+	/// `.overflow(sign:)` for an infinite one: the true quantile is infinite, so no representable `x` has `cdf(x) >= p`.
+	/// `QuantileEndpointTests` checks all of this for every conformer, in `Double` and in `RealDecimal128`, against supports
+	/// written from each distribution's definition. ``DistributionGamma``, ``DistributionChiSquared``, ``DistributionF`` and
+	/// ``DistributionT`` answered `nan` at both ends until the sweep that added that test.
+	///
+	/// - Parameter p: A probability in `[0, 1]`. The endpoints are the ends of the support (infinite for an unbounded one); a
+	///   `p` outside the interval is not a probability and answers `nan` where the family's solver refuses it.
 	/// - Returns: The `x` for which `cdf(x) == p`, or `nan` if `p` is `nan`.
 	func quantile(_ p: T) -> T
 

@@ -376,6 +376,10 @@ extension DistributionGamma: ContinuousDistribution {
 	internal func unsaturatedQuantile(_ p: T) -> T {
 		guard !p.isNaN else { return T.nan } // NaN in, NaN out — no probability, so no value. ``ContinuousDistribution/quantile(_:)``
 		guard rate > 0 else { return T.nan }
+		// The two ends of the support are answered here: the root-finder is defined on the open interval and refuses them with a
+		// throw, which `totalizedResult` turns into `nan`. A `p` outside [0, 1] still reaches it and still answers `nan`.
+		if p.isZero { return 0 }
+		if p.isEqual(to: 1) { return T.infinity }
 		return totalizedResult { try gammaQuantile(p: p, shape: shape, scale: scale) }
 	}
 
