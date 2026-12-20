@@ -363,6 +363,18 @@ extension DistributionBeta: ContinuousDistribution {
 	/// (this returned `nan` there, with no value to give where the support has an end).
 	@_specialize(exported: true, where T == Double)
 	public func quantile(_ p: T) -> T {
+		return quantileResult(p).saturated
+	}
+
+	/// The quantile with the range of `T` made explicit: ``QuantileResult/overflow(sign:)`` where the true value is beyond
+	/// the range, ``QuantileResult/underflow`` where it is positive and rounds to zero, a value otherwise.
+	/// See ``ContinuousDistribution/quantileResult(_:)``.
+	public func quantileResult(_ p: T) -> QuantileResult<T> {
+		return QuantileResult.classify(unsaturatedQuantile(p), p: p, lowerBound: T.zero)
+	}
+
+	/// The quantile as computed, before an underflow is raised from zero to the smallest positive number.
+	internal func unsaturatedQuantile(_ p: T) -> T {
 		guard !p.isNaN else { return T.nan } // NaN in, NaN out — no probability, so no value. ``ContinuousDistribution/quantile(_:)``
 		guard p > 0 else { return 0 }
 		guard p < 1 else { return 1 }
