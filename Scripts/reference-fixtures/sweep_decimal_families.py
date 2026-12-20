@@ -163,6 +163,27 @@ verify_fast_beta()
 gen.beta_cdf = fast_beta_cdf
 
 
+def verify_outside_support():
+    """The bounded oracles answer outside their support, at the exact values of the distribution: no density, a distribution
+    function of 0 below the lower bound and 1 above the upper. A library quantile that rounds one unit past a bound (see
+    `triage_sweep_anomalies.py`) is an argument outside the support, and the oracle used to take the logarithm of a negative
+    number there: a complex density (so the case was reported as having no trustworthy oracle value) and, for the Johnson SB
+    distribution function, `TypeError: '<' not supported between instances of 'mpc' and 'int'` from `mpmath.ncdf`. Raises if any
+    of the three bounded oracles does not answer; run every time the script starts, as `verify_fast_beta` is."""
+    mp.dps = DPS
+    lo, hi = mpf("-2"), mpf("3")
+    above, below = hi + mpf(2) ** -50, lo - mpf(2) ** -50
+    bounded = {
+        "JohnsonSB": gen.johnson_sb((mpf("0.5"), mpf("1.2"), lo, hi)),
+        "BetaGeneralised": gen.beta_generalised((mpf("0.6"), mpf("1.7"), lo, hi)),
+        "Kumaraswamy": new_oracle("Kumaraswamy", {"shape1": mpf("0.6"), "shape2": mpf("1.7"), "min": lo, "max": hi}),
+    }
+    for family, functions in bounded.items():
+        pdf, cdf = (functions.pdf, functions.cdf) if isinstance(functions, Oracle) else functions[:2]
+        if (pdf(above), pdf(below), cdf(above), cdf(below)) != (0, 0, 1, 0):
+            raise RuntimeError(f"the {family} oracle does not answer outside its support")
+
+
 UNVERIFIED = 0
 """Quantiles accepted from a closed form whose residual could not be resolved (see `continuous_quantile`)."""
 
@@ -376,8 +397,8 @@ def new_oracle(family, s):
     if family == "Kumaraswamy":
         a, b, lo, hi = s["shape1"], s["shape2"], s["min"], s["max"]
         w = hi - lo
-        return Oracle(lambda x: a * b * ((x - lo) / w) ** (a - 1) * (1 - ((x - lo) / w) ** a) ** (b - 1) / w,
-                      lambda x: 1 - (1 - ((x - lo) / w) ** a) ** b,
+        return Oracle(lambda x: mpf(0) if x < lo or x > hi else a * b * ((x - lo) / w) ** (a - 1) * (1 - ((x - lo) / w) ** a) ** (b - 1) / w,
+                      lambda x: mpf(0) if x < lo else (mpf(1) if x > hi else 1 - (1 - ((x - lo) / w) ** a) ** b),
                       lambda p: lo + w * (1 - (1 - p) ** (1 / b)) ** (1 / a))
     if family == "DoubleTriangular":
         lo, likely, hi, p0 = s["min"], s["likely"], s["max"], s["p"]
@@ -655,9 +676,28 @@ def exact_for(kind, function, family, raw, tokens, oracle, in_double, p):
     if function == "cdf":
         return oracle.cdf(x)
     got = None
-    if tokens[4] not in ("ERROR", "INF", "NOARG"):
+    if tokens[4] not in ("ERROR", "INF", "-INF", "NOARG"):
         got = int(tokens[4]) if discrete else NUMBER(tokens[4])
     return discrete_quantile(oracle, p, got) if discrete else continuous_quantile(oracle, p, got)
+
+
+def support_of(family, raw):
+    """`(lower, upper)` of a family's support where it has a bound (`mpmath.inf` for a side with none), else None."""
+    if family == "Beta":
+        return mpf(0), mpf(1)
+    if family in ("JohnsonSB", "Kumaraswamy", "BetaGeneralised", "BetaSubjective", "Pert", "Uniform", "DoubleTriangular",
+                  "Histogram", "Reciprocal"):
+        return NUMBER(raw["min"]), NUMBER(raw["max"])
+    if family in ("General", "Cumul"):
+        return NUMBER(raw["lower"]), NUMBER(raw["upper"])
+    if family == "Triangular":
+        return NUMBER(raw["low"]), NUMBER(raw["high"])
+    if family == "Metalog":
+        kind, *numerals = raw["boundedness"].split(":")
+        bounds = [NUMBER(t) for t in numerals]
+        return {"unbounded": (-mpmath.inf, mpmath.inf), "below": (bounds[0] if bounds else None, mpmath.inf),
+                "above": (-mpmath.inf, bounds[0] if bounds else None), "bounded": tuple(bounds)}[kind]
+    return None
 
 
 def process_family(binary, family, in_double, per_region, kind):
@@ -685,6 +725,13 @@ def process_family(binary, family, in_double, per_region, kind):
         p = None
         if tokens[0] not in ("INIT_FAILED", "SKIP", "REFUSED"):
             p = NUMBER(tokens[0])
+        if kind == "continuous" and raw and tokens[4] not in ("INIT_FAILED", "SKIP", "REFUSED", "NOARG", "ERROR", "INF", "-INF"):
+            bounds = support_of(family, raw)
+            argument = NUMBER(tokens[4])
+            if bounds is not None and not bounds[0] <= argument <= bounds[1]:
+                # The quantile is a point of the support by definition. One that rounds past a bound is a defect of the library, and the
+                # oracle has nothing to say about the density there (the argument is outside what it is defined on).
+                groups[(region, "quantile")]["anomalies"].append(f"quantile outside the support, case {index}: " + " ".join(words[4:4 + int(words[3])])[:160])
         for function in functions:
             group = groups[(region, function)]
             token = tokens[SLOT[function]] if len(tokens) == 5 else "INIT_FAILED"
@@ -694,8 +741,8 @@ def process_family(binary, family, in_double, per_region, kind):
             if token == "REFUSED":
                 group["refused"] += 1
                 continue
-            if token in ("INIT_FAILED", "ERROR", "INF"):
-                if token == "INF" and infinity_is_right(kind, function, family, raw, tokens, cache, in_double, p, group):
+            if token in ("INIT_FAILED", "ERROR", "INF", "-INF"):
+                if token in ("INF", "-INF") and infinity_is_right(kind, function, family, raw, tokens, cache, in_double, p, group):
                     continue
                 group["failed"] += 1
                 if len(group["anomalies"]) < 3 and token != "INIT_FAILED":
@@ -743,7 +790,8 @@ def infinity_is_right(kind, function, family, raw, tokens, cache, in_double, p, 
         group["excluded"] += 1
         group["boundary"] += 1
         return True
-    if mpmath.isfinite(exact) and fabs(exact) > LARGEST[in_double]:
+    infinite_token = tokens[SLOT[function]]
+    if mpmath.isfinite(exact) and fabs(exact) > LARGEST[in_double] and (exact > 0) == (infinite_token == "INF"):
         group["excluded"] += 1
         return True
     return False
@@ -944,6 +992,7 @@ def main():
     parser.add_argument("--bin", help="a built decimal-sweep (default: build it)")
     parser.add_argument("--jobs", type=int, default=0, help="worker processes (default: one per CPU)")
     options = parser.parse_args()
+    verify_outside_support()
     binary = Path(options.bin) if options.bin else decimal_sweep_tool.build_tool()
     names = options.only.split(",") if options.only else family_names(binary)
     print(f"decimal-sweep seed {SEED}, {PER_REGION} cases a region; reference mpmath {mpmath.__version__} at {DPS}+ digits")

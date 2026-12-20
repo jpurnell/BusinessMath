@@ -149,7 +149,8 @@ extension FamilyCases {
 		}
 		func word(_ value: T) -> String {
 			if value.isNaN { return "ERROR" }
-			return value.isFinite ? shown(value) : "INF"
+			if value.isFinite { return shown(value) }
+			return value < zero ? "-INF" : "INF"
 		}
 		let results: [String]
 		switch spec.kind {
