@@ -70,7 +70,7 @@ struct QuantileStaysInSupportTests {
 		let distribution = try #require(DistributionJohnsonSB(shape1: shape1, shape2: shape2, min: lower, max: upper))
 		let q: Double = distribution.quantile(p)
 		#expect(q <= upper, "the quantile is above the support's maximum")
-		#expect(q == upper, "the exact quantile is within half a unit in the last place of max, so max is the correct answer")
+		#expect(q.bitPattern == upper.bitPattern, "the exact quantile is within half a unit in the last place of max, so max is the correct answer")
 	}
 
 	@Test("Kumaraswamy.quantile is max where the exact quantile rounds to max", arguments: kumaraswamyCases)
@@ -83,7 +83,7 @@ struct QuantileStaysInSupportTests {
 		let distribution = try #require(DistributionKumaraswamy(shape1: shape1, shape2: shape2, min: lower, max: upper))
 		let q: Double = distribution.quantile(p)
 		#expect(q <= upper, "the quantile is above the support's maximum")
-		#expect(q == upper, "the exact quantile is within half a unit in the last place of max, so max is the correct answer")
+		#expect(q.bitPattern == upper.bitPattern, "the exact quantile is within half a unit in the last place of max, so max is the correct answer")
 	}
 
 	@Test("BetaGeneralised.quantile is max where the exact quantile rounds to max", arguments: betaGeneralisedCases)
@@ -96,7 +96,7 @@ struct QuantileStaysInSupportTests {
 		let distribution = try #require(DistributionBetaGeneralised(shape1: shape1, shape2: shape2, min: lower, max: upper))
 		let q: Double = distribution.quantile(p)
 		#expect(q <= upper, "the quantile is above the support's maximum")
-		#expect(q == upper, "the exact quantile is within half a unit in the last place of max, so max is the correct answer")
+		#expect(q.bitPattern == upper.bitPattern, "the exact quantile is within half a unit in the last place of max, so max is the correct answer")
 	}
 
 	@Test("Reciprocal.quantile is max where the exact quantile rounds to max", arguments: reciprocalCases)
@@ -107,7 +107,7 @@ struct QuantileStaysInSupportTests {
 		let distribution = try #require(DistributionReciprocal(min: lower, max: upper))
 		let q: Double = distribution.quantile(p)
 		#expect(q <= upper, "the quantile is above the support's maximum")
-		#expect(q == upper, "the exact quantile is within half a unit in the last place of max, so max is the correct answer")
+		#expect(q.bitPattern == upper.bitPattern, "the exact quantile is within half a unit in the last place of max, so max is the correct answer")
 	}
 
 	@Test("A bounded Metalog's quantile is max where the exact quantile rounds to max", arguments: metalogCases)
@@ -120,6 +120,6 @@ struct QuantileStaysInSupportTests {
 		let distribution = try DistributionMetalog(coefficients: [first, second], boundedness: .bounded(lower: lower, upper: upper))
 		let q: Double = distribution.quantile(p)
 		#expect(q <= upper, "the quantile is above the support's maximum")
-		#expect(q == upper, "the exact quantile is within half a unit in the last place of max, so max is the correct answer")
+		#expect(q.bitPattern == upper.bitPattern, "the exact quantile is within half a unit in the last place of max, so max is the correct answer")
 	}
 }
