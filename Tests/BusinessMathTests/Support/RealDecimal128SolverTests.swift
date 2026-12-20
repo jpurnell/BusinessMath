@@ -41,10 +41,11 @@ struct RealDecimal128SolverTests {
 	///
 	/// Each ceiling is a power of ten above the error measured on the fixture, and
 	/// ``ceilingsAreNotLoose()`` fails if one is more than two decades above it. The incomplete
-	/// beta's is the loosest because the fixture holds two shapes of 100,000, where the log-space
-	/// prefactor `x^a (1-x)^b / B(a, b)` is a quantity of 1e5 formed to 34 digits.
+	/// beta's was the loosest (1e-27) because the fixture holds two shapes of 100,000, where the log-space
+	/// prefactor `x^a (1-x)^b / B(a, b)` is a quantity of 1e5 formed to 34 digits; it is now Loader's binomial
+	/// form above a shape of about 1,200 (`logBetaDensityLargeShape`), measured at 1.6e-31, so its ceiling is 1e-30.
 	static let ceilings: [(function: String, relative: String)] = [
-		("incompleteBeta", "1e-27"), ("incompleteGamma", "1e-29"),
+		("incompleteBeta", "1e-30"), ("incompleteGamma", "1e-29"),
 		("inverseBeta", "1e-31"), ("inverseGamma", "1e-30")
 	]
 
