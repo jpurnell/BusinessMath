@@ -42,8 +42,25 @@ public func fCDF<T: Real>(f: T, df1: Int, df2: Int) throws -> T {
 	// f = 1.65e-16 with (1, 10) degrees of freedom it returned exactly zero where the
 	// answer is 1e-8. This form subtracts nothing anywhere.
 	let scaled: T = d1 * f
+	// `d1 * f` overflows for `f` near the largest finite number (`inf / inf = nan` below). The same two numbers are
+	// `f / (f + d2/d1)` and `(d2/d1) / (f + d2/d1)`, which are finite there.
+	guard scaled.isFinite else {
+		let ratio: T = d2 / d1
+		let shifted: T = f + ratio
+		let upper: T = f / shifted
+		let gap: T = ratio / shifted
+		return try regularizedIncompleteBeta(x: upper, complement: gap, a: d1 / T(2), b: d2 / T(2), iterationLimit: nil)
+	}
 	let total: T = scaled + d2
 	let x: T = scaled / total
+	// A quotient below the smallest normal number has been rounded (to zero for `f` of one unit), and `d1 * f` itself is rounded
+	// when `f` is subnormal: the incomplete beta is then its one-term series, from the logarithms of `d1`, `f` and the total.
+	if x < T.leastNormalMagnitude, f > T.zero {
+		let logScaled: T = logOfScaledProduct(d1, f, product: scaled)
+		let logTotal: T = T.log(total)
+		let logX: T = logScaled - logTotal
+		return regularizedIncompleteBetaBelowNormal(a: d1 / T(2), b: d2 / T(2), logArgument: logX)
+	}
 	// Above the median `x` is within rounding of one and cannot say how far: at `f = 1.4e34` with 2 and 1 degrees of
 	// freedom it is exactly 1 in 34 digits and the answer came back as 1 where it is `1 - 6e-18`. The distance from one
 	// is `d2 / (d1 f + d2)`, formed without a subtraction, and the incomplete beta takes it beside `x`.

@@ -77,7 +77,9 @@ public struct DistributionStudentT<T: Real & Sendable>: ContinuousDistribution, 
 		let halfPlus: T = (degreesOfFreedom + 1) / 2
 		let logNumerator: T = T.logGamma(halfPlus)
 		let logDenominator: T = T.logGamma(half)
-		let logGammaRatio: T = logNumerator - logDenominator
+		// At a large `ν` the two log gammas are numbers of size `ν ln ν / 2` and their difference is `(1/2) ln(ν/2)`: it is formed
+		// from Stirling's series where it is a sum of terms of order one.
+		let logGammaRatio: T = logGammaHalfStep(half) ?? (logNumerator - logDenominator)
 		let logSpread: T = T.log(degreesOfFreedom * T.pi) / 2
 		let normaliser: T = logGammaRatio - logSpread
 		let squared: T = t * t
@@ -86,7 +88,7 @@ public struct DistributionStudentT<T: Real & Sendable>: ContinuousDistribution, 
 		// then lost is below rounding, so the logarithm is `2 log|t| - log ν`.
 		let logKernel: T
 		if squared.isFinite {
-			logKernel = T.log(1 + scaled)
+			logKernel = T.log(onePlus: scaled)
 		} else {
 			let logMagnitude: T = T.log(abs(t))
 			logKernel = 2 * logMagnitude - T.log(degreesOfFreedom)
@@ -129,8 +131,16 @@ public struct DistributionStudentT<T: Real & Sendable>: ContinuousDistribution, 
 			let tail: T = T.exp(logIncomplete) / 2
 			return t > 0 ? 1 - tail : tail
 		}
-		let incomplete = totalizedResult {
-			try regularizedIncompleteBeta(x: x, a: halfDegrees, b: half)
+		// `1 - x = t²/(ν + t²)` formed directly where the shape is large, as the beta's exponent `a ln x` is rounded by `ν/2 · ε`
+		// otherwise; below the saddle-point threshold the call is the one this method has always made (bit for bit).
+		let incomplete: T
+		if halfDegrees > saddlePointShapeThreshold() {
+			let gap: T = squared / denominator
+			incomplete = DistributionBeta(alpha: halfDegrees, beta: half).cdf(x, complement: gap)
+		} else {
+			incomplete = totalizedResult {
+				try regularizedIncompleteBeta(x: x, a: halfDegrees, b: half)
+			}
 		}
 		guard incomplete.isFinite else { return T.nan }
 		let tailMass: T = incomplete / 2

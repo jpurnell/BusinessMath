@@ -95,6 +95,48 @@ func regularizedLowerIncompleteGamma<T: Real>(a: T, x: T, iterationLimit: Int?) 
 	return T(1) - upper
 }
 
+/// P(a, y) for `y = x * inverseScale`, with `y` supplied by the caller and the product kept for the case where `y` is not exact.
+///
+/// A cumulative distribution function of a scaled gamma (a gamma, an Erlang, a chi-squared) evaluates `P(a, x / θ)`. Once
+/// `y = x / θ` is smaller than the smallest normal number it has fewer than 53 significant bits: `y` is *rounded*, to a
+/// subnormal or to zero, and `P` inherits the error as `a` times the relative rounding of `y`. The case that found it:
+/// chi-squared with 0.0592 degrees of freedom at `x` = 77 units of 2^-1074 (3.8e-322) gave 2.99864e-10 for 2.99980e-10, a
+/// relative error of 3.9e-4, and at `x` = one unit `x / 2` rounded to zero and the answer was 0 for 0.0242.
+///
+/// Below the smallest normal number the series has one term that matters:
+/// `P(a, y) = y^a e^(-y) / Γ(a + 1) · (1 + y / (a + 1) + …)`, and `e^(-y)` and the sum's later terms differ from one by
+/// at most `y`, under `T.leastNormalMagnitude` and so far below `T.ulpOfOne` (2.2e-308 against 2.2e-16 in `Double`, 1e-6143
+/// against 1e-34 in `RealDecimal128`) that they are dropped without changing the answer in its last place. The power is then
+/// formed from `x` and `inverseScale` separately, `x^a · (inverseScale^a / Γ(a + 1))`, so no rounded `y` enters.
+///
+/// - Parameters:
+///   - a: The shape; positive and finite.
+///   - x: The argument before scaling.
+///   - scaled: `x` scaled the way the caller has always scaled it (`x / 2`, `x / scale`, `x * inverseScale`), used unchanged
+///     whenever it is a normal number, so the answer there is bit-identical to calling ``regularizedLowerIncompleteGamma(a:x:)``.
+///   - inverseScale: The factor that takes `x` to `scaled`.
+/// - Returns: P(a, scaled), or `nan` where ``regularizedLowerIncompleteGamma(a:x:)`` would answer `nan`.
+@usableFromInline
+func regularizedLowerIncompleteGamma<T: Real>(a: T, x: T, scaled: T, inverseScale: T) -> T {
+	guard a > T.zero, a.isFinite, x > T.zero, x.isFinite, inverseScale > T.zero, inverseScale.isFinite else {
+		return regularizedLowerIncompleteGamma(a: a, x: scaled)
+	}
+	guard scaled < T.leastNormalMagnitude else { return regularizedLowerIncompleteGamma(a: a, x: scaled) }
+	let power: T = T.pow(x, a)
+	let logRate: T = T.log(inverseScale)
+	let logGammaTerm: T = T.logGamma(a + T(1))
+	let exponent: T = a * logRate - logGammaTerm
+	let factor: T = T.exp(exponent)
+	let product: T = power * factor
+	if power > T.zero, factor > T.zero, product.isFinite { return product }
+	// The power or the factor left the range of `T` although their product need not have (a large shape with a small
+	// argument): the same value from one exponential of the summed logarithms.
+	let logX: T = T.log(x)
+	let logArgument: T = logX + logRate
+	let logValue: T = a * logArgument - logGammaTerm
+	return T.exp(logValue)
+}
+
 /// The regularized **upper** incomplete gamma function, Q(a, x) = 1 − P(a, x).
 ///
 /// This is the survival function of a unit-scale gamma: the probability of exceeding
@@ -166,8 +208,7 @@ private func gammaSeries<T: Real>(a: T, x: T, maxIterations: Int) -> T? {
 	}
 	guard converged else { return nil }
 
-	let logPower: T = a * T.log(x)
-	let logPrefix: T = logPower - x - T.logGamma(a)
+	let logPrefix: T = logGammaPrefix(a: a, x: x)
 	return sum * T.exp(logPrefix)
 }
 
@@ -178,6 +219,14 @@ private func gammaSeries<T: Real>(a: T, x: T, maxIterations: Int) -> T? {
 private func gammaContinuedFraction<T: Real>(a: T, x: T, maxIterations: Int) -> T? {
 	let epsilon: T = T.ulpOfOne
 	let tiny: T = T.ulpOfOne * T.ulpOfOne
+
+	// The prefix `x^a e^(-x) / Γ(a)` multiplies a fraction `h` that is at most one for `x ≥ a + 1`. Below the smallest
+	// subnormal number (the normal minimum times two epsilons) the product is zero whatever `h` is, and the fraction need
+	// not be iterated: for `x` above half of `T.greatestFiniteMagnitude` its first term `1/(x + 1 - a)` is itself subnormal,
+	// so the recurrence loses its digits, does not reach `epsilon` and the answer was `nan` where the tail is 0.
+	let smallestExponent: T = T.log(T.leastNormalMagnitude) + 2 * T.log(epsilon)
+	let earlyPrefix: T = logGammaPrefix(a: a, x: x)
+	if earlyPrefix < smallestExponent { return T.zero }
 
 	var b: T = x + T(1) - a
 	var c: T = T(1) / tiny
@@ -210,7 +259,98 @@ private func gammaContinuedFraction<T: Real>(a: T, x: T, maxIterations: Int) -> 
 	}
 	guard converged else { return nil }
 
-	let logPower: T = a * T.log(x)
-	let logPrefix: T = logPower - x - T.logGamma(a)
+	let logPrefix: T = logGammaPrefix(a: a, x: x)
 	return T.exp(logPrefix) * h
+}
+
+/// The shape above which the saddle-point forms (``logGammaPrefix(a:x:)``, the beta and Student *t* densities of
+/// `largeShapeDensities.swift`) replace the direct sums of log gamma functions: `1.2 (1/ε)^(1/11)`, 32 in `Double` and about 1,200 in
+/// `RealDecimal128`. Above it the first omitted term of Stirling's series, `691/(360360 a^11)`, is below `T.ulpOfOne`.
+@usableFromInline
+func saddlePointShapeThreshold<T: Real>() -> T {
+	let one: T = 1
+	let reciprocalEpsilon: T = one / T.ulpOfOne
+	let exponent: T = one / T(11)
+	let root: T = T.pow(reciprocalEpsilon, exponent)
+	let factor: T = T(6) / T(5)
+	return factor * root
+}
+
+/// `stirlerr(a) = lnΓ(a + 1) - ((a + 1/2) ln a - a + (1/2) ln 2π)` for `a` above ``saddlePointShapeThreshold()``:
+/// `1/(12a) - 1/(360a³) + 1/(1260a⁵) - 1/(1680a⁷) + 1/(1188a⁹)`.
+@usableFromInline
+func stirlingRemainder<T: Real>(_ a: T) -> T {
+	let one: T = 1
+	let squared: T = a * a
+	let fifth: T = one / T(1188)
+	let fourth: T = (one / T(1680)) - fifth / squared
+	let third: T = (one / T(1260)) - fourth / squared
+	let second: T = (one / T(360)) - third / squared
+	let inner: T = (one / T(12)) - second / squared
+	return inner / a
+}
+
+/// `log(x^a e^(-x) / Γ(a))`, the prefix of both the series and the continued fraction.
+///
+/// Written `a ln x - x - lnΓ(a)` it is three numbers of size `a ln a` (3e5 at `a` = 15,000, 5e5 at 50,000) whose sum is of
+/// order one, so each carries a rounding error of `a ln a · ε` into the exponent and the incomplete gamma has a relative error of
+/// that size: 2.0e-11 at `a` = 15,000 and 3.9e-11 at 50,000 in `Double`, measured by `LargeShapeGammaTests` (the 10.03 digits of
+/// the chi-squared cdf at 1000 <= df < 1e5 in the seeded sweep).
+///
+/// For a large `a` Loader's saddle-point form is used instead (Loader 2000, "Fast and accurate computation of binomial
+/// probabilities"): `x^a e^(-x) / Γ(a + 1) = exp(-stirlerr(a) - bd0(a, x)) / √(2π a)`, with `Γ(a) = Γ(a + 1) / a`. Both
+/// `stirlerr(a)` (the Stirling remainder, about `1/(12a)`) and `bd0(a, x) = a ln(a/x) + x - a` (the deviance, of order
+/// `(x - a)²/(2a)`) are small where the answer is not negligible, and `bd0` is summed as a series in `(a - x)/(a + x)` close to
+/// the mean, where the direct form cancels.
+///
+/// The form is used only where its Stirling series, truncated after the `1/a^9` term, is accurate to below `T.ulpOfOne`: the
+/// first omitted term is `691/(360360 a^11)`, so `a` above `1.2 (1/ε)^(1/11)` (32 in `Double`, about 1,200 in `RealDecimal128`).
+/// Below that the original expression is returned unchanged, bit for bit.
+@usableFromInline
+func logGammaPrefix<T: Real>(a: T, x: T) -> T {
+	let threshold: T = saddlePointShapeThreshold()
+	guard a > threshold, x > T.zero, x.isFinite else {
+		let logPower: T = a * T.log(x)
+		return logPower - x - T.logGamma(a)
+	}
+	let stirling: T = stirlingRemainder(a)
+	let deviance: T = binomialDeviance(a: a, x: x)
+	let twoPiA: T = 2 * T.pi * a
+	let halfLog: T = T.log(twoPiA) / 2
+	let logA: T = T.log(a)
+	// log(x^a e^-x / Γ(a)) = log a + log(x^a e^-x / Γ(a + 1)), because Γ(a + 1) = a Γ(a).
+	let afterDeviance: T = logA - stirling
+	let afterRoot: T = afterDeviance - halfLog
+	return afterRoot - deviance
+}
+
+/// `a ln(a/x) + x - a`, the deviance that `logGammaPrefix(a:x:)` needs, without the cancellation of its three terms near `x = a`.
+@usableFromInline
+func binomialDeviance<T: Real>(a: T, x: T) -> T {
+	let sum: T = a + x
+	let difference: T = a - x
+	let tenth: T = sum / T(10)
+	guard abs(difference) < tenth else {
+		let ratio: T = a / x
+		let logRatio: T = T.log(ratio)
+		let scaled: T = a * logRatio
+		return scaled + x - a
+	}
+	var v: T = difference / sum
+	var s: T = difference * v
+	guard abs(s) >= T.leastNormalMagnitude else { return s }
+	var ej: T = 2 * a * v
+	v = v * v
+	// The series terms fall by `v²` (under 1/121) each; a bound of 1000 is far beyond the count that reaches `ulpOfOne`.
+	for j in 1...1000 {
+		ej *= v
+		let next: T = s + ej / T(2 * j + 1)
+		if next == s { return next }
+		s = next
+	}
+	// Not converged: the direct form, whose error here is the cancellation the series avoids but is not wrong.
+	let ratio: T = a / x
+	let logRatio: T = T.log(ratio)
+	let scaled: T = a * logRatio
+	return scaled + x - a
 }

@@ -24,7 +24,18 @@ public func tCDF<T: Real>(t: T, df: Int) throws -> T {
 	let nu = T(df)
 	let x = nu / (nu + t * t)
 
-	let ibeta = try regularizedIncompleteBeta(x: x, a: nu / T(2), b: T(1) / T(2))
+	// `1 - x = t²/(ν + t²)` formed directly: at a large `ν` the subtraction in `a ln x` rounds the exponent by `ν/2 · ε`. Below the
+	// saddle-point threshold the call is the one this function has always made (bit for bit).
+	let squaredT: T = t * t
+	let halfShape: T = nu / T(2)
+	let threshold: T = saddlePointShapeThreshold()
+	let ibeta: T
+	if halfShape > threshold, squaredT.isFinite {
+		let complement: T = squaredT / (nu + squaredT)
+		ibeta = try regularizedIncompleteBeta(x: x, complement: complement, a: halfShape, b: T(1) / T(2), iterationLimit: nil)
+	} else {
+		ibeta = try regularizedIncompleteBeta(x: x, a: halfShape, b: T(1) / T(2))
+	}
 
 	if t > T.zero {
 		return T(1) - ibeta / T(2)

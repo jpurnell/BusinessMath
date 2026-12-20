@@ -202,9 +202,14 @@ extension DistributionWeibull: ContinuousDistribution {
 			if shape > 1 { return 0 }
 			return shape == 1 ? 1 / scale : T.infinity
 		}
-		let ratio = x / scale
-		let logDensity = T.log(shape / scale) + (shape - 1) * T.log(ratio)
-			- T.pow(ratio, shape)
+		let ratio: T = x / scale
+		// A ratio below the smallest normal number is a rounded quotient (zero for `x` of one unit and a scale above two): its
+		// logarithm is taken from `x` and `scale` themselves, which also removes `0 * -infinity = nan` at a shape of one.
+		let logRatio: T = logOfScaledQuotient(x, scale, quotient: ratio)
+		let raised: T = powerOfScaledProduct(ratio, logBase: logRatio, exponent: shape)
+		let leading: T = T.log(shape / scale)
+		let shapeTerm: T = (shape - 1) * logRatio
+		let logDensity: T = leading + shapeTerm - raised
 		return T.exp(logDensity)
 	}
 
@@ -214,8 +219,9 @@ extension DistributionWeibull: ContinuousDistribution {
 		guard !x.isNaN else { return T.nan } // NaN in, NaN out — no point on the line, so no probability. ``ContinuousDistribution/cdf(_:)``
 		guard shape > 0, scale > 0 else { return T.nan }
 		guard x > 0 else { return 0 }
-		let ratio = x / scale
-		let raised = T.pow(ratio, shape)
+		let ratio: T = x / scale
+		let logRatio: T = logOfScaledQuotient(x, scale, quotient: ratio)
+		let raised: T = powerOfScaledProduct(ratio, logBase: logRatio, exponent: shape)
 		// expMinusOne, not `1 - exp`: see ``exponentialCDF(_:λ:)``.
 		return -T.expMinusOne(-raised)
 	}

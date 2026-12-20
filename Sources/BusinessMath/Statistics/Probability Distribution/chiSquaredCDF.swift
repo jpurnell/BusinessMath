@@ -36,6 +36,7 @@ public func chiSquaredCDF<T: Real>(x: T, df: Int) throws -> T {
 
 	let a = T(df) / T(2)
 	let z = x / T(2)
+	let half: T = T(1) / T(2)
 
-	return regularizedLowerIncompleteGamma(a: a, x: z)
+	return regularizedLowerIncompleteGamma(a: a, x: x, scaled: z, inverseScale: half)
 }

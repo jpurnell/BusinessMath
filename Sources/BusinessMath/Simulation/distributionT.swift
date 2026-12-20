@@ -207,7 +207,7 @@ extension DistributionT: ContinuousDistribution {
 		guard nu > 0 else { return T.nan }
 		let half: T = nu / 2
 		let halfPlus: T = (nu + 1) / 2
-		let gammaGap: T = T.logGamma(halfPlus) - T.logGamma(half)
+		let gammaGap: T = logGammaHalfStep(half) ?? (T.logGamma(halfPlus) - T.logGamma(half))
 		let piTerm: T = T.log(nu * T.pi) / 2
 		let normaliser: T = gammaGap - piTerm
 		let squared: T = x * x

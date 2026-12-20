@@ -1,0 +1,4465 @@
+{
+ "cases": [
+  {
+   "argument": "642.2291236000336",
+   "family": "ChiSquared",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "1000"
+   },
+   "precision": "double",
+   "value": "4.748859870776563164004075085409115970661e-21"
+  },
+  {
+   "argument": "821.1145618000169",
+   "family": "ChiSquared",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "1000"
+   },
+   "precision": "double",
+   "value": "0.000001208579746749290938644324798711222828626"
+  },
+  {
+   "argument": "910.5572809000084",
+   "family": "ChiSquared",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "1000"
+   },
+   "precision": "double",
+   "value": "0.00116651621346544505420425181607635980562"
+  },
+  {
+   "argument": "955.2786404500042",
+   "family": "ChiSquared",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "1000"
+   },
+   "precision": "double",
+   "value": "0.005576299356711186380129581345659392509961"
+  },
+  {
+   "argument": "1000.0",
+   "family": "ChiSquared",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "1000"
+   },
+   "precision": "double",
+   "value": "0.008919133934755889504637071604907598890168"
+  },
+  {
+   "argument": "1044.721359549996",
+   "family": "ChiSquared",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "1000"
+   },
+   "precision": "double",
+   "value": "0.005253386978746295363138127138984833055088"
+  },
+  {
+   "argument": "1089.4427190999916",
+   "family": "ChiSquared",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "1000"
+   },
+   "precision": "double",
+   "value": "0.001239021939808596574122245021368936520707"
+  },
+  {
+   "argument": "1178.8854381999831",
+   "family": "ChiSquared",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "1000"
+   },
+   "precision": "double",
+   "value": "0.000005890787491204044490435638262354501919057"
+  },
+  {
+   "argument": "1357.7708763999663",
+   "family": "ChiSquared",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "1000"
+   },
+   "precision": "double",
+   "value": "0.00000000000003481625045940010946156153646743079132776"
+  },
+  {
+   "argument": "4200.0",
+   "family": "ChiSquared",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "5000"
+   },
+   "precision": "double",
+   "value": "0.000000000000000001237725160225608992544933129149460905901"
+  },
+  {
+   "argument": "4600.0",
+   "family": "ChiSquared",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "5000"
+   },
+   "precision": "double",
+   "value": "0.0000009237884042907310716199033144328702815247"
+  },
+  {
+   "argument": "4800.0",
+   "family": "ChiSquared",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "5000"
+   },
+   "precision": "double",
+   "value": "0.0005322983813537870154842740611008114145129"
+  },
+  {
+   "argument": "4900.0",
+   "family": "ChiSquared",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "5000"
+   },
+   "precision": "double",
+   "value": "0.002452352186191841710757144282329478975407"
+  },
+  {
+   "argument": "5000.0",
+   "family": "ChiSquared",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "5000"
+   },
+   "precision": "double",
+   "value": "0.003989289825471223551923182721464125523264"
+  },
+  {
+   "argument": "5100.0",
+   "family": "ChiSquared",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "5000"
+   },
+   "precision": "double",
+   "value": "0.002387815281205205793389907404053903064198"
+  },
+  {
+   "argument": "5200.0",
+   "family": "ChiSquared",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "5000"
+   },
+   "precision": "double",
+   "value": "0.0005467166579771893940267849197968959103575"
+  },
+  {
+   "argument": "5400.0",
+   "family": "ChiSquared",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "5000"
+   },
+   "precision": "double",
+   "value": "0.000001853378712808668060792040908326255614402"
+  },
+  {
+   "argument": "5800.0",
+   "family": "ChiSquared",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "5000"
+   },
+   "precision": "double",
+   "value": "0.0000000000000009196401129465947011816273702303046874689"
+  },
+  {
+   "argument": "28040.408205773456",
+   "family": "ChiSquared",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "30000"
+   },
+   "precision": "double",
+   "value": "0.000000000000000005096536651293279656882572648431040200794"
+  },
+  {
+   "argument": "29020.204102886728",
+   "family": "ChiSquared",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "30000"
+   },
+   "precision": "double",
+   "value": "0.0000004724395131270815993228923913147379833971"
+  },
+  {
+   "argument": "29510.102051443366",
+   "family": "ChiSquared",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "30000"
+   },
+   "precision": "double",
+   "value": "0.000219189760841306937268236608739425342619"
+  },
+  {
+   "argument": "29755.05102572168",
+   "family": "ChiSquared",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "30000"
+   },
+   "precision": "double",
+   "value": "0.0009932442432025855616041329054349490130759"
+  },
+  {
+   "argument": "30000.0",
+   "family": "ChiSquared",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "30000"
+   },
+   "precision": "double",
+   "value": "0.001628665991506870037724613868725245439"
+  },
+  {
+   "argument": "30244.94897427832",
+   "family": "ChiSquared",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "30000"
+   },
+   "precision": "double",
+   "value": "0.0009824896727771779085047130723837508943179"
+  },
+  {
+   "argument": "30489.897948556634",
+   "family": "ChiSquared",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "30000"
+   },
+   "precision": "double",
+   "value": "0.0002215899338048141673311835096143091714646"
+  },
+  {
+   "argument": "30979.795897113272",
+   "family": "ChiSquared",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "30000"
+   },
+   "precision": "double",
+   "value": "0.000000627134957438471234171932530739799363584"
+  },
+  {
+   "argument": "31959.591794226544",
+   "family": "ChiSquared",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "30000"
+   },
+   "precision": "double",
+   "value": "0.00000000000000007310282129597267797901405506771780331941"
+  },
+  {
+   "argument": "96422.29123600034",
+   "family": "ChiSquared",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "100000"
+   },
+   "precision": "double",
+   "value": "0.000000000000000005347660565639457039695164283723697625253"
+  },
+  {
+   "argument": "98211.14561800017",
+   "family": "ChiSquared",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "100000"
+   },
+   "precision": "double",
+   "value": "0.0000002766174846470257422004616838969105146379"
+  },
+  {
+   "argument": "99105.57280900008",
+   "family": "ChiSquared",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "100000"
+   },
+   "precision": "double",
+   "value": "0.000120363011804564500729080394762507420394"
+  },
+  {
+   "argument": "99552.78640450005",
+   "family": "ChiSquared",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "100000"
+   },
+   "precision": "double",
+   "value": "0.0005426803492906027162387691063631827740904"
+  },
+  {
+   "argument": "100000.0",
+   "family": "ChiSquared",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "100000"
+   },
+   "precision": "double",
+   "value": "0.0008920605713075277575094650969739478716203"
+  },
+  {
+   "argument": "100447.21359549995",
+   "family": "ChiSquared",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "100000"
+   },
+   "precision": "double",
+   "value": "0.0005394540445242978970859987873944987788028"
+  },
+  {
+   "argument": "100894.42719099992",
+   "family": "ChiSquared",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "100000"
+   },
+   "precision": "double",
+   "value": "0.0001210829430568844201949505848999944953698"
+  },
+  {
+   "argument": "101788.85438199983",
+   "family": "ChiSquared",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "100000"
+   },
+   "precision": "double",
+   "value": "0.0000003230162086628418338887860878236495948111"
+  },
+  {
+   "argument": "103577.70876399966",
+   "family": "ChiSquared",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "100000"
+   },
+   "precision": "double",
+   "value": "0.0000000000000000229366701970899480445096310449027359093"
+  },
+  {
+   "argument": "321.1145618000168",
+   "family": "Gamma",
+   "function": "pdf",
+   "parameters": {
+    "scale": "1",
+    "shape": "500"
+   },
+   "precision": "double",
+   "value": "9.497719741553126328008150170818231941323e-21"
+  },
+  {
+   "argument": "410.55728090000844",
+   "family": "Gamma",
+   "function": "pdf",
+   "parameters": {
+    "scale": "1",
+    "shape": "500"
+   },
+   "precision": "double",
+   "value": "0.000002417159493498581877288649597422445657252"
+  },
+  {
+   "argument": "455.2786404500042",
+   "family": "Gamma",
+   "function": "pdf",
+   "parameters": {
+    "scale": "1",
+    "shape": "500"
+   },
+   "precision": "double",
+   "value": "0.002333032426930890108408503632152719611239"
+  },
+  {
+   "argument": "477.6393202250021",
+   "family": "Gamma",
+   "function": "pdf",
+   "parameters": {
+    "scale": "1",
+    "shape": "500"
+   },
+   "precision": "double",
+   "value": "0.01115259871342237276025916269131878501992"
+  },
+  {
+   "argument": "500.0",
+   "family": "Gamma",
+   "function": "pdf",
+   "parameters": {
+    "scale": "1",
+    "shape": "500"
+   },
+   "precision": "double",
+   "value": "0.01783826786951177900927414320981519778034"
+  },
+  {
+   "argument": "522.360679774998",
+   "family": "Gamma",
+   "function": "pdf",
+   "parameters": {
+    "scale": "1",
+    "shape": "500"
+   },
+   "precision": "double",
+   "value": "0.01050677395749259072627625427796966611018"
+  },
+  {
+   "argument": "544.7213595499958",
+   "family": "Gamma",
+   "function": "pdf",
+   "parameters": {
+    "scale": "1",
+    "shape": "500"
+   },
+   "precision": "double",
+   "value": "0.002478043879617193148244490042737873041413"
+  },
+  {
+   "argument": "589.4427190999916",
+   "family": "Gamma",
+   "function": "pdf",
+   "parameters": {
+    "scale": "1",
+    "shape": "500"
+   },
+   "precision": "double",
+   "value": "0.00001178157498240808898087127652470900383811"
+  },
+  {
+   "argument": "678.8854381999831",
+   "family": "Gamma",
+   "function": "pdf",
+   "parameters": {
+    "scale": "1",
+    "shape": "500"
+   },
+   "precision": "double",
+   "value": "0.00000000000006963250091880021892312307293486158265553"
+  },
+  {
+   "argument": "321.1145618000168",
+   "family": "Erlang",
+   "function": "pdf",
+   "parameters": {
+    "scale": "1",
+    "stages": "500"
+   },
+   "precision": "double",
+   "value": "9.497719741553126328008150170818231941323e-21"
+  },
+  {
+   "argument": "410.55728090000844",
+   "family": "Erlang",
+   "function": "pdf",
+   "parameters": {
+    "scale": "1",
+    "stages": "500"
+   },
+   "precision": "double",
+   "value": "0.000002417159493498581877288649597422445657252"
+  },
+  {
+   "argument": "455.2786404500042",
+   "family": "Erlang",
+   "function": "pdf",
+   "parameters": {
+    "scale": "1",
+    "stages": "500"
+   },
+   "precision": "double",
+   "value": "0.002333032426930890108408503632152719611239"
+  },
+  {
+   "argument": "477.6393202250021",
+   "family": "Erlang",
+   "function": "pdf",
+   "parameters": {
+    "scale": "1",
+    "stages": "500"
+   },
+   "precision": "double",
+   "value": "0.01115259871342237276025916269131878501992"
+  },
+  {
+   "argument": "500.0",
+   "family": "Erlang",
+   "function": "pdf",
+   "parameters": {
+    "scale": "1",
+    "stages": "500"
+   },
+   "precision": "double",
+   "value": "0.01783826786951177900927414320981519778034"
+  },
+  {
+   "argument": "522.360679774998",
+   "family": "Erlang",
+   "function": "pdf",
+   "parameters": {
+    "scale": "1",
+    "stages": "500"
+   },
+   "precision": "double",
+   "value": "0.01050677395749259072627625427796966611018"
+  },
+  {
+   "argument": "544.7213595499958",
+   "family": "Erlang",
+   "function": "pdf",
+   "parameters": {
+    "scale": "1",
+    "stages": "500"
+   },
+   "precision": "double",
+   "value": "0.002478043879617193148244490042737873041413"
+  },
+  {
+   "argument": "589.4427190999916",
+   "family": "Erlang",
+   "function": "pdf",
+   "parameters": {
+    "scale": "1",
+    "stages": "500"
+   },
+   "precision": "double",
+   "value": "0.00001178157498240808898087127652470900383811"
+  },
+  {
+   "argument": "678.8854381999831",
+   "family": "Erlang",
+   "function": "pdf",
+   "parameters": {
+    "scale": "1",
+    "stages": "500"
+   },
+   "precision": "double",
+   "value": "0.00000000000006963250091880021892312307293486158265553"
+  },
+  {
+   "argument": "0.6427970220855945",
+   "family": "Pearson5",
+   "function": "pdf",
+   "parameters": {
+    "alpha": "500",
+    "beta": "500"
+   },
+   "precision": "double",
+   "value": "2.731314494398978879988262210398066688716e-24"
+  },
+  {
+   "argument": "0.8224005150508132",
+   "family": "Pearson5",
+   "function": "pdf",
+   "parameters": {
+    "alpha": "500",
+    "beta": "500"
+   },
+   "precision": "double",
+   "value": "0.0003981557389678390626088261570002408903718"
+  },
+  {
+   "argument": "0.9122022615334227",
+   "family": "Pearson5",
+   "function": "pdf",
+   "parameters": {
+    "alpha": "500",
+    "beta": "500"
+   },
+   "precision": "double",
+   "value": "1.108278548327556771148619871340023369236"
+  },
+  {
+   "argument": "0.9571031347747274",
+   "family": "Pearson5",
+   "function": "pdf",
+   "parameters": {
+    "alpha": "500",
+    "beta": "500"
+   },
+   "precision": "double",
+   "value": "5.722266716171145025790714226415478209236"
+  },
+  {
+   "argument": "1.002004008016032",
+   "family": "Pearson5",
+   "function": "pdf",
+   "parameters": {
+    "alpha": "500",
+    "beta": "500"
+   },
+   "precision": "double",
+   "value": "8.892386946047015044574993457707869868048"
+  },
+  {
+   "argument": "1.0469048812573367",
+   "family": "Pearson5",
+   "function": "pdf",
+   "parameters": {
+    "alpha": "500",
+    "beta": "500"
+   },
+   "precision": "double",
+   "value": "5.078486285879730061677091532651741121413"
+  },
+  {
+   "argument": "1.0918057544986415",
+   "family": "Pearson5",
+   "function": "pdf",
+   "parameters": {
+    "alpha": "500",
+    "beta": "500"
+   },
+   "precision": "double",
+   "value": "1.254774514669078166932033918741939365721"
+  },
+  {
+   "argument": "1.1816075009812508",
+   "family": "Pearson5",
+   "function": "pdf",
+   "parameters": {
+    "alpha": "500",
+    "beta": "500"
+   },
+   "precision": "double",
+   "value": "0.01036899778105145319486001096721102878443"
+  },
+  {
+   "argument": "1.3612109939464696",
+   "family": "Pearson5",
+   "function": "pdf",
+   "parameters": {
+    "alpha": "500",
+    "beta": "500"
+   },
+   "precision": "double",
+   "value": "0.000000002991384103093338417351694345092735443068"
+  },
+  {
+   "argument": "0.6422291236000337",
+   "family": "Pearson6",
+   "function": "pdf",
+   "parameters": {
+    "alpha1": "500",
+    "alpha2": "500",
+    "beta": "1"
+   },
+   "precision": "double",
+   "value": "0.0000000002712223061827887321899620492622478827416"
+  },
+  {
+   "argument": "0.8211145618000169",
+   "family": "Pearson6",
+   "function": "pdf",
+   "parameters": {
+    "alpha1": "500",
+    "alpha2": "500",
+    "beta": "1"
+   },
+   "precision": "double",
+   "value": "0.06025226708957533367965427153233168046745"
+  },
+  {
+   "argument": "0.9105572809000084",
+   "family": "Pearson6",
+   "function": "pdf",
+   "parameters": {
+    "alpha1": "500",
+    "alpha2": "500",
+    "beta": "1"
+   },
+   "precision": "double",
+   "value": "2.312238704437303814091727169823983353165"
+  },
+  {
+   "argument": "0.9552786404500042",
+   "family": "Pearson6",
+   "function": "pdf",
+   "parameters": {
+    "alpha1": "500",
+    "alpha2": "500",
+    "beta": "1"
+   },
+   "precision": "double",
+   "value": "5.081766077892807168589274356653917929682"
+  },
+  {
+   "argument": "1.0",
+   "family": "Pearson6",
+   "function": "pdf",
+   "parameters": {
+    "alpha1": "500",
+    "alpha2": "500",
+    "beta": "1"
+   },
+   "precision": "double",
+   "value": "6.306254544590200476710422190525613638235"
+  },
+  {
+   "argument": "1.0447213595499958",
+   "family": "Pearson6",
+   "function": "pdf",
+   "parameters": {
+    "alpha1": "500",
+    "alpha2": "500",
+    "beta": "1"
+   },
+   "precision": "double",
+   "value": "4.75192931068033696593014550647059770073"
+  },
+  {
+   "argument": "1.0894427190999916",
+   "family": "Pearson6",
+   "function": "pdf",
+   "parameters": {
+    "alpha1": "500",
+    "alpha2": "500",
+    "beta": "1"
+   },
+   "precision": "double",
+   "value": "2.313627534196229346275118612658782739088"
+  },
+  {
+   "argument": "1.1788854381999831",
+   "family": "Pearson6",
+   "function": "pdf",
+   "parameters": {
+    "alpha1": "500",
+    "alpha2": "500",
+    "beta": "1"
+   },
+   "precision": "double",
+   "value": "0.1818447399833052826293321009838846587006"
+  },
+  {
+   "argument": "1.3577708763999663",
+   "family": "Pearson6",
+   "function": "pdf",
+   "parameters": {
+    "alpha1": "500",
+    "alpha2": "500",
+    "beta": "1"
+   },
+   "precision": "double",
+   "value": "0.00004060563080880228990270206989568193612534"
+  },
+  {
+   "argument": "2100.0",
+   "family": "Gamma",
+   "function": "pdf",
+   "parameters": {
+    "scale": "1",
+    "shape": "2500"
+   },
+   "precision": "double",
+   "value": "0.000000000000000002475450320451217985089866258298921811802"
+  },
+  {
+   "argument": "2300.0",
+   "family": "Gamma",
+   "function": "pdf",
+   "parameters": {
+    "scale": "1",
+    "shape": "2500"
+   },
+   "precision": "double",
+   "value": "0.000001847576808581462143239806628865740563049"
+  },
+  {
+   "argument": "2400.0",
+   "family": "Gamma",
+   "function": "pdf",
+   "parameters": {
+    "scale": "1",
+    "shape": "2500"
+   },
+   "precision": "double",
+   "value": "0.001064596762707574030968548122201622829026"
+  },
+  {
+   "argument": "2450.0",
+   "family": "Gamma",
+   "function": "pdf",
+   "parameters": {
+    "scale": "1",
+    "shape": "2500"
+   },
+   "precision": "double",
+   "value": "0.004904704372383683421514288564658957950815"
+  },
+  {
+   "argument": "2500.0",
+   "family": "Gamma",
+   "function": "pdf",
+   "parameters": {
+    "scale": "1",
+    "shape": "2500"
+   },
+   "precision": "double",
+   "value": "0.007978579650942447103846365442928251046528"
+  },
+  {
+   "argument": "2550.0",
+   "family": "Gamma",
+   "function": "pdf",
+   "parameters": {
+    "scale": "1",
+    "shape": "2500"
+   },
+   "precision": "double",
+   "value": "0.004775630562410411586779814808107806128395"
+  },
+  {
+   "argument": "2600.0",
+   "family": "Gamma",
+   "function": "pdf",
+   "parameters": {
+    "scale": "1",
+    "shape": "2500"
+   },
+   "precision": "double",
+   "value": "0.001093433315954378788053569839593791820715"
+  },
+  {
+   "argument": "2700.0",
+   "family": "Gamma",
+   "function": "pdf",
+   "parameters": {
+    "scale": "1",
+    "shape": "2500"
+   },
+   "precision": "double",
+   "value": "0.000003706757425617336121584081816652511228805"
+  },
+  {
+   "argument": "2900.0",
+   "family": "Gamma",
+   "function": "pdf",
+   "parameters": {
+    "scale": "1",
+    "shape": "2500"
+   },
+   "precision": "double",
+   "value": "0.000000000000001839280225893189402363254740460609374938"
+  },
+  {
+   "argument": "2100.0",
+   "family": "Erlang",
+   "function": "pdf",
+   "parameters": {
+    "scale": "1",
+    "stages": "2500"
+   },
+   "precision": "double",
+   "value": "0.000000000000000002475450320451217985089866258298921811802"
+  },
+  {
+   "argument": "2300.0",
+   "family": "Erlang",
+   "function": "pdf",
+   "parameters": {
+    "scale": "1",
+    "stages": "2500"
+   },
+   "precision": "double",
+   "value": "0.000001847576808581462143239806628865740563049"
+  },
+  {
+   "argument": "2400.0",
+   "family": "Erlang",
+   "function": "pdf",
+   "parameters": {
+    "scale": "1",
+    "stages": "2500"
+   },
+   "precision": "double",
+   "value": "0.001064596762707574030968548122201622829026"
+  },
+  {
+   "argument": "2450.0",
+   "family": "Erlang",
+   "function": "pdf",
+   "parameters": {
+    "scale": "1",
+    "stages": "2500"
+   },
+   "precision": "double",
+   "value": "0.004904704372383683421514288564658957950815"
+  },
+  {
+   "argument": "2500.0",
+   "family": "Erlang",
+   "function": "pdf",
+   "parameters": {
+    "scale": "1",
+    "stages": "2500"
+   },
+   "precision": "double",
+   "value": "0.007978579650942447103846365442928251046528"
+  },
+  {
+   "argument": "2550.0",
+   "family": "Erlang",
+   "function": "pdf",
+   "parameters": {
+    "scale": "1",
+    "stages": "2500"
+   },
+   "precision": "double",
+   "value": "0.004775630562410411586779814808107806128395"
+  },
+  {
+   "argument": "2600.0",
+   "family": "Erlang",
+   "function": "pdf",
+   "parameters": {
+    "scale": "1",
+    "stages": "2500"
+   },
+   "precision": "double",
+   "value": "0.001093433315954378788053569839593791820715"
+  },
+  {
+   "argument": "2700.0",
+   "family": "Erlang",
+   "function": "pdf",
+   "parameters": {
+    "scale": "1",
+    "stages": "2500"
+   },
+   "precision": "double",
+   "value": "0.000003706757425617336121584081816652511228805"
+  },
+  {
+   "argument": "2900.0",
+   "family": "Erlang",
+   "function": "pdf",
+   "parameters": {
+    "scale": "1",
+    "stages": "2500"
+   },
+   "precision": "double",
+   "value": "0.000000000000001839280225893189402363254740460609374938"
+  },
+  {
+   "argument": "0.840272070402543",
+   "family": "Pearson5",
+   "function": "pdf",
+   "parameters": {
+    "alpha": "2500",
+    "beta": "2500"
+   },
+   "precision": "double",
+   "value": "0.00000000000000008654443107281675180998077640367425302402"
+  },
+  {
+   "argument": "0.9203361152332844",
+   "family": "Pearson5",
+   "function": "pdf",
+   "parameters": {
+    "alpha": "2500",
+    "beta": "2500"
+   },
+   "precision": "double",
+   "value": "0.003082581194597546077385974423926784554166"
+  },
+  {
+   "argument": "0.960368137648655",
+   "family": "Pearson5",
+   "function": "pdf",
+   "parameters": {
+    "alpha": "2500",
+    "beta": "2500"
+   },
+   "precision": "double",
+   "value": "2.615762963546240475406843387367670788722"
+  },
+  {
+   "argument": "0.9803841488563403",
+   "family": "Pearson5",
+   "function": "pdf",
+   "parameters": {
+    "alpha": "2500",
+    "beta": "2500"
+   },
+   "precision": "double",
+   "value": "12.41644346190494221081402856494795070872"
+  },
+  {
+   "argument": "1.0004001600640255",
+   "family": "Pearson5",
+   "function": "pdf",
+   "parameters": {
+    "alpha": "2500",
+    "beta": "2500"
+   },
+   "precision": "double",
+   "value": "19.93448218884699893125985809531376049545"
+  },
+  {
+   "argument": "1.020416171271711",
+   "family": "Pearson5",
+   "function": "pdf",
+   "parameters": {
+    "alpha": "2500",
+    "beta": "2500"
+   },
+   "precision": "double",
+   "value": "11.77148196532642536907151708441857504154"
+  },
+  {
+   "argument": "1.0404321824793963",
+   "family": "Pearson5",
+   "function": "pdf",
+   "parameters": {
+    "alpha": "2500",
+    "beta": "2500"
+   },
+   "precision": "double",
+   "value": "2.760250337839889300316461083873258638954"
+  },
+  {
+   "argument": "1.0804642048947668",
+   "family": "Pearson5",
+   "function": "pdf",
+   "parameters": {
+    "alpha": "2500",
+    "beta": "2500"
+   },
+   "precision": "double",
+   "value": "0.01250595859023047077023345916692895781788"
+  },
+  {
+   "argument": "1.160528249725508",
+   "family": "Pearson5",
+   "function": "pdf",
+   "parameters": {
+    "alpha": "2500",
+    "beta": "2500"
+   },
+   "precision": "double",
+   "value": "0.00000000006007252302477039178999382827331153307902"
+  },
+  {
+   "argument": "0.84",
+   "family": "Pearson6",
+   "function": "pdf",
+   "parameters": {
+    "alpha1": "2500",
+    "alpha2": "2500",
+    "beta": "1"
+   },
+   "precision": "double",
+   "value": "0.00000009641453221236541923756019154006992251049"
+  },
+  {
+   "argument": "0.92",
+   "family": "Pearson6",
+   "function": "pdf",
+   "parameters": {
+    "alpha1": "2500",
+    "alpha2": "2500",
+    "beta": "1"
+   },
+   "precision": "double",
+   "value": "0.1990484024443880121973047771547069765514"
+  },
+  {
+   "argument": "0.96",
+   "family": "Pearson6",
+   "function": "pdf",
+   "parameters": {
+    "alpha1": "2500",
+    "alpha2": "2500",
+    "beta": "1"
+   },
+   "precision": "double",
+   "value": "5.185328333627565535488893845620083783295"
+  },
+  {
+   "argument": "0.98",
+   "family": "Pearson6",
+   "function": "pdf",
+   "parameters": {
+    "alpha1": "2500",
+    "alpha2": "2500",
+    "beta": "1"
+   },
+   "precision": "double",
+   "value": "11.15150607716839789029814871435600660923"
+  },
+  {
+   "argument": "1.0",
+   "family": "Pearson6",
+   "function": "pdf",
+   "parameters": {
+    "alpha1": "2500",
+    "alpha2": "2500",
+    "beta": "1"
+   },
+   "precision": "double",
+   "value": "14.10403436934980446370644453295837733942"
+  },
+  {
+   "argument": "1.02",
+   "family": "Pearson6",
+   "function": "pdf",
+   "parameters": {
+    "alpha1": "2500",
+    "alpha2": "2500",
+    "beta": "1"
+   },
+   "precision": "double",
+   "value": "10.82190400967507676906324221965188620383"
+  },
+  {
+   "argument": "1.04",
+   "family": "Pearson6",
+   "function": "pdf",
+   "parameters": {
+    "alpha1": "2500",
+    "alpha2": "2500",
+    "beta": "1"
+   },
+   "precision": "double",
+   "value": "5.185605277336367577831313162864047409455"
+  },
+  {
+   "argument": "1.08",
+   "family": "Pearson6",
+   "function": "pdf",
+   "parameters": {
+    "alpha1": "2500",
+    "alpha2": "2500",
+    "beta": "1"
+   },
+   "precision": "double",
+   "value": "0.3225609767974175860638022775708185906369"
+  },
+  {
+   "argument": "1.16",
+   "family": "Pearson6",
+   "function": "pdf",
+   "parameters": {
+    "alpha1": "2500",
+    "alpha2": "2500",
+    "beta": "1"
+   },
+   "precision": "double",
+   "value": "0.00001291460123336420697941352471478325387683"
+  },
+  {
+   "argument": "14020.204102886728",
+   "family": "Gamma",
+   "function": "pdf",
+   "parameters": {
+    "scale": "1",
+    "shape": "15000"
+   },
+   "precision": "double",
+   "value": "0.00000000000000001019307330258655931376514529686208040159"
+  },
+  {
+   "argument": "14510.102051443364",
+   "family": "Gamma",
+   "function": "pdf",
+   "parameters": {
+    "scale": "1",
+    "shape": "15000"
+   },
+   "precision": "double",
+   "value": "0.0000009448790262541631986457847826294759667942"
+  },
+  {
+   "argument": "14755.051025721683",
+   "family": "Gamma",
+   "function": "pdf",
+   "parameters": {
+    "scale": "1",
+    "shape": "15000"
+   },
+   "precision": "double",
+   "value": "0.000438379521682613874536473217478850685238"
+  },
+  {
+   "argument": "14877.52551286084",
+   "family": "Gamma",
+   "function": "pdf",
+   "parameters": {
+    "scale": "1",
+    "shape": "15000"
+   },
+   "precision": "double",
+   "value": "0.001986488486405171123208265810869898026152"
+  },
+  {
+   "argument": "15000.0",
+   "family": "Gamma",
+   "function": "pdf",
+   "parameters": {
+    "scale": "1",
+    "shape": "15000"
+   },
+   "precision": "double",
+   "value": "0.003257331983013740075449227737450490878"
+  },
+  {
+   "argument": "15122.47448713916",
+   "family": "Gamma",
+   "function": "pdf",
+   "parameters": {
+    "scale": "1",
+    "shape": "15000"
+   },
+   "precision": "double",
+   "value": "0.001964979345554355817009426144767501788636"
+  },
+  {
+   "argument": "15244.948974278317",
+   "family": "Gamma",
+   "function": "pdf",
+   "parameters": {
+    "scale": "1",
+    "shape": "15000"
+   },
+   "precision": "double",
+   "value": "0.0004431798676096283346623670192286183429293"
+  },
+  {
+   "argument": "15489.897948556636",
+   "family": "Gamma",
+   "function": "pdf",
+   "parameters": {
+    "scale": "1",
+    "shape": "15000"
+   },
+   "precision": "double",
+   "value": "0.000001254269914876942468343865061479598727168"
+  },
+  {
+   "argument": "15979.795897113272",
+   "family": "Gamma",
+   "function": "pdf",
+   "parameters": {
+    "scale": "1",
+    "shape": "15000"
+   },
+   "precision": "double",
+   "value": "0.0000000000000001462056425919453559580281101354356066388"
+  },
+  {
+   "argument": "14020.204102886728",
+   "family": "Erlang",
+   "function": "pdf",
+   "parameters": {
+    "scale": "1",
+    "stages": "15000"
+   },
+   "precision": "double",
+   "value": "0.00000000000000001019307330258655931376514529686208040159"
+  },
+  {
+   "argument": "14510.102051443364",
+   "family": "Erlang",
+   "function": "pdf",
+   "parameters": {
+    "scale": "1",
+    "stages": "15000"
+   },
+   "precision": "double",
+   "value": "0.0000009448790262541631986457847826294759667942"
+  },
+  {
+   "argument": "14755.051025721683",
+   "family": "Erlang",
+   "function": "pdf",
+   "parameters": {
+    "scale": "1",
+    "stages": "15000"
+   },
+   "precision": "double",
+   "value": "0.000438379521682613874536473217478850685238"
+  },
+  {
+   "argument": "14877.52551286084",
+   "family": "Erlang",
+   "function": "pdf",
+   "parameters": {
+    "scale": "1",
+    "stages": "15000"
+   },
+   "precision": "double",
+   "value": "0.001986488486405171123208265810869898026152"
+  },
+  {
+   "argument": "15000.0",
+   "family": "Erlang",
+   "function": "pdf",
+   "parameters": {
+    "scale": "1",
+    "stages": "15000"
+   },
+   "precision": "double",
+   "value": "0.003257331983013740075449227737450490878"
+  },
+  {
+   "argument": "15122.47448713916",
+   "family": "Erlang",
+   "function": "pdf",
+   "parameters": {
+    "scale": "1",
+    "stages": "15000"
+   },
+   "precision": "double",
+   "value": "0.001964979345554355817009426144767501788636"
+  },
+  {
+   "argument": "15244.948974278317",
+   "family": "Erlang",
+   "function": "pdf",
+   "parameters": {
+    "scale": "1",
+    "stages": "15000"
+   },
+   "precision": "double",
+   "value": "0.0004431798676096283346623670192286183429293"
+  },
+  {
+   "argument": "15489.897948556636",
+   "family": "Erlang",
+   "function": "pdf",
+   "parameters": {
+    "scale": "1",
+    "stages": "15000"
+   },
+   "precision": "double",
+   "value": "0.000001254269914876942468343865061479598727168"
+  },
+  {
+   "argument": "15979.795897113272",
+   "family": "Erlang",
+   "function": "pdf",
+   "parameters": {
+    "scale": "1",
+    "stages": "15000"
+   },
+   "precision": "double",
+   "value": "0.0000000000000001462056425919453559580281101354356066388"
+  },
+  {
+   "argument": "0.9347382343241254",
+   "family": "Pearson5",
+   "function": "pdf",
+   "parameters": {
+    "alpha": "15000",
+    "beta": "15000"
+   },
+   "precision": "double",
+   "value": "0.00000000000003492176896700166458337813484074989264044"
+  },
+  {
+   "argument": "0.9674024527177664",
+   "family": "Pearson5",
+   "function": "pdf",
+   "parameters": {
+    "alpha": "15000",
+    "beta": "15000"
+   },
+   "precision": "double",
+   "value": "0.01219239744235895612081237612123596116889"
+  },
+  {
+   "argument": "0.9837345619145869",
+   "family": "Pearson5",
+   "function": "pdf",
+   "parameters": {
+    "alpha": "15000",
+    "beta": "15000"
+   },
+   "precision": "double",
+   "value": "6.535771181631296452599124896486972033615"
+  },
+  {
+   "argument": "0.9919006165129972",
+   "family": "Pearson5",
+   "function": "pdf",
+   "parameters": {
+    "alpha": "15000",
+    "beta": "15000"
+   },
+   "precision": "double",
+   "value": "29.95597743756968928982735252753159198812"
+  },
+  {
+   "argument": "1.0000666711114075",
+   "family": "Pearson5",
+   "function": "pdf",
+   "parameters": {
+    "alpha": "15000",
+    "beta": "15000"
+   },
+   "precision": "double",
+   "value": "48.85509381057009645897757432941755677164"
+  },
+  {
+   "argument": "1.0082327257098176",
+   "family": "Pearson5",
+   "function": "pdf",
+   "parameters": {
+    "alpha": "15000",
+    "beta": "15000"
+   },
+   "precision": "double",
+   "value": "29.31077109237099973065288887034319100882"
+  },
+  {
+   "argument": "1.016398780308228",
+   "family": "Pearson5",
+   "function": "pdf",
+   "parameters": {
+    "alpha": "15000",
+    "beta": "15000"
+   },
+   "precision": "double",
+   "value": "6.679832591550673223530296770280770160182"
+  },
+  {
+   "argument": "1.0327308895050484",
+   "family": "Pearson5",
+   "function": "pdf",
+   "parameters": {
+    "alpha": "15000",
+    "beta": "15000"
+   },
+   "precision": "double",
+   "value": "0.02149558785625878473049152171603210926611"
+  },
+  {
+   "argument": "1.0653951078986894",
+   "family": "Pearson5",
+   "function": "pdf",
+   "parameters": {
+    "alpha": "15000",
+    "beta": "15000"
+   },
+   "precision": "double",
+   "value": "0.000000000007294034223485426067659351837263439495465"
+  },
+  {
+   "argument": "0.9346802735257819",
+   "family": "Pearson6",
+   "function": "pdf",
+   "parameters": {
+    "alpha1": "15000",
+    "alpha2": "15000",
+    "beta": "1"
+   },
+   "precision": "double",
+   "value": "0.000001373072331296533790940804581337204051644"
+  },
+  {
+   "argument": "0.967340136762891",
+   "family": "Pearson6",
+   "function": "pdf",
+   "parameters": {
+    "alpha1": "15000",
+    "alpha2": "15000",
+    "beta": "1"
+   },
+   "precision": "double",
+   "value": "0.5718417773345270259698273579460391760171"
+  },
+  {
+   "argument": "0.9836700683814454",
+   "family": "Pearson6",
+   "function": "pdf",
+   "parameters": {
+    "alpha1": "15000",
+    "alpha2": "15000",
+    "beta": "1"
+   },
+   "precision": "double",
+   "value": "12.70861919719401966722870221686686621047"
+  },
+  {
+   "argument": "0.9918350341907227",
+   "family": "Pearson6",
+   "function": "pdf",
+   "parameters": {
+    "alpha1": "15000",
+    "alpha2": "15000",
+    "beta": "1"
+   },
+   "precision": "double",
+   "value": "27.0726728540800273001770520019150117969"
+  },
+  {
+   "argument": "1.0",
+   "family": "Pearson6",
+   "function": "pdf",
+   "parameters": {
+    "alpha1": "15000",
+    "alpha2": "15000",
+    "beta": "1"
+   },
+   "precision": "double",
+   "value": "34.54912703654200426131575548452609236562"
+  },
+  {
+   "argument": "1.0081649658092773",
+   "family": "Pearson6",
+   "function": "pdf",
+   "parameters": {
+    "alpha1": "15000",
+    "alpha2": "15000",
+    "beta": "1"
+   },
+   "precision": "double",
+   "value": "26.74311962231491670378212544268212140112"
+  },
+  {
+   "argument": "1.0163299316185546",
+   "family": "Pearson6",
+   "function": "pdf",
+   "parameters": {
+    "alpha1": "15000",
+    "alpha2": "15000",
+    "beta": "1"
+   },
+   "precision": "double",
+   "value": "12.70866532595334853812466185020439897442"
+  },
+  {
+   "argument": "1.0326598632371091",
+   "family": "Pearson6",
+   "function": "pdf",
+   "parameters": {
+    "alpha1": "15000",
+    "alpha2": "15000",
+    "beta": "1"
+   },
+   "precision": "double",
+   "value": "0.6957618764824374806101154417252507119065"
+  },
+  {
+   "argument": "1.065319726474218",
+   "family": "Pearson6",
+   "function": "pdf",
+   "parameters": {
+    "alpha1": "15000",
+    "alpha2": "15000",
+    "beta": "1"
+   },
+   "precision": "double",
+   "value": "0.000009807687740738583136395231088679226437759"
+  },
+  {
+   "argument": "48211.14561800017",
+   "family": "Gamma",
+   "function": "pdf",
+   "parameters": {
+    "scale": "1",
+    "shape": "50000"
+   },
+   "precision": "double",
+   "value": "0.00000000000000001069532113127891407939032856744739525051"
+  },
+  {
+   "argument": "49105.572809000085",
+   "family": "Gamma",
+   "function": "pdf",
+   "parameters": {
+    "scale": "1",
+    "shape": "50000"
+   },
+   "precision": "double",
+   "value": "0.0000005532349692940514844009233677938210292758"
+  },
+  {
+   "argument": "49552.78640450004",
+   "family": "Gamma",
+   "function": "pdf",
+   "parameters": {
+    "scale": "1",
+    "shape": "50000"
+   },
+   "precision": "double",
+   "value": "0.0002407260236091290014581607895250148407879"
+  },
+  {
+   "argument": "49776.39320225002",
+   "family": "Gamma",
+   "function": "pdf",
+   "parameters": {
+    "scale": "1",
+    "shape": "50000"
+   },
+   "precision": "double",
+   "value": "0.001085360698581205432477538212726365548181"
+  },
+  {
+   "argument": "50000.0",
+   "family": "Gamma",
+   "function": "pdf",
+   "parameters": {
+    "scale": "1",
+    "shape": "50000"
+   },
+   "precision": "double",
+   "value": "0.001784121142615055515018930193947895743241"
+  },
+  {
+   "argument": "50223.60679774998",
+   "family": "Gamma",
+   "function": "pdf",
+   "parameters": {
+    "scale": "1",
+    "shape": "50000"
+   },
+   "precision": "double",
+   "value": "0.001078908089048595794171997574788997557606"
+  },
+  {
+   "argument": "50447.21359549996",
+   "family": "Gamma",
+   "function": "pdf",
+   "parameters": {
+    "scale": "1",
+    "shape": "50000"
+   },
+   "precision": "double",
+   "value": "0.0002421658861137688403899011697999889907396"
+  },
+  {
+   "argument": "50894.427190999915",
+   "family": "Gamma",
+   "function": "pdf",
+   "parameters": {
+    "scale": "1",
+    "shape": "50000"
+   },
+   "precision": "double",
+   "value": "0.0000006460324173256836677775721756472991896221"
+  },
+  {
+   "argument": "51788.85438199983",
+   "family": "Gamma",
+   "function": "pdf",
+   "parameters": {
+    "scale": "1",
+    "shape": "50000"
+   },
+   "precision": "double",
+   "value": "0.0000000000000000458733403941798960890192620898054718186"
+  },
+  {
+   "argument": "48211.14561800017",
+   "family": "Erlang",
+   "function": "pdf",
+   "parameters": {
+    "scale": "1",
+    "stages": "50000"
+   },
+   "precision": "double",
+   "value": "0.00000000000000001069532113127891407939032856744739525051"
+  },
+  {
+   "argument": "49105.572809000085",
+   "family": "Erlang",
+   "function": "pdf",
+   "parameters": {
+    "scale": "1",
+    "stages": "50000"
+   },
+   "precision": "double",
+   "value": "0.0000005532349692940514844009233677938210292758"
+  },
+  {
+   "argument": "49552.78640450004",
+   "family": "Erlang",
+   "function": "pdf",
+   "parameters": {
+    "scale": "1",
+    "stages": "50000"
+   },
+   "precision": "double",
+   "value": "0.0002407260236091290014581607895250148407879"
+  },
+  {
+   "argument": "49776.39320225002",
+   "family": "Erlang",
+   "function": "pdf",
+   "parameters": {
+    "scale": "1",
+    "stages": "50000"
+   },
+   "precision": "double",
+   "value": "0.001085360698581205432477538212726365548181"
+  },
+  {
+   "argument": "50000.0",
+   "family": "Erlang",
+   "function": "pdf",
+   "parameters": {
+    "scale": "1",
+    "stages": "50000"
+   },
+   "precision": "double",
+   "value": "0.001784121142615055515018930193947895743241"
+  },
+  {
+   "argument": "50223.60679774998",
+   "family": "Erlang",
+   "function": "pdf",
+   "parameters": {
+    "scale": "1",
+    "stages": "50000"
+   },
+   "precision": "double",
+   "value": "0.001078908089048595794171997574788997557606"
+  },
+  {
+   "argument": "50447.21359549996",
+   "family": "Erlang",
+   "function": "pdf",
+   "parameters": {
+    "scale": "1",
+    "stages": "50000"
+   },
+   "precision": "double",
+   "value": "0.0002421658861137688403899011697999889907396"
+  },
+  {
+   "argument": "50894.427190999915",
+   "family": "Erlang",
+   "function": "pdf",
+   "parameters": {
+    "scale": "1",
+    "stages": "50000"
+   },
+   "precision": "double",
+   "value": "0.0000006460324173256836677775721756472991896221"
+  },
+  {
+   "argument": "51788.85438199983",
+   "family": "Erlang",
+   "function": "pdf",
+   "parameters": {
+    "scale": "1",
+    "stages": "50000"
+   },
+   "precision": "double",
+   "value": "0.0000000000000000458733403941798960890192620898054718186"
+  },
+  {
+   "argument": "0.9642414816264161",
+   "family": "Pearson5",
+   "function": "pdf",
+   "parameters": {
+    "alpha": "50000",
+    "beta": "50000"
+   },
+   "precision": "double",
+   "value": "0.0000000000002475203794183038722928374966188194518252"
+  },
+  {
+   "argument": "0.9821307410132121",
+   "family": "Pearson5",
+   "function": "pdf",
+   "parameters": {
+    "alpha": "50000",
+    "beta": "50000"
+   },
+   "precision": "double",
+   "value": "0.02553071490239193111949268218484291868713"
+  },
+  {
+   "argument": "0.99107537070661",
+   "family": "Pearson5",
+   "function": "pdf",
+   "parameters": {
+    "alpha": "50000",
+    "beta": "50000"
+   },
+   "precision": "double",
+   "value": "11.99816418824965700364079996546039710995"
+  },
+  {
+   "argument": "0.995547685553309",
+   "family": "Pearson5",
+   "function": "pdf",
+   "parameters": {
+    "alpha": "50000",
+    "beta": "50000"
+   },
+   "precision": "double",
+   "value": "54.42789711366629015609756741794900867192"
+  },
+  {
+   "argument": "1.000020000400008",
+   "family": "Pearson5",
+   "function": "pdf",
+   "parameters": {
+    "alpha": "50000",
+    "beta": "50000"
+   },
+   "precision": "double",
+   "value": "89.20338095944631234181630569629928639393"
+  },
+  {
+   "argument": "1.004492315246707",
+   "family": "Pearson5",
+   "function": "pdf",
+   "parameters": {
+    "alpha": "50000",
+    "beta": "50000"
+   },
+   "precision": "double",
+   "value": "53.78265652260791363741154617498340985396"
+  },
+  {
+   "argument": "1.0089646300934059",
+   "family": "Pearson5",
+   "function": "pdf",
+   "parameters": {
+    "alpha": "50000",
+    "beta": "50000"
+   },
+   "precision": "double",
+   "value": "12.14216575941070203352933874736325590137"
+  },
+  {
+   "argument": "1.017909259786804",
+   "family": "Pearson5",
+   "function": "pdf",
+   "parameters": {
+    "alpha": "50000",
+    "beta": "50000"
+   },
+   "precision": "double",
+   "value": "0.03481690801224149748135865594848677881078"
+  },
+  {
+   "argument": "1.0357985191735999",
+   "family": "Pearson5",
+   "function": "pdf",
+   "parameters": {
+    "alpha": "50000",
+    "beta": "50000"
+   },
+   "precision": "double",
+   "value": "0.000000000004564741005963853369693604382864138784939"
+  },
+  {
+   "argument": "0.9642229123600033",
+   "family": "Pearson6",
+   "function": "pdf",
+   "parameters": {
+    "alpha1": "50000",
+    "alpha2": "50000",
+    "beta": "1"
+   },
+   "precision": "double",
+   "value": "0.00000407714683120420319794220607013422032508"
+  },
+  {
+   "argument": "0.9821114561800017",
+   "family": "Pearson6",
+   "function": "pdf",
+   "parameters": {
+    "alpha1": "50000",
+    "alpha2": "50000",
+    "beta": "1"
+   },
+   "precision": "double",
+   "value": "1.093882593429756133862056084140869756491"
+  },
+  {
+   "argument": "0.9910557280900009",
+   "family": "Pearson6",
+   "function": "pdf",
+   "parameters": {
+    "alpha1": "50000",
+    "alpha2": "50000",
+    "beta": "1"
+   },
+   "precision": "double",
+   "value": "23.20445342033643219164163918647097156937"
+  },
+  {
+   "argument": "0.9955278640450004",
+   "family": "Pearson6",
+   "function": "pdf",
+   "parameters": {
+    "alpha1": "50000",
+    "alpha2": "50000",
+    "beta": "1"
+   },
+   "precision": "double",
+   "value": "49.29064264961024156759919908647408146445"
+  },
+  {
+   "argument": "1.0",
+   "family": "Pearson6",
+   "function": "pdf",
+   "parameters": {
+    "alpha1": "50000",
+    "alpha2": "50000",
+    "beta": "1"
+   },
+   "precision": "double",
+   "value": "63.07815535491849713844868285306578628962"
+  },
+  {
+   "argument": "1.0044721359549995",
+   "family": "Pearson6",
+   "function": "pdf",
+   "parameters": {
+    "alpha1": "50000",
+    "alpha2": "50000",
+    "beta": "1"
+   },
+   "precision": "double",
+   "value": "48.96109625319758768970857350770873372851"
+  },
+  {
+   "argument": "1.0089442719099992",
+   "family": "Pearson6",
+   "function": "pdf",
+   "parameters": {
+    "alpha1": "50000",
+    "alpha2": "50000",
+    "beta": "1"
+   },
+   "precision": "double",
+   "value": "23.20446725776579401724903536064183373299"
+  },
+  {
+   "argument": "1.0178885438199983",
+   "family": "Pearson6",
+   "function": "pdf",
+   "parameters": {
+    "alpha1": "50000",
+    "alpha2": "50000",
+    "beta": "1"
+   },
+   "precision": "double",
+   "value": "1.217859950898167281023901639086421384104"
+  },
+  {
+   "argument": "1.0357770876399965",
+   "family": "Pearson6",
+   "function": "pdf",
+   "parameters": {
+    "alpha1": "50000",
+    "alpha2": "50000",
+    "beta": "1"
+   },
+   "precision": "double",
+   "value": "0.00001193863335419623957126519517070377617087"
+  },
+  {
+   "argument": "0.3028590681137172",
+   "family": "Beta",
+   "function": "pdf",
+   "parameters": {
+    "alpha": "500",
+    "beta": "700"
+   },
+   "precision": "double",
+   "value": "0.00000000000002613738554591932528541790965191261195747"
+  },
+  {
+   "argument": "0.3597628673901919",
+   "family": "Beta",
+   "function": "pdf",
+   "parameters": {
+    "alpha": "500",
+    "beta": "700"
+   },
+   "precision": "double",
+   "value": "0.007612663145910600513314467683747798166106"
+  },
+  {
+   "argument": "0.3882147670284293",
+   "family": "Beta",
+   "function": "pdf",
+   "parameters": {
+    "alpha": "500",
+    "beta": "700"
+   },
+   "precision": "double",
+   "value": "3.773741398259361841115635496866432681507"
+  },
+  {
+   "argument": "0.402440716847548",
+   "family": "Beta",
+   "function": "pdf",
+   "parameters": {
+    "alpha": "500",
+    "beta": "700"
+   },
+   "precision": "double",
+   "value": "17.1276187280877370990186622652158669559"
+  },
+  {
+   "argument": "0.4166666666666667",
+   "family": "Beta",
+   "function": "pdf",
+   "parameters": {
+    "alpha": "500",
+    "beta": "700"
+   },
+   "precision": "double",
+   "value": "28.02553990558932457619898618834380745521"
+  },
+  {
+   "argument": "0.43089261648578536",
+   "family": "Beta",
+   "function": "pdf",
+   "parameters": {
+    "alpha": "500",
+    "beta": "700"
+   },
+   "precision": "double",
+   "value": "16.90602867772711701042224321732006757785"
+  },
+  {
+   "argument": "0.44511856630490404",
+   "family": "Beta",
+   "function": "pdf",
+   "parameters": {
+    "alpha": "500",
+    "beta": "700"
+   },
+   "precision": "double",
+   "value": "3.823305201298146307872844179510217229073"
+  },
+  {
+   "argument": "0.4735704659431414",
+   "family": "Beta",
+   "function": "pdf",
+   "parameters": {
+    "alpha": "500",
+    "beta": "700"
+   },
+   "precision": "double",
+   "value": "0.01073685685604233510646432877839087452191"
+  },
+  {
+   "argument": "0.5304742652196162",
+   "family": "Beta",
+   "function": "pdf",
+   "parameters": {
+    "alpha": "500",
+    "beta": "700"
+   },
+   "precision": "double",
+   "value": "0.0000000000007844071789122478397161890872676253506605"
+  },
+  {
+   "argument": "0.5817014358864729",
+   "family": "Beta",
+   "function": "pdf",
+   "parameters": {
+    "alpha": "5000",
+    "beta": "3000"
+   },
+   "precision": "double",
+   "value": "0.000000000002075486867033499342776428386832588410717"
+  },
+  {
+   "argument": "0.6033507179432365",
+   "family": "Beta",
+   "function": "pdf",
+   "parameters": {
+    "alpha": "5000",
+    "beta": "3000"
+   },
+   "precision": "double",
+   "value": "0.02714665832635868756780107609225968041292"
+  },
+  {
+   "argument": "0.6141753589716182",
+   "family": "Beta",
+   "function": "pdf",
+   "parameters": {
+    "alpha": "5000",
+    "beta": "3000"
+   },
+   "precision": "double",
+   "value": "10.01492604851743394029383655031839054628"
+  },
+  {
+   "argument": "0.6195876794858092",
+   "family": "Beta",
+   "function": "pdf",
+   "parameters": {
+    "alpha": "5000",
+    "beta": "3000"
+   },
+   "precision": "double",
+   "value": "44.53865238607119128427134241872708067014"
+  },
+  {
+   "argument": "0.625",
+   "family": "Beta",
+   "function": "pdf",
+   "parameters": {
+    "alpha": "5000",
+    "beta": "3000"
+   },
+   "precision": "double",
+   "value": "73.70291056496104016404478469142828729967"
+  },
+  {
+   "argument": "0.6304123205141908",
+   "family": "Beta",
+   "function": "pdf",
+   "parameters": {
+    "alpha": "5000",
+    "beta": "3000"
+   },
+   "precision": "double",
+   "value": "44.88287532115127019587364211832411084635"
+  },
+  {
+   "argument": "0.6358246410283818",
+   "family": "Beta",
+   "function": "pdf",
+   "parameters": {
+    "alpha": "5000",
+    "beta": "3000"
+   },
+   "precision": "double",
+   "value": "9.938086961592116233260773930927764325578"
+  },
+  {
+   "argument": "0.6466492820567635",
+   "family": "Beta",
+   "function": "pdf",
+   "parameters": {
+    "alpha": "5000",
+    "beta": "3000"
+   },
+   "precision": "double",
+   "value": "0.02221079400848516952776409764301713828664"
+  },
+  {
+   "argument": "0.6682985641135271",
+   "family": "Beta",
+   "function": "pdf",
+   "parameters": {
+    "alpha": "5000",
+    "beta": "3000"
+   },
+   "precision": "double",
+   "value": "0.0000000000003108012547433149104536650213866692008708"
+  },
+  {
+   "argument": "0.48735095260440536",
+   "family": "Beta",
+   "function": "pdf",
+   "parameters": {
+    "alpha": "50000",
+    "beta": "50000"
+   },
+   "precision": "double",
+   "value": "0.000000000003165800748857787414359700519739589088238"
+  },
+  {
+   "argument": "0.49367547630220265",
+   "family": "Beta",
+   "function": "pdf",
+   "parameters": {
+    "alpha": "50000",
+    "beta": "50000"
+   },
+   "precision": "double",
+   "value": "0.08460760140938805294778433949916080649444"
+  },
+  {
+   "argument": "0.4968377381511013",
+   "family": "Beta",
+   "function": "pdf",
+   "parameters": {
+    "alpha": "50000",
+    "beta": "50000"
+   },
+   "precision": "double",
+   "value": "34.14748302455793262002161676402239014737"
+  },
+  {
+   "argument": "0.49841886907555066",
+   "family": "Beta",
+   "function": "pdf",
+   "parameters": {
+    "alpha": "50000",
+    "beta": "50000"
+   },
+   "precision": "double",
+   "value": "153.0372536670108591639049859397377818469"
+  },
+  {
+   "argument": "0.5",
+   "family": "Beta",
+   "function": "pdf",
+   "parameters": {
+    "alpha": "50000",
+    "beta": "50000"
+   },
+   "precision": "double",
+   "value": "252.3126214196739885537947314122631451585"
+  },
+  {
+   "argument": "0.5015811309244493",
+   "family": "Beta",
+   "function": "pdf",
+   "parameters": {
+    "alpha": "50000",
+    "beta": "50000"
+   },
+   "precision": "double",
+   "value": "153.0372536670108591639049859397377818469"
+  },
+  {
+   "argument": "0.5031622618488987",
+   "family": "Beta",
+   "function": "pdf",
+   "parameters": {
+    "alpha": "50000",
+    "beta": "50000"
+   },
+   "precision": "double",
+   "value": "34.14748302455793262002161676402239014737"
+  },
+  {
+   "argument": "0.5063245236977973",
+   "family": "Beta",
+   "function": "pdf",
+   "parameters": {
+    "alpha": "50000",
+    "beta": "50000"
+   },
+   "precision": "double",
+   "value": "0.08460760140938805294778433949916080649444"
+  },
+  {
+   "argument": "0.5126490473955947",
+   "family": "Beta",
+   "function": "pdf",
+   "parameters": {
+    "alpha": "50000",
+    "beta": "50000"
+   },
+   "precision": "double",
+   "value": "0.000000000003165800748856897699238878817661897051049"
+  },
+  {
+   "argument": "0.996408795963946",
+   "family": "Beta",
+   "function": "pdf",
+   "parameters": {
+    "alpha": "50000",
+    "beta": "100"
+   },
+   "precision": "double",
+   "value": "0.0000006575492019934552812193811543909471368861"
+  },
+  {
+   "argument": "0.997206393989957",
+   "family": "Beta",
+   "function": "pdf",
+   "parameters": {
+    "alpha": "50000",
+    "beta": "100"
+   },
+   "precision": "double",
+   "value": "2.478869061258499066767397244716993743208"
+  },
+  {
+   "argument": "0.9976051930029626",
+   "family": "Beta",
+   "function": "pdf",
+   "parameters": {
+    "alpha": "50000",
+    "beta": "100"
+   },
+   "precision": "double",
+   "value": "284.3447419941393553983200853339273291788"
+  },
+  {
+   "argument": "0.9978045925094653",
+   "family": "Beta",
+   "function": "pdf",
+   "parameters": {
+    "alpha": "50000",
+    "beta": "100"
+   },
+   "precision": "double",
+   "value": "1137.213085566645428175554528955023020311"
+  },
+  {
+   "argument": "0.998003992015968",
+   "family": "Beta",
+   "function": "pdf",
+   "parameters": {
+    "alpha": "50000",
+    "beta": "100"
+   },
+   "precision": "double",
+   "value": "1999.031971907518891659181481548190279274"
+  },
+  {
+   "argument": "0.9982033915224708",
+   "family": "Beta",
+   "function": "pdf",
+   "parameters": {
+    "alpha": "50000",
+    "beta": "100"
+   },
+   "precision": "double",
+   "value": "1299.243563215765239042279903536608525943"
+  },
+  {
+   "argument": "0.9984027910289736",
+   "family": "Beta",
+   "function": "pdf",
+   "parameters": {
+    "alpha": "50000",
+    "beta": "100"
+   },
+   "precision": "double",
+   "value": "247.0531402974881051225664056272418235142"
+  },
+  {
+   "argument": "0.9988015900419791",
+   "family": "Beta",
+   "function": "pdf",
+   "parameters": {
+    "alpha": "50000",
+    "beta": "100"
+   },
+   "precision": "double",
+   "value": "0.05172166036438839793315579841074581080083"
+  },
+  {
+   "argument": "0.9995991880679901",
+   "family": "Beta",
+   "function": "pdf",
+   "parameters": {
+    "alpha": "50000",
+    "beta": "100"
+   },
+   "precision": "double",
+   "value": "9.036408707000578340121408857214961538214e-32"
+  },
+  {
+   "argument": "-6.0",
+   "family": "StudentT",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "1000"
+   },
+   "precision": "double",
+   "value": "0.000000008189245861473091420926972651079438937832"
+  },
+  {
+   "argument": "-3.0",
+   "family": "StudentT",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "1000"
+   },
+   "precision": "double",
+   "value": "0.004500624610139895645487417240739531780201"
+  },
+  {
+   "argument": "-1.0",
+   "family": "StudentT",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "1000"
+   },
+   "precision": "double",
+   "value": "0.2418497895523382360532816436887849817436"
+  },
+  {
+   "argument": "0.0",
+   "family": "StudentT",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "1000"
+   },
+   "precision": "double",
+   "value": "0.398842557313858155001116059236648764736"
+  },
+  {
+   "argument": "1.0",
+   "family": "StudentT",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "1000"
+   },
+   "precision": "double",
+   "value": "0.2418497895523382360532816436887849817436"
+  },
+  {
+   "argument": "3.0",
+   "family": "StudentT",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "1000"
+   },
+   "precision": "double",
+   "value": "0.004500624610139895645487417240739531780201"
+  },
+  {
+   "argument": "6.0",
+   "family": "StudentT",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "1000"
+   },
+   "precision": "double",
+   "value": "0.000000008189245861473091420926972651079438937832"
+  },
+  {
+   "argument": "-6.0",
+   "family": "T",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "1000"
+   },
+   "precision": "double",
+   "value": "0.000000008189245861473091420926972651079438937832"
+  },
+  {
+   "argument": "-3.0",
+   "family": "T",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "1000"
+   },
+   "precision": "double",
+   "value": "0.004500624610139895645487417240739531780201"
+  },
+  {
+   "argument": "-1.0",
+   "family": "T",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "1000"
+   },
+   "precision": "double",
+   "value": "0.2418497895523382360532816436887849817436"
+  },
+  {
+   "argument": "0.0",
+   "family": "T",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "1000"
+   },
+   "precision": "double",
+   "value": "0.398842557313858155001116059236648764736"
+  },
+  {
+   "argument": "1.0",
+   "family": "T",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "1000"
+   },
+   "precision": "double",
+   "value": "0.2418497895523382360532816436887849817436"
+  },
+  {
+   "argument": "3.0",
+   "family": "T",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "1000"
+   },
+   "precision": "double",
+   "value": "0.004500624610139895645487417240739531780201"
+  },
+  {
+   "argument": "6.0",
+   "family": "T",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "1000"
+   },
+   "precision": "double",
+   "value": "0.000000008189245861473091420926972651079438937832"
+  },
+  {
+   "argument": "-6.0",
+   "family": "StudentT",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "10000"
+   },
+   "precision": "double",
+   "value": "0.000000006264056543174258195928463713241832840031"
+  },
+  {
+   "argument": "-3.0",
+   "family": "StudentT",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "10000"
+   },
+   "precision": "double",
+   "value": "0.004438718612380152731119930982712151067065"
+  },
+  {
+   "argument": "-1.0",
+   "family": "StudentT",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "10000"
+   },
+   "precision": "double",
+   "value": "0.2419586264870079465454163922531244358807"
+  },
+  {
+   "argument": "0.0",
+   "family": "StudentT",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "10000"
+   },
+   "precision": "double",
+   "value": "0.3989323069691076880220074761139988231358"
+  },
+  {
+   "argument": "1.0",
+   "family": "StudentT",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "10000"
+   },
+   "precision": "double",
+   "value": "0.2419586264870079465454163922531244358807"
+  },
+  {
+   "argument": "3.0",
+   "family": "StudentT",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "10000"
+   },
+   "precision": "double",
+   "value": "0.004438718612380152731119930982712151067065"
+  },
+  {
+   "argument": "6.0",
+   "family": "StudentT",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "10000"
+   },
+   "precision": "double",
+   "value": "0.000000006264056543174258195928463713241832840031"
+  },
+  {
+   "argument": "-6.0",
+   "family": "T",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "10000"
+   },
+   "precision": "double",
+   "value": "0.000000006264056543174258195928463713241832840031"
+  },
+  {
+   "argument": "-3.0",
+   "family": "T",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "10000"
+   },
+   "precision": "double",
+   "value": "0.004438718612380152731119930982712151067065"
+  },
+  {
+   "argument": "-1.0",
+   "family": "T",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "10000"
+   },
+   "precision": "double",
+   "value": "0.2419586264870079465454163922531244358807"
+  },
+  {
+   "argument": "0.0",
+   "family": "T",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "10000"
+   },
+   "precision": "double",
+   "value": "0.3989323069691076880220074761139988231358"
+  },
+  {
+   "argument": "1.0",
+   "family": "T",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "10000"
+   },
+   "precision": "double",
+   "value": "0.2419586264870079465454163922531244358807"
+  },
+  {
+   "argument": "3.0",
+   "family": "T",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "10000"
+   },
+   "precision": "double",
+   "value": "0.004438718612380152731119930982712151067065"
+  },
+  {
+   "argument": "6.0",
+   "family": "T",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "10000"
+   },
+   "precision": "double",
+   "value": "0.000000006264056543174258195928463713241832840031"
+  },
+  {
+   "argument": "-6.0",
+   "family": "StudentT",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "100000"
+   },
+   "precision": "double",
+   "value": "0.000000006094483749830321311788177609249474172492"
+  },
+  {
+   "argument": "-3.0",
+   "family": "StudentT",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "100000"
+   },
+   "precision": "double",
+   "value": "0.004432535356805863254465194018240620548462"
+  },
+  {
+   "argument": "-1.0",
+   "family": "StudentT",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "100000"
+   },
+   "precision": "double",
+   "value": "0.241969514670561795718826806833502875686"
+  },
+  {
+   "argument": "0.0",
+   "family": "StudentT",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "100000"
+   },
+   "precision": "double",
+   "value": "0.3989412830469783845681476062582492088467"
+  },
+  {
+   "argument": "1.0",
+   "family": "StudentT",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "100000"
+   },
+   "precision": "double",
+   "value": "0.241969514670561795718826806833502875686"
+  },
+  {
+   "argument": "3.0",
+   "family": "StudentT",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "100000"
+   },
+   "precision": "double",
+   "value": "0.004432535356805863254465194018240620548462"
+  },
+  {
+   "argument": "6.0",
+   "family": "StudentT",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "100000"
+   },
+   "precision": "double",
+   "value": "0.000000006094483749830321311788177609249474172492"
+  },
+  {
+   "argument": "-6.0",
+   "family": "T",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "100000"
+   },
+   "precision": "double",
+   "value": "0.000000006094483749830321311788177609249474172492"
+  },
+  {
+   "argument": "-3.0",
+   "family": "T",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "100000"
+   },
+   "precision": "double",
+   "value": "0.004432535356805863254465194018240620548462"
+  },
+  {
+   "argument": "-1.0",
+   "family": "T",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "100000"
+   },
+   "precision": "double",
+   "value": "0.241969514670561795718826806833502875686"
+  },
+  {
+   "argument": "0.0",
+   "family": "T",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "100000"
+   },
+   "precision": "double",
+   "value": "0.3989412830469783845681476062582492088467"
+  },
+  {
+   "argument": "1.0",
+   "family": "T",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "100000"
+   },
+   "precision": "double",
+   "value": "0.241969514670561795718826806833502875686"
+  },
+  {
+   "argument": "3.0",
+   "family": "T",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "100000"
+   },
+   "precision": "double",
+   "value": "0.004432535356805863254465194018240620548462"
+  },
+  {
+   "argument": "6.0",
+   "family": "T",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "100000"
+   },
+   "precision": "double",
+   "value": "0.000000006094483749830321311788177609249474172492"
+  },
+  {
+   "argument": "-6.0",
+   "family": "StudentT",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "1000000"
+   },
+   "precision": "double",
+   "value": "0.000000006077740789739537402249195830011500575443"
+  },
+  {
+   "argument": "-3.0",
+   "family": "StudentT",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "1000000"
+   },
+   "precision": "double",
+   "value": "0.00443191710567204224525474214909052396923"
+  },
+  {
+   "argument": "-1.0",
+   "family": "StudentT",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "1000000"
+   },
+   "precision": "double",
+   "value": "0.2419706035338315007786402886426435984077"
+  },
+  {
+   "argument": "0.0",
+   "family": "StudentT",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "1000000"
+   },
+   "precision": "double",
+   "value": "0.3989421806658750445436227984564972988801"
+  },
+  {
+   "argument": "1.0",
+   "family": "StudentT",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "1000000"
+   },
+   "precision": "double",
+   "value": "0.2419706035338315007786402886426435984077"
+  },
+  {
+   "argument": "3.0",
+   "family": "StudentT",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "1000000"
+   },
+   "precision": "double",
+   "value": "0.00443191710567204224525474214909052396923"
+  },
+  {
+   "argument": "6.0",
+   "family": "StudentT",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "1000000"
+   },
+   "precision": "double",
+   "value": "0.000000006077740789739537402249195830011500575443"
+  },
+  {
+   "argument": "-6.0",
+   "family": "T",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "1000000"
+   },
+   "precision": "double",
+   "value": "0.000000006077740789739537402249195830011500575443"
+  },
+  {
+   "argument": "-3.0",
+   "family": "T",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "1000000"
+   },
+   "precision": "double",
+   "value": "0.00443191710567204224525474214909052396923"
+  },
+  {
+   "argument": "-1.0",
+   "family": "T",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "1000000"
+   },
+   "precision": "double",
+   "value": "0.2419706035338315007786402886426435984077"
+  },
+  {
+   "argument": "0.0",
+   "family": "T",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "1000000"
+   },
+   "precision": "double",
+   "value": "0.3989421806658750445436227984564972988801"
+  },
+  {
+   "argument": "1.0",
+   "family": "T",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "1000000"
+   },
+   "precision": "double",
+   "value": "0.2419706035338315007786402886426435984077"
+  },
+  {
+   "argument": "3.0",
+   "family": "T",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "1000000"
+   },
+   "precision": "double",
+   "value": "0.00443191710567204224525474214909052396923"
+  },
+  {
+   "argument": "6.0",
+   "family": "T",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "1000000"
+   },
+   "precision": "double",
+   "value": "0.000000006077740789739537402249195830011500575443"
+  },
+  {
+   "argument": "0.562091439027658",
+   "family": "F",
+   "function": "pdf",
+   "parameters": {
+    "df1": "1000",
+    "df2": "2000"
+   },
+   "precision": "double",
+   "value": "6.395691781593465572346506186809050967023e-22"
+  },
+  {
+   "argument": "0.7815462200143295",
+   "family": "F",
+   "function": "pdf",
+   "parameters": {
+    "df1": "1000",
+    "df2": "2000"
+   },
+   "precision": "double",
+   "value": "0.0005001549633108646093087095219412298562171"
+  },
+  {
+   "argument": "0.8912736105076653",
+   "family": "F",
+   "function": "pdf",
+   "parameters": {
+    "df1": "1000",
+    "df2": "2000"
+   },
+   "precision": "double",
+   "value": "0.9244245661619869749729537053755809479084"
+  },
+  {
+   "argument": "0.9461373057543331",
+   "family": "F",
+   "function": "pdf",
+   "parameters": {
+    "df1": "1000",
+    "df2": "2000"
+   },
+   "precision": "double",
+   "value": "4.632348178035057358004166832927136476752"
+  },
+  {
+   "argument": "1.001001001001001",
+   "family": "F",
+   "function": "pdf",
+   "parameters": {
+    "df1": "1000",
+    "df2": "2000"
+   },
+   "precision": "double",
+   "value": "7.27374409503982809489361685734020156507"
+  },
+  {
+   "argument": "1.0558646962476688",
+   "family": "F",
+   "function": "pdf",
+   "parameters": {
+    "df1": "1000",
+    "df2": "2000"
+   },
+   "precision": "double",
+   "value": "4.202343844640553874694969589293876292083"
+  },
+  {
+   "argument": "1.1107283914943367",
+   "family": "F",
+   "function": "pdf",
+   "parameters": {
+    "df1": "1000",
+    "df2": "2000"
+   },
+   "precision": "double",
+   "value": "1.021730201673650081371623782988692072295"
+  },
+  {
+   "argument": "1.2204557819876725",
+   "family": "F",
+   "function": "pdf",
+   "parameters": {
+    "df1": "1000",
+    "df2": "2000"
+   },
+   "precision": "double",
+   "value": "0.006960474812197160486402184036898687877369"
+  },
+  {
+   "argument": "1.439910562974344",
+   "family": "F",
+   "function": "pdf",
+   "parameters": {
+    "df1": "1000",
+    "df2": "2000"
+   },
+   "precision": "double",
+   "value": "0.0000000005405596932669461922033195156443891996293"
+  },
+  {
+   "argument": "0.9380677234476716",
+   "family": "F",
+   "function": "pdf",
+   "parameters": {
+    "df1": "100000",
+    "df2": "50000"
+   },
+   "precision": "double",
+   "value": "0.00000000000006970611553814065174891559774630022640696"
+  },
+  {
+   "argument": "0.9690538625238678",
+   "family": "F",
+   "function": "pdf",
+   "parameters": {
+    "df1": "100000",
+    "df2": "50000"
+   },
+   "precision": "double",
+   "value": "0.0137027096541663303683358484845217277934"
+  },
+  {
+   "argument": "0.9845469320619659",
+   "family": "F",
+   "function": "pdf",
+   "parameters": {
+    "df1": "100000",
+    "df2": "50000"
+   },
+   "precision": "double",
+   "value": "6.90716913036308272181980384617952976965"
+  },
+  {
+   "argument": "0.9922934668310149",
+   "family": "F",
+   "function": "pdf",
+   "parameters": {
+    "df1": "100000",
+    "df2": "50000"
+   },
+   "precision": "double",
+   "value": "31.5062416131960354295521905108392817908"
+  },
+  {
+   "argument": "1.000040001600064",
+   "family": "F",
+   "function": "pdf",
+   "parameters": {
+    "df1": "100000",
+    "df2": "50000"
+   },
+   "precision": "double",
+   "value": "51.50027982603034468610071926050549604399"
+  },
+  {
+   "argument": "1.007786536369113",
+   "family": "F",
+   "function": "pdf",
+   "parameters": {
+    "df1": "100000",
+    "df2": "50000"
+   },
+   "precision": "double",
+   "value": "30.9685489028841311990835997311117038914"
+  },
+  {
+   "argument": "1.015533071138162",
+   "family": "F",
+   "function": "pdf",
+   "parameters": {
+    "df1": "100000",
+    "df2": "50000"
+   },
+   "precision": "double",
+   "value": "7.027195327408573142395828811399419008493"
+  },
+  {
+   "argument": "1.0310261406762602",
+   "family": "F",
+   "function": "pdf",
+   "parameters": {
+    "df1": "100000",
+    "df2": "50000"
+   },
+   "precision": "double",
+   "value": "0.02144755547672215099773136151359305885471"
+  },
+  {
+   "argument": "1.0620122797524563",
+   "family": "F",
+   "function": "pdf",
+   "parameters": {
+    "df1": "100000",
+    "df2": "50000"
+   },
+   "precision": "double",
+   "value": "0.000000000004718136652433520337520498612281385442548"
+  },
+  {
+   "argument": "0.949421786901739",
+   "family": "F",
+   "function": "pdf",
+   "parameters": {
+    "df1": "100000",
+    "df2": "100000"
+   },
+   "precision": "double",
+   "value": "0.0000000000001585309099069969812591062198223444442889"
+  },
+  {
+   "argument": "0.9747208936508734",
+   "family": "F",
+   "function": "pdf",
+   "parameters": {
+    "df1": "100000",
+    "df2": "100000"
+   },
+   "precision": "double",
+   "value": "0.01787362067230742040248169005346584309804"
+  },
+  {
+   "argument": "0.9873704470254407",
+   "family": "F",
+   "function": "pdf",
+   "parameters": {
+    "df1": "100000",
+    "df2": "100000"
+   },
+   "precision": "double",
+   "value": "8.480776582694494584847530283843908247763"
+  },
+  {
+   "argument": "0.9936952237127243",
+   "family": "F",
+   "function": "pdf",
+   "parameters": {
+    "df1": "100000",
+    "df2": "100000"
+   },
+   "precision": "double",
+   "value": "38.50051530792573647489085145904061539592"
+  },
+  {
+   "argument": "1.000020000400008",
+   "family": "F",
+   "function": "pdf",
+   "parameters": {
+    "df1": "100000",
+    "df2": "100000"
+   },
+   "precision": "double",
+   "value": "63.07657840182313744393987154477436880329"
+  },
+  {
+   "argument": "1.0063447770872915",
+   "family": "F",
+   "function": "pdf",
+   "parameters": {
+    "df1": "100000",
+    "df2": "100000"
+   },
+   "precision": "double",
+   "value": "38.01658111860486114868084800934959507735"
+  },
+  {
+   "argument": "1.0126695537745753",
+   "family": "F",
+   "function": "pdf",
+   "parameters": {
+    "df1": "100000",
+    "df2": "100000"
+   },
+   "precision": "double",
+   "value": "8.58878199807049361430000839878110144071"
+  },
+  {
+   "argument": "1.0253191071491425",
+   "family": "F",
+   "function": "pdf",
+   "parameters": {
+    "df1": "100000",
+    "df2": "100000"
+   },
+   "precision": "double",
+   "value": "0.02483860689287778629125815794257700151561"
+  },
+  {
+   "argument": "1.0506182138982771",
+   "family": "F",
+   "function": "pdf",
+   "parameters": {
+    "df1": "100000",
+    "df2": "100000"
+   },
+   "precision": "double",
+   "value": "0.000000000003493244902584701438193151937983076321402"
+  },
+  {
+   "argument": "0.6404538969307744",
+   "family": "F",
+   "function": "pdf",
+   "parameters": {
+    "df1": "1000",
+    "df2": "100000"
+   },
+   "precision": "double",
+   "value": "0.000000000000000003975140478762237625990954023841505175732"
+  },
+  {
+   "argument": "0.8202369486653912",
+   "family": "F",
+   "function": "pdf",
+   "parameters": {
+    "df1": "1000",
+    "df2": "100000"
+   },
+   "precision": "double",
+   "value": "0.001184995936599498015662207050273277599044"
+  },
+  {
+   "argument": "0.9101284745326996",
+   "family": "F",
+   "function": "pdf",
+   "parameters": {
+    "df1": "1000",
+    "df2": "100000"
+   },
+   "precision": "double",
+   "value": "1.159983483206230852559980431565227897406"
+  },
+  {
+   "argument": "0.9550742374663538",
+   "family": "F",
+   "function": "pdf",
+   "parameters": {
+    "df1": "1000",
+    "df2": "100000"
+   },
+   "precision": "double",
+   "value": "5.55093008225771780825392907230588124956"
+  },
+  {
+   "argument": "1.000020000400008",
+   "family": "F",
+   "function": "pdf",
+   "parameters": {
+    "df1": "1000",
+    "df2": "100000"
+   },
+   "precision": "double",
+   "value": "8.874691446993924188804681997087923452389"
+  },
+  {
+   "argument": "1.0449657633336622",
+   "family": "F",
+   "function": "pdf",
+   "parameters": {
+    "df1": "1000",
+    "df2": "100000"
+   },
+   "precision": "double",
+   "value": "5.224830751561689447971306427073306051664"
+  },
+  {
+   "argument": "1.0899115262673165",
+   "family": "F",
+   "function": "pdf",
+   "parameters": {
+    "df1": "1000",
+    "df2": "100000"
+   },
+   "precision": "double",
+   "value": "1.23321482613761470835619934153225763215"
+  },
+  {
+   "argument": "1.1798030521346248",
+   "family": "F",
+   "function": "pdf",
+   "parameters": {
+    "df1": "1000",
+    "df2": "100000"
+   },
+   "precision": "double",
+   "value": "0.005916783182537329131174758662017587596573"
+  },
+  {
+   "argument": "1.3595861038692416",
+   "family": "F",
+   "function": "pdf",
+   "parameters": {
+    "df1": "1000",
+    "df2": "100000"
+   },
+   "precision": "double",
+   "value": "0.00000000003746730878549329031846585310895853686562"
+  },
+  {
+   "argument": "410.5572809",
+   "family": "IncompleteGamma",
+   "function": "lower",
+   "parameters": {
+    "a": "500"
+   },
+   "precision": "decimal",
+   "value": "0.00001060076786100183006461385751462110824875"
+  },
+  {
+   "argument": "410.5572809",
+   "family": "IncompleteGamma",
+   "function": "upper",
+   "parameters": {
+    "a": "500"
+   },
+   "precision": "decimal",
+   "value": "0.9999893992321389981699353861424853788918"
+  },
+  {
+   "argument": "410.5572809",
+   "family": "Gamma",
+   "function": "pdf",
+   "parameters": {
+    "scale": "1",
+    "shape": "500"
+   },
+   "precision": "decimal",
+   "value": "0.000002417159493494189076443210318357547309775"
+  },
+  {
+   "argument": "410.5572809",
+   "family": "Gamma",
+   "function": "cdf",
+   "parameters": {
+    "scale": "1",
+    "shape": "500"
+   },
+   "precision": "decimal",
+   "value": "0.00001060076786100183006461385751462110824875"
+  },
+  {
+   "argument": "821.1145618",
+   "family": "ChiSquared",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "1000"
+   },
+   "precision": "decimal",
+   "value": "0.000001208579746747094538221605159178773654888"
+  },
+  {
+   "argument": "821.1145618",
+   "family": "ChiSquared",
+   "function": "cdf",
+   "parameters": {
+    "degreesOfFreedom": "1000"
+   },
+   "precision": "decimal",
+   "value": "0.00001060076786100183006461385751462110824875"
+  },
+  {
+   "argument": "410.5572809",
+   "family": "Erlang",
+   "function": "cdf",
+   "parameters": {
+    "scale": "1",
+    "stages": "500"
+   },
+   "precision": "decimal",
+   "value": "0.00001060076786100183006461385751462110824875"
+  },
+  {
+   "argument": "410.5572809",
+   "family": "Erlang",
+   "function": "pdf",
+   "parameters": {
+    "scale": "1",
+    "stages": "500"
+   },
+   "precision": "decimal",
+   "value": "0.000002417159493494189076443210318357547309775"
+  },
+  {
+   "argument": "500.0",
+   "family": "IncompleteGamma",
+   "function": "lower",
+   "parameters": {
+    "a": "500"
+   },
+   "precision": "decimal",
+   "value": "0.5059471461707603580470479574412058032803"
+  },
+  {
+   "argument": "500.0",
+   "family": "IncompleteGamma",
+   "function": "upper",
+   "parameters": {
+    "a": "500"
+   },
+   "precision": "decimal",
+   "value": "0.4940528538292396419529520425587941967197"
+  },
+  {
+   "argument": "500.0",
+   "family": "Gamma",
+   "function": "pdf",
+   "parameters": {
+    "scale": "1",
+    "shape": "500"
+   },
+   "precision": "decimal",
+   "value": "0.01783826786951177900927414320981519778034"
+  },
+  {
+   "argument": "500.0",
+   "family": "Gamma",
+   "function": "cdf",
+   "parameters": {
+    "scale": "1",
+    "shape": "500"
+   },
+   "precision": "decimal",
+   "value": "0.5059471461707603580470479574412058032803"
+  },
+  {
+   "argument": "1000.0",
+   "family": "ChiSquared",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "1000"
+   },
+   "precision": "decimal",
+   "value": "0.008919133934755889504637071604907598890168"
+  },
+  {
+   "argument": "1000.0",
+   "family": "ChiSquared",
+   "function": "cdf",
+   "parameters": {
+    "degreesOfFreedom": "1000"
+   },
+   "precision": "decimal",
+   "value": "0.5059471461707603580470479574412058032803"
+  },
+  {
+   "argument": "500.0",
+   "family": "Erlang",
+   "function": "cdf",
+   "parameters": {
+    "scale": "1",
+    "stages": "500"
+   },
+   "precision": "decimal",
+   "value": "0.5059471461707603580470479574412058032803"
+  },
+  {
+   "argument": "500.0",
+   "family": "Erlang",
+   "function": "pdf",
+   "parameters": {
+    "scale": "1",
+    "stages": "500"
+   },
+   "precision": "decimal",
+   "value": "0.01783826786951177900927414320981519778034"
+  },
+  {
+   "argument": "589.4427191",
+   "family": "IncompleteGamma",
+   "function": "lower",
+   "parameters": {
+    "a": "500"
+   },
+   "precision": "decimal",
+   "value": "0.9999271672085433722264231314723390310031"
+  },
+  {
+   "argument": "589.4427191",
+   "family": "IncompleteGamma",
+   "function": "upper",
+   "parameters": {
+    "a": "500"
+   },
+   "precision": "decimal",
+   "value": "0.00007283279145662777357686852766096899687432"
+  },
+  {
+   "argument": "589.4427191",
+   "family": "Gamma",
+   "function": "pdf",
+   "parameters": {
+    "scale": "1",
+    "shape": "500"
+   },
+   "precision": "decimal",
+   "value": "0.00001178157498239283851069097218857871563483"
+  },
+  {
+   "argument": "589.4427191",
+   "family": "Gamma",
+   "function": "cdf",
+   "parameters": {
+    "scale": "1",
+    "shape": "500"
+   },
+   "precision": "decimal",
+   "value": "0.9999271672085433722264231314723390310031"
+  },
+  {
+   "argument": "1178.8854382",
+   "family": "ChiSquared",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "1000"
+   },
+   "precision": "decimal",
+   "value": "0.000005890787491196419255345486094289357817415"
+  },
+  {
+   "argument": "1178.8854382",
+   "family": "ChiSquared",
+   "function": "cdf",
+   "parameters": {
+    "degreesOfFreedom": "1000"
+   },
+   "precision": "decimal",
+   "value": "0.9999271672085433722264231314723390310031"
+  },
+  {
+   "argument": "589.4427191",
+   "family": "Erlang",
+   "function": "cdf",
+   "parameters": {
+    "scale": "1",
+    "stages": "500"
+   },
+   "precision": "decimal",
+   "value": "0.9999271672085433722264231314723390310031"
+  },
+  {
+   "argument": "589.4427191",
+   "family": "Erlang",
+   "function": "pdf",
+   "parameters": {
+    "scale": "1",
+    "stages": "500"
+   },
+   "precision": "decimal",
+   "value": "0.00001178157498239283851069097218857871563483"
+  },
+  {
+   "argument": "2780.910977",
+   "family": "IncompleteGamma",
+   "function": "lower",
+   "parameters": {
+    "a": "3000"
+   },
+   "precision": "decimal",
+   "value": "0.00002105197479232930956869856423031030703442"
+  },
+  {
+   "argument": "2780.910977",
+   "family": "IncompleteGamma",
+   "function": "upper",
+   "parameters": {
+    "a": "3000"
+   },
+   "precision": "decimal",
+   "value": "0.999978948025207670690431301435769689693"
+  },
+  {
+   "argument": "2780.910977",
+   "family": "Gamma",
+   "function": "pdf",
+   "parameters": {
+    "scale": "1",
+    "shape": "3000"
+   },
+   "precision": "decimal",
+   "value": "0.000001745501594536912890001898982304253502187"
+  },
+  {
+   "argument": "2780.910977",
+   "family": "Gamma",
+   "function": "cdf",
+   "parameters": {
+    "scale": "1",
+    "shape": "3000"
+   },
+   "precision": "decimal",
+   "value": "0.00002105197479232930956869856423031030703442"
+  },
+  {
+   "argument": "5561.821954",
+   "family": "ChiSquared",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "6000"
+   },
+   "precision": "decimal",
+   "value": "0.0000008727507972684564450009494911521267510936"
+  },
+  {
+   "argument": "5561.821954",
+   "family": "ChiSquared",
+   "function": "cdf",
+   "parameters": {
+    "degreesOfFreedom": "6000"
+   },
+   "precision": "decimal",
+   "value": "0.00002105197479232930956869856423031030703442"
+  },
+  {
+   "argument": "2780.910977",
+   "family": "Erlang",
+   "function": "cdf",
+   "parameters": {
+    "scale": "1",
+    "stages": "3000"
+   },
+   "precision": "decimal",
+   "value": "0.00002105197479232930956869856423031030703442"
+  },
+  {
+   "argument": "2780.910977",
+   "family": "Erlang",
+   "function": "pdf",
+   "parameters": {
+    "scale": "1",
+    "stages": "3000"
+   },
+   "precision": "decimal",
+   "value": "0.000001745501594536912890001898982304253502187"
+  },
+  {
+   "argument": "3000.0",
+   "family": "IncompleteGamma",
+   "function": "lower",
+   "parameters": {
+    "a": "3000"
+   },
+   "precision": "decimal",
+   "value": "0.5024278898940543320092003945785276008842"
+  },
+  {
+   "argument": "3000.0",
+   "family": "IncompleteGamma",
+   "function": "upper",
+   "parameters": {
+    "a": "3000"
+   },
+   "precision": "decimal",
+   "value": "0.4975721101059456679907996054214723991158"
+  },
+  {
+   "argument": "3000.0",
+   "family": "Gamma",
+   "function": "pdf",
+   "parameters": {
+    "scale": "1",
+    "shape": "3000"
+   },
+   "precision": "decimal",
+   "value": "0.007283453882974526681519044771782260003258"
+  },
+  {
+   "argument": "3000.0",
+   "family": "Gamma",
+   "function": "cdf",
+   "parameters": {
+    "scale": "1",
+    "shape": "3000"
+   },
+   "precision": "decimal",
+   "value": "0.5024278898940543320092003945785276008842"
+  },
+  {
+   "argument": "6000.0",
+   "family": "ChiSquared",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "6000"
+   },
+   "precision": "decimal",
+   "value": "0.003641726941487263340759522385891130001629"
+  },
+  {
+   "argument": "6000.0",
+   "family": "ChiSquared",
+   "function": "cdf",
+   "parameters": {
+    "degreesOfFreedom": "6000"
+   },
+   "precision": "decimal",
+   "value": "0.5024278898940543320092003945785276008842"
+  },
+  {
+   "argument": "3000.0",
+   "family": "Erlang",
+   "function": "cdf",
+   "parameters": {
+    "scale": "1",
+    "stages": "3000"
+   },
+   "precision": "decimal",
+   "value": "0.5024278898940543320092003945785276008842"
+  },
+  {
+   "argument": "3000.0",
+   "family": "Erlang",
+   "function": "pdf",
+   "parameters": {
+    "scale": "1",
+    "stages": "3000"
+   },
+   "precision": "decimal",
+   "value": "0.007283453882974526681519044771782260003258"
+  },
+  {
+   "argument": "3219.089023",
+   "family": "IncompleteGamma",
+   "function": "lower",
+   "parameters": {
+    "a": "3000"
+   },
+   "precision": "decimal",
+   "value": "0.9999543509321120765686091753931214267988"
+  },
+  {
+   "argument": "3219.089023",
+   "family": "IncompleteGamma",
+   "function": "upper",
+   "parameters": {
+    "a": "3000"
+   },
+   "precision": "decimal",
+   "value": "0.00004564906788792343139082460687857320120703"
+  },
+  {
+   "argument": "3219.089023",
+   "family": "Gamma",
+   "function": "pdf",
+   "parameters": {
+    "scale": "1",
+    "shape": "3000"
+   },
+   "precision": "decimal",
+   "value": "0.000003294345757461412199545966212269041847784"
+  },
+  {
+   "argument": "3219.089023",
+   "family": "Gamma",
+   "function": "cdf",
+   "parameters": {
+    "scale": "1",
+    "shape": "3000"
+   },
+   "precision": "decimal",
+   "value": "0.9999543509321120765686091753931214267988"
+  },
+  {
+   "argument": "6438.178046",
+   "family": "ChiSquared",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "6000"
+   },
+   "precision": "decimal",
+   "value": "0.000001647172878730706099772983106134520923892"
+  },
+  {
+   "argument": "6438.178046",
+   "family": "ChiSquared",
+   "function": "cdf",
+   "parameters": {
+    "degreesOfFreedom": "6000"
+   },
+   "precision": "decimal",
+   "value": "0.9999543509321120765686091753931214267988"
+  },
+  {
+   "argument": "3219.089023",
+   "family": "Erlang",
+   "function": "cdf",
+   "parameters": {
+    "scale": "1",
+    "stages": "3000"
+   },
+   "precision": "decimal",
+   "value": "0.9999543509321120765686091753931214267988"
+  },
+  {
+   "argument": "3219.089023",
+   "family": "Erlang",
+   "function": "pdf",
+   "parameters": {
+    "scale": "1",
+    "stages": "3000"
+   },
+   "precision": "decimal",
+   "value": "0.000003294345757461412199545966212269041847784"
+  },
+  {
+   "argument": "19434.3145751",
+   "family": "IncompleteGamma",
+   "function": "lower",
+   "parameters": {
+    "a": "20000"
+   },
+   "precision": "decimal",
+   "value": "0.00002718690787967775430199635687636707035373"
+  },
+  {
+   "argument": "19434.3145751",
+   "family": "IncompleteGamma",
+   "function": "upper",
+   "parameters": {
+    "a": "20000"
+   },
+   "precision": "decimal",
+   "value": "0.9999728130921203222456980036431236329296"
+  },
+  {
+   "argument": "19434.3145751",
+   "family": "Gamma",
+   "function": "pdf",
+   "parameters": {
+    "scale": "1",
+    "shape": "20000"
+   },
+   "precision": "decimal",
+   "value": "0.0000008347629031318928378506427501468144937826"
+  },
+  {
+   "argument": "19434.3145751",
+   "family": "Gamma",
+   "function": "cdf",
+   "parameters": {
+    "scale": "1",
+    "shape": "20000"
+   },
+   "precision": "decimal",
+   "value": "0.00002718690787967775430199635687636707035373"
+  },
+  {
+   "argument": "38868.6291502",
+   "family": "ChiSquared",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "40000"
+   },
+   "precision": "decimal",
+   "value": "0.0000004173814515659464189253213750734072468913"
+  },
+  {
+   "argument": "38868.6291502",
+   "family": "ChiSquared",
+   "function": "cdf",
+   "parameters": {
+    "degreesOfFreedom": "40000"
+   },
+   "precision": "decimal",
+   "value": "0.00002718690787967775430199635687636707035373"
+  },
+  {
+   "argument": "19434.3145751",
+   "family": "Erlang",
+   "function": "cdf",
+   "parameters": {
+    "scale": "1",
+    "stages": "20000"
+   },
+   "precision": "decimal",
+   "value": "0.00002718690787967775430199635687636707035373"
+  },
+  {
+   "argument": "19434.3145751",
+   "family": "Erlang",
+   "function": "pdf",
+   "parameters": {
+    "scale": "1",
+    "stages": "20000"
+   },
+   "precision": "decimal",
+   "value": "0.0000008347629031318928378506427501468144937826"
+  },
+  {
+   "argument": "20000.0",
+   "family": "IncompleteGamma",
+   "function": "lower",
+   "parameters": {
+    "a": "20000"
+   },
+   "precision": "decimal",
+   "value": "0.500940316233749323193845967107090397114"
+  },
+  {
+   "argument": "20000.0",
+   "family": "IncompleteGamma",
+   "function": "upper",
+   "parameters": {
+    "a": "20000"
+   },
+   "precision": "decimal",
+   "value": "0.499059683766250676806154032892909602886"
+  },
+  {
+   "argument": "20000.0",
+   "family": "Gamma",
+   "function": "pdf",
+   "parameters": {
+    "scale": "1",
+    "shape": "20000"
+   },
+   "precision": "decimal",
+   "value": "0.002820936163813612530418500036778171009582"
+  },
+  {
+   "argument": "20000.0",
+   "family": "Gamma",
+   "function": "cdf",
+   "parameters": {
+    "scale": "1",
+    "shape": "20000"
+   },
+   "precision": "decimal",
+   "value": "0.500940316233749323193845967107090397114"
+  },
+  {
+   "argument": "40000.0",
+   "family": "ChiSquared",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "40000"
+   },
+   "precision": "decimal",
+   "value": "0.001410468081906806265209250018389085504791"
+  },
+  {
+   "argument": "40000.0",
+   "family": "ChiSquared",
+   "function": "cdf",
+   "parameters": {
+    "degreesOfFreedom": "40000"
+   },
+   "precision": "decimal",
+   "value": "0.500940316233749323193845967107090397114"
+  },
+  {
+   "argument": "20000.0",
+   "family": "Erlang",
+   "function": "cdf",
+   "parameters": {
+    "scale": "1",
+    "stages": "20000"
+   },
+   "precision": "decimal",
+   "value": "0.500940316233749323193845967107090397114"
+  },
+  {
+   "argument": "20000.0",
+   "family": "Erlang",
+   "function": "pdf",
+   "parameters": {
+    "scale": "1",
+    "stages": "20000"
+   },
+   "precision": "decimal",
+   "value": "0.002820936163813612530418500036778171009582"
+  },
+  {
+   "argument": "20565.6854249",
+   "family": "IncompleteGamma",
+   "function": "lower",
+   "parameters": {
+    "a": "20000"
+   },
+   "precision": "decimal",
+   "value": "0.9999633403769544121872929245500749744263"
+  },
+  {
+   "argument": "20565.6854249",
+   "family": "IncompleteGamma",
+   "function": "upper",
+   "parameters": {
+    "a": "20000"
+   },
+   "precision": "decimal",
+   "value": "0.00003665962304558781270707544992502557371898"
+  },
+  {
+   "argument": "20565.6854249",
+   "family": "Gamma",
+   "function": "pdf",
+   "parameters": {
+    "scale": "1",
+    "shape": "20000"
+   },
+   "precision": "decimal",
+   "value": "0.000001066788372686756035192112189811772765009"
+  },
+  {
+   "argument": "20565.6854249",
+   "family": "Gamma",
+   "function": "cdf",
+   "parameters": {
+    "scale": "1",
+    "shape": "20000"
+   },
+   "precision": "decimal",
+   "value": "0.9999633403769544121872929245500749744263"
+  },
+  {
+   "argument": "41131.3708498",
+   "family": "ChiSquared",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "40000"
+   },
+   "precision": "decimal",
+   "value": "0.0000005333941863433780175960560949058863825045"
+  },
+  {
+   "argument": "41131.3708498",
+   "family": "ChiSquared",
+   "function": "cdf",
+   "parameters": {
+    "degreesOfFreedom": "40000"
+   },
+   "precision": "decimal",
+   "value": "0.9999633403769544121872929245500749744263"
+  },
+  {
+   "argument": "20565.6854249",
+   "family": "Erlang",
+   "function": "cdf",
+   "parameters": {
+    "scale": "1",
+    "stages": "20000"
+   },
+   "precision": "decimal",
+   "value": "0.9999633403769544121872929245500749744263"
+  },
+  {
+   "argument": "20565.6854249",
+   "family": "Erlang",
+   "function": "pdf",
+   "parameters": {
+    "scale": "1",
+    "stages": "20000"
+   },
+   "precision": "decimal",
+   "value": "0.000001066788372686756035192112189811772765009"
+  },
+  {
+   "argument": "297809.10977",
+   "family": "IncompleteGamma",
+   "function": "lower",
+   "parameters": {
+    "a": "300000"
+   },
+   "precision": "decimal",
+   "value": "0.00003046626595191108157166701229401028729381"
+  },
+  {
+   "argument": "297809.10977",
+   "family": "IncompleteGamma",
+   "function": "upper",
+   "parameters": {
+    "a": "300000"
+   },
+   "precision": "decimal",
+   "value": "0.9999695337340480889184283329877059897127"
+  },
+  {
+   "argument": "297809.10977",
+   "family": "Gamma",
+   "function": "pdf",
+   "parameters": {
+    "scale": "1",
+    "shape": "300000"
+   },
+   "precision": "decimal",
+   "value": "0.0000002366835855279613368983871669496346525397"
+  },
+  {
+   "argument": "297809.10977",
+   "family": "Gamma",
+   "function": "cdf",
+   "parameters": {
+    "scale": "1",
+    "shape": "300000"
+   },
+   "precision": "decimal",
+   "value": "0.00003046626595191108157166701229401028729381"
+  },
+  {
+   "argument": "595618.21954",
+   "family": "ChiSquared",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "600000"
+   },
+   "precision": "decimal",
+   "value": "0.0000001183417927639806684491935834748173262698"
+  },
+  {
+   "argument": "595618.21954",
+   "family": "ChiSquared",
+   "function": "cdf",
+   "parameters": {
+    "degreesOfFreedom": "600000"
+   },
+   "precision": "decimal",
+   "value": "0.00003046626595191108157166701229401028729381"
+  },
+  {
+   "argument": "300000.0",
+   "family": "IncompleteGamma",
+   "function": "lower",
+   "parameters": {
+    "a": "300000"
+   },
+   "precision": "decimal",
+   "value": "0.500242788544627623750273991462497197593"
+  },
+  {
+   "argument": "300000.0",
+   "family": "IncompleteGamma",
+   "function": "upper",
+   "parameters": {
+    "a": "300000"
+   },
+   "precision": "decimal",
+   "value": "0.499757211455372376249726008537502802407"
+  },
+  {
+   "argument": "300000.0",
+   "family": "Gamma",
+   "function": "pdf",
+   "parameters": {
+    "scale": "1",
+    "shape": "300000"
+   },
+   "precision": "decimal",
+   "value": "0.0007283654180709640379824624858198918273566"
+  },
+  {
+   "argument": "300000.0",
+   "family": "Gamma",
+   "function": "cdf",
+   "parameters": {
+    "scale": "1",
+    "shape": "300000"
+   },
+   "precision": "decimal",
+   "value": "0.500242788544627623750273991462497197593"
+  },
+  {
+   "argument": "600000.0",
+   "family": "ChiSquared",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "600000"
+   },
+   "precision": "decimal",
+   "value": "0.0003641827090354820189912312429099459136783"
+  },
+  {
+   "argument": "600000.0",
+   "family": "ChiSquared",
+   "function": "cdf",
+   "parameters": {
+    "degreesOfFreedom": "600000"
+   },
+   "precision": "decimal",
+   "value": "0.500242788544627623750273991462497197593"
+  },
+  {
+   "argument": "302190.89023",
+   "family": "IncompleteGamma",
+   "function": "lower",
+   "parameters": {
+    "a": "300000"
+   },
+   "precision": "decimal",
+   "value": "0.9999670901762265022211009065377365541536"
+  },
+  {
+   "argument": "302190.89023",
+   "family": "IncompleteGamma",
+   "function": "upper",
+   "parameters": {
+    "a": "300000"
+   },
+   "precision": "decimal",
+   "value": "0.00003290982377349777889909346226344584641471"
+  },
+  {
+   "argument": "302190.89023",
+   "family": "Gamma",
+   "function": "pdf",
+   "parameters": {
+    "scale": "1",
+    "shape": "300000"
+   },
+   "precision": "decimal",
+   "value": "0.0000002521486474781478353599022675334257604129"
+  },
+  {
+   "argument": "302190.89023",
+   "family": "Gamma",
+   "function": "cdf",
+   "parameters": {
+    "scale": "1",
+    "shape": "300000"
+   },
+   "precision": "decimal",
+   "value": "0.9999670901762265022211009065377365541536"
+  },
+  {
+   "argument": "604381.78046",
+   "family": "ChiSquared",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "600000"
+   },
+   "precision": "decimal",
+   "value": "0.0000001260743237390739176799511337667128802065"
+  },
+  {
+   "argument": "604381.78046",
+   "family": "ChiSquared",
+   "function": "cdf",
+   "parameters": {
+    "degreesOfFreedom": "600000"
+   },
+   "precision": "decimal",
+   "value": "0.9999670901762265022211009065377365541536"
+  },
+  {
+   "argument": "996000.0",
+   "family": "IncompleteGamma",
+   "function": "lower",
+   "parameters": {
+    "a": "1000000"
+   },
+   "precision": "decimal",
+   "value": "0.00003100711821108296739366523600881712273023"
+  },
+  {
+   "argument": "996000.0",
+   "family": "IncompleteGamma",
+   "function": "upper",
+   "parameters": {
+    "a": "1000000"
+   },
+   "precision": "decimal",
+   "value": "0.9999689928817889170326063347639911828773"
+  },
+  {
+   "argument": "996000.0",
+   "family": "Gamma",
+   "function": "pdf",
+   "parameters": {
+    "scale": "1",
+    "shape": "1000000"
+   },
+   "precision": "decimal",
+   "value": "0.0000001315230897958804871371849251245848821444"
+  },
+  {
+   "argument": "996000.0",
+   "family": "Gamma",
+   "function": "cdf",
+   "parameters": {
+    "scale": "1",
+    "shape": "1000000"
+   },
+   "precision": "decimal",
+   "value": "0.00003100711821108296739366523600881712273023"
+  },
+  {
+   "argument": "1992000.0",
+   "family": "ChiSquared",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "2000000"
+   },
+   "precision": "decimal",
+   "value": "0.00000006576154489794024356859246256229244107219"
+  },
+  {
+   "argument": "1992000.0",
+   "family": "ChiSquared",
+   "function": "cdf",
+   "parameters": {
+    "degreesOfFreedom": "2000000"
+   },
+   "precision": "decimal",
+   "value": "0.00003100711821108296739366523600881712273023"
+  },
+  {
+   "argument": "1000000.0",
+   "family": "IncompleteGamma",
+   "function": "lower",
+   "parameters": {
+    "a": "1000000"
+   },
+   "precision": "decimal",
+   "value": "0.5001329807608725912443228175032067050053"
+  },
+  {
+   "argument": "1000000.0",
+   "family": "IncompleteGamma",
+   "function": "upper",
+   "parameters": {
+    "a": "1000000"
+   },
+   "precision": "decimal",
+   "value": "0.4998670192391274087556771824967932949947"
+  },
+  {
+   "argument": "1000000.0",
+   "family": "Gamma",
+   "function": "pdf",
+   "parameters": {
+    "scale": "1",
+    "shape": "1000000"
+   },
+   "precision": "decimal",
+   "value": "0.0003989422471562440297045439868160385491061"
+  },
+  {
+   "argument": "1000000.0",
+   "family": "Gamma",
+   "function": "cdf",
+   "parameters": {
+    "scale": "1",
+    "shape": "1000000"
+   },
+   "precision": "decimal",
+   "value": "0.5001329807608725912443228175032067050053"
+  },
+  {
+   "argument": "2000000.0",
+   "family": "ChiSquared",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "2000000"
+   },
+   "precision": "decimal",
+   "value": "0.0001994711235781220148522719934080192745531"
+  },
+  {
+   "argument": "2000000.0",
+   "family": "ChiSquared",
+   "function": "cdf",
+   "parameters": {
+    "degreesOfFreedom": "2000000"
+   },
+   "precision": "decimal",
+   "value": "0.5001329807608725912443228175032067050053"
+  },
+  {
+   "argument": "1004000.0",
+   "family": "IncompleteGamma",
+   "function": "lower",
+   "parameters": {
+    "a": "1000000"
+   },
+   "precision": "decimal",
+   "value": "0.9999676545526865223196761943235286381437"
+  },
+  {
+   "argument": "1004000.0",
+   "family": "IncompleteGamma",
+   "function": "upper",
+   "parameters": {
+    "a": "1000000"
+   },
+   "precision": "decimal",
+   "value": "0.00003234544731347768032380567647136185629405"
+  },
+  {
+   "argument": "1004000.0",
+   "family": "Gamma",
+   "function": "pdf",
+   "parameters": {
+    "scale": "1",
+    "shape": "1000000"
+   },
+   "precision": "decimal",
+   "value": "0.0000001361625588496039538919353050328875449169"
+  },
+  {
+   "argument": "1004000.0",
+   "family": "Gamma",
+   "function": "cdf",
+   "parameters": {
+    "scale": "1",
+    "shape": "1000000"
+   },
+   "precision": "decimal",
+   "value": "0.9999676545526865223196761943235286381437"
+  },
+  {
+   "argument": "2008000.0",
+   "family": "ChiSquared",
+   "function": "pdf",
+   "parameters": {
+    "degreesOfFreedom": "2000000"
+   },
+   "precision": "decimal",
+   "value": "0.00000006808127942480197694596765251644377245844"
+  },
+  {
+   "argument": "2008000.0",
+   "family": "ChiSquared",
+   "function": "cdf",
+   "parameters": {
+    "degreesOfFreedom": "2000000"
+   },
+   "precision": "decimal",
+   "value": "0.9999676545526865223196761943235286381437"
+  }
+ ],
+ "reference": "mpmath 1.4.1 at 120 digits, at the exact arguments"
+}

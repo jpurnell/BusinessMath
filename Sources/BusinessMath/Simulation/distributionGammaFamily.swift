@@ -69,6 +69,8 @@ public struct DistributionErlang<T: Real & Sendable>: ContinuousDistribution, Se
 			if shape > 1 { return 0 }
 			return shape.isEqual(to: 1) ? inverseScale : T.infinity
 		}
+		let scaledX: T = x * inverseScale
+		if let large = logGammaDensityLargeShape(shape: shape, scaled: scaledX, argument: x) { return T.exp(large) }
 		let powerTerm: T = (shape - 1) * T.log(x)
 		let rateTerm: T = x * inverseScale
 		let afterRate: T = powerTerm - rateTerm
@@ -83,7 +85,8 @@ public struct DistributionErlang<T: Real & Sendable>: ContinuousDistribution, Se
 	public func cdf(_ x: T) -> T {
 		guard !x.isNaN else { return T.nan } // NaN in, NaN out — no point on the line, so no probability. ``ContinuousDistribution/cdf(_:)``
 		guard x > 0 else { return 0 }
-		return regularizedLowerIncompleteGamma(a: shape, x: x * inverseScale)
+		let scaled: T = x * inverseScale
+		return regularizedLowerIncompleteGamma(a: shape, x: x, scaled: scaled, inverseScale: inverseScale)
 	}
 
 	/// The value at which the CDF equals `p`.
@@ -163,6 +166,8 @@ public struct DistributionPearson5<T: Real & Sendable>: ContinuousDistribution, 
 		guard x.isFinite else { return 0 }
 		guard alpha > 0, beta > 0 else { return T.nan }
 		guard x > 0 else { return 0 }
+		let reciprocalScaled: T = beta / x
+		if let large = logGammaDensityLargeShape(shape: alpha, scaled: reciprocalScaled, argument: x) { return T.exp(large) }
 		let head: T = alpha * T.log(beta)
 		let powerTerm: T = (alpha + 1) * T.log(x)
 		let afterPower: T = head - powerTerm
@@ -263,9 +268,19 @@ public struct DistributionPearson6<T: Real & Sendable>: ContinuousDistribution, 
 			return alpha1.isEqual(to: 1) ? alpha2 * inverseBeta : T.infinity
 		}
 		let y: T = x * inverseBeta
+		// `y` is a rounded product once it is below the smallest normal number: its logarithm is taken from the factors.
+		let logY: T = logOfScaledProduct(x, inverseBeta, product: y)
+		// A beta-prime density is a beta density at `y/(1+y)` times `1/(β (1+y)²)`: at large shapes that is Loader's form.
+		let onePlusY: T = 1 + y
+		let mapped: T = y / onePlusY
+		let gap: T = 1 / onePlusY
+		if let large = logBetaDensityLargeShape(a: alpha1, b: alpha2, x: mapped, complement: gap) {
+			let jacobian: T = T.log(beta) + 2 * T.log(onePlusY)
+			return T.exp(large - jacobian)
+		}
 		let gammaSum: T = T.logGamma(alpha1) + T.logGamma(alpha2)
 		let logBeta: T = gammaSum - T.logGamma(alpha1 + alpha2)
-		let powerTerm: T = (alpha1 - 1) * T.log(y)
+		let powerTerm: T = (alpha1 - 1) * logY
 		let tailTerm: T = (alpha1 + alpha2) * T.log(onePlus: y)
 		let afterTail: T = powerTerm - tailTerm
 		let afterBeta: T = afterTail - logBeta
@@ -286,10 +301,22 @@ public struct DistributionPearson6<T: Real & Sendable>: ContinuousDistribution, 
 		// observation below the support and was already answered 0 on the line above (§3.6).
 		guard x < T.infinity else { return 1 }
 		let y: T = x * inverseBeta
+		// `x * inverseBeta` overflows for `x` near the largest finite number (`inf / inf = nan` below); the distance of the
+		// mapped argument from one is `beta / x` there, and the answer is one less a tail that is (distance)^alpha2 at most.
+		guard y.isFinite else {
+			let distance: T = beta / x
+			return DistributionBeta(alpha: alpha1, beta: alpha2).cdf(1, complement: distance)
+		}
 		// `1 + y` exceeds one for any positive `y`, and `x > 0` was checked above.
 		let denominator: T = 1 + y
 		guard denominator > 0 else { return 0 }
 		let mapped: T = y / denominator
+		// `mapped` below the smallest normal number is a rounded quotient: the incomplete beta is then its one-term series,
+		// from the logarithm of the unrounded product `x * inverseBeta`.
+		if mapped < T.leastNormalMagnitude {
+			let logY: T = logOfScaledProduct(x, inverseBeta, product: y)
+			return regularizedIncompleteBetaBelowNormal(a: alpha1, b: alpha2, logArgument: logY)
+		}
 		// Above the median `mapped` is within rounding of one and cannot say how far: for `y` beyond `1/epsilon` it is
 		// exactly one, and the cdf came back as 1 where the survival is `y^-α₂` (a relative error of 4e-6 in `RealDecimal128`
 		// at the far points of the seeded sweep). The distance from one is `1/(1 + y)`, formed without a subtraction, and
