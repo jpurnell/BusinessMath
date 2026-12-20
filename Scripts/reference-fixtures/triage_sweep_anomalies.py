@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Classify every anomaly of the seeded `Double` family sweep, by an oracle stronger than the sweep's.
+"""Classify every anomaly of the seeded family sweep, in `Double` and then in `RealDecimal128`, by an oracle stronger than the sweep's.
 
     PATH="$HOME/.swiftly/bin:$PATH" python3 triage_sweep_anomalies.py       # no arguments
 
@@ -35,6 +35,10 @@ region and function; the library's values from `decimal-sweep family`; nothing i
 Then, because a class b defect the sweep's oracle cannot see is invisible to the anomaly list, every case of the bounded
 families is scanned for a quantile outside its support (`1 ulp above max` is a defect even where the density there can be evaluated).
 
+The `RealDecimal128` run (the sweep's `anomalies: 81`, all of them the `Beta` and `BetaGeneralised` quantile in the region of extreme
+small shapes) is triaged the same way, with 34-digit spacing and the type's own range, and the same solver at 120 digits (a root
+needs no more than `Double`'s, since the decimal type's exponent reaches 1e-6176 and the solve is in the logarithm).
+
 The table: family, function, case, class, the library's value, the oracle's value, the relative error, and what it is.
 Exit status 1 if any anomaly is unclassified, or the oracle's own checks fail. Classes b and c are findings, not failures of
 this script, and are listed; the exit status does not change with them.
@@ -60,10 +64,25 @@ prints it, so no family is missing from this list)."""
 
 BASE_DPS = 120
 HIGH_DPS = 2000
+IN_DOUBLE = True
 LARGEST = mpf(1.7976931348623157e308)
 LEAST_SUBNORMAL = mpf(2) ** -1074
 FLAG_THRESHOLD = sweep.FLAG_THRESHOLD[True]
-"""The relative error above which the sweep itself flags a `Double` result."""
+"""The type under triage, its largest finite value, its least positive value, and the relative error above which the sweep itself
+flags a result. `configure` sets all four (each worker process calls it: they do not inherit the parent's globals)."""
+
+DECIMAL_FAMILIES = ("Beta", "BetaGeneralised")
+"""Every family with an anomaly in the seeded `RealDecimal128` sweep: the full run's `anomalies: 81` is 23 of the `Beta` and 58 of the
+`BetaGeneralised` quantile, and a run of these and nine other bounded families gives the same 81, so no family is missing."""
+
+
+def configure(in_double):
+    """Triage the `Double` sweep (the default) or the `RealDecimal128` one."""
+    global IN_DOUBLE, LARGEST, LEAST_SUBNORMAL, FLAG_THRESHOLD
+    IN_DOUBLE = in_double
+    LARGEST = sweep.LARGEST[in_double]
+    LEAST_SUBNORMAL = mpf(2) ** -1074 if in_double else mpf("1e-6176")
+    FLAG_THRESHOLD = sweep.FLAG_THRESHOLD[in_double]
 
 
 # ------------------------------------------------------------ reading the sweep's output
@@ -315,8 +334,10 @@ def any_quantile(family, raw, p):
 # ------------------------------------------------------------ classification
 
 def spacing(value):
-    """The gap between adjacent `Double`s at `value` (the subnormal gap below the smallest normal number)."""
+    """The gap between adjacent values of the type at `value` (the subnormal gap below the smallest normal number)."""
     magnitude = abs(value)
+    if not IN_DOUBLE:
+        return max(mpf(10) ** (int(mpmath.floor(mpmath.log10(magnitude))) - 33), LEAST_SUBNORMAL) if magnitude > 0 else LEAST_SUBNORMAL
     if magnitude < mpf(2) ** -1022:
         return mpf(2) ** -1074
     return mpf(2) ** (int(mpmath.floor(mpmath.log(magnitude, 2))) - 52)
@@ -335,8 +356,8 @@ def shown(value):
         return "-"
     if isinstance(value, str):
         return value
-    with mp.workdps(30):
-        return mpmath.nstr(value, 17)
+    with mp.workdps(40):
+        return mpmath.nstr(value, 17 if IN_DOUBLE else 34)
 
 
 def judge_quantile(family, case, raw, tokens, p):
@@ -344,9 +365,15 @@ def judge_quantile(family, case, raw, tokens, p):
     answer = any_quantile(family, raw, p)
     value = answer.value
     kind, library = library_value(tokens[4])
+    bounds = bounds_of(family, raw)  # parsed at the working precision, as the library's value was: a 60-digit parse of a bound is not equal to a 120-digit one
     with mp.workdps(60):
         gap_note = "" if answer.gap is None else f"; root checked by quadrature to {mpmath.nstr(answer.gap, 2)}"
         gap_note = (f"; exact is {answer.where}" if answer.where else "") + gap_note
+        if p > mpf(1) / 2:
+            gap_note += f"; 1 - p = {mpmath.nstr(1 - p, 3)}"
+        shapes = {"Beta": ("alpha", "beta"), "BetaGeneralised": ("shape1", "shape2")}.get(family)
+        if shapes:
+            gap_note += "; shapes " + ", ".join(mpmath.nstr(exact(raw[n]), 3) for n in shapes)
         if answer.gap is not None and answer.gap > mpf(10) ** -30:
             return Finding(family, "quantile", case, "?", tokens[4], value, None, "the quadrature check of the root failed" + gap_note)
         if kind in ("INF", "-INF"):
@@ -360,7 +387,6 @@ def judge_quantile(family, case, raw, tokens, p):
         if value > 0 and library == 0 and value < LEAST_SUBNORMAL / 2:
             return Finding(family, "quantile", case, "c", library, value, None,
                            "the exact value is positive but below the least subnormal Double; the library returns 0" + gap_note)
-        bounds = bounds_of(family, raw)
         if bounds is not None and not bounds[0] <= library <= bounds[1]:
             side = "above max" if library > bounds[1] else "below min"
             ulps = abs(library - (bounds[1] if library > bounds[1] else bounds[0])) / spacing(library)
@@ -372,7 +398,7 @@ def judge_quantile(family, case, raw, tokens, p):
         if ulps <= 1:
             note = f"{mpmath.nstr(ulps, 3)} ulp"
             if library == exact_round(value):
-                note = "the nearest Double to the exact value"
+                note = f"the nearest {'Double' if IN_DOUBLE else 'RealDecimal128'} to the exact value"
             return Finding(family, "quantile", case, "a", library, value, relative, note + gap_note)
         if relative is not None and relative <= FLAG_THRESHOLD:
             return Finding(family, "quantile", case, "a", library, value, relative,
@@ -382,6 +408,8 @@ def judge_quantile(family, case, raw, tokens, p):
 
 def exact_round(value):
     """The `Double` nearest `value`, as an `mpf`."""
+    if not IN_DOUBLE:
+        return mpf(mpmath.nstr(value, 34, strip_zeros=False)) if abs(value) <= LARGEST else None
     return mpf(float(value)) if abs(value) <= LARGEST else None
 
 
@@ -416,11 +444,13 @@ SCANNED = ("Beta", "JohnsonSB", "Kumaraswamy", "BetaGeneralised", "BetaSubjectiv
 """The families with a bound on each side or on one, whose quantile can leave the support by rounding."""
 
 
-def scan_support(task):
+def scan_support(task):  # task: (binary, family, in_double)
     """Every case of a family whose quantile is outside the support: the same defect as the anomalies above, wherever the sweep
     did not report it (the oracle has no complaint about an argument one unit past a bound that it can still evaluate)."""
-    binary, family = task
-    rows = sweep.collect(binary, family + "Double", sweep.PER_REGION)
+    binary, family, in_double = task
+    configure(in_double)
+    mp.dps = sweep.DPS
+    rows = sweep.collect(binary, family + ("Double" if in_double else ""), sweep.PER_REGION)
     outside = []
     total = 0
     for index in sorted(rows):
@@ -441,10 +471,11 @@ def scan_support(task):
 
 
 def triage_family(task):
-    binary, family = task
+    binary, family, in_double = task
+    configure(in_double)
     mp.dps = sweep.DPS
-    result = sweep.process_family(binary, family, True, sweep.PER_REGION, sweep.kind_of(family))
-    rows = sweep.collect(binary, family + "Double", sweep.PER_REGION)
+    result = sweep.process_family(binary, family, in_double, sweep.PER_REGION, sweep.kind_of(family))
+    rows = sweep.collect(binary, family + ("Double" if in_double else ""), sweep.PER_REGION)
     findings = []
     for (region, function), group in sorted(result["groups"].items()):
         for text in group["anomalies"]:
@@ -456,29 +487,38 @@ def triage_family(task):
     return findings
 
 
-def main():
-    sweep.verify_outside_support()
-    binary = decimal_sweep_tool.build_tool()
+def report(in_double, binary):
+    """Triage one sweep and print its table; returns the findings."""
+    configure(in_double)
+    families = FAMILIES if in_double else DECIMAL_FAMILIES
+    scanned = SCANNED if in_double else tuple(f for f in SCANNED if f in DECIMAL_FAMILIES or f in ("JohnsonSB", "Kumaraswamy", "BetaSubjective", "Pert", "Reciprocal", "Metalog", "Uniform", "Triangular", "DoubleTriangular", "General", "Cumul", "Histogram"))
     findings = []
-    with ProcessPoolExecutor(max_workers=len(FAMILIES)) as pool:
-        for batch in pool.map(triage_family, [(binary, family) for family in FAMILIES]):
+    with ProcessPoolExecutor(max_workers=len(families)) as pool:
+        for batch in pool.map(triage_family, [(binary, family, in_double) for family in families]):
             findings += batch
+    configure(in_double)
+    print(f"\n=== {'Double' if in_double else 'RealDecimal128'}: the seeded family sweep, seed {sweep.SEED}, {sweep.PER_REGION} cases a region ===")
     print(f"{'family':16} {'function':9} {'case':>4} {'class':>5} {'library':>24} {'oracle':>24} {'rel.err':>9}  note")
     for f in findings:
         relative = "-" if f.relative is None else f"{float(f.relative):.2e}"
         print(f"{f.family:16} {f.function:9} {f.case:4d} {f.verdict:>5} {shown(f.library):>24} {shown(f.oracle):>24} {relative:>9}  {f.note}")
     print("\nQuantiles outside the support, over every case of the bounded families:")
-    scanned = 0
-    with ProcessPoolExecutor(max_workers=len(SCANNED)) as pool:
-        for family, total, outside in pool.map(scan_support, [(binary, family) for family in SCANNED]):
-            scanned += len(outside)
+    with ProcessPoolExecutor(max_workers=len(scanned)) as pool:
+        for family, total, outside in pool.map(scan_support, [(binary, family, in_double) for family in scanned]):
             where = "; ".join(f"case {i} {side} by {float(ulps):.1f} ulp" for i, side, ulps in outside[:6])
             print(f"  {family:16} {len(outside):3d} of {total:3d}  {where}")
     counts = {}
     for f in findings:
         counts[f.verdict] = counts.get(f.verdict, 0) + 1
     print(f"\n{len(findings)} anomalies: " + ", ".join(f"class {k}: {v}" for k, v in sorted(counts.items())))
-    return 1 if counts.get("?") else 0
+    return findings
+
+
+def main():
+    sweep.verify_outside_support()
+    binary = decimal_sweep_tool.build_tool()
+    findings = report(True, binary) + report(False, binary)
+    return 1 if any(f.verdict == "?" for f in findings) else 0
 
 
 if __name__ == "__main__":
