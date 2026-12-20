@@ -76,7 +76,18 @@ public func nonCentralChiSquaredCDF<T: Real>(x: T, df: Int, lambda: T) throws ->
 	if !x.isFinite { return T(1) }
 
 	let halfLambda: T = lambda / T(2)
-	return try poissonMixtureOfChiSquared(halfX: x / T(2), shape: T(df) / T(2), halfLambda: halfLambda)
+	let halfX: T = x / T(2)
+	let shape: T = T(df) / T(2)
+	// `x / 2` below the smallest normal number is rounded (to zero for `x` of one unit), and so is every central cdf the mixture
+	// takes at it. There the mixture is its first term: the next is smaller by `h y / (a + 1)`, under 1e-296 for `h` below 1e12 and
+	// `y` below 2.3e-308 (far under `T.ulpOfOne`), so the value is `e^(-h)` times the central cdf at the unrounded `x`.
+	if halfX < T.leastNormalMagnitude {
+		let half: T = T(1) / T(2)
+		let central: T = regularizedLowerIncompleteGamma(a: shape, x: x, scaled: halfX, inverseScale: half)
+		let weight: T = T.exp(-halfLambda)
+		return weight * central
+	}
+	return try poissonMixtureOfChiSquared(halfX: halfX, shape: shape, halfLambda: halfLambda)
 }
 
 /// `sum_j Poisson(j; h) P(shape + j, y)`, by the walk described at ``nonCentralChiSquaredCDF(x:df:lambda:)``.

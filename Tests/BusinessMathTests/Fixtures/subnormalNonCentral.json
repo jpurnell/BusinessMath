@@ -1,0 +1,6269 @@
+{
+ "cases": [
+  {
+   "argument": "5e-324",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "1",
+    "lambda": "0.5"
+   },
+   "precision": "double",
+   "value": "1.381206996025469576549199580724321086354e-162"
+  },
+  {
+   "argument": "1e-323",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "1",
+    "lambda": "0.5"
+   },
+   "precision": "double",
+   "value": "1.953321666223820664161631662703380184994e-162"
+  },
+  {
+   "argument": "1.5e-323",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "1",
+    "lambda": "0.5"
+   },
+   "precision": "double",
+   "value": "2.39232069288569767031613287767473684422e-162"
+  },
+  {
+   "argument": "3.8e-322",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "1",
+    "lambda": "0.5"
+   },
+   "precision": "double",
+   "value": "1.212004220174034781230042199034140501654e-161"
+  },
+  {
+   "argument": "4.94e-321",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "1",
+    "lambda": "0.5"
+   },
+   "precision": "double",
+   "value": "4.367760027599617944274160703121243789698e-161"
+  },
+  {
+   "argument": "2.225073858507201e-308",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "1",
+    "lambda": "0.5"
+   },
+   "precision": "double",
+   "value": "9.269123245212176805798377904887429582173e-155"
+  },
+  {
+   "argument": "2.2250738585072014e-308",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "1",
+    "lambda": "0.5"
+   },
+   "precision": "double",
+   "value": "9.269123245212177834877782397168548527645e-155"
+  },
+  {
+   "argument": "2.4e-308",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "1",
+    "lambda": "0.5"
+   },
+   "precision": "double",
+   "value": "9.626580832510146968640362077854244381865e-155"
+  },
+  {
+   "argument": "1e-320",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "1",
+    "lambda": "0.5"
+   },
+   "precision": "double",
+   "value": "6.21389661816180837721933479445336951197e-161"
+  },
+  {
+   "argument": "5e-310",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "1",
+    "lambda": "0.5"
+   },
+   "precision": "double",
+   "value": "1.389477258756354116596415448264255048837e-155"
+  },
+  {
+   "argument": "1e-305",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "1",
+    "lambda": "0.5"
+   },
+   "precision": "double",
+   "value": "1.965017583942229329007359706905969644282e-153"
+  },
+  {
+   "argument": "1e-300",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "1",
+    "lambda": "0.5"
+   },
+   "precision": "double",
+   "value": "6.213931207538554975275914218265338305041e-151"
+  },
+  {
+   "argument": "1e+100",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "1",
+    "lambda": "0.5"
+   },
+   "precision": "double",
+   "value": "1.0"
+  },
+  {
+   "argument": "1e+200",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "1",
+    "lambda": "0.5"
+   },
+   "precision": "double",
+   "value": "1.0"
+  },
+  {
+   "argument": "1e+300",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "1",
+    "lambda": "0.5"
+   },
+   "precision": "double",
+   "value": "1.0"
+  },
+  {
+   "argument": "1.7e+308",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "1",
+    "lambda": "0.5"
+   },
+   "precision": "double",
+   "value": "1.0"
+  },
+  {
+   "argument": "5e-324",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df": "2",
+    "lambda": "0.5"
+   },
+   "precision": "double",
+   "value": "1.923893559349210973232575154386172577084e-324"
+  },
+  {
+   "argument": "1e-323",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df": "2",
+    "lambda": "0.5"
+   },
+   "precision": "double",
+   "value": "3.847787118698421946465150308772345154168e-324"
+  },
+  {
+   "argument": "1.5e-323",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df": "2",
+    "lambda": "0.5"
+   },
+   "precision": "double",
+   "value": "5.771680678047632919697725463158517731252e-324"
+  },
+  {
+   "argument": "3.8e-322",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df": "2",
+    "lambda": "0.5"
+   },
+   "precision": "double",
+   "value": "1.481398040698892449389082868877352884355e-322"
+  },
+  {
+   "argument": "4.94e-321",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df": "2",
+    "lambda": "0.5"
+   },
+   "precision": "double",
+   "value": "1.923893559349210973232575154386172577084e-321"
+  },
+  {
+   "argument": "2.225073858507201e-308",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df": "2",
+    "lambda": "0.5"
+   },
+   "precision": "double",
+   "value": "8.664446316985601846065618369070837163937e-309"
+  },
+  {
+   "argument": "2.2250738585072014e-308",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df": "2",
+    "lambda": "0.5"
+   },
+   "precision": "double",
+   "value": "8.664446316985603769959177718281810396512e-309"
+  },
+  {
+   "argument": "2.4e-308",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df": "2",
+    "lambda": "0.5"
+   },
+   "precision": "double",
+   "value": "9.345609396856858725880236520333082464859e-309"
+  },
+  {
+   "argument": "1e-320",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df": "2",
+    "lambda": "0.5"
+   },
+   "precision": "double",
+   "value": "3.893960564122803009822732112477613296018e-321"
+  },
+  {
+   "argument": "5e-310",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df": "2",
+    "lambda": "0.5"
+   },
+   "precision": "double",
+   "value": "1.947001957678506222391009642118434161715e-310"
+  },
+  {
+   "argument": "1e-305",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df": "2",
+    "lambda": "0.5"
+   },
+   "precision": "double",
+   "value": "3.894003915357024326748641824963839007814e-306"
+  },
+  {
+   "argument": "1e-300",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df": "2",
+    "lambda": "0.5"
+   },
+   "precision": "double",
+   "value": "3.894003915357024438806053056485754049062e-301"
+  },
+  {
+   "argument": "1e+100",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "2",
+    "lambda": "0.5"
+   },
+   "precision": "double",
+   "value": "1.0"
+  },
+  {
+   "argument": "1e+200",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "2",
+    "lambda": "0.5"
+   },
+   "precision": "double",
+   "value": "1.0"
+  },
+  {
+   "argument": "1e+300",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "2",
+    "lambda": "0.5"
+   },
+   "precision": "double",
+   "value": "1.0"
+  },
+  {
+   "argument": "1.7e+308",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "2",
+    "lambda": "0.5"
+   },
+   "precision": "double",
+   "value": "1.0"
+  },
+  {
+   "argument": "5e-324",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df": "3",
+    "lambda": "0.5"
+   },
+   "precision": "double",
+   "value": "2.274689755105905583215277447742694186469e-486"
+  },
+  {
+   "argument": "1e-323",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df": "3",
+    "lambda": "0.5"
+   },
+   "precision": "double",
+   "value": "6.433794203723811814529008297174720682963e-486"
+  },
+  {
+   "argument": "1.5e-323",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df": "3",
+    "lambda": "0.5"
+   },
+   "precision": "double",
+   "value": "1.181963468189950646211925273192867716773e-485"
+  },
+  {
+   "argument": "3.8e-322",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df": "3",
+    "lambda": "0.5"
+   },
+   "precision": "double",
+   "value": "1.536944762693342228353508542176167437725e-483"
+  },
+  {
+   "argument": "4.94e-321",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df": "3",
+    "lambda": "0.5"
+   },
+   "precision": "double",
+   "value": "7.193200596385286901340401971912023038555e-482"
+  },
+  {
+   "argument": "2.225073858507201e-308",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df": "3",
+    "lambda": "0.5"
+   },
+   "precision": "double",
+   "value": "6.87482794140101527476866444971684762983e-463"
+  },
+  {
+   "argument": "2.2250738585072014e-308",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df": "3",
+    "lambda": "0.5"
+   },
+   "precision": "double",
+   "value": "6.874827941401017564546345713649571234156e-463"
+  },
+  {
+   "argument": "2.4e-308",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df": "3",
+    "lambda": "0.5"
+   },
+   "precision": "double",
+   "value": "7.701264666008117827845208475737379361008e-463"
+  },
+  {
+   "argument": "1e-320",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df": "3",
+    "lambda": "0.5"
+   },
+   "precision": "double",
+   "value": "2.071275813328643897113492975983771691121e-481"
+  },
+  {
+   "argument": "5e-310",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df": "3",
+    "lambda": "0.5"
+   },
+   "precision": "double",
+   "value": "2.315795431260583119416580007631289105318e-465"
+  },
+  {
+   "argument": "1e-305",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df": "3",
+    "lambda": "0.5"
+   },
+   "precision": "double",
+   "value": "6.55005861314076440567258692795437550067e-459"
+  },
+  {
+   "argument": "1e-300",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df": "3",
+    "lambda": "0.5"
+   },
+   "precision": "double",
+   "value": "2.071310402512851710330462335214550019833e-451"
+  },
+  {
+   "argument": "1e+100",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "3",
+    "lambda": "0.5"
+   },
+   "precision": "double",
+   "value": "1.0"
+  },
+  {
+   "argument": "1e+200",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "3",
+    "lambda": "0.5"
+   },
+   "precision": "double",
+   "value": "1.0"
+  },
+  {
+   "argument": "1e+300",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "3",
+    "lambda": "0.5"
+   },
+   "precision": "double",
+   "value": "1.0"
+  },
+  {
+   "argument": "1.7e+308",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "3",
+    "lambda": "0.5"
+   },
+   "precision": "double",
+   "value": "1.0"
+  },
+  {
+   "argument": "5e-324",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df": "7",
+    "lambda": "0.5"
+   },
+   "precision": "double",
+   "value": "1.586439231185707216322151401631665795582e-1134"
+  },
+  {
+   "argument": "1e-323",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df": "7",
+    "lambda": "0.5"
+   },
+   "precision": "double",
+   "value": "1.794851101298858486611359397822363233005e-1133"
+  },
+  {
+   "argument": "1.5e-323",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df": "7",
+    "lambda": "0.5"
+   },
+   "precision": "double",
+   "value": "7.419042049142213119113823198425174016299e-1133"
+  },
+  {
+   "argument": "3.8e-322",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df": "7",
+    "lambda": "0.5"
+   },
+   "precision": "double",
+   "value": "6.355372042080011100286518793038193062857e-1128"
+  },
+  {
+   "argument": "4.94e-321",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df": "7",
+    "lambda": "0.5"
+   },
+   "precision": "double",
+   "value": "5.016761339993260819480214365029908488854e-1124"
+  },
+  {
+   "argument": "2.225073858507201e-308",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df": "7",
+    "lambda": "0.5"
+   },
+   "precision": "double",
+   "value": "9.724844190587213544301040166188642868768e-1080"
+  },
+  {
+   "argument": "2.2250738585072014e-308",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df": "7",
+    "lambda": "0.5"
+   },
+   "precision": "double",
+   "value": "9.724844190587221102023192063675373773294e-1080"
+  },
+  {
+   "argument": "2.4e-308",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df": "7",
+    "lambda": "0.5"
+   },
+   "precision": "double",
+   "value": "1.26740812789162176006216073003535264804e-1079"
+  },
+  {
+   "argument": "1e-320",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df": "7",
+    "lambda": "0.5"
+   },
+   "precision": "double",
+   "value": "5.917799129471060694038129638703965494148e-1123"
+  },
+  {
+   "argument": "5e-310",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df": "7",
+    "lambda": "0.5"
+   },
+   "precision": "double",
+   "value": "1.654139593757549263996444187198471527007e-1085"
+  },
+  {
+   "argument": "1e-305",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df": "7",
+    "lambda": "0.5"
+   },
+   "precision": "double",
+   "value": "1.871445318040218387705341734616189279544e-1070"
+  },
+  {
+   "argument": "1e-300",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df": "7",
+    "lambda": "0.5"
+   },
+   "precision": "double",
+   "value": "5.918029721465290897545078648000271690173e-1053"
+  },
+  {
+   "argument": "1e+100",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "7",
+    "lambda": "0.5"
+   },
+   "precision": "double",
+   "value": "1.0"
+  },
+  {
+   "argument": "1e+200",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "7",
+    "lambda": "0.5"
+   },
+   "precision": "double",
+   "value": "1.0"
+  },
+  {
+   "argument": "1e+300",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "7",
+    "lambda": "0.5"
+   },
+   "precision": "double",
+   "value": "1.0"
+  },
+  {
+   "argument": "1.7e+308",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "7",
+    "lambda": "0.5"
+   },
+   "precision": "double",
+   "value": "1.0"
+  },
+  {
+   "argument": "5e-324",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "1",
+    "df2": "2",
+    "lambda": "0.5"
+   },
+   "precision": "double",
+   "value": "1.224062829501491660464958763508754826592e-162"
+  },
+  {
+   "argument": "1e-323",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "1",
+    "df2": "2",
+    "lambda": "0.5"
+   },
+   "precision": "double",
+   "value": "1.731086254677794986568636124393169302459e-162"
+  },
+  {
+   "argument": "1.5e-323",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "1",
+    "df2": "2",
+    "lambda": "0.5"
+   },
+   "precision": "double",
+   "value": "2.120139012353103587766458398018330002907e-162"
+  },
+  {
+   "argument": "3.8e-322",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "1",
+    "df2": "2",
+    "lambda": "0.5"
+   },
+   "precision": "double",
+   "value": "1.074110773680602432272850751563954886313e-161"
+  },
+  {
+   "argument": "4.94e-321",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "1",
+    "df2": "2",
+    "lambda": "0.5"
+   },
+   "precision": "double",
+   "value": "3.870826540375062896120780998325214938863e-161"
+  },
+  {
+   "argument": "2.225073858507201e-308",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "1",
+    "df2": "2",
+    "lambda": "0.5"
+   },
+   "precision": "double",
+   "value": "8.214546595247078251929832752642289703001e-155"
+  },
+  {
+   "argument": "2.2250738585072014e-308",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "1",
+    "df2": "2",
+    "lambda": "0.5"
+   },
+   "precision": "double",
+   "value": "8.214546595247079163927709442591719046713e-155"
+  },
+  {
+   "argument": "2.4e-308",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "1",
+    "df2": "2",
+    "lambda": "0.5"
+   },
+   "precision": "double",
+   "value": "8.53133513381791919527585656526286311274e-155"
+  },
+  {
+   "argument": "1e-320",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "1",
+    "df2": "2",
+    "lambda": "0.5"
+   },
+   "precision": "double",
+   "value": "5.506922494994830080442030466061081087936e-161"
+  },
+  {
+   "argument": "5e-310",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "1",
+    "df2": "2",
+    "lambda": "0.5"
+   },
+   "precision": "double",
+   "value": "1.23139215901416999664743356777203542424e-155"
+  },
+  {
+   "argument": "1e-305",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "1",
+    "df2": "2",
+    "lambda": "0.5"
+   },
+   "precision": "double",
+   "value": "1.741451491877728733982211119045564859431e-153"
+  },
+  {
+   "argument": "1e-300",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "1",
+    "df2": "2",
+    "lambda": "0.5"
+   },
+   "precision": "double",
+   "value": "5.506953149031837545159432974386921266081e-151"
+  },
+  {
+   "argument": "1e+100",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "1",
+    "df2": "2",
+    "lambda": "0.5"
+   },
+   "precision": "double",
+   "value": "1.0"
+  },
+  {
+   "argument": "1e+200",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "1",
+    "df2": "2",
+    "lambda": "0.5"
+   },
+   "precision": "double",
+   "value": "1.0"
+  },
+  {
+   "argument": "1e+300",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "1",
+    "df2": "2",
+    "lambda": "0.5"
+   },
+   "precision": "double",
+   "value": "1.0"
+  },
+  {
+   "argument": "1.7e+308",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "1",
+    "df2": "2",
+    "lambda": "0.5"
+   },
+   "precision": "double",
+   "value": "1.0"
+  },
+  {
+   "argument": "5e-324",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df1": "3",
+    "df2": "5",
+    "lambda": "0.5"
+   },
+   "precision": "double",
+   "value": "1.349612497925926203607168520623924097131e-485"
+  },
+  {
+   "argument": "1e-323",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df1": "3",
+    "df2": "5",
+    "lambda": "0.5"
+   },
+   "precision": "double",
+   "value": "3.817280597030150898658947002609608088969e-485"
+  },
+  {
+   "argument": "1.5e-323",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df1": "3",
+    "df2": "5",
+    "lambda": "0.5"
+   },
+   "precision": "double",
+   "value": "7.01279225081295063693347920451732481978e-485"
+  },
+  {
+   "argument": "3.8e-322",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df1": "3",
+    "df2": "5",
+    "lambda": "0.5"
+   },
+   "precision": "double",
+   "value": "9.118957236681081508241554843695611474859e-483"
+  },
+  {
+   "argument": "4.94e-321",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df1": "3",
+    "df2": "5",
+    "lambda": "0.5"
+   },
+   "precision": "double",
+   "value": "4.267849452075199619333685982006952672396e-481"
+  },
+  {
+   "argument": "2.225073858507201e-308",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df1": "3",
+    "df2": "5",
+    "lambda": "0.5"
+   },
+   "precision": "double",
+   "value": "4.078953488043117023442350482605281589794e-462"
+  },
+  {
+   "argument": "2.2250738585072014e-308",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df1": "3",
+    "df2": "5",
+    "lambda": "0.5"
+   },
+   "precision": "double",
+   "value": "4.078953488043118382006774122774161252966e-462"
+  },
+  {
+   "argument": "2.4e-308",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df1": "3",
+    "df2": "5",
+    "lambda": "0.5"
+   },
+   "precision": "double",
+   "value": "4.569292590231047170839193549710909228634e-462"
+  },
+  {
+   "argument": "1e-320",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df1": "3",
+    "df2": "5",
+    "lambda": "0.5"
+   },
+   "precision": "double",
+   "value": "1.228923512775866729446978241774314368266e-480"
+  },
+  {
+   "argument": "5e-310",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df1": "3",
+    "df2": "5",
+    "lambda": "0.5"
+   },
+   "precision": "double",
+   "value": "1.374001201550023561292713442543920868263e-464"
+  },
+  {
+   "argument": "1e-305",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df1": "3",
+    "df2": "5",
+    "lambda": "0.5"
+   },
+   "precision": "double",
+   "value": "3.886262267897961361807383658903941960695e-458"
+  },
+  {
+   "argument": "1e-300",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df1": "3",
+    "df2": "5",
+    "lambda": "0.5"
+   },
+   "precision": "double",
+   "value": "1.228944035132902514910606094703486539484e-450"
+  },
+  {
+   "argument": "1e+100",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "3",
+    "df2": "5",
+    "lambda": "0.5"
+   },
+   "precision": "double",
+   "value": "1.0"
+  },
+  {
+   "argument": "1e+200",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "3",
+    "df2": "5",
+    "lambda": "0.5"
+   },
+   "precision": "double",
+   "value": "1.0"
+  },
+  {
+   "argument": "1e+300",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "3",
+    "df2": "5",
+    "lambda": "0.5"
+   },
+   "precision": "double",
+   "value": "1.0"
+  },
+  {
+   "argument": "1.7e+308",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "3",
+    "df2": "5",
+    "lambda": "0.5"
+   },
+   "precision": "double",
+   "value": "1.0"
+  },
+  {
+   "argument": "5e-324",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df1": "2",
+    "df2": "10",
+    "lambda": "0.5"
+   },
+   "precision": "double",
+   "value": "3.847787118698421946465150308772345154168e-324"
+  },
+  {
+   "argument": "1e-323",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df1": "2",
+    "df2": "10",
+    "lambda": "0.5"
+   },
+   "precision": "double",
+   "value": "7.695574237396843892930300617544690308335e-324"
+  },
+  {
+   "argument": "1.5e-323",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df1": "2",
+    "df2": "10",
+    "lambda": "0.5"
+   },
+   "precision": "double",
+   "value": "1.15433613560952658393954509263170354625e-323"
+  },
+  {
+   "argument": "3.8e-322",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df1": "2",
+    "df2": "10",
+    "lambda": "0.5"
+   },
+   "precision": "double",
+   "value": "2.962796081397784898778165737754705768709e-322"
+  },
+  {
+   "argument": "4.94e-321",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df1": "2",
+    "df2": "10",
+    "lambda": "0.5"
+   },
+   "precision": "double",
+   "value": "3.847787118698421946465150308772345154168e-321"
+  },
+  {
+   "argument": "2.225073858507201e-308",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df1": "2",
+    "df2": "10",
+    "lambda": "0.5"
+   },
+   "precision": "double",
+   "value": "1.732889263397120369213123673814167432787e-308"
+  },
+  {
+   "argument": "2.2250738585072014e-308",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df1": "2",
+    "df2": "10",
+    "lambda": "0.5"
+   },
+   "precision": "double",
+   "value": "1.732889263397120753991835543656362079302e-308"
+  },
+  {
+   "argument": "2.4e-308",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df1": "2",
+    "df2": "10",
+    "lambda": "0.5"
+   },
+   "precision": "double",
+   "value": "1.869121879371371745176047304066616492972e-308"
+  },
+  {
+   "argument": "1e-320",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df1": "2",
+    "df2": "10",
+    "lambda": "0.5"
+   },
+   "precision": "double",
+   "value": "7.787921128245606019645464224955226592036e-321"
+  },
+  {
+   "argument": "5e-310",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df1": "2",
+    "df2": "10",
+    "lambda": "0.5"
+   },
+   "precision": "double",
+   "value": "3.89400391535701244478201928423686832343e-310"
+  },
+  {
+   "argument": "1e-305",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df1": "2",
+    "df2": "10",
+    "lambda": "0.5"
+   },
+   "precision": "double",
+   "value": "7.788007830714048653497283649927678015628e-306"
+  },
+  {
+   "argument": "1e-300",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df1": "2",
+    "df2": "10",
+    "lambda": "0.5"
+   },
+   "precision": "double",
+   "value": "7.788007830714048877612106112971508098125e-301"
+  },
+  {
+   "argument": "1e+100",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "2",
+    "df2": "10",
+    "lambda": "0.5"
+   },
+   "precision": "double",
+   "value": "1.0"
+  },
+  {
+   "argument": "1e+200",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "2",
+    "df2": "10",
+    "lambda": "0.5"
+   },
+   "precision": "double",
+   "value": "1.0"
+  },
+  {
+   "argument": "1e+300",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "2",
+    "df2": "10",
+    "lambda": "0.5"
+   },
+   "precision": "double",
+   "value": "1.0"
+  },
+  {
+   "argument": "1.7e+308",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "2",
+    "df2": "10",
+    "lambda": "0.5"
+   },
+   "precision": "double",
+   "value": "1.0"
+  },
+  {
+   "argument": "5e-324",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "1",
+    "lambda": "3.0"
+   },
+   "precision": "double",
+   "value": "3.95722429818150556314017111630233606841e-163"
+  },
+  {
+   "argument": "1e-323",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "1",
+    "lambda": "3.0"
+   },
+   "precision": "double",
+   "value": "5.596360271840637897620534529488241180703e-163"
+  },
+  {
+   "argument": "1.5e-323",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "1",
+    "lambda": "3.0"
+   },
+   "precision": "double",
+   "value": "6.854113541396460391742466022127151652868e-163"
+  },
+  {
+   "argument": "3.8e-322",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "1",
+    "lambda": "3.0"
+   },
+   "precision": "double",
+   "value": "3.472450228946549512389053733456369362646e-162"
+  },
+  {
+   "argument": "4.94e-321",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "1",
+    "lambda": "3.0"
+   },
+   "precision": "double",
+   "value": "1.251384199441486845138147479828026056986e-161"
+  },
+  {
+   "argument": "2.225073858507201e-308",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "1",
+    "lambda": "3.0"
+   },
+   "precision": "double",
+   "value": "2.655648272441580746683985826740214790359e-155"
+  },
+  {
+   "argument": "2.2250738585072014e-308",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "1",
+    "lambda": "3.0"
+   },
+   "precision": "double",
+   "value": "2.655648272441581041520171563806616540972e-155"
+  },
+  {
+   "argument": "2.4e-308",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "1",
+    "lambda": "3.0"
+   },
+   "precision": "double",
+   "value": "2.758061585876519357282847727381171121003e-155"
+  },
+  {
+   "argument": "1e-320",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "1",
+    "lambda": "3.0"
+   },
+   "precision": "double",
+   "value": "1.780311188296671159491388780658756222992e-161"
+  },
+  {
+   "argument": "5e-310",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "1",
+    "lambda": "3.0"
+   },
+   "precision": "double",
+   "value": "3.980918997618430324879912575552071647687e-156"
+  },
+  {
+   "argument": "1e-305",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "1",
+    "lambda": "3.0"
+   },
+   "precision": "double",
+   "value": "5.629869637140699623639006921970624871085e-154"
+  },
+  {
+   "argument": "1e-300",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "1",
+    "lambda": "3.0"
+   },
+   "precision": "double",
+   "value": "1.780321098319029464150736896377172545938e-151"
+  },
+  {
+   "argument": "1e+100",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "1",
+    "lambda": "3.0"
+   },
+   "precision": "double",
+   "value": "1.0"
+  },
+  {
+   "argument": "1e+200",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "1",
+    "lambda": "3.0"
+   },
+   "precision": "double",
+   "value": "1.0"
+  },
+  {
+   "argument": "1e+300",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "1",
+    "lambda": "3.0"
+   },
+   "precision": "double",
+   "value": "1.0"
+  },
+  {
+   "argument": "1.7e+308",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "1",
+    "lambda": "3.0"
+   },
+   "precision": "double",
+   "value": "1.0"
+  },
+  {
+   "argument": "5e-324",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df": "2",
+    "lambda": "3.0"
+   },
+   "precision": "double",
+   "value": "5.512047334019737764779591070023003060477e-325"
+  },
+  {
+   "argument": "1e-323",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df": "2",
+    "lambda": "3.0"
+   },
+   "precision": "double",
+   "value": "1.102409466803947552955918214004600612095e-324"
+  },
+  {
+   "argument": "1.5e-323",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df": "2",
+    "lambda": "3.0"
+   },
+   "precision": "double",
+   "value": "1.653614200205921329433877321006900918143e-324"
+  },
+  {
+   "argument": "3.8e-322",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df": "2",
+    "lambda": "3.0"
+   },
+   "precision": "double",
+   "value": "4.244276447195198078880285123917712356567e-323"
+  },
+  {
+   "argument": "4.94e-321",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df": "2",
+    "lambda": "3.0"
+   },
+   "precision": "double",
+   "value": "5.512047334019737764779591070023003060477e-322"
+  },
+  {
+   "argument": "2.225073858507201e-308",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df": "2",
+    "lambda": "3.0"
+   },
+   "precision": "double",
+   "value": "2.482405431953982138511682282333014205807e-309"
+  },
+  {
+   "argument": "2.2250738585072014e-308",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df": "2",
+    "lambda": "3.0"
+   },
+   "precision": "double",
+   "value": "2.482405431953982689716415684306790683766e-309"
+  },
+  {
+   "argument": "2.4e-308",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df": "2",
+    "lambda": "3.0"
+   },
+   "precision": "double",
+   "value": "2.677561921781158035138630373972453680575e-309"
+  },
+  {
+   "argument": "1e-320",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df": "2",
+    "lambda": "3.0"
+   },
+   "precision": "double",
+   "value": "1.115638380405594923591389232572655819441e-321"
+  },
+  {
+   "argument": "5e-310",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df": "2",
+    "lambda": "3.0"
+   },
+   "precision": "double",
+   "value": "5.578254003710728681390894467428763564976e-311"
+  },
+  {
+   "argument": "1e-305",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df": "2",
+    "lambda": "3.0"
+   },
+   "precision": "double",
+   "value": "1.115650800742149140518612384075796240871e-306"
+  },
+  {
+   "argument": "1e-300",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df": "2",
+    "lambda": "3.0"
+   },
+   "precision": "double",
+   "value": "1.115650800742149172623598225641767088683e-301"
+  },
+  {
+   "argument": "1e+100",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "2",
+    "lambda": "3.0"
+   },
+   "precision": "double",
+   "value": "1.0"
+  },
+  {
+   "argument": "1e+200",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "2",
+    "lambda": "3.0"
+   },
+   "precision": "double",
+   "value": "1.0"
+  },
+  {
+   "argument": "1e+300",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "2",
+    "lambda": "3.0"
+   },
+   "precision": "double",
+   "value": "1.0"
+  },
+  {
+   "argument": "1.7e+308",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "2",
+    "lambda": "3.0"
+   },
+   "precision": "double",
+   "value": "1.0"
+  },
+  {
+   "argument": "5e-324",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df": "3",
+    "lambda": "3.0"
+   },
+   "precision": "double",
+   "value": "6.517095262065730461668920750444764562507e-487"
+  },
+  {
+   "argument": "1e-323",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df": "3",
+    "lambda": "3.0"
+   },
+   "precision": "double",
+   "value": "1.843312901378159225834875390226435027189e-486"
+  },
+  {
+   "argument": "1.5e-323",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df": "3",
+    "lambda": "3.0"
+   },
+   "precision": "double",
+   "value": "3.386382033499275734256789941685174002242e-486"
+  },
+  {
+   "argument": "3.8e-322",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df": "3",
+    "lambda": "3.0"
+   },
+   "precision": "double",
+   "value": "4.403420470207890953076006564638536039638e-484"
+  },
+  {
+   "argument": "4.94e-321",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df": "3",
+    "lambda": "3.0"
+   },
+   "precision": "double",
+   "value": "2.060886475641964903731689616433456222714e-482"
+  },
+  {
+   "argument": "2.225073858507201e-308",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df": "3",
+    "lambda": "3.0"
+   },
+   "precision": "double",
+   "value": "1.969671182799856772120545033535906575364e-463"
+  },
+  {
+   "argument": "2.2250738585072014e-308",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df": "3",
+    "lambda": "3.0"
+   },
+   "precision": "double",
+   "value": "1.969671182799857428152834459056067077452e-463"
+  },
+  {
+   "argument": "2.4e-308",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df": "3",
+    "lambda": "3.0"
+   },
+   "precision": "double",
+   "value": "2.206449268701215558292772705808525406326e-463"
+  },
+  {
+   "argument": "1e-320",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df": "3",
+    "lambda": "3.0"
+   },
+   "precision": "double",
+   "value": "5.934304561391481503668211469727319501822e-482"
+  },
+  {
+   "argument": "5e-310",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df": "3",
+    "lambda": "3.0"
+   },
+   "precision": "double",
+   "value": "6.634864996030696938174432003675484512656e-466"
+  },
+  {
+   "argument": "1e-305",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df": "3",
+    "lambda": "3.0"
+   },
+   "precision": "double",
+   "value": "1.876623212380233200902719795876358878937e-459"
+  },
+  {
+   "argument": "1e-300",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df": "3",
+    "lambda": "3.0"
+   },
+   "precision": "double",
+   "value": "5.934403661063431695879889317711517630285e-452"
+  },
+  {
+   "argument": "1e+100",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "3",
+    "lambda": "3.0"
+   },
+   "precision": "double",
+   "value": "1.0"
+  },
+  {
+   "argument": "1e+200",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "3",
+    "lambda": "3.0"
+   },
+   "precision": "double",
+   "value": "1.0"
+  },
+  {
+   "argument": "1e+300",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "3",
+    "lambda": "3.0"
+   },
+   "precision": "double",
+   "value": "1.0"
+  },
+  {
+   "argument": "1.7e+308",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "3",
+    "lambda": "3.0"
+   },
+   "precision": "double",
+   "value": "1.0"
+  },
+  {
+   "argument": "5e-324",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df": "7",
+    "lambda": "3.0"
+   },
+   "precision": "double",
+   "value": "4.545224496618972055610734530591034848825e-1135"
+  },
+  {
+   "argument": "1e-323",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df": "7",
+    "lambda": "3.0"
+   },
+   "precision": "double",
+   "value": "5.142334501719179346339524328546737514314e-1134"
+  },
+  {
+   "argument": "1.5e-323",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df": "7",
+    "lambda": "3.0"
+   },
+   "precision": "double",
+   "value": "2.125591135186698269246413474850518751164e-1133"
+  },
+  {
+   "argument": "3.8e-322",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df": "7",
+    "lambda": "3.0"
+   },
+   "precision": "double",
+   "value": "1.820844575887065110444101322103047673919e-1128"
+  },
+  {
+   "argument": "4.94e-321",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df": "7",
+    "lambda": "3.0"
+   },
+   "precision": "double",
+   "value": "1.437326188610824272814781314658019026927e-1124"
+  },
+  {
+   "argument": "2.225073858507201e-308",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df": "7",
+    "lambda": "3.0"
+   },
+   "precision": "double",
+   "value": "2.786214509321189436663500906738021203751e-1080"
+  },
+  {
+   "argument": "2.2250738585072014e-308",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df": "7",
+    "lambda": "3.0"
+   },
+   "precision": "double",
+   "value": "2.786214509321191601987150761886246022567e-1080"
+  },
+  {
+   "argument": "2.4e-308",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df": "7",
+    "lambda": "3.0"
+   },
+   "precision": "double",
+   "value": "3.631185082205429271594396485950424884824e-1080"
+  },
+  {
+   "argument": "1e-320",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df": "7",
+    "lambda": "3.0"
+   },
+   "precision": "double",
+   "value": "1.695477837448516058931244088863568986124e-1123"
+  },
+  {
+   "argument": "5e-310",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df": "7",
+    "lambda": "3.0"
+   },
+   "precision": "double",
+   "value": "4.739189282879040284469229113837137838421e-1086"
+  },
+  {
+   "argument": "1e-305",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df": "7",
+    "lambda": "3.0"
+   },
+   "precision": "double",
+   "value": "5.36178060680066624842520411328188609687e-1071"
+  },
+  {
+   "argument": "1e-300",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df": "7",
+    "lambda": "3.0"
+   },
+   "precision": "double",
+   "value": "1.695543903160980569514691993510499170744e-1053"
+  },
+  {
+   "argument": "1e+100",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "7",
+    "lambda": "3.0"
+   },
+   "precision": "double",
+   "value": "1.0"
+  },
+  {
+   "argument": "1e+200",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "7",
+    "lambda": "3.0"
+   },
+   "precision": "double",
+   "value": "1.0"
+  },
+  {
+   "argument": "1e+300",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "7",
+    "lambda": "3.0"
+   },
+   "precision": "double",
+   "value": "1.0"
+  },
+  {
+   "argument": "1.7e+308",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "7",
+    "lambda": "3.0"
+   },
+   "precision": "double",
+   "value": "1.0"
+  },
+  {
+   "argument": "5e-324",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "1",
+    "df2": "2",
+    "lambda": "3.0"
+   },
+   "precision": "double",
+   "value": "3.506998723104343779900655118583583859634e-163"
+  },
+  {
+   "argument": "1e-323",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "1",
+    "df2": "2",
+    "lambda": "3.0"
+   },
+   "precision": "double",
+   "value": "4.959645157439289574389924665086720459105e-163"
+  },
+  {
+   "argument": "1.5e-323",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "1",
+    "df2": "2",
+    "lambda": "3.0"
+   },
+   "precision": "double",
+   "value": "6.074299970495900131186169370189801646654e-163"
+  },
+  {
+   "argument": "3.8e-322",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "1",
+    "df2": "2",
+    "lambda": "3.0"
+   },
+   "precision": "double",
+   "value": "3.077378890187026231877946321665657488303e-162"
+  },
+  {
+   "argument": "4.94e-321",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "1",
+    "df2": "2",
+    "lambda": "3.0"
+   },
+   "precision": "double",
+   "value": "1.10901037163118982864570807345579176227e-161"
+  },
+  {
+   "argument": "2.225073858507201e-308",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "1",
+    "df2": "2",
+    "lambda": "3.0"
+   },
+   "precision": "double",
+   "value": "2.353507003569830384054223580660634468241e-155"
+  },
+  {
+   "argument": "2.2250738585072014e-308",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "1",
+    "df2": "2",
+    "lambda": "3.0"
+   },
+   "precision": "double",
+   "value": "2.353507003569830645345989978639296018688e-155"
+  },
+  {
+   "argument": "2.4e-308",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "1",
+    "df2": "2",
+    "lambda": "3.0"
+   },
+   "precision": "double",
+   "value": "2.444268439460705664851049198158277254859e-155"
+  },
+  {
+   "argument": "1e-320",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "1",
+    "df2": "2",
+    "lambda": "3.0"
+   },
+   "precision": "double",
+   "value": "1.57775971075330502670267877918602289785e-161"
+  },
+  {
+   "argument": "5e-310",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "1",
+    "df2": "2",
+    "lambda": "3.0"
+   },
+   "precision": "double",
+   "value": "3.527997603735856808004697960433552329232e-156"
+  },
+  {
+   "argument": "1e-305",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "1",
+    "df2": "2",
+    "lambda": "3.0"
+   },
+   "precision": "double",
+   "value": "4.989342059223036613821365426733220549998e-154"
+  },
+  {
+   "argument": "1e-300",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "1",
+    "df2": "2",
+    "lambda": "3.0"
+   },
+   "precision": "double",
+   "value": "1.577768493281950795131184196309706623773e-151"
+  },
+  {
+   "argument": "1e+100",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "1",
+    "df2": "2",
+    "lambda": "3.0"
+   },
+   "precision": "double",
+   "value": "1.0"
+  },
+  {
+   "argument": "1e+200",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "1",
+    "df2": "2",
+    "lambda": "3.0"
+   },
+   "precision": "double",
+   "value": "1.0"
+  },
+  {
+   "argument": "1e+300",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "1",
+    "df2": "2",
+    "lambda": "3.0"
+   },
+   "precision": "double",
+   "value": "1.0"
+  },
+  {
+   "argument": "1.7e+308",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "1",
+    "df2": "2",
+    "lambda": "3.0"
+   },
+   "precision": "double",
+   "value": "1.0"
+  },
+  {
+   "argument": "5e-324",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df1": "3",
+    "df2": "5",
+    "lambda": "3.0"
+   },
+   "precision": "double",
+   "value": "3.866704545582412200661479670103681930998e-486"
+  },
+  {
+   "argument": "1e-323",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df1": "3",
+    "df2": "5",
+    "lambda": "3.0"
+   },
+   "precision": "double",
+   "value": "1.093669202010468568797102324490659541963e-485"
+  },
+  {
+   "argument": "1.5e-323",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df1": "3",
+    "df2": "5",
+    "lambda": "3.0"
+   },
+   "precision": "double",
+   "value": "2.009198619241879726177067617137366430889e-485"
+  },
+  {
+   "argument": "3.8e-322",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df1": "3",
+    "df2": "5",
+    "lambda": "3.0"
+   },
+   "precision": "double",
+   "value": "2.612624990672073714857158472320796324984e-483"
+  },
+  {
+   "argument": "4.94e-321",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df1": "3",
+    "df2": "5",
+    "lambda": "3.0"
+   },
+   "precision": "double",
+   "value": "1.222759340296678691948548616383758094694e-481"
+  },
+  {
+   "argument": "2.225073858507201e-308",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df1": "3",
+    "df2": "5",
+    "lambda": "3.0"
+   },
+   "precision": "double",
+   "value": "1.168639740493957092105828023725478986401e-462"
+  },
+  {
+   "argument": "2.2250738585072014e-308",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df1": "3",
+    "df2": "5",
+    "lambda": "3.0"
+   },
+   "precision": "double",
+   "value": "1.168639740493957481341052240233309128704e-462"
+  },
+  {
+   "argument": "2.4e-308",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df1": "3",
+    "df2": "5",
+    "lambda": "3.0"
+   },
+   "precision": "double",
+   "value": "1.30912424535891801415226035840933964761e-462"
+  },
+  {
+   "argument": "1e-320",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df1": "3",
+    "df2": "5",
+    "lambda": "3.0"
+   },
+   "precision": "double",
+   "value": "3.520924813845609307896771133314045420582e-481"
+  },
+  {
+   "argument": "5e-310",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df1": "3",
+    "df2": "5",
+    "lambda": "3.0"
+   },
+   "precision": "double",
+   "value": "3.936579351357466156311902499134599844828e-465"
+  },
+  {
+   "argument": "1e-305",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df1": "3",
+    "df2": "5",
+    "lambda": "3.0"
+   },
+   "precision": "double",
+   "value": "1.113432781609527098892470795068659138359e-458"
+  },
+  {
+   "argument": "1e-300",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df1": "3",
+    "df2": "5",
+    "lambda": "3.0"
+   },
+   "precision": "double",
+   "value": "3.520983611382945607969910921710529970078e-451"
+  },
+  {
+   "argument": "1e+100",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "3",
+    "df2": "5",
+    "lambda": "3.0"
+   },
+   "precision": "double",
+   "value": "1.0"
+  },
+  {
+   "argument": "1e+200",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "3",
+    "df2": "5",
+    "lambda": "3.0"
+   },
+   "precision": "double",
+   "value": "1.0"
+  },
+  {
+   "argument": "1e+300",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "3",
+    "df2": "5",
+    "lambda": "3.0"
+   },
+   "precision": "double",
+   "value": "1.0"
+  },
+  {
+   "argument": "1.7e+308",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "3",
+    "df2": "5",
+    "lambda": "3.0"
+   },
+   "precision": "double",
+   "value": "1.0"
+  },
+  {
+   "argument": "5e-324",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df1": "2",
+    "df2": "10",
+    "lambda": "3.0"
+   },
+   "precision": "double",
+   "value": "1.102409466803947552955918214004600612095e-324"
+  },
+  {
+   "argument": "1e-323",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df1": "2",
+    "df2": "10",
+    "lambda": "3.0"
+   },
+   "precision": "double",
+   "value": "2.204818933607895105911836428009201224191e-324"
+  },
+  {
+   "argument": "1.5e-323",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df1": "2",
+    "df2": "10",
+    "lambda": "3.0"
+   },
+   "precision": "double",
+   "value": "3.307228400411842658867754642013801836286e-324"
+  },
+  {
+   "argument": "3.8e-322",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df1": "2",
+    "df2": "10",
+    "lambda": "3.0"
+   },
+   "precision": "double",
+   "value": "8.488552894390396157760570247835424713134e-323"
+  },
+  {
+   "argument": "4.94e-321",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df1": "2",
+    "df2": "10",
+    "lambda": "3.0"
+   },
+   "precision": "double",
+   "value": "1.102409466803947552955918214004600612095e-321"
+  },
+  {
+   "argument": "2.225073858507201e-308",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df1": "2",
+    "df2": "10",
+    "lambda": "3.0"
+   },
+   "precision": "double",
+   "value": "4.964810863907964277023364564666028411614e-309"
+  },
+  {
+   "argument": "2.2250738585072014e-308",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df1": "2",
+    "df2": "10",
+    "lambda": "3.0"
+   },
+   "precision": "double",
+   "value": "4.964810863907965379432831368613581367532e-309"
+  },
+  {
+   "argument": "2.4e-308",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df1": "2",
+    "df2": "10",
+    "lambda": "3.0"
+   },
+   "precision": "double",
+   "value": "5.35512384356231607027726074794490736115e-309"
+  },
+  {
+   "argument": "1e-320",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df1": "2",
+    "df2": "10",
+    "lambda": "3.0"
+   },
+   "precision": "double",
+   "value": "2.231276760811189847182778465145311638881e-321"
+  },
+  {
+   "argument": "5e-310",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df1": "2",
+    "df2": "10",
+    "lambda": "3.0"
+   },
+   "precision": "double",
+   "value": "1.115650800742145736278178893485752712995e-310"
+  },
+  {
+   "argument": "1e-305",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df1": "2",
+    "df2": "10",
+    "lambda": "3.0"
+   },
+   "precision": "double",
+   "value": "2.231301601484298281037224768151592481741e-306"
+  },
+  {
+   "argument": "1e-300",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df1": "2",
+    "df2": "10",
+    "lambda": "3.0"
+   },
+   "precision": "double",
+   "value": "2.231301601484298345247196451283534177365e-301"
+  },
+  {
+   "argument": "1e+100",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "2",
+    "df2": "10",
+    "lambda": "3.0"
+   },
+   "precision": "double",
+   "value": "1.0"
+  },
+  {
+   "argument": "1e+200",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "2",
+    "df2": "10",
+    "lambda": "3.0"
+   },
+   "precision": "double",
+   "value": "1.0"
+  },
+  {
+   "argument": "1e+300",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "2",
+    "df2": "10",
+    "lambda": "3.0"
+   },
+   "precision": "double",
+   "value": "1.0"
+  },
+  {
+   "argument": "1.7e+308",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "2",
+    "df2": "10",
+    "lambda": "3.0"
+   },
+   "precision": "double",
+   "value": "1.0"
+  },
+  {
+   "argument": "5e-324",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "1",
+    "lambda": "40.0"
+   },
+   "precision": "double",
+   "value": "3.655466025557857319429306675849452077758e-171"
+  },
+  {
+   "argument": "1e-323",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "1",
+    "lambda": "40.0"
+   },
+   "precision": "double",
+   "value": "5.169609630137996711996315499034435729891e-171"
+  },
+  {
+   "argument": "1.5e-323",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "1",
+    "lambda": "40.0"
+   },
+   "precision": "double",
+   "value": "6.331452881608081014509272275792214745973e-171"
+  },
+  {
+   "argument": "3.8e-322",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "1",
+    "lambda": "40.0"
+   },
+   "precision": "double",
+   "value": "3.207658419359201865570674755690527453638e-170"
+  },
+  {
+   "argument": "4.94e-321",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "1",
+    "lambda": "40.0"
+   },
+   "precision": "double",
+   "value": "1.15595985501261061662268627823894143621e-169"
+  },
+  {
+   "argument": "2.225073858507201e-308",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "1",
+    "lambda": "40.0"
+   },
+   "precision": "double",
+   "value": "2.453141723657827437456416565882373082266e-163"
+  },
+  {
+   "argument": "2.2250738585072014e-308",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "1",
+    "lambda": "40.0"
+   },
+   "precision": "double",
+   "value": "2.453141723657827709809858993238729639608e-163"
+  },
+  {
+   "argument": "2.4e-308",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "1",
+    "lambda": "40.0"
+   },
+   "precision": "double",
+   "value": "2.547745506414913662809169489225513951242e-163"
+  },
+  {
+   "argument": "1e-320",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "1",
+    "lambda": "40.0"
+   },
+   "precision": "double",
+   "value": "1.644553498453355312567727949067650883894e-169"
+  },
+  {
+   "argument": "5e-310",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "1",
+    "lambda": "40.0"
+   },
+   "precision": "double",
+   "value": "3.677353884888268867988870167540080704444e-164"
+  },
+  {
+   "argument": "1e-305",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "1",
+    "lambda": "40.0"
+   },
+   "precision": "double",
+   "value": "5.200563737654387149324311093611683518312e-162"
+  },
+  {
+   "argument": "1e-300",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "1",
+    "lambda": "40.0"
+   },
+   "precision": "double",
+   "value": "1.644562652786623696809044834134677463357e-159"
+  },
+  {
+   "argument": "1e+100",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "1",
+    "lambda": "40.0"
+   },
+   "precision": "double",
+   "value": "1.0"
+  },
+  {
+   "argument": "1e+200",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "1",
+    "lambda": "40.0"
+   },
+   "precision": "double",
+   "value": "1.0"
+  },
+  {
+   "argument": "1e+300",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "1",
+    "lambda": "40.0"
+   },
+   "precision": "double",
+   "value": "1.0"
+  },
+  {
+   "argument": "1.7e+308",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "1",
+    "lambda": "40.0"
+   },
+   "precision": "double",
+   "value": "1.0"
+  },
+  {
+   "argument": "5e-324",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df": "2",
+    "lambda": "40.0"
+   },
+   "precision": "double",
+   "value": "5.091725978240654540186222020518313311743e-333"
+  },
+  {
+   "argument": "1e-323",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df": "2",
+    "lambda": "40.0"
+   },
+   "precision": "double",
+   "value": "1.018345195648130908037244404103662662349e-332"
+  },
+  {
+   "argument": "1.5e-323",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df": "2",
+    "lambda": "40.0"
+   },
+   "precision": "double",
+   "value": "1.527517793472196362055866606155493993523e-332"
+  },
+  {
+   "argument": "3.8e-322",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df": "2",
+    "lambda": "40.0"
+   },
+   "precision": "double",
+   "value": "3.920629003245303995943390955799101250042e-331"
+  },
+  {
+   "argument": "4.94e-321",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df": "2",
+    "lambda": "40.0"
+   },
+   "precision": "double",
+   "value": "5.091725978240654540186222020518313311743e-330"
+  },
+  {
+   "argument": "2.225073858507201e-308",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df": "2",
+    "lambda": "40.0"
+   },
+   "precision": "double",
+   "value": "2.293109521827728091972679730601175650493e-317"
+  },
+  {
+   "argument": "2.2250738585072014e-308",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df": "2",
+    "lambda": "40.0"
+   },
+   "precision": "double",
+   "value": "2.293109521827728601145277554666629669115e-317"
+  },
+  {
+   "argument": "2.4e-308",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df": "2",
+    "lambda": "40.0"
+   },
+   "precision": "double",
+   "value": "2.47338434692626947479258157679560243417e-317"
+  },
+  {
+   "argument": "1e-320",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df": "2",
+    "lambda": "40.0"
+   },
+   "precision": "double",
+   "value": "1.030565337995908478933691336952906614297e-329"
+  },
+  {
+   "argument": "5e-310",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df": "2",
+    "lambda": "40.0"
+   },
+   "precision": "double",
+   "value": "5.152884056096378827507529616278733655911e-319"
+  },
+  {
+   "argument": "1e-305",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df": "2",
+    "lambda": "40.0"
+   },
+   "precision": "double",
+   "value": "1.030576811219278910151470084683990750193e-314"
+  },
+  {
+   "argument": "1e-300",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df": "2",
+    "lambda": "40.0"
+   },
+   "precision": "double",
+   "value": "1.030576811219278939808289145658422007362e-309"
+  },
+  {
+   "argument": "1e+100",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "2",
+    "lambda": "40.0"
+   },
+   "precision": "double",
+   "value": "1.0"
+  },
+  {
+   "argument": "1e+200",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "2",
+    "lambda": "40.0"
+   },
+   "precision": "double",
+   "value": "1.0"
+  },
+  {
+   "argument": "1e+300",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "2",
+    "lambda": "40.0"
+   },
+   "precision": "double",
+   "value": "1.0"
+  },
+  {
+   "argument": "1.7e+308",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "2",
+    "lambda": "40.0"
+   },
+   "precision": "double",
+   "value": "1.0"
+  },
+  {
+   "argument": "5e-324",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df": "3",
+    "lambda": "40.0"
+   },
+   "precision": "double",
+   "value": "6.020133942559924742324052667416398264707e-495"
+  },
+  {
+   "argument": "1e-323",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df": "3",
+    "lambda": "40.0"
+   },
+   "precision": "double",
+   "value": "1.702751013774171347077225709131738373869e-494"
+  },
+  {
+   "argument": "1.5e-323",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df": "3",
+    "lambda": "40.0"
+   },
+   "precision": "double",
+   "value": "3.128153357065118039915354273755398214518e-494"
+  },
+  {
+   "argument": "3.8e-322",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df": "3",
+    "lambda": "40.0"
+   },
+   "precision": "double",
+   "value": "4.067637493403628032563501378616120146262e-492"
+  },
+  {
+   "argument": "4.94e-321",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df": "3",
+    "lambda": "40.0"
+   },
+   "precision": "double",
+   "value": "1.903733507777863935572471371820055671415e-490"
+  },
+  {
+   "argument": "2.225073858507201e-308",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df": "3",
+    "lambda": "40.0"
+   },
+   "precision": "double",
+   "value": "1.819473840174775877100653338256705723913e-471"
+  },
+  {
+   "argument": "2.2250738585072014e-308",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df": "3",
+    "lambda": "40.0"
+   },
+   "precision": "double",
+   "value": "1.819473840174776483107178357813374158083e-471"
+  },
+  {
+   "argument": "2.4e-308",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df": "3",
+    "lambda": "40.0"
+   },
+   "precision": "double",
+   "value": "2.038196405131930997187895125783128153629e-471"
+  },
+  {
+   "argument": "1e-320",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df": "3",
+    "lambda": "40.0"
+   },
+   "precision": "double",
+   "value": "5.481783966465630023411908750604353683174e-490"
+  },
+  {
+   "argument": "5e-310",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df": "3",
+    "lambda": "40.0"
+   },
+   "precision": "double",
+   "value": "6.128923141480429389042418084506391651398e-474"
+  },
+  {
+   "argument": "1e-305",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df": "3",
+    "lambda": "40.0"
+   },
+   "precision": "double",
+   "value": "1.7335212458847957099965153485085146921e-467"
+  },
+  {
+   "argument": "1e-300",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df": "3",
+    "lambda": "40.0"
+   },
+   "precision": "double",
+   "value": "5.481875509288745793400971263564059079284e-460"
+  },
+  {
+   "argument": "1e+100",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "3",
+    "lambda": "40.0"
+   },
+   "precision": "double",
+   "value": "1.0"
+  },
+  {
+   "argument": "1e+200",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "3",
+    "lambda": "40.0"
+   },
+   "precision": "double",
+   "value": "1.0"
+  },
+  {
+   "argument": "1e+300",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "3",
+    "lambda": "40.0"
+   },
+   "precision": "double",
+   "value": "1.0"
+  },
+  {
+   "argument": "1.7e+308",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "3",
+    "lambda": "40.0"
+   },
+   "precision": "double",
+   "value": "1.0"
+  },
+  {
+   "argument": "5e-324",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df": "7",
+    "lambda": "40.0"
+   },
+   "precision": "double",
+   "value": "4.198628248987339076742182853489265699825e-1143"
+  },
+  {
+   "argument": "1e-323",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df": "7",
+    "lambda": "40.0"
+   },
+   "precision": "double",
+   "value": "4.750205610464556080061947133983389921993e-1142"
+  },
+  {
+   "argument": "1.5e-323",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df": "7",
+    "lambda": "40.0"
+   },
+   "precision": "double",
+   "value": "1.963504111321805900975747450149347888319e-1141"
+  },
+  {
+   "argument": "3.8e-322",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df": "7",
+    "lambda": "40.0"
+   },
+   "precision": "double",
+   "value": "1.681996011202896083395102196619315665342e-1136"
+  },
+  {
+   "argument": "4.94e-321",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df": "7",
+    "lambda": "40.0"
+   },
+   "precision": "double",
+   "value": "1.327722831512454220510300265182246618174e-1132"
+  },
+  {
+   "argument": "2.225073858507201e-308",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df": "7",
+    "lambda": "40.0"
+   },
+   "precision": "double",
+   "value": "2.573751627730658828897924496298527391753e-1088"
+  },
+  {
+   "argument": "2.2250738585072014e-308",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df": "7",
+    "lambda": "40.0"
+   },
+   "precision": "double",
+   "value": "2.573751627730660829104746237435902919003e-1088"
+  },
+  {
+   "argument": "2.4e-308",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df": "7",
+    "lambda": "40.0"
+   },
+   "precision": "double",
+   "value": "3.354288941017120947130720503094330260197e-1088"
+  },
+  {
+   "argument": "1e-320",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df": "7",
+    "lambda": "40.0"
+   },
+   "precision": "double",
+   "value": "1.566189117641742991202899773177862705139e-1131"
+  },
+  {
+   "argument": "5e-310",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df": "7",
+    "lambda": "40.0"
+   },
+   "precision": "double",
+   "value": "4.377802243914565671784062163255131671346e-1094"
+  },
+  {
+   "argument": "1e-305",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df": "7",
+    "lambda": "40.0"
+   },
+   "precision": "double",
+   "value": "4.952917845385130563161919951765014674217e-1079"
+  },
+  {
+   "argument": "1e-300",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df": "7",
+    "lambda": "40.0"
+   },
+   "precision": "double",
+   "value": "1.566250145511070305183604256131715564563e-1061"
+  },
+  {
+   "argument": "1e+100",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "7",
+    "lambda": "40.0"
+   },
+   "precision": "double",
+   "value": "1.0"
+  },
+  {
+   "argument": "1e+200",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "7",
+    "lambda": "40.0"
+   },
+   "precision": "double",
+   "value": "1.0"
+  },
+  {
+   "argument": "1e+300",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "7",
+    "lambda": "40.0"
+   },
+   "precision": "double",
+   "value": "1.0"
+  },
+  {
+   "argument": "1.7e+308",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "7",
+    "lambda": "40.0"
+   },
+   "precision": "double",
+   "value": "1.0"
+  },
+  {
+   "argument": "5e-324",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "1",
+    "df2": "2",
+    "lambda": "40.0"
+   },
+   "precision": "double",
+   "value": "3.239572416927152838479863472121101828699e-171"
+  },
+  {
+   "argument": "1e-323",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "1",
+    "df2": "2",
+    "lambda": "40.0"
+   },
+   "precision": "double",
+   "value": "4.581447248308166339215059164869309292945e-171"
+  },
+  {
+   "argument": "1.5e-323",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "1",
+    "df2": "2",
+    "lambda": "40.0"
+   },
+   "precision": "double",
+   "value": "5.611104020916534722829074884440430785795e-171"
+  },
+  {
+   "argument": "3.8e-322",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "1",
+    "df2": "2",
+    "lambda": "40.0"
+   },
+   "precision": "double",
+   "value": "2.842713258891358994192794357671199598592e-170"
+  },
+  {
+   "argument": "4.94e-321",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "1",
+    "df2": "2",
+    "lambda": "40.0"
+   },
+   "precision": "double",
+   "value": "1.024442748254641830805469566240741591068e-169"
+  },
+  {
+   "argument": "2.225073858507201e-308",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "1",
+    "df2": "2",
+    "lambda": "40.0"
+   },
+   "precision": "double",
+   "value": "2.174040247457155736080637326020664786607e-163"
+  },
+  {
+   "argument": "2.2250738585072014e-308",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "1",
+    "df2": "2",
+    "lambda": "40.0"
+   },
+   "precision": "double",
+   "value": "2.174040247457155977447591244891428141523e-163"
+  },
+  {
+   "argument": "2.4e-308",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "1",
+    "df2": "2",
+    "lambda": "40.0"
+   },
+   "precision": "double",
+   "value": "2.257880666986168904299652387908359401585e-163"
+  },
+  {
+   "argument": "1e-320",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "1",
+    "df2": "2",
+    "lambda": "40.0"
+   },
+   "precision": "double",
+   "value": "1.457447590676894109888704057193473375387e-169"
+  },
+  {
+   "argument": "5e-310",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "1",
+    "df2": "2",
+    "lambda": "40.0"
+   },
+   "precision": "double",
+   "value": "3.258970027206285927857761301533774348049e-164"
+  },
+  {
+   "argument": "1e-305",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "1",
+    "df2": "2",
+    "lambda": "40.0"
+   },
+   "precision": "double",
+   "value": "4.608879611842551143821055024328686490083e-162"
+  },
+  {
+   "argument": "1e-300",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "1",
+    "df2": "2",
+    "lambda": "40.0"
+   },
+   "precision": "double",
+   "value": "1.457455703493521119952351653570712247429e-159"
+  },
+  {
+   "argument": "1e+100",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "1",
+    "df2": "2",
+    "lambda": "40.0"
+   },
+   "precision": "double",
+   "value": "1.0"
+  },
+  {
+   "argument": "1e+200",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "1",
+    "df2": "2",
+    "lambda": "40.0"
+   },
+   "precision": "double",
+   "value": "1.0"
+  },
+  {
+   "argument": "1e+300",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "1",
+    "df2": "2",
+    "lambda": "40.0"
+   },
+   "precision": "double",
+   "value": "1.0"
+  },
+  {
+   "argument": "1.7e+308",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "1",
+    "df2": "2",
+    "lambda": "40.0"
+   },
+   "precision": "double",
+   "value": "1.0"
+  },
+  {
+   "argument": "5e-324",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df1": "3",
+    "df2": "5",
+    "lambda": "40.0"
+   },
+   "precision": "double",
+   "value": "3.571848859753041633412660146991813899325e-494"
+  },
+  {
+   "argument": "1e-323",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df1": "3",
+    "df2": "5",
+    "lambda": "40.0"
+   },
+   "precision": "double",
+   "value": "1.010271420041925314672926722836422461159e-493"
+  },
+  {
+   "argument": "1.5e-323",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df1": "3",
+    "df2": "5",
+    "lambda": "40.0"
+   },
+   "precision": "double",
+   "value": "1.855987110614768788224720527410399785984e-493"
+  },
+  {
+   "argument": "3.8e-322",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df1": "3",
+    "df2": "5",
+    "lambda": "40.0"
+   },
+   "precision": "double",
+   "value": "2.413399183693967598550264955943277841153e-491"
+  },
+  {
+   "argument": "4.94e-321",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df1": "3",
+    "df2": "5",
+    "lambda": "40.0"
+   },
+   "precision": "double",
+   "value": "1.129517785469494219939699148715038018243e-489"
+  },
+  {
+   "argument": "2.225073858507201e-308",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df1": "3",
+    "df2": "5",
+    "lambda": "40.0"
+   },
+   "precision": "double",
+   "value": "1.079525077579130768260847387589037374804e-470"
+  },
+  {
+   "argument": "2.2250738585072014e-308",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df1": "3",
+    "df2": "5",
+    "lambda": "40.0"
+   },
+   "precision": "double",
+   "value": "1.079525077579131127814926424171934260086e-470"
+  },
+  {
+   "argument": "2.4e-308",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df1": "3",
+    "df2": "5",
+    "lambda": "40.0"
+   },
+   "precision": "double",
+   "value": "1.20929693177682473463981121714095361276e-470"
+  },
+  {
+   "argument": "1e-320",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df1": "3",
+    "df2": "5",
+    "lambda": "40.0"
+   },
+   "precision": "double",
+   "value": "3.252436573148200346771827299051053903332e-489"
+  },
+  {
+   "argument": "5e-310",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df1": "3",
+    "df2": "5",
+    "lambda": "40.0"
+   },
+   "precision": "double",
+   "value": "3.636395359851744946898215372480046539693e-473"
+  },
+  {
+   "argument": "1e-305",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df1": "3",
+    "df2": "5",
+    "lambda": "40.0"
+   },
+   "precision": "double",
+   "value": "1.028527927210590531100064112808546994541e-466"
+  },
+  {
+   "argument": "1e-300",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df1": "3",
+    "df2": "5",
+    "lambda": "40.0"
+   },
+   "precision": "double",
+   "value": "3.252490887077339537626163911210676987521e-459"
+  },
+  {
+   "argument": "1e+100",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "3",
+    "df2": "5",
+    "lambda": "40.0"
+   },
+   "precision": "double",
+   "value": "1.0"
+  },
+  {
+   "argument": "1e+200",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "3",
+    "df2": "5",
+    "lambda": "40.0"
+   },
+   "precision": "double",
+   "value": "1.0"
+  },
+  {
+   "argument": "1e+300",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "3",
+    "df2": "5",
+    "lambda": "40.0"
+   },
+   "precision": "double",
+   "value": "1.0"
+  },
+  {
+   "argument": "1.7e+308",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "3",
+    "df2": "5",
+    "lambda": "40.0"
+   },
+   "precision": "double",
+   "value": "1.0"
+  },
+  {
+   "argument": "5e-324",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df1": "2",
+    "df2": "10",
+    "lambda": "40.0"
+   },
+   "precision": "double",
+   "value": "1.018345195648130908037244404103662662349e-332"
+  },
+  {
+   "argument": "1e-323",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df1": "2",
+    "df2": "10",
+    "lambda": "40.0"
+   },
+   "precision": "double",
+   "value": "2.036690391296261816074488808207325324697e-332"
+  },
+  {
+   "argument": "1.5e-323",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df1": "2",
+    "df2": "10",
+    "lambda": "40.0"
+   },
+   "precision": "double",
+   "value": "3.055035586944392724111733212310987987046e-332"
+  },
+  {
+   "argument": "3.8e-322",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df1": "2",
+    "df2": "10",
+    "lambda": "40.0"
+   },
+   "precision": "double",
+   "value": "7.841258006490607991886781911598202500085e-331"
+  },
+  {
+   "argument": "4.94e-321",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df1": "2",
+    "df2": "10",
+    "lambda": "40.0"
+   },
+   "precision": "double",
+   "value": "1.018345195648130908037244404103662662349e-329"
+  },
+  {
+   "argument": "2.225073858507201e-308",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df1": "2",
+    "df2": "10",
+    "lambda": "40.0"
+   },
+   "precision": "double",
+   "value": "4.586219043655456183945359461202351300986e-317"
+  },
+  {
+   "argument": "2.2250738585072014e-308",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df1": "2",
+    "df2": "10",
+    "lambda": "40.0"
+   },
+   "precision": "double",
+   "value": "4.58621904365545720229055510933325933823e-317"
+  },
+  {
+   "argument": "2.4e-308",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df1": "2",
+    "df2": "10",
+    "lambda": "40.0"
+   },
+   "precision": "double",
+   "value": "4.946768693852538949585163153591204868341e-317"
+  },
+  {
+   "argument": "1e-320",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df1": "2",
+    "df2": "10",
+    "lambda": "40.0"
+   },
+   "precision": "double",
+   "value": "2.061130675991816957867382673905813228594e-329"
+  },
+  {
+   "argument": "5e-310",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df1": "2",
+    "df2": "10",
+    "lambda": "40.0"
+   },
+   "precision": "double",
+   "value": "1.030576811219275765501505923255746731182e-318"
+  },
+  {
+   "argument": "1e-305",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df1": "2",
+    "df2": "10",
+    "lambda": "40.0"
+   },
+   "precision": "double",
+   "value": "2.061153622438557820302940169367981500386e-314"
+  },
+  {
+   "argument": "1e-300",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "underflow",
+   "parameters": {
+    "df1": "2",
+    "df2": "10",
+    "lambda": "40.0"
+   },
+   "precision": "double",
+   "value": "2.061153622438557879616578291316844014724e-309"
+  },
+  {
+   "argument": "1e+100",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "2",
+    "df2": "10",
+    "lambda": "40.0"
+   },
+   "precision": "double",
+   "value": "1.0"
+  },
+  {
+   "argument": "1e+200",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "2",
+    "df2": "10",
+    "lambda": "40.0"
+   },
+   "precision": "double",
+   "value": "1.0"
+  },
+  {
+   "argument": "1e+300",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "2",
+    "df2": "10",
+    "lambda": "40.0"
+   },
+   "precision": "double",
+   "value": "1.0"
+  },
+  {
+   "argument": "1.7e+308",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "2",
+    "df2": "10",
+    "lambda": "40.0"
+   },
+   "precision": "double",
+   "value": "1.0"
+  },
+  {
+   "argument": "4e-324",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "1",
+    "lambda": "0.5"
+   },
+   "precision": "decimal",
+   "value": "1.242786241507710979483635564915236778219e-162"
+  },
+  {
+   "argument": "1.2e-321",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "1",
+    "lambda": "0.5"
+   },
+   "precision": "decimal",
+   "value": "2.152568913238920572239445340497441583287e-161"
+  },
+  {
+   "argument": "3.804e-322",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "1",
+    "lambda": "0.5"
+   },
+   "precision": "decimal",
+   "value": "1.211955559259043234477029059936843498633e-161"
+  },
+  {
+   "argument": "1e-320",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "1",
+    "lambda": "0.5"
+   },
+   "precision": "decimal",
+   "value": "6.213931207538554897418177824576183891095e-161"
+  },
+  {
+   "argument": "5e-310",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "1",
+    "lambda": "0.5"
+   },
+   "precision": "decimal",
+   "value": "1.389477258756356239069649170111859065509e-155"
+  },
+  {
+   "argument": "2.4e-308",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "1",
+    "lambda": "0.5"
+   },
+   "precision": "decimal",
+   "value": "9.626580832510146810557287819445508366113e-155"
+  },
+  {
+   "argument": "1e-300",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "1",
+    "lambda": "0.5"
+   },
+   "precision": "decimal",
+   "value": "6.213931207538554897418177824576183891095e-151"
+  },
+  {
+   "argument": "1e-100",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "1",
+    "lambda": "0.5"
+   },
+   "precision": "decimal",
+   "value": "6.213931207538554897418177824576183891095e-51"
+  },
+  {
+   "argument": "4e-324",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "2",
+    "lambda": "0.5"
+   },
+   "precision": "decimal",
+   "value": "1.557601566142809736490340533956641294594e-324"
+  },
+  {
+   "argument": "1.2e-321",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "2",
+    "lambda": "0.5"
+   },
+   "precision": "decimal",
+   "value": "4.672804698428429209471021601869923883781e-322"
+  },
+  {
+   "argument": "3.804e-322",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "2",
+    "lambda": "0.5"
+   },
+   "precision": "decimal",
+   "value": "1.481279089401812059402313847792765871158e-322"
+  },
+  {
+   "argument": "1e-320",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "2",
+    "lambda": "0.5"
+   },
+   "precision": "decimal",
+   "value": "3.894003915357024341225851334891603236484e-321"
+  },
+  {
+   "argument": "5e-310",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "2",
+    "lambda": "0.5"
+   },
+   "precision": "decimal",
+   "value": "1.947001957678512170612925667445801618242e-310"
+  },
+  {
+   "argument": "2.4e-308",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "2",
+    "lambda": "0.5"
+   },
+   "precision": "decimal",
+   "value": "9.345609396856858418942043203739847767561e-309"
+  },
+  {
+   "argument": "1e-300",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "2",
+    "lambda": "0.5"
+   },
+   "precision": "decimal",
+   "value": "3.894003915357024341225851334891603236484e-301"
+  },
+  {
+   "argument": "1e-100",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "2",
+    "lambda": "0.5"
+   },
+   "precision": "decimal",
+   "value": "3.894003915357024341225851334891603236484e-101"
+  },
+  {
+   "argument": "4e-324",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "3",
+    "lambda": "0.5"
+   },
+   "precision": "decimal",
+   "value": "1.657048322010281305978180753220315704292e-486"
+  },
+  {
+   "argument": "1.2e-321",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "3",
+    "lambda": "0.5"
+   },
+   "precision": "decimal",
+   "value": "8.61027565295568228895778136198976633315e-483"
+  },
+  {
+   "argument": "3.804e-322",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "3",
+    "lambda": "0.5"
+   },
+   "precision": "decimal",
+   "value": "1.536759649140466821316872847999917556267e-483"
+  },
+  {
+   "argument": "1e-320",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "3",
+    "lambda": "0.5"
+   },
+   "precision": "decimal",
+   "value": "2.071310402512851632472725941525394630365e-481"
+  },
+  {
+   "argument": "5e-310",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "3",
+    "lambda": "0.5"
+   },
+   "precision": "decimal",
+   "value": "2.315795431260593731782748616853098442515e-465"
+  },
+  {
+   "argument": "2.4e-308",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "3",
+    "lambda": "0.5"
+   },
+   "precision": "decimal",
+   "value": "7.701264666008117448445830255556406692891e-463"
+  },
+  {
+   "argument": "1e-300",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "3",
+    "lambda": "0.5"
+   },
+   "precision": "decimal",
+   "value": "2.071310402512851632472725941525394630365e-451"
+  },
+  {
+   "argument": "1e-100",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "3",
+    "lambda": "0.5"
+   },
+   "precision": "decimal",
+   "value": "2.071310402512851632472725941525394630365e-151"
+  },
+  {
+   "argument": "4e-324",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "7",
+    "lambda": "0.5"
+   },
+   "precision": "decimal",
+   "value": "7.575078043475571684471683443292871791049e-1135"
+  },
+  {
+   "argument": "1.2e-321",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "7",
+    "lambda": "0.5"
+   },
+   "precision": "decimal",
+   "value": "3.542513411501766427456915760361503862782e-1126"
+  },
+  {
+   "argument": "3.804e-322",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "7",
+    "lambda": "0.5"
+   },
+   "precision": "decimal",
+   "value": "6.353586118593313525329376551332450001397e-1128"
+  },
+  {
+   "argument": "1e-320",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "7",
+    "lambda": "0.5"
+   },
+   "precision": "decimal",
+   "value": "5.918029721465290378493502690072556086757e-1123"
+  },
+  {
+   "argument": "5e-310",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "7",
+    "lambda": "0.5"
+   },
+   "precision": "decimal",
+   "value": "1.654139593757566951273391869180784601797e-1085"
+  },
+  {
+   "argument": "2.4e-308",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "7",
+    "lambda": "0.5"
+   },
+   "precision": "decimal",
+   "value": "1.267408127891621614372799493485854358601e-1079"
+  },
+  {
+   "argument": "1e-300",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "7",
+    "lambda": "0.5"
+   },
+   "precision": "decimal",
+   "value": "5.918029721465290378493502690072556086757e-1053"
+  },
+  {
+   "argument": "1e-100",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "7",
+    "lambda": "0.5"
+   },
+   "precision": "decimal",
+   "value": "5.918029721465290378493502690072556086757e-353"
+  },
+  {
+   "argument": "4e-324",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "1",
+    "df2": "2",
+    "lambda": "0.5"
+   },
+   "precision": "decimal",
+   "value": "1.101390629806367495231962125499295693428e-162"
+  },
+  {
+   "argument": "1.2e-321",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "1",
+    "df2": "2",
+    "lambda": "0.5"
+   },
+   "precision": "decimal",
+   "value": "1.907664529804913194455824564775456563456e-161"
+  },
+  {
+   "argument": "3.804e-322",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "1",
+    "df2": "2",
+    "lambda": "0.5"
+   },
+   "precision": "decimal",
+   "value": "1.074067649067519755773720263188693430068e-161"
+  },
+  {
+   "argument": "1e-320",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "1",
+    "df2": "2",
+    "lambda": "0.5"
+   },
+   "precision": "decimal",
+   "value": "5.506953149031837476159810627496478467138e-161"
+  },
+  {
+   "argument": "5e-310",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "1",
+    "df2": "2",
+    "lambda": "0.5"
+   },
+   "precision": "decimal",
+   "value": "1.231392159014171877640361844858108173804e-155"
+  },
+  {
+   "argument": "2.4e-308",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "1",
+    "df2": "2",
+    "lambda": "0.5"
+   },
+   "precision": "decimal",
+   "value": "8.531335133817919055178379699113254907586e-155"
+  },
+  {
+   "argument": "1e-300",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "1",
+    "df2": "2",
+    "lambda": "0.5"
+   },
+   "precision": "decimal",
+   "value": "5.506953149031837476159810627496478467138e-151"
+  },
+  {
+   "argument": "1e-100",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "1",
+    "df2": "2",
+    "lambda": "0.5"
+   },
+   "precision": "decimal",
+   "value": "5.506953149031837476159810627496478467138e-51"
+  },
+  {
+   "argument": "4e-324",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "3",
+    "df2": "5",
+    "lambda": "0.5"
+   },
+   "precision": "decimal",
+   "value": "9.831552281063219749730191516898809630631e-486"
+  },
+  {
+   "argument": "1.2e-321",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "3",
+    "df2": "5",
+    "lambda": "0.5"
+   },
+   "precision": "decimal",
+   "value": "5.108624420421356231509005643251088697519e-482"
+  },
+  {
+   "argument": "3.804e-322",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "3",
+    "df2": "5",
+    "lambda": "0.5"
+   },
+   "precision": "decimal",
+   "value": "9.117858926179900702648848736398475959091e-483"
+  },
+  {
+   "argument": "1e-320",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "3",
+    "df2": "5",
+    "lambda": "0.5"
+   },
+   "precision": "decimal",
+   "value": "1.228944035132902468716273939612351203829e-480"
+  },
+  {
+   "argument": "5e-310",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "3",
+    "df2": "5",
+    "lambda": "0.5"
+   },
+   "precision": "decimal",
+   "value": "1.37400120155002985779182131954245726064e-464"
+  },
+  {
+   "argument": "2.4e-308",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "3",
+    "df2": "5",
+    "lambda": "0.5"
+   },
+   "precision": "decimal",
+   "value": "4.569292590231046945735026530045453291135e-462"
+  },
+  {
+   "argument": "1e-300",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "3",
+    "df2": "5",
+    "lambda": "0.5"
+   },
+   "precision": "decimal",
+   "value": "1.228944035132902468716273939612351203829e-450"
+  },
+  {
+   "argument": "1e-100",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "3",
+    "df2": "5",
+    "lambda": "0.5"
+   },
+   "precision": "decimal",
+   "value": "1.228944035132902468716273939612351203829e-150"
+  },
+  {
+   "argument": "4e-324",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "2",
+    "df2": "10",
+    "lambda": "0.5"
+   },
+   "precision": "decimal",
+   "value": "3.115203132285619472980681067913282589187e-324"
+  },
+  {
+   "argument": "1.2e-321",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "2",
+    "df2": "10",
+    "lambda": "0.5"
+   },
+   "precision": "decimal",
+   "value": "9.345609396856858418942043203739847767561e-322"
+  },
+  {
+   "argument": "3.804e-322",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "2",
+    "df2": "10",
+    "lambda": "0.5"
+   },
+   "precision": "decimal",
+   "value": "2.962558178803624118804627695585531742317e-322"
+  },
+  {
+   "argument": "1e-320",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "2",
+    "df2": "10",
+    "lambda": "0.5"
+   },
+   "precision": "decimal",
+   "value": "7.788007830714048682451702669783206472968e-321"
+  },
+  {
+   "argument": "5e-310",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "2",
+    "df2": "10",
+    "lambda": "0.5"
+   },
+   "precision": "decimal",
+   "value": "3.894003915357024341225851334891603236484e-310"
+  },
+  {
+   "argument": "2.4e-308",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "2",
+    "df2": "10",
+    "lambda": "0.5"
+   },
+   "precision": "decimal",
+   "value": "1.869121879371371683788408640747969553512e-308"
+  },
+  {
+   "argument": "1e-300",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "2",
+    "df2": "10",
+    "lambda": "0.5"
+   },
+   "precision": "decimal",
+   "value": "7.788007830714048682451702669783206472968e-301"
+  },
+  {
+   "argument": "1e-100",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "2",
+    "df2": "10",
+    "lambda": "0.5"
+   },
+   "precision": "decimal",
+   "value": "7.788007830714048682451702669783206472968e-101"
+  },
+  {
+   "argument": "4e-324",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "1",
+    "lambda": "3"
+   },
+   "precision": "decimal",
+   "value": "3.560642196638058883688243893818063187204e-163"
+  },
+  {
+   "argument": "1.2e-321",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "1",
+    "lambda": "3"
+   },
+   "precision": "decimal",
+   "value": "6.167213192150771072448822311255745852206e-162"
+  },
+  {
+   "argument": "3.804e-322",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "1",
+    "lambda": "3"
+   },
+   "precision": "decimal",
+   "value": "3.472310813090902671573604022204890840176e-162"
+  },
+  {
+   "argument": "1e-320",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "1",
+    "lambda": "3"
+   },
+   "precision": "decimal",
+   "value": "1.780321098319029441844121946909031593602e-161"
+  },
+  {
+   "argument": "5e-310",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "1",
+    "lambda": "3"
+   },
+   "precision": "decimal",
+   "value": "3.980918997618436405867539262239395487341e-156"
+  },
+  {
+   "argument": "2.4e-308",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "1",
+    "lambda": "3"
+   },
+   "precision": "decimal",
+   "value": "2.758061585876519311991288649941429418186e-155"
+  },
+  {
+   "argument": "1e-300",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "1",
+    "lambda": "3"
+   },
+   "precision": "decimal",
+   "value": "1.780321098319029441844121946909031593602e-151"
+  },
+  {
+   "argument": "1e-100",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "1",
+    "lambda": "3"
+   },
+   "precision": "decimal",
+   "value": "1.780321098319029441844121946909031593602e-51"
+  },
+  {
+   "argument": "4e-324",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "2",
+    "lambda": "3"
+   },
+   "precision": "decimal",
+   "value": "4.462603202968596578665609415280250426843e-325"
+  },
+  {
+   "argument": "1.2e-321",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "2",
+    "lambda": "3"
+   },
+   "precision": "decimal",
+   "value": "1.338780960890578973599682824584075128053e-322"
+  },
+  {
+   "argument": "3.804e-322",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "2",
+    "lambda": "3"
+   },
+   "precision": "decimal",
+   "value": "4.243935646023135346310994553931518155928e-323"
+  },
+  {
+   "argument": "1e-320",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "2",
+    "lambda": "3"
+   },
+   "precision": "decimal",
+   "value": "1.115650800742149144666402353820062606711e-321"
+  },
+  {
+   "argument": "5e-310",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "2",
+    "lambda": "3"
+   },
+   "precision": "decimal",
+   "value": "5.578254003710745723332011769100313033554e-311"
+  },
+  {
+   "argument": "2.4e-308",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "2",
+    "lambda": "3"
+   },
+   "precision": "decimal",
+   "value": "2.677561921781157947199365649168150256106e-309"
+  },
+  {
+   "argument": "1e-300",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "2",
+    "lambda": "3"
+   },
+   "precision": "decimal",
+   "value": "1.115650800742149144666402353820062606711e-301"
+  },
+  {
+   "argument": "1e-100",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "2",
+    "lambda": "3"
+   },
+   "precision": "decimal",
+   "value": "1.115650800742149144666402353820062606711e-101"
+  },
+  {
+   "argument": "4e-324",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "3",
+    "lambda": "3"
+   },
+   "precision": "decimal",
+   "value": "4.747522928850745178250991858424084249605e-487"
+  },
+  {
+   "argument": "1.2e-321",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "3",
+    "lambda": "3"
+   },
+   "precision": "decimal",
+   "value": "2.466885276860308428979528924502298340883e-483"
+  },
+  {
+   "argument": "3.804e-322",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "3",
+    "lambda": "3"
+   },
+   "precision": "decimal",
+   "value": "4.402890110999264587555329900155801585343e-484"
+  },
+  {
+   "argument": "1e-320",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "3",
+    "lambda": "3"
+   },
+   "precision": "decimal",
+   "value": "5.934403661063431472813739823030105312007e-482"
+  },
+  {
+   "argument": "5e-310",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "3",
+    "lambda": "3"
+   },
+   "precision": "decimal",
+   "value": "6.634864996030727343112565437065659145568e-466"
+  },
+  {
+   "argument": "2.4e-308",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "3",
+    "lambda": "3"
+   },
+   "precision": "decimal",
+   "value": "2.206449268701215449593030919953143534548e-463"
+  },
+  {
+   "argument": "1e-300",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "3",
+    "lambda": "3"
+   },
+   "precision": "decimal",
+   "value": "5.934403661063431472813739823030105312007e-452"
+  },
+  {
+   "argument": "1e-100",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "3",
+    "lambda": "3"
+   },
+   "precision": "decimal",
+   "value": "5.934403661063431472813739823030105312007e-152"
+  },
+  {
+   "argument": "4e-324",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "7",
+    "lambda": "3"
+   },
+   "precision": "decimal",
+   "value": "2.170296196046054938629024849565295656962e-1135"
+  },
+  {
+   "argument": "1.2e-321",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "7",
+    "lambda": "3"
+   },
+   "precision": "decimal",
+   "value": "1.014947085336812610780149043223802745963e-1126"
+  },
+  {
+   "argument": "3.804e-322",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "7",
+    "lambda": "3"
+   },
+   "precision": "decimal",
+   "value": "1.820332900241300979314115619214083250096e-1128"
+  },
+  {
+   "argument": "1e-320",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "7",
+    "lambda": "3"
+   },
+   "precision": "decimal",
+   "value": "1.695543903160980420803925663722887232002e-1123"
+  },
+  {
+   "argument": "5e-310",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "7",
+    "lambda": "3"
+   },
+   "precision": "decimal",
+   "value": "4.739189282879090959366118169332613675406e-1086"
+  },
+  {
+   "argument": "2.4e-308",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "7",
+    "lambda": "3"
+   },
+   "precision": "decimal",
+   "value": "3.631185082205428854187388028265744788285e-1080"
+  },
+  {
+   "argument": "1e-300",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "7",
+    "lambda": "3"
+   },
+   "precision": "decimal",
+   "value": "1.695543903160980420803925663722887232002e-1053"
+  },
+  {
+   "argument": "1e-100",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "7",
+    "lambda": "3"
+   },
+   "precision": "decimal",
+   "value": "1.695543903160980420803925663722887232002e-353"
+  },
+  {
+   "argument": "4e-324",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "1",
+    "df2": "2",
+    "lambda": "3"
+   },
+   "precision": "decimal",
+   "value": "3.155536986563901550724922824768054012722e-163"
+  },
+  {
+   "argument": "1.2e-321",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "1",
+    "df2": "2",
+    "lambda": "3"
+   },
+   "precision": "decimal",
+   "value": "5.465550385891467178543880138396718824725e-162"
+  },
+  {
+   "argument": "3.804e-322",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "1",
+    "df2": "2",
+    "lambda": "3"
+   },
+   "precision": "decimal",
+   "value": "3.0772553361019169666102319805285600088e-162"
+  },
+  {
+   "argument": "1e-320",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "1",
+    "df2": "2",
+    "lambda": "3"
+   },
+   "precision": "decimal",
+   "value": "1.577768493281950775362461412384027006361e-161"
+  },
+  {
+   "argument": "5e-310",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "1",
+    "df2": "2",
+    "lambda": "3"
+   },
+   "precision": "decimal",
+   "value": "3.527997603735862197139666075240276655449e-156"
+  },
+  {
+   "argument": "2.4e-308",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "1",
+    "df2": "2",
+    "lambda": "3"
+   },
+   "precision": "decimal",
+   "value": "2.444268439460705624712450047996901769805e-155"
+  },
+  {
+   "argument": "1e-300",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "1",
+    "df2": "2",
+    "lambda": "3"
+   },
+   "precision": "decimal",
+   "value": "1.577768493281950775362461412384027006361e-151"
+  },
+  {
+   "argument": "1e-100",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "1",
+    "df2": "2",
+    "lambda": "3"
+   },
+   "precision": "decimal",
+   "value": "1.577768493281950775362461412384027006361e-51"
+  },
+  {
+   "argument": "4e-324",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "3",
+    "df2": "5",
+    "lambda": "3"
+   },
+   "precision": "decimal",
+   "value": "2.816786889106356380496746735876157562629e-486"
+  },
+  {
+   "argument": "1.2e-321",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "3",
+    "df2": "5",
+    "lambda": "3"
+   },
+   "precision": "decimal",
+   "value": "1.463645401807827053876222517312011076097e-482"
+  },
+  {
+   "argument": "3.804e-322",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "3",
+    "df2": "5",
+    "lambda": "3"
+   },
+   "precision": "decimal",
+   "value": "2.612310319445043494571505957605038050578e-483"
+  },
+  {
+   "argument": "1e-320",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "3",
+    "df2": "5",
+    "lambda": "3"
+   },
+   "precision": "decimal",
+   "value": "3.520983611382945475620933419845196953287e-481"
+  },
+  {
+   "argument": "5e-310",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "3",
+    "df2": "5",
+    "lambda": "3"
+   },
+   "precision": "decimal",
+   "value": "3.936579351357484196083880825811180461464e-465"
+  },
+  {
+   "argument": "2.4e-308",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "3",
+    "df2": "5",
+    "lambda": "3"
+   },
+   "precision": "decimal",
+   "value": "1.309124245358917949658836714057784193794e-462"
+  },
+  {
+   "argument": "1e-300",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "3",
+    "df2": "5",
+    "lambda": "3"
+   },
+   "precision": "decimal",
+   "value": "3.520983611382945475620933419845196953287e-451"
+  },
+  {
+   "argument": "1e-100",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "3",
+    "df2": "5",
+    "lambda": "3"
+   },
+   "precision": "decimal",
+   "value": "3.520983611382945475620933419845196953287e-151"
+  },
+  {
+   "argument": "4e-324",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "2",
+    "df2": "10",
+    "lambda": "3"
+   },
+   "precision": "decimal",
+   "value": "8.925206405937193157331218830560500853687e-325"
+  },
+  {
+   "argument": "1.2e-321",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "2",
+    "df2": "10",
+    "lambda": "3"
+   },
+   "precision": "decimal",
+   "value": "2.677561921781157947199365649168150256106e-322"
+  },
+  {
+   "argument": "3.804e-322",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "2",
+    "df2": "10",
+    "lambda": "3"
+   },
+   "precision": "decimal",
+   "value": "8.487871292046270692621989107863036311856e-323"
+  },
+  {
+   "argument": "1e-320",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "2",
+    "df2": "10",
+    "lambda": "3"
+   },
+   "precision": "decimal",
+   "value": "2.231301601484298289332804707640125213422e-321"
+  },
+  {
+   "argument": "5e-310",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "2",
+    "df2": "10",
+    "lambda": "3"
+   },
+   "precision": "decimal",
+   "value": "1.115650800742149144666402353820062606711e-310"
+  },
+  {
+   "argument": "2.4e-308",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "2",
+    "df2": "10",
+    "lambda": "3"
+   },
+   "precision": "decimal",
+   "value": "5.355123843562315894398731298336300512212e-309"
+  },
+  {
+   "argument": "1e-300",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "2",
+    "df2": "10",
+    "lambda": "3"
+   },
+   "precision": "decimal",
+   "value": "2.231301601484298289332804707640125213422e-301"
+  },
+  {
+   "argument": "1e-100",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "2",
+    "df2": "10",
+    "lambda": "3"
+   },
+   "precision": "decimal",
+   "value": "2.231301601484298289332804707640125213422e-101"
+  },
+  {
+   "argument": "4e-324",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "1",
+    "lambda": "40"
+   },
+   "precision": "decimal",
+   "value": "3.289125305573247352406843123334815440823e-171"
+  },
+  {
+   "argument": "1.2e-321",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "1",
+    "lambda": "40"
+   },
+   "precision": "decimal",
+   "value": "5.696932141713373376254029900330083393168e-170"
+  },
+  {
+   "argument": "3.804e-322",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "1",
+    "lambda": "40"
+   },
+   "precision": "decimal",
+   "value": "3.207529634664340040476217581785825891882e-170"
+  },
+  {
+   "argument": "1e-320",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "1",
+    "lambda": "40"
+   },
+   "precision": "decimal",
+   "value": "1.644562652786623676203421561667407720411e-169"
+  },
+  {
+   "argument": "5e-310",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "1",
+    "lambda": "40"
+   },
+   "precision": "decimal",
+   "value": "3.677353884888274485270579825971074441284e-164"
+  },
+  {
+   "argument": "2.4e-308",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "1",
+    "lambda": "40"
+   },
+   "precision": "decimal",
+   "value": "2.547745506414913620971319780223816861406e-163"
+  },
+  {
+   "argument": "1e-300",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "1",
+    "lambda": "40"
+   },
+   "precision": "decimal",
+   "value": "1.644562652786623676203421561667407720411e-159"
+  },
+  {
+   "argument": "1e-100",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "1",
+    "lambda": "40"
+   },
+   "precision": "decimal",
+   "value": "1.644562652786623676203421561667407720411e-59"
+  },
+  {
+   "argument": "4e-324",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "2",
+    "lambda": "40"
+   },
+   "precision": "decimal",
+   "value": "4.122307244877115655931880760311641952752e-333"
+  },
+  {
+   "argument": "1.2e-321",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "2",
+    "lambda": "40"
+   },
+   "precision": "decimal",
+   "value": "1.236692173463134696779564228093492585825e-330"
+  },
+  {
+   "argument": "3.804e-322",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "2",
+    "lambda": "40"
+   },
+   "precision": "decimal",
+   "value": "3.920314189878136988791218603056371497067e-331"
+  },
+  {
+   "argument": "1e-320",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "2",
+    "lambda": "40"
+   },
+   "precision": "decimal",
+   "value": "1.030576811219278913982970190077910488188e-329"
+  },
+  {
+   "argument": "5e-310",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "2",
+    "lambda": "40"
+   },
+   "precision": "decimal",
+   "value": "5.15288405609639456991485095038955244094e-319"
+  },
+  {
+   "argument": "2.4e-308",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "2",
+    "lambda": "40"
+   },
+   "precision": "decimal",
+   "value": "2.473384346926269393559128456186985171651e-317"
+  },
+  {
+   "argument": "1e-300",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "2",
+    "lambda": "40"
+   },
+   "precision": "decimal",
+   "value": "1.030576811219278913982970190077910488188e-309"
+  },
+  {
+   "argument": "1e-100",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "2",
+    "lambda": "40"
+   },
+   "precision": "decimal",
+   "value": "1.030576811219278913982970190077910488188e-109"
+  },
+  {
+   "argument": "4e-324",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "3",
+    "lambda": "40"
+   },
+   "precision": "decimal",
+   "value": "4.38550040743099646987579083111308725443e-495"
+  },
+  {
+   "argument": "1.2e-321",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "3",
+    "lambda": "40"
+   },
+   "precision": "decimal",
+   "value": "2.278772856685349350501611960132033357267e-491"
+  },
+  {
+   "argument": "3.804e-322",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "3",
+    "lambda": "40"
+   },
+   "precision": "decimal",
+   "value": "4.067147576754383171323843893704427230906e-492"
+  },
+  {
+   "argument": "1e-320",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "3",
+    "lambda": "40"
+   },
+   "precision": "decimal",
+   "value": "5.481875509288745587344738538891359068038e-490"
+  },
+  {
+   "argument": "5e-310",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "3",
+    "lambda": "40"
+   },
+   "precision": "decimal",
+   "value": "6.12892314148045747545096637661845740214e-474"
+  },
+  {
+   "argument": "2.4e-308",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "3",
+    "lambda": "40"
+   },
+   "precision": "decimal",
+   "value": "2.038196405131930896777055824179053489125e-471"
+  },
+  {
+   "argument": "1e-300",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "3",
+    "lambda": "40"
+   },
+   "precision": "decimal",
+   "value": "5.481875509288745587344738538891359068038e-460"
+  },
+  {
+   "argument": "1e-100",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "3",
+    "lambda": "40"
+   },
+   "precision": "decimal",
+   "value": "5.481875509288745587344738538891359068038e-160"
+  },
+  {
+   "argument": "4e-324",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "7",
+    "lambda": "40"
+   },
+   "precision": "decimal",
+   "value": "2.004800186254169814800361522794554173454e-1143"
+  },
+  {
+   "argument": "1.2e-321",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "7",
+    "lambda": "40"
+   },
+   "precision": "decimal",
+   "value": "9.375522610362580184920917778828937241328e-1135"
+  },
+  {
+   "argument": "3.804e-322",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "7",
+    "lambda": "40"
+   },
+   "precision": "decimal",
+   "value": "1.681523353400795837498722624598938373513e-1136"
+  },
+  {
+   "argument": "1e-320",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "7",
+    "lambda": "40"
+   },
+   "precision": "decimal",
+   "value": "1.566250145511070167812782439683245448011e-1131"
+  },
+  {
+   "argument": "5e-310",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "7",
+    "lambda": "40"
+   },
+   "precision": "decimal",
+   "value": "4.377802243914612482464975983298898144385e-1094"
+  },
+  {
+   "argument": "2.4e-308",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "7",
+    "lambda": "40"
+   },
+   "precision": "decimal",
+   "value": "3.35428894101712056155309758493467088496e-1088"
+  },
+  {
+   "argument": "1e-300",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "7",
+    "lambda": "40"
+   },
+   "precision": "decimal",
+   "value": "1.566250145511070167812782439683245448011e-1061"
+  },
+  {
+   "argument": "1e-100",
+   "family": "NonCentralChiSquared",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df": "7",
+    "lambda": "40"
+   },
+   "precision": "decimal",
+   "value": "1.566250145511070167812782439683245448011e-361"
+  },
+  {
+   "argument": "4e-324",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "1",
+    "df2": "2",
+    "lambda": "40"
+   },
+   "precision": "decimal",
+   "value": "2.914911406987042203382186987548491114299e-171"
+  },
+  {
+   "argument": "1.2e-321",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "1",
+    "df2": "2",
+    "lambda": "40"
+   },
+   "precision": "decimal",
+   "value": "5.048774656463638798990244313374127341517e-170"
+  },
+  {
+   "argument": "3.804e-322",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "1",
+    "df2": "2",
+    "lambda": "40"
+   },
+   "precision": "decimal",
+   "value": "2.842599126427186227336811698606514906706e-170"
+  },
+  {
+   "argument": "1e-320",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "1",
+    "df2": "2",
+    "lambda": "40"
+   },
+   "precision": "decimal",
+   "value": "1.457455703493521101691093493774245557149e-169"
+  },
+  {
+   "argument": "5e-310",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "1",
+    "df2": "2",
+    "lambda": "40"
+   },
+   "precision": "decimal",
+   "value": "3.258970027206290906044060254137183224424e-164"
+  },
+  {
+   "argument": "2.4e-308",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "1",
+    "df2": "2",
+    "lambda": "40"
+   },
+   "precision": "decimal",
+   "value": "2.257880666986168867221823472745218840282e-163"
+  },
+  {
+   "argument": "1e-300",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "1",
+    "df2": "2",
+    "lambda": "40"
+   },
+   "precision": "decimal",
+   "value": "1.457455703493521101691093493774245557149e-159"
+  },
+  {
+   "argument": "1e-100",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "1",
+    "df2": "2",
+    "lambda": "40"
+   },
+   "precision": "decimal",
+   "value": "1.457455703493521101691093493774245557149e-59"
+  },
+  {
+   "argument": "4e-324",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "3",
+    "df2": "5",
+    "lambda": "40"
+   },
+   "precision": "decimal",
+   "value": "2.601992709661871532295569730027758418259e-494"
+  },
+  {
+   "argument": "1.2e-321",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "3",
+    "df2": "5",
+    "lambda": "40"
+   },
+   "precision": "decimal",
+   "value": "1.352035072217452756528038021408456774715e-490"
+  },
+  {
+   "argument": "3.804e-322",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "3",
+    "df2": "5",
+    "lambda": "40"
+   },
+   "precision": "decimal",
+   "value": "2.413108507731991380480072724562526128706e-491"
+  },
+  {
+   "argument": "1e-320",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "3",
+    "df2": "5",
+    "lambda": "40"
+   },
+   "precision": "decimal",
+   "value": "3.252490887077339415369462162534698022824e-489"
+  },
+  {
+   "argument": "5e-310",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "3",
+    "df2": "5",
+    "lambda": "40"
+   },
+   "precision": "decimal",
+   "value": "3.636395359851761611046771694516903341037e-473"
+  },
+  {
+   "argument": "2.4e-308",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "3",
+    "df2": "5",
+    "lambda": "40"
+   },
+   "precision": "decimal",
+   "value": "1.20929693177682467506433577285678876997e-470"
+  },
+  {
+   "argument": "1e-300",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "3",
+    "df2": "5",
+    "lambda": "40"
+   },
+   "precision": "decimal",
+   "value": "3.252490887077339415369462162534698022824e-459"
+  },
+  {
+   "argument": "1e-100",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "3",
+    "df2": "5",
+    "lambda": "40"
+   },
+   "precision": "decimal",
+   "value": "3.252490887077339415369462162534698022824e-159"
+  },
+  {
+   "argument": "4e-324",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "2",
+    "df2": "10",
+    "lambda": "40"
+   },
+   "precision": "decimal",
+   "value": "8.244614489754231311863761520623283905503e-333"
+  },
+  {
+   "argument": "1.2e-321",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "2",
+    "df2": "10",
+    "lambda": "40"
+   },
+   "precision": "decimal",
+   "value": "2.473384346926269393559128456186985171651e-330"
+  },
+  {
+   "argument": "3.804e-322",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "2",
+    "df2": "10",
+    "lambda": "40"
+   },
+   "precision": "decimal",
+   "value": "7.840628379756273977582437206112742994134e-331"
+  },
+  {
+   "argument": "1e-320",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "2",
+    "df2": "10",
+    "lambda": "40"
+   },
+   "precision": "decimal",
+   "value": "2.061153622438557827965940380155820976376e-329"
+  },
+  {
+   "argument": "5e-310",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "2",
+    "df2": "10",
+    "lambda": "40"
+   },
+   "precision": "decimal",
+   "value": "1.030576811219278913982970190077910488188e-318"
+  },
+  {
+   "argument": "2.4e-308",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "2",
+    "df2": "10",
+    "lambda": "40"
+   },
+   "precision": "decimal",
+   "value": "4.946768693852538787118256912373970343302e-317"
+  },
+  {
+   "argument": "1e-300",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "2",
+    "df2": "10",
+    "lambda": "40"
+   },
+   "precision": "decimal",
+   "value": "2.061153622438557827965940380155820976376e-309"
+  },
+  {
+   "argument": "1e-100",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "kind": "exact",
+   "parameters": {
+    "df1": "2",
+    "df2": "10",
+    "lambda": "40"
+   },
+   "precision": "decimal",
+   "value": "2.061153622438557827965940380155820976376e-109"
+  }
+ ],
+ "reference": "mpmath 1.4.1 at 200 digits, at the exact arguments"
+}

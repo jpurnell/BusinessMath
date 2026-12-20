@@ -208,8 +208,7 @@ private func gammaSeries<T: Real>(a: T, x: T, maxIterations: Int) -> T? {
 	}
 	guard converged else { return nil }
 
-	let logPower: T = a * T.log(x)
-	let logPrefix: T = logPower - x - T.logGamma(a)
+	let logPrefix: T = logGammaPrefix(a: a, x: x)
 	return sum * T.exp(logPrefix)
 }
 
@@ -226,8 +225,7 @@ private func gammaContinuedFraction<T: Real>(a: T, x: T, maxIterations: Int) -> 
 	// not be iterated: for `x` above half of `T.greatestFiniteMagnitude` its first term `1/(x + 1 - a)` is itself subnormal,
 	// so the recurrence loses its digits, does not reach `epsilon` and the answer was `nan` where the tail is 0.
 	let smallestExponent: T = T.log(T.leastNormalMagnitude) + 2 * T.log(epsilon)
-	let earlyPower: T = a * T.log(x)
-	let earlyPrefix: T = earlyPower - x - T.logGamma(a)
+	let earlyPrefix: T = logGammaPrefix(a: a, x: x)
 	if earlyPrefix < smallestExponent { return T.zero }
 
 	var b: T = x + T(1) - a
@@ -261,7 +259,84 @@ private func gammaContinuedFraction<T: Real>(a: T, x: T, maxIterations: Int) -> 
 	}
 	guard converged else { return nil }
 
-	let logPower: T = a * T.log(x)
-	let logPrefix: T = logPower - x - T.logGamma(a)
+	let logPrefix: T = logGammaPrefix(a: a, x: x)
 	return T.exp(logPrefix) * h
+}
+
+/// `log(x^a e^(-x) / Γ(a))`, the prefix of both the series and the continued fraction.
+///
+/// Written `a ln x - x - lnΓ(a)` it is three numbers of size `a ln a` (3e5 at `a` = 15,000, 5e5 at 50,000) whose sum is of
+/// order one, so each carries a rounding error of `a ln a · ε` into the exponent and the incomplete gamma has a relative error of
+/// that size: 2.0e-11 at `a` = 15,000 and 3.9e-11 at 50,000 in `Double`, measured by `LargeShapeGammaTests` (the 10.03 digits of
+/// the chi-squared cdf at 1000 <= df < 1e5 in the seeded sweep).
+///
+/// For a large `a` Loader's saddle-point form is used instead (Loader 2000, "Fast and accurate computation of binomial
+/// probabilities"): `x^a e^(-x) / Γ(a + 1) = exp(-stirlerr(a) - bd0(a, x)) / √(2π a)`, with `Γ(a) = Γ(a + 1) / a`. Both
+/// `stirlerr(a)` (the Stirling remainder, about `1/(12a)`) and `bd0(a, x) = a ln(a/x) + x - a` (the deviance, of order
+/// `(x - a)²/(2a)`) are small where the answer is not negligible, and `bd0` is summed as a series in `(a - x)/(a + x)` close to
+/// the mean, where the direct form cancels.
+///
+/// The form is used only where its Stirling series, truncated after the `1/a^9` term, is accurate to below `T.ulpOfOne`: the
+/// first omitted term is `691/(360360 a^11)`, so `a` above `4 (1/ε)^(1/11)` (62 in `Double`, about 4,900 in `RealDecimal128`).
+/// Below that the original expression is returned unchanged, bit for bit.
+@usableFromInline
+func logGammaPrefix<T: Real>(a: T, x: T) -> T {
+	let epsilon: T = T.ulpOfOne
+	let one: T = 1
+	let reciprocalEpsilon: T = one / epsilon
+	let exponent: T = one / T(11)
+	let root: T = T.pow(reciprocalEpsilon, exponent)
+	let threshold: T = 4 * root
+	guard a > threshold, x > T.zero, x.isFinite else {
+		let logPower: T = a * T.log(x)
+		return logPower - x - T.logGamma(a)
+	}
+	let squared: T = a * a
+	// stirlerr(a) = lnΓ(a + 1) - ((a + 1/2) ln a - a + (1/2) ln 2π)
+	//             = 1/(12a) - 1/(360a³) + 1/(1260a⁵) - 1/(1680a⁷) + 1/(1188a⁹) - ...
+	let fifth: T = one / T(1188)
+	let fourth: T = (one / T(1680)) - fifth / squared
+	let third: T = (one / T(1260)) - fourth / squared
+	let second: T = (one / T(360)) - third / squared
+	let inner: T = (one / T(12)) - second / squared
+	let stirling: T = inner / a
+	let deviance: T = binomialDeviance(a: a, x: x)
+	let twoPiA: T = 2 * T.pi * a
+	let halfLog: T = T.log(twoPiA) / 2
+	let logA: T = T.log(a)
+	// log(x^a e^-x / Γ(a)) = log a + log(x^a e^-x / Γ(a + 1)), because Γ(a + 1) = a Γ(a).
+	let afterDeviance: T = logA - stirling
+	let afterRoot: T = afterDeviance - halfLog
+	return afterRoot - deviance
+}
+
+/// `a ln(a/x) + x - a`, the deviance that `logGammaPrefix(a:x:)` needs, without the cancellation of its three terms near `x = a`.
+@usableFromInline
+func binomialDeviance<T: Real>(a: T, x: T) -> T {
+	let sum: T = a + x
+	let difference: T = a - x
+	let tenth: T = sum / T(10)
+	guard abs(difference) < tenth else {
+		let ratio: T = a / x
+		let logRatio: T = T.log(ratio)
+		let scaled: T = a * logRatio
+		return scaled + x - a
+	}
+	var v: T = difference / sum
+	var s: T = difference * v
+	guard abs(s) >= T.leastNormalMagnitude else { return s }
+	var ej: T = 2 * a * v
+	v = v * v
+	// The series terms fall by `v²` (under 1/121) each; a bound of 1000 is far beyond the count that reaches `ulpOfOne`.
+	for j in 1...1000 {
+		ej *= v
+		let next: T = s + ej / T(2 * j + 1)
+		if next == s { return next }
+		s = next
+	}
+	// Not converged: the direct form, whose error here is the cancellation the series avoids but is not wrong.
+	let ratio: T = a / x
+	let logRatio: T = T.log(ratio)
+	let scaled: T = a * logRatio
+	return scaled + x - a
 }
