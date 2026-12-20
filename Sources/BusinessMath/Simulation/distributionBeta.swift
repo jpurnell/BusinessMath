@@ -355,9 +355,14 @@ extension DistributionBeta: ContinuousDistribution {
 	/// The value at which the CDF equals `p`.
 	///
 	/// Root-found, through ``inverseRegularizedIncompleteBeta(p:a:b:)``.
+	///
+	/// The support is `[0, 1]`, so `p` at or below 0 is 0 and `p` at or above 1 is 1, as for every other bounded family here
+	/// (this returned `nan` there, with no value to give where the support has an end).
 	@_specialize(exported: true, where T == Double)
 	public func quantile(_ p: T) -> T {
 		guard !p.isNaN else { return T.nan } // NaN in, NaN out — no probability, so no value. ``ContinuousDistribution/quantile(_:)``
+		guard p > 0 else { return 0 }
+		guard p < 1 else { return 1 }
 		return totalizedResult { try inverseRegularizedIncompleteBeta(p: p, a: alpha, b: beta) }
 	}
 
