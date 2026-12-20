@@ -175,6 +175,30 @@ internal func inverseIncompleteBetaRoot<T: Real>(p: T, a: T, b: T) throws -> Bet
 	let quarter: T = half / T(2)
 	var v: T = mean < half ? mean : quarter
 
+	// Where the leading-term estimate is below `T.ulpOfOne` it is already the root to the type's precision (the neglected
+	// factor is within `x` of one), and bisection from the mean would take one step per bit of the distance to it: about
+	// 20,000 forward evaluations for a root of 1e-3000 in `RealDecimal128`. The root is bracketed within a factor of two of
+	// the estimate and the iteration starts there; if the two residuals do not confirm the bracket the search starts from
+	// the mean as before.
+	if logEstimate < T.log(T.ulpOfOne) {
+		let estimate: T = T.exp(logEstimate)
+		// A target below the smallest normal number has fewer digits than the type (one, at the least subnormal), so
+		// the residual cannot resolve a root finer than the target's own rounding. The estimate carries no such
+		// rounding and is the answer.
+		if target < T.leastNormalMagnitude {
+			return betaRoot(side: side, small: estimate)
+		}
+		let below: T = estimate / T(2)
+		let above: T = estimate * T(2)
+		let errorBelow: T = try betaIterationError(v: below, side: side, a: a, b: b, target: target, upperForm: upperForm)
+		let errorAbove: T = try betaIterationError(v: above, side: side, a: a, b: b, target: target, upperForm: upperForm)
+		if errorBelow < T.zero, errorAbove >= T.zero {
+			low = below
+			high = above
+			v = estimate
+		}
+	}
+
 	// Convergence is measured in ulps of the running estimate, so the same code is right for Float and for Double. The
 	// factor of four is the slack a safeguarded iteration needs: the residual, the density and the division each cost up
 	// to half an ulp, so demanding a step below one ulp would loop until the cap without ever improving the answer.
@@ -189,12 +213,7 @@ internal func inverseIncompleteBetaRoot<T: Real>(p: T, a: T, b: T) throws -> Bet
 	var bracketClosed = false
 
 	for _ in 0..<iterationLimit {
-		let other: T = T(1) - v
-		let x: T = side == .x ? v : other
-		let w: T = side == .x ? other : v
-		let residual: T = try betaResidual(x: x, complement: w, a: a, b: b, target: target, upperForm: upperForm)
-		// Increasing in v: on the complement side the residual falls as w rises.
-		let error: T = side == .x ? residual : -residual
+		let error: T = try betaIterationError(v: v, side: side, a: a, b: b, target: target, upperForm: upperForm)
 		if error > T.zero { high = v } else { low = v }
 
 		// The Beta density: x^(a−1)(1−x)^(b−1) / B(a, b), in log space so that a shape of 50 against an x of 1e-8 does
@@ -263,6 +282,17 @@ internal func inverseIncompleteBetaRoot<T: Real>(p: T, a: T, b: T) throws -> Bet
 		)
 	}
 	return betaRoot(side: side, small: v)
+}
+
+/// The residual as a function of the iterated variable `v` (the root, or its complement), increasing in `v`.
+///
+/// On the complement side the residual falls as `w` rises, so it is negated there.
+private func betaIterationError<T: Real>(v: T, side: BetaSide, a: T, b: T, target: T, upperForm: Bool) throws -> T {
+	let other: T = T(1) - v
+	let x: T = side == .x ? v : other
+	let w: T = side == .x ? other : v
+	let residual: T = try betaResidual(x: x, complement: w, a: a, b: b, target: target, upperForm: upperForm)
+	return side == .x ? residual : -residual
 }
 
 /// The root as a pair, from the iterated variable (the one at most a half).

@@ -725,6 +725,130 @@
   {
    "family": "Gamma",
    "kind": "value",
+   "log10": "-3000.25032456",
+   "p": "0.001",
+   "parameters": {
+    "scale": "1",
+    "shape": "0.001"
+   },
+   "precision": "decimal",
+   "value": "5.619212304331153124483072573958259438491e-3001"
+  },
+  {
+   "family": "ChiSquared",
+   "kind": "value",
+   "log10": "-2999.94929456",
+   "p": "0.001",
+   "parameters": {
+    "degreesOfFreedom": "0.002"
+   },
+   "precision": "decimal",
+   "value": "1.123842460866230624896614514791651887698e-3000"
+  },
+  {
+   "family": "Beta",
+   "kind": "value",
+   "log10": "-3000.0",
+   "p": "0.001",
+   "parameters": {
+    "alpha": "0.001",
+    "beta": "1"
+   },
+   "precision": "decimal",
+   "value": "1.0e-3000"
+  },
+  {
+   "family": "Pearson6",
+   "kind": "value",
+   "log10": "-3000.0",
+   "p": "0.001",
+   "parameters": {
+    "alpha1": "0.001",
+    "alpha2": "1",
+    "beta": "1"
+   },
+   "precision": "decimal",
+   "value": "1.0e-3000"
+  },
+  {
+   "family": "Burr12",
+   "kind": "value",
+   "log10": "-2999.56548823",
+   "p": "0.001",
+   "parameters": {
+    "location": "0",
+    "scale": "1",
+    "shape1": "0.001",
+    "shape2": "1"
+   },
+   "precision": "decimal",
+   "value": "2.719642216442850365397553464404014947779e-3000"
+  },
+  {
+   "family": "Gamma",
+   "kind": "value",
+   "log10": "-6000.25050303",
+   "p": "0.001",
+   "parameters": {
+    "scale": "1",
+    "shape": "0.0005"
+   },
+   "precision": "decimal",
+   "value": "5.616903657600350647061685549224455706286e-6001"
+  },
+  {
+   "family": "ChiSquared",
+   "kind": "value",
+   "log10": "-5999.94947303",
+   "p": "0.001",
+   "parameters": {
+    "degreesOfFreedom": "0.001"
+   },
+   "precision": "decimal",
+   "value": "1.123380731520070129412337109844891141257e-6000"
+  },
+  {
+   "family": "Beta",
+   "kind": "value",
+   "log10": "-6000.0",
+   "p": "0.001",
+   "parameters": {
+    "alpha": "0.0005",
+    "beta": "1"
+   },
+   "precision": "decimal",
+   "value": "1.0e-6000"
+  },
+  {
+   "family": "Pearson6",
+   "kind": "value",
+   "log10": "-6000.0",
+   "p": "0.001",
+   "parameters": {
+    "alpha1": "0.0005",
+    "alpha2": "1",
+    "beta": "1"
+   },
+   "precision": "decimal",
+   "value": "1.0e-6000"
+  },
+  {
+   "family": "Burr12",
+   "kind": "value",
+   "log10": "-5999.13097645",
+   "p": "0.001",
+   "parameters": {
+    "location": "0",
+    "scale": "1",
+    "shape1": "0.0005",
+    "shape2": "1"
+   },
+   "precision": "decimal",
+   "value": "7.396453785458179754408540495953171282545e-6000"
+  },
+  {
+   "family": "Gamma",
+   "kind": "value",
    "log10": "-6150.24896988",
    "p": "0.001",
    "parameters": {
