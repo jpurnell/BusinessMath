@@ -66,10 +66,32 @@ struct LargeShapeGammaTests {
 		return worst
 	}
 
-	/// The worst relative error per key, measured on 2026-12-19 and rounded up. Before `logGammaPrefix` the same keys measured
+	/// The worst relative error per key, measured on 2026-12-19 and rounded up. Shapes 35 to 100 (added the same day: the range
+	/// between the saddle-point threshold of 32 and the 106 the first version of the threshold used) measure 2.8e-15 to 4.2e-14, the
+	/// size `a ln a ε` predicts for the direct form too (3e-14 at 70): the saddle-point form is not worse there. Before `logGammaPrefix` the same keys measured
 	/// 4.1e-13 (a = 500), 1.7e-12 (2,500), 2.0e-11 (15,000) and 3.9e-11 (50,000) for the lower function and the three cdfs, and 2.7e-13,
 	/// 2.4e-12, 1.9e-11 and 2.8e-11 for the upper: growing with `a ln a`, which is the size of the prefix's three terms.
 	static let ceilings: [String: Double] = [
+		"lower a=35": 5e-15,
+		"lower a=50": 3.2e-15,
+		"lower a=70": 4.6e-14,
+		"lower a=100": 6e-15,
+		"chiSquared cdf a=35": 5e-15,
+		"chiSquared cdf a=50": 3.2e-15,
+		"chiSquared cdf a=70": 4.6e-14,
+		"chiSquared cdf a=100": 6e-15,
+		"gamma cdf a=35": 5e-15,
+		"gamma cdf a=50": 3.2e-15,
+		"gamma cdf a=70": 4.6e-14,
+		"gamma cdf a=100": 6e-15,
+		"erlang cdf a=35": 5e-15,
+		"erlang cdf a=50": 3.2e-15,
+		"erlang cdf a=70": 4.6e-14,
+		"erlang cdf a=100": 6e-15,
+		"upper a=35": 5.2e-15,
+		"upper a=50": 3.7e-15,
+		"upper a=70": 1.4e-14,
+		"upper a=100": 9.7e-15,
 		"lower a=500": 5e-15,
 		"lower a=2500": 1e-14,
 		"lower a=15000": 5.5e-15,
@@ -95,7 +117,7 @@ struct LargeShapeGammaTests {
 	@Test("Double: the lower and upper regularized gamma, and the chi-squared, gamma and Erlang cdfs, at shapes 500 to 50,000")
 	func largeShapes() throws {
 		let worst = try Self.worst()
-		#expect(worst.count == 20, "\(worst.count) keys")
+		#expect(worst.count == 40, "\(worst.count) keys")
 		for (key, error) in worst.sorted(by: { $0.key < $1.key }) {
 			let ceiling: Double = Self.ceilings[key] ?? 1e-15
 			#expect(error <= ceiling, "\(key): worst \(error)")

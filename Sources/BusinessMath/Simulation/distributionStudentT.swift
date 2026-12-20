@@ -131,8 +131,16 @@ public struct DistributionStudentT<T: Real & Sendable>: ContinuousDistribution, 
 			let tail: T = T.exp(logIncomplete) / 2
 			return t > 0 ? 1 - tail : tail
 		}
-		let incomplete = totalizedResult {
-			try regularizedIncompleteBeta(x: x, a: halfDegrees, b: half)
+		// `1 - x = t²/(ν + t²)` formed directly where the shape is large, as the beta's exponent `a ln x` is rounded by `ν/2 · ε`
+		// otherwise; below the saddle-point threshold the call is the one this method has always made (bit for bit).
+		let incomplete: T
+		if halfDegrees > saddlePointShapeThreshold() {
+			let gap: T = squared / denominator
+			incomplete = DistributionBeta(alpha: halfDegrees, beta: half).cdf(x, complement: gap)
+		} else {
+			incomplete = totalizedResult {
+				try regularizedIncompleteBeta(x: x, a: halfDegrees, b: half)
+			}
 		}
 		guard incomplete.isFinite else { return T.nan }
 		let tailMass: T = incomplete / 2

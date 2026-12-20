@@ -120,8 +120,18 @@ func regularizedIncompleteBeta<T: Real>(x: T, complement: T?, a: T, b: T, iterat
 		leftLog = a * T.log(x)
 		rightLog = b * T.log(T(1) - x)
 	}
-	let logPrefactor: T = leftLog + rightLog - logBeta(a, b)
-	let prefactor = T.exp(logPrefactor)
+	// At large shapes the three terms are of size `a ln a`; the prefactor is `x (1 - x)` times the beta density, which Loader's
+	// binomial form gives from terms of order one (and `nil` below its threshold, where the sum above stands, bit for bit).
+	let gap: T = complement ?? (T(1) - x)
+	let prefactor: T
+	if let density = logBetaDensityLargeShape(a: a, b: b, x: x, complement: gap) {
+		let logX: T = leftLog / a
+		let logGap: T = rightLog / b
+		prefactor = T.exp(density + logX + logGap)
+	} else {
+		let logPrefactor: T = leftLog + rightLog - logBeta(a, b)
+		prefactor = T.exp(logPrefactor)
+	}
 
 	// I_x(a,b) = prefactor · CF / a, where the prefactor carries x^a(1−x)^b/B(a,b).
 	return prefactor * cf / a
