@@ -40,10 +40,9 @@ struct BoundedSupportPropertyTests {
 	}
 
 	/// The probabilities, ascending: 0, the least positive numbers and the one-ulp steps above 0, one half, and one-ulp steps below 1
-	/// up to 1. `tiny` is the unit of the least positive numbers: `leastNonzeroMagnitude` (a subnormal) for `Double`. For
-	/// `RealDecimal128` it is `ulpOfOne` squared, 1e-66, because `Beta(2, 3).quantile(1e-6176)` takes about a minute and a half
-	/// in `RealDecimal128` (the root is 1e-3089 and the incomplete beta at it is slow; measured on a loaded machine), a
-	/// reproducer reported rather than waited for 100 times here.
+	/// up to 1. `tiny` is the unit of the least positive numbers: `leastNonzeroMagnitude` (a subnormal), for `Double` and
+	/// `RealDecimal128` alike. (`RealDecimal128` used `ulpOfOne` squared, 1e-66, until 2026-12-20, because `Beta(2, 3).quantile(1e-6176)`
+	/// bisected from the mean to a root of 1e-3089 and took about a minute and a half; the root is now read off the leading term.)
 	static func probabilities<T: Real & Sendable>(as: T.Type, tiny: T) -> [T] {
 		var list: [T] = [T(0)]
 		for k in 1...3 {
@@ -191,7 +190,7 @@ struct BoundedSupportPropertyTests {
 	func decimalSupport() {
 		let probes: [Probe<RealDecimal128>] = Self.probes(as: RealDecimal128.self)
 		#expect(probes.count >= 30, "the families and parameter sets were not all built")
-		let tiny: RealDecimal128 = RealDecimal128.ulpOfOne * RealDecimal128.ulpOfOne
+		let tiny: RealDecimal128 = RealDecimal128.leastNonzeroMagnitude
 		for probe in probes { Self.check(probe, as: RealDecimal128.self, tiny: tiny) }
 	}
 	#endif

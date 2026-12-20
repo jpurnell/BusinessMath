@@ -15,8 +15,7 @@ true root is positive and rounds to zero, `cdf(0) = 0 < p`, so zero is not the a
 
 Each case is placed by the decade of its true root: a root within half a decade (a factor of 3.2) of a range limit is refused, so the
 classification does not depend on how the library rounds the last digit of a boundary. The in-range neighbours sit tens of decades
-inside the limit (the decimal small ones in the subnormal decades 1e-6150 and 1e-6160: a decimal root of 1e-3000 is a normal number, but the
-incomplete gamma and beta inverses reach it by bisection from the mean and take minutes, a measured limit recorded in DECIMAL_READINESS.md) (a `Double` root of 1e-285 against a least subnormal of 4.9e-324; a `RealDecimal128` root of 1e-6000 against
+inside the limit (the decimal small ones in the normal decades 1e-3000 and 1e-6000 and the subnormal decades 1e-6150 and 1e-6160: the incomplete gamma and beta inverses used to reach a normal root such as 1e-3000 by bisection from the mean and took minutes, which kept this fixture to the subnormal decades until 2026-12-20; the leading-term start removed that limit) (a `Double` root of 1e-285 against a least subnormal of 4.9e-324; a `RealDecimal128` root of 1e-6000 against
 1e-6176), where the answer is a normal number that an implementation which saturated early would get wrong.
 
 The roots are found at 50 digits by solving `log F(e^L) = log p` for `L` (or `F(x) = p` in the linear variable when the root is
@@ -111,7 +110,7 @@ def decade_cases(precision):
     if precision == "double":
         small_under, small_inside, big_over, big_inside = [330, 600, 1000], [150, 285], 1000, 285
     else:
-        small_under, small_inside, big_over, big_inside = [6300, 9000, 20000], [6150, 6160], 20000, mpf("6144.2")
+        small_under, small_inside, big_over, big_inside = [6300, 9000, 20000], [3000, 6000, 6150, 6160], 20000, mpf("6144.2")
     p_small = "0.001"
 
     # Gamma, shape a, scale 1: root of P(a, y) = 1e-3 is about 10^(-3/a).
