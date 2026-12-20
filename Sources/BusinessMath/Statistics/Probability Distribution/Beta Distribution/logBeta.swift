@@ -10,7 +10,7 @@ import Numerics
 ///   - a: First shape parameter (a > 0).
 ///   - b: Second shape parameter (b > 0).
 ///
-/// When one shape is large (above ``saddlePointShapeThreshold()``) and the other small, `lnΓ(big)` and `lnΓ(big + small)` are numbers of
+/// When one shape is large (above `saddlePointShapeThreshold()`, 32 in `Double`) and the other small, `lnΓ(big)` and `lnΓ(big + small)` are numbers of
 /// size `big ln big` whose difference is of order `small ln big`, so the three-term sum loses `big ln big · ε`: 8.8e-11 at `big` =
 /// 50,000 in `Double`, which Student's *t* cdf (`a = ν/2`, `b = 1/2`) carried into its answer. The difference is then taken from Stirling's
 /// series, `lnΓ(big + small) - lnΓ(big) = small ln big + (big + small - 1/2) ln(1 + small/big) - small + S(big + small) - S(big)`,
