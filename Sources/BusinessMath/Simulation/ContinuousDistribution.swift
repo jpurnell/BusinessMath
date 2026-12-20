@@ -151,6 +151,27 @@ public protocol ContinuousDistribution<T>: SeedableDistribution {
 	/// - Returns: The `x` for which `cdf(x) == p`, or `nan` if `p` is `nan`.
 	func quantile(_ p: T) -> T
 
+	/// The quantile at `p`, with the range of `T` made explicit: a value, an overflow or an underflow.
+	///
+	/// The quantile is the generalised inverse of the distribution function, the smallest representable `x` with
+	/// `cdf(x) >= p`. Where the true value is beyond `T`'s range that set is empty (an overflow, answered with an infinity), and
+	/// where it is positive and rounds to zero, zero is not in the set (an underflow, answered with the smallest positive
+	/// number). ``quantile(_:)`` returns those numbers and cannot say which case produced them; this says.
+	///
+	/// ## The default
+	///
+	/// A conformer gets this for free: it wraps ``quantile(_:)``, so a finite answer is `.value`, an infinity is `.overflow` of
+	/// its sign, and a `nan` (a `nan` probability, or invalid parameters) is carried as `.value(.nan)` exactly as `quantile`
+	/// answers it. The default **cannot detect an underflow**, because a `quantile` that returned zero or the smallest positive number
+	/// looks like any other value to it. A family whose true quantile can underflow overrides this to say so; the ones that do are
+	/// ``DistributionGamma``, ``DistributionChiSquared``, ``DistributionErlang``, ``DistributionBeta``, ``DistributionPearson6``,
+	/// ``DistributionBurr12`` and ``DistributionMetalog``.
+	///
+	/// - Parameter p: A probability. As for ``quantile(_:)``.
+	/// - Returns: `.value` when the true quantile is representable, `.overflow(sign:)` when it is beyond the range, `.underflow` when it
+	///   is positive and below the smallest positive number.
+	func quantileResult(_ p: T) -> QuantileResult<T>
+
 	/// The probability density at `x` — the derivative of `cdf(_:)`.
 	///
 	/// A continuous distribution has a density by definition, and this protocol did not ask
@@ -186,6 +207,12 @@ public protocol ContinuousDistribution<T>: SeedableDistribution {
 }
 
 extension ContinuousDistribution {
+
+	/// A finite quantile is a value, an infinity an overflow of its sign, and a `nan` a `nan` value; see
+	/// ``ContinuousDistribution/quantileResult(_:)``. A family that can underflow overrides this.
+	public func quantileResult(_ p: T) -> QuantileResult<T> {
+		return QuantileResult.classify(quantile(p), p: p, lowerBound: nil)
+	}
 
 	/// Draws by inverse transform: one uniform in, one value out.
 	///
