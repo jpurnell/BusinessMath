@@ -214,7 +214,7 @@ struct MatrixBackendBenchmarks {
     #endif
 
     #if canImport(Metal)
-    @Test("Metal backend: 1000×1000 matrix multiplication", .timeLimit(.minutes(3)))
+    @Test("Metal backend: 1000×1000 matrix multiplication", .timeLimit(testHangGuard))
     func metalLargeMultiply() throws {
         let backend = try #require(MetalMatrixBackend(),
                                    "this suite runs only where Metal works, so the GPU path cannot be unavailable here")
