@@ -263,6 +263,33 @@ private func gammaContinuedFraction<T: Real>(a: T, x: T, maxIterations: Int) -> 
 	return T.exp(logPrefix) * h
 }
 
+/// The shape above which the saddle-point forms (``logGammaPrefix(a:x:)``, the beta and Student *t* densities of
+/// `largeShapeDensities.swift`) replace the direct sums of log gamma functions: `1.2 (1/ε)^(1/11)`, 32 in `Double` and about 1,200 in
+/// `RealDecimal128`. Above it the first omitted term of Stirling's series, `691/(360360 a^11)`, is below `T.ulpOfOne`.
+@usableFromInline
+func saddlePointShapeThreshold<T: Real>() -> T {
+	let one: T = 1
+	let reciprocalEpsilon: T = one / T.ulpOfOne
+	let exponent: T = one / T(11)
+	let root: T = T.pow(reciprocalEpsilon, exponent)
+	let factor: T = T(6) / T(5)
+	return factor * root
+}
+
+/// `stirlerr(a) = lnΓ(a + 1) - ((a + 1/2) ln a - a + (1/2) ln 2π)` for `a` above ``saddlePointShapeThreshold()``:
+/// `1/(12a) - 1/(360a³) + 1/(1260a⁵) - 1/(1680a⁷) + 1/(1188a⁹)`.
+@usableFromInline
+func stirlingRemainder<T: Real>(_ a: T) -> T {
+	let one: T = 1
+	let squared: T = a * a
+	let fifth: T = one / T(1188)
+	let fourth: T = (one / T(1680)) - fifth / squared
+	let third: T = (one / T(1260)) - fourth / squared
+	let second: T = (one / T(360)) - third / squared
+	let inner: T = (one / T(12)) - second / squared
+	return inner / a
+}
+
 /// `log(x^a e^(-x) / Γ(a))`, the prefix of both the series and the continued fraction.
 ///
 /// Written `a ln x - x - lnΓ(a)` it is three numbers of size `a ln a` (3e5 at `a` = 15,000, 5e5 at 50,000) whose sum is of
@@ -277,29 +304,16 @@ private func gammaContinuedFraction<T: Real>(a: T, x: T, maxIterations: Int) -> 
 /// the mean, where the direct form cancels.
 ///
 /// The form is used only where its Stirling series, truncated after the `1/a^9` term, is accurate to below `T.ulpOfOne`: the
-/// first omitted term is `691/(360360 a^11)`, so `a` above `4 (1/ε)^(1/11)` (62 in `Double`, about 4,900 in `RealDecimal128`).
+/// first omitted term is `691/(360360 a^11)`, so `a` above `1.2 (1/ε)^(1/11)` (32 in `Double`, about 1,200 in `RealDecimal128`).
 /// Below that the original expression is returned unchanged, bit for bit.
 @usableFromInline
 func logGammaPrefix<T: Real>(a: T, x: T) -> T {
-	let epsilon: T = T.ulpOfOne
-	let one: T = 1
-	let reciprocalEpsilon: T = one / epsilon
-	let exponent: T = one / T(11)
-	let root: T = T.pow(reciprocalEpsilon, exponent)
-	let threshold: T = 4 * root
+	let threshold: T = saddlePointShapeThreshold()
 	guard a > threshold, x > T.zero, x.isFinite else {
 		let logPower: T = a * T.log(x)
 		return logPower - x - T.logGamma(a)
 	}
-	let squared: T = a * a
-	// stirlerr(a) = lnΓ(a + 1) - ((a + 1/2) ln a - a + (1/2) ln 2π)
-	//             = 1/(12a) - 1/(360a³) + 1/(1260a⁵) - 1/(1680a⁷) + 1/(1188a⁹) - ...
-	let fifth: T = one / T(1188)
-	let fourth: T = (one / T(1680)) - fifth / squared
-	let third: T = (one / T(1260)) - fourth / squared
-	let second: T = (one / T(360)) - third / squared
-	let inner: T = (one / T(12)) - second / squared
-	let stirling: T = inner / a
+	let stirling: T = stirlingRemainder(a)
 	let deviance: T = binomialDeviance(a: a, x: x)
 	let twoPiA: T = 2 * T.pi * a
 	let halfLog: T = T.log(twoPiA) / 2

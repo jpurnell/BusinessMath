@@ -335,6 +335,8 @@ extension DistributionGamma: ContinuousDistribution {
 		}
 		// Subtracted left to right, as the `Double` version always was, so a `Double`
 		// gamma returns the same bits it did before the type was generic.
+		let scaledX: T = x / theta
+		if let large = logGammaDensityLargeShape(shape: shape, scaled: scaledX, argument: x) { return T.exp(large) }
 		let logX: T = T.log(x)
 		let powerTerm: T = (shape - 1) * logX
 		let afterRate: T = powerTerm - x / theta

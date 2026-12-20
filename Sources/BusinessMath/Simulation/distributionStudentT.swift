@@ -77,7 +77,9 @@ public struct DistributionStudentT<T: Real & Sendable>: ContinuousDistribution, 
 		let halfPlus: T = (degreesOfFreedom + 1) / 2
 		let logNumerator: T = T.logGamma(halfPlus)
 		let logDenominator: T = T.logGamma(half)
-		let logGammaRatio: T = logNumerator - logDenominator
+		// At a large `ν` the two log gammas are numbers of size `ν ln ν / 2` and their difference is `(1/2) ln(ν/2)`: it is formed
+		// from Stirling's series where it is a sum of terms of order one.
+		let logGammaRatio: T = logGammaHalfStep(half) ?? (logNumerator - logDenominator)
 		let logSpread: T = T.log(degreesOfFreedom * T.pi) / 2
 		let normaliser: T = logGammaRatio - logSpread
 		let squared: T = t * t
@@ -86,7 +88,7 @@ public struct DistributionStudentT<T: Real & Sendable>: ContinuousDistribution, 
 		// then lost is below rounding, so the logarithm is `2 log|t| - log ν`.
 		let logKernel: T
 		if squared.isFinite {
-			logKernel = T.log(1 + scaled)
+			logKernel = T.log(onePlus: scaled)
 		} else {
 			let logMagnitude: T = T.log(abs(t))
 			logKernel = 2 * logMagnitude - T.log(degreesOfFreedom)

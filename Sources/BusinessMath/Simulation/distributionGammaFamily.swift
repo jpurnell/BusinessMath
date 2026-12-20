@@ -69,6 +69,8 @@ public struct DistributionErlang<T: Real & Sendable>: ContinuousDistribution, Se
 			if shape > 1 { return 0 }
 			return shape.isEqual(to: 1) ? inverseScale : T.infinity
 		}
+		let scaledX: T = x * inverseScale
+		if let large = logGammaDensityLargeShape(shape: shape, scaled: scaledX, argument: x) { return T.exp(large) }
 		let powerTerm: T = (shape - 1) * T.log(x)
 		let rateTerm: T = x * inverseScale
 		let afterRate: T = powerTerm - rateTerm
@@ -164,6 +166,8 @@ public struct DistributionPearson5<T: Real & Sendable>: ContinuousDistribution, 
 		guard x.isFinite else { return 0 }
 		guard alpha > 0, beta > 0 else { return T.nan }
 		guard x > 0 else { return 0 }
+		let reciprocalScaled: T = beta / x
+		if let large = logGammaDensityLargeShape(shape: alpha, scaled: reciprocalScaled, argument: x) { return T.exp(large) }
 		let head: T = alpha * T.log(beta)
 		let powerTerm: T = (alpha + 1) * T.log(x)
 		let afterPower: T = head - powerTerm
@@ -266,6 +270,14 @@ public struct DistributionPearson6<T: Real & Sendable>: ContinuousDistribution, 
 		let y: T = x * inverseBeta
 		// `y` is a rounded product once it is below the smallest normal number: its logarithm is taken from the factors.
 		let logY: T = logOfScaledProduct(x, inverseBeta, product: y)
+		// A beta-prime density is a beta density at `y/(1+y)` times `1/(β (1+y)²)`: at large shapes that is Loader's form.
+		let onePlusY: T = 1 + y
+		let mapped: T = y / onePlusY
+		let gap: T = 1 / onePlusY
+		if let large = logBetaDensityLargeShape(a: alpha1, b: alpha2, x: mapped, complement: gap) {
+			let jacobian: T = T.log(beta) + 2 * T.log(onePlusY)
+			return T.exp(large - jacobian)
+		}
 		let gammaSum: T = T.logGamma(alpha1) + T.logGamma(alpha2)
 		let logBeta: T = gammaSum - T.logGamma(alpha1 + alpha2)
 		let powerTerm: T = (alpha1 - 1) * logY

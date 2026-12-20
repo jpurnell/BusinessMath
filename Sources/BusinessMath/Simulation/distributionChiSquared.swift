@@ -326,6 +326,9 @@ extension DistributionChiSquared: ContinuousDistribution {
 			return T(1) / T(2)
 		}
 		let shape: T = degreesOfFreedom / 2
+		// At a large shape the three log terms below are of size `shape ln shape`; the saddle-point form is not.
+		let halved: T = x / 2
+		if let large = logGammaDensityLargeShape(shape: shape, scaled: halved, argument: x) { return T.exp(large) }
 		let powerTerm: T = (shape - 1) * T.log(x)
 		let rateTerm: T = x / 2
 		let afterRate: T = powerTerm - rateTerm
