@@ -125,7 +125,8 @@ public struct DistributionBetaGeneralised<T: Real & Sendable>: ContinuousDistrib
 		guard p > 0 else { return min }
 		guard p < 1 else { return max }
 		let unit: T = beta.quantile(p)
-		return min + unit * width
+		let point: T = min + unit * width
+		return point > max ? max : point // the sum can round one unit in the last place past `max`; a quantile is a point of the support
 	}
 }
 

@@ -151,7 +151,8 @@ public struct DistributionJohnsonSB<T: Real & Sendable>: ContinuousDistribution,
 		let growth: T = T.exp(-standardised)
 		let denominator: T = 1 + growth
 		let y: T = 1 / denominator
-		return min + width * y
+		let point: T = min + width * y
+		return point > max ? max : point // the sum can round one unit in the last place past `max`; a quantile is a point of the support
 	}
 }
 

@@ -213,6 +213,7 @@ public struct DistributionReciprocal<T: Real & Sendable>: ContinuousDistribution
 		guard p > 0 else { return min }
 		guard p < 1 else { return max }
 		let exponent: T = p * logRange
-		return min * T.exp(exponent)
+		let point: T = min * T.exp(exponent)
+		return point > max ? max : point // the product can round one unit in the last place past `max`; a quantile is a point of the support
 	}
 }

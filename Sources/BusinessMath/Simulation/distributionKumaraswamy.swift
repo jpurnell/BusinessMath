@@ -168,6 +168,7 @@ public struct DistributionKumaraswamy<T: Real & Sendable>: ContinuousDistributio
 		let rootExponent: T = logComplement * inverseShape2
 		let logOneMinusRoot: T = logOneMinusExp(rootExponent)
 		let z: T = T.exp(logOneMinusRoot * inverseShape1)
-		return min + width * z
+		let point: T = min + width * z
+		return point > max ? max : point // the sum can round one unit in the last place past `max`; a quantile is a point of the support
 	}
 }

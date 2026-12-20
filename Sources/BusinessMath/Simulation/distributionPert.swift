@@ -199,6 +199,7 @@ public struct DistributionPert<T: Real & Sendable>: ContinuousDistribution, Send
 		guard p < 1 else { return max }
 		let unit: T = beta.quantile(p)
 		let scaled: T = unit * width
-		return min + scaled
+		let point: T = min + scaled
+		return point > max ? max : point // the sum can round one unit in the last place past `max`; a quantile is a point of the support
 	}
 }
