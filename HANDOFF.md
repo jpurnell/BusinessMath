@@ -2,6 +2,14 @@
 
 The previous handoff (2026-12-08 morning, the decimal-readiness merge and branch cleanup) is in git history at `43a85907`.
 
+## Fifth set of conformance fixes (2026-12-19 and 20, branch `fix/conformance-batch-3`, on top of `feat/quantile-value`)
+
+**Done:** the final 56-family sweep of `main` (`e449676c`; decimal on Linux, `Double` on Darwin) had 0 failed cases in decimal and no row below the baseline; its row-by-row diff against the committed baseline found one real defect hiding behind a "quantization" label (`ChiSquared.cdf` halved a subnormal `x`). That grew into: subnormal and near-overflow arguments across 20 families; the non-central cdfs; large-shape prefixes of the incomplete gamma and beta and their densities (Loader's forms); quantiles clamped to the support; `Beta.quantile(0/1)`. All 130 `Double` and 81 decimal sweep anomalies were classified at higher precision (`triage_sweep_anomalies.py`): 99 plus 81 oracle limits with the library right, 10 one library defect (fixed), 21 true values beyond `Double`'s range returned as plus or minus infinity or 0.
+
+**Open, owner decision:** the 21 range cases. Recommendation from the triage: keep `quantile` total and documented, add `quantileResult(_:) -> QuantileResult<T>` (`.value`, `.overflow(sign)`, `.underflow`), 0 existing call sites change; whether the plain `quantile` returns 0 or the smallest positive value on underflow is the decision. Same shape as the `Int.max` question for count quantiles.
+
+**Open, measured and left:** continued-fraction argument rounding (`a/x` times half an ulp) bounds Student t cdf at 8e-12 (df 1e6); decimal F pdf below the saddle-point threshold loses 5 digits; `Beta.quantile` in `RealDecimal128` at `p` of 1e-6176 takes minutes (`inverseIncompleteBetaRoot`, unprofiled); large-shape rows for non-central F, BetaSubjective, Pert and Kumaraswamy do not exist; nothing run on Linux 6.4.2 or Xcode 26.6.
+
 ## `quantileValue` (2026-12-17, branch `feat/quantile-value`)
 
 **Done:** `DiscreteDistribution.quantileValue(_:)` (default `T(quantile(p))`; table types return `values[quantile(p)]`) and the `SimulationInput` fix: its quasi-random closure was `Double(quantile(p))`, so Latin hypercube and Sobol runs over a value table sampled 0..n-1. `DiscreteQuantileValueTests` covers it, including the run-level check that the observed set equals the table. The NaN fallback in `DistributionDiscrete.quantileValue` is an unreachable guard (the initialiser excludes empty `values`); the owner accepted it. **Left open:** `CompoundLossModel` reads `frequency.quantile(u)` as a count (right for the count types, a position for a table-type frequency); the `Int.max` sentinel for uncountable negative binomial and logarithmic quantiles awaits the throwing `quantile` design (`DiscreteQuantileError`).
