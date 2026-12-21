@@ -240,16 +240,7 @@ extension DistributionF: ContinuousDistribution {
 		let halfTotal: T = (n1 + n2) / 2
 		// `d1 X / (d1 X + d2)` is beta(d1/2, d2/2) and the density is the beta density times `d1 d2 / (d1 x + d2)²`: at large
 		// degrees of freedom that is Loader's form, where the sums below are of size `d ln d`.
-		let scaledX: T = n1 * x
-		let denominatorX: T = scaledX + n2
-		if scaledX.isFinite, denominatorX.isFinite {
-			let mappedX: T = scaledX / denominatorX
-			let gapX: T = n2 / denominatorX
-			if let large = logBetaDensityLargeShape(a: halfN1, b: halfN2, x: mappedX, complement: gapX) {
-				let jacobian: T = T.log(n1) + T.log(n2) - 2 * T.log(denominatorX)
-				return T.exp(large + jacobian)
-			}
-		}
+		if let large = logFisherDensityExact(df1: n1, df2: n2, x: x, belowThreshold: true) { return T.exp(large) }
 		let gammaSum: T = T.logGamma(halfN1) + T.logGamma(halfN2)
 		let logBeta: T = gammaSum - T.logGamma(halfTotal)
 		let firstTerm: T = halfN1 * T.log(n1)

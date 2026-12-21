@@ -30,7 +30,10 @@ public func tCDF<T: Real>(t: T, df: Int) throws -> T {
 	let halfShape: T = nu / T(2)
 	let threshold: T = saddlePointShapeThreshold()
 	let ibeta: T
-	if halfShape > threshold, squaredT.isFinite {
+	if let words = studentTArgumentWords(t: t, degreesOfFreedom: nu) {
+		// A shape above the two-word floor: `x` and `1 - x` from exact products and one quotient each, in two words.
+		ibeta = try regularizedIncompleteBeta(upper: words.upper, lower: words.lower, a: halfShape, b: T(1) / T(2))
+	} else if halfShape > threshold, squaredT.isFinite {
 		let complement: T = squaredT / (nu + squaredT)
 		ibeta = try regularizedIncompleteBeta(x: x, complement: complement, a: halfShape, b: T(1) / T(2), iterationLimit: nil)
 	} else {

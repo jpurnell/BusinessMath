@@ -162,6 +162,7 @@ public struct DistributionPert<T: Real & Sendable>: ContinuousDistribution, Send
 		guard x.isFinite else { return 0 }
 		guard max > min else { return T.nan }
 		guard x >= min, x <= max else { return 0 }
+		if let exact = affineBetaDensity(alpha: beta.alpha, beta: beta.beta, x: x, min: min, max: max) { return exact }
 		let position: T = (x - min) * inverseWidth
 		let half: T = T(1) / T(2)
 		guard position > half else { return beta.pdf(position) * inverseWidth }
@@ -180,6 +181,7 @@ public struct DistributionPert<T: Real & Sendable>: ContinuousDistribution, Send
 		guard !x.isNaN else { return T.nan } // NaN in, NaN out — no point on the line, so no probability. ``ContinuousDistribution/cdf(_:)``
 		guard x > min else { return 0 }
 		guard x < max else { return 1 }
+		if let exact = affineBetaDistribution(alpha: beta.alpha, beta: beta.beta, x: x, min: min, max: max) { return exact }
 		let offset: T = x - min
 		let scaled: T = offset * inverseWidth
 		let half: T = T(1) / T(2)

@@ -61,6 +61,11 @@ public func fCDF<T: Real>(f: T, df1: Int, df2: Int) throws -> T {
 		let logX: T = logScaled - logTotal
 		return regularizedIncompleteBetaBelowNormal(a: d1 / T(2), b: d2 / T(2), logArgument: logX)
 	}
+	// At a large shape the answer moves by `a ε` with the last digit of `x`: `d₁ f` is an exact product and `d₁ f + d₂` a sum of two
+	// words, and `x` and `1 - x` are one quotient each of them (no subtraction of rounded numbers anywhere).
+	if let words = fisherArgumentWords(scaledArgument: f, firstDegrees: d1, secondDegrees: d2) {
+		return try regularizedIncompleteBeta(upper: words.upper, lower: words.lower, a: d1 / T(2), b: d2 / T(2))
+	}
 	// Above the median `x` is within rounding of one and cannot say how far: at `f = 1.4e34` with 2 and 1 degrees of
 	// freedom it is exactly 1 in 34 digits and the answer came back as 1 where it is `1 - 6e-18`. The distance from one
 	// is `d2 / (d1 f + d2)`, formed without a subtraction, and the incomplete beta takes it beside `x`.

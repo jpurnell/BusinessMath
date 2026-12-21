@@ -2,6 +2,10 @@
 
 The previous handoff (2026-12-08 morning, the decimal-readiness merge and branch cleanup) is in git history at `43a85907`.
 
+## Sixth set: Student t, F and four large-shape families (2026-12-21, branch `agent/t-f-accuracy`)
+
+**Done:** the three items that were open below. Two-word arithmetic (`doubleWordArithmetic.swift`, `regularizedIncompleteBetaTwoWord.swift`) for the incomplete beta's continued fraction and argument above a shape of 15 (`Double`) or about 320 (decimal); decimal F density from `a - 1` of 3; `nonCentralFCDF`, `Pert`, `DistributionBetaGeneralised`, `Kumaraswamy` take their position in words. Figures in `DECIMAL_READINESS.md`, "Fixes of 2026-12-21". **Open:** `BetaSubjective` shape rounding (6e-13), generalised beta and Pearson VI callers pass a rounded argument, Student t decimal cdf at df 1000 to 2400 (1.7e-30, `lnGamma` prefactor at `b` = 1/2), `DoubleSamplingPinTests` and the full suite were run by the orchestrator, not necessarily here.
+
 ## Fifth set of conformance fixes (2026-12-19 and 20, branch `fix/conformance-batch-3`, on top of `feat/quantile-value`)
 
 **Done:** the final 56-family sweep of `main` (`e449676c`; decimal on Linux, `Double` on Darwin) had 0 failed cases in decimal and no row below the baseline; its row-by-row diff against the committed baseline found one real defect hiding behind a "quantization" label (`ChiSquared.cdf` halved a subnormal `x`). That grew into: subnormal and near-overflow arguments across 20 families; the non-central cdfs; large-shape prefixes of the incomplete gamma and beta and their densities (Loader's forms); quantiles clamped to the support; `Beta.quantile(0/1)`. All 130 `Double` and 81 decimal sweep anomalies were classified at higher precision (`triage_sweep_anomalies.py`): 99 plus 81 oracle limits with the library right, 10 one library defect (fixed), 21 true values beyond `Double`'s range returned as plus or minus infinity or 0.

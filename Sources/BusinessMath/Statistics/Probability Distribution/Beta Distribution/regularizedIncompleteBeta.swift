@@ -83,6 +83,12 @@ func regularizedIncompleteBeta<T: Real>(x: T, complement: T?, a: T, b: T, iterat
 	}
 	if let given = complement, given <= T.zero { return T(1) }
 
+	// Where the shape is large the answer is sensitive to the last digit of everything that forms it, by `a ε` or more: the argument
+	// `x` is held to two words (its complement is exact beside it), and the continued fraction is evaluated in two words.
+	if Swift.max(a, b) > twoWordShapeFloor() {
+		return try regularizedIncompleteBetaTwoWord(x: x, complement: complement, a: a, b: b, iterationLimit: iterationLimit)
+	}
+
 	// Use symmetry relation for numerical stability:
 	// When x > (a+1)/(a+b+2), the continued fraction converges faster for I_{1-x}(b,a)
 	if x > (a + T(1)) / (a + b + T(2)) {

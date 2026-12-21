@@ -18,7 +18,8 @@ Double rows. Arguments are `mean + z sd` for z in -8, -4, -2, -1, 0, 1, 2, 4, 8,
     StudentT, T cdf            df 1e3, 1e4, 1e5, 1e6; t = +-1, +-3, +-6
 
 Decimal rows (`RealDecimal128`), z in -4, 0, 4, the argument the 12-digit numeral of `mean + z sd`: Beta, F, Pearson VI and Student t
-(densities and cdfs) at shapes below the saddle-point threshold (about 1,200) and above it.
+(densities and cdfs) at shapes below the saddle-point threshold (about 1,200) and above it. The decimal F rows run from degrees of freedom
+10 to 1e6 (added 2026-12-21: the density lost five digits below the threshold).
 """
 
 import json
@@ -114,7 +115,8 @@ def decimal_rows():
         mean, sd = beta_moments(a, b)
         add("Beta", {"alpha": str(a), "beta": str(b)}, mean, sd, pdfs.beta_pdf(mpf(a), mpf(b)),
             lambda x, a=a, b=b: families.fast_beta_cdf(mpf(a), mpf(b), x) if 0 < x < 1 else None)
-    for d1, d2 in ((1000, 2000), (10000, 20000), (50000, 100000)):
+    for d1, d2 in ((10, 20), (30, 30), (100, 300), (300, 100), (600, 900), (1000, 2000), (10000, 20000), (50000, 100000),
+                   (10, 1000000), (1000000, 10), (1000000, 1000000)):
         mean = mpf(d2) / (d2 - 2)
         var = 2 * mpf(d2) ** 2 * (d1 + d2 - 2) / (d1 * (d2 - 2) ** 2 * (d2 - 4))
         add("F", {"df1": str(d1), "df2": str(d2)}, mean, mp.sqrt(var), pdfs.f_pdf(mpf(d1), mpf(d2)),

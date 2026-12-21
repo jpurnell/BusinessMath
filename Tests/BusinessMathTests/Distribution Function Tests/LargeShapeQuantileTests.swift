@@ -73,8 +73,8 @@ struct LargeShapeQuantileTests {
 	/// (4e-12 at df 1e6) is the `1 - x` of its beta root, `x` being within 5e-6 of one.
 	static let ceilings: [String: Double] = [
 		"StudentT quantile 1000": 2e-15,
-		"StudentT quantile 100000": 4.6e-13,
-		"StudentT quantile 1000000": 4e-12
+		"StudentT quantile 100000": 1.8e-15,
+		"StudentT quantile 1000000": 2.2e-15
 	]
 
 	@Test("Double: quantiles and inverse incomplete functions at shapes 500 to 1e6 against the exact root")

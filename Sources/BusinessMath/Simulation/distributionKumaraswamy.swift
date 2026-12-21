@@ -119,7 +119,7 @@ public struct DistributionKumaraswamy<T: Real & Sendable>: ContinuousDistributio
 				: (shape2.isEqual(to: 1) ? shape1 * inverseWidth : 0)
 		}
 		let half: T = T(1) / T(2)
-		let logZ: T = z <= half ? T.log(z) : T.log(onePlus: -gap)
+		let logZ: T = affineLogPosition(shape: shape1, other: shape2, x: x, min: min, max: max) ?? (z <= half ? T.log(z) : T.log(onePlus: -gap))
 		// `1 - z^a` as `-expm1(a ln z)`: with `z` near one, or `a` small, the power is within rounding of one.
 		let exponent: T = shape1 * logZ
 		let inner: T = -T.expMinusOne(exponent)
@@ -145,7 +145,7 @@ public struct DistributionKumaraswamy<T: Real & Sendable>: ContinuousDistributio
 		// `F = 1 - (1 - z^a)^b` is `-expm1(b ln(1 - z^a))`: the subtraction `1 - (near 1)` is where the lower tail was lost,
 		// and `1 - z` is taken from the bound for the upper one.
 		let half: T = T(1) / T(2)
-		let logZ: T = z <= half ? T.log(z) : T.log(onePlus: -gap)
+		let logZ: T = affineLogPosition(shape: shape1, other: shape2, x: x, min: min, max: max) ?? (z <= half ? T.log(z) : T.log(onePlus: -gap))
 		let exponent: T = shape1 * logZ
 		let logInner: T = logOneMinusExp(exponent)
 		return -T.expMinusOne(shape2 * logInner)
