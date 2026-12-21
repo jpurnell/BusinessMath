@@ -99,6 +99,7 @@ public struct DistributionNegativeBinomial<T: Real & Sendable>: DiscreteDistribu
 	/// - Returns: The tail, or `nan` if the continued fraction did not converge.
 	@usableFromInline
 	func upperTail(after k: Int) -> T {
+		if let summed = binomialTail(after: k) { return summed }
 		let failure: T = 1 - p
 		let trials: T = T(k) + 1
 		do {
@@ -106,6 +107,37 @@ public struct DistributionNegativeBinomial<T: Real & Sendable>: DiscreteDistribu
 		} catch { // logging: a shape too large for the continued fraction; the caller reads nan as "not reached"
 			return .nan
 		}
+	}
+
+	/// `P(X > k)` as the finite sum `P(Binomial(k + s, p) < s)`, for a count in the thousands and a few successes.
+	///
+	/// The incomplete beta at a shape of `1e10` or more loses the digits that separate one count from the next (a relative error near `1e-7`
+	/// at one success and `p = 1e-9`, where consecutive counts differ by `1e-9`), and for one success the tail is exactly `(1 - p)^(k+1)`. The
+	/// sum has `s` terms, each `C(k+s, j) p^j (1-p)^(k+s-j)` assembled in logarithms so that none of it overflows, with the relative error of a few
+	/// operations on numbers of size `k·p`. Used for `s <= 64` and `k >= 1000`; otherwise, and for a term that is not finite, `nil`.
+	@usableFromInline
+	func binomialTail(after k: Int) -> T? {
+		guard successes <= 64, k >= 1000 else { return nil }
+		let trials: T = T(k) + successesReal
+		let logSuccess: T = T.log(p)
+		let logFailure: T = T.log(onePlus: -p)
+		var logChoose: T = 0
+		var total: T = 0
+		var j = 0
+		while j < successes {
+			if j > 0 {
+				let step: T = (trials - T(j) + 1) / T(j)
+				logChoose = logChoose + T.log(step)
+			}
+			let power: T = T(j) * logSuccess
+			let rest: T = (trials - T(j)) * logFailure
+			let exponent: T = logChoose + power + rest
+			let term: T = T.exp(exponent)
+			guard term.isFinite else { return nil }
+			total = total + term
+			j += 1
+		}
+		return total
 	}
 
 	/// The smallest `k` for which `cdf(k) >= p`.
@@ -120,12 +152,21 @@ public struct DistributionNegativeBinomial<T: Real & Sendable>: DiscreteDistribu
 	/// - Parameter p: A probability. At or below zero, or `nan`, the answer is zero. At or above one the answer is
 	///   `Int.max`: no count reaches certainty, which is how ``DistributionGeometric/quantile(_:)`` answers it.
 	/// - Returns: The count, or `Int.max` when the true answer does not fit in an `Int` (a success probability of
-	///   `1e-300` puts the median near `7e299` failures). `Int.max` there means "at least this many".
+	///   `1e-300` puts the median near `7e299` failures). `Int.max` there is the **saturation** of the generalised inverse: no
+	///   representable count reaches `p`. It is not a count, and a true count of exactly `Int.max` looks the same; call
+	///   ``quantileResult(_:)``, which answers ``DiscreteQuantileResult/overflow``, for the honest answer.
 	@inlinable
 	public func quantile(_ p: T) -> Int {
-		guard p > 0 else { return 0 }
-		if self.p.isEqual(to: 1) { return 0 }
-		guard p < 1 else { return Int.max }
+		return quantileResult(p).saturated
+	}
+
+	/// The quantile as ``DiscreteQuantileResult``: ``DiscreteQuantileResult/overflow`` where the true count is beyond `Int`
+	/// (or, for a probability of one, does not exist). ``quantile(_:)`` is this, saturated. See ``DiscreteDistribution/quantileResult(_:)``.
+	@inlinable
+	public func quantileResult(_ p: T) -> DiscreteQuantileResult {
+		guard p > 0 else { return .value(0) }
+		if self.p.isEqual(to: 1) { return .value(0) }
+		guard p < 1 else { return .overflow }
 		// In the upper half the question is asked of the tail, `P(X > k) <= 1 - p`: `1 - p` is exact there, and the tail has
 		// its own relative precision, where `cdf(k) >= p` compares two numbers that share their leading digits and cannot
 		// tell a count that falls short by one part in 1e15 from one that does not. Both comparisons are false for a `nan`,
@@ -143,7 +184,7 @@ public struct DistributionNegativeBinomial<T: Real & Sendable>: DiscreteDistribu
 			guard useTail else { return cdf(k) >= p }
 			return upperTail(after: k) <= allowed
 		}
-		if reaches(0) { return 0 }
+		if reaches(0) { return .value(0) }
 
 		// `low` has not reached `p`; double `high` until it has. The step is capped at `Int.max`, which is tested before it
 		// is declared the answer.
@@ -152,7 +193,7 @@ public struct DistributionNegativeBinomial<T: Real & Sendable>: DiscreteDistribu
 		while !reaches(high) {
 			low = high
 			if high > Int.max / 2 {
-				guard reaches(Int.max) else { return Int.max }
+				guard reaches(Int.max) else { return .overflow }
 				high = Int.max
 				break
 			}
@@ -162,7 +203,7 @@ public struct DistributionNegativeBinomial<T: Real & Sendable>: DiscreteDistribu
 			let middle: Int = low + (high - low) / 2
 			if reaches(middle) { high = middle } else { low = middle }
 		}
-		return high
+		return .value(high)
 	}
 }
 
@@ -273,6 +314,9 @@ public struct DistributionLogarithmic<T: Real & Sendable>: DiscreteDistribution,
 		let counted: T = T(count)
 		let following: T = counted + 1
 		guard following > counted else { return false }
+		// A shape near one and a count in the thousands: the tail from its Bernoulli expansion. The continued fraction below loses digits at a
+		// shape of 1e9 and more (a relative 6e-8 at p = 0.999999999, which is 36 counts of 1e9), and the sum costs `count` additions.
+		if let tail = largeCountTail(after: count) { return tail <= allowed }
 		let above: T = T(count) + 2
 		let threshold: T = above / (above + 1)
 		if p < threshold, let tail = upperTail(after: count) { return tail <= allowed }
@@ -297,11 +341,19 @@ public struct DistributionLogarithmic<T: Real & Sendable>: DiscreteDistribution,
 	/// - Parameter p: A probability. At or below zero, or `nan`, the answer is one, the lower bound of the support. At or
 	///   above one the answer is `Int.max`: no count reaches certainty.
 	/// - Returns: The count, or `Int.max` when the true answer does not fit in an `Int`, or when the tail's continued
-	///   fraction does not converge (`Int.max` there means "at least this many", never a count the search did not reach).
+	///   fraction does not converge. `Int.max` there is the **saturation** of the generalised inverse, not a count; call
+	///   ``quantileResult(_:)``, which answers ``DiscreteQuantileResult/overflow``, for the honest answer.
 	@inlinable
 	public func quantile(_ p: T) -> Int {
-		guard p > 0 else { return 1 }
-		guard p < 1 else { return Int.max }
+		return quantileResult(p).saturated
+	}
+
+	/// The quantile as ``DiscreteQuantileResult``: ``DiscreteQuantileResult/overflow`` where the true count is beyond `Int`
+	/// (or, for a probability of one, does not exist). ``quantile(_:)`` is this, saturated. See ``DiscreteDistribution/quantileResult(_:)``.
+	@inlinable
+	public func quantileResult(_ p: T) -> DiscreteQuantileResult {
+		guard p > 0 else { return .value(1) }
+		guard p < 1 else { return .overflow }
 		// Below the median the answer is a handful of counts, found as the distribution function is summed. In the upper
 		// half a running total near one carries the rounding of every term (in a 53-bit type a probability of
 		// `1 - 1e-16` is out of its reach, and the scan stopped at 100,000 and returned that), so the question there is
@@ -314,7 +366,7 @@ public struct DistributionLogarithmic<T: Real & Sendable>: DiscreteDistribution,
 			var k = 1
 			while k <= accumulated {
 				cumulative += pmf(k)
-				if cumulative >= p { return k }
+				if cumulative >= p { return .value(k) }
 				k += 1
 			}
 			low = accumulated
@@ -325,7 +377,7 @@ public struct DistributionLogarithmic<T: Real & Sendable>: DiscreteDistribution,
 		while !reaches(high) {
 			low = high
 			if high > Int.max / 2 {
-				guard reaches(Int.max - 1) else { return Int.max }
+				guard reaches(Int.max - 1) else { return .overflow }
 				high = Int.max
 				break
 			}
@@ -335,6 +387,6 @@ public struct DistributionLogarithmic<T: Real & Sendable>: DiscreteDistribution,
 			let middle: Int = low + (high - low) / 2
 			if reaches(middle) { high = middle } else { low = middle }
 		}
-		return high
+		return .value(high)
 	}
 }

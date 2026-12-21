@@ -169,7 +169,7 @@ extension FamilyCases {
 				return (prefix + Array(repeating: refusalWord(discrete(spec.name, params)), count: 4)).joined(separator: " ")
 			}
 			let k: Int = distribution.quantile(p)
-			if k == Int.max || k == Int.min {
+			if distribution.quantileResult(p).isOverflow {
 				results = ["NOARG", "NOARG", "NOARG", "INF"]
 			} else {
 				results = [String(k), word(distribution.pmf(k)), word(distribution.cdf(k)), String(k)]

@@ -349,20 +349,20 @@ struct DistributionPoissonTrapTests {
 		#expect(medianError < 100, "the median \(median) is far from the mean \(rate)")
 	}
 
-	/// A probability at or above one still answers the documented ceiling, and answers it
-	/// without walking the support to find out that the mass never gets there.
-	@Test("Certainty answers the documented ceiling")
-	func certaintyAnswersTheCeiling() throws {
+	/// A probability at or above one is answered `Int.max`, the saturation of the generalised inverse, and answered
+	/// without walking the support to find out that the mass never gets there. It used to be the search ceiling
+	/// (mean + 10 deviations + 40), a count that looks like an answer and is not one; `quantileResult` names it.
+	@Test("Certainty is an overflow, not a ceiling that looks like a count")
+	func certaintyIsAnOverflow() throws {
 		let rate = 1e10
 		let arrivals = try #require(DistributionPoisson(lambda: rate))
-		let deviation: Double = rate.squareRoot()
-		let spread: Double = 10.0 * deviation
-		let ceiling: Int = Int(rate + spread) + 40
 
 		let atOne: Int = arrivals.quantile(1.0)
-		#expect(atOne == ceiling, "got \(atOne) against \(ceiling)")
+		#expect(atOne == Int.max, "got \(atOne)")
 		let aboveOne: Int = arrivals.quantile(2.0)
-		#expect(aboveOne == ceiling, "got \(aboveOne) against \(ceiling)")
+		#expect(aboveOne == Int.max, "got \(aboveOne)")
+		#expect(arrivals.quantileResult(1.0) == .overflow)
+		#expect(arrivals.quantileResult(2.0) == .overflow)
 
 		// And the other end is unchanged: at or below zero, and for a NaN, the answer is the
 		// support minimum. `Int` has no `nan`, which is documented on the declaration.
