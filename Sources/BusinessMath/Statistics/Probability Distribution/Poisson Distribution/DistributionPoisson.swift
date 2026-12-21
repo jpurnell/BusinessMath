@@ -102,8 +102,9 @@ public struct DistributionPoisson<T: Real & Sendable>: DiscreteDistribution, Sen
 	/// distinguishes the two sums. A cutoff would stop the search early and return a count
 	/// it had not justified; this starts it late and finishes it.
 	///
-	/// - Parameter p: A probability. Values at or below zero give `0`; values at or
-	///   above one give the largest `k` the search reaches.
+	/// - Parameter p: A probability. Values at or below zero give `0`. At or above one the answer is `Int.max`, the saturation
+	///   of the generalised inverse: no count reaches certainty (it used to be the search ceiling, mean + 10 deviations + 40,
+	///   which looks like an answer and is not one). ``quantileResult(_:)`` says which case it was.
 	/// - Note: A `p` that is `nan` also gives `0`, because `nan > 0` is false. That is the
 	///   one place this type cannot follow ``ContinuousDistribution/quantile(_:)``, which
 	///   answers an unreadable probability with `nan`: the return type is `Int` and `Int`
@@ -113,9 +114,16 @@ public struct DistributionPoisson<T: Real & Sendable>: DiscreteDistribution, Sen
 	///   before the call; the type cannot do it for you.
 	@inlinable
 	public func quantile(_ p: T) -> Int {
-		guard p > 0 else { return 0 }
+		return quantileResult(p).saturated
+	}
+
+	/// The quantile as ``DiscreteQuantileResult``: ``DiscreteQuantileResult/overflow`` where the true count is beyond `Int`
+	/// (or, for a probability of one, does not exist). ``quantile(_:)`` is this, saturated. See ``DiscreteDistribution/quantileResult(_:)``.
+	@inlinable
+	public func quantileResult(_ p: T) -> DiscreteQuantileResult {
+		guard p > 0 else { return .value(0) }
 		// The degenerate distribution has every quantile at zero.
-		guard lambda > 0 else { return 0 }
+		guard lambda > 0 else { return .value(0) }
 
 		// Ten standard deviations past the mean, plus a floor for small rates. The
 		// Poisson tail beyond this is far below the resolution of a Double, so the
@@ -128,7 +136,7 @@ public struct DistributionPoisson<T: Real & Sendable>: DiscreteDistribution, Sen
 		let ceiling: Int = whole + 40
 		// The documented answer for a probability at or above one, reached without walking
 		// the whole support to discover that the mass never gets there.
-		guard p < 1 else { return ceiling }
+		guard p < 1 else { return .overflow }
 
 		// In the upper half the question is put to the tail: `P(X > k) = P(k + 1, lambda)`, the lower regularized gamma, is
 		// compared with `1 - p`, which is exact. The sum below cannot answer it: it stops at ten deviations past the mean,
@@ -148,29 +156,29 @@ public struct DistributionPoisson<T: Real & Sendable>: DiscreteDistribution, Sen
 				return regularizedLowerIncompleteGamma(a: shape, x: lambda) <= allowed
 			}
 			// The answer may be zero itself (`P(X = 0) = exp(-lambda)` can exceed `p`); `low` below is a count known to fall short.
-			if reaches(0) { return 0 }
+			if reaches(0) { return .value(0) }
 			var low = 0
 			var high: Int = Swift.max(1, truncatedInteger(of: lambda) ?? 1)
 			while !reaches(high) {
 				low = high
 				// `lambda` is at most 2^53 (see `init(lambda:)`), so a working tail reaches `allowed` long before this.
-				guard high <= Int.max / 2 else { return Int.max }
+				guard high <= Int.max / 2 else { return .overflow }
 				high *= 2
 			}
 			while high - low > 1 {
 				let middle: Int = low + (high - low) / 2
 				if reaches(middle) { high = middle } else { low = middle }
 			}
-			return high
+			return .value(high)
 		}
 
 		let start: Int = Self.firstCountWithRepresentableMass(lambda)
 		var cumulative: T = 0
 		for k in start...ceiling {
 			cumulative += pmf(k)
-			if cumulative >= p { return k }
+			if cumulative >= p { return .value(k) }
 		}
-		return ceiling
+		return .value(ceiling)
 	}
 
 	/// The lowest count whose mass can still change a `Double` running total.

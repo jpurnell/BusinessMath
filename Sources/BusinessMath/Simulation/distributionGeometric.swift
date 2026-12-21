@@ -191,7 +191,9 @@ extension DistributionGeometric: DiscreteDistribution {
 	///   number — the answer is `1`, the smallest value in the support, matching
 	///   ``DistributionNegativeBinomial/quantile(_:)`` and
 	///   ``DistributionLogarithmic/quantile(_:)``. At or above one it is `Int.max`: no
-	///   finite count reaches certainty.
+	///   finite count reaches certainty. `Int.max` is also the answer when the true count is beyond `Int` (a success
+	///   probability of `1e-20` has a median near `7e19` trials). It is the saturation of the generalised inverse, not a
+	///   count; ``quantileResult(_:)`` answers ``DiscreteQuantileResult/overflow`` for both.
 	/// - Note: The `nan` case is a **limitation, not a preference**, and it is the one place
 	///   this type cannot follow ``ContinuousDistribution/quantile(_:)``, which answers an
 	///   unreadable probability with `nan` precisely so that it cannot be mistaken for a
@@ -204,6 +206,13 @@ extension DistributionGeometric: DiscreteDistribution {
 	///   `Double` has no such excuse and does return `nan`.
 	@inlinable
 	public func quantile(_ q: T) -> Int {
+		return quantileResult(q).saturated
+	}
+
+	/// The quantile as ``DiscreteQuantileResult``: ``DiscreteQuantileResult/overflow`` where the true count is beyond `Int`
+	/// (or, for a probability of one, does not exist). ``quantile(_:)`` is this, saturated. See ``DiscreteDistribution/quantileResult(_:)``.
+	@inlinable
+	public func quantileResult(_ q: T) -> DiscreteQuantileResult {
 		// This guard is on the stored parameter, not on `q`. It has been unreachable since
 		// `init(_:)` became failable and screened `p` the way all three siblings do; it is
 		// kept so the arithmetic below is total on its own terms.
@@ -214,8 +223,8 @@ extension DistributionGeometric: DiscreteDistribution {
 		// first trial" — the favourable end of the scale — for a distribution in which
 		// success cannot occur at all. `Int.max` is the meaning the `complement > 0` guard
 		// below already uses: no finite count reaches this probability.
-		guard p > 0, p <= 1 else { return Int.max } // unreachable: `init(_:)` refuses every `p` outside (0, 1]
-		if p == 1 { return 1 }
+		guard p > 0, p <= 1 else { return .overflow } // unreachable: `init(_:)` refuses every `p` outside (0, 1]
+		if p == 1 { return .value(1) }
 		// The guard both siblings open with and this one did not have. Without it a `q` of
 		// `-.infinity` makes `1 - q` infinite, which sails through the `complement > 0`
 		// guard below, and `ln(∞) / ln(1 − p)` is `-.infinity` — where `Int(_:)` **traps**
@@ -223,23 +232,21 @@ extension DistributionGeometric: DiscreteDistribution {
 		// answer the un-trapped arithmetic would have reached anyway: `Swift.max(1, …)` of
 		// any non-positive count is the first trial. A `nan` `q` fails this comparison too
 		// and gets the same support minimum its two siblings hand it.
-		guard q > 0 else { return 1 }
+		guard q > 0 else { return .value(1) }
 		let complement = 1 - q
-		guard complement > 0 else { return Int.max }
+		guard complement > 0 else { return .overflow }
 
 		let numerator = T.log(complement)
 		let denominator = T.log(onePlus: -p)
-		guard denominator < 0 else { return 1 }
+		guard denominator < 0 else { return .value(1) }
 		let raw = numerator / denominator
 		// `Double(Int.max)` is 2^63, one past the largest Int, so this must be strict.
 		let rawDouble: Double = approximateDouble(of: raw)
-		guard rawDouble < Double(Int.max) else { return Int.max }
-		let rounded: Double = approximateDouble(of: raw.rounded(.up))
-		// `Int(exactly:)` answers `nil` for a value no `Int` can hold, so nothing here can
-		// trap. The guard above already sent every non-finite or oversized count to
-		// `Int.max`; this is what keeps that true if the guard is ever edited.
-		guard let count = Int(exactly: rounded) else { return Int.max }
-		return Swift.max(1, count)
+		guard rawDouble < Double(Int.max) else { return .overflow }
+		// Not through a `Double`: a decimal count above 2^53 (7e16 at a success probability of 1e-17) is exact in `T` and was rounded to 53 bits.
+		// `nil` is a count no `Int` can hold, so nothing here can trap, and the guard above keeps that true if it is ever edited.
+		guard let count = wideTruncatedInteger(of: raw.rounded(.up)) else { return .overflow }
+		return .value(Swift.max(1, count))
 	}
 
 	// Keeps its own `next(using:)`, which is already a one-uniform inverse transform.
