@@ -2,6 +2,12 @@
 
 The previous handoff (2026-12-08 morning, the decimal-readiness merge and branch cleanup) is in git history at `43a85907`.
 
+## Housekeeping (2026-12-21, branch `agent/housekeeping`)
+
+**Done:** the six items of the owner's list. (1) The remaining unseeded draws in `Tests/` are seeded; of the 58 sites in the earlier inventory many were already seeded (`MultiVariableMonteCarloTests`, most of `MonteCarloSimulationTests`) and two are deliberately unseeded with a justification (`QuasiRandomSamplingTests`, `SimulationSeedTests`); `ConstrainedDriverTests` had two the inventory missed. (3) `CreditSpreadModel` has two clamps that hid a true value (the log argument floor and the LGD floor); both removed, tests in `CreditSpreadClampTests`. (4) `sineSeries`, `cosineSeries` and `sinPi` kept: tests, fixtures and the generator depend on them. (5) One shared Cholesky pivot floor, `matrixTolerance` times the largest diagonal (`CholeskyPivotToleranceTests`). (2) README counts and the master plan reconciled.
+
+**Open, in the `quality-gate-swift` repo (not edited here):** `stochastic-determinism`'s `stochastic-unseeded-test-call` only harvests callables with a *defaulted* `seed:`. A seeded variant that is a separate overload (`projectMonteCarlo(iterations:)` beside `projectMonteCarlo(iterations:seed:)` with a required seed, `next()` beside `next(using:)`) is invisible: the unseeded call has no `seed:` to omit. A repro is in the report of this branch.
+
 ## Fifth set of conformance fixes (2026-12-19 and 20, branch `fix/conformance-batch-3`, on top of `feat/quantile-value`)
 
 **Done:** the final 56-family sweep of `main` (`e449676c`; decimal on Linux, `Double` on Darwin) had 0 failed cases in decimal and no row below the baseline; its row-by-row diff against the committed baseline found one real defect hiding behind a "quantization" label (`ChiSquared.cdf` halved a subnormal `x`). That grew into: subnormal and near-overflow arguments across 20 families; the non-central cdfs; large-shape prefixes of the incomplete gamma and beta and their densities (Loader's forms); quantiles clamped to the support; `Beta.quantile(0/1)`. All 130 `Double` and 81 decimal sweep anomalies were classified at higher precision (`triage_sweep_anomalies.py`): 99 plus 81 oracle limits with the library right, 10 one library defect (fixed), 21 true values beyond `Double`'s range returned as plus or minus infinity or 0.

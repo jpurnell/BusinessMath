@@ -29,24 +29,27 @@ struct MonteCarloDistributionTests {
     ) -> [Double] {
         var samples: [Double] = []
         samples.reserveCapacity(count)
+        // Seeded so the CPU reference stream is the same on every run; the generator is
+        // advanced by every draw in one case and used by only one case per call.
+        var generator = SplitMix64(seed: 0x7A11_0004)
 
         switch type {
         case "normal":
             // Use positional parameters: init(_ mean, _ stdDev)
             let dist = DistributionNormal(param1, param2)
             for _ in 0..<count {
-                samples.append(dist.next())
+                samples.append(dist.next(using: &generator))
             }
         case "uniform":
             let dist = DistributionUniform(param1, param2)
             for _ in 0..<count {
-                samples.append(dist.next())
+                samples.append(dist.next(using: &generator))
             }
         case "triangular":
             // Check DistributionTriangular init signature
             let dist = DistributionTriangular(low: param1, high: param2, base: param3)
             for _ in 0..<count {
-                samples.append(dist.next())
+                samples.append(dist.next(using: &generator))
             }
         default:
             break

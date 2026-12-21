@@ -164,11 +164,12 @@ struct RayleighDistributionTests {
 	func rayleighStructNext() {
 		let scale = 8.0
 		let dist = DistributionRayleigh(scale: scale)
+		var generator = SplitMix64(seed: 0x7A11_0001)
 
 		let sampleCount = 2000
 		var samples: [Double] = []
 		for _ in 0..<sampleCount {
-			let sample = dist.next()
+			let sample = dist.next(using: &generator)
 			samples.append(sample)
 			#expect(sample > 0)
 			#expect(sample.isFinite)
@@ -301,11 +302,12 @@ struct RayleighDistributionTests {
 	func rayleighStructParameters() throws {
 		let scale = 12.0
 		let dist = DistributionRayleigh(scale: scale)
+		var generator = SplitMix64(seed: 0x7A11_0002)
 
 		let sampleCount = 2000
 		var samples: [Double] = []
 		for _ in 0..<sampleCount {
-			samples.append(dist.next())
+			samples.append(dist.next(using: &generator))
 		}
 
 		// All values should be positive

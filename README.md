@@ -312,11 +312,11 @@ before you upgrade rather than after:
 
 | | |
 |---|---|
-| tests | 7,908 in 721 suites, all passing under strict concurrency |
+| tests | 10,185 in 1,012 suites (measured 2026-12-21), all passing under strict concurrency |
 | build | 0 warnings, library and test target |
-| documentation coverage | 100% — 7,902 of 7,902 public APIs documented |
-| DocC catalogue | 73 articles, every code block compiled against the module |
-| toolchain | Swift 6.2 (`swift-tools-version: 6.2`) |
+| documentation coverage | 100% — 8,465 of 8,465 public APIs documented (measured 2026-12-21) |
+| DocC catalogue | 82 pages (75 guides and the appendix, the landing page, five part pages and the learning path), every code block compiled against the module |
+| toolchain | `swift-tools-version: 6.2`; CI builds with Swift 6.4.2 (Linux) and Xcode 26.6 (macOS); `BusinessMathDecimal` needs 6.4 or later |
 
 **See what's new:** [CHANGELOG.md](CHANGELOG.md)
 
@@ -326,7 +326,7 @@ before you upgrade rather than after:
 
 **Type-Safe & Concurrent**: Full Swift 6 compliance with generics (`TimeSeries<T: Real & Sendable>`) and strict concurrency for thread safety. Model closures are `@Sendable`. As of 2.6.0 the vector and optimizer types require `Real & BinaryFloatingPoint` rather than `Real` alone — the conversion that constraint supplies used to be faked with a runtime-cast ladder that answered `0.0` when it failed.
 
-**Complete**: 73 comprehensive guides, 9,005 tests, and production implementations of valuation models, optimization algorithms, and risk analytics. **Every code block in the guides is compiled against the module** by the `doc-code` auditor (`quality-gate --check doc-code`), so an example that no longer matches the API fails the check rather than the reader.
+**Complete**: 75 comprehensive guides, 10,185 tests, and production implementations of valuation models, optimization algorithms, and risk analytics. **Every code block in the guides is compiled against the module** by the `doc-code` auditor (`quality-gate --check doc-code`), so an example that no longer matches the API fails the check rather than the reader.
 
 **Accurate**: Calendar-aware calculations (365.25 days/year), industry-standard formulas (ISDA CDS pricing, Black-Scholes), and — where a result is an approximation — a measured accuracy recorded in the doc comment rather than an assurance. `inverseNormalCDF` is 2 ulp over `1e-12 ≤ p ≤ 1 − 1e-12`; `normalCDF` holds ~1e-14 relative down to `x = −37`. Numbers that changed in 2.6.0 are tabulated in the CHANGELOG with the measurement that found them.
 
@@ -506,10 +506,10 @@ The package vends three products: **`BusinessMath`** (the library), **`BusinessM
 - ✅ **Dependency cycles** (detection over formula-holding models, decidable linear/nonlinear classification, and exact solution of linear cycles rather than iteration)
 
 ### Documentation & Testing
-- 📚 **73 comprehensive guides** (~53,900 lines of DocC documentation), every code block compiled against the module
-- ✅ **100% documentation coverage** — 7,938 of 7,938 public APIs documented
-- ✅ **9,005 tests** across 839 test suites (100% pass rate, 0 known issues)
-- ✅ **Quality gate at 0 errors, 0 warnings** across all 46 checkers under `--strict`, where a warning fails the run. A pre-commit hook runs 41 of them and a pre-push hook runs all 46
+- 📚 **75 comprehensive guides** (~52,400 lines of DocC documentation; 82 pages with the landing and part pages), every code block compiled against the module
+- ✅ **100% documentation coverage** — 8,465 of 8,465 public APIs documented
+- ✅ **10,185 tests** across 1,012 test suites (100% pass rate, 0 known issues)
+- ✅ **Quality gate at 0 errors, 0 warnings** across the 53 checkers `quality-gate --check all` runs (count from the gate itself, 2026-12-21). On that date, on a machine at load 170 to 320, `test` and 49 of the others passed with nothing outstanding; `xcode-build` hit its 600 s budget and `doc-run` killed three load-sensitive articles (2.5, 5.11, 5.16), neither a finding about the code, and both are re-run on a quiet machine before a release. Which checkers the pre-commit and pre-push hooks run is set per checkout and is not counted here
 - 📊 **Performance benchmarks** for typical use cases
 - 🎓 **Learning paths** for different roles
 

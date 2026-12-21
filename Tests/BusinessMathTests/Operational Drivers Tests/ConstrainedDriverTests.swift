@@ -366,7 +366,7 @@ struct ConstrainedDriverTests {
 
 		let periods = Period.year(2025).quarters()
 		let projection = DriverProjection(driver: profit, periods: periods)
-		let results = projection.projectMonteCarlo(iterations: 5000)
+		let results = try projection.projectMonteCarlo(iterations: 5000, seed: 0xC0D10369)
 
 		// Expected profit: (1000 × 100) - (10,000 + 60 × 1000) = 30,000
 		for period in periods {
@@ -422,7 +422,7 @@ struct ConstrainedDriverAdditionalTests {
 
 		let periods = [Period.month(year: 2025, month: 1)]
 		let proj = DriverProjection(driver: drv, periods: periods)
-		let results = proj.projectMonteCarlo(iterations: 5000)
+		let results = try proj.projectMonteCarlo(iterations: 5000, seed: 0xC0D10425)
 
 		let p = periods[0]
 		let s = try #require(results.statistics[p])

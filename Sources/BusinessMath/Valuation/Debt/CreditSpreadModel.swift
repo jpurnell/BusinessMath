@@ -152,7 +152,10 @@ public struct CreditSpreadModel<T: Real> where T: Sendable {
     ///   - defaultProbability: Annual probability of default (0 to 1)
     ///   - recoveryRate: Expected recovery as fraction of face value (0 to 1)
     ///   - maturity: Time to maturity in years
-    /// - Returns: Credit spread as decimal (e.g., 0.015 = 150 basis points)
+    /// - Returns: Credit spread as decimal (e.g., 0.015 = 150 basis points). `+infinity` when
+    ///   the expected loss over the horizon (`defaultProbability × LGD × maturity`) is exactly
+    ///   100%, and NaN when it exceeds 100% or an input is NaN: the formula has no real value
+    ///   there, and no finite spread is reported in its place.
     ///
     /// ## Example
     ///
@@ -192,11 +195,17 @@ public struct CreditSpreadModel<T: Real> where T: Sendable {
         // Use exact formula for accuracy
         let argument = T(1) - expectedLoss * maturity
 
-        // Ensure argument is positive
-        let minArg = T(1) / T(10000)  // 0.0001
-        let safeArg = argument > minArg ? argument : minArg
+        // The logarithm has no real value at or below zero, and the argument is NaN for a NaN
+        // input. This used to floor the argument at 0.0001, which answered `-ln(0.0001) / T`
+        // (9.2 / T) for every expected loss of 99.99% or more, and for a NaN: a plausible
+        // spread for a formula that has left its domain. Total loss is an infinite spread;
+        // more than total loss, or no number, has none.
+        guard !argument.isNaN else { return T.nan }
+        guard argument > T.zero else {
+            return argument == T.zero ? T.infinity : T.nan
+        }
 
-        let spread = -T.log(safeArg) / maturity
+        let spread = -T.log(argument) / maturity
 
         return spread
     }
@@ -433,7 +442,9 @@ public struct CreditCurve<T: Real> where T: Sendable {
     /// ```
     ///
     /// - Parameter maturity: Time point for hazard rate
-    /// - Returns: Hazard rate (annualized intensity)
+    /// - Returns: Hazard rate (annualized intensity), `spread / (1 - recoveryRate)`; NaN when
+    ///   the recovery rate is 100% or more (or NaN), where no loss is given default and a spread
+    ///   cannot be turned into an intensity.
     ///
     /// ## Interpretation
     ///
@@ -457,11 +468,12 @@ public struct CreditCurve<T: Real> where T: Sendable {
         // Loss Given Default = 1 - Recovery Rate
         let lgd = T(1) - recoveryRate
 
-        // Hazard rate = Spread / LGD
-        let minLGD = T(1) / T(100)  // Minimum LGD to avoid division issues
-        let safeLGD = lgd > minLGD ? lgd : minLGD
+        // Hazard rate = Spread / LGD. With no loss given default (recovery of 100% or more, or
+        // NaN) a spread cannot be inverted into a hazard rate; it used to be divided by a floor
+        // of 0.01, which halved the true hazard at a 99.5% recovery and invented one at 100%.
+        guard lgd > T.zero else { return T.nan }
 
-        return creditSpread / safeLGD
+        return creditSpread / lgd
     }
 
     // MARK: - Helper Methods
