@@ -77,11 +77,31 @@ public func nonCentralFCDF<T: Real>(f: T, df1: Int, df2: Int, lambda: T) throws 
 	let d1: T = T(df1)
 	let d2: T = T(df2)
 	let numerator: T = d1 * f
+	let halfLambda: T = lambda / T(2)
+	// `d1 * f` overflows for `f` near the largest finite number and `inf / inf` is `nan`, which the beta then refused (it threw
+	// for `f` = 1.7e308 with `df1` of 3). The same argument and its complement are `f / (f + d2/d1)` and `(d2/d1) / (f + d2/d1)`.
+	guard numerator.isFinite else {
+		let ratio: T = d2 / d1
+		let shifted: T = f + ratio
+		let upper: T = f / shifted
+		let gap: T = ratio / shifted
+		return try poissonMixtureOfBeta(x: upper, complement: gap, shape: d1 / T(2), other: d2 / T(2), halfLambda: halfLambda)
+	}
 	let denominator: T = numerator + d2
 	let x: T = numerator / denominator
 	// 1 - x, formed directly: for a large f the subtraction would lose it.
 	let complement: T = d2 / denominator
-	let halfLambda: T = lambda / T(2)
+	// A beta argument below the smallest normal number is a rounded quotient (zero for `f` of one unit, and `d1 * f` is itself
+	// rounded for a subnormal `f`). There the mixture is its first term, as in ``nonCentralChiSquaredCDF(x:df:lambda:)``: `e^(-h)`
+	// times the central cdf from the logarithms of `d1`, `f` and the denominator.
+	if x < T.leastNormalMagnitude {
+		let logNumerator: T = logOfScaledProduct(d1, f, product: numerator)
+		let logDenominator: T = T.log(denominator)
+		let logX: T = logNumerator - logDenominator
+		let central: T = regularizedIncompleteBetaBelowNormal(a: d1 / T(2), b: d2 / T(2), logArgument: logX)
+		let weight: T = T.exp(-halfLambda)
+		return weight * central
+	}
 	return try poissonMixtureOfBeta(
 		x: x, complement: complement, shape: d1 / T(2), other: d2 / T(2), halfLambda: halfLambda)
 }

@@ -151,7 +151,8 @@ public struct DistributionJohnsonSB<T: Real & Sendable>: ContinuousDistribution,
 		let growth: T = T.exp(-standardised)
 		let denominator: T = 1 + growth
 		let y: T = 1 / denominator
-		return min + width * y
+		let point: T = min + width * y
+		return point > max ? max : point // the sum can round one unit in the last place past `max`; a quantile is a point of the support
 	}
 }
 
@@ -340,7 +341,19 @@ public struct DistributionFatigueLife<T: Real & Sendable>: ContinuousDistributio
 		let weighted: T = rootSum * inverseShape
 		let scaledSum: T = weighted * inverseScale
 		let innerDerivative: T = scaledSum / twiceY
-		return normal * innerDerivative
+		let product: T = normal * innerDerivative
+		// Near the origin the kernel underflows to zero while the derivative overflows to infinity, and their product is
+		// `0 * infinity = nan` where the density is zero or a subnormal number: it is formed from the logarithms instead.
+		guard product.isNaN else { return product }
+		let squared: T = difference * difference
+		let halfSquared: T = squared / 2
+		guard halfSquared.isFinite else { return 0 }
+		let norming: T = (2 * T.pi).squareRoot()
+		let logKernel: T = -halfSquared - T.log(norming)
+		let logWeighted: T = T.log(weighted) + T.log(inverseScale)
+		let logInner: T = logWeighted - T.log(twiceY)
+		let logDensity: T = logKernel + logInner
+		return T.exp(logDensity)
 	}
 
 	/// P(X ≤ x), zero at or below `location`.

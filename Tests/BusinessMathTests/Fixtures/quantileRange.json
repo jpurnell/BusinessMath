@@ -1,0 +1,1201 @@
+{
+ "cases": [
+  {
+   "family": "Gamma",
+   "kind": "underflow",
+   "log10": "-330.247415663",
+   "p": "0.001",
+   "parameters": {
+    "scale": "1",
+    "shape": "0.00909091"
+   },
+   "precision": "double",
+   "value": null
+  },
+  {
+   "family": "ChiSquared",
+   "kind": "underflow",
+   "log10": "-329.946748672",
+   "p": "0.001",
+   "parameters": {
+    "degreesOfFreedom": "0.0181818"
+   },
+   "precision": "double",
+   "value": null
+  },
+  {
+   "family": "Beta",
+   "kind": "underflow",
+   "log10": "-329.999967",
+   "p": "0.001",
+   "parameters": {
+    "alpha": "0.00909091",
+    "beta": "1"
+   },
+   "precision": "double",
+   "value": null
+  },
+  {
+   "family": "Pearson6",
+   "kind": "underflow",
+   "log10": "-329.999967",
+   "p": "0.001",
+   "parameters": {
+    "alpha1": "0.00909091",
+    "alpha2": "1",
+    "beta": "1"
+   },
+   "precision": "double",
+   "value": null
+  },
+  {
+   "family": "Burr12",
+   "kind": "underflow",
+   "log10": "-329.95217071",
+   "p": "0.001",
+   "parameters": {
+    "location": "0",
+    "scale": "1",
+    "shape1": "0.00909091",
+    "shape2": "1"
+   },
+   "precision": "double",
+   "value": null
+  },
+  {
+   "family": "Gamma",
+   "kind": "underflow",
+   "log10": "-600.248899949",
+   "p": "0.001",
+   "parameters": {
+    "scale": "1",
+    "shape": "0.005"
+   },
+   "precision": "double",
+   "value": null
+  },
+  {
+   "family": "ChiSquared",
+   "kind": "underflow",
+   "log10": "-599.947869954",
+   "p": "0.001",
+   "parameters": {
+    "degreesOfFreedom": "0.01"
+   },
+   "precision": "double",
+   "value": null
+  },
+  {
+   "family": "Beta",
+   "kind": "underflow",
+   "log10": "-600.0",
+   "p": "0.001",
+   "parameters": {
+    "alpha": "0.005",
+    "beta": "1"
+   },
+   "precision": "double",
+   "value": null
+  },
+  {
+   "family": "Pearson6",
+   "kind": "underflow",
+   "log10": "-600.0",
+   "p": "0.001",
+   "parameters": {
+    "alpha1": "0.005",
+    "alpha2": "1",
+    "beta": "1"
+   },
+   "precision": "double",
+   "value": null
+  },
+  {
+   "family": "Burr12",
+   "kind": "underflow",
+   "log10": "-599.913097645",
+   "p": "0.001",
+   "parameters": {
+    "location": "0",
+    "scale": "1",
+    "shape1": "0.005",
+    "shape2": "1"
+   },
+   "precision": "double",
+   "value": null
+  },
+  {
+   "family": "Gamma",
+   "kind": "underflow",
+   "log10": "-1000.24961156",
+   "p": "0.001",
+   "parameters": {
+    "scale": "1",
+    "shape": "0.003"
+   },
+   "precision": "double",
+   "value": null
+  },
+  {
+   "family": "ChiSquared",
+   "kind": "underflow",
+   "log10": "-999.948581567",
+   "p": "0.001",
+   "parameters": {
+    "degreesOfFreedom": "0.006"
+   },
+   "precision": "double",
+   "value": null
+  },
+  {
+   "family": "Beta",
+   "kind": "underflow",
+   "log10": "-1000.0",
+   "p": "0.001",
+   "parameters": {
+    "alpha": "0.003",
+    "beta": "1"
+   },
+   "precision": "double",
+   "value": null
+  },
+  {
+   "family": "Pearson6",
+   "kind": "underflow",
+   "log10": "-1000.0",
+   "p": "0.001",
+   "parameters": {
+    "alpha1": "0.003",
+    "alpha2": "1",
+    "beta": "1"
+   },
+   "precision": "double",
+   "value": null
+  },
+  {
+   "family": "Burr12",
+   "kind": "underflow",
+   "log10": "-999.855162742",
+   "p": "0.001",
+   "parameters": {
+    "location": "0",
+    "scale": "1",
+    "shape1": "0.003",
+    "shape2": "1"
+   },
+   "precision": "double",
+   "value": null
+  },
+  {
+   "family": "Gamma",
+   "kind": "value",
+   "log10": "-150.243606401",
+   "p": "0.001",
+   "parameters": {
+    "scale": "1",
+    "shape": "0.02"
+   },
+   "precision": "double",
+   "value": "5.706812442247298866343582011546744999791e-151"
+  },
+  {
+   "family": "ChiSquared",
+   "kind": "value",
+   "log10": "-149.942576405",
+   "p": "0.001",
+   "parameters": {
+    "degreesOfFreedom": "0.04"
+   },
+   "precision": "double",
+   "value": "1.141362488449459773268716402309348999958e-150"
+  },
+  {
+   "family": "Beta",
+   "kind": "value",
+   "log10": "-150.0",
+   "p": "0.001",
+   "parameters": {
+    "alpha": "0.02",
+    "beta": "1"
+   },
+   "precision": "double",
+   "value": "1.000000000000008230661234837936914072825e-150"
+  },
+  {
+   "family": "Pearson6",
+   "kind": "value",
+   "log10": "-150.0",
+   "p": "0.001",
+   "parameters": {
+    "alpha1": "0.02",
+    "alpha2": "1",
+    "beta": "1"
+   },
+   "precision": "double",
+   "value": "1.000000000000008230661234837936914072825e-150"
+  },
+  {
+   "family": "Burr12",
+   "kind": "value",
+   "log10": "-149.978274411",
+   "p": "0.001",
+   "parameters": {
+    "location": "0",
+    "scale": "1",
+    "shape1": "0.02",
+    "shape2": "1"
+   },
+   "precision": "double",
+   "value": "1.051297396016741908396793281216002516703e-150"
+  },
+  {
+   "family": "Gamma",
+   "kind": "value",
+   "log10": "-285.247368305",
+   "p": "0.001",
+   "parameters": {
+    "scale": "1",
+    "shape": "0.0105263"
+   },
+   "precision": "double",
+   "value": "5.657592917259768490998464101921007695873e-286"
+  },
+  {
+   "family": "ChiSquared",
+   "kind": "value",
+   "log10": "-284.946338309",
+   "p": "0.001",
+   "parameters": {
+    "degreesOfFreedom": "0.0210526"
+   },
+   "precision": "double",
+   "value": "1.131518583451953698199692820384201539175e-285"
+  },
+  {
+   "family": "Beta",
+   "kind": "value",
+   "log10": "-285.000427501",
+   "p": "0.001",
+   "parameters": {
+    "alpha": "0.0105263",
+    "beta": "1"
+   },
+   "precision": "double",
+   "value": "9.990161277162827981268088050475569573148e-286"
+  },
+  {
+   "family": "Pearson6",
+   "kind": "value",
+   "log10": "-285.000427501",
+   "p": "0.001",
+   "parameters": {
+    "alpha1": "0.0105263",
+    "alpha2": "1",
+    "beta": "1"
+   },
+   "precision": "double",
+   "value": "9.990161277162827981268088050475569573148e-286"
+  },
+  {
+   "family": "Burr12",
+   "kind": "value",
+   "log10": "-284.95914882",
+   "p": "0.001",
+   "parameters": {
+    "location": "0",
+    "scale": "1",
+    "shape1": "0.0105263",
+    "shape2": "1"
+   },
+   "precision": "double",
+   "value": "1.098629306349851964219444711560220589128e-285"
+  },
+  {
+   "family": "Erlang",
+   "kind": "value",
+   "log10": "-310.0",
+   "p": "1e-10",
+   "parameters": {
+    "scale": "1e-300",
+    "stages": "1"
+   },
+   "precision": "double",
+   "value": "1.000000000050000061494622488936259834911e-310"
+  },
+  {
+   "family": "Erlang",
+   "kind": "underflow",
+   "log10": "-325.000000001",
+   "p": "1e-10",
+   "parameters": {
+    "scale": "1e-315",
+    "stages": "1"
+   },
+   "precision": "double",
+   "value": null
+  },
+  {
+   "family": "Pearson6",
+   "kind": "overflowPlus",
+   "log10": "1000.0",
+   "p": "0.999",
+   "parameters": {
+    "alpha1": "1",
+    "alpha2": "0.003",
+    "beta": "1"
+   },
+   "precision": "double",
+   "value": null
+  },
+  {
+   "family": "Burr12",
+   "kind": "overflowPlus",
+   "log10": "1000.00053387",
+   "p": "0.5",
+   "parameters": {
+    "location": "0",
+    "scale": "1",
+    "shape1": "0.000477121",
+    "shape2": "0.5"
+   },
+   "precision": "double",
+   "value": null
+  },
+  {
+   "family": "Pearson6",
+   "kind": "value",
+   "log10": "285.000427501",
+   "p": "0.999",
+   "parameters": {
+    "alpha1": "1",
+    "alpha2": "0.0105263",
+    "beta": "1"
+   },
+   "precision": "double",
+   "value": "1.000984841241636309985427422668995907161e+285"
+  },
+  {
+   "family": "Burr12",
+   "kind": "value",
+   "log10": "284.999943086",
+   "p": "0.5",
+   "parameters": {
+    "location": "0",
+    "scale": "1",
+    "shape1": "0.00167411",
+    "shape2": "0.5"
+   },
+   "precision": "double",
+   "value": "9.998689592022207764847920804033570161709e+284"
+  },
+  {
+   "family": "Burr12",
+   "kind": "value",
+   "log10": "301.995635195",
+   "p": "0.99",
+   "parameters": {
+    "location": "0",
+    "scale": "1e300",
+    "shape1": "1",
+    "shape2": "1"
+   },
+   "precision": "double",
+   "value": "9.899999999999991638012929525278859346223e+301"
+  },
+  {
+   "family": "Burr12",
+   "kind": "overflowPlus",
+   "log10": "309.999999964",
+   "p": "0.9999999999",
+   "parameters": {
+    "location": "0",
+    "scale": "1e300",
+    "shape1": "1",
+    "shape2": "1"
+   },
+   "precision": "double",
+   "value": null
+  },
+  {
+   "family": "Gamma",
+   "kind": "value",
+   "log10": "307.593683042",
+   "p": "0.999999999999",
+   "parameters": {
+    "scale": "1e306",
+    "shape": "5"
+   },
+   "precision": "double",
+   "value": "3.923584784012010158246961035314084576835e+307"
+  },
+  {
+   "family": "Gamma",
+   "kind": "overflowPlus",
+   "log10": "309.593683042",
+   "p": "0.999999999999",
+   "parameters": {
+    "scale": "1e308",
+    "shape": "5"
+   },
+   "precision": "double",
+   "value": null
+  },
+  {
+   "family": "Gamma",
+   "kind": "value",
+   "log10": "-310.0",
+   "p": "1e-10",
+   "parameters": {
+    "scale": "1e-300",
+    "shape": "1"
+   },
+   "precision": "double",
+   "value": "1.000000000050000061494622488936259834911e-310"
+  },
+  {
+   "family": "Gamma",
+   "kind": "underflow",
+   "log10": "-330.0",
+   "p": "1e-30",
+   "parameters": {
+    "scale": "1e-300",
+    "shape": "1"
+   },
+   "precision": "double",
+   "value": null
+  },
+  {
+   "family": "Metalog",
+   "kind": "value",
+   "log10": "1.481850014",
+   "p": "0.99999999999",
+   "parameters": {
+    "boundedness": "unbounded",
+    "coefficients": "5,1,0"
+   },
+   "precision": "double",
+   "value": "30.32843594018413494726438649634400369681"
+  },
+  {
+   "family": "Metalog",
+   "kind": "value",
+   "log10": "1.30810396729",
+   "p": "0.00000000001",
+   "parameters": {
+    "boundedness": "unbounded",
+    "coefficients": "5,1,0"
+   },
+   "precision": "double",
+   "value": "-20.3284360229245025847008867201932271576"
+  },
+  {
+   "family": "Metalog",
+   "kind": "value",
+   "log10": "0.618330781637",
+   "p": "0.3",
+   "parameters": {
+    "boundedness": "unbounded",
+    "coefficients": "5,1,0"
+   },
+   "precision": "double",
+   "value": "4.152702139612796333422129416090938729171"
+  },
+  {
+   "family": "Metalog",
+   "kind": "underflow",
+   "log10": "-347.435585523",
+   "p": "0.5",
+   "parameters": {
+    "boundedness": "boundedBelow0",
+    "coefficients": "-800,1"
+   },
+   "precision": "double",
+   "value": null
+  },
+  {
+   "family": "Metalog",
+   "kind": "value",
+   "log10": "-304.006137332",
+   "p": "0.5",
+   "parameters": {
+    "boundedness": "boundedBelow0",
+    "coefficients": "-700,1"
+   },
+   "precision": "double",
+   "value": "9.859676543759770856705372947849465105116e-305"
+  },
+  {
+   "family": "Metalog",
+   "kind": "overflowPlus",
+   "log10": "347.435585523",
+   "p": "0.5",
+   "parameters": {
+    "boundedness": "boundedBelow0",
+    "coefficients": "800,1"
+   },
+   "precision": "double",
+   "value": null
+  },
+  {
+   "family": "Gamma",
+   "kind": "underflow",
+   "log10": "-6300.25681153",
+   "p": "0.001",
+   "parameters": {
+    "scale": "1",
+    "shape": "0.00047619"
+   },
+   "precision": "decimal",
+   "value": null
+  },
+  {
+   "family": "ChiSquared",
+   "kind": "underflow",
+   "log10": "-6299.94916653",
+   "p": "0.001",
+   "parameters": {
+    "degreesOfFreedom": "0.000952381"
+   },
+   "precision": "decimal",
+   "value": null
+  },
+  {
+   "family": "Beta",
+   "kind": "underflow",
+   "log10": "-6300.00630001",
+   "p": "0.001",
+   "parameters": {
+    "alpha": "0.00047619",
+    "beta": "1"
+   },
+   "precision": "decimal",
+   "value": null
+  },
+  {
+   "family": "Pearson6",
+   "kind": "underflow",
+   "log10": "-6300.00630001",
+   "p": "0.001",
+   "parameters": {
+    "alpha1": "0.00047619",
+    "alpha2": "1",
+    "beta": "1"
+   },
+   "precision": "decimal",
+   "value": null
+  },
+  {
+   "family": "Burr12",
+   "kind": "underflow",
+   "log10": "-6299.09382437",
+   "p": "0.001",
+   "parameters": {
+    "location": "0",
+    "scale": "1",
+    "shape1": "0.00047619",
+    "shape2": "1"
+   },
+   "precision": "decimal",
+   "value": null
+  },
+  {
+   "family": "Gamma",
+   "kind": "underflow",
+   "log10": "-9000.25956254",
+   "p": "0.001",
+   "parameters": {
+    "scale": "1",
+    "shape": "0.000333333"
+   },
+   "precision": "decimal",
+   "value": null
+  },
+  {
+   "family": "ChiSquared",
+   "kind": "underflow",
+   "log10": "-8999.94503254",
+   "p": "0.001",
+   "parameters": {
+    "degreesOfFreedom": "0.000666667"
+   },
+   "precision": "decimal",
+   "value": null
+  },
+  {
+   "family": "Beta",
+   "kind": "underflow",
+   "log10": "-9000.00900001",
+   "p": "0.001",
+   "parameters": {
+    "alpha": "0.000333333",
+    "beta": "1"
+   },
+   "precision": "decimal",
+   "value": null
+  },
+  {
+   "family": "Pearson6",
+   "kind": "underflow",
+   "log10": "-9000.00900001",
+   "p": "0.001",
+   "parameters": {
+    "alpha1": "0.000333333",
+    "alpha2": "1",
+    "beta": "1"
+   },
+   "precision": "decimal",
+   "value": null
+  },
+  {
+   "family": "Burr12",
+   "kind": "underflow",
+   "log10": "-8998.70546338",
+   "p": "0.001",
+   "parameters": {
+    "location": "0",
+    "scale": "1",
+    "shape1": "0.000333333",
+    "shape2": "1"
+   },
+   "precision": "decimal",
+   "value": null
+  },
+  {
+   "family": "Gamma",
+   "kind": "underflow",
+   "log10": "-20000.250628",
+   "p": "0.001",
+   "parameters": {
+    "scale": "1",
+    "shape": "0.00015"
+   },
+   "precision": "decimal",
+   "value": null
+  },
+  {
+   "family": "ChiSquared",
+   "kind": "underflow",
+   "log10": "-19999.949598",
+   "p": "0.001",
+   "parameters": {
+    "degreesOfFreedom": "0.0003"
+   },
+   "precision": "decimal",
+   "value": null
+  },
+  {
+   "family": "Beta",
+   "kind": "underflow",
+   "log10": "-20000.0",
+   "p": "0.001",
+   "parameters": {
+    "alpha": "0.00015",
+    "beta": "1"
+   },
+   "precision": "decimal",
+   "value": null
+  },
+  {
+   "family": "Pearson6",
+   "kind": "underflow",
+   "log10": "-20000.0",
+   "p": "0.001",
+   "parameters": {
+    "alpha1": "0.00015",
+    "alpha2": "1",
+    "beta": "1"
+   },
+   "precision": "decimal",
+   "value": null
+  },
+  {
+   "family": "Burr12",
+   "kind": "underflow",
+   "log10": "-19997.1032548",
+   "p": "0.001",
+   "parameters": {
+    "location": "0",
+    "scale": "1",
+    "shape1": "0.00015",
+    "shape2": "1"
+   },
+   "precision": "decimal",
+   "value": null
+  },
+  {
+   "family": "Gamma",
+   "kind": "value",
+   "log10": "-3000.25032456",
+   "p": "0.001",
+   "parameters": {
+    "scale": "1",
+    "shape": "0.001"
+   },
+   "precision": "decimal",
+   "value": "5.619212304331153124483072573958259438491e-3001"
+  },
+  {
+   "family": "ChiSquared",
+   "kind": "value",
+   "log10": "-2999.94929456",
+   "p": "0.001",
+   "parameters": {
+    "degreesOfFreedom": "0.002"
+   },
+   "precision": "decimal",
+   "value": "1.123842460866230624896614514791651887698e-3000"
+  },
+  {
+   "family": "Beta",
+   "kind": "value",
+   "log10": "-3000.0",
+   "p": "0.001",
+   "parameters": {
+    "alpha": "0.001",
+    "beta": "1"
+   },
+   "precision": "decimal",
+   "value": "1.0e-3000"
+  },
+  {
+   "family": "Pearson6",
+   "kind": "value",
+   "log10": "-3000.0",
+   "p": "0.001",
+   "parameters": {
+    "alpha1": "0.001",
+    "alpha2": "1",
+    "beta": "1"
+   },
+   "precision": "decimal",
+   "value": "1.0e-3000"
+  },
+  {
+   "family": "Burr12",
+   "kind": "value",
+   "log10": "-2999.56548823",
+   "p": "0.001",
+   "parameters": {
+    "location": "0",
+    "scale": "1",
+    "shape1": "0.001",
+    "shape2": "1"
+   },
+   "precision": "decimal",
+   "value": "2.719642216442850365397553464404014947779e-3000"
+  },
+  {
+   "family": "Gamma",
+   "kind": "value",
+   "log10": "-6000.25050303",
+   "p": "0.001",
+   "parameters": {
+    "scale": "1",
+    "shape": "0.0005"
+   },
+   "precision": "decimal",
+   "value": "5.616903657600350647061685549224455706286e-6001"
+  },
+  {
+   "family": "ChiSquared",
+   "kind": "value",
+   "log10": "-5999.94947303",
+   "p": "0.001",
+   "parameters": {
+    "degreesOfFreedom": "0.001"
+   },
+   "precision": "decimal",
+   "value": "1.123380731520070129412337109844891141257e-6000"
+  },
+  {
+   "family": "Beta",
+   "kind": "value",
+   "log10": "-6000.0",
+   "p": "0.001",
+   "parameters": {
+    "alpha": "0.0005",
+    "beta": "1"
+   },
+   "precision": "decimal",
+   "value": "1.0e-6000"
+  },
+  {
+   "family": "Pearson6",
+   "kind": "value",
+   "log10": "-6000.0",
+   "p": "0.001",
+   "parameters": {
+    "alpha1": "0.0005",
+    "alpha2": "1",
+    "beta": "1"
+   },
+   "precision": "decimal",
+   "value": "1.0e-6000"
+  },
+  {
+   "family": "Burr12",
+   "kind": "value",
+   "log10": "-5999.13097645",
+   "p": "0.001",
+   "parameters": {
+    "location": "0",
+    "scale": "1",
+    "shape1": "0.0005",
+    "shape2": "1"
+   },
+   "precision": "decimal",
+   "value": "7.396453785458179754408540495953171282545e-6000"
+  },
+  {
+   "family": "Gamma",
+   "kind": "value",
+   "log10": "-6150.24896988",
+   "p": "0.001",
+   "parameters": {
+    "scale": "1",
+    "shape": "0.000487805"
+   },
+   "precision": "decimal",
+   "value": "5.636767483655496330056795347731276215842e-6151"
+  },
+  {
+   "family": "ChiSquared",
+   "kind": "value",
+   "log10": "-6149.94793988",
+   "p": "0.001",
+   "parameters": {
+    "degreesOfFreedom": "0.00097561"
+   },
+   "precision": "decimal",
+   "value": "1.127353496731099266011359069546255243168e-6150"
+  },
+  {
+   "family": "Beta",
+   "kind": "value",
+   "log10": "-6149.9984625",
+   "p": "0.001",
+   "parameters": {
+    "alpha": "0.000487805",
+    "beta": "1"
+   },
+   "precision": "decimal",
+   "value": "1.003546497688924621856293880179197248279e-6150"
+  },
+  {
+   "family": "Pearson6",
+   "kind": "value",
+   "log10": "-6149.9984625",
+   "p": "0.001",
+   "parameters": {
+    "alpha1": "0.000487805",
+    "alpha2": "1",
+    "beta": "1"
+   },
+   "precision": "decimal",
+   "value": "1.003546497688924621856293880179197248279e-6150"
+  },
+  {
+   "family": "Burr12",
+   "kind": "value",
+   "log10": "-6149.10771359",
+   "p": "0.001",
+   "parameters": {
+    "location": "0",
+    "scale": "1",
+    "shape1": "0.000487805",
+    "shape2": "1"
+   },
+   "precision": "decimal",
+   "value": "7.803445717364284456809040150818450364387e-6150"
+  },
+  {
+   "family": "Gamma",
+   "kind": "value",
+   "log10": "-6160.2503434",
+   "p": "0.001",
+   "parameters": {
+    "scale": "1",
+    "shape": "0.000487013"
+   },
+   "precision": "decimal",
+   "value": "5.618968595854212321927134921845266321059e-6161"
+  },
+  {
+   "family": "ChiSquared",
+   "kind": "value",
+   "log10": "-6159.9493134",
+   "p": "0.001",
+   "parameters": {
+    "degreesOfFreedom": "0.000974026"
+   },
+   "precision": "decimal",
+   "value": "1.123793719170842464385426984369053264212e-6160"
+  },
+  {
+   "family": "Beta",
+   "kind": "value",
+   "log10": "-6159.99983573",
+   "p": "0.001",
+   "parameters": {
+    "alpha": "0.000487013",
+    "beta": "1"
+   },
+   "precision": "decimal",
+   "value": "1.000378309508855863206969925965659717294e-6160"
+  },
+  {
+   "family": "Pearson6",
+   "kind": "value",
+   "log10": "-6159.99983573",
+   "p": "0.001",
+   "parameters": {
+    "alpha1": "0.000487013",
+    "alpha2": "1",
+    "beta": "1"
+   },
+   "precision": "decimal",
+   "value": "1.000378309508855863206969925965659717294e-6160"
+  },
+  {
+   "family": "Burr12",
+   "kind": "value",
+   "log10": "-6159.10763825",
+   "p": "0.001",
+   "parameters": {
+    "location": "0",
+    "scale": "1",
+    "shape1": "0.000487013",
+    "shape2": "1"
+   },
+   "precision": "decimal",
+   "value": "7.804799524716031341831866912925417272178e-6160"
+  },
+  {
+   "family": "Erlang",
+   "kind": "value",
+   "log10": "-6160.0",
+   "p": "1e-10",
+   "parameters": {
+    "scale": "1e-6150",
+    "stages": "1"
+   },
+   "precision": "decimal",
+   "value": "1.000000000050000000003333333333583333333e-6160"
+  },
+  {
+   "family": "Erlang",
+   "kind": "underflow",
+   "log10": "-6180.0",
+   "p": "1e-10",
+   "parameters": {
+    "scale": "1e-6170",
+    "stages": "1"
+   },
+   "precision": "decimal",
+   "value": null
+  },
+  {
+   "family": "Pearson6",
+   "kind": "overflowPlus",
+   "log10": "20000.0",
+   "p": "0.999",
+   "parameters": {
+    "alpha1": "1",
+    "alpha2": "0.00015",
+    "beta": "1"
+   },
+   "precision": "decimal",
+   "value": null
+  },
+  {
+   "family": "Burr12",
+   "kind": "overflowPlus",
+   "log10": "19999.9687593",
+   "p": "0.5",
+   "parameters": {
+    "location": "0",
+    "scale": "1",
+    "shape1": "2.38561e-05",
+    "shape2": "0.5"
+   },
+   "precision": "decimal",
+   "value": null
+  },
+  {
+   "family": "Pearson6",
+   "kind": "value",
+   "log10": "6144.20447913",
+   "p": "0.999",
+   "parameters": {
+    "alpha1": "1",
+    "alpha2": "0.000488265",
+    "beta": "1"
+   },
+   "precision": "decimal",
+   "value": "1.60132367676863874261794689978418428812e+6144"
+  },
+  {
+   "family": "Burr12",
+   "kind": "value",
+   "log10": "6144.20209055",
+   "p": "0.5",
+   "parameters": {
+    "location": "0",
+    "scale": "1",
+    "shape1": "7.76539e-05",
+    "shape2": "0.5"
+   },
+   "precision": "decimal",
+   "value": "1.592540749967937401722037240420766885963e+6144"
+  },
+  {
+   "family": "Burr12",
+   "kind": "value",
+   "log10": "6141.99563519",
+   "p": "0.99",
+   "parameters": {
+    "location": "0",
+    "scale": "1e6140",
+    "shape1": "1",
+    "shape2": "1"
+   },
+   "precision": "decimal",
+   "value": "9.9e+6141"
+  },
+  {
+   "family": "Burr12",
+   "kind": "overflowPlus",
+   "log10": "6150.0",
+   "p": "0.9999999999",
+   "parameters": {
+    "location": "0",
+    "scale": "1e6140",
+    "shape1": "1",
+    "shape2": "1"
+   },
+   "precision": "decimal",
+   "value": null
+  },
+  {
+   "family": "Gamma",
+   "kind": "value",
+   "log10": "6143.59368277",
+   "p": "0.999999999999",
+   "parameters": {
+    "scale": "1e6142",
+    "shape": "5"
+   },
+   "precision": "decimal",
+   "value": "3.923582328141924035755103093323906890216e+6143"
+  },
+  {
+   "family": "Gamma",
+   "kind": "overflowPlus",
+   "log10": "6145.59368277",
+   "p": "0.999999999999",
+   "parameters": {
+    "scale": "1e6144",
+    "shape": "5"
+   },
+   "precision": "decimal",
+   "value": null
+  },
+  {
+   "family": "Gamma",
+   "kind": "value",
+   "log10": "-6150.0",
+   "p": "1e-10",
+   "parameters": {
+    "scale": "1e-6140",
+    "shape": "1"
+   },
+   "precision": "decimal",
+   "value": "1.000000000050000000003333333333583333333e-6150"
+  },
+  {
+   "family": "Gamma",
+   "kind": "value",
+   "log10": "-6170.0",
+   "p": "1e-30",
+   "parameters": {
+    "scale": "1e-6140",
+    "shape": "1"
+   },
+   "precision": "decimal",
+   "value": "1.0000000000000000000000000000005e-6170"
+  },
+  {
+   "family": "Metalog",
+   "kind": "value",
+   "log10": "1.48185001519",
+   "p": "0.99999999999",
+   "parameters": {
+    "boundedness": "unbounded",
+    "coefficients": "5,1,0"
+   },
+   "precision": "decimal",
+   "value": "30.32843602292450252419785600152800595028"
+  },
+  {
+   "family": "Metalog",
+   "kind": "value",
+   "log10": "1.30810396729",
+   "p": "0.00000000001",
+   "parameters": {
+    "boundedness": "unbounded",
+    "coefficients": "5,1,0"
+   },
+   "precision": "decimal",
+   "value": "-20.32843602292450252419785600152800595028"
+  },
+  {
+   "family": "Metalog",
+   "kind": "value",
+   "log10": "0.618330781637",
+   "p": "0.3",
+   "parameters": {
+    "boundedness": "unbounded",
+    "coefficients": "5,1,0"
+   },
+   "precision": "decimal",
+   "value": "4.15270213961279638628989249347934597501"
+  },
+  {
+   "family": "Metalog",
+   "kind": "underflow",
+   "log10": "-6514.41722855",
+   "p": "0.5",
+   "parameters": {
+    "boundedness": "boundedBelow0",
+    "coefficients": "-15000,1"
+   },
+   "precision": "decimal",
+   "value": null
+  },
+  {
+   "family": "Metalog",
+   "kind": "value",
+   "log10": "-5645.82826474",
+   "p": "0.5",
+   "parameters": {
+    "boundedness": "boundedBelow0",
+    "coefficients": "-13000,1"
+   },
+   "precision": "decimal",
+   "value": "1.485030104414133728171648408771825539227e-5646"
+  },
+  {
+   "family": "Metalog",
+   "kind": "overflowPlus",
+   "log10": "6514.41722855",
+   "p": "0.5",
+   "parameters": {
+    "boundedness": "boundedBelow0",
+    "coefficients": "15000,1"
+   },
+   "precision": "decimal",
+   "value": null
+  }
+ ],
+ "reference": "mpmath 1.4.1, roots at 50 digits"
+}

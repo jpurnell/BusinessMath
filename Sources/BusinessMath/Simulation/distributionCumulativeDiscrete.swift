@@ -34,8 +34,10 @@ import Numerics
 /// ## The support and the contract
 ///
 /// ``DiscreteDistribution`` requires a `quantile` that is monotone non-decreasing in
-/// `p` and defined for every probability, because quasi-random sampling calls it
-/// directly. This returns the smallest stated value whose cumulative probability
+/// `p` and defined for every probability, because quasi-random sampling inverts through
+/// it. Its outcomes are the values themselves, so ``quantile(_:)`` is already a value
+/// and the protocol's default ``quantileValue(_:)`` (that value as a `T`) is correct
+/// here. This returns the smallest stated value whose cumulative probability
 /// reaches `p`, which satisfies that by construction: the values increase and the
 /// cumulative probabilities do not decrease.
 public struct DistributionCumulativeDiscrete<T: Real & Sendable>: DiscreteDistribution, Sendable {

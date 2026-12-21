@@ -207,7 +207,7 @@ extension DistributionT: ContinuousDistribution {
 		guard nu > 0 else { return T.nan }
 		let half: T = nu / 2
 		let halfPlus: T = (nu + 1) / 2
-		let gammaGap: T = T.logGamma(halfPlus) - T.logGamma(half)
+		let gammaGap: T = logGammaHalfStep(half) ?? (T.logGamma(halfPlus) - T.logGamma(half))
 		let piTerm: T = T.log(nu * T.pi) / 2
 		let normaliser: T = gammaGap - piTerm
 		let squared: T = x * x
@@ -233,6 +233,10 @@ extension DistributionT: ContinuousDistribution {
 	@inlinable
 	public func quantile(_ p: T) -> T {
 		guard !p.isNaN else { return T.nan } // NaN in, NaN out — no probability, so no value. ``ContinuousDistribution/quantile(_:)``
+		// The two ends of the support, the whole line, are answered here: `tQuantile` is defined on the open interval and throws at
+		// them, which `totalizedResult` turned into `nan`. A `p` outside [0, 1] still reaches it and still answers `nan`.
+		if p.isZero { return -T.infinity }
+		if p.isEqual(to: 1) { return T.infinity }
 		return totalizedResult { try tQuantile(p: p, df: degreesOfFreedom) }
 	}
 

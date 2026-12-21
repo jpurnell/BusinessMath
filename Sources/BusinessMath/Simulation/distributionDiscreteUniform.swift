@@ -28,7 +28,8 @@ import Numerics
 /// Where weights are stated explicitly rather than by repetition, use
 /// ``DistributionDiscrete``, which this type otherwise mirrors: ``pmf(_:)``,
 /// ``cdf(_:)`` and ``quantile(_:)`` address **positions** in `values`, while
-/// ``next(using:)`` returns the value.
+/// ``next(using:)`` returns the value. ``quantileValue(_:)`` is the inversion stated as a
+/// value, `values[quantile(p)]`, and is what quasi-random sampling uses.
 ///
 /// - SeeAlso: ``DistributionDiscrete``
 public struct DistributionDiscreteUniform<T: Real & Sendable>: DiscreteDistribution, Sendable {
@@ -104,6 +105,21 @@ public struct DistributionDiscreteUniform<T: Real & Sendable>: DiscreteDistribut
 		return Swift.min(Swift.max(index, 0), values.count - 1)
 	}
 
+	/// The value at probability `p`: `values[quantile(p)]`.
+	///
+	/// Always a member of ``values``; this, not ``quantile(_:)``, is what quasi-random
+	/// sampling inverts through.
+	///
+	/// - Parameter p: A probability. At or below zero gives the first value; at or
+	///   above one, the last.
+	/// - Returns: The value at the quantile's position.
+	@inlinable
+	public func quantileValue(_ p: T) -> T {
+		let index: Int = quantile(p)
+		guard index >= 0, index < values.count else { return T.nan }
+		return values[index]
+	}
+
 	/// Draws a value uniformly from the list.
 	///
 	/// Returns the **value**, not its position. Overrides the protocol's default, which
@@ -113,7 +129,7 @@ public struct DistributionDiscreteUniform<T: Real & Sendable>: DiscreteDistribut
 	@inlinable
 	public func next<G: RandomNumberGenerator>(using generator: inout G) -> T {
 		let uniform: T = realValue(of: Double.openUnitRandom(using: &generator))
-		return values[quantile(uniform)]
+		return quantileValue(uniform)
 	}
 
 	/// Draws a value from the system random source.

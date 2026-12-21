@@ -157,7 +157,14 @@ extension DistributionRayleigh: ContinuousDistribution {
         let negated: T = -ratio
         let squared: T = negated * ratio
         let exponent: T = squared / 2
-        return density * T.exp(exponent)
+        let product: T = density * T.exp(exponent)
+        // `x / scale / scale` overflows to infinity while the exponential underflows to zero, and their product is
+        // `infinity * 0 = nan` where the density is 0 (x = 1.7e308, scale 0.001): formed in logarithms then.
+        guard product.isNaN else { return product }
+        let logX: T = T.log(x)
+        let logScale: T = T.log(scale)
+        let logDensity: T = logX - 2 * logScale + exponent
+        return T.exp(logDensity)
     }
 
     /// P(X ≤ x) = 1 − exp(−x² / 2σ²).

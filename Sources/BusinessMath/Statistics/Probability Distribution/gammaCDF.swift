@@ -46,7 +46,8 @@ public func gammaCDF<T: Real>(_ x: T, shape: T, scale: T) -> T {
 	// `regularizedLowerIncompleteGamma` already answers 1 there.
 	guard x > T.zero else { return T.zero }
 	let scaled: T = x / scale
-	return regularizedLowerIncompleteGamma(a: shape, x: scaled)
+	let inverseScale: T = T(1) / scale
+	return regularizedLowerIncompleteGamma(a: shape, x: x, scaled: scaled, inverseScale: inverseScale)
 }
 
 /// The gamma quantile: the value at which ``gammaCDF(_:shape:scale:)`` equals `p`.

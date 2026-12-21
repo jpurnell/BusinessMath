@@ -280,6 +280,8 @@ extension DistributionBeta: ContinuousDistribution {
 		if x >= 1 { return beta < 1 ? T.infinity : (beta == 1 ? alpha : 0) }
 		// Each sum is formed in the order the `Double` version always used, so a `Double`
 		// beta returns the same bits it did before the type was generic.
+		let upperGap: T = 1 - x
+		if let large = logBetaDensityLargeShape(a: alpha, b: beta, x: x, complement: upperGap) { return T.exp(large) }
 		let gammaSum: T = T.logGamma(alpha) + T.logGamma(beta)
 		let logBeta: T = gammaSum - T.logGamma(alpha + beta)
 		let leftTerm: T = (alpha - 1) * T.log(x)
@@ -305,6 +307,7 @@ extension DistributionBeta: ContinuousDistribution {
 		guard x >= 0, complement >= 0 else { return 0 }
 		if x <= 0 { return alpha < 1 ? T.infinity : (alpha == 1 ? beta : 0) }
 		if complement <= 0 { return beta < 1 ? T.infinity : (beta == 1 ? alpha : 0) }
+		if let large = logBetaDensityLargeShape(a: alpha, b: beta, x: x, complement: complement) { return T.exp(large) }
 		let half: T = T(1) / T(2)
 		let logX: T = x <= half ? T.log(x) : T.log(onePlus: -complement)
 		let logComplement: T = complement <= half ? T.log(complement) : T.log(onePlus: -x)
@@ -355,9 +358,26 @@ extension DistributionBeta: ContinuousDistribution {
 	/// The value at which the CDF equals `p`.
 	///
 	/// Root-found, through ``inverseRegularizedIncompleteBeta(p:a:b:)``.
+	///
+	/// The support is `[0, 1]`, so `p` at or below 0 is 0 and `p` at or above 1 is 1, as for every other bounded family here
+	/// (this returned `nan` there, with no value to give where the support has an end).
 	@_specialize(exported: true, where T == Double)
 	public func quantile(_ p: T) -> T {
+		return quantileResult(p).saturated
+	}
+
+	/// The quantile with the range of `T` made explicit: ``QuantileResult/overflow(sign:)`` where the true value is beyond
+	/// the range, ``QuantileResult/underflow`` where it is positive and rounds to zero, a value otherwise.
+	/// See ``ContinuousDistribution/quantileResult(_:)``.
+	public func quantileResult(_ p: T) -> QuantileResult<T> {
+		return QuantileResult.classify(unsaturatedQuantile(p), p: p, lowerBound: T.zero)
+	}
+
+	/// The quantile as computed, before an underflow is raised from zero to the smallest positive number.
+	internal func unsaturatedQuantile(_ p: T) -> T {
 		guard !p.isNaN else { return T.nan } // NaN in, NaN out — no probability, so no value. ``ContinuousDistribution/quantile(_:)``
+		guard p > 0 else { return 0 }
+		guard p < 1 else { return 1 }
 		return totalizedResult { try inverseRegularizedIncompleteBeta(p: p, a: alpha, b: beta) }
 	}
 

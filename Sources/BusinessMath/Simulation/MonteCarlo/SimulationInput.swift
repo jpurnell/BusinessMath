@@ -245,7 +245,8 @@ public struct SimulationInput: Sendable {
 			distribution.next(using: &generator)
 		}
 		self.quantile = { probability in
-			Double(distribution.quantile(probability))
+			// The value, not `quantile`: on a table type that is a position.
+			distribution.quantileValue(probability)
 		}
 	}
 

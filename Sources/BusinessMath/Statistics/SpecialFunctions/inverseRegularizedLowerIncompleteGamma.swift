@@ -244,12 +244,41 @@ private func inverseIncompleteGammaRoot<T: Real>(target: T, useUpperTail: Bool, 
 	// any search; the residual there is `-target`, which is negative by construction.
 	// The upper end starts at the distribution's mean — `a`, for unit scale — and
 	// doubles until the residual changes sign.
+	//
+	// Where the leading-term estimate is below `T.ulpOfOne` the estimate is already the root to the type's
+	// precision (the neglected factor is `1 - a x / (a + 1)`, within `x` of one), and a bracket built from the
+	// mean would take one bisection step per bit of the distance to it (about 20,000 for a root of 1e-3000 in
+	// `RealDecimal128`, each a forward evaluation). The root is bracketed within a factor of two of the estimate
+	// instead, and the iteration starts at the estimate; if the two residuals do not confirm that bracket the
+	// search falls back to the mean.
 	var low: T = T.zero
 	var high: T = a
+	var x: T = T.zero
+	var seeded = false
+	let logLeadingTermExact: T = T.log(T.ulpOfOne)
+	if logEstimate < logLeadingTermExact {
+		let estimate: T = T.exp(logEstimate)
+		// A target below the smallest normal number has fewer digits than the type (one, at the least subnormal), so
+		// the residual cannot resolve a root finer than the target's own rounding: P(a, x) = x^a / Γ(a + 1) rounds to
+		// the same subnormal for a factor of two in x. The estimate, which carries no such rounding, is the answer.
+		if target < T.leastNormalMagnitude {
+			return GammaRoot(value: estimate, logValue: nil)
+		}
+		let below: T = estimate / T(2)
+		let above: T = estimate * T(2)
+		let errorBelow: T = gammaResidual(a: a, x: below, target: target, useUpperTail: useUpperTail)
+		let errorAbove: T = gammaResidual(a: a, x: above, target: target, useUpperTail: useUpperTail)
+		if errorBelow < T.zero, errorAbove >= T.zero {
+			low = below
+			high = above
+			x = estimate
+			seeded = true
+		}
+	}
 	var expansions = 0
-	var bracketFound = false
+	var bracketFound = seeded
 	let doublingLimit = exponentRangeInDoublings(of: T.self)
-	while expansions < doublingLimit {
+	while !seeded, expansions < doublingLimit {
 		let residual = gammaResidual(a: a, x: high, target: target, useUpperTail: useUpperTail)
 		if residual >= T.zero {
 			bracketFound = true
@@ -277,7 +306,7 @@ private func inverseIncompleteGammaRoot<T: Real>(target: T, useUpperTail: Bool, 
 	let relativeTolerance: T = T.ulpOfOne * T(4)
 	let logGammaA: T = T.logGamma(a)
 	let shapeMinusOne: T = a - T(1)
-	var x: T = low + (high - low) / T(2)
+	if !seeded { x = low + (high - low) / T(2) }
 
 	// The step size under which, once a step has stopped shrinking by half, the iteration is at the
 	// noise floor of the forward function. See "Stopping rule" above.

@@ -326,6 +326,9 @@ extension DistributionChiSquared: ContinuousDistribution {
 			return T(1) / T(2)
 		}
 		let shape: T = degreesOfFreedom / 2
+		// At a large shape the three log terms below are of size `shape ln shape`; the saddle-point form is not.
+		let halved: T = x / 2
+		if let large = logGammaDensityLargeShape(shape: shape, scaled: halved, argument: x) { return T.exp(large) }
 		let powerTerm: T = (shape - 1) * T.log(x)
 		let rateTerm: T = x / 2
 		let afterRate: T = powerTerm - rateTerm
@@ -347,13 +350,33 @@ extension DistributionChiSquared: ContinuousDistribution {
 		guard degreesOfFreedom > 0 else { return T.nan }
 		guard x >= 0 else { return 0 }
 		let shape: T = degreesOfFreedom / 2
-		return regularizedLowerIncompleteGamma(a: shape, x: x / 2)
+		let half: T = T(1) / T(2)
+		let scaled: T = x / 2
+		return regularizedLowerIncompleteGamma(a: shape, x: x, scaled: scaled, inverseScale: half)
 	}
 
 	/// The value at which the CDF equals `p`: 2·P⁻¹(p, ν/2).
 	@inlinable
 	public func quantile(_ p: T) -> T {
+		return quantileResult(p).saturated
+	}
+
+	/// The quantile with the range of `T` made explicit: ``QuantileResult/overflow(sign:)`` where the true value is beyond
+	/// the range, ``QuantileResult/underflow`` where it is positive and rounds to zero, a value otherwise.
+	/// See ``ContinuousDistribution/quantileResult(_:)``.
+	@inlinable
+	public func quantileResult(_ p: T) -> QuantileResult<T> {
+		return QuantileResult.classify(unsaturatedQuantile(p), p: p, lowerBound: T.zero)
+	}
+
+	/// The quantile as computed, before an underflow is raised from zero to the smallest positive number.
+	@usableFromInline
+	internal func unsaturatedQuantile(_ p: T) -> T {
 		guard !p.isNaN else { return T.nan } // NaN in, NaN out — no probability, so no value. ``ContinuousDistribution/quantile(_:)``
+		// The two ends of the support are answered here: the root-finder is defined on the open interval and refuses them with a
+		// throw, which `totalizedResult` turns into `nan`. A `p` outside [0, 1] still reaches it and still answers `nan`.
+		if p.isZero { return 0 }
+		if p.isEqual(to: 1) { return T.infinity }
 		let shape: T = degreesOfFreedom / 2
 		return totalizedResult {
 			try scaledInverseGammaQuantile(p: p, shape: shape, scale: T(2))

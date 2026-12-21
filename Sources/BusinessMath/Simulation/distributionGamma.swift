@@ -335,6 +335,8 @@ extension DistributionGamma: ContinuousDistribution {
 		}
 		// Subtracted left to right, as the `Double` version always was, so a `Double`
 		// gamma returns the same bits it did before the type was generic.
+		let scaledX: T = x / theta
+		if let large = logGammaDensityLargeShape(shape: shape, scaled: scaledX, argument: x) { return T.exp(large) }
 		let logX: T = T.log(x)
 		let powerTerm: T = (shape - 1) * logX
 		let afterRate: T = powerTerm - x / theta
@@ -360,8 +362,24 @@ extension DistributionGamma: ContinuousDistribution {
 	/// held to a relative rather than absolute tolerance in the conformance battery.
 	@_specialize(exported: true, where T == Double)
 	public func quantile(_ p: T) -> T {
+		return quantileResult(p).saturated
+	}
+
+	/// The quantile with the range of `T` made explicit: ``QuantileResult/overflow(sign:)`` where the true value is beyond
+	/// the range, ``QuantileResult/underflow`` where it is positive and rounds to zero, a value otherwise.
+	/// See ``ContinuousDistribution/quantileResult(_:)``.
+	public func quantileResult(_ p: T) -> QuantileResult<T> {
+		return QuantileResult.classify(unsaturatedQuantile(p), p: p, lowerBound: T.zero)
+	}
+
+	/// The quantile as computed, before an underflow is raised from zero to the smallest positive number.
+	internal func unsaturatedQuantile(_ p: T) -> T {
 		guard !p.isNaN else { return T.nan } // NaN in, NaN out — no probability, so no value. ``ContinuousDistribution/quantile(_:)``
 		guard rate > 0 else { return T.nan }
+		// The two ends of the support are answered here: the root-finder is defined on the open interval and refuses them with a
+		// throw, which `totalizedResult` turns into `nan`. A `p` outside [0, 1] still reaches it and still answers `nan`.
+		if p.isZero { return 0 }
+		if p.isEqual(to: 1) { return T.infinity }
 		return totalizedResult { try gammaQuantile(p: p, shape: shape, scale: scale) }
 	}
 

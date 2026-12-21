@@ -175,8 +175,17 @@ extension DistributionLogNormal: ContinuousDistribution {
 		guard x.isFinite else { return 0 }
 		guard logStdDev > 0 else { return T.nan }
 		guard x > 0 else { return 0 }
-		let z = (T.log(x) - logMean) / logStdDev
-		return T.exp(-z * z / 2) / (x * logStdDev * (2 * T.pi).squareRoot())
+		let logX: T = T.log(x)
+		let z = (logX - logMean) / logStdDev
+		let denominator: T = x * logStdDev * (2 * T.pi).squareRoot()
+		// A denominator below the smallest normal number is a rounded product (zero at x of one unit), and the numerator
+		// underflows with it: `0 / 0 = nan` where the density is zero. The quotient is formed in logarithms there.
+		guard denominator < T.leastNormalMagnitude else { return T.exp(-z * z / 2) / denominator }
+		let norming: T = (2 * T.pi).squareRoot()
+		let logDenominator: T = logX + T.log(logStdDev) + T.log(norming)
+		let exponent: T = -z * z / 2
+		let logDensity: T = exponent - logDenominator
+		return T.exp(logDensity)
 	}
 
 	/// P(X ≤ x) for this log-normal.

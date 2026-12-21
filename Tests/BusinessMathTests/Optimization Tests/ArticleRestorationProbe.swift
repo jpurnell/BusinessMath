@@ -36,9 +36,10 @@
 import Foundation
 import Testing
 import Numerics
+import TestSupport
 @testable import BusinessMath
 
-@Suite("Article Restoration Probe", .serialized, .timeLimit(.minutes(3)))
+@Suite("Article Restoration Probe", .serialized, .timeLimit(testHangGuard))
 struct ArticleRestorationProbe {
 
 	static func time<T>(_ label: String, _ body: () throws -> T) rethrows -> T {
