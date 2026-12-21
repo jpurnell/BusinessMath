@@ -1671,3 +1671,29 @@ The oracle for the families new to the sweep (normal through geometric) is textb
 **Measured** (`decimal-sweep` release build, same draws, before and after): `incompleteBeta` 29.95 and `incompleteGamma` 30.34 digits, rows identical (the forward functions are untouched). `inverseGamma` all regions 30.46 to 30.39 digits (lower tail 31.74 to 31.83); Gamma quantile family row 30.91 to 30.70, ChiSquared 30.66 to 30.52, Beta 30.37 to 30.33; 0 failed cases, anomalies 23 before and after (the family sweep's pre-existing set). The rows that moved are the roots below 1e-33, whose estimate carries the absolute error of `log x` (1e-34 times the logarithm, so about 1e-31 relative at 1e-522) where the old iteration carried the forward function's noise instead; both are near 1e-31, and the changes run both ways (the Beta small-shape region's worst error fell from 1375 to 878 ulps while its worst relative error went from 4.31e-31 to 4.72e-31 at a different case).
 
 **Tests.** `TinyNormalRootTests` (`Fixtures/tinyNormalRoots.json`, `generate_tiny_normal_roots.py`): Gamma, ChiSquared and Beta at roots 1e-300, 1e-3000, 1e-6000 and at p = 1e-600, 1e-6000, 1e-6176; 25 digits asserted, the suite hang guard bounds the clock (1.9 s measured; no wall-clock assertion, which the gate rejects). `quantileRange.json` has decimal in-range cases at 1e-3000 and 1e-6000 beside the subnormal decades, and `BoundedSupportPropertyTests` uses `leastNonzeroMagnitude` for the decimal tiny probabilities.
+
+#### Fixes of 2026-12-21 (Student t, F, large-shape families), branch `agent/t-f-accuracy`
+
+**Cause of the 8e-12 (measured in Python at `Double`, then in the suite).** Not only the rounded argument. At `a` = 5e5, `x` = 1 - 4e-6 the continued fraction's coefficients differ from the recurrence's fixed point by `1/a`, so one rounding in one coefficient moves the value by `a ε`: the forward and the backward evaluation each lose 2.8e-11 against the exact fraction at the same rounded `x`, and rounding only the coefficients (exact recurrence) loses 5e-12. Passing `x` and `1 - x` separately, which was done, cannot reach it.
+
+**Fix.** `DoubleWord` / `DoubleWordArithmetic` (Knuth `TwoSum`, Dekker `TwoProduct`; the splitter `radix^ceil(p/2) + 1` is derived from `ulpOfOne`, valid for `Double` and the 34-digit decimal). Above `twoWordShapeFloor()` = (1/eps)^0.075 (15, about 320) the incomplete beta carries its argument and complement as words, evaluates the Lentz recurrence in words (stopping at eps/1024), and forms the prefactor from Loader's density with the deviance means `n x` as exact products and the deviance series taken to `|a - x| < (a + x)/2`. Below the floor the old code runs, bit for bit. `tCDF`, `fCDF`, `nonCentralFCDF`, `Pert`, `DistributionBetaGeneralised` (so `BetaSubjective`) and `Kumaraswamy` form their `x` and `1 - x` (or `ln u`) from exact differences and one quotient.
+
+**Decimal F pdf.** `logFisherDensityExact` and `logBetaDensityExact` use Loader's form from `a - 1` of 3 in a wide type (`stirlingRemainderShifted`: `stirlerr(z) = stirlerr(z + k) + sum g`, `g(w) = atanh(u)/u - 1`, `u = 1/(2w + 1)`, to 40, then 13 Bernoulli terms, 2e-39).
+
+Measured by the fixtures (largeShapeBeta, largeShapeQuantiles, largeShapeFamilies), worst relative error before to after:
+
+| Row | Before | After |
+|---|---|---|
+| Student t cdf df 1e6 (`Double`) | 8.0e-12 | 1.6e-15 |
+| Student t cdf df 1e5 / 1e4 (`Double`) | 2.1e-12 / 2.2e-13 | 8e-16 / 2.6e-15 |
+| Student t cdf df 1e5 (decimal) | 4.5e-30 | 5.7e-33 |
+| F cdf (1e6, 1e5) / (1e5, 5e4) (`Double`) | 5.1e-13 / 1.7e-13 | 4.9e-15 / 1.8e-14 |
+| Student t quantile df 1e6 / 1e5 (`Double`) | 3.6e-12 / 4.2e-13 | 1.7e-15 / 1.4e-15 |
+| Beta cdf a = 5e4 (`Double`) | 2.5e-13 | 1.3e-14 |
+| F pdf (1000, 2000) / (1e6, 1e6) (decimal) | 1.1e-29 / 4.8e-27 | 3.7e-33 / 1.8e-32 |
+| non-central F (1e5, 5e4, 500) (`Double` / decimal) | 1.2e-10 / 4.4e-28 | 5.8e-14 / 3e-31 |
+| Pert lambda 1e6 (`Double`) | 4.5e-13 | 7.6e-15 |
+
+Family sweep (seed 20261212, the six families; digits before to after): decimal Student t cdf 28.37 to 29.95, F pdf 27.51 to 30.86, F cdf 29.29 to 31.1, Pert pdf 30.52 to 31.25, quantile rows no change or up; `Double` Student t cdf 10.74 to 12.54, quantile 11.4 to 13.16, F pdf 12.5 to 13.26, F cdf 12.5 to 13.67, Pert cdf 12.83 to 13.57, Kumaraswamy cdf 14.13 to 13.99 (inside the 0.5-digit allowance). No row lost more than 0.5 digit. Non-central F (10.76 `Double`, 28.72 decimal), `BetaSubjective` and Kumaraswamy pdf are unchanged in the sweep: its draws reach the large-shape region only rarely.
+
+**Not fixed, measured.** The `Double` deep tails stay at `|ln I| eps` (the `exp` of a sum of order 30 to 55; 1e-14 at eight deviations). `BetaSubjective` 6e-13 (`Double`) and 3e-31 (decimal) is the rounding of its own shapes. The generalised beta and Pearson VI cdfs take an argument their callers already rounded (2e-13). Student t cdf at 320 to 1200 half-shape in decimal is 1.7e-30: the prefactor's `lnGamma` sum at `b` = 1/2 has no density form. Decimal F pdf is 31.7 to 32.5 digits at four deviations, not 33: the same `exp`-of-a-sum floor.

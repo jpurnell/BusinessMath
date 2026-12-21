@@ -38,7 +38,7 @@ func affinePositionWords<T: Real>(x: T, min: T, max: T) -> (upper: DoubleWord<T>
 func affineBetaDistribution<T: Real>(alpha: T, beta: T, x: T, min: T, max: T) -> T? {
 	guard Swift.max(alpha, beta) > twoWordShapeFloor() else { return nil }
 	guard let words = affinePositionWords(x: x, min: min, max: max) else { return nil }
-	return try? regularizedIncompleteBeta(upper: words.upper, lower: words.lower, a: alpha, b: beta)
+	return totalizedResult { try regularizedIncompleteBeta(upper: words.upper, lower: words.lower, a: alpha, b: beta) }
 }
 
 /// The density of a beta on `[min, max]` at `x`, `u^(a-1) (1-u)^(b-1) / (B(a, b) (max - min))`, from the position held as two words;
