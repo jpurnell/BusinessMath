@@ -17,6 +17,22 @@ func matrixTolerance<T: Real>(_ type: T.Type) -> T {
 	T.ulpOfOne * T(524_288)
 }
 
+/// The smallest pivot a Cholesky factorisation accepts: ``matrixTolerance(_:)`` times the largest
+/// diagonal entry of the matrix being factored.
+///
+/// A pivot is a Schur complement, a quantity in the units of the diagonal, so what makes it
+/// "numerically zero" is its size against the diagonal, not its size in absolute terms. A fixed
+/// `1e-10` accepted a pivot of `1e-300` in ``DenseMatrix/cholesky()`` (no floor at all) and refused a
+/// covariance matrix in units of `1e-12` in ``choleskyDecomposition(_:)`` (every pivot under the
+/// floor). For a correlation matrix the largest diagonal entry is one, so this is the old floor
+/// bit for bit there. A non-positive or NaN largest diagonal gives a NaN floor, which no pivot
+/// exceeds, so the factorisation refuses it.
+@usableFromInline
+func choleskyPivotFloor<T: Real>(largestDiagonal: T) -> T {
+	guard largestDiagonal > T.zero else { return T.nan }
+	return matrixTolerance(T.self) * largestDiagonal
+}
+
 /// Validates whether a matrix is a valid correlation matrix.
 ///
 /// A valid correlation matrix must satisfy several properties:
@@ -176,7 +192,9 @@ public enum MatrixError: Error, Equatable {
 ///
 /// - Parameter matrix: A symmetric positive definite matrix
 /// - Returns: The lower triangular Cholesky factor L
-/// - Throws: `MatrixError.notPositiveDefinite` if the matrix is not positive definite
+/// - Throws: `MatrixError.notPositiveDefinite` if the matrix is not positive definite, or is
+///   numerically singular (a pivot under about `1.2e-10` for `Double` times the largest diagonal entry, which is
+///   the same floor `DenseMatrix.cholesky()` uses)
 public func choleskyDecomposition<T: Real>(_ matrix: [[T]]) throws -> [[T]] {
 	guard !matrix.isEmpty else {
 		throw MatrixError.invalidDimensions(expected: "Non-empty matrix", actual: "Empty matrix")
@@ -190,7 +208,11 @@ public func choleskyDecomposition<T: Real>(_ matrix: [[T]]) throws -> [[T]] {
 	}
 
 	// Initialize result matrix with zeros
-	let pivotFloor: T = matrixTolerance(T.self)
+	var largestDiagonal: T = matrix[0][0]
+	for i in 1..<n where matrix[i][i] > largestDiagonal || matrix[i][i].isNaN {
+		largestDiagonal = matrix[i][i]
+	}
+	let pivotFloor: T = choleskyPivotFloor(largestDiagonal: largestDiagonal)
 	var L = Array(repeating: Array(repeating: T(0), count: n), count: n)
 
 	// Perform Cholesky decomposition

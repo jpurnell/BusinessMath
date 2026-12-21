@@ -128,10 +128,11 @@ import Glibc
 		// Test with small scale value
 		let scale = 0.5
 		let distribution = DistributionRayleigh(scale: scale)
+		var generator = SplitMix64(seed: 0x7A11_0005)
 
 		var samples: [Double] = []
 		for _ in 0..<500 {
-			let sample = distribution.next()
+			let sample = distribution.next(using: &generator)
 			samples.append(sample)
 			#expect(sample >= 0.0)
 		}

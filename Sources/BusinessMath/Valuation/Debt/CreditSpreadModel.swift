@@ -152,7 +152,10 @@ public struct CreditSpreadModel<T: Real> where T: Sendable {
     ///   - defaultProbability: Annual probability of default (0 to 1)
     ///   - recoveryRate: Expected recovery as fraction of face value (0 to 1)
     ///   - maturity: Time to maturity in years
-    /// - Returns: Credit spread as decimal (e.g., 0.015 = 150 basis points)
+    /// - Returns: Credit spread as decimal (e.g., 0.015 = 150 basis points). `+infinity` when
+    ///   the expected loss over the horizon (`defaultProbability × LGD × maturity`) is exactly
+    ///   100%, and NaN when it exceeds 100% or an input is NaN: the formula has no real value
+    ///   there, and no finite spread is reported in its place.
     ///
     /// ## Example
     ///
@@ -192,11 +195,17 @@ public struct CreditSpreadModel<T: Real> where T: Sendable {
         // Use exact formula for accuracy
         let argument = T(1) - expectedLoss * maturity
 
-        // Ensure argument is positive
-        let minArg = T(1) / T(10000)  // 0.0001
-        let safeArg = argument > minArg ? argument : minArg
+        // The logarithm has no real value at or below zero, and the argument is NaN for a NaN
+        // input. This used to floor the argument at 0.0001, which answered `-ln(0.0001) / T`
+        // (9.2 / T) for every expected loss of 99.99% or more, and for a NaN: a plausible
+        // spread for a formula that has left its domain. Total loss is an infinite spread;
+        // more than total loss, or no number, has none.
+        guard !argument.isNaN else { return T.nan }
+        guard argument > T.zero else {
+            return argument == T.zero ? T.infinity : T.nan
+        }
 
-        let spread = -T.log(safeArg) / maturity
+        let spread = -T.log(argument) / maturity
 
         return spread
     }
@@ -299,7 +308,12 @@ public struct CreditSpreadModel<T: Real> where T: Sendable {
 ///
 /// ## Important Notes
 ///
-/// - Extrapolation beyond the longest maturity uses flat forward spreads
+/// - **Maturity is in years from the start of the curve's first period**, and a quote sits at
+///   the **end** of its period: annual 2025, 2026, 2027 are nodes at 1, 2 and 3 years, and
+///   `Period.year(1)`, `.year(3)`, `.year(5)`, `.year(10)` are nodes at 1, 3, 5 and 10 years
+/// - Between nodes the spread is interpolated linearly; before the first node and beyond the
+///   last it is flat at the nearest quote (stated, not a silent fallback); a negative or NaN
+///   maturity has no spread and returns NaN
 /// - Recovery rate is assumed constant across maturities
 /// - Hazard rates are derived assuming continuous-time default process
 /// - Cumulative default probabilities account for survival up to maturity
@@ -331,19 +345,23 @@ public struct CreditCurve<T: Real> where T: Sendable {
     /// Interpolate credit spread for any maturity
     ///
     /// Uses linear interpolation between observed spreads.
-    /// For maturities beyond the curve, uses flat extrapolation.
+    /// Before the first node and beyond the last the spread is flat at the nearest quote.
     ///
-    /// - Parameter maturity: Time to maturity in years
-    /// - Returns: Interpolated credit spread
+    /// - Parameter maturity: Time to maturity in years, measured from the start of the curve's
+    ///   first period. A quote sits at the end of its period, so annual 2025, 2026, 2027 are
+    ///   nodes at 1, 2 and 3 years.
+    /// - Returns: Interpolated credit spread; NaN for an empty curve, a negative maturity or a
+    ///   NaN maturity.
     ///
     /// ## Example
     ///
     /// ```swift
-    /// let spreads = TimeSeries(periods: Period.documentationQuarters, values: [0.012, 0.018, 0.024, 0.030])
+    /// let spreads = TimeSeries(periods: [.year(2025), .year(2026), .year(2027), .year(2028)],
+    ///                          values: [0.012, 0.018, 0.024, 0.030])
     /// let curve = CreditCurve(spreads: spreads, recoveryRate: 0.40)
     ///
-    /// let spread3y = curve.spread(maturity: 3.0)   // Exact point
-    /// let spread4y = curve.spread(maturity: 4.0)   // Interpolated
+    /// let spread3y = curve.spread(maturity: 3.0)   // Exact node: 0.024
+    /// let spread35 = curve.spread(maturity: 3.5)   // Interpolated: 0.027
     /// ```
     public func spread(maturity: T) -> T {
         let values = spreads.valuesArray
@@ -360,11 +378,13 @@ public struct CreditCurve<T: Real> where T: Sendable {
         guard !maturity.isNaN else { return T.nan }
         if values.count == 1 { return values[0] }
 
-        // Convert periods to years for interpolation
+        // A negative maturity is before the curve's start, not a point on it.
+        guard maturity >= T.zero else { return T.nan }
+
+        // Node positions in years from the start of the curve's first period.
         var maturities: [T] = []
         for period in periods {
-            let years = periodToYears(period)
-            maturities.append(years)
+            maturities.append(years(from: periods[0], to: period))
         }
 
         // Find interpolation interval
@@ -410,7 +430,8 @@ public struct CreditCurve<T: Real> where T: Sendable {
     /// ## Example
     ///
     /// ```swift
-    /// let spreads = TimeSeries(periods: Period.documentationQuarters, values: [0.012, 0.018, 0.024, 0.030])
+    /// let spreads = TimeSeries(periods: [.year(2025), .year(2026), .year(2027), .year(2028)],
+    ///                          values: [0.012, 0.018, 0.024, 0.030])
     /// let curve = CreditCurve(spreads: spreads, recoveryRate: 0.40)
     ///
     /// let cdp5y = curve.cumulativeDefaultProbability(maturity: 5.0)
@@ -433,7 +454,9 @@ public struct CreditCurve<T: Real> where T: Sendable {
     /// ```
     ///
     /// - Parameter maturity: Time point for hazard rate
-    /// - Returns: Hazard rate (annualized intensity)
+    /// - Returns: Hazard rate (annualized intensity), `spread / (1 - recoveryRate)`; NaN when
+    ///   the recovery rate is 100% or more (or NaN), where no loss is given default and a spread
+    ///   cannot be turned into an intensity.
     ///
     /// ## Interpretation
     ///
@@ -445,7 +468,8 @@ public struct CreditCurve<T: Real> where T: Sendable {
     /// ## Example
     ///
     /// ```swift
-    /// let spreads = TimeSeries(periods: Period.documentationQuarters, values: [0.012, 0.018, 0.024, 0.030])
+    /// let spreads = TimeSeries(periods: [.year(2025), .year(2026), .year(2027), .year(2028)],
+    ///                          values: [0.012, 0.018, 0.024, 0.030])
     /// let curve = CreditCurve(spreads: spreads, recoveryRate: 0.40)
     ///
     /// let hazard = curve.hazardRate(maturity: 5.0)
@@ -457,68 +481,37 @@ public struct CreditCurve<T: Real> where T: Sendable {
         // Loss Given Default = 1 - Recovery Rate
         let lgd = T(1) - recoveryRate
 
-        // Hazard rate = Spread / LGD
-        let minLGD = T(1) / T(100)  // Minimum LGD to avoid division issues
-        let safeLGD = lgd > minLGD ? lgd : minLGD
+        // Hazard rate = Spread / LGD. With no loss given default (recovery of 100% or more, or
+        // NaN) a spread cannot be inverted into a hazard rate; it used to be divided by a floor
+        // of 0.01, which halved the true hazard at a 99.5% recovery and invented one at 100%.
+        guard lgd > T.zero else { return T.nan }
 
-        return creditSpread / safeLGD
+        return creditSpread / lgd
     }
 
     // MARK: - Helper Methods
 
-    /// Convert Period to years (approximate)
-    private func periodToYears(_ period: Period) -> T {
-        // Use the period's type to estimate years
-        // For more precision, could use date differences
-        switch period.type {
-        case .millisecond, .second, .minute, .hourly, .daily:
-            // Use the date to calculate years from epoch
-            // Break up complex expression to help type checker
-            let regularDays = T(365) * T(24) * T(3600)
-            let quarterDay = T(1) / T(4) * T(24) * T(3600)
-            let secondsPerYear = regularDays + quarterDay
-            let seconds = T(Int(period.date.timeIntervalSince1970))
-            return seconds / secondsPerYear
-        case .monthly:
-            // Extract year and month from date
-            let calendar = gregorianUTC
-            let components = calendar.dateComponents([.year, .month], from: period.date)
-            let yearInt = components.year ?? 0
-            let monthInt = components.month ?? 1
-            let totalMonths = yearInt * 12 + monthInt
-            return T(totalMonths) / T(12)
-        case .quarterly:
-            // Extract year and quarter from date
-            let calendar = gregorianUTC
-            let components = calendar.dateComponents([.year, .month], from: period.date)
-            let yearInt = components.year ?? 0
-            let monthInt = components.month ?? 1
-            let quarter = (monthInt - 1) / 3 + 1
-            let totalQuarters = yearInt * 4 + quarter
-            return T(totalQuarters) / T(4)
-        case .semiannual:
-            // Extract year and half from date
-            let calendar = gregorianUTC
-            let components = calendar.dateComponents([.year, .month], from: period.date)
-            let yearInt = components.year ?? 0
-            let monthInt = components.month ?? 1
-            let half = (monthInt - 1) / 6 + 1
-            let totalHalves = yearInt * 2 + half
-            return T(totalHalves) / T(2)
-        case .annual:
-            // Extract year from date
-            let calendar = gregorianUTC
-            let components = calendar.dateComponents([.year], from: period.date)
-            let yearInt = components.year ?? 0
-            return T(yearInt)
-        case .custom:
-            // An arbitrary range has no ladder position; fall back to the same
-            // epoch-seconds measure used for sub-daily periods.
-            let regularDays = T(365) * T(24) * T(3600)
-            let quarterDay = T(1) / T(4) * T(24) * T(3600)
-            let secondsPerYear = regularDays + quarterDay
-            let seconds = T(Int(period.date.timeIntervalSince1970))
-            return seconds / secondsPerYear
+    /// Years from the start of `origin` to the **end** of `period`: the tenor of the quote the
+    /// period labels.
+    ///
+    /// Monthly, quarterly, semiannual and annual periods are measured in whole calendar months
+    /// (an annual period ends 12 months after it starts), so a node lands exactly on 1, 2, 3
+    /// years rather than on 0.9993 for a 365-day year. Anything else (sub-monthly or custom
+    /// ranges, or a curve that mixes them with the above) is measured in seconds at 365.25
+    /// days a year.
+    ///
+    /// This replaced a calendar position (annual 2025 became 2025.0, a quarter became
+    /// `quarters since year 0` over four), against which any maturity expressed in years was
+    /// below the first node, so every query returned the first spread.
+    private func years(from origin: Period, to period: Period) -> T {
+        let calendarTypes: [PeriodType] = [.monthly, .quarterly, .semiannual, .annual]
+        if calendarTypes.contains(origin.type) && calendarTypes.contains(period.type) {
+            let monthsFromStart = (period.year - origin.year) * 12 + (period.month - origin.month)
+            let months = T(monthsFromStart) + T(Int(period.type.monthsEquivalent ?? 0))
+            return months / T(12)
         }
+        let seconds = period.endDate.timeIntervalSince(origin.startDate)
+        let secondsPerYear = T(365) * T(24) * T(3600) + T(6) * T(3600)
+        return T(Int(seconds)) / secondsPerYear
     }
 }
