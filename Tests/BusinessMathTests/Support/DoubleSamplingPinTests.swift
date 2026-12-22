@@ -93,6 +93,11 @@ import Numerics
 /// place), the second by 2, the fourth by 3 and the sixth by 3. `moment_fit_pin_change.py` measures each against the mpmath quantile at
 /// the stream's uniform: draws 4 and 6 are nearer after (2.02 to 0.98 and 2.89 to 0.11 ulp), draws 1 and 2 farther (3.27 to 4.73 and 0.27 to
 /// 1.73 ulp), all within 5. The decimal family fixture's worst errors fell from 1e-29 to 1.2e-32.
+/// (4) 2026-12-21, when the unbounded member got an analytic Jacobian (it was a forward difference, which the solve for sets next to
+/// the lognormal line could not steer by): this set is unbounded, so the same root is reached on a different path and the draws moved by
+/// 8 units in the last place (the first, `0x...05b8` to `0x...05c0`) and 1 or 2 (the others). `moment_fit_pin_change_line.py`
+/// measures each against the mpmath quantile at the stream's uniform: draws 1, 2 and 4 are nearer after (4.73 to 3.27, 1.73 to 0.27 and
+/// 0.98 to 0.02 ulp), draw 3 farther (0.55 to 1.45), draw 5 level (0.49 to 0.51), draw 6 unchanged.
 ///
 /// **Six `functions` digests moved on purpose** when the tails and the upper bound were computed without a difference near one
 /// (2026-12-10): `Burr12` (cdf as `-expm1(-d log1p(r))`), `MinExtreme` (cdf as `-expm1(-exp z)`), `InverseGaussian`,
@@ -327,7 +332,7 @@ struct DoubleSamplingPinTests {
 	static let fittedRecorded: [String: Pin] = [
 		"Myerson": Pin(first: [0x4002c9cc26eb3592, 0x4021da2e0ac26f0c, 0x400bdcc816aacd58, 0x4026c605a14ca420, 0x40127c51136abc69, 0x3ffb61e1fcaca158], draws: 0x81758f403c5251de, functions: 0x299b00c5a9bd5fe8),
 		"Metalog": Pin(first: [0x3fe75749ca280b75, 0x4004786059a4a326, 0x3ff2d388f159e99e, 0x4007ff28501f49fb, 0x3ff8aa792be3efda, 0x3fd9735592b70031], draws: 0x879466d2a42ef924, functions: 0x211295cc835ed23a),
-		"MomentFit": Pin(first: [0x3fcd1b2e45fa05b8, 0x40105555bc78d674, 0x3ff40d45af768146, 0x4013d7c37051ff93, 0x400040df97b1feb5, 0xbfe27ab804819701], draws: 0xfa37ca9d3bffe9e8, functions: 0xffb59af66a64b81c)
+		"MomentFit": Pin(first: [0x3fcd1b2e45fa05c0, 0x40105555bc78d672, 0x3ff40d45af768144, 0x4013d7c37051ff92, 0x400040df97b1feb4, 0xbfe27ab804819701], draws: 0xb08d04321e5b0987, functions: 0xceb69b5a7175a741)
 	]
 	static let multivariateRecorded: [String: Pin] = [
 		"MVNormal": Pin(first: [0xbfc65df25cda7258, 0xc0051bbc776af289, 0x3ff3414f242bf8a4, 0x4007c5e1269d2488, 0xbff68b60e41ac084, 0x3fe286a2baee318c], draws: 0xd19a4a877bd37247, functions: 0xcbf29ce484222325),
