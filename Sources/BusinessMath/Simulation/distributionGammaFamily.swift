@@ -205,6 +205,20 @@ public struct DistributionPearson5<T: Real & Sendable>: ContinuousDistribution, 
 	///   or above one it is infinite.
 	@inlinable
 	public func quantile(_ p: T) -> T {
+		return quantileResult(p).saturated
+	}
+
+	/// The quantile with the range of `T` made explicit: ``QuantileResult/overflow(sign:)`` where the true value `β / y` is beyond
+	/// the range (a root `y` of the inverse gamma too small to divide by), ``QuantileResult/underflow`` where it is positive and
+	/// rounds to zero (a tiny `β` over a large `y`). See ``ContinuousDistribution/quantileResult(_:)``.
+	@inlinable
+	public func quantileResult(_ p: T) -> QuantileResult<T> {
+		return QuantileResult.classify(unsaturatedQuantile(p), p: p, lowerBound: T.zero)
+	}
+
+	/// The quantile as computed, before an underflow is raised from zero to the smallest positive number.
+	@usableFromInline
+	internal func unsaturatedQuantile(_ p: T) -> T {
 		guard !p.isNaN else { return T.nan } // NaN in, NaN out — no probability, so no value. ``ContinuousDistribution/quantile(_:)``
 		guard p > 0 else { return 0 }
 		guard p < 1 else { return .infinity }

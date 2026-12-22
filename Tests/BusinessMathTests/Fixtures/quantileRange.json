@@ -537,6 +537,470 @@
    "value": null
   },
   {
+   "family": "F",
+   "kind": "underflow",
+   "log10": "-399.607760246",
+   "p": "1e-200",
+   "parameters": {
+    "df1": "1",
+    "df2": "1"
+   },
+   "precision": "double",
+   "value": null
+  },
+  {
+   "family": "F",
+   "kind": "underflow",
+   "log10": "-499.607760246",
+   "p": "1e-250",
+   "parameters": {
+    "df1": "1",
+    "df2": "1"
+   },
+   "precision": "double",
+   "value": null
+  },
+  {
+   "family": "F",
+   "kind": "underflow",
+   "log10": "-599.607760246",
+   "p": "1e-300",
+   "parameters": {
+    "df1": "1",
+    "df2": "1"
+   },
+   "precision": "double",
+   "value": null
+  },
+  {
+   "family": "F",
+   "kind": "underflow",
+   "log10": "-399.698970004",
+   "p": "1e-200",
+   "parameters": {
+    "df1": "1",
+    "df2": "2"
+   },
+   "precision": "double",
+   "value": null
+  },
+  {
+   "family": "F",
+   "kind": "underflow",
+   "log10": "-499.698970004",
+   "p": "1e-250",
+   "parameters": {
+    "df1": "1",
+    "df2": "2"
+   },
+   "precision": "double",
+   "value": null
+  },
+  {
+   "family": "F",
+   "kind": "underflow",
+   "log10": "-599.698970004",
+   "p": "1e-300",
+   "parameters": {
+    "df1": "1",
+    "df2": "2"
+   },
+   "precision": "double",
+   "value": null
+  },
+  {
+   "family": "F",
+   "kind": "underflow",
+   "log10": "-399.772962163",
+   "p": "1e-200",
+   "parameters": {
+    "df1": "1",
+    "df2": "7"
+   },
+   "precision": "double",
+   "value": null
+  },
+  {
+   "family": "F",
+   "kind": "underflow",
+   "log10": "-499.772962163",
+   "p": "1e-250",
+   "parameters": {
+    "df1": "1",
+    "df2": "7"
+   },
+   "precision": "double",
+   "value": null
+  },
+  {
+   "family": "F",
+   "kind": "underflow",
+   "log10": "-599.772962163",
+   "p": "1e-300",
+   "parameters": {
+    "df1": "1",
+    "df2": "7"
+   },
+   "precision": "double",
+   "value": null
+  },
+  {
+   "family": "F",
+   "kind": "value",
+   "log10": "-199.607760246",
+   "p": "1e-100",
+   "parameters": {
+    "df1": "1",
+    "df2": "1"
+   },
+   "precision": "double",
+   "value": "2.467401100272339753364693888922488760992e-200"
+  },
+  {
+   "family": "F",
+   "kind": "value",
+   "log10": "-279.607760246",
+   "p": "1e-140",
+   "parameters": {
+    "df1": "1",
+    "df2": "1"
+   },
+   "precision": "double",
+   "value": "2.467401100272339572053173139044705007056e-280"
+  },
+  {
+   "family": "Pearson5",
+   "kind": "overflowPlus",
+   "log10": "330.247415663",
+   "p": "0.999",
+   "parameters": {
+    "alpha": "0.00909091",
+    "beta": "1"
+   },
+   "precision": "double",
+   "value": null
+  },
+  {
+   "family": "Pearson5",
+   "kind": "overflowPlus",
+   "log10": "600.248899949",
+   "p": "0.999",
+   "parameters": {
+    "alpha": "0.005",
+    "beta": "1"
+   },
+   "precision": "double",
+   "value": null
+  },
+  {
+   "family": "Pearson5",
+   "kind": "overflowPlus",
+   "log10": "1000.24961156",
+   "p": "0.999",
+   "parameters": {
+    "alpha": "0.003",
+    "beta": "1"
+   },
+   "precision": "double",
+   "value": null
+  },
+  {
+   "family": "Pearson5",
+   "kind": "value",
+   "log10": "150.243606401",
+   "p": "0.999",
+   "parameters": {
+    "alpha": "0.02",
+    "beta": "1"
+   },
+   "precision": "double",
+   "value": "1.752291686681338207454519260201034365769e+150"
+  },
+  {
+   "family": "Pearson5",
+   "kind": "value",
+   "log10": "285.247368305",
+   "p": "0.999",
+   "parameters": {
+    "alpha": "0.0105263",
+    "beta": "1"
+   },
+   "precision": "double",
+   "value": "1.767536149427066635800338524288200205232e+285"
+  },
+  {
+   "family": "Pearson5",
+   "kind": "overflowPlus",
+   "log10": "309.999999964",
+   "p": "0.9999999999",
+   "parameters": {
+    "alpha": "1",
+    "beta": "1e300"
+   },
+   "precision": "double",
+   "value": null
+  },
+  {
+   "family": "Pearson5",
+   "kind": "value",
+   "log10": "306.999999964",
+   "p": "0.9999999999",
+   "parameters": {
+    "alpha": "1",
+    "beta": "1e297"
+   },
+   "precision": "double",
+   "value": "9.999999172096358645300197809372964536002e+306"
+  },
+  {
+   "family": "Pearson5",
+   "kind": "underflow",
+   "log10": "-324.844522291",
+   "p": "1e-300",
+   "parameters": {
+    "alpha": "1",
+    "beta": "1e-322"
+   },
+   "precision": "double",
+   "value": null
+  },
+  {
+   "family": "Pearson5",
+   "kind": "value",
+   "log10": "-301.362215689",
+   "p": "1e-10",
+   "parameters": {
+    "alpha": "1",
+    "beta": "1e-300"
+   },
+   "precision": "double",
+   "value": "4.342944819032518392213080806084008418531e-302"
+  },
+  {
+   "family": "Dagum",
+   "kind": "underflow",
+   "log10": "-329.999967",
+   "p": "0.001",
+   "parameters": {
+    "location": "0",
+    "scale": "1",
+    "shape1": "1",
+    "shape2": "0.00909091"
+   },
+   "precision": "double",
+   "value": null
+  },
+  {
+   "family": "Dagum",
+   "kind": "underflow",
+   "log10": "-329.95217071",
+   "p": "0.001",
+   "parameters": {
+    "location": "0",
+    "scale": "1",
+    "shape1": "0.00909091",
+    "shape2": "1"
+   },
+   "precision": "double",
+   "value": null
+  },
+  {
+   "family": "Dagum",
+   "kind": "underflow",
+   "log10": "-600.0",
+   "p": "0.001",
+   "parameters": {
+    "location": "0",
+    "scale": "1",
+    "shape1": "1",
+    "shape2": "0.005"
+   },
+   "precision": "double",
+   "value": null
+  },
+  {
+   "family": "Dagum",
+   "kind": "underflow",
+   "log10": "-599.913097645",
+   "p": "0.001",
+   "parameters": {
+    "location": "0",
+    "scale": "1",
+    "shape1": "0.005",
+    "shape2": "1"
+   },
+   "precision": "double",
+   "value": null
+  },
+  {
+   "family": "Dagum",
+   "kind": "underflow",
+   "log10": "-1000.0",
+   "p": "0.001",
+   "parameters": {
+    "location": "0",
+    "scale": "1",
+    "shape1": "1",
+    "shape2": "0.003"
+   },
+   "precision": "double",
+   "value": null
+  },
+  {
+   "family": "Dagum",
+   "kind": "underflow",
+   "log10": "-999.855162742",
+   "p": "0.001",
+   "parameters": {
+    "location": "0",
+    "scale": "1",
+    "shape1": "0.003",
+    "shape2": "1"
+   },
+   "precision": "double",
+   "value": null
+  },
+  {
+   "family": "Dagum",
+   "kind": "value",
+   "log10": "-150.0",
+   "p": "0.001",
+   "parameters": {
+    "location": "0",
+    "scale": "1",
+    "shape1": "1",
+    "shape2": "0.02"
+   },
+   "precision": "double",
+   "value": "1.000000000000008230661234837936914072825e-150"
+  },
+  {
+   "family": "Dagum",
+   "kind": "value",
+   "log10": "-149.978274411",
+   "p": "0.001",
+   "parameters": {
+    "location": "0",
+    "scale": "1",
+    "shape1": "0.02",
+    "shape2": "1"
+   },
+   "precision": "double",
+   "value": "1.051297396016741908396793281216002516703e-150"
+  },
+  {
+   "family": "Dagum",
+   "kind": "value",
+   "log10": "-285.000427501",
+   "p": "0.001",
+   "parameters": {
+    "location": "0",
+    "scale": "1",
+    "shape1": "1",
+    "shape2": "0.0105263"
+   },
+   "precision": "double",
+   "value": "9.990161277162827981268088050475569573148e-286"
+  },
+  {
+   "family": "Dagum",
+   "kind": "value",
+   "log10": "-284.95914882",
+   "p": "0.001",
+   "parameters": {
+    "location": "0",
+    "scale": "1",
+    "shape1": "0.0105263",
+    "shape2": "1"
+   },
+   "precision": "double",
+   "value": "1.098629306349851964219444711560220589128e-285"
+  },
+  {
+   "family": "Dagum",
+   "kind": "overflowPlus",
+   "log10": "1000.00053387",
+   "p": "0.75",
+   "parameters": {
+    "location": "0",
+    "scale": "1",
+    "shape1": "0.000477121",
+    "shape2": "1"
+   },
+   "precision": "double",
+   "value": null
+  },
+  {
+   "family": "Dagum",
+   "kind": "value",
+   "log10": "284.999943086",
+   "p": "0.75",
+   "parameters": {
+    "location": "0",
+    "scale": "1",
+    "shape1": "0.00167411",
+    "shape2": "1"
+   },
+   "precision": "double",
+   "value": "9.998689592022207764847920804033570161709e+284"
+  },
+  {
+   "family": "Dagum",
+   "kind": "value",
+   "log10": "298.004364805",
+   "p": "0.01",
+   "parameters": {
+    "location": "0",
+    "scale": "1e300",
+    "shape1": "1",
+    "shape2": "1"
+   },
+   "precision": "double",
+   "value": "1.010101010101010175284557049662342900227e+298"
+  },
+  {
+   "family": "Dagum",
+   "kind": "value",
+   "log10": "290.0",
+   "p": "0.0000000001",
+   "parameters": {
+    "location": "0",
+    "scale": "1e300",
+    "shape1": "1",
+    "shape2": "1"
+   },
+   "precision": "double",
+   "value": "1.000000000100000088946957583240079230972e+290"
+  },
+  {
+   "family": "Dagum",
+   "kind": "value",
+   "log10": "301.995635195",
+   "p": "0.99",
+   "parameters": {
+    "location": "0",
+    "scale": "1e300",
+    "shape1": "1",
+    "shape2": "1"
+   },
+   "precision": "double",
+   "value": "9.899999999999991638012929525278859346223e+301"
+  },
+  {
+   "family": "Dagum",
+   "kind": "overflowPlus",
+   "log10": "309.999999964",
+   "p": "0.9999999999",
+   "parameters": {
+    "location": "0",
+    "scale": "1e300",
+    "shape1": "1",
+    "shape2": "1"
+   },
+   "precision": "double",
+   "value": null
+  },
+  {
    "family": "Gamma",
    "kind": "underflow",
    "log10": "-6300.25681153",
@@ -1192,6 +1656,550 @@
    "parameters": {
     "boundedness": "boundedBelow0",
     "coefficients": "15000,1"
+   },
+   "precision": "decimal",
+   "value": null
+  },
+  {
+   "family": "F",
+   "kind": "underflow",
+   "log10": "-7999.60776025",
+   "p": "1e-4000",
+   "parameters": {
+    "df1": "1",
+    "df2": "1"
+   },
+   "precision": "decimal",
+   "value": null
+  },
+  {
+   "family": "F",
+   "kind": "underflow",
+   "log10": "-8999.60776025",
+   "p": "1e-4500",
+   "parameters": {
+    "df1": "1",
+    "df2": "1"
+   },
+   "precision": "decimal",
+   "value": null
+  },
+  {
+   "family": "F",
+   "kind": "underflow",
+   "log10": "-9999.60776025",
+   "p": "1e-5000",
+   "parameters": {
+    "df1": "1",
+    "df2": "1"
+   },
+   "precision": "decimal",
+   "value": null
+  },
+  {
+   "family": "F",
+   "kind": "underflow",
+   "log10": "-7999.69897",
+   "p": "1e-4000",
+   "parameters": {
+    "df1": "1",
+    "df2": "2"
+   },
+   "precision": "decimal",
+   "value": null
+  },
+  {
+   "family": "F",
+   "kind": "underflow",
+   "log10": "-8999.69897",
+   "p": "1e-4500",
+   "parameters": {
+    "df1": "1",
+    "df2": "2"
+   },
+   "precision": "decimal",
+   "value": null
+  },
+  {
+   "family": "F",
+   "kind": "underflow",
+   "log10": "-9999.69897",
+   "p": "1e-5000",
+   "parameters": {
+    "df1": "1",
+    "df2": "2"
+   },
+   "precision": "decimal",
+   "value": null
+  },
+  {
+   "family": "F",
+   "kind": "underflow",
+   "log10": "-7999.77296216",
+   "p": "1e-4000",
+   "parameters": {
+    "df1": "1",
+    "df2": "7"
+   },
+   "precision": "decimal",
+   "value": null
+  },
+  {
+   "family": "F",
+   "kind": "underflow",
+   "log10": "-8999.77296216",
+   "p": "1e-4500",
+   "parameters": {
+    "df1": "1",
+    "df2": "7"
+   },
+   "precision": "decimal",
+   "value": null
+  },
+  {
+   "family": "F",
+   "kind": "underflow",
+   "log10": "-9999.77296216",
+   "p": "1e-5000",
+   "parameters": {
+    "df1": "1",
+    "df2": "7"
+   },
+   "precision": "decimal",
+   "value": null
+  },
+  {
+   "family": "F",
+   "kind": "value",
+   "log10": "-2999.60776025",
+   "p": "1e-1500",
+   "parameters": {
+    "df1": "1",
+    "df2": "1"
+   },
+   "precision": "decimal",
+   "value": "2.467401100272339654708622749969037783828e-3000"
+  },
+  {
+   "family": "F",
+   "kind": "value",
+   "log10": "-5999.60776025",
+   "p": "1e-3000",
+   "parameters": {
+    "df1": "1",
+    "df2": "1"
+   },
+   "precision": "decimal",
+   "value": "2.467401100272339654708622749969037783828e-6000"
+  },
+  {
+   "family": "Pearson5",
+   "kind": "overflowPlus",
+   "log10": "6300.25681153",
+   "p": "0.999",
+   "parameters": {
+    "alpha": "0.00047619",
+    "beta": "1"
+   },
+   "precision": "decimal",
+   "value": null
+  },
+  {
+   "family": "Pearson5",
+   "kind": "overflowPlus",
+   "log10": "9000.25956254",
+   "p": "0.999",
+   "parameters": {
+    "alpha": "0.000333333",
+    "beta": "1"
+   },
+   "precision": "decimal",
+   "value": null
+  },
+  {
+   "family": "Pearson5",
+   "kind": "overflowPlus",
+   "log10": "20000.250628",
+   "p": "0.999",
+   "parameters": {
+    "alpha": "0.00015",
+    "beta": "1"
+   },
+   "precision": "decimal",
+   "value": null
+  },
+  {
+   "family": "Pearson5",
+   "kind": "value",
+   "log10": "3000.25032456",
+   "p": "0.999",
+   "parameters": {
+    "alpha": "0.001",
+    "beta": "1"
+   },
+   "precision": "decimal",
+   "value": "1.779608859464562591445833525881443170927e+3000"
+  },
+  {
+   "family": "Pearson5",
+   "kind": "value",
+   "log10": "6000.25050303",
+   "p": "0.999",
+   "parameters": {
+    "alpha": "0.0005",
+    "beta": "1"
+   },
+   "precision": "decimal",
+   "value": "1.780340310175836712378906034726978856745e+6000"
+  },
+  {
+   "family": "Pearson5",
+   "kind": "overflowPlus",
+   "log10": "6150.24896988",
+   "p": "0.999",
+   "parameters": {
+    "alpha": "0.000487805",
+    "beta": "1"
+   },
+   "precision": "decimal",
+   "value": null
+  },
+  {
+   "family": "Pearson5",
+   "kind": "overflowPlus",
+   "log10": "6160.2503434",
+   "p": "0.999",
+   "parameters": {
+    "alpha": "0.000487013",
+    "beta": "1"
+   },
+   "precision": "decimal",
+   "value": null
+  },
+  {
+   "family": "Pearson5",
+   "kind": "overflowPlus",
+   "log10": "6150.0",
+   "p": "0.9999999999",
+   "parameters": {
+    "alpha": "1",
+    "beta": "1e6140"
+   },
+   "precision": "decimal",
+   "value": null
+  },
+  {
+   "family": "Pearson5",
+   "kind": "value",
+   "log10": "6140.0",
+   "p": "0.9999999999",
+   "parameters": {
+    "alpha": "1",
+    "beta": "1e6130"
+   },
+   "precision": "decimal",
+   "value": "9.99999999949999999999166666666625e+6139"
+  },
+  {
+   "family": "Pearson5",
+   "kind": "underflow",
+   "log10": "-6177.83933694",
+   "p": "1e-300",
+   "parameters": {
+    "alpha": "1",
+    "beta": "1e-6175"
+   },
+   "precision": "decimal",
+   "value": null
+  },
+  {
+   "family": "Pearson5",
+   "kind": "value",
+   "log10": "-6141.36221569",
+   "p": "1e-10",
+   "parameters": {
+    "alpha": "1",
+    "beta": "1e-6140"
+   },
+   "precision": "decimal",
+   "value": "4.342944819032518276511289189166050822944e-6142"
+  },
+  {
+   "family": "Dagum",
+   "kind": "underflow",
+   "log10": "-6300.00630001",
+   "p": "0.001",
+   "parameters": {
+    "location": "0",
+    "scale": "1",
+    "shape1": "1",
+    "shape2": "0.00047619"
+   },
+   "precision": "decimal",
+   "value": null
+  },
+  {
+   "family": "Dagum",
+   "kind": "underflow",
+   "log10": "-6299.09382437",
+   "p": "0.001",
+   "parameters": {
+    "location": "0",
+    "scale": "1",
+    "shape1": "0.00047619",
+    "shape2": "1"
+   },
+   "precision": "decimal",
+   "value": null
+  },
+  {
+   "family": "Dagum",
+   "kind": "underflow",
+   "log10": "-9000.00900001",
+   "p": "0.001",
+   "parameters": {
+    "location": "0",
+    "scale": "1",
+    "shape1": "1",
+    "shape2": "0.000333333"
+   },
+   "precision": "decimal",
+   "value": null
+  },
+  {
+   "family": "Dagum",
+   "kind": "underflow",
+   "log10": "-8998.70546338",
+   "p": "0.001",
+   "parameters": {
+    "location": "0",
+    "scale": "1",
+    "shape1": "0.000333333",
+    "shape2": "1"
+   },
+   "precision": "decimal",
+   "value": null
+  },
+  {
+   "family": "Dagum",
+   "kind": "underflow",
+   "log10": "-20000.0",
+   "p": "0.001",
+   "parameters": {
+    "location": "0",
+    "scale": "1",
+    "shape1": "1",
+    "shape2": "0.00015"
+   },
+   "precision": "decimal",
+   "value": null
+  },
+  {
+   "family": "Dagum",
+   "kind": "underflow",
+   "log10": "-19997.1032548",
+   "p": "0.001",
+   "parameters": {
+    "location": "0",
+    "scale": "1",
+    "shape1": "0.00015",
+    "shape2": "1"
+   },
+   "precision": "decimal",
+   "value": null
+  },
+  {
+   "family": "Dagum",
+   "kind": "value",
+   "log10": "-3000.0",
+   "p": "0.001",
+   "parameters": {
+    "location": "0",
+    "scale": "1",
+    "shape1": "1",
+    "shape2": "0.001"
+   },
+   "precision": "decimal",
+   "value": "1.0e-3000"
+  },
+  {
+   "family": "Dagum",
+   "kind": "value",
+   "log10": "-2999.56548823",
+   "p": "0.001",
+   "parameters": {
+    "location": "0",
+    "scale": "1",
+    "shape1": "0.001",
+    "shape2": "1"
+   },
+   "precision": "decimal",
+   "value": "2.719642216442850365397553464404014947779e-3000"
+  },
+  {
+   "family": "Dagum",
+   "kind": "value",
+   "log10": "-6000.0",
+   "p": "0.001",
+   "parameters": {
+    "location": "0",
+    "scale": "1",
+    "shape1": "1",
+    "shape2": "0.0005"
+   },
+   "precision": "decimal",
+   "value": "1.0e-6000"
+  },
+  {
+   "family": "Dagum",
+   "kind": "value",
+   "log10": "-5999.13097645",
+   "p": "0.001",
+   "parameters": {
+    "location": "0",
+    "scale": "1",
+    "shape1": "0.0005",
+    "shape2": "1"
+   },
+   "precision": "decimal",
+   "value": "7.396453785458179754408540495953171282545e-6000"
+  },
+  {
+   "family": "Dagum",
+   "kind": "value",
+   "log10": "-6149.9984625",
+   "p": "0.001",
+   "parameters": {
+    "location": "0",
+    "scale": "1",
+    "shape1": "1",
+    "shape2": "0.000487805"
+   },
+   "precision": "decimal",
+   "value": "1.003546497688924621856293880179197248279e-6150"
+  },
+  {
+   "family": "Dagum",
+   "kind": "value",
+   "log10": "-6149.10771359",
+   "p": "0.001",
+   "parameters": {
+    "location": "0",
+    "scale": "1",
+    "shape1": "0.000487805",
+    "shape2": "1"
+   },
+   "precision": "decimal",
+   "value": "7.803445717364284456809040150818450364387e-6150"
+  },
+  {
+   "family": "Dagum",
+   "kind": "value",
+   "log10": "-6159.99983573",
+   "p": "0.001",
+   "parameters": {
+    "location": "0",
+    "scale": "1",
+    "shape1": "1",
+    "shape2": "0.000487013"
+   },
+   "precision": "decimal",
+   "value": "1.000378309508855863206969925965659717294e-6160"
+  },
+  {
+   "family": "Dagum",
+   "kind": "value",
+   "log10": "-6159.10763825",
+   "p": "0.001",
+   "parameters": {
+    "location": "0",
+    "scale": "1",
+    "shape1": "0.000487013",
+    "shape2": "1"
+   },
+   "precision": "decimal",
+   "value": "7.804799524716031341831866912925417272178e-6160"
+  },
+  {
+   "family": "Dagum",
+   "kind": "overflowPlus",
+   "log10": "19999.9687593",
+   "p": "0.75",
+   "parameters": {
+    "location": "0",
+    "scale": "1",
+    "shape1": "2.38561e-05",
+    "shape2": "1"
+   },
+   "precision": "decimal",
+   "value": null
+  },
+  {
+   "family": "Dagum",
+   "kind": "value",
+   "log10": "6144.20209055",
+   "p": "0.75",
+   "parameters": {
+    "location": "0",
+    "scale": "1",
+    "shape1": "7.76539e-05",
+    "shape2": "1"
+   },
+   "precision": "decimal",
+   "value": "1.592540749967937401722037240420766885963e+6144"
+  },
+  {
+   "family": "Dagum",
+   "kind": "value",
+   "log10": "6138.00436481",
+   "p": "0.01",
+   "parameters": {
+    "location": "0",
+    "scale": "1e6140",
+    "shape1": "1",
+    "shape2": "1"
+   },
+   "precision": "decimal",
+   "value": "1.01010101010101010101010101010101010101e+6138"
+  },
+  {
+   "family": "Dagum",
+   "kind": "value",
+   "log10": "6130.0",
+   "p": "0.0000000001",
+   "parameters": {
+    "location": "0",
+    "scale": "1e6140",
+    "shape1": "1",
+    "shape2": "1"
+   },
+   "precision": "decimal",
+   "value": "1.000000000100000000010000000001e+6130"
+  },
+  {
+   "family": "Dagum",
+   "kind": "value",
+   "log10": "6141.99563519",
+   "p": "0.99",
+   "parameters": {
+    "location": "0",
+    "scale": "1e6140",
+    "shape1": "1",
+    "shape2": "1"
+   },
+   "precision": "decimal",
+   "value": "9.9e+6141"
+  },
+  {
+   "family": "Dagum",
+   "kind": "overflowPlus",
+   "log10": "6150.0",
+   "p": "0.9999999999",
+   "parameters": {
+    "location": "0",
+    "scale": "1e6140",
+    "shape1": "1",
+    "shape2": "1"
    },
    "precision": "decimal",
    "value": null

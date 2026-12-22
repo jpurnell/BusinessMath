@@ -281,6 +281,21 @@ extension DistributionF: ContinuousDistribution {
 	/// The value at which the CDF equals `p`.
 	@inlinable
 	public func quantile(_ p: T) -> T {
+		return quantileResult(p).saturated
+	}
+
+	/// The quantile with the range of `T` made explicit: ``QuantileResult/underflow`` where the true value is positive and rounds
+	/// to zero (`p` tiny against `df1 = 1`, where the root goes like `p²`). The upper tail cannot overflow: a representable `p < 1`
+	/// leaves `1 - p` at least one unit in the last place, and the root grows only like `(1 - p)^(-2/df2)`.
+	/// See ``ContinuousDistribution/quantileResult(_:)``.
+	@inlinable
+	public func quantileResult(_ p: T) -> QuantileResult<T> {
+		return QuantileResult.classify(unsaturatedQuantile(p), p: p, lowerBound: T.zero)
+	}
+
+	/// The quantile as computed, before an underflow is raised from zero to the smallest positive number.
+	@usableFromInline
+	internal func unsaturatedQuantile(_ p: T) -> T {
 		guard !p.isNaN else { return T.nan } // NaN in, NaN out — no probability, so no value. ``ContinuousDistribution/quantile(_:)``
 		// The two ends of the support, `[0, infinity)`, are answered here: `fQuantile` is defined on the open interval and throws at
 		// them, which `totalizedResult` turned into `nan`. A `p` outside [0, 1] still reaches it and still answers `nan`.

@@ -63,6 +63,15 @@ struct QuantileRangeTests {
 		case "Burr12":
 			guard let location = n("location"), let scale = n("scale"), let shape1 = n("shape1"), let shape2 = n("shape2") else { return nil }
 			return DistributionBurr12(location: location, scale: scale, shape1: shape1, shape2: shape2)
+		case "F":
+			guard let df1 = item.parameters["df1"].flatMap({ Int($0) }), let df2 = item.parameters["df2"].flatMap({ Int($0) }) else { return nil }
+			return DistributionF(df1: df1, df2: df2)
+		case "Pearson5":
+			guard let alpha = n("alpha"), let beta = n("beta") else { return nil }
+			return DistributionPearson5(alpha: alpha, beta: beta)
+		case "Dagum":
+			guard let location = n("location"), let scale = n("scale"), let shape1 = n("shape1"), let shape2 = n("shape2") else { return nil }
+			return DistributionDagum(location: location, scale: scale, shape1: shape1, shape2: shape2)
 		case "Metalog":
 			guard let list = item.parameters["coefficients"], let kind = item.parameters["boundedness"] else { return nil }
 			let coefficients: [T] = list.split(separator: ",").compactMap { read(String($0)) }
@@ -109,7 +118,7 @@ struct QuantileRangeTests {
 				if result != .value(number) { failed.append("\(label): quantileResult \(result), expected value \(number)") }
 			}
 		}
-		if checked < 40 { failed.append("only \(checked) cases checked") }
+		if checked < 70 { failed.append("only \(checked) cases checked") }
 		return failed
 	}
 
