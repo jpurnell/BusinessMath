@@ -1232,7 +1232,7 @@ Three defects noticed (and not changed, because `Double` answers were pinned) wh
 |---|---|---|---|
 | `DistributionInverseGaussian.cdf` for `2λ/μ >= 700` | returned the first term only (a guard against `exp` overflow), dropping `exp(2λ/μ)·Φ(−z)`, which is `exp(−λ(x−μ)²/(2μ²x)) · Φ(−z)e^{z²/2}` and not negligible | worst relative error 5.7e-2 (`Double` and decimal; the "1%" estimate was the value near the median only); quantile 1.3e-3 in `Double` | cdf 6.2e-15 `Double`, 5.0e-33 decimal; quantile 5.4e-13 `Double`, 2.1e-30 decimal (the quantile is a bisection on the cdf, as before) |
 | `DistributionGeneral.quantile` | a fixed `1e-15` flatness threshold, and `(√(s² + 2·rise·target) − s) / rise`, which cancels when the density is nearly flat | `Double` 6.3e-11, decimal 2.0e-28 on near-flat segments | `Double` 1.7e-14, decimal 6.7e-32; the stable form `2·target / (s + √(…))` needs no threshold (at `rise = 0` it is `target / s`) |
-| `nonCentralFCDF` | summed from `j = 0` with `2^-50` and a 500-term cap that ended silently; for `lambda` above about 1,400 the first weight underflows and the answer was 0 | relative error 1.0 | `Double` 6.8e-13, decimal 1.0e-29 over 12 cases (fixture-level; the seeded sweep of the non-central F is not done): mode-first Poisson series, `ulpOfOne / 16`, derived cap, cap reached throws |
+| `nonCentralFCDF` | summed from `j = 0` with `2^-50` and a 500-term cap that ended silently; for `lambda` above about 1,400 the first weight underflows and the answer was 0 | relative error 1.0 | `Double` 6.8e-13, decimal 1.0e-29 over 12 cases (fixture-level; the seeded sweep of the non-central F is not done): mode-first Poisson series, `ulpOfOne / 16`, derived cap, cap reached throws. **2026-12-22:** `Double` 8.9e-14, decimal 3.5e-31 on the same 12 (Loader mode weight, Stirling `lnΓ(a) - lnΓ(a + b)`; see "Non-central F at large non-centralities") |
 
 The Mills-ratio continued fraction that supplies `Φ(−z)e^{z²/2}` for `z >= 3` had its depth set from the asymptotic error `exp(−2z√(2n))` alone; the first measurement left 1e-29 at `z = 40` in decimal, because at large `z` with few terms the error is `n!/z^(2n)`; the depth now takes both (`L/2` more terms, `L = ln(1/ulpOfOne)`).
 
@@ -2057,3 +2057,22 @@ Supersedes the disposition above that kept `calibrate` and `calibrateWithDiagnos
 **Pin moved (`DoubleSamplingPinTests`, `MomentFit`):** the first draw `0x3fcd1b2e45fa05b8` to `0x3fcd1b2e45fa05c0`, the others by 1 or 2 ulp; `moment_fit_pin_change_line.py`: draws 1, 2 and 4 nearer the mpmath quantile (4.73 to 3.27, 1.73 to 0.27, 0.98 to 0.02 ulp), 3 farther (0.55 to 1.45), 5 level, 6 unchanged. The forward difference of the bounded Jacobian test went from 34 times the derivative to 0.92 of it (the noise was the quadrature's) and the test's bound with it.
 
 **Not changed, and what was not verified.** The decimal band ceilings at probabilities 1e-20 and 1e-40 (item 4 above) were not touched. The unbounded member's Jacobian is analytic but the lognormal and normal members have none to take. The quadrature's range extension was verified against mpmath only at the 25 bounded line sets and the existing fixtures; a set with small `delta` (the margin sets) is on the substituted grid, where the range extension is at most `gamma`, and was checked by the 40 margin sets (unchanged iteration counts, all fitted). Wall-clock figures were taken at a load average of 150 to 330 and are only ratios; CPU times are `ru_utime` of one process per fit.
+
+#### Non-central F at large non-centralities (2026-12-22, branch `agent/platform-fixes`)
+
+`DistributionAccuracyTests` failed on Linux (Starscream, glibc, Swift 6.4.3) with a `Double` non-central F error of 2.517e-12 at `(f, df1, df2, lambda) = (6, 3, 9, 3000)` against a ceiling of 1e-12; macOS measured 6.99e-13 on the same case, and it was failing on `main` b6ac2b20 there too. Not an oracle problem: the new fixture's oracle (mpmath's defining mixture at 120 digits, checked at 80) reproduces the existing 40-digit value. Two inputs to the walk were formed from numbers of size `a ln a`, so the rounding of the exponent and the last bit of the platform's `lgamma` became a relative error in every term:
+
+| Quantity | Before | Error before (traced against mpmath, `(500, 6, 40, 4000)`) | After |
+|---|---|---|---|
+| Poisson weight at the mode | `exp(m ln h - h - lnΓ(m + 1))`, terms of size 1.6e4 | about 1e-12 (dominant at `(6, 3, 9, 3000)`) | Loader: `exp(-stirlerr(m) - bd0(m, h)) / sqrt(2 pi m)` |
+| `lnB(a, b)` of the directly formed term, `b = df2/2` at or below 33 in `Double` | `lnΓ(a) + lnΓ(b) - lnΓ(a + b)` | -2.79e-12 in every term from the first (top beta 1.7e-15, weights 3e-15) | `lnΓ(b) + lnΓ(a) - lnΓ(a + b)` with the difference by Stirling, terms of size `b ln a` |
+
+`NonCentralLargeLambdaTests` (12 cases, lambda 600 to 4,000; `generate_noncentral_large_lambda.py`), worst relative error:
+
+| | macOS before | Linux before | macOS after | Linux after |
+|---|---|---|---|---|
+| `Double` | 1.62e-12 | 2.52e-12 | 3.6e-14 | 3.6e-14 (identical bits) |
+| `RealDecimal128` | 1.03e-29 | (not run) | 5.8e-31 | 5.8e-31 |
+
+GitHub's Linux job (Swift 6.4.2, Ubuntu 24.04) passed the old code by the luck of its `lgamma`'s last bits; after the change no quantity of size `h ln h` is left in these paths, so a one-unit difference in a C library function moves the answer by a few `ε`, which is why macOS and Linux now agree to the bit on all 12 cases.
+

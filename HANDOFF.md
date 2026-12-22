@@ -2,6 +2,10 @@
 
 The previous handoff (2026-12-08 morning, the decimal-readiness merge and branch cleanup) is in git history at `43a85907`.
 
+## Platform fixes (2026-12-22, branch `agent/platform-fixes`, on `fix/conformance-batch-5` at 8d423677, local, not pushed)
+
+**Done:** (1) `HoistedConstantBitIdentityTests` reads its Darwin draws from `Fixtures/hoistedConstantDraws.json`; macOS 18 of 18 folds, Linux (Starscream) 6 of 6 decimal folds, `Double` folds Darwin-only. (2) `nonCentralFCDF`: mode weight by Loader, `lnΓ(a) - lnΓ(a + b)` by Stirling at a large first shape; `(6, 3, 9, 3000)` 7.0e-13 (macOS) / 2.5e-12 (Linux) to 8.8e-16 on both. `NonCentralLargeLambdaTests` red on both platforms before. **Open:** the same `h ln h` mode weight is in `nonCentralChiSquaredCDF` and `nonCentralTCDF` (and the chi-squared's fresh term uses `lnΓ(a + 1)` directly); their `Double` ceilings (1e-10, 1e-9) hide it. Not measured or changed here. The seeded family sweep of the non-central F (10.76 digits `Double`) was not rerun.
+
 ## Fast paths for `exp`, `log`, `logGamma`, `erf`, `erfc` (2026-12-21, branch `agent/fast-path`, local, not pushed)
 
 **Done:** phase 2 of `project/plans/proposals/PROPOSAL_decimal_speed.md` for five functions. `Float192` (192-bit binary, on the stack), each function with a derived error bound, and `ZivRounding`, which returns a 34-digit result only when the bound proves the rounding; `Wide` answers otherwise. `exp` and `log` are now correctly rounded (the owner's decision: correct, not bit-identical), so their last digit changes where the old fixed-point value was not the nearest; the list is `project/plans/decimal_fast_path_changes.tsv`. Speed-ups 6x (`exp`), 7.5x (`log`), 36x to 45x (`erf`, `erfc`), 129x to 143x (`logGamma`). Evidence, tables and the bounds: `DECIMAL_READINESS.md`, "The fast paths". **To reproduce:** `swift build -c release --product decimal-sweep`, then `check_fast_path.py --bin .build/release/decimal-sweep` (about 40 minutes of mpmath) and `.build/release/decimal-sweep ziv-bench`.

@@ -25,6 +25,13 @@ import Numerics
 ///    cancellation destroys a small result. The sum stops when the weights still to come, bounded by their own
 ///    geometric tail, are under `ulpOfOne / 16` of the sum so far.
 ///
+/// Every weight is a product of the weight at the mode, and every term below the top of the window a product of a term formed
+/// directly, so an error in either is a relative error in the answer. Both are formed without numbers of size `h ln h` or
+/// `a ln a` (2026-12-22): the mode weight by Loader's form (``poissonProbability(count:mean:)``), and a term's `lnB(a, d2/2)` at a
+/// large first shape by `logGammaDifferenceAtLargeShape(a:b:)` where the second shape is too small for Loader's beta density.
+/// The direct forms had been worth 1e-12 at a non-centrality of a few thousand, and their last bits followed the platform's
+/// `lgamma`: 7.0e-13 on macOS and 2.5e-12 on Linux at `(6, 3, 9, 3000)`, 4e-14 and below on both after.
+///
 /// The tolerance comes from the type and the number of terms is bounded by the incomplete beta's own budget for a
 /// shape of `lambda / 2` (see `incompleteFunctionIterationBudget(shape:)`); reaching it throws, where the previous
 /// code stopped silently at 500 terms (and, for a `lambda` above about 1,400, summed from a weight that had already
@@ -133,13 +140,9 @@ func poissonMixtureOfBeta<T: Real>(x: T, complement: T, shape: T, other: T, half
 	// recurrence would carry into every term above it; it is formed afresh instead.
 	let termFloor: T = T.leastNormalMagnitude * powerOfTwo(60) as T
 
-	// The weight at the mode: exp(-h + mode ln h - ln mode!).
-	let modeValue: T = T(mode)
-	let logH: T = T.log(h)
-	let scaledLog: T = modeValue * logH
-	let logFactorial: T = T.logGamma(modeValue + one)
-	let exponent: T = scaledLog - h - logFactorial
-	let modeWeight: T = T.exp(exponent)
+	// The weight at the mode, h^mode e^-h / mode!, by Loader's form: every other weight is a product of it, so the exponent's
+	// rounding in `exp(mode ln h - h - ln mode!)` (terms of size h ln h) was a relative error in the whole answer.
+	let modeWeight: T = poissonProbability(count: mode, mean: h)
 
 	// Up the weights to the top of the window.
 	var top = mode
@@ -249,9 +252,16 @@ func poissonMixtureOfBeta<T: Real>(x: T, complement: T, shape: T, other: T, half
 				logTerm = prefix - logShape
 			} else {
 				let scaledLog: T = lowerShape * logX
-				let logBetaLower: T = T.logGamma(lowerShape)
-				let logBetaSum: T = T.logGamma(lowerShape + other)
-				let logBeta: T = logBetaLower + logBetaOther - logBetaSum
+				let logBeta: T
+				if let difference = logGammaDifferenceAtLargeShape(a: lowerShape, b: other) {
+					// A large first shape with a second one too small for Loader's form (`df2` of 66 and below in `Double`): the
+					// difference `lnΓ(a) - lnΓ(a + b)` by Stirling, of size `b ln a`, not two log gammas of size `a ln a`.
+					logBeta = logBetaOther + difference
+				} else {
+					let logBetaLower: T = T.logGamma(lowerShape)
+					let logBetaSum: T = T.logGamma(lowerShape + other)
+					logBeta = logBetaLower + logBetaOther - logBetaSum
+				}
 				let partial: T = scaledLog + weightedOther
 				logTerm = partial - logShape - logBeta
 			}

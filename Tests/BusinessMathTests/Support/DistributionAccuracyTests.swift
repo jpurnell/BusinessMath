@@ -90,9 +90,11 @@ struct DistributionAccuracyTests {
 	/// The largest relative error each function may show on the fixture, in `RealDecimal128`.
 	///
 	/// Each is a power of ten above the error measured on the fixture, and ``ceilingsAreNotLoose()`` fails if
-	/// one is more than two decades above it.
+	/// one is more than two decades above it. `nonCentralF` was 1e-28 (measured 1.0e-29) until 2026-12-22, when the mixture's
+	/// fresh terms stopped forming `lnB(a, b)` from two log gammas of size `a ln a` at a large first shape
+	/// (`logGammaDifferenceAtLargeShape(a:b:)`) and its mode weight became Loader's form: measured 3.5e-31 after.
 	static let decimalCeilings: [(function: String, relative: String)] = [
-		("inverseNormal", "1e-33"), ("nonCentralChi2", "1e-28"), ("nonCentralT", "1e-27"), ("nonCentralF", "1e-28"), ("hypergeometric", "1e-26"), ("binomial", "1e-27")
+		("inverseNormal", "1e-33"), ("nonCentralChi2", "1e-28"), ("nonCentralT", "1e-27"), ("nonCentralF", "1e-30"), ("hypergeometric", "1e-26"), ("binomial", "1e-27")
 	]
 
 	@available(anyAppleOS 26.0, *)
