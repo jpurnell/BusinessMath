@@ -1,7 +1,11 @@
 # Proposal: Making `RealDecimal128` fast
 
 **Date:** 2026-12-21
-**Status:** Draft, for owner review. No library code changed; measurements only.
+**Status:** Phase 2 implemented for five functions (`exp`, `log`, `logGamma`, `erf`, `erfc`) on 2026-12-21, branch
+`agent/fast-path`; measured against this document's predictions in section 18. Phase 1 (option H), `gamma`, `erfc` from 6
+up, and phases 3 to 5 are not implemented. Reviewed independently on 2026-12-22 (no wrong result, no false bound; the test
+gap it found is closed: `DECIMAL_READINESS.md`, "Review of the fast paths"). Not yet run on Linux. The owner settled open question 1: a fast result is the correctly rounded value,
+and where that differs from today's last digit the change is recorded. The rest of this document is the proposal as written.
 **Scope:** `Sources/BusinessMathDecimal` (the functions), `Sources/BusinessMath/Statistics/SpecialFunctions` and
 `Sources/BusinessMath/Statistics/Probability Distribution/Beta Distribution` (the solvers that call them), and the
 `decimal-sweep` tool (measurement).
@@ -711,6 +715,56 @@ document internals only, so it is not proposed.
 4. Should phase 0's per-suite decimal test timing be a committed artefact (a table in `DECIMAL_READINESS.md`) or a one-off?
 5. Does the owner want the `Poisson`/`HyperGeometric` sweeps shortened by a smaller case count in the interim (62% of
    Swift CPU, 100 cases per region) while this lands? That changes the sweep's own acceptance power and is not proposed.
+
+## 18. Outcome: phase 2 for five functions (2026-12-21)
+
+Implemented on `agent/fast-path`: `Float192`, `ZivRounding`, and fast paths for `exp`, `log`, `logGamma` (positive
+arguments), `erf` and `erfc` (below 6). Full tables are in `DECIMAL_READINESS.md`, "The fast paths".
+
+### Measured against predicted
+
+| Quantity | Predicted here | Measured |
+|---|---|---|
+| `exp` | 0.25 to 0.4 us, 5x to 8x | 0.34 us, 6.1x |
+| `log` | 0.3 to 0.5 us, 6x to 8x | 0.33 us, 7.5x; 2.7x within 0.001 of one, where `Fixed38` was already 0.77 us |
+| `erf`, `erfc` | 3 to 5 us, 35x to 55x | 3.5 to 3.7 us (44x to 45x) below 3; 8.2 to 8.4 us (36x) from 3 to 6; from 6 up not done |
+| `logGamma` | 2.5 to 4 us, 60x to 100x | 1.8 us (143x) below 48, 1.1 us (129x) from 48 |
+| Unit roundoff of an operation | `2^-190`, with a weaker contract for subtraction | `2^-191` for every operation, subtraction included: each is the exact result rounded toward zero |
+| Declared bounds | "at most `2^-170`" | `2^-175` to `2^-188` |
+| Undecided share, `exp` | `3.5e-20` | `1.7e-19` predicted from the window widths (the rounding test's own slack is counted); 0 observed on arguments drawn without design |
+| `Fixed38` last digits that change | `exp` 1 in 9,773, `log` 1.3% | `exp` 1 of 9,773 and `log` 128 of 9,997 on the function sweep, all now correctly rounded |
+| `Wide` functions: differences from today | zero in 10^7 draws | zero in 600,000 (`logGamma`, `erf`, `erfc`); 10^7 was not run |
+| Checkpoint 2a (`exp` at least 5x, fallback under 1%) | | passed: 6.1x |
+| Checkpoint 2b (Poisson, HyperGeometric Swift CPU under 15 s) | 173 s and 143.5 s before | passed: Poisson 182.5 s to 2.5 s, HyperGeometric 236.4 s to 2.0 s (user CPU, the same loaded minute for each pair) |
+| InverseGaussian, Beta Swift CPU | about 1 s; 6 to 10 s for the beta group after H | InverseGaussian 30.1 s to 17.5 s (`erfc` from 6 up is still `Wide`); Beta 19.7 s to 8.3 s (without H) |
+| Gate G5 (`Wide` group at least 30x, `Fixed38` group at least 5x) | | met by all five; `log` within 0.001 of one is 2.7x and is kept, because there the point is the rounding, not the speed |
+
+The speed figures are minima of 31 repetitions on a machine at a load average of 100 to 220; the `before` minima agree
+with the quiet figures of 2026-12-09, so they are usable, but a quiet rerun is owed.
+
+### Where the implementation departs from the design above
+
+- **The two power series are summed in fixed point** (`Fixed191`, units of `2^-191`), not in `Float192`. A floating add
+  cost more than the multiply beside it; with the binary point fixed a Horner step is one multiply and three add-with-carry
+  steps. That is what brought `exp` from 1.6 us (no faster than `Fixed38`) to 0.34 us. The multiply sums its nine word
+  products by column, so they are independent and the carry chain is short.
+- **`log` uses a 128-entry table and a 26-term series of `log(1 + r)`**, with the multiplier a 17-bit number and the offset
+  tabulated for the exact multiplier, so no division and no reciprocal is needed. The design's `atanh` series needed one.
+- **`logGamma` shifts to 49 and sums 26 Stirling terms** (the design: 45 and 24), so the truncation is `2^-212` and the
+  shift's whole part can be off by one without consequence.
+- **No `Float192Tracking`.** The design's second instantiation of each algorithm over a (value, bound) pair was not built.
+  The bounds are derived by hand in the doc comments and checked against mpmath: every estimate of the million swept
+  arguments lies within its claimed bound, at 0.02 to 0.35 of it, and tightening the claims by three bits makes the check
+  fail. That is evidence, not a proof of the arithmetic of the derivations; a tracked run remains worth building.
+- **Contract tests use tens of thousands of operand pairs**, not 10^7, because the suite runs in debug.
+- **Bounds on a cancelling result are absolute**, and the rounding test turns them into a window that widens as the result
+  shrinks. The design's "region lists" for `logGamma` near 1 and 2 are therefore not needed: those arguments fall back by
+  arithmetic, not by a list.
+- **The reference for `log` was not good enough near one** and was repaired (`logOnePlusSeries`): `Wide.ln`'s absolute
+  `1e-100` is `1e-67` of a result near `1e-33`, and `log(1 - 1e-33)` is a tie but for a term `3e-67` of the result. The
+  design assumed `Wide` was correctly rounded wherever it was used.
+- **G7 (Linux and macOS byte-identical) was not run.** `decimal-sweep ziv-hash` and `FastPathPlatformTests` now exist to
+  run it: the macOS digests are recorded, and the Linux job compares itself with them.
 
 ## Appendix A. Reproducing this document's measurements
 

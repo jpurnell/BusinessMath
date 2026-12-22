@@ -15,10 +15,11 @@ import Numerics
 /// ```
 ///
 /// Arithmetic, comparison, rounding and square roots are correctly rounded to 34 significant
-/// digits. Every elementary function of `Real` is computed in decimal too, none through `Double`:
-/// the exponential, logarithmic, power, root and hyperbolic functions each within a few units in
-/// the last place, and `erf`, `erfc`, `gamma`, `logGamma` and the seven trigonometric functions
-/// correctly rounded in every argument their committed sweeps sampled.
+/// digits. Every elementary function of `Real` is computed in decimal or in whole-number arithmetic
+/// too, none through `Double`: `exp` and `log` correctly rounded, the other exponential, logarithmic,
+/// power, root and hyperbolic functions each within a few units in the last place, and `erf`, `erfc`,
+/// `gamma`, `logGamma` and the seven trigonometric functions correctly rounded in every argument
+/// their committed sweeps sampled.
 /// Each function's documentation states its accuracy.
 ///
 /// Build values from integers, from quotients of integers, or from text. A `Double` that

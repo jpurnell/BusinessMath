@@ -238,6 +238,11 @@ struct SubnormalArgumentTests {
 
 	#if canImport(BusinessMathDecimal)
 	/// The measured worst relative error per `family function` in `RealDecimal128`.
+	///
+	/// `Gamma pdf` went from 7.3e-31 to 7.9e-31 on 2026-12-21 (measured 7.84e-31, at shape 2.5, scale 0.7,
+	/// x = 4e-324), when `exp` and `log` became correctly rounded and the last digit of `log x` changed.
+	/// The density there is the exponential of a sum near 1117 formed in 34-digit arithmetic, whose last
+	/// place is 1e-30 of the result, so an error of that size is the arithmetic's own, not the functions'.
 	static let decimalCeilings: [String: String] = [
 		"Burr12 cdf": "6e-34",
 		"Burr12 pdf": "8.5e-31",
@@ -246,7 +251,7 @@ struct SubnormalArgumentTests {
 		"Erlang cdf": "4.7e-31",
 		"Erlang pdf": "9e-32",
 		"Gamma cdf": "6e-31",
-		"Gamma pdf": "7.3e-31",
+		"Gamma pdf": "7.9e-31",
 		"Pareto2 cdf": "5e-34",
 		"Pareto2 pdf": "2e-34",
 		"Rayleigh cdf": "8e-34",
