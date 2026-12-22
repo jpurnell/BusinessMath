@@ -1,0 +1,6725 @@
+{
+ "cases": [
+  {
+   "argument": "1.8459773604716252",
+   "family": "Pert",
+   "function": "pdf",
+   "parameters": {
+    "lambda": "1000",
+    "likely": "3",
+    "max": "10",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "0.00000000000000003658845754127377601463795995705778521459"
+  },
+  {
+   "argument": "1.8459773604716252",
+   "family": "Pert",
+   "function": "cdf",
+   "parameters": {
+    "lambda": "1000",
+    "likely": "3",
+    "max": "10",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "0.0000000000000000004695143429660817512482996442300305507781"
+  },
+  {
+   "argument": "2.4249846882198445",
+   "family": "Pert",
+   "function": "pdf",
+   "parameters": {
+    "lambda": "1000",
+    "likely": "3",
+    "max": "10",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "0.0005203010102582666523486029604373708252821"
+  },
+  {
+   "argument": "2.4249846882198445",
+   "family": "Pert",
+   "function": "cdf",
+   "parameters": {
+    "lambda": "1000",
+    "likely": "3",
+    "max": "10",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "0.0000156961873330962873457342246923816298869"
+  },
+  {
+   "argument": "2.7144883520939542",
+   "family": "Pert",
+   "function": "pdf",
+   "parameters": {
+    "lambda": "1000",
+    "likely": "3",
+    "max": "10",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "0.3660399272035926866522869471311611073266"
+  },
+  {
+   "argument": "2.7144883520939542",
+   "family": "Pert",
+   "function": "cdf",
+   "parameters": {
+    "lambda": "1000",
+    "likely": "3",
+    "max": "10",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "0.02121423505448853816547899747445355863879"
+  },
+  {
+   "argument": "2.859240184031009",
+   "family": "Pert",
+   "function": "pdf",
+   "parameters": {
+    "lambda": "1000",
+    "likely": "3",
+    "max": "10",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "1.703662057820896431779731500311525358447"
+  },
+  {
+   "argument": "2.859240184031009",
+   "family": "Pert",
+   "function": "cdf",
+   "parameters": {
+    "lambda": "1000",
+    "likely": "3",
+    "max": "10",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "0.1587456974838153523679755585006956726221"
+  },
+  {
+   "argument": "3.003992015968064",
+   "family": "Pert",
+   "function": "pdf",
+   "parameters": {
+    "lambda": "1000",
+    "likely": "3",
+    "max": "10",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "2.753807927467664149096916172272263545766"
+  },
+  {
+   "argument": "3.003992015968064",
+   "family": "Pert",
+   "function": "cdf",
+   "parameters": {
+    "lambda": "1000",
+    "likely": "3",
+    "max": "10",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "0.5036588061906602709462054020597829267765"
+  },
+  {
+   "argument": "3.1487438479051186",
+   "family": "Pert",
+   "function": "pdf",
+   "parameters": {
+    "lambda": "1000",
+    "likely": "3",
+    "max": "10",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "1.642241613499100203541259507093512159932"
+  },
+  {
+   "argument": "3.1487438479051186",
+   "family": "Pert",
+   "function": "cdf",
+   "parameters": {
+    "lambda": "1000",
+    "likely": "3",
+    "max": "10",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "0.8412548766175862552551362316957662633395"
+  },
+  {
+   "argument": "3.2934956798421737",
+   "family": "Pert",
+   "function": "pdf",
+   "parameters": {
+    "lambda": "1000",
+    "likely": "3",
+    "max": "10",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "0.3798126566741727275902114275383474879738"
+  },
+  {
+   "argument": "3.2934956798421737",
+   "family": "Pert",
+   "function": "cdf",
+   "parameters": {
+    "lambda": "1000",
+    "likely": "3",
+    "max": "10",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "0.9758089183054326501231308885810206116819"
+  },
+  {
+   "argument": "3.582999343716283",
+   "family": "Pert",
+   "function": "pdf",
+   "parameters": {
+    "lambda": "1000",
+    "likely": "3",
+    "max": "10",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "0.001385386983951835242953091460393485025189"
+  },
+  {
+   "argument": "3.582999343716283",
+   "family": "Pert",
+   "function": "cdf",
+   "parameters": {
+    "lambda": "1000",
+    "likely": "3",
+    "max": "10",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "0.9999482770718355380541548189209320096821"
+  },
+  {
+   "argument": "4.1620066714645025",
+   "family": "Pert",
+   "function": "pdf",
+   "parameters": {
+    "lambda": "1000",
+    "likely": "3",
+    "max": "10",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "0.0000000000008136573998820950499685661097392622827793"
+  },
+  {
+   "argument": "4.1620066714645025",
+   "family": "Pert",
+   "function": "cdf",
+   "parameters": {
+    "lambda": "1000",
+    "likely": "3",
+    "max": "10",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "0.9999999999999832548077601010926273209227"
+  },
+  {
+   "argument": "2.42498468822",
+   "family": "Pert",
+   "function": "pdf",
+   "parameters": {
+    "lambda": "1000",
+    "likely": "3",
+    "max": "10",
+    "min": "0"
+   },
+   "precision": "decimal",
+   "value": "0.0005203010102607996858790437206716718558865"
+  },
+  {
+   "argument": "2.42498468822",
+   "family": "Pert",
+   "function": "cdf",
+   "parameters": {
+    "lambda": "1000",
+    "likely": "3",
+    "max": "10",
+    "min": "0"
+   },
+   "precision": "decimal",
+   "value": "0.00001569618733317720700493347886912139963078"
+  },
+  {
+   "argument": "3.00399201597",
+   "family": "Pert",
+   "function": "pdf",
+   "parameters": {
+    "lambda": "1000",
+    "likely": "3",
+    "max": "10",
+    "min": "0"
+   },
+   "precision": "decimal",
+   "value": "2.753807927466651434214669960209748001985"
+  },
+  {
+   "argument": "3.00399201597",
+   "family": "Pert",
+   "function": "cdf",
+   "parameters": {
+    "lambda": "1000",
+    "likely": "3",
+    "max": "10",
+    "min": "0"
+   },
+   "precision": "decimal",
+   "value": "0.5036588061959917043997246418166631588637"
+  },
+  {
+   "argument": "3.58299934372",
+   "family": "Pert",
+   "function": "pdf",
+   "parameters": {
+    "lambda": "1000",
+    "likely": "3",
+    "max": "10",
+    "min": "0"
+   },
+   "precision": "decimal",
+   "value": "0.001385386983821263650398408164230023988375"
+  },
+  {
+   "argument": "3.58299934372",
+   "family": "Pert",
+   "function": "cdf",
+   "parameters": {
+    "lambda": "1000",
+    "likely": "3",
+    "max": "10",
+    "min": "0"
+   },
+   "precision": "decimal",
+   "value": "0.999948277071840687487578649562974187824"
+  },
+  {
+   "argument": "2.8841102825353406",
+   "family": "Pert",
+   "function": "pdf",
+   "parameters": {
+    "lambda": "100000",
+    "likely": "3",
+    "max": "10",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "0.0000000000002187055147205492377715587748750623341054"
+  },
+  {
+   "argument": "2.8841102825353406",
+   "family": "Pert",
+   "function": "cdf",
+   "parameters": {
+    "lambda": "100000",
+    "likely": "3",
+    "max": "10",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "0.0000000000000003815080207409643573841611887922819399765"
+  },
+  {
+   "argument": "2.9420751408676784",
+   "family": "Pert",
+   "function": "pdf",
+   "parameters": {
+    "lambda": "100000",
+    "likely": "3",
+    "max": "10",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "0.008796368594622312927002979278415136302525"
+  },
+  {
+   "argument": "2.9420751408676784",
+   "family": "Pert",
+   "function": "cdf",
+   "parameters": {
+    "lambda": "100000",
+    "likely": "3",
+    "max": "10",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "0.00002984567707347763615826272309687273301253"
+  },
+  {
+   "argument": "2.9710575700338473",
+   "family": "Pert",
+   "function": "pdf",
+   "parameters": {
+    "lambda": "100000",
+    "likely": "3",
+    "max": "10",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "3.718909784339489790334142069091607646655"
+  },
+  {
+   "argument": "2.9710575700338473",
+   "family": "Pert",
+   "function": "cdf",
+   "parameters": {
+    "lambda": "100000",
+    "likely": "3",
+    "max": "10",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "0.02260062896458079656887236672155793669984"
+  },
+  {
+   "argument": "2.9855487846169315",
+   "family": "Pert",
+   "function": "pdf",
+   "parameters": {
+    "lambda": "100000",
+    "likely": "3",
+    "max": "10",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "16.72861242839089183769271252212918698357"
+  },
+  {
+   "argument": "2.9855487846169315",
+   "family": "Pert",
+   "function": "cdf",
+   "parameters": {
+    "lambda": "100000",
+    "likely": "3",
+    "max": "10",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "0.1586561567978438448237737956214806400542"
+  },
+  {
+   "argument": "3.000039999200016",
+   "family": "Pert",
+   "function": "pdf",
+   "parameters": {
+    "lambda": "100000",
+    "likely": "3",
+    "max": "10",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "27.5297169088548788490896491210077520449"
+  },
+  {
+   "argument": "3.000039999200016",
+   "family": "Pert",
+   "function": "cdf",
+   "parameters": {
+    "lambda": "100000",
+    "likely": "3",
+    "max": "10",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "0.5003670499267713255382092929074281447538"
+  },
+  {
+   "argument": "3.0145312137831004",
+   "family": "Pert",
+   "function": "pdf",
+   "parameters": {
+    "lambda": "100000",
+    "likely": "3",
+    "max": "10",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "16.6671598692892444593050948745355418576"
+  },
+  {
+   "argument": "3.0145312137831004",
+   "family": "Pert",
+   "function": "cdf",
+   "parameters": {
+    "lambda": "100000",
+    "likely": "3",
+    "max": "10",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "0.8413438437769913908608989487890541181671"
+  },
+  {
+   "argument": "3.0290224283661846",
+   "family": "Pert",
+   "function": "pdf",
+   "parameters": {
+    "lambda": "100000",
+    "likely": "3",
+    "max": "10",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "3.732622382447154833458107648383327124547"
+  },
+  {
+   "argument": "3.0290224283661846",
+   "family": "Pert",
+   "function": "cdf",
+   "parameters": {
+    "lambda": "100000",
+    "likely": "3",
+    "max": "10",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "0.9771013163196286523555900354421423852174"
+  },
+  {
+   "argument": "3.0580048575323535",
+   "family": "Pert",
+   "function": "pdf",
+   "parameters": {
+    "lambda": "100000",
+    "likely": "3",
+    "max": "10",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "0.009679884574411312311666156728304195838377"
+  },
+  {
+   "argument": "3.0580048575323535",
+   "family": "Pert",
+   "function": "cdf",
+   "parameters": {
+    "lambda": "100000",
+    "likely": "3",
+    "max": "10",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "0.9999664611875483265612756610927064759519"
+  },
+  {
+   "argument": "3.1159697158646913",
+   "family": "Pert",
+   "function": "pdf",
+   "parameters": {
+    "lambda": "100000",
+    "likely": "3",
+    "max": "10",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "0.0000000000005373512382321508431993267010317943151394"
+  },
+  {
+   "argument": "3.1159697158646913",
+   "family": "Pert",
+   "function": "cdf",
+   "parameters": {
+    "lambda": "100000",
+    "likely": "3",
+    "max": "10",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "0.9999999999999990209285906965532156860776"
+  },
+  {
+   "argument": "2.94207514087",
+   "family": "Pert",
+   "function": "pdf",
+   "parameters": {
+    "lambda": "100000",
+    "likely": "3",
+    "max": "10",
+    "min": "0"
+   },
+   "precision": "decimal",
+   "value": "0.008796368600319018358979114903372304153619"
+  },
+  {
+   "argument": "2.94207514087",
+   "family": "Pert",
+   "function": "cdf",
+   "parameters": {
+    "lambda": "100000",
+    "likely": "3",
+    "max": "10",
+    "min": "0"
+   },
+   "precision": "decimal",
+   "value": "0.00002984567709389922687291602410691546551272"
+  },
+  {
+   "argument": "3.0000399992",
+   "family": "Pert",
+   "function": "pdf",
+   "parameters": {
+    "lambda": "100000",
+    "likely": "3",
+    "max": "10",
+    "min": "0"
+   },
+   "precision": "decimal",
+   "value": "27.52971690885496370679637931576097207494"
+  },
+  {
+   "argument": "3.0000399992",
+   "family": "Pert",
+   "function": "cdf",
+   "parameters": {
+    "lambda": "100000",
+    "likely": "3",
+    "max": "10",
+    "min": "0"
+   },
+   "precision": "decimal",
+   "value": "0.5003670499263258102734541558908139571591"
+  },
+  {
+   "argument": "3.05800485753",
+   "family": "Pert",
+   "function": "pdf",
+   "parameters": {
+    "lambda": "100000",
+    "likely": "3",
+    "max": "10",
+    "min": "0"
+   },
+   "precision": "decimal",
+   "value": "0.009679884580636165424119531809979888277595"
+  },
+  {
+   "argument": "3.05800485753",
+   "family": "Pert",
+   "function": "cdf",
+   "parameters": {
+    "lambda": "100000",
+    "likely": "3",
+    "max": "10",
+    "min": "0"
+   },
+   "precision": "decimal",
+   "value": "0.9999664611875255448040325373565117861973"
+  },
+  {
+   "argument": "2.9633434354572583",
+   "family": "Pert",
+   "function": "pdf",
+   "parameters": {
+    "lambda": "1000000",
+    "likely": "3",
+    "max": "10",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "0.0000000000009549381914964959988335039704531034758642"
+  },
+  {
+   "argument": "2.9633434354572583",
+   "family": "Pert",
+   "function": "cdf",
+   "parameters": {
+    "lambda": "1000000",
+    "likely": "3",
+    "max": "10",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "0.0000000000000005350932867029081068034155590836933650602"
+  },
+  {
+   "argument": "2.9816737177246293",
+   "family": "Pert",
+   "function": "pdf",
+   "parameters": {
+    "lambda": "1000000",
+    "likely": "3",
+    "max": "10",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "0.02876324402765599998911285338308713968109"
+  },
+  {
+   "argument": "2.9816737177246293",
+   "family": "Pert",
+   "function": "cdf",
+   "parameters": {
+    "lambda": "1000000",
+    "likely": "3",
+    "max": "10",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "0.00003108927440582507070563189677294445090978"
+  },
+  {
+   "argument": "2.990838858858315",
+   "family": "Pert",
+   "function": "pdf",
+   "parameters": {
+    "lambda": "1000000",
+    "likely": "3",
+    "max": "10",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "11.77494998337043553923480344829888689563"
+  },
+  {
+   "argument": "2.990838858858315",
+   "family": "Pert",
+   "function": "cdf",
+   "parameters": {
+    "lambda": "1000000",
+    "likely": "3",
+    "max": "10",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "0.02270295726465878281556656130749169355126"
+  },
+  {
+   "argument": "2.995421429425157",
+   "family": "Pert",
+   "function": "pdf",
+   "parameters": {
+    "lambda": "1000000",
+    "likely": "3",
+    "max": "10",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "52.83316856303193389319206361767826618285"
+  },
+  {
+   "argument": "2.995421429425157",
+   "family": "Pert",
+   "function": "cdf",
+   "parameters": {
+    "lambda": "1000000",
+    "likely": "3",
+    "max": "10",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "0.158655344199353230967771816035673347315"
+  },
+  {
+   "argument": "3.000003999992",
+   "family": "Pert",
+   "function": "pdf",
+   "parameters": {
+    "lambda": "1000000",
+    "likely": "3",
+    "max": "10",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "87.05636935579554666960994869214387364959"
+  },
+  {
+   "argument": "3.000003999992",
+   "family": "Pert",
+   "function": "cdf",
+   "parameters": {
+    "lambda": "1000000",
+    "likely": "3",
+    "max": "10",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "0.5001160747491180393381553380868823524353"
+  },
+  {
+   "argument": "3.0045865705588426",
+   "family": "Pert",
+   "function": "pdf",
+   "parameters": {
+    "lambda": "1000000",
+    "likely": "3",
+    "max": "10",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "52.77171571294885836677833416140731267721"
+  },
+  {
+   "argument": "3.0045865705588426",
+   "family": "Pert",
+   "function": "cdf",
+   "parameters": {
+    "lambda": "1000000",
+    "likely": "3",
+    "max": "10",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "0.8413446558188071516335428078747692057425"
+  },
+  {
+   "argument": "3.0091691411256853",
+   "family": "Pert",
+   "function": "pdf",
+   "parameters": {
+    "lambda": "1000000",
+    "likely": "3",
+    "max": "10",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "11.78866203552581771549675170795256360981"
+  },
+  {
+   "argument": "3.0091691411256853",
+   "family": "Pert",
+   "function": "cdf",
+   "parameters": {
+    "lambda": "1000000",
+    "likely": "3",
+    "max": "10",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "0.9772027884950584735806791183581687591852"
+  },
+  {
+   "argument": "3.018334282259371",
+   "family": "Pert",
+   "function": "pdf",
+   "parameters": {
+    "lambda": "1000000",
+    "likely": "3",
+    "max": "10",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "0.0296469295367711089260397775788183628857"
+  },
+  {
+   "argument": "3.018334282259371",
+   "family": "Pert",
+   "function": "cdf",
+   "parameters": {
+    "lambda": "1000000",
+    "likely": "3",
+    "max": "10",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "0.9999677425890211923911706215460698366046"
+  },
+  {
+   "argument": "3.0366645645267414",
+   "family": "Pert",
+   "function": "pdf",
+   "parameters": {
+    "lambda": "1000000",
+    "likely": "3",
+    "max": "10",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "0.000000000001268575520883062603813978806044786818407"
+  },
+  {
+   "argument": "3.0366645645267414",
+   "family": "Pert",
+   "function": "cdf",
+   "parameters": {
+    "lambda": "1000000",
+    "likely": "3",
+    "max": "10",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "0.9999999999999992793125701424939856479002"
+  },
+  {
+   "argument": "2.98167371772",
+   "family": "Pert",
+   "function": "pdf",
+   "parameters": {
+    "lambda": "1000000",
+    "likely": "3",
+    "max": "10",
+    "min": "0"
+   },
+   "precision": "decimal",
+   "value": "0.02876324391104645498992506453117954378793"
+  },
+  {
+   "argument": "2.98167371772",
+   "family": "Pert",
+   "function": "cdf",
+   "parameters": {
+    "lambda": "1000000",
+    "likely": "3",
+    "max": "10",
+    "min": "0"
+   },
+   "precision": "decimal",
+   "value": "0.00003108927427267132099060865904436944277582"
+  },
+  {
+   "argument": "3.00000399999",
+   "family": "Pert",
+   "function": "pdf",
+   "parameters": {
+    "lambda": "1000000",
+    "likely": "3",
+    "max": "10",
+    "min": "0"
+   },
+   "precision": "decimal",
+   "value": "87.05636935582870837888458951397609727125"
+  },
+  {
+   "argument": "3.00000399999",
+   "family": "Pert",
+   "function": "cdf",
+   "parameters": {
+    "lambda": "1000000",
+    "likely": "3",
+    "max": "10",
+    "min": "0"
+   },
+   "precision": "decimal",
+   "value": "0.5001160745750185412727044719624361259556"
+  },
+  {
+   "argument": "3.01833428226",
+   "family": "Pert",
+   "function": "pdf",
+   "parameters": {
+    "lambda": "1000000",
+    "likely": "3",
+    "max": "10",
+    "min": "0"
+   },
+   "precision": "decimal",
+   "value": "0.02964692952054254977826497031932801551874"
+  },
+  {
+   "argument": "3.01833428226",
+   "family": "Pert",
+   "function": "cdf",
+   "parameters": {
+    "lambda": "1000000",
+    "likely": "3",
+    "max": "10",
+    "min": "0"
+   },
+   "precision": "decimal",
+   "value": "0.999967742589039845122596485092245520709"
+  },
+  {
+   "argument": "0.24218922645919289",
+   "family": "Pert",
+   "function": "pdf",
+   "parameters": {
+    "lambda": "1000",
+    "likely": "1",
+    "max": "4",
+    "min": "-2"
+   },
+   "precision": "double",
+   "value": "0.00000000000002025088175512274103132118759923263901127"
+  },
+  {
+   "argument": "0.24218922645919289",
+   "family": "Pert",
+   "function": "cdf",
+   "parameters": {
+    "lambda": "1000",
+    "likely": "1",
+    "max": "4",
+    "min": "-2"
+   },
+   "precision": "double",
+   "value": "0.0000000000000002215604877902034165316110095586367741396"
+  },
+  {
+   "argument": "0.6210946132295965",
+   "family": "Pert",
+   "function": "pdf",
+   "parameters": {
+    "lambda": "1000",
+    "likely": "1",
+    "max": "4",
+    "min": "-2"
+   },
+   "precision": "double",
+   "value": "0.001355889006762711823832231336737806805705"
+  },
+  {
+   "argument": "0.6210946132295965",
+   "family": "Pert",
+   "function": "cdf",
+   "parameters": {
+    "lambda": "1000",
+    "likely": "1",
+    "max": "4",
+    "min": "-2"
+   },
+   "precision": "double",
+   "value": "0.00002996466635555028329876003248640208484994"
+  },
+  {
+   "argument": "0.8105473066147982",
+   "family": "Pert",
+   "function": "pdf",
+   "parameters": {
+    "lambda": "1000",
+    "likely": "1",
+    "max": "4",
+    "min": "-2"
+   },
+   "precision": "double",
+   "value": "0.5706790344316880429992054868747453910664"
+  },
+  {
+   "argument": "0.8105473066147982",
+   "family": "Pert",
+   "function": "cdf",
+   "parameters": {
+    "lambda": "1000",
+    "likely": "1",
+    "max": "4",
+    "min": "-2"
+   },
+   "precision": "double",
+   "value": "0.02272309278100862184517603044354641175645"
+  },
+  {
+   "argument": "0.9052736533073991",
+   "family": "Pert",
+   "function": "pdf",
+   "parameters": {
+    "lambda": "1000",
+    "likely": "1",
+    "max": "4",
+    "min": "-2"
+   },
+   "precision": "double",
+   "value": "2.555692334689130092796790643460398938125"
+  },
+  {
+   "argument": "0.9052736533073991",
+   "family": "Pert",
+   "function": "cdf",
+   "parameters": {
+    "lambda": "1000",
+    "likely": "1",
+    "max": "4",
+    "min": "-2"
+   },
+   "precision": "double",
+   "value": "0.15877596767524049787889980332051892949"
+  },
+  {
+   "argument": "1.0",
+   "family": "Pert",
+   "function": "pdf",
+   "parameters": {
+    "lambda": "1000",
+    "likely": "1",
+    "max": "4",
+    "min": "-2"
+   },
+   "precision": "double",
+   "value": "4.208373866089860451458088408477426167916"
+  },
+  {
+   "argument": "1.0",
+   "family": "Pert",
+   "function": "cdf",
+   "parameters": {
+    "lambda": "1000",
+    "likely": "1",
+    "max": "4",
+    "min": "-2"
+   },
+   "precision": "double",
+   "value": "0.5"
+  },
+  {
+   "argument": "1.094726346692601",
+   "family": "Pert",
+   "function": "pdf",
+   "parameters": {
+    "lambda": "1000",
+    "likely": "1",
+    "max": "4",
+    "min": "-2"
+   },
+   "precision": "double",
+   "value": "2.555692334689130092796790643460398938125"
+  },
+  {
+   "argument": "1.094726346692601",
+   "family": "Pert",
+   "function": "cdf",
+   "parameters": {
+    "lambda": "1000",
+    "likely": "1",
+    "max": "4",
+    "min": "-2"
+   },
+   "precision": "double",
+   "value": "0.84122403232475950212110019667948107051"
+  },
+  {
+   "argument": "1.1894526933852019",
+   "family": "Pert",
+   "function": "pdf",
+   "parameters": {
+    "lambda": "1000",
+    "likely": "1",
+    "max": "4",
+    "min": "-2"
+   },
+   "precision": "double",
+   "value": "0.5706790344316867039520637789035266635797"
+  },
+  {
+   "argument": "1.1894526933852019",
+   "family": "Pert",
+   "function": "cdf",
+   "parameters": {
+    "lambda": "1000",
+    "likely": "1",
+    "max": "4",
+    "min": "-2"
+   },
+   "precision": "double",
+   "value": "0.9772769072189914415129243392476343942784"
+  },
+  {
+   "argument": "1.3789053867704035",
+   "family": "Pert",
+   "function": "pdf",
+   "parameters": {
+    "lambda": "1000",
+    "likely": "1",
+    "max": "4",
+    "min": "-2"
+   },
+   "precision": "double",
+   "value": "0.001355889006762711823832231336737806805705"
+  },
+  {
+   "argument": "1.3789053867704035",
+   "family": "Pert",
+   "function": "cdf",
+   "parameters": {
+    "lambda": "1000",
+    "likely": "1",
+    "max": "4",
+    "min": "-2"
+   },
+   "precision": "double",
+   "value": "0.9999700353336444497167012399675135979152"
+  },
+  {
+   "argument": "1.757810773540807",
+   "family": "Pert",
+   "function": "pdf",
+   "parameters": {
+    "lambda": "1000",
+    "likely": "1",
+    "max": "4",
+    "min": "-2"
+   },
+   "precision": "double",
+   "value": "0.00000000000002025088175512284213751895731222788156463"
+  },
+  {
+   "argument": "1.757810773540807",
+   "family": "Pert",
+   "function": "cdf",
+   "parameters": {
+    "lambda": "1000",
+    "likely": "1",
+    "max": "4",
+    "min": "-2"
+   },
+   "precision": "double",
+   "value": "0.9999999999999997784395122097954593186293"
+  },
+  {
+   "argument": "0.62109461323",
+   "family": "Pert",
+   "function": "pdf",
+   "parameters": {
+    "lambda": "1000",
+    "likely": "1",
+    "max": "4",
+    "min": "-2"
+   },
+   "precision": "decimal",
+   "value": "0.001355889006786120206809357251992684243931"
+  },
+  {
+   "argument": "0.62109461323",
+   "family": "Pert",
+   "function": "cdf",
+   "parameters": {
+    "lambda": "1000",
+    "likely": "1",
+    "max": "4",
+    "min": "-2"
+   },
+   "precision": "decimal",
+   "value": "0.00002996466635609742442965687060873577135457"
+  },
+  {
+   "argument": "1.0",
+   "family": "Pert",
+   "function": "pdf",
+   "parameters": {
+    "lambda": "1000",
+    "likely": "1",
+    "max": "4",
+    "min": "-2"
+   },
+   "precision": "decimal",
+   "value": "4.208373866089860451458088408477426167916"
+  },
+  {
+   "argument": "1.0",
+   "family": "Pert",
+   "function": "cdf",
+   "parameters": {
+    "lambda": "1000",
+    "likely": "1",
+    "max": "4",
+    "min": "-2"
+   },
+   "precision": "decimal",
+   "value": "0.5"
+  },
+  {
+   "argument": "1.37890538677",
+   "family": "Pert",
+   "function": "pdf",
+   "parameters": {
+    "lambda": "1000",
+    "likely": "1",
+    "max": "4",
+    "min": "-2"
+   },
+   "precision": "decimal",
+   "value": "0.001355889006786120206809357251992684243931"
+  },
+  {
+   "argument": "1.37890538677",
+   "family": "Pert",
+   "function": "cdf",
+   "parameters": {
+    "lambda": "1000",
+    "likely": "1",
+    "max": "4",
+    "min": "-2"
+   },
+   "precision": "decimal",
+   "value": "0.9999700353336439025755703431293912642286"
+  },
+  {
+   "argument": "0.9241064745503027",
+   "family": "Pert",
+   "function": "pdf",
+   "parameters": {
+    "lambda": "100000",
+    "likely": "1",
+    "max": "4",
+    "min": "-2"
+   },
+   "precision": "double",
+   "value": "0.0000000000005276388324891131619366140279296135547839"
+  },
+  {
+   "argument": "0.9241064745503027",
+   "family": "Pert",
+   "function": "cdf",
+   "parameters": {
+    "lambda": "100000",
+    "likely": "1",
+    "max": "4",
+    "min": "-2"
+   },
+   "precision": "double",
+   "value": "0.0000000000000006159602755918486562243738341836761035117"
+  },
+  {
+   "argument": "0.9620532372751514",
+   "family": "Pert",
+   "function": "pdf",
+   "parameters": {
+    "lambda": "100000",
+    "likely": "1",
+    "max": "4",
+    "min": "-2"
+   },
+   "precision": "double",
+   "value": "0.01410140802706871837092960376720620127871"
+  },
+  {
+   "argument": "0.9620532372751514",
+   "family": "Pert",
+   "function": "cdf",
+   "parameters": {
+    "lambda": "100000",
+    "likely": "1",
+    "max": "4",
+    "min": "-2"
+   },
+   "precision": "double",
+   "value": "0.00003165384724762986656478130394295632057891"
+  },
+  {
+   "argument": "0.9810266186375757",
+   "family": "Pert",
+   "function": "pdf",
+   "parameters": {
+    "lambda": "100000",
+    "likely": "1",
+    "max": "4",
+    "min": "-2"
+   },
+   "precision": "double",
+   "value": "5.691304080954962222291981755224917996924"
+  },
+  {
+   "argument": "0.9810266186375757",
+   "family": "Pert",
+   "function": "cdf",
+   "parameters": {
+    "lambda": "100000",
+    "likely": "1",
+    "max": "4",
+    "min": "-2"
+   },
+   "precision": "double",
+   "value": "0.02274986198895999598172477015297008397863"
+  },
+  {
+   "argument": "0.9905133093187879",
+   "family": "Pert",
+   "function": "pdf",
+   "parameters": {
+    "lambda": "100000",
+    "likely": "1",
+    "max": "4",
+    "min": "-2"
+   },
+   "precision": "double",
+   "value": "25.50646400021505102221748194539375253475"
+  },
+  {
+   "argument": "0.9905133093187879",
+   "family": "Pert",
+   "function": "cdf",
+   "parameters": {
+    "lambda": "100000",
+    "likely": "1",
+    "max": "4",
+    "min": "-2"
+   },
+   "precision": "double",
+   "value": "0.1586564637578598142475050130133363477473"
+  },
+  {
+   "argument": "1.0",
+   "family": "Pert",
+   "function": "pdf",
+   "parameters": {
+    "lambda": "100000",
+    "likely": "1",
+    "max": "4",
+    "min": "-2"
+   },
+   "precision": "double",
+   "value": "42.05252409098136421561337822659621129832"
+  },
+  {
+   "argument": "1.0",
+   "family": "Pert",
+   "function": "cdf",
+   "parameters": {
+    "lambda": "100000",
+    "likely": "1",
+    "max": "4",
+    "min": "-2"
+   },
+   "precision": "double",
+   "value": "0.5"
+  },
+  {
+   "argument": "1.009486690681212",
+   "family": "Pert",
+   "function": "pdf",
+   "parameters": {
+    "lambda": "100000",
+    "likely": "1",
+    "max": "4",
+    "min": "-2"
+   },
+   "precision": "double",
+   "value": "25.50646400021505102221748194539375253475"
+  },
+  {
+   "argument": "1.009486690681212",
+   "family": "Pert",
+   "function": "cdf",
+   "parameters": {
+    "lambda": "100000",
+    "likely": "1",
+    "max": "4",
+    "min": "-2"
+   },
+   "precision": "double",
+   "value": "0.8413435362421401857524949869866636522527"
+  },
+  {
+   "argument": "1.0189733813624242",
+   "family": "Pert",
+   "function": "pdf",
+   "parameters": {
+    "lambda": "100000",
+    "likely": "1",
+    "max": "4",
+    "min": "-2"
+   },
+   "precision": "double",
+   "value": "5.691304080955095433761185306500751917185"
+  },
+  {
+   "argument": "1.0189733813624242",
+   "family": "Pert",
+   "function": "cdf",
+   "parameters": {
+    "lambda": "100000",
+    "likely": "1",
+    "max": "4",
+    "min": "-2"
+   },
+   "precision": "double",
+   "value": "0.9772501380110393721565921479081415952622"
+  },
+  {
+   "argument": "1.0379467627248486",
+   "family": "Pert",
+   "function": "pdf",
+   "parameters": {
+    "lambda": "100000",
+    "likely": "1",
+    "max": "4",
+    "min": "-2"
+   },
+   "precision": "double",
+   "value": "0.01410140802706871837092960376720620127871"
+  },
+  {
+   "argument": "1.0379467627248486",
+   "family": "Pert",
+   "function": "cdf",
+   "parameters": {
+    "lambda": "100000",
+    "likely": "1",
+    "max": "4",
+    "min": "-2"
+   },
+   "precision": "double",
+   "value": "0.9999683461527523701334352186960570436794"
+  },
+  {
+   "argument": "1.0758935254496973",
+   "family": "Pert",
+   "function": "pdf",
+   "parameters": {
+    "lambda": "100000",
+    "likely": "1",
+    "max": "4",
+    "min": "-2"
+   },
+   "precision": "double",
+   "value": "0.0000000000005276388324891131619366140279296135547839"
+  },
+  {
+   "argument": "1.0758935254496973",
+   "family": "Pert",
+   "function": "cdf",
+   "parameters": {
+    "lambda": "100000",
+    "likely": "1",
+    "max": "4",
+    "min": "-2"
+   },
+   "precision": "double",
+   "value": "0.9999999999999993840397244081513437756262"
+  },
+  {
+   "argument": "0.962053237275",
+   "family": "Pert",
+   "function": "pdf",
+   "parameters": {
+    "lambda": "100000",
+    "likely": "1",
+    "max": "4",
+    "min": "-2"
+   },
+   "precision": "decimal",
+   "value": "0.01410140802616869985736766211318326527207"
+  },
+  {
+   "argument": "0.962053237275",
+   "family": "Pert",
+   "function": "cdf",
+   "parameters": {
+    "lambda": "100000",
+    "likely": "1",
+    "max": "4",
+    "min": "-2"
+   },
+   "precision": "decimal",
+   "value": "0.00003165384724549559474481442027305084658185"
+  },
+  {
+   "argument": "1.0",
+   "family": "Pert",
+   "function": "pdf",
+   "parameters": {
+    "lambda": "100000",
+    "likely": "1",
+    "max": "4",
+    "min": "-2"
+   },
+   "precision": "decimal",
+   "value": "42.05252409098136421561337822659621129832"
+  },
+  {
+   "argument": "1.0",
+   "family": "Pert",
+   "function": "cdf",
+   "parameters": {
+    "lambda": "100000",
+    "likely": "1",
+    "max": "4",
+    "min": "-2"
+   },
+   "precision": "decimal",
+   "value": "0.5"
+  },
+  {
+   "argument": "1.03794676272",
+   "family": "Pert",
+   "function": "pdf",
+   "parameters": {
+    "lambda": "100000",
+    "likely": "1",
+    "max": "4",
+    "min": "-2"
+   },
+   "precision": "decimal",
+   "value": "0.01410140805590138944422780793377738979688"
+  },
+  {
+   "argument": "1.03794676272",
+   "family": "Pert",
+   "function": "cdf",
+   "parameters": {
+    "lambda": "100000",
+    "likely": "1",
+    "max": "4",
+    "min": "-2"
+   },
+   "precision": "decimal",
+   "value": "0.9999683461526839973650500103564974488804"
+  },
+  {
+   "argument": "0.976000035999919",
+   "family": "Pert",
+   "function": "pdf",
+   "parameters": {
+    "lambda": "1000000",
+    "likely": "1",
+    "max": "4",
+    "min": "-2"
+   },
+   "precision": "double",
+   "value": "0.000000000001682529448490438359228542597116092190149"
+  },
+  {
+   "argument": "0.976000035999919",
+   "family": "Pert",
+   "function": "cdf",
+   "parameters": {
+    "lambda": "1000000",
+    "likely": "1",
+    "max": "4",
+    "min": "-2"
+   },
+   "precision": "double",
+   "value": "0.0000000000000006214799609400350169141029079101368288132"
+  },
+  {
+   "argument": "0.9880000179999595",
+   "family": "Pert",
+   "function": "pdf",
+   "parameters": {
+    "lambda": "1000000",
+    "likely": "1",
+    "max": "4",
+    "min": "-2"
+   },
+   "precision": "double",
+   "value": "0.0446083243273133216853110036539064668712"
+  },
+  {
+   "argument": "0.9880000179999595",
+   "family": "Pert",
+   "function": "cdf",
+   "parameters": {
+    "lambda": "1000000",
+    "likely": "1",
+    "max": "4",
+    "min": "-2"
+   },
+   "precision": "double",
+   "value": "0.00003166950207362612374768002080454556369469"
+  },
+  {
+   "argument": "0.9940000089999798",
+   "family": "Pert",
+   "function": "pdf",
+   "parameters": {
+    "lambda": "1000000",
+    "likely": "1",
+    "max": "4",
+    "min": "-2"
+   },
+   "precision": "double",
+   "value": "17.99703832942379388094691078182291659514"
+  },
+  {
+   "argument": "0.9940000089999798",
+   "family": "Pert",
+   "function": "cdf",
+   "parameters": {
+    "lambda": "1000000",
+    "likely": "1",
+    "max": "4",
+    "min": "-2"
+   },
+   "precision": "double",
+   "value": "0.02275010495265219234478679216430174752118"
+  },
+  {
+   "argument": "0.9970000044999898",
+   "family": "Pert",
+   "function": "pdf",
+   "parameters": {
+    "lambda": "1000000",
+    "likely": "1",
+    "max": "4",
+    "min": "-2"
+   },
+   "precision": "double",
+   "value": "80.65706948672829050558601943655593987531"
+  },
+  {
+   "argument": "0.9970000044999898",
+   "family": "Pert",
+   "function": "cdf",
+   "parameters": {
+    "lambda": "1000000",
+    "likely": "1",
+    "max": "4",
+    "min": "-2"
+   },
+   "precision": "double",
+   "value": "0.1586553749165428618872941910898277494692"
+  },
+  {
+   "argument": "1.0",
+   "family": "Pert",
+   "function": "pdf",
+   "parameters": {
+    "lambda": "1000000",
+    "likely": "1",
+    "max": "4",
+    "min": "-2"
+   },
+   "precision": "double",
+   "value": "132.9808598693519034728891140264319184591"
+  },
+  {
+   "argument": "1.0",
+   "family": "Pert",
+   "function": "cdf",
+   "parameters": {
+    "lambda": "1000000",
+    "likely": "1",
+    "max": "4",
+    "min": "-2"
+   },
+   "precision": "double",
+   "value": "0.5"
+  },
+  {
+   "argument": "1.0029999955000102",
+   "family": "Pert",
+   "function": "pdf",
+   "parameters": {
+    "lambda": "1000000",
+    "likely": "1",
+    "max": "4",
+    "min": "-2"
+   },
+   "precision": "double",
+   "value": "80.65706948672829050558601943655593987531"
+  },
+  {
+   "argument": "1.0029999955000102",
+   "family": "Pert",
+   "function": "cdf",
+   "parameters": {
+    "lambda": "1000000",
+    "likely": "1",
+    "max": "4",
+    "min": "-2"
+   },
+   "precision": "double",
+   "value": "0.8413446250834571381127058089101722505308"
+  },
+  {
+   "argument": "1.0059999910000204",
+   "family": "Pert",
+   "function": "pdf",
+   "parameters": {
+    "lambda": "1000000",
+    "likely": "1",
+    "max": "4",
+    "min": "-2"
+   },
+   "precision": "double",
+   "value": "17.99703832942246182919489541658410376695"
+  },
+  {
+   "argument": "1.0059999910000204",
+   "family": "Pert",
+   "function": "cdf",
+   "parameters": {
+    "lambda": "1000000",
+    "likely": "1",
+    "max": "4",
+    "min": "-2"
+   },
+   "precision": "double",
+   "value": "0.9772498950473498057278460465376385213898"
+  },
+  {
+   "argument": "1.0119999820000405",
+   "family": "Pert",
+   "function": "pdf",
+   "parameters": {
+    "lambda": "1000000",
+    "likely": "1",
+    "max": "4",
+    "min": "-2"
+   },
+   "precision": "double",
+   "value": "0.0446083243273133216853110036539064668712"
+  },
+  {
+   "argument": "1.0119999820000405",
+   "family": "Pert",
+   "function": "cdf",
+   "parameters": {
+    "lambda": "1000000",
+    "likely": "1",
+    "max": "4",
+    "min": "-2"
+   },
+   "precision": "double",
+   "value": "0.9999683304979263738762523199791954544363"
+  },
+  {
+   "argument": "1.023999964000081",
+   "family": "Pert",
+   "function": "pdf",
+   "parameters": {
+    "lambda": "1000000",
+    "likely": "1",
+    "max": "4",
+    "min": "-2"
+   },
+   "precision": "double",
+   "value": "0.000000000001682529448490438359228542597116092190149"
+  },
+  {
+   "argument": "1.023999964000081",
+   "family": "Pert",
+   "function": "cdf",
+   "parameters": {
+    "lambda": "1000000",
+    "likely": "1",
+    "max": "4",
+    "min": "-2"
+   },
+   "precision": "double",
+   "value": "0.9999999999999993785200390599649830858971"
+  },
+  {
+   "argument": "0.988000018",
+   "family": "Pert",
+   "function": "pdf",
+   "parameters": {
+    "lambda": "1000000",
+    "likely": "1",
+    "max": "4",
+    "min": "-2"
+   },
+   "precision": "decimal",
+   "value": "0.04460832432972147821610464090558934818528"
+  },
+  {
+   "argument": "0.988000018",
+   "family": "Pert",
+   "function": "cdf",
+   "parameters": {
+    "lambda": "1000000",
+    "likely": "1",
+    "max": "4",
+    "min": "-2"
+   },
+   "precision": "decimal",
+   "value": "0.00003166950207543221495711733999028272815736"
+  },
+  {
+   "argument": "1.0",
+   "family": "Pert",
+   "function": "pdf",
+   "parameters": {
+    "lambda": "1000000",
+    "likely": "1",
+    "max": "4",
+    "min": "-2"
+   },
+   "precision": "decimal",
+   "value": "132.9808598693519034728891140264319184591"
+  },
+  {
+   "argument": "1.0",
+   "family": "Pert",
+   "function": "cdf",
+   "parameters": {
+    "lambda": "1000000",
+    "likely": "1",
+    "max": "4",
+    "min": "-2"
+   },
+   "precision": "decimal",
+   "value": "0.5"
+  },
+  {
+   "argument": "1.011999982",
+   "family": "Pert",
+   "function": "pdf",
+   "parameters": {
+    "lambda": "1000000",
+    "likely": "1",
+    "max": "4",
+    "min": "-2"
+   },
+   "precision": "decimal",
+   "value": "0.04460832432972147821610464090558934818528"
+  },
+  {
+   "argument": "1.011999982",
+   "family": "Pert",
+   "function": "cdf",
+   "parameters": {
+    "lambda": "1000000",
+    "likely": "1",
+    "max": "4",
+    "min": "-2"
+   },
+   "precision": "decimal",
+   "value": "0.9999683304979245677850428826600097172718"
+  },
+  {
+   "argument": "5.817014358864897",
+   "family": "BetaSubjective",
+   "function": "pdf",
+   "parameters": {
+    "likely": "6.250312578144536",
+    "max": "10",
+    "mean": "6.25",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "0.0000000000002075486867033661908678008160571364283378"
+  },
+  {
+   "argument": "5.817014358864897",
+   "family": "BetaSubjective",
+   "function": "cdf",
+   "parameters": {
+    "likely": "6.250312578144536",
+    "max": "10",
+    "mean": "6.25",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "0.000000000000001435355557097652966278600764026523279496"
+  },
+  {
+   "argument": "6.033507179432449",
+   "family": "BetaSubjective",
+   "function": "pdf",
+   "parameters": {
+    "likely": "6.250312578144536",
+    "max": "10",
+    "mean": "6.25",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "0.00271466583263679657311396991571327824682"
+  },
+  {
+   "argument": "6.033507179432449",
+   "family": "BetaSubjective",
+   "function": "cdf",
+   "parameters": {
+    "likely": "6.250312578144536",
+    "max": "10",
+    "mean": "6.25",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "0.00003546994358681122365260961562820991228297"
+  },
+  {
+   "argument": "6.141753589716225",
+   "family": "BetaSubjective",
+   "function": "pdf",
+   "parameters": {
+    "likely": "6.250312578144536",
+    "max": "10",
+    "mean": "6.25",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "1.001492604852143935972167534122521323888"
+  },
+  {
+   "argument": "6.141753589716225",
+   "family": "BetaSubjective",
+   "function": "cdf",
+   "parameters": {
+    "likely": "6.250312578144536",
+    "max": "10",
+    "mean": "6.25",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "0.02305766320834585186161804517197788945401"
+  },
+  {
+   "argument": "6.195876794858112",
+   "family": "BetaSubjective",
+   "function": "pdf",
+   "parameters": {
+    "likely": "6.250312578144536",
+    "max": "10",
+    "mean": "6.25",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "4.453865238608788354813491533440982217091"
+  },
+  {
+   "argument": "6.195876794858112",
+   "family": "BetaSubjective",
+   "function": "cdf",
+   "parameters": {
+    "likely": "6.250312578144536",
+    "max": "10",
+    "mean": "6.25",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "0.1586690144216363192503810839447264084623"
+  },
+  {
+   "argument": "6.25",
+   "family": "BetaSubjective",
+   "function": "pdf",
+   "parameters": {
+    "likely": "6.250312578144536",
+    "max": "10",
+    "mean": "6.25",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "7.370291056498968083163402559780254505408"
+  },
+  {
+   "argument": "6.25",
+   "family": "BetaSubjective",
+   "function": "cdf",
+   "parameters": {
+    "likely": "6.250312578144536",
+    "max": "10",
+    "mean": "6.25",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "0.4992322206881498972603753425706799006587"
+  },
+  {
+   "argument": "6.304123205141888",
+   "family": "BetaSubjective",
+   "function": "pdf",
+   "parameters": {
+    "likely": "6.250312578144536",
+    "max": "10",
+    "mean": "6.25",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "4.488287532116795716795389084899673920163"
+  },
+  {
+   "argument": "6.304123205141888",
+   "family": "BetaSubjective",
+   "function": "cdf",
+   "parameters": {
+    "likely": "6.250312578144536",
+    "max": "10",
+    "mean": "6.25",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "0.8413309500543613629358204815940117025668"
+  },
+  {
+   "argument": "6.358246410283775",
+   "family": "BetaSubjective",
+   "function": "pdf",
+   "parameters": {
+    "likely": "6.250312578144536",
+    "max": "10",
+    "mean": "6.25",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "0.9938086961596122951557194964159072496469"
+  },
+  {
+   "argument": "6.358246410283775",
+   "family": "BetaSubjective",
+   "function": "cdf",
+   "parameters": {
+    "likely": "6.250312578144536",
+    "max": "10",
+    "mean": "6.25",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "0.9775659512335465141034443612729035022252"
+  },
+  {
+   "argument": "6.466492820567551",
+   "family": "BetaSubjective",
+   "function": "pdf",
+   "parameters": {
+    "likely": "6.250312578144536",
+    "max": "10",
+    "mean": "6.25",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "0.002221079400849448897236244622406875416618"
+  },
+  {
+   "argument": "6.466492820567551",
+   "family": "BetaSubjective",
+   "function": "cdf",
+   "parameters": {
+    "likely": "6.250312578144536",
+    "max": "10",
+    "mean": "6.25",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "0.9999722261417024775013181572439679575668"
+  },
+  {
+   "argument": "6.682985641135103",
+   "family": "BetaSubjective",
+   "function": "pdf",
+   "parameters": {
+    "likely": "6.250312578144536",
+    "max": "10",
+    "mean": "6.25",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "0.00000000000003108012547435720437372003711732888698801"
+  },
+  {
+   "argument": "6.682985641135103",
+   "family": "BetaSubjective",
+   "function": "cdf",
+   "parameters": {
+    "likely": "6.250312578144536",
+    "max": "10",
+    "mean": "6.25",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "0.9999999999999998039146136185900126505655"
+  },
+  {
+   "argument": "6.03350717943",
+   "family": "BetaSubjective",
+   "function": "pdf",
+   "parameters": {
+    "likely": "6.25031257814454",
+    "max": "10",
+    "mean": "6.25",
+    "min": "0"
+   },
+   "precision": "decimal",
+   "value": "0.002714665832418657294124688427099938101448"
+  },
+  {
+   "argument": "6.03350717943",
+   "family": "BetaSubjective",
+   "function": "cdf",
+   "parameters": {
+    "likely": "6.25031257814454",
+    "max": "10",
+    "mean": "6.25",
+    "min": "0"
+   },
+   "precision": "decimal",
+   "value": "0.00003546994358404979285755170346988773183035"
+  },
+  {
+   "argument": "6.25",
+   "family": "BetaSubjective",
+   "function": "pdf",
+   "parameters": {
+    "likely": "6.25031257814454",
+    "max": "10",
+    "mean": "6.25",
+    "min": "0"
+   },
+   "precision": "decimal",
+   "value": "7.370291056450534429929055150198727461042"
+  },
+  {
+   "argument": "6.25",
+   "family": "BetaSubjective",
+   "function": "cdf",
+   "parameters": {
+    "likely": "6.25031257814454",
+    "max": "10",
+    "mean": "6.25",
+    "min": "0"
+   },
+   "precision": "decimal",
+   "value": "0.4992322206881448519733235598984585728922"
+  },
+  {
+   "argument": "6.46649282057",
+   "family": "BetaSubjective",
+   "function": "pdf",
+   "parameters": {
+    "likely": "6.25031257814454",
+    "max": "10",
+    "mean": "6.25",
+    "min": "0"
+   },
+   "precision": "decimal",
+   "value": "0.002221079400660702823338161479905639532874"
+  },
+  {
+   "argument": "6.46649282057",
+   "family": "BetaSubjective",
+   "function": "cdf",
+   "parameters": {
+    "likely": "6.25031257814454",
+    "max": "10",
+    "mean": "6.25",
+    "min": "0"
+   },
+   "precision": "decimal",
+   "value": "0.9999722261417047825688954293089723933329"
+  },
+  {
+   "argument": "4.460527580921089",
+   "family": "BetaSubjective",
+   "function": "pdf",
+   "parameters": {
+    "likely": "4.545450413185574",
+    "max": "10",
+    "mean": "4.545454545454546",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "0.0000000000004447578983785978330012045407180361840847"
+  },
+  {
+   "argument": "4.460527580921089",
+   "family": "BetaSubjective",
+   "function": "cdf",
+   "parameters": {
+    "likely": "4.545450413185574",
+    "max": "10",
+    "mean": "4.545454545454546",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "0.0000000000000005794188389771659020698643594522147184987"
+  },
+  {
+   "argument": "4.502991063187817",
+   "family": "BetaSubjective",
+   "function": "pdf",
+   "parameters": {
+    "likely": "4.545450413185574",
+    "max": "10",
+    "mean": "4.545454545454546",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "0.01251941481747798508922111683709427865415"
+  },
+  {
+   "argument": "4.502991063187817",
+   "family": "BetaSubjective",
+   "function": "cdf",
+   "parameters": {
+    "likely": "4.545450413185574",
+    "max": "10",
+    "mean": "4.545454545454546",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "0.00003140367440193279153062383978910784261308"
+  },
+  {
+   "argument": "4.524222804321182",
+   "family": "BetaSubjective",
+   "function": "pdf",
+   "parameters": {
+    "likely": "4.545450413185574",
+    "max": "10",
+    "mean": "4.545454545454546",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "5.084580376170787894744703959721708566892"
+  },
+  {
+   "argument": "4.524222804321182",
+   "family": "BetaSubjective",
+   "function": "cdf",
+   "parameters": {
+    "likely": "4.545450413185574",
+    "max": "10",
+    "mean": "4.545454545454546",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "0.02272898896429572044023444205602260734441"
+  },
+  {
+   "argument": "4.5348386748878635",
+   "family": "BetaSubjective",
+   "function": "pdf",
+   "parameters": {
+    "likely": "4.545450413185574",
+    "max": "10",
+    "mean": "4.545454545454546",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "22.79926821923730010453660407726092821886"
+  },
+  {
+   "argument": "4.5348386748878635",
+   "family": "BetaSubjective",
+   "function": "cdf",
+   "parameters": {
+    "likely": "4.545450413185574",
+    "max": "10",
+    "mean": "4.545454545454546",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "0.1586557978092868529363807887499163063533"
+  },
+  {
+   "argument": "4.545454545454546",
+   "family": "BetaSubjective",
+   "function": "pdf",
+   "parameters": {
+    "likely": "4.545450413185574",
+    "max": "10",
+    "mean": "4.545454545454546",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "37.57967025241002823968201986490946696636"
+  },
+  {
+   "argument": "4.545454545454546",
+   "family": "BetaSubjective",
+   "function": "cdf",
+   "parameters": {
+    "likely": "4.545450413185574",
+    "max": "10",
+    "mean": "4.545454545454546",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "0.5000517627260176428735123600148476406041"
+  },
+  {
+   "argument": "4.556070416021228",
+   "family": "BetaSubjective",
+   "function": "pdf",
+   "parameters": {
+    "likely": "4.545450413185574",
+    "max": "10",
+    "mean": "4.545454545454546",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "22.78743843641640044129354919242874142832"
+  },
+  {
+   "argument": "4.556070416021228",
+   "family": "BetaSubjective",
+   "function": "cdf",
+   "parameters": {
+    "likely": "4.545450413185574",
+    "max": "10",
+    "mean": "4.545454545454546",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "0.8413442023014962294977277925315522997274"
+  },
+  {
+   "argument": "4.56668628658791",
+   "family": "BetaSubjective",
+   "function": "pdf",
+   "parameters": {
+    "likely": "4.545450413185574",
+    "max": "10",
+    "mean": "4.545454545454546",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "5.087219989361727555271395928212457239138"
+  },
+  {
+   "argument": "4.56668628658791",
+   "family": "BetaSubjective",
+   "function": "cdf",
+   "parameters": {
+    "likely": "4.545450413185574",
+    "max": "10",
+    "mean": "4.545454545454546",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "0.9772289786659782145635962135954825682878"
+  },
+  {
+   "argument": "4.587918027721274",
+   "family": "BetaSubjective",
+   "function": "pdf",
+   "parameters": {
+    "likely": "4.545450413185574",
+    "max": "10",
+    "mean": "4.545454545454546",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "0.01268951097811558434046303152523435143666"
+  },
+  {
+   "argument": "4.587918027721274",
+   "family": "BetaSubjective",
+   "function": "cdf",
+   "parameters": {
+    "likely": "4.545450413185574",
+    "max": "10",
+    "mean": "4.545454545454546",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "0.9999680754783578196579617793706879902346"
+  },
+  {
+   "argument": "4.630381509988003",
+   "family": "BetaSubjective",
+   "function": "pdf",
+   "parameters": {
+    "likely": "4.545450413185574",
+    "max": "10",
+    "mean": "4.545454545454546",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "0.0000000000005048242549799149879151778815131357598032"
+  },
+  {
+   "argument": "4.630381509988003",
+   "family": "BetaSubjective",
+   "function": "cdf",
+   "parameters": {
+    "likely": "4.545450413185574",
+    "max": "10",
+    "mean": "4.545454545454546",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "0.9999999999999993382790983594239007623125"
+  },
+  {
+   "argument": "4.50299106314",
+   "family": "BetaSubjective",
+   "function": "pdf",
+   "parameters": {
+    "likely": "4.54545041318557",
+    "max": "10",
+    "mean": "4.54545454545455",
+    "min": "0"
+   },
+   "precision": "decimal",
+   "value": "0.01251941478613291056296076286867303528247"
+  },
+  {
+   "argument": "4.50299106314",
+   "family": "BetaSubjective",
+   "function": "cdf",
+   "parameters": {
+    "likely": "4.54545041318557",
+    "max": "10",
+    "mean": "4.54545454545455",
+    "min": "0"
+   },
+   "precision": "decimal",
+   "value": "0.0000314036743531674294865159791839634119502"
+  },
+  {
+   "argument": "4.54545454545",
+   "family": "BetaSubjective",
+   "function": "pdf",
+   "parameters": {
+    "likely": "4.54545041318557",
+    "max": "10",
+    "mean": "4.54545454545455",
+    "min": "0"
+   },
+   "precision": "decimal",
+   "value": "37.57967021352164772687459953717265720352"
+  },
+  {
+   "argument": "4.54545454545",
+   "family": "BetaSubjective",
+   "function": "cdf",
+   "parameters": {
+    "likely": "4.54545041318557",
+    "max": "10",
+    "mean": "4.54545454545455",
+    "min": "0"
+   },
+   "precision": "decimal",
+   "value": "0.5000517625550837168688535404279626341782"
+  },
+  {
+   "argument": "4.58791802777",
+   "family": "BetaSubjective",
+   "function": "pdf",
+   "parameters": {
+    "likely": "4.54545041318557",
+    "max": "10",
+    "mean": "4.54545454545455",
+    "min": "0"
+   },
+   "precision": "decimal",
+   "value": "0.012689510942278780743219496995475519365"
+  },
+  {
+   "argument": "4.58791802777",
+   "family": "BetaSubjective",
+   "function": "cdf",
+   "parameters": {
+    "likely": "4.54545041318557",
+    "max": "10",
+    "mean": "4.54545454545455",
+    "min": "0"
+   },
+   "precision": "decimal",
+   "value": "0.9999680754784181253850202521498418391536"
+  },
+  {
+   "argument": "7.6627455829752975",
+   "family": "BetaSubjective",
+   "function": "pdf",
+   "parameters": {
+    "likely": "7.692311834325899",
+    "max": "10",
+    "mean": "7.6923076923076925",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "0.00000000000163751046450214376057011192217582167212"
+  },
+  {
+   "argument": "7.6627455829752975",
+   "family": "BetaSubjective",
+   "function": "cdf",
+   "parameters": {
+    "likely": "7.692311834325899",
+    "max": "10",
+    "mean": "7.6923076923076925",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "0.0000000000000007516218794591993784524205247188912444217"
+  },
+  {
+   "argument": "7.6775266376414955",
+   "family": "BetaSubjective",
+   "function": "pdf",
+   "parameters": {
+    "likely": "7.692311834325899",
+    "max": "10",
+    "mean": "7.6923076923076925",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "0.03692348194531606891475660944001555831842"
+  },
+  {
+   "argument": "7.6775266376414955",
+   "family": "BetaSubjective",
+   "function": "cdf",
+   "parameters": {
+    "likely": "7.692311834325899",
+    "max": "10",
+    "mean": "7.6923076923076925",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "0.00003242628399369084592067411628572569065312"
+  },
+  {
+   "argument": "7.6849171649745935",
+   "family": "BetaSubjective",
+   "function": "pdf",
+   "parameters": {
+    "likely": "7.692311834325899",
+    "max": "10",
+    "mean": "7.6923076923076925",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "14.62175446822674008048786996427655881407"
+  },
+  {
+   "argument": "7.6849171649745935",
+   "family": "BetaSubjective",
+   "function": "cdf",
+   "parameters": {
+    "likely": "7.692311834325899",
+    "max": "10",
+    "mean": "7.6923076923076925",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "0.02281059566516597331789027426961702644916"
+  },
+  {
+   "argument": "7.688612428641143",
+   "family": "BetaSubjective",
+   "function": "pdf",
+   "parameters": {
+    "likely": "7.692311834325899",
+    "max": "10",
+    "mean": "7.6923076923076925",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "65.43244032129652088432134159702585187556"
+  },
+  {
+   "argument": "7.688612428641143",
+   "family": "BetaSubjective",
+   "function": "cdf",
+   "parameters": {
+    "likely": "7.692311834325899",
+    "max": "10",
+    "mean": "7.6923076923076925",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "0.1586552963405131763288751810974542810143"
+  },
+  {
+   "argument": "7.6923076923076925",
+   "family": "BetaSubjective",
+   "function": "pdf",
+   "parameters": {
+    "likely": "7.692311834325899",
+    "max": "10",
+    "mean": "7.6923076923076925",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "107.9603634469507447233349305607004181511"
+  },
+  {
+   "argument": "7.6923076923076925",
+   "family": "BetaSubjective",
+   "function": "cdf",
+   "parameters": {
+    "likely": "7.692311834325899",
+    "max": "10",
+    "mean": "7.6923076923076925",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "0.4998509422364780780916039928120925751319"
+  },
+  {
+   "argument": "7.696002955974242",
+   "family": "BetaSubjective",
+   "function": "pdf",
+   "parameters": {
+    "likely": "7.692311834325899",
+    "max": "10",
+    "mean": "7.6923076923076925",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "65.53030423377046629756132834015396525171"
+  },
+  {
+   "argument": "7.696002955974242",
+   "family": "BetaSubjective",
+   "function": "cdf",
+   "parameters": {
+    "likely": "7.692311834325899",
+    "max": "10",
+    "mean": "7.6923076923076925",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "0.8413447036846261382791836990631143908233"
+  },
+  {
+   "argument": "7.6996982196407915",
+   "family": "BetaSubjective",
+   "function": "pdf",
+   "parameters": {
+    "likely": "7.692311834325899",
+    "max": "10",
+    "mean": "7.6923076923076925",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "14.59991794850831094847610353696738075666"
+  },
+  {
+   "argument": "7.6996982196407915",
+   "family": "BetaSubjective",
+   "function": "cdf",
+   "parameters": {
+    "likely": "7.692311834325899",
+    "max": "10",
+    "mean": "7.6923076923076925",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "0.9773104411351651523466139534364473077193"
+  },
+  {
+   "argument": "7.70708874697389",
+   "family": "BetaSubjective",
+   "function": "pdf",
+   "parameters": {
+    "likely": "7.692311834325899",
+    "max": "10",
+    "mean": "7.6923076923076925",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "0.0355161985426140547850755258920727740733"
+  },
+  {
+   "argument": "7.70708874697389",
+   "family": "BetaSubjective",
+   "function": "cdf",
+   "parameters": {
+    "likely": "7.692311834325899",
+    "max": "10",
+    "mean": "7.6923076923076925",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "0.9999690738101171275240522313040307870043"
+  },
+  {
+   "argument": "7.7218698016400875",
+   "family": "BetaSubjective",
+   "function": "pdf",
+   "parameters": {
+    "likely": "7.692311834325899",
+    "max": "10",
+    "mean": "7.6923076923076925",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "0.000000000001137090297078392045853441674172435929045"
+  },
+  {
+   "argument": "7.7218698016400875",
+   "family": "BetaSubjective",
+   "function": "cdf",
+   "parameters": {
+    "likely": "7.692311834325899",
+    "max": "10",
+    "mean": "7.6923076923076925",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "0.9999999999999994872145115995080939473086"
+  },
+  {
+   "argument": "7.67752663764",
+   "family": "BetaSubjective",
+   "function": "pdf",
+   "parameters": {
+    "likely": "7.6923118343259",
+    "max": "10",
+    "mean": "7.69230769230769",
+    "min": "0"
+   },
+   "precision": "decimal",
+   "value": "0.03692348210961287007242098765748723997091"
+  },
+  {
+   "argument": "7.67752663764",
+   "family": "BetaSubjective",
+   "function": "cdf",
+   "parameters": {
+    "likely": "7.6923118343259",
+    "max": "10",
+    "mean": "7.69230769230769",
+    "min": "0"
+   },
+   "precision": "decimal",
+   "value": "0.00003242628416002832316107188982127883725615"
+  },
+  {
+   "argument": "7.69230769231",
+   "family": "BetaSubjective",
+   "function": "pdf",
+   "parameters": {
+    "likely": "7.6923118343259",
+    "max": "10",
+    "mean": "7.69230769230769",
+    "min": "0"
+   },
+   "precision": "decimal",
+   "value": "107.9603634032790262741281985841510530489"
+  },
+  {
+   "argument": "7.69230769231",
+   "family": "BetaSubjective",
+   "function": "cdf",
+   "parameters": {
+    "likely": "7.6923118343259",
+    "max": "10",
+    "mean": "7.69230769230769",
+    "min": "0"
+   },
+   "precision": "decimal",
+   "value": "0.4998509424858061170986370632725829083822"
+  },
+  {
+   "argument": "7.70708874698",
+   "family": "BetaSubjective",
+   "function": "pdf",
+   "parameters": {
+    "likely": "7.6923118343259",
+    "max": "10",
+    "mean": "7.69230769230769",
+    "min": "0"
+   },
+   "precision": "decimal",
+   "value": "0.0355161985231748797997907390123761832853"
+  },
+  {
+   "argument": "7.70708874698",
+   "family": "BetaSubjective",
+   "function": "cdf",
+   "parameters": {
+    "likely": "7.6923118343259",
+    "max": "10",
+    "mean": "7.69230769230769",
+    "min": "0"
+   },
+   "precision": "decimal",
+   "value": "0.9999690738101218107075919957717813290725"
+  },
+  {
+   "argument": "0.0032099885634347927",
+   "family": "BetaSubjective",
+   "function": "pdf",
+   "parameters": {
+    "likely": "0.004987516216923972",
+    "max": "10",
+    "mean": "0.004997501249375313",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "0.0000000000000009587325604108719997458606465878749229455"
+  },
+  {
+   "argument": "0.0032099885634347927",
+   "family": "BetaSubjective",
+   "function": "cdf",
+   "parameters": {
+    "likely": "0.004987516216923972",
+    "max": "10",
+    "mean": "0.004997501249375313",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "1.703579628528724158808854912806242600288e-20"
+  },
+  {
+   "argument": "0.004103744906405053",
+   "family": "BetaSubjective",
+   "function": "pdf",
+   "parameters": {
+    "likely": "0.004987516216923972",
+    "max": "10",
+    "mean": "0.004997501249375313",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "0.2420755707111690942013961145691627994994"
+  },
+  {
+   "argument": "0.004103744906405053",
+   "family": "BetaSubjective",
+   "function": "cdf",
+   "parameters": {
+    "likely": "0.004987516216923972",
+    "max": "10",
+    "mean": "0.004997501249375313",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "0.00001061004891992593677138419683576374214692"
+  },
+  {
+   "argument": "0.004550623077890182",
+   "family": "BetaSubjective",
+   "function": "pdf",
+   "parameters": {
+    "likely": "0.004987516216923972",
+    "max": "10",
+    "mean": "0.004997501249375313",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "233.4854997961664879003525689732178269723"
+  },
+  {
+   "argument": "0.004550623077890182",
+   "family": "BetaSubjective",
+   "function": "cdf",
+   "parameters": {
+    "likely": "0.004987516216923972",
+    "max": "10",
+    "mean": "0.004997501249375313",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "0.02028552447758760947156492096436095000524"
+  },
+  {
+   "argument": "0.004774062163632748",
+   "family": "BetaSubjective",
+   "function": "pdf",
+   "parameters": {
+    "likely": "0.004987516216923972",
+    "max": "10",
+    "mean": "0.004997501249375313",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "1116.072029515273055371834497614867398952"
+  },
+  {
+   "argument": "0.004774062163632748",
+   "family": "BetaSubjective",
+   "function": "cdf",
+   "parameters": {
+    "likely": "0.004987516216923972",
+    "max": "10",
+    "mean": "0.004997501249375313",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "0.1585721930927206772762893147615729633951"
+  },
+  {
+   "argument": "0.004997501249375313",
+   "family": "BetaSubjective",
+   "function": "pdf",
+   "parameters": {
+    "likely": "0.004987516216923972",
+    "max": "10",
+    "mean": "0.004997501249375313",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "1785.164824186848056531616482652484655834"
+  },
+  {
+   "argument": "0.004997501249375313",
+   "family": "BetaSubjective",
+   "function": "cdf",
+   "parameters": {
+    "likely": "0.004987516216923972",
+    "max": "10",
+    "mean": "0.004997501249375313",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "0.5059426879032466209150663539224172408825"
+  },
+  {
+   "argument": "0.005220940335117877",
+   "family": "BetaSubjective",
+   "function": "pdf",
+   "parameters": {
+    "likely": "0.004987516216923972",
+    "max": "10",
+    "mean": "0.004997501249375313",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "1051.489532754222278647743860630604409282"
+  },
+  {
+   "argument": "0.005220940335117877",
+   "family": "BetaSubjective",
+   "function": "cdf",
+   "parameters": {
+    "likely": "0.004987516216923972",
+    "max": "10",
+    "mean": "0.004997501249375313",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "0.8414226854666092971564109610360635907594"
+  },
+  {
+   "argument": "0.005444379420860443",
+   "family": "BetaSubjective",
+   "function": "pdf",
+   "parameters": {
+    "likely": "0.004987516216923972",
+    "max": "10",
+    "mean": "0.004997501249375313",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "247.9865510217495813420947223036373971841"
+  },
+  {
+   "argument": "0.005444379420860443",
+   "family": "BetaSubjective",
+   "function": "cdf",
+   "parameters": {
+    "likely": "0.004987516216923972",
+    "max": "10",
+    "mean": "0.004997501249375313",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "0.974892675373163732548919223718537729008"
+  },
+  {
+   "argument": "0.005891257592345572",
+   "family": "BetaSubjective",
+   "function": "pdf",
+   "parameters": {
+    "likely": "0.004987516216923972",
+    "max": "10",
+    "mean": "0.004997501249375313",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "1.17848410831188700654087010251875901107"
+  },
+  {
+   "argument": "0.005891257592345572",
+   "family": "BetaSubjective",
+   "function": "cdf",
+   "parameters": {
+    "likely": "0.004987516216923972",
+    "max": "10",
+    "mean": "0.004997501249375313",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "0.999927210313870112201910995732610333634"
+  },
+  {
+   "argument": "0.006785013935315833",
+   "family": "BetaSubjective",
+   "function": "pdf",
+   "parameters": {
+    "likely": "0.004987516216923972",
+    "max": "10",
+    "mean": "0.004997501249375313",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "0.00000000694102290261057619892947579975979898831"
+  },
+  {
+   "argument": "0.006785013935315833",
+   "family": "BetaSubjective",
+   "function": "cdf",
+   "parameters": {
+    "likely": "0.004987516216923972",
+    "max": "10",
+    "mean": "0.004997501249375313",
+    "min": "0"
+   },
+   "precision": "double",
+   "value": "0.9999999999997421292036056225013603009745"
+  },
+  {
+   "argument": "0.00410374490641",
+   "family": "BetaSubjective",
+   "function": "pdf",
+   "parameters": {
+    "likely": "0.00498751621692397",
+    "max": "10",
+    "mean": "0.00499750124937531",
+    "min": "0"
+   },
+   "precision": "decimal",
+   "value": "0.2420755707368339192604103225337468806199"
+  },
+  {
+   "argument": "0.00410374490641",
+   "family": "BetaSubjective",
+   "function": "cdf",
+   "parameters": {
+    "likely": "0.00498751621692397",
+    "max": "10",
+    "mean": "0.00499750124937531",
+    "min": "0"
+   },
+   "precision": "decimal",
+   "value": "0.00001061004892111620824835553092590999959248"
+  },
+  {
+   "argument": "0.00499750124938",
+   "family": "BetaSubjective",
+   "function": "pdf",
+   "parameters": {
+    "likely": "0.00498751621692397",
+    "max": "10",
+    "mean": "0.00499750124937531",
+    "min": "0"
+   },
+   "precision": "decimal",
+   "value": "1785.164824185243350532487039509205883753"
+  },
+  {
+   "argument": "0.00499750124938",
+   "family": "BetaSubjective",
+   "function": "cdf",
+   "parameters": {
+    "likely": "0.00498751621692397",
+    "max": "10",
+    "mean": "0.00499750124937531",
+    "min": "0"
+   },
+   "precision": "decimal",
+   "value": "0.5059426879116188148348889276634552568213"
+  },
+  {
+   "argument": "0.00589125759235",
+   "family": "BetaSubjective",
+   "function": "pdf",
+   "parameters": {
+    "likely": "0.00498751621692397",
+    "max": "10",
+    "mean": "0.00499750124937531",
+    "min": "0"
+   },
+   "precision": "decimal",
+   "value": "1.178484108231094701117467385422819491692"
+  },
+  {
+   "argument": "0.00589125759235",
+   "family": "BetaSubjective",
+   "function": "cdf",
+   "parameters": {
+    "likely": "0.00498751621692397",
+    "max": "10",
+    "mean": "0.00499750124937531",
+    "min": "0"
+   },
+   "precision": "decimal",
+   "value": "0.999927210313875376430675145299559728145"
+  },
+  {
+   "argument": "0.951283149412483",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "500",
+    "shape2": "700"
+   },
+   "precision": "double",
+   "value": "0.000005256058596353644399310911158920026959688"
+  },
+  {
+   "argument": "0.951283149412483",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "500",
+    "shape2": "700"
+   },
+   "precision": "double",
+   "value": "0.00000001000000000000027119910914561082917879797"
+  },
+  {
+   "argument": "0.9689689203453709",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "500",
+    "shape2": "700"
+   },
+   "precision": "double",
+   "value": "0.0515986657964944295016164232855277253084"
+  },
+  {
+   "argument": "0.9689689203453709",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "500",
+    "shape2": "700"
+   },
+   "precision": "double",
+   "value": "0.00009999999999999916822041862649818637365387"
+  },
+  {
+   "argument": "0.977944388067009",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "500",
+    "shape2": "700"
+   },
+   "precision": "double",
+   "value": "5.087152216776642039728079128577705796737"
+  },
+  {
+   "argument": "0.977944388067009",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "500",
+    "shape2": "700"
+   },
+   "precision": "double",
+   "value": "0.01000000000000026643055762565178858151271"
+  },
+  {
+   "argument": "0.9825509826590777",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "500",
+    "shape2": "700"
+   },
+   "precision": "double",
+   "value": "48.25785245597181784306867272854477344079"
+  },
+  {
+   "argument": "0.9825509826590777",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "500",
+    "shape2": "700"
+   },
+   "precision": "double",
+   "value": "0.1000000000000021680680969632826126850462"
+  },
+  {
+   "argument": "0.9862591033092613",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "500",
+    "shape2": "700"
+   },
+   "precision": "double",
+   "value": "175.7881048344701687152432103323564385046"
+  },
+  {
+   "argument": "0.9862591033092613",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "500",
+    "shape2": "700"
+   },
+   "precision": "double",
+   "value": "0.5000000000000087010319474277884698012799"
+  },
+  {
+   "argument": "0.9886277739446364",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "500",
+    "shape2": "700"
+   },
+   "precision": "double",
+   "value": "116.6453330404031483354872680360168329758"
+  },
+  {
+   "argument": "0.9886277739446364",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "500",
+    "shape2": "700"
+   },
+   "precision": "double",
+   "value": "0.8999999999999957592600784962127493177717"
+  },
+  {
+   "argument": "0.9899959996430213",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "500",
+    "shape2": "700"
+   },
+   "precision": "double",
+   "value": "23.33520409132788067385932980520932849436"
+  },
+  {
+   "argument": "0.9899959996430213",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "500",
+    "shape2": "700"
+   },
+   "precision": "double",
+   "value": "0.9900000000000006343089308772270958567801"
+  },
+  {
+   "argument": "0.9913628659606184",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "500",
+    "shape2": "700"
+   },
+   "precision": "double",
+   "value": "0.4675987189954622102465689467147150122876"
+  },
+  {
+   "argument": "0.9913628659606184",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "500",
+    "shape2": "700"
+   },
+   "precision": "double",
+   "value": "0.9998999999999999839520812194460102150407"
+  },
+  {
+   "argument": "0.9927251207297482",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "500",
+    "shape2": "700"
+   },
+   "precision": "double",
+   "value": "0.00009400987711228313978685587763799153765934"
+  },
+  {
+   "argument": "0.9927251207297482",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "500",
+    "shape2": "700"
+   },
+   "precision": "double",
+   "value": "0.9999999899999999999998036760248021440078"
+  },
+  {
+   "argument": "0.968968920345",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "500",
+    "shape2": "700"
+   },
+   "precision": "decimal",
+   "value": "0.05159866578664096162860898987235996673096"
+  },
+  {
+   "argument": "0.968968920345",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "500",
+    "shape2": "700"
+   },
+   "precision": "decimal",
+   "value": "0.00009999999998086357786551717438057410086488"
+  },
+  {
+   "argument": "0.986259103309",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "500",
+    "shape2": "700"
+   },
+   "precision": "decimal",
+   "value": "175.788104827357341696142945794694146614"
+  },
+  {
+   "argument": "0.986259103309",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "500",
+    "shape2": "700"
+   },
+   "precision": "decimal",
+   "value": "0.499999999954083429639952285374936474893"
+  },
+  {
+   "argument": "0.991362865961",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "500",
+    "shape2": "700"
+   },
+   "precision": "decimal",
+   "value": "0.4675987182521066862582128963323374944671"
+  },
+  {
+   "argument": "0.991362865961",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "500",
+    "shape2": "700"
+   },
+   "precision": "decimal",
+   "value": "0.9999000000001784195521191462276752763107"
+  },
+  {
+   "argument": "2.805132597649932",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "500",
+    "shape2": "700"
+   },
+   "precision": "double",
+   "value": "0.000001314014649088411099827727789730006739922"
+  },
+  {
+   "argument": "2.805132597649932",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "500",
+    "shape2": "700"
+   },
+   "precision": "double",
+   "value": "0.00000001000000000000027119910914561082917879797"
+  },
+  {
+   "argument": "2.8758756813814834",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "500",
+    "shape2": "700"
+   },
+   "precision": "double",
+   "value": "0.0128996664491236073754041058213819313271"
+  },
+  {
+   "argument": "2.8758756813814834",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "500",
+    "shape2": "700"
+   },
+   "precision": "double",
+   "value": "0.00009999999999999916822041862649818637365387"
+  },
+  {
+   "argument": "2.911777552268036",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "500",
+    "shape2": "700"
+   },
+   "precision": "double",
+   "value": "1.271788054194160509932019782144426449184"
+  },
+  {
+   "argument": "2.911777552268036",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "500",
+    "shape2": "700"
+   },
+   "precision": "double",
+   "value": "0.01000000000000026643055762565178858151271"
+  },
+  {
+   "argument": "2.930203930636311",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "500",
+    "shape2": "700"
+   },
+   "precision": "double",
+   "value": "12.0644631139929544607671681821361933602"
+  },
+  {
+   "argument": "2.930203930636311",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "500",
+    "shape2": "700"
+   },
+   "precision": "double",
+   "value": "0.1000000000000021680680969632826126850462"
+  },
+  {
+   "argument": "2.945036413237045",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "500",
+    "shape2": "700"
+   },
+   "precision": "double",
+   "value": "43.94702620861754217881080258308910962614"
+  },
+  {
+   "argument": "2.945036413237045",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "500",
+    "shape2": "700"
+   },
+   "precision": "double",
+   "value": "0.5000000000000087010319474277884698012799"
+  },
+  {
+   "argument": "2.9545110957785456",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "500",
+    "shape2": "700"
+   },
+   "precision": "double",
+   "value": "29.16133326010078708387181700900420824394"
+  },
+  {
+   "argument": "2.9545110957785456",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "500",
+    "shape2": "700"
+   },
+   "precision": "double",
+   "value": "0.8999999999999957592600784962127493177717"
+  },
+  {
+   "argument": "2.9599839985720853",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "500",
+    "shape2": "700"
+   },
+   "precision": "double",
+   "value": "5.83380102283197016846483245130233212359"
+  },
+  {
+   "argument": "2.9599839985720853",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "500",
+    "shape2": "700"
+   },
+   "precision": "double",
+   "value": "0.9900000000000006343089308772270958567801"
+  },
+  {
+   "argument": "2.9654514638424736",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "500",
+    "shape2": "700"
+   },
+   "precision": "double",
+   "value": "0.1168996797488655525616422366786787530719"
+  },
+  {
+   "argument": "2.9654514638424736",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "500",
+    "shape2": "700"
+   },
+   "precision": "double",
+   "value": "0.9998999999999999839520812194460102150407"
+  },
+  {
+   "argument": "2.9709004829189927",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "500",
+    "shape2": "700"
+   },
+   "precision": "double",
+   "value": "0.00002350246927807078494671396940949788441484"
+  },
+  {
+   "argument": "2.9709004829189927",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "500",
+    "shape2": "700"
+   },
+   "precision": "double",
+   "value": "0.9999999899999999999998036760248021440078"
+  },
+  {
+   "argument": "2.87587568138",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "500",
+    "shape2": "700"
+   },
+   "precision": "decimal",
+   "value": "0.01289966644666024040715224746808999168274"
+  },
+  {
+   "argument": "2.87587568138",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "500",
+    "shape2": "700"
+   },
+   "precision": "decimal",
+   "value": "0.00009999999998086357786551717438057410086488"
+  },
+  {
+   "argument": "2.94503641324",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "500",
+    "shape2": "700"
+   },
+   "precision": "decimal",
+   "value": "43.94702621364577523004788079948088276435"
+  },
+  {
+   "argument": "2.94503641324",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "500",
+    "shape2": "700"
+   },
+   "precision": "decimal",
+   "value": "0.5000000001298715344809225066853644718923"
+  },
+  {
+   "argument": "2.96545146384",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "500",
+    "shape2": "700"
+   },
+   "precision": "decimal",
+   "value": "0.1168996800500260298922536856129191466341"
+  },
+  {
+   "argument": "2.96545146384",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "500",
+    "shape2": "700"
+   },
+   "precision": "decimal",
+   "value": "0.9998999999997108208328930408253451180604"
+  },
+  {
+   "argument": "0.9947285335403296",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "5000",
+    "shape2": "3000"
+   },
+   "precision": "double",
+   "value": "0.00005026496985276184224116088890898629720752"
+  },
+  {
+   "argument": "0.9947285335403296",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "5000",
+    "shape2": "3000"
+   },
+   "precision": "double",
+   "value": "0.00000001000000000000066678162560953194557551082"
+  },
+  {
+   "argument": "0.9965625898769047",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "5000",
+    "shape2": "3000"
+   },
+   "precision": "double",
+   "value": "0.501699554627767155311607274412760898678"
+  },
+  {
+   "argument": "0.9965625898769047",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "5000",
+    "shape2": "3000"
+   },
+   "precision": "double",
+   "value": "0.00009999999999999577070857947293401007492282"
+  },
+  {
+   "argument": "0.9974818721226353",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "5000",
+    "shape2": "3000"
+   },
+   "precision": "double",
+   "value": "49.87483702505014972203690227486246667016"
+  },
+  {
+   "argument": "0.9974818721226353",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "5000",
+    "shape2": "3000"
+   },
+   "precision": "double",
+   "value": "0.01000000000000025726479214522566062731517"
+  },
+  {
+   "argument": "0.9979507520904628",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "5000",
+    "shape2": "3000"
+   },
+   "precision": "double",
+   "value": "475.1042525828591804227899767438431869318"
+  },
+  {
+   "argument": "0.9979507520904628",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "5000",
+    "shape2": "3000"
+   },
+   "precision": "double",
+   "value": "0.1000000000000137954498794571292764436409"
+  },
+  {
+   "argument": "0.998326802156789",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "5000",
+    "shape2": "3000"
+   },
+   "precision": "double",
+   "value": "1735.972781488324624857097455034789381816"
+  },
+  {
+   "argument": "0.998326802156789",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "5000",
+    "shape2": "3000"
+   },
+   "precision": "double",
+   "value": "0.5000000000000679682482059036792794582026"
+  },
+  {
+   "argument": "0.9985664846936577",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "5000",
+    "shape2": "3000"
+   },
+   "precision": "double",
+   "value": "1153.387883584593728472814915242498950643"
+  },
+  {
+   "argument": "0.9985664846936577",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "5000",
+    "shape2": "3000"
+   },
+   "precision": "double",
+   "value": "0.8999999999999432005178983332264808494606"
+  },
+  {
+   "argument": "0.9987048483593557",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "5000",
+    "shape2": "3000"
+   },
+   "precision": "double",
+   "value": "230.7341654344354560881844412027712806711"
+  },
+  {
+   "argument": "0.9987048483593557",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "5000",
+    "shape2": "3000"
+   },
+   "precision": "double",
+   "value": "0.9899999999999874879510381894039138236462"
+  },
+  {
+   "argument": "0.9988431545771242",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "5000",
+    "shape2": "3000"
+   },
+   "precision": "double",
+   "value": "4.617588459503585786264911761675196784785"
+  },
+  {
+   "argument": "0.9988431545771242",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "5000",
+    "shape2": "3000"
+   },
+   "precision": "double",
+   "value": "0.9999000000000001957044919024477976275839"
+  },
+  {
+   "argument": "0.9989813267755464",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "5000",
+    "shape2": "3000"
+   },
+   "precision": "double",
+   "value": "0.0009248095913870059739264647671818926340595"
+  },
+  {
+   "argument": "0.9989813267755464",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "5000",
+    "shape2": "3000"
+   },
+   "precision": "double",
+   "value": "0.9999999899999999999617415746318904332997"
+  },
+  {
+   "argument": "0.996562589877",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "5000",
+    "shape2": "3000"
+   },
+   "precision": "decimal",
+   "value": "0.5016995548675439302620722888649982159244"
+  },
+  {
+   "argument": "0.996562589877",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "5000",
+    "shape2": "3000"
+   },
+   "precision": "decimal",
+   "value": "0.0001000000000478006235773820507551299484809"
+  },
+  {
+   "argument": "0.998326802157",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "5000",
+    "shape2": "3000"
+   },
+   "precision": "decimal",
+   "value": "1735.972782051057652180533141528394524839"
+  },
+  {
+   "argument": "0.998326802157",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "5000",
+    "shape2": "3000"
+   },
+   "precision": "decimal",
+   "value": "0.5000000003662899247833660786382813000046"
+  },
+  {
+   "argument": "0.998843154577",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "5000",
+    "shape2": "3000"
+   },
+   "precision": "decimal",
+   "value": "4.617588483115712328485027358117862909625"
+  },
+  {
+   "argument": "0.998843154577",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "5000",
+    "shape2": "3000"
+   },
+   "precision": "decimal",
+   "value": "0.999899999999426468981182870419138998198"
+  },
+  {
+   "argument": "2.9789141341613186",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "5000",
+    "shape2": "3000"
+   },
+   "precision": "double",
+   "value": "0.00001256624246319046056029022222724657430188"
+  },
+  {
+   "argument": "2.9789141341613186",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "5000",
+    "shape2": "3000"
+   },
+   "precision": "double",
+   "value": "0.00000001000000000000066678162560953194557551082"
+  },
+  {
+   "argument": "2.986250359507619",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "5000",
+    "shape2": "3000"
+   },
+   "precision": "double",
+   "value": "0.1254248886569417888279018186031902246695"
+  },
+  {
+   "argument": "2.986250359507619",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "5000",
+    "shape2": "3000"
+   },
+   "precision": "double",
+   "value": "0.00009999999999999577070857947293401007492282"
+  },
+  {
+   "argument": "2.989927488490541",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "5000",
+    "shape2": "3000"
+   },
+   "precision": "double",
+   "value": "12.46870925626253743050922556871561666754"
+  },
+  {
+   "argument": "2.989927488490541",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "5000",
+    "shape2": "3000"
+   },
+   "precision": "double",
+   "value": "0.01000000000000025726479214522566062731517"
+  },
+  {
+   "argument": "2.991803008361851",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "5000",
+    "shape2": "3000"
+   },
+   "precision": "double",
+   "value": "118.776063145714795105697494185960796733"
+  },
+  {
+   "argument": "2.991803008361851",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "5000",
+    "shape2": "3000"
+   },
+   "precision": "double",
+   "value": "0.1000000000000137954498794571292764436409"
+  },
+  {
+   "argument": "2.993307208627156",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "5000",
+    "shape2": "3000"
+   },
+   "precision": "double",
+   "value": "433.993195372081156214274363758697345454"
+  },
+  {
+   "argument": "2.993307208627156",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "5000",
+    "shape2": "3000"
+   },
+   "precision": "double",
+   "value": "0.5000000000000679682482059036792794582026"
+  },
+  {
+   "argument": "2.994265938774631",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "5000",
+    "shape2": "3000"
+   },
+   "precision": "double",
+   "value": "288.3469708961484321182037288106247376608"
+  },
+  {
+   "argument": "2.994265938774631",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "5000",
+    "shape2": "3000"
+   },
+   "precision": "double",
+   "value": "0.8999999999999432005178983332264808494606"
+  },
+  {
+   "argument": "2.9948193934374228",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "5000",
+    "shape2": "3000"
+   },
+   "precision": "double",
+   "value": "57.68354135860886402204611030069282016778"
+  },
+  {
+   "argument": "2.9948193934374228",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "5000",
+    "shape2": "3000"
+   },
+   "precision": "double",
+   "value": "0.9899999999999874879510381894039138236462"
+  },
+  {
+   "argument": "2.995372618308497",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "5000",
+    "shape2": "3000"
+   },
+   "precision": "double",
+   "value": "1.154397114875896446566227940418799196196"
+  },
+  {
+   "argument": "2.995372618308497",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "5000",
+    "shape2": "3000"
+   },
+   "precision": "double",
+   "value": "0.9999000000000001957044919024477976275839"
+  },
+  {
+   "argument": "2.9959253071021856",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "5000",
+    "shape2": "3000"
+   },
+   "precision": "double",
+   "value": "0.0002312023978467514934816161917954731585149"
+  },
+  {
+   "argument": "2.9959253071021856",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "5000",
+    "shape2": "3000"
+   },
+   "precision": "double",
+   "value": "0.9999999899999999999617415746318904332997"
+  },
+  {
+   "argument": "2.98625035951",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "5000",
+    "shape2": "3000"
+   },
+   "precision": "decimal",
+   "value": "0.1254248890314353802520811482387383672411"
+  },
+  {
+   "argument": "2.98625035951",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "5000",
+    "shape2": "3000"
+   },
+   "precision": "decimal",
+   "value": "0.0001000000002986504013257034134412937563368"
+  },
+  {
+   "argument": "2.99330720863",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "5000",
+    "shape2": "3000"
+   },
+   "precision": "decimal",
+   "value": "433.9931958461992324243988043430033601999"
+  },
+  {
+   "argument": "2.99330720863",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "5000",
+    "shape2": "3000"
+   },
+   "precision": "decimal",
+   "value": "0.5000000012342763161423297243795559401168"
+  },
+  {
+   "argument": "2.99537261831",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "5000",
+    "shape2": "3000"
+   },
+   "precision": "decimal",
+   "value": "1.154397097023915863954955480763619755835"
+  },
+  {
+   "argument": "2.99537261831",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "5000",
+    "shape2": "3000"
+   },
+   "precision": "decimal",
+   "value": "0.9999000000017352631989857142948906465633"
+  },
+  {
+   "argument": "0.99970070873453",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "100000",
+    "shape2": "100000"
+   },
+   "precision": "double",
+   "value": "0.001000299375870910544899594815863675320952"
+  },
+  {
+   "argument": "0.99970070873453",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "100000",
+    "shape2": "100000"
+   },
+   "precision": "double",
+   "value": "0.00000001000000000004807291442499252181663970788"
+  },
+  {
+   "argument": "0.999792789312747",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "100000",
+    "shape2": "100000"
+   },
+   "precision": "double",
+   "value": "10.00157242107694847846743531605129770907"
+  },
+  {
+   "argument": "0.999792789312747",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "100000",
+    "shape2": "100000"
+   },
+   "precision": "double",
+   "value": "0.0001000000000004947101782292027588732499568"
+  },
+  {
+   "argument": "0.9998388822334416",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "100000",
+    "shape2": "100000"
+   },
+   "precision": "double",
+   "value": "995.1436348118078888219662048866398590164"
+  },
+  {
+   "argument": "0.9998388822334416",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "100000",
+    "shape2": "100000"
+   },
+   "precision": "double",
+   "value": "0.0099999999999569549764145871219476727454"
+  },
+  {
+   "argument": "0.9998623765377868",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "100000",
+    "shape2": "100000"
+   },
+   "precision": "double",
+   "value": "9483.756591975318350884769842586825677733"
+  },
+  {
+   "argument": "0.9998623765377868",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "100000",
+    "shape2": "100000"
+   },
+   "precision": "double",
+   "value": "0.09999999999972061051186899132829477820019"
+  },
+  {
+   "argument": "0.9998812126372647",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "100000",
+    "shape2": "100000"
+   },
+   "precision": "double",
+   "value": "34661.59650119262949469459070923600737729"
+  },
+  {
+   "argument": "0.9998812126372647",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "100000",
+    "shape2": "100000"
+   },
+   "precision": "double",
+   "value": "0.5000000000009056923989448031116833585426"
+  },
+  {
+   "argument": "0.9998932166564208",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "100000",
+    "shape2": "100000"
+   },
+   "precision": "double",
+   "value": "23028.57509526369780174102433631868520687"
+  },
+  {
+   "argument": "0.9998932166564208",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "100000",
+    "shape2": "100000"
+   },
+   "precision": "double",
+   "value": "0.89999999999895215872867709469480351209"
+  },
+  {
+   "argument": "0.9999001472969637",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "100000",
+    "shape2": "100000"
+   },
+   "precision": "double",
+   "value": "4605.736120848931210532785919099076797906"
+  },
+  {
+   "argument": "0.9999001472969637",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "100000",
+    "shape2": "100000"
+   },
+   "precision": "double",
+   "value": "0.9899999999998065860129481604175513968458"
+  },
+  {
+   "argument": "0.999907077870429",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "100000",
+    "shape2": "100000"
+   },
+   "precision": "double",
+   "value": "92.11620500655074178251818231232295124867"
+  },
+  {
+   "argument": "0.999907077870429",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "100000",
+    "shape2": "100000"
+   },
+   "precision": "double",
+   "value": "0.9998999999999949566927733467973983881536"
+  },
+  {
+   "argument": "0.9999140082617012",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "100000",
+    "shape2": "100000"
+   },
+   "precision": "double",
+   "value": "0.01842396176384516697825040091076464690078"
+  },
+  {
+   "argument": "0.9999140082617012",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "100000",
+    "shape2": "100000"
+   },
+   "precision": "double",
+   "value": "0.9999999900000000001040725202374764820363"
+  },
+  {
+   "argument": "0.999792789313",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "100000",
+    "shape2": "100000"
+   },
+   "precision": "decimal",
+   "value": "10.00157267418682573775880236674260169061"
+  },
+  {
+   "argument": "0.999792789313",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "100000",
+    "shape2": "100000"
+   },
+   "precision": "decimal",
+   "value": "0.0001000000025313474159803856896523022803942"
+  },
+  {
+   "argument": "0.999881212637",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "100000",
+    "shape2": "100000"
+   },
+   "precision": "decimal",
+   "value": "34661.59621962408213000040564379433706515"
+  },
+  {
+   "argument": "0.999881212637",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "100000",
+    "shape2": "100000"
+   },
+   "precision": "decimal",
+   "value": "0.4999999908258193379759434433561349039951"
+  },
+  {
+   "argument": "0.99990707787",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "100000",
+    "shape2": "100000"
+   },
+   "precision": "decimal",
+   "value": "92.1162374552241581315462439279006485152"
+  },
+  {
+   "argument": "0.99990707787",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "100000",
+    "shape2": "100000"
+   },
+   "precision": "decimal",
+   "value": "0.9998999999604785592711080753334747981579"
+  },
+  {
+   "argument": "2.99880283493812",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "100000",
+    "shape2": "100000"
+   },
+   "precision": "double",
+   "value": "0.0002500748439677276362248987039659188302381"
+  },
+  {
+   "argument": "2.99880283493812",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "100000",
+    "shape2": "100000"
+   },
+   "precision": "double",
+   "value": "0.00000001000000000004807291442499252181663970788"
+  },
+  {
+   "argument": "2.999171157250988",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "100000",
+    "shape2": "100000"
+   },
+   "precision": "double",
+   "value": "2.500393105269237119616858829012824427267"
+  },
+  {
+   "argument": "2.999171157250988",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "100000",
+    "shape2": "100000"
+   },
+   "precision": "double",
+   "value": "0.0001000000000004947101782292027588732499568"
+  },
+  {
+   "argument": "2.9993555289337666",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "100000",
+    "shape2": "100000"
+   },
+   "precision": "double",
+   "value": "248.7859087029519722054915512216599647541"
+  },
+  {
+   "argument": "2.9993555289337666",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "100000",
+    "shape2": "100000"
+   },
+   "precision": "double",
+   "value": "0.0099999999999569549764145871219476727454"
+  },
+  {
+   "argument": "2.999449506151147",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "100000",
+    "shape2": "100000"
+   },
+   "precision": "double",
+   "value": "2370.939147993829587721192460646706419433"
+  },
+  {
+   "argument": "2.999449506151147",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "100000",
+    "shape2": "100000"
+   },
+   "precision": "double",
+   "value": "0.09999999999972061051186899132829477820019"
+  },
+  {
+   "argument": "2.999524850549059",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "100000",
+    "shape2": "100000"
+   },
+   "precision": "double",
+   "value": "8665.399125298157373673647677309001844323"
+  },
+  {
+   "argument": "2.999524850549059",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "100000",
+    "shape2": "100000"
+   },
+   "precision": "double",
+   "value": "0.5000000000009056923989448031116833585426"
+  },
+  {
+   "argument": "2.9995728666256833",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "100000",
+    "shape2": "100000"
+   },
+   "precision": "double",
+   "value": "5757.143773815924450435256084079671301719"
+  },
+  {
+   "argument": "2.9995728666256833",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "100000",
+    "shape2": "100000"
+   },
+   "precision": "double",
+   "value": "0.89999999999895215872867709469480351209"
+  },
+  {
+   "argument": "2.999600589187855",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "100000",
+    "shape2": "100000"
+   },
+   "precision": "double",
+   "value": "1151.434030212232802633196479774769199477"
+  },
+  {
+   "argument": "2.999600589187855",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "100000",
+    "shape2": "100000"
+   },
+   "precision": "double",
+   "value": "0.9899999999998065860129481604175513968458"
+  },
+  {
+   "argument": "2.999628311481716",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "100000",
+    "shape2": "100000"
+   },
+   "precision": "double",
+   "value": "23.02905125163768544562954557808073781217"
+  },
+  {
+   "argument": "2.999628311481716",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "100000",
+    "shape2": "100000"
+   },
+   "precision": "double",
+   "value": "0.9998999999999949566927733467973983881536"
+  },
+  {
+   "argument": "2.9996560330468047",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "100000",
+    "shape2": "100000"
+   },
+   "precision": "double",
+   "value": "0.004605990440961291744562600227691161725195"
+  },
+  {
+   "argument": "2.9996560330468047",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "100000",
+    "shape2": "100000"
+   },
+   "precision": "double",
+   "value": "0.9999999900000000001040725202374764820363"
+  },
+  {
+   "argument": "2.99917115725",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "100000",
+    "shape2": "100000"
+   },
+   "precision": "decimal",
+   "value": "2.500393043514895867711362840448996993576"
+  },
+  {
+   "argument": "2.99917115725",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "100000",
+    "shape2": "100000"
+   },
+   "precision": "decimal",
+   "value": "0.00009999999753056120391878442941964541433653"
+  },
+  {
+   "argument": "2.99952485055",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "100000",
+    "shape2": "100000"
+   },
+   "precision": "decimal",
+   "value": "8665.39918786955263690594589991533763033"
+  },
+  {
+   "argument": "2.99952485055",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "100000",
+    "shape2": "100000"
+   },
+   "precision": "decimal",
+   "value": "0.5000000081566175807515187759980470030433"
+  },
+  {
+   "argument": "2.99962831148",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "100000",
+    "shape2": "100000"
+   },
+   "precision": "decimal",
+   "value": "23.0290593638060395328865609819751621288"
+  },
+  {
+   "argument": "2.99962831148",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "100000",
+    "shape2": "100000"
+   },
+   "precision": "decimal",
+   "value": "0.9998999999604785592711080753334747981579"
+  },
+  {
+   "argument": "0.9999693737156098",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "1000000",
+    "shape2": "200000"
+   },
+   "precision": "double",
+   "value": "0.01000030622269681511229957483761619247992"
+  },
+  {
+   "argument": "0.9999693737156098",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "1000000",
+    "shape2": "200000"
+   },
+   "precision": "double",
+   "value": "0.00000001000000000047419976786710126521001176462"
+  },
+  {
+   "argument": "0.999978583866313",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "1000000",
+    "shape2": "200000"
+   },
+   "precision": "double",
+   "value": "99.99714141101329769681014336549959023833"
+  },
+  {
+   "argument": "0.999978583866313",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "1000000",
+    "shape2": "200000"
+   },
+   "precision": "double",
+   "value": "0.0001000000000005395758452595343147362523401"
+  },
+  {
+   "argument": "0.9999831939193263",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "1000000",
+    "shape2": "200000"
+   },
+   "precision": "double",
+   "value": "9949.999965527719054406490837559675548068"
+  },
+  {
+   "argument": "0.9999831939193263",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "1000000",
+    "shape2": "200000"
+   },
+   "precision": "double",
+   "value": "0.01000000000006189078854460304645088396609"
+  },
+  {
+   "argument": "0.9999855436642576",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "1000000",
+    "shape2": "200000"
+   },
+   "precision": "double",
+   "value": "94825.85990687264830043864157407034525333"
+  },
+  {
+   "argument": "0.9999855436642576",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "1000000",
+    "shape2": "200000"
+   },
+   "precision": "double",
+   "value": "0.100000000003879363656982368747524956939"
+  },
+  {
+   "argument": "0.9999874274917356",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "1000000",
+    "shape2": "200000"
+   },
+   "precision": "double",
+   "value": "346578.5482055436289991069851306077596993"
+  },
+  {
+   "argument": "0.9999874274917356",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "1000000",
+    "shape2": "200000"
+   },
+   "precision": "double",
+   "value": "0.4999999999900546189884157216017488891258"
+  },
+  {
+   "argument": "0.9999886280187047",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "1000000",
+    "shape2": "200000"
+   },
+   "precision": "double",
+   "value": "230262.4533298637136220864730250013077433"
+  },
+  {
+   "argument": "0.9999886280187047",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "1000000",
+    "shape2": "200000"
+   },
+   "precision": "double",
+   "value": "0.8999999999919141388812894965853754218417"
+  },
+  {
+   "argument": "0.9999893211524866",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "1000000",
+    "shape2": "200000"
+   },
+   "precision": "double",
+   "value": "46052.72385230940574000704164657901627355"
+  },
+  {
+   "argument": "0.9999893211524866",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "1000000",
+    "shape2": "200000"
+   },
+   "precision": "double",
+   "value": "0.9899999999976332884105910777410859284322"
+  },
+  {
+   "argument": "0.9999900142809927",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "1000000",
+    "shape2": "200000"
+   },
+   "precision": "double",
+   "value": "921.0644429304528064461126931763858788909"
+  },
+  {
+   "argument": "0.9999900142809927",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "1000000",
+    "shape2": "200000"
+   },
+   "precision": "double",
+   "value": "0.9998999999999605230759758925060192916035"
+  },
+  {
+   "argument": "0.9999907073984665",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "1000000",
+    "shape2": "200000"
+   },
+   "precision": "double",
+   "value": "0.184217002663066135156596766749739742501"
+  },
+  {
+   "argument": "0.9999907073984665",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "1000000",
+    "shape2": "200000"
+   },
+   "precision": "double",
+   "value": "0.9999999899999999959291866798858493538694"
+  },
+  {
+   "argument": "0.999978583866",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "1000000",
+    "shape2": "200000"
+   },
+   "precision": "decimal",
+   "value": "99.99711011462768090217373890599369128156"
+  },
+  {
+   "argument": "0.999978583866",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "1000000",
+    "shape2": "200000"
+   },
+   "precision": "decimal",
+   "value": "0.00009999996870166287972196236598589020781345"
+  },
+  {
+   "argument": "0.999987427492",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "1000000",
+    "shape2": "200000"
+   },
+   "precision": "decimal",
+   "value": "346578.5763206964896169213265576415434106"
+  },
+  {
+   "argument": "0.999987427492",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "1000000",
+    "shape2": "200000"
+   },
+   "precision": "decimal",
+   "value": "0.5000000916127809800864378326623731729776"
+  },
+  {
+   "argument": "0.999990014281",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "1000000",
+    "shape2": "200000"
+   },
+   "precision": "decimal",
+   "value": "921.0643873931277464917357784710553930583"
+  },
+  {
+   "argument": "0.999990014281",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "1000000",
+    "shape2": "200000"
+   },
+   "precision": "decimal",
+   "value": "0.9999000000067246324737204523602580286018"
+  },
+  {
+   "argument": "2.999877494862439",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "1000000",
+    "shape2": "200000"
+   },
+   "precision": "double",
+   "value": "0.00250007655567420377807489370940404811998"
+  },
+  {
+   "argument": "2.999877494862439",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "1000000",
+    "shape2": "200000"
+   },
+   "precision": "double",
+   "value": "0.00000001000000000047419976786710126521001176462"
+  },
+  {
+   "argument": "2.999914335465252",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "1000000",
+    "shape2": "200000"
+   },
+   "precision": "double",
+   "value": "24.99928535275332442420253584137489755958"
+  },
+  {
+   "argument": "2.999914335465252",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "1000000",
+    "shape2": "200000"
+   },
+   "precision": "double",
+   "value": "0.0001000000000005395758452595343147362523401"
+  },
+  {
+   "argument": "2.9999327756773053",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "1000000",
+    "shape2": "200000"
+   },
+   "precision": "double",
+   "value": "2487.499991381929763601622709389918887017"
+  },
+  {
+   "argument": "2.9999327756773053",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "1000000",
+    "shape2": "200000"
+   },
+   "precision": "double",
+   "value": "0.01000000000006189078854460304645088396609"
+  },
+  {
+   "argument": "2.9999421746570305",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "1000000",
+    "shape2": "200000"
+   },
+   "precision": "double",
+   "value": "23706.46497671816207510966039351758631333"
+  },
+  {
+   "argument": "2.9999421746570305",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "1000000",
+    "shape2": "200000"
+   },
+   "precision": "double",
+   "value": "0.100000000003879363656982368747524956939"
+  },
+  {
+   "argument": "2.9999497099669425",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "1000000",
+    "shape2": "200000"
+   },
+   "precision": "double",
+   "value": "86644.63705138590724977674628265193992483"
+  },
+  {
+   "argument": "2.9999497099669425",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "1000000",
+    "shape2": "200000"
+   },
+   "precision": "double",
+   "value": "0.4999999999900546189884157216017488891258"
+  },
+  {
+   "argument": "2.999954512074819",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "1000000",
+    "shape2": "200000"
+   },
+   "precision": "double",
+   "value": "57565.61333246592840552161825625032693583"
+  },
+  {
+   "argument": "2.999954512074819",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "1000000",
+    "shape2": "200000"
+   },
+   "precision": "double",
+   "value": "0.8999999999919141388812894965853754218417"
+  },
+  {
+   "argument": "2.9999572846099465",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "1000000",
+    "shape2": "200000"
+   },
+   "precision": "double",
+   "value": "11513.18096307735143500176041164475406839"
+  },
+  {
+   "argument": "2.9999572846099465",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "1000000",
+    "shape2": "200000"
+   },
+   "precision": "double",
+   "value": "0.9899999999976332884105910777410859284322"
+  },
+  {
+   "argument": "2.9999600571239706",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "1000000",
+    "shape2": "200000"
+   },
+   "precision": "double",
+   "value": "230.2661107326132016115281732940964697227"
+  },
+  {
+   "argument": "2.9999600571239706",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "1000000",
+    "shape2": "200000"
+   },
+   "precision": "double",
+   "value": "0.9998999999999605230759758925060192916035"
+  },
+  {
+   "argument": "2.999962829593866",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "1000000",
+    "shape2": "200000"
+   },
+   "precision": "double",
+   "value": "0.04605425066576653378914919168743493562524"
+  },
+  {
+   "argument": "2.999962829593866",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "1000000",
+    "shape2": "200000"
+   },
+   "precision": "double",
+   "value": "0.9999999899999999959291866798858493538694"
+  },
+  {
+   "argument": "2.99991433547",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "1000000",
+    "shape2": "200000"
+   },
+   "precision": "decimal",
+   "value": "24.99931502461678986419860099763439043398"
+  },
+  {
+   "argument": "2.99991433547",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "1000000",
+    "shape2": "200000"
+   },
+   "precision": "decimal",
+   "value": "0.0001000001186974405395149757443322702655224"
+  },
+  {
+   "argument": "2.99994970997",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "1000000",
+    "shape2": "200000"
+   },
+   "precision": "decimal",
+   "value": "86644.65737395828183473884617254539983407"
+  },
+  {
+   "argument": "2.99994970997",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "1000000",
+    "shape2": "200000"
+   },
+   "precision": "decimal",
+   "value": "0.5000002649020824342210045915450786694083"
+  },
+  {
+   "argument": "2.99996005712",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "1000000",
+    "shape2": "200000"
+   },
+   "precision": "decimal",
+   "value": "230.267987475369461855700084038476179726"
+  },
+  {
+   "argument": "2.99996005712",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "1000000",
+    "shape2": "200000"
+   },
+   "precision": "decimal",
+   "value": "0.9998999990856564638308850357224236780918"
+  },
+  {
+   "argument": "0.9682778562660905",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "1000",
+    "shape2": "1000000"
+   },
+   "precision": "double",
+   "value": "0.00001032761400592438326073443837852419973717"
+  },
+  {
+   "argument": "0.9682778562660905",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "1000",
+    "shape2": "1000000"
+   },
+   "precision": "double",
+   "value": "0.00000001000000000000006358146991885966555105483"
+  },
+  {
+   "argument": "0.9772372698196601",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "1000",
+    "shape2": "1000000"
+   },
+   "precision": "double",
+   "value": "0.102324177481251926834199081038601159756"
+  },
+  {
+   "argument": "0.9772372698196601",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "1000",
+    "shape2": "1000000"
+   },
+   "precision": "double",
+   "value": "0.00009999999999999597543958044764851941801064"
+  },
+  {
+   "argument": "0.9817528723438038",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "1000",
+    "shape2": "1000000"
+   },
+   "precision": "double",
+   "value": "10.13476285657555261289839877465748028138"
+  },
+  {
+   "argument": "0.9817528723438038",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "1000",
+    "shape2": "1000000"
+   },
+   "precision": "double",
+   "value": "0.01000000000000034037263512315724985376385"
+  },
+  {
+   "argument": "0.9840624899122142",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "1000",
+    "shape2": "1000000"
+   },
+   "precision": "double",
+   "value": "96.36021092103344818507416242010441310902"
+  },
+  {
+   "argument": "0.9840624899122142",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "1000",
+    "shape2": "1000000"
+   },
+   "precision": "double",
+   "value": "0.09999999999999692613255743209612148490818"
+  },
+  {
+   "argument": "0.9859180673509468",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "1000",
+    "shape2": "1000000"
+   },
+   "precision": "double",
+   "value": "351.5238455102654020193049967449873092111"
+  },
+  {
+   "argument": "0.9859180673509468",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "1000",
+    "shape2": "1000000"
+   },
+   "precision": "double",
+   "value": "0.4999999999999992485778018070619889153226"
+  },
+  {
+   "argument": "0.9871024167142483",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "1000",
+    "shape2": "1000000"
+   },
+   "precision": "double",
+   "value": "233.2673595927038844080391981635330617111"
+  },
+  {
+   "argument": "0.9871024167142483",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "1000",
+    "shape2": "1000000"
+   },
+   "precision": "double",
+   "value": "0.9000000000000030521490102861408320097754"
+  },
+  {
+   "argument": "0.98778686001705",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "1000",
+    "shape2": "1000000"
+   },
+   "precision": "double",
+   "value": "46.62119912914090077739504627834003016143"
+  },
+  {
+   "argument": "0.98778686001705",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "1000",
+    "shape2": "1000000"
+   },
+   "precision": "double",
+   "value": "0.9900000000000006055748594588178934593285"
+  },
+  {
+   "argument": "0.98847177676545",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "1000",
+    "shape2": "1000000"
+   },
+   "precision": "double",
+   "value": "0.9317800471174228146377767400765707572975"
+  },
+  {
+   "argument": "0.98847177676545",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "1000",
+    "shape2": "1000000"
+   },
+   "precision": "double",
+   "value": "0.9999000000000000456774395521366532217017"
+  },
+  {
+   "argument": "0.9891571661473473",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "1000",
+    "shape2": "1000000"
+   },
+   "precision": "double",
+   "value": "0.0001862277405063220267572058090811810690135"
+  },
+  {
+   "argument": "0.9891571661473473",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "1000",
+    "shape2": "1000000"
+   },
+   "precision": "double",
+   "value": "0.999999990000000000004566861272399809184"
+  },
+  {
+   "argument": "0.97723726982",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "1000",
+    "shape2": "1000000"
+   },
+   "precision": "decimal",
+   "value": "0.1023241775168048246702461175137146434622"
+  },
+  {
+   "argument": "0.97723726982",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "1000",
+    "shape2": "1000000"
+   },
+   "precision": "decimal",
+   "value": "0.0001000000000347778524902615434086946891319"
+  },
+  {
+   "argument": "0.985918067351",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "1000",
+    "shape2": "1000000"
+   },
+   "precision": "decimal",
+   "value": "351.5238455160689842643992233193770395877"
+  },
+  {
+   "argument": "0.985918067351",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "1000",
+    "shape2": "1000000"
+   },
+   "precision": "decimal",
+   "value": "0.5000000000187070967789280402921790269874"
+  },
+  {
+   "argument": "0.988471776765",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "1000",
+    "shape2": "1000000"
+   },
+   "precision": "decimal",
+   "value": "0.9317800506002269209412991629009028236938"
+  },
+  {
+   "argument": "0.988471776765",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "1",
+    "min": "0",
+    "shape1": "1000",
+    "shape2": "1000000"
+   },
+   "precision": "decimal",
+   "value": "0.9998999999995807913916958171863840652101"
+  },
+  {
+   "argument": "2.873111425064362",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "1000",
+    "shape2": "1000000"
+   },
+   "precision": "double",
+   "value": "0.000002581903501481095815183609594631049934293"
+  },
+  {
+   "argument": "2.873111425064362",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "1000",
+    "shape2": "1000000"
+   },
+   "precision": "double",
+   "value": "0.00000001000000000000006358146991885966555105483"
+  },
+  {
+   "argument": "2.9089490792786403",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "1000",
+    "shape2": "1000000"
+   },
+   "precision": "double",
+   "value": "0.02558104437031298170854977025965028993899"
+  },
+  {
+   "argument": "2.9089490792786403",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "1000",
+    "shape2": "1000000"
+   },
+   "precision": "double",
+   "value": "0.00009999999999999597543958044764851941801064"
+  },
+  {
+   "argument": "2.9270114893752153",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "1000",
+    "shape2": "1000000"
+   },
+   "precision": "double",
+   "value": "2.533690714143888153224599693664370070346"
+  },
+  {
+   "argument": "2.9270114893752153",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "1000",
+    "shape2": "1000000"
+   },
+   "precision": "double",
+   "value": "0.01000000000000034037263512315724985376385"
+  },
+  {
+   "argument": "2.936249959648857",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "1000",
+    "shape2": "1000000"
+   },
+   "precision": "double",
+   "value": "24.09005273025836204626854060502610327726"
+  },
+  {
+   "argument": "2.936249959648857",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "1000",
+    "shape2": "1000000"
+   },
+   "precision": "double",
+   "value": "0.09999999999999692613255743209612148490818"
+  },
+  {
+   "argument": "2.943672269403787",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "1000",
+    "shape2": "1000000"
+   },
+   "precision": "double",
+   "value": "87.88096137756635050482624918624682730278"
+  },
+  {
+   "argument": "2.943672269403787",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "1000",
+    "shape2": "1000000"
+   },
+   "precision": "double",
+   "value": "0.4999999999999992485778018070619889153226"
+  },
+  {
+   "argument": "2.948409666856993",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "1000",
+    "shape2": "1000000"
+   },
+   "precision": "double",
+   "value": "58.31683989817597110200979954088326542779"
+  },
+  {
+   "argument": "2.948409666856993",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "1000",
+    "shape2": "1000000"
+   },
+   "precision": "double",
+   "value": "0.9000000000000030521490102861408320097754"
+  },
+  {
+   "argument": "2.9511474400682",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "1000",
+    "shape2": "1000000"
+   },
+   "precision": "double",
+   "value": "11.65529978228522519434876156958500754036"
+  },
+  {
+   "argument": "2.9511474400682",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "1000",
+    "shape2": "1000000"
+   },
+   "precision": "double",
+   "value": "0.9900000000000006055748594588178934593285"
+  },
+  {
+   "argument": "2.9538871070618",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "1000",
+    "shape2": "1000000"
+   },
+   "precision": "double",
+   "value": "0.2329450117793557036594441850191426893244"
+  },
+  {
+   "argument": "2.9538871070618",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "1000",
+    "shape2": "1000000"
+   },
+   "precision": "double",
+   "value": "0.9999000000000000456774395521366532217017"
+  },
+  {
+   "argument": "2.956628664589389",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "1000",
+    "shape2": "1000000"
+   },
+   "precision": "double",
+   "value": "0.00004655693512658050668930145227029526725338"
+  },
+  {
+   "argument": "2.956628664589389",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "1000",
+    "shape2": "1000000"
+   },
+   "precision": "double",
+   "value": "0.999999990000000000004566861272399809184"
+  },
+  {
+   "argument": "2.90894907928",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "1000",
+    "shape2": "1000000"
+   },
+   "precision": "decimal",
+   "value": "0.02558104437920120616756152937842866086555"
+  },
+  {
+   "argument": "2.90894907928",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "1000",
+    "shape2": "1000000"
+   },
+   "precision": "decimal",
+   "value": "0.0001000000000347778524902615434086946891319"
+  },
+  {
+   "argument": "2.9436722694",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "1000",
+    "shape2": "1000000"
+   },
+   "precision": "decimal",
+   "value": "87.88096135175465647621355473997712483572"
+  },
+  {
+   "argument": "2.9436722694",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "1000",
+    "shape2": "1000000"
+   },
+   "precision": "decimal",
+   "value": "0.4999999996671832513173842351894732517159"
+  },
+  {
+   "argument": "2.95388710706",
+   "family": "Kumaraswamy",
+   "function": "pdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "1000",
+    "shape2": "1000000"
+   },
+   "precision": "decimal",
+   "value": "0.2329450126500567302353247907252257059235"
+  },
+  {
+   "argument": "2.95388710706",
+   "family": "Kumaraswamy",
+   "function": "cdf",
+   "parameters": {
+    "max": "3",
+    "min": "-1",
+    "shape1": "1000",
+    "shape2": "1000000"
+   },
+   "precision": "decimal",
+   "value": "0.9998999999995807913916958171863840652101"
+  },
+  {
+   "argument": "0.8603665526007691",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "parameters": {
+    "df1": "1000",
+    "df2": "2000",
+    "lambda": "100"
+   },
+   "precision": "double",
+   "value": "0.000004804480376719843992345319313273361209546"
+  },
+  {
+   "argument": "0.9807338268509351",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "parameters": {
+    "df1": "1000",
+    "df2": "2000",
+    "lambda": "100"
+   },
+   "precision": "double",
+   "value": "0.01872342274970543077432390375833000343559"
+  },
+  {
+   "argument": "1.0409174639760181",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "parameters": {
+    "df1": "1000",
+    "df2": "2000",
+    "lambda": "100"
+   },
+   "precision": "double",
+   "value": "0.1583072590663845356290075698057517240279"
+  },
+  {
+   "argument": "1.1011011011011012",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "parameters": {
+    "df1": "1000",
+    "df2": "2000",
+    "lambda": "100"
+   },
+   "precision": "double",
+   "value": "0.509678011923578240083654897287261792617"
+  },
+  {
+   "argument": "1.1612847382261842",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "parameters": {
+    "df1": "1000",
+    "df2": "2000",
+    "lambda": "100"
+   },
+   "precision": "double",
+   "value": "0.8416659405659999702128896271479703103776"
+  },
+  {
+   "argument": "1.2214683753512672",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "parameters": {
+    "df1": "1000",
+    "df2": "2000",
+    "lambda": "100"
+   },
+   "precision": "double",
+   "value": "0.9734518674063180227807456323829824117352"
+  },
+  {
+   "argument": "1.341835649601433",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "parameters": {
+    "df1": "1000",
+    "df2": "2000",
+    "lambda": "100"
+   },
+   "precision": "double",
+   "value": "0.9998841518580917324974155299204783535635"
+  },
+  {
+   "argument": "0.860366552601",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "parameters": {
+    "df1": "1000",
+    "df2": "2000",
+    "lambda": "100"
+   },
+   "precision": "decimal",
+   "value": "0.000004804480376825897078413521236392551176673"
+  },
+  {
+   "argument": "1.1011011011",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "parameters": {
+    "df1": "1000",
+    "df2": "2000",
+    "lambda": "100"
+   },
+   "precision": "decimal",
+   "value": "0.5096780119162767338892531881701785889513"
+  },
+  {
+   "argument": "1.3418356496",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "parameters": {
+    "df1": "1000",
+    "df2": "2000",
+    "lambda": "100"
+   },
+   "precision": "decimal",
+   "value": "0.9998841518580826682131481289045838300022"
+  },
+  {
+   "argument": "0.9738992602999063",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "parameters": {
+    "df1": "100000",
+    "df2": "50000",
+    "lambda": "500"
+   },
+   "precision": "double",
+   "value": "0.00002390086829700019053295238958173639323047"
+  },
+  {
+   "argument": "0.9894697309539853",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "parameters": {
+    "df1": "100000",
+    "df2": "50000",
+    "lambda": "500"
+   },
+   "precision": "double",
+   "value": "0.02204979400906678039566468375218399131742"
+  },
+  {
+   "argument": "0.9972549662810248",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "parameters": {
+    "df1": "100000",
+    "df2": "50000",
+    "lambda": "500"
+   },
+   "precision": "double",
+   "value": "0.1586436139160575990777369760242261309042"
+  },
+  {
+   "argument": "1.0050402016080644",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "parameters": {
+    "df1": "100000",
+    "df2": "50000",
+    "lambda": "500"
+   },
+   "precision": "double",
+   "value": "0.5017167933461767251821239148668306071323"
+  },
+  {
+   "argument": "1.0128254369351037",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "parameters": {
+    "df1": "100000",
+    "df2": "50000",
+    "lambda": "500"
+   },
+   "precision": "double",
+   "value": "0.8413562293412758613228585519577790875852"
+  },
+  {
+   "argument": "1.0206106722621433",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "parameters": {
+    "df1": "100000",
+    "df2": "50000",
+    "lambda": "500"
+   },
+   "precision": "double",
+   "value": "0.9765563656280299992411814266019766922995"
+  },
+  {
+   "argument": "1.0361811429162224",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "parameters": {
+    "df1": "100000",
+    "df2": "50000",
+    "lambda": "500"
+   },
+   "precision": "double",
+   "value": "0.9999587381152814606319286558199398006864"
+  },
+  {
+   "argument": "0.9738992603",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "parameters": {
+    "df1": "100000",
+    "df2": "50000",
+    "lambda": "500"
+   },
+   "precision": "decimal",
+   "value": "0.000023900868298278361685909925278794125115"
+  },
+  {
+   "argument": "1.00504020161",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "parameters": {
+    "df1": "100000",
+    "df2": "50000",
+    "lambda": "500"
+   },
+   "precision": "decimal",
+   "value": "0.5017167934453652107030428241662600835835"
+  },
+  {
+   "argument": "1.03618114292",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "parameters": {
+    "df1": "100000",
+    "df2": "50000",
+    "lambda": "500"
+   },
+   "precision": "decimal",
+   "value": "0.9999587381153620774672318495323741276037"
+  },
+  {
+   "argument": "0.984468728804307",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "parameters": {
+    "df1": "100000",
+    "df2": "100000",
+    "lambda": "1000"
+   },
+   "precision": "double",
+   "value": "0.00002579561238788722744983389322762725504205"
+  },
+  {
+   "argument": "0.9972444646041576",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "parameters": {
+    "df1": "100000",
+    "df2": "100000",
+    "lambda": "1000"
+   },
+   "precision": "double",
+   "value": "0.02223608995194023825467232493685122151148"
+  },
+  {
+   "argument": "1.0036323325040828",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "parameters": {
+    "df1": "100000",
+    "df2": "100000",
+    "lambda": "1000"
+   },
+   "precision": "double",
+   "value": "0.1586491740568579774580867235022695167958"
+  },
+  {
+   "argument": "1.010020200404008",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "parameters": {
+    "df1": "100000",
+    "df2": "100000",
+    "lambda": "1000"
+   },
+   "precision": "double",
+   "value": "0.501261543108410472778635781936241789498"
+  },
+  {
+   "argument": "1.0164080683039334",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "parameters": {
+    "df1": "100000",
+    "df2": "100000",
+    "lambda": "1000"
+   },
+   "precision": "double",
+   "value": "0.8413507647308361295395482796402074790007"
+  },
+  {
+   "argument": "1.0227959362038586",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "parameters": {
+    "df1": "100000",
+    "df2": "100000",
+    "lambda": "1000"
+   },
+   "precision": "double",
+   "value": "0.9767396042398548145928367085465183587157"
+  },
+  {
+   "argument": "1.0355716720037091",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "parameters": {
+    "df1": "100000",
+    "df2": "100000",
+    "lambda": "1000"
+   },
+   "precision": "double",
+   "value": "0.9999614760175761883337944169127977012392"
+  },
+  {
+   "argument": "0.984468728804",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "parameters": {
+    "df1": "100000",
+    "df2": "100000",
+    "lambda": "1000"
+   },
+   "precision": "decimal",
+   "value": "0.00002579561238245375590469717947989334904111"
+  },
+  {
+   "argument": "1.0100202004",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "parameters": {
+    "df1": "100000",
+    "df2": "100000",
+    "lambda": "1000"
+   },
+   "precision": "decimal",
+   "value": "0.5012615428580981860906983753072335680905"
+  },
+  {
+   "argument": "1.035571672",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "parameters": {
+    "df1": "100000",
+    "df2": "100000",
+    "lambda": "1000"
+   },
+   "precision": "decimal",
+   "value": "0.999961476017484968680583834457355560769"
+  },
+  {
+   "argument": "0.9832201225369963",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "parameters": {
+    "df1": "1000000",
+    "df2": "100000",
+    "lambda": "2000"
+   },
+   "precision": "double",
+   "value": "0.00002610432436341145288955914148109542195235"
+  },
+  {
+   "argument": "0.9926200814689021",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "parameters": {
+    "df1": "1000000",
+    "df2": "100000",
+    "lambda": "2000"
+   },
+   "precision": "double",
+   "value": "0.02226508263935425062738683873532209526638"
+  },
+  {
+   "argument": "0.997320060934855",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "parameters": {
+    "df1": "1000000",
+    "df2": "100000",
+    "lambda": "2000"
+   },
+   "precision": "double",
+   "value": "0.1586495740385226182757137079730071794271"
+  },
+  {
+   "argument": "1.002020040400808",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "parameters": {
+    "df1": "1000000",
+    "df2": "100000",
+    "lambda": "2000"
+   },
+   "precision": "double",
+   "value": "0.5011907757031421889452178577061384314799"
+  },
+  {
+   "argument": "1.006720019866761",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "parameters": {
+    "df1": "1000000",
+    "df2": "100000",
+    "lambda": "2000"
+   },
+   "precision": "double",
+   "value": "0.8413503732229753632596644570409380688029"
+  },
+  {
+   "argument": "1.011419999332714",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "parameters": {
+    "df1": "1000000",
+    "df2": "100000",
+    "lambda": "2000"
+   },
+   "precision": "double",
+   "value": "0.9767680672602672749420316433874729529893"
+  },
+  {
+   "argument": "1.0208199582646198",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "parameters": {
+    "df1": "1000000",
+    "df2": "100000",
+    "lambda": "2000"
+   },
+   "precision": "double",
+   "value": "0.9999618836710574750703622877027664234745"
+  },
+  {
+   "argument": "0.983220122537",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "parameters": {
+    "df1": "1000000",
+    "df2": "100000",
+    "lambda": "2000"
+   },
+   "precision": "decimal",
+   "value": "0.00002610432436350106995933023988782356047252"
+  },
+  {
+   "argument": "1.0020200404",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "parameters": {
+    "df1": "1000000",
+    "df2": "100000",
+    "lambda": "2000"
+   },
+   "precision": "decimal",
+   "value": "0.5011907756345620276208235275089073622368"
+  },
+  {
+   "argument": "1.02081995826",
+   "family": "NonCentralF",
+   "function": "cdf",
+   "parameters": {
+    "df1": "1000000",
+    "df2": "100000",
+    "lambda": "2000"
+   },
+   "precision": "decimal",
+   "value": "0.9999618836709043938988026081325998641115"
+  }
+ ],
+ "reference": "mpmath 1.4.1 at 120 digits; I_x(a, b) by the continued fraction of sweep_decimal_families.fast_beta_cdf"
+}

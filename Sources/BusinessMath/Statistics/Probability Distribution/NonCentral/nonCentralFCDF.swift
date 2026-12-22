@@ -102,8 +102,11 @@ public func nonCentralFCDF<T: Real>(f: T, df1: Int, df2: Int, lambda: T) throws 
 		let weight: T = T.exp(-halfLambda)
 		return weight * central
 	}
+	// The argument as two words where a shape of the mixture can reach the two-word floor (`d1/2 + j` grows with the walk): `x` and
+	// `1 - x` are then not two roundings of a quotient, each off by `a ε` in the answer, and the mixture's terms use the pair.
+	let words = fisherArgumentWords(scaledArgument: f, firstDegrees: d1, secondDegrees: d2, minimumShape: 0)
 	return try poissonMixtureOfBeta(
-		x: x, complement: complement, shape: d1 / T(2), other: d2 / T(2), halfLambda: halfLambda)
+		x: x, complement: complement, shape: d1 / T(2), other: d2 / T(2), halfLambda: halfLambda, words: words)
 }
 
 /// `sum_j Poisson(j; h) I_x(shape + j, other)`, by the walk described at ``nonCentralFCDF(f:df1:df2:lambda:)``.
@@ -114,7 +117,9 @@ public func nonCentralFCDF<T: Real>(f: T, df1: Int, df2: Int, lambda: T) throws 
 ///   - shape: `df1 / 2`.
 ///   - other: `df2 / 2`.
 ///   - halfLambda: `h = lambda / 2`, positive and finite.
-func poissonMixtureOfBeta<T: Real>(x: T, complement: T, shape: T, other: T, halfLambda h: T) throws -> T {
+///   - words: `x` and `1 - x` as two words, where the caller has them (see ``fisherArgumentWords(scaledArgument:firstDegrees:secondDegrees:minimumShape:)``).
+func poissonMixtureOfBeta<T: Real>(x: T, complement: T, shape: T, other: T, halfLambda h: T,
+									words: (upper: DoubleWord<T>, lower: DoubleWord<T>)? = nil) throws -> T {
 	let operation = "nonCentralFCDF"
 	guard let mode = wholeNumberFloor(h) else {
 		throw BusinessMathError.calculationFailed(
@@ -173,7 +178,9 @@ func poissonMixtureOfBeta<T: Real>(x: T, complement: T, shape: T, other: T, half
 	// symmetry `I_x(a, b) = 1 - I_{1-x}(b, a)` is taken on it. The threshold is the usual one for choosing the side.
 	let flipThreshold: T = (topShape + one) / (topShape + other + T(2))
 	var value: T
-	if x > flipThreshold {
+	if let pair = words, Swift.max(topShape, other) > twoWordShapeFloor() {
+		value = try regularizedIncompleteBeta(upper: pair.upper, lower: pair.lower, a: topShape, b: other)
+	} else if x > flipThreshold {
 		let flipped: T = try regularizedIncompleteBeta(x: complement, a: other, b: topShape)
 		value = one - flipped
 	} else {
@@ -184,8 +191,8 @@ func poissonMixtureOfBeta<T: Real>(x: T, complement: T, shape: T, other: T, half
 			operation: operation, reason: "The central beta CDF is not a number at shape \(topShape)", suggestions: [])
 	}
 
-	let logX: T = T.log(x)
-	let logComplement: T = T.log(complement)
+	let logX: T = words.map { wordLogarithm($0.upper) } ?? T.log(x)
+	let logComplement: T = words.map { wordLogarithm($0.lower) } ?? T.log(complement)
 	let logBetaOther: T = T.logGamma(other)
 	let weightedOther: T = other * logComplement
 	var sum: T = T.zero
@@ -231,13 +238,23 @@ func poissonMixtureOfBeta<T: Real>(x: T, complement: T, shape: T, other: T, half
 			let scale: T = x * (lowerShape + other)
 			term = term * upperShape / scale
 		} else {
-			let scaledLog: T = lowerShape * logX
-			let logBetaLower: T = T.logGamma(lowerShape)
-			let logBetaSum: T = T.logGamma(lowerShape + other)
-			let logBeta: T = logBetaLower + logBetaOther - logBetaSum
+			// `x^a (1 - x)^b / (a B(a, b))`: at a large shape the three log gammas of the direct form are of size `a ln a`, and
+			// the prefactor's own density form (as in the incomplete beta) is of order one.
 			let logShape: T = T.log(lowerShape)
-			let partial: T = scaledLog + weightedOther
-			let logTerm: T = partial - logShape - logBeta
+			let logTerm: T
+			let threshold: T = saddlePointShapeThreshold()
+			if let pair = words,
+				let density = logBetaDensityLargeShapeWords(a: lowerShape, b: other, upper: pair.upper, lower: pair.lower, minimumShape: threshold) {
+				let prefix: T = density + logX + logComplement
+				logTerm = prefix - logShape
+			} else {
+				let scaledLog: T = lowerShape * logX
+				let logBetaLower: T = T.logGamma(lowerShape)
+				let logBetaSum: T = T.logGamma(lowerShape + other)
+				let logBeta: T = logBetaLower + logBetaOther - logBetaSum
+				let partial: T = scaledLog + weightedOther
+				logTerm = partial - logShape - logBeta
+			}
 			term = T.exp(logTerm)
 			termKnown = true
 		}

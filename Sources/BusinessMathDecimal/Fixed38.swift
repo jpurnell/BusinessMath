@@ -161,6 +161,9 @@ enum Fixed38 {
 	///
 	/// The caller reduces its argument to that range and multiplies by `t`; keeping the factor
 	/// out is what preserves the relative accuracy of a small argument.
+	///
+	/// Called by no production code (only by `DecimalMath.sinPi` and the kernel tests): the public
+	/// `sin` is computed in `Wide`. It is kept, with its tests, as the 38-digit sine.
 	static func sineSeries(_ w: UInt128) -> UInt128? {
 		alternatingSeries(w, sine: true)
 	}
@@ -169,6 +172,8 @@ enum Fixed38 {
 	///
 	/// Past that the sum approaches zero near `t = π/2` and loses its relative accuracy, so a
 	/// caller reduces to `|t| ≤ π/4` first.
+	///
+	/// Called by no production code, only by the kernel tests; kept with them (see ``sineSeries(_:)``).
 	static func cosineSeries(_ w: UInt128) -> UInt128? {
 		guard w <= one else { return nil }
 		return alternatingSeries(w, sine: false)

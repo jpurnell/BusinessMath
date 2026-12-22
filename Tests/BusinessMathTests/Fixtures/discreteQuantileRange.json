@@ -1,0 +1,775 @@
+{
+ "reference": "mpmath 1.4.1 at 60 digits",
+ "cases": [
+  {
+   "precision": "double",
+   "family": "NegativeBinomial",
+   "parameters": {
+    "successes": "1",
+    "p": "1e-300"
+   },
+   "p": "0.5",
+   "kind": "overflow"
+  },
+  {
+   "precision": "double",
+   "family": "NegativeBinomial",
+   "parameters": {
+    "successes": "1",
+    "p": "1e-300"
+   },
+   "p": "0.999",
+   "kind": "overflow"
+  },
+  {
+   "precision": "double",
+   "family": "NegativeBinomial",
+   "parameters": {
+    "successes": "1",
+    "p": "1e-20"
+   },
+   "p": "0.5",
+   "kind": "overflow"
+  },
+  {
+   "precision": "double",
+   "family": "NegativeBinomial",
+   "parameters": {
+    "successes": "1",
+    "p": "1e-20"
+   },
+   "p": "0.999999",
+   "kind": "overflow"
+  },
+  {
+   "precision": "double",
+   "family": "NegativeBinomial",
+   "parameters": {
+    "successes": "1",
+    "p": "1e-17"
+   },
+   "p": "0.5",
+   "kind": "beyondDoubleCounting",
+   "k": "69314718055994525",
+   "log10": "16.8408"
+  },
+  {
+   "precision": "double",
+   "family": "NegativeBinomial",
+   "parameters": {
+    "successes": "1",
+    "p": "1e-17"
+   },
+   "p": "0.999",
+   "kind": "beyondDoubleCounting",
+   "k": "690775527898213563",
+   "log10": "17.8393"
+  },
+  {
+   "precision": "double",
+   "family": "NegativeBinomial",
+   "parameters": {
+    "successes": "1",
+    "p": "1e-15"
+   },
+   "p": "0.5",
+   "kind": "value",
+   "k": "693147180559944",
+   "log10": "14.8408"
+  },
+  {
+   "precision": "double",
+   "family": "NegativeBinomial",
+   "parameters": {
+    "successes": "1",
+    "p": "1e-9"
+   },
+   "p": "0.5",
+   "kind": "value",
+   "k": "693147180",
+   "log10": "8.84083"
+  },
+  {
+   "precision": "double",
+   "family": "NegativeBinomial",
+   "parameters": {
+    "successes": "1",
+    "p": "1e-9"
+   },
+   "p": "0.999999999",
+   "kind": "value",
+   "k": "20723265854",
+   "log10": "10.3165"
+  },
+  {
+   "precision": "double",
+   "family": "NegativeBinomial",
+   "parameters": {
+    "successes": "2",
+    "p": "1e-12"
+   },
+   "p": "0.5",
+   "kind": "value",
+   "k": "1678346990015",
+   "log10": "12.2249"
+  },
+  {
+   "precision": "double",
+   "family": "NegativeBinomial",
+   "parameters": {
+    "successes": "2",
+    "p": "1e-12"
+   },
+   "p": "0.999",
+   "kind": "value",
+   "k": "9233413476446",
+   "log10": "12.9654"
+  },
+  {
+   "precision": "double",
+   "family": "NegativeBinomial",
+   "parameters": {
+    "successes": "3",
+    "p": "1e-30"
+   },
+   "p": "0.9",
+   "kind": "overflow"
+  },
+  {
+   "precision": "double",
+   "family": "NegativeBinomial",
+   "parameters": {
+    "successes": "3",
+    "p": "1e-30"
+   },
+   "p": "0.999999",
+   "kind": "overflow"
+  },
+  {
+   "precision": "double",
+   "family": "NegativeBinomial",
+   "parameters": {
+    "successes": "3",
+    "p": "1e-14"
+   },
+   "p": "0.5",
+   "kind": "value",
+   "k": "267406031372353",
+   "log10": "14.4272"
+  },
+  {
+   "precision": "double",
+   "family": "NegativeBinomial",
+   "parameters": {
+    "successes": "3",
+    "p": "1e-14"
+   },
+   "p": "0.999",
+   "kind": "value",
+   "k": "1122887224241259",
+   "log10": "15.0503"
+  },
+  {
+   "precision": "double",
+   "family": "NegativeBinomial",
+   "parameters": {
+    "successes": "5",
+    "p": "1e-17"
+   },
+   "p": "0.5",
+   "kind": "beyondDoubleCounting",
+   "k": "467090888279598334",
+   "log10": "17.6694"
+  },
+  {
+   "precision": "double",
+   "family": "NegativeBinomial",
+   "parameters": {
+    "successes": "5",
+    "p": "1e-17"
+   },
+   "p": "0.999",
+   "kind": "beyondDoubleCounting",
+   "k": "1479414922253720706",
+   "log10": "18.1701"
+  },
+  {
+   "precision": "double",
+   "family": "Geometric",
+   "parameters": {
+    "p": "1e-300"
+   },
+   "p": "0.5",
+   "kind": "overflow"
+  },
+  {
+   "precision": "double",
+   "family": "Geometric",
+   "parameters": {
+    "p": "1e-300"
+   },
+   "p": "0.999",
+   "kind": "overflow"
+  },
+  {
+   "precision": "double",
+   "family": "Geometric",
+   "parameters": {
+    "p": "1e-20"
+   },
+   "p": "0.5",
+   "kind": "overflow"
+  },
+  {
+   "precision": "double",
+   "family": "Geometric",
+   "parameters": {
+    "p": "1e-20"
+   },
+   "p": "0.999999",
+   "kind": "overflow"
+  },
+  {
+   "precision": "double",
+   "family": "Geometric",
+   "parameters": {
+    "p": "1e-15"
+   },
+   "p": "0.5",
+   "kind": "value",
+   "k": "693147180559945",
+   "log10": "14.8408"
+  },
+  {
+   "precision": "double",
+   "family": "Geometric",
+   "parameters": {
+    "p": "1e-9"
+   },
+   "p": "0.5",
+   "kind": "value",
+   "k": "693147181",
+   "log10": "8.84083"
+  },
+  {
+   "precision": "double",
+   "family": "Geometric",
+   "parameters": {
+    "p": "1e-9"
+   },
+   "p": "0.999999999",
+   "kind": "value",
+   "k": "20723265855",
+   "log10": "10.3165"
+  },
+  {
+   "precision": "double",
+   "family": "Logarithmic",
+   "parameters": {
+    "p": "0.999999999"
+   },
+   "p": "0.5",
+   "kind": "value",
+   "k": "17755",
+   "log10": "4.24932"
+  },
+  {
+   "precision": "double",
+   "family": "Logarithmic",
+   "parameters": {
+    "p": "0.999999999"
+   },
+   "p": "0.99",
+   "kind": "value",
+   "k": "1034165554",
+   "log10": "9.01459"
+  },
+  {
+   "precision": "double",
+   "family": "Logarithmic",
+   "parameters": {
+    "p": "0.999999999"
+   },
+   "p": "0.999",
+   "kind": "value",
+   "k": "2640566671",
+   "log10": "9.4217"
+  },
+  {
+   "precision": "double",
+   "family": "Logarithmic",
+   "parameters": {
+    "p": "0.999999999999"
+   },
+   "p": "0.5",
+   "kind": "value",
+   "k": "561466",
+   "log10": "5.74932"
+  },
+  {
+   "precision": "double",
+   "family": "Logarithmic",
+   "parameters": {
+    "p": "0.999999999999"
+   },
+   "p": "0.99",
+   "kind": "value",
+   "k": "865610435293",
+   "log10": "11.9373"
+  },
+  {
+   "precision": "double",
+   "family": "Logarithmic",
+   "parameters": {
+    "p": "0.999999999999"
+   },
+   "p": "0.999",
+   "kind": "value",
+   "k": "2421792993321",
+   "log10": "12.3841"
+  },
+  {
+   "precision": "double",
+   "family": "Logarithmic",
+   "parameters": {
+    "p": "0.9999999999999"
+   },
+   "p": "0.9",
+   "kind": "value",
+   "k": "289523743105",
+   "log10": "11.4617"
+  },
+  {
+   "precision": "double",
+   "family": "Logarithmic",
+   "parameters": {
+    "p": "0.9999999999999"
+   },
+   "p": "0.999",
+   "kind": "value",
+   "k": "23608339479575",
+   "log10": "13.3731"
+  },
+  {
+   "precision": "decimal",
+   "family": "NegativeBinomial",
+   "parameters": {
+    "successes": "1",
+    "p": "1e-300"
+   },
+   "p": "0.5",
+   "kind": "overflow"
+  },
+  {
+   "precision": "decimal",
+   "family": "NegativeBinomial",
+   "parameters": {
+    "successes": "1",
+    "p": "1e-300"
+   },
+   "p": "0.999",
+   "kind": "overflow"
+  },
+  {
+   "precision": "decimal",
+   "family": "NegativeBinomial",
+   "parameters": {
+    "successes": "1",
+    "p": "1e-20"
+   },
+   "p": "0.5",
+   "kind": "overflow"
+  },
+  {
+   "precision": "decimal",
+   "family": "NegativeBinomial",
+   "parameters": {
+    "successes": "1",
+    "p": "1e-20"
+   },
+   "p": "0.999999",
+   "kind": "overflow"
+  },
+  {
+   "precision": "decimal",
+   "family": "NegativeBinomial",
+   "parameters": {
+    "successes": "1",
+    "p": "1e-17"
+   },
+   "p": "0.5",
+   "kind": "value",
+   "k": "69314718055994530",
+   "log10": "16.8408"
+  },
+  {
+   "precision": "decimal",
+   "family": "NegativeBinomial",
+   "parameters": {
+    "successes": "1",
+    "p": "1e-17"
+   },
+   "p": "0.999",
+   "kind": "value",
+   "k": "690775527898213701",
+   "log10": "17.8393"
+  },
+  {
+   "precision": "decimal",
+   "family": "NegativeBinomial",
+   "parameters": {
+    "successes": "1",
+    "p": "1e-15"
+   },
+   "p": "0.5",
+   "kind": "value",
+   "k": "693147180559944",
+   "log10": "14.8408"
+  },
+  {
+   "precision": "decimal",
+   "family": "NegativeBinomial",
+   "parameters": {
+    "successes": "1",
+    "p": "1e-15"
+   },
+   "p": "0.999999",
+   "kind": "value",
+   "k": "13815510557964267",
+   "log10": "16.1404"
+  },
+  {
+   "precision": "decimal",
+   "family": "NegativeBinomial",
+   "parameters": {
+    "successes": "1",
+    "p": "1e-9"
+   },
+   "p": "0.5",
+   "kind": "value",
+   "k": "693147180",
+   "log10": "8.84083"
+  },
+  {
+   "precision": "decimal",
+   "family": "NegativeBinomial",
+   "parameters": {
+    "successes": "1",
+    "p": "1e-9"
+   },
+   "p": "0.999999999",
+   "kind": "value",
+   "k": "20723265826",
+   "log10": "10.3165"
+  },
+  {
+   "precision": "decimal",
+   "family": "NegativeBinomial",
+   "parameters": {
+    "successes": "2",
+    "p": "1e-12"
+   },
+   "p": "0.5",
+   "kind": "value",
+   "k": "1678346990015",
+   "log10": "12.2249"
+  },
+  {
+   "precision": "decimal",
+   "family": "NegativeBinomial",
+   "parameters": {
+    "successes": "2",
+    "p": "1e-12"
+   },
+   "p": "0.999",
+   "kind": "value",
+   "k": "9233413476446",
+   "log10": "12.9654"
+  },
+  {
+   "precision": "decimal",
+   "family": "NegativeBinomial",
+   "parameters": {
+    "successes": "3",
+    "p": "1e-30"
+   },
+   "p": "0.9",
+   "kind": "overflow"
+  },
+  {
+   "precision": "decimal",
+   "family": "NegativeBinomial",
+   "parameters": {
+    "successes": "3",
+    "p": "1e-30"
+   },
+   "p": "0.999999",
+   "kind": "overflow"
+  },
+  {
+   "precision": "decimal",
+   "family": "NegativeBinomial",
+   "parameters": {
+    "successes": "3",
+    "p": "1e-14"
+   },
+   "p": "0.5",
+   "kind": "value",
+   "k": "267406031372353",
+   "log10": "14.4272"
+  },
+  {
+   "precision": "decimal",
+   "family": "NegativeBinomial",
+   "parameters": {
+    "successes": "3",
+    "p": "1e-14"
+   },
+   "p": "0.999",
+   "kind": "value",
+   "k": "1122887224241259",
+   "log10": "15.0503"
+  },
+  {
+   "precision": "decimal",
+   "family": "NegativeBinomial",
+   "parameters": {
+    "successes": "5",
+    "p": "1e-17"
+   },
+   "p": "0.5",
+   "kind": "value",
+   "k": "467090888279598367",
+   "log10": "17.6694"
+  },
+  {
+   "precision": "decimal",
+   "family": "NegativeBinomial",
+   "parameters": {
+    "successes": "5",
+    "p": "1e-17"
+   },
+   "p": "0.999",
+   "kind": "value",
+   "k": "1479414922253720930",
+   "log10": "18.1701"
+  },
+  {
+   "precision": "decimal",
+   "family": "Geometric",
+   "parameters": {
+    "p": "1e-300"
+   },
+   "p": "0.5",
+   "kind": "overflow"
+  },
+  {
+   "precision": "decimal",
+   "family": "Geometric",
+   "parameters": {
+    "p": "1e-300"
+   },
+   "p": "0.999",
+   "kind": "overflow"
+  },
+  {
+   "precision": "decimal",
+   "family": "Geometric",
+   "parameters": {
+    "p": "1e-20"
+   },
+   "p": "0.5",
+   "kind": "overflow"
+  },
+  {
+   "precision": "decimal",
+   "family": "Geometric",
+   "parameters": {
+    "p": "1e-20"
+   },
+   "p": "0.999999",
+   "kind": "overflow"
+  },
+  {
+   "precision": "decimal",
+   "family": "Geometric",
+   "parameters": {
+    "p": "1e-17"
+   },
+   "p": "0.5",
+   "kind": "value",
+   "k": "69314718055994531",
+   "log10": "16.8408"
+  },
+  {
+   "precision": "decimal",
+   "family": "Geometric",
+   "parameters": {
+    "p": "1e-17"
+   },
+   "p": "0.999",
+   "kind": "value",
+   "k": "690775527898213702",
+   "log10": "17.8393"
+  },
+  {
+   "precision": "decimal",
+   "family": "Geometric",
+   "parameters": {
+    "p": "1e-15"
+   },
+   "p": "0.5",
+   "kind": "value",
+   "k": "693147180559945",
+   "log10": "14.8408"
+  },
+  {
+   "precision": "decimal",
+   "family": "Geometric",
+   "parameters": {
+    "p": "1e-15"
+   },
+   "p": "0.999999",
+   "kind": "value",
+   "k": "13815510557964268",
+   "log10": "16.1404"
+  },
+  {
+   "precision": "decimal",
+   "family": "Geometric",
+   "parameters": {
+    "p": "1e-9"
+   },
+   "p": "0.5",
+   "kind": "value",
+   "k": "693147181",
+   "log10": "8.84083"
+  },
+  {
+   "precision": "decimal",
+   "family": "Geometric",
+   "parameters": {
+    "p": "1e-9"
+   },
+   "p": "0.999999999",
+   "kind": "value",
+   "k": "20723265827",
+   "log10": "10.3165"
+  },
+  {
+   "precision": "decimal",
+   "family": "Logarithmic",
+   "parameters": {
+    "p": "0.999999999999"
+   },
+   "p": "0.5",
+   "kind": "value",
+   "k": "561460",
+   "log10": "5.74932"
+  },
+  {
+   "precision": "decimal",
+   "family": "Logarithmic",
+   "parameters": {
+    "p": "0.999999999999"
+   },
+   "p": "0.99",
+   "kind": "value",
+   "k": "865591741551",
+   "log10": "11.9373"
+  },
+  {
+   "precision": "decimal",
+   "family": "Logarithmic",
+   "parameters": {
+    "p": "0.999999999999"
+   },
+   "p": "0.999",
+   "kind": "value",
+   "k": "2421740022625",
+   "log10": "12.3841"
+  },
+  {
+   "precision": "decimal",
+   "family": "Logarithmic",
+   "parameters": {
+    "p": "0.999999999999999"
+   },
+   "p": "0.5",
+   "kind": "value",
+   "k": "17754908",
+   "log10": "7.24932"
+  },
+  {
+   "precision": "decimal",
+   "family": "Logarithmic",
+   "parameters": {
+    "p": "0.999999999999999"
+   },
+   "p": "0.99",
+   "kind": "value",
+   "k": "742060845952499",
+   "log10": "14.8704"
+  },
+  {
+   "precision": "decimal",
+   "family": "Logarithmic",
+   "parameters": {
+    "p": "0.999999999999999"
+   },
+   "p": "0.999",
+   "kind": "value",
+   "k": "2254783288518761",
+   "log10": "15.3531"
+  },
+  {
+   "precision": "decimal",
+   "family": "Logarithmic",
+   "parameters": {
+    "p": "0.9999999999999999999999"
+   },
+   "p": "0.5",
+   "kind": "value",
+   "k": "56145948357",
+   "log10": "10.7493"
+  },
+  {
+   "precision": "decimal",
+   "family": "Logarithmic",
+   "parameters": {
+    "p": "0.9999999999999999999999"
+   },
+   "p": "0.99",
+   "kind": "overflow"
+  },
+  {
+   "precision": "decimal",
+   "family": "Logarithmic",
+   "parameters": {
+    "p": "0.9999999999999999999999"
+   },
+   "p": "0.999",
+   "kind": "overflow"
+  },
+  {
+   "precision": "decimal",
+   "family": "Logarithmic",
+   "parameters": {
+    "p": "0.999999999999999999999999999999"
+   },
+   "p": "0.5",
+   "kind": "value",
+   "k": "561459483566885",
+   "log10": "14.7493"
+  },
+  {
+   "precision": "decimal",
+   "family": "Logarithmic",
+   "parameters": {
+    "p": "0.999999999999999999999999999999"
+   },
+   "p": "0.99",
+   "kind": "overflow"
+  }
+ ]
+}

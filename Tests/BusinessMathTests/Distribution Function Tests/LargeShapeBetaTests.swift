@@ -87,35 +87,41 @@ struct LargeShapeBetaTests {
 		return worst
 	}
 
-	/// The worst relative error per key in `Double`, measured on 2026-12-19 and rounded up; a key that is absent measured under 1e-15.
+	/// The worst relative error per key in `Double`, measured on 2026-12-21 and rounded up; a key that is absent measured under 1e-15.
 	/// Before the saddle-point prefix and the asymmetric `logBeta` the same keys measured, at the largest shape of each: the incomplete
 	/// beta and the beta and generalised beta cdfs 8.8e-11 (a = 50,000), F 2.8e-10 (d2 = 1e6), Pearson VI 1.5e-11, Student *t* and T
-	/// 1.5e-9 (df 1e6). What remains (1e-13 to 8e-12) is the sensitivity of the answer to the rounding of the argument the continued
-	/// fraction takes (`d ln I / dx` is `a/x`: 5e5 at df 1e6 times half an ulp), not the prefix.
+	/// 1.5e-9 (df 1e6). After them (2026-12-19) 1e-13 to 8e-12 remained, which was the answer's sensitivity to the last digit of its
+	/// argument and of each coefficient of the continued fraction (`d ln I / dx` is `a/x`: 5e5 at df 1e6 times half an ulp, and the
+	/// recurrence's coefficients differ from its fixed point by `1/a`, so each one's rounding is amplified alike). The continued fraction,
+	/// its argument and the density's deviances are now carried in two words (`DoubleWord`), and Student *t* and F take `x` and `1 - x`
+	/// from exact products and one quotient each: Student *t* cdf at df 1e6 8.0e-12 to 1.6e-15, F cdf at (1e6, 1e5) 5.1e-13 to 4.9e-15,
+	/// the beta cdf at a = 50,000 2.5e-13 to 1.3e-14. What is left in the tails is the exponent: `exp` of a sum of order 30 to 55 is
+	/// right to `|sum| ε`. The generalised beta and Pearson VI keys take their argument already rounded from `(x - min)/width` and
+	/// `1/(1 + y)`, which is the 1e-14 to 2e-13 there.
 	static let doubleCeilings: [String: Double] = [
-		"Beta cdf 500": 1.1e-13,
-		"Beta cdf 5000": 6.5e-14,
-		"Beta cdf 50000": 2.8e-13,
-		"BetaGeneralised cdf 500": 8.5e-14,
-		"BetaGeneralised cdf 5000": 6.7e-14,
-		"BetaGeneralised cdf 50000": 2.8e-13,
-		"F cdf 100000": 1.9e-13,
-		"F cdf 1000000": 5.6e-13,
-		"F cdf 2000": 3.3e-14,
-		"IncompleteBeta lower 500": 1.1e-13,
-		"IncompleteBeta lower 5000": 6.5e-14,
-		"IncompleteBeta lower 50000": 2.8e-13,
-		"Pearson6 cdf 500": 4.2e-14,
-		"Pearson6 cdf 5000": 5.5e-14,
-		"Pearson6 cdf 50000": 1.1e-13,
-		"StudentT cdf 1000": 2e-14,
-		"StudentT cdf 10000": 2.5e-13,
-		"StudentT cdf 100000": 2.3e-12,
-		"StudentT cdf 1000000": 8.9e-12,
-		"T cdf 1000": 2e-14,
-		"T cdf 10000": 2.5e-13,
-		"T cdf 100000": 2.3e-12,
-		"T cdf 1000000": 8.9e-12
+		"Beta cdf 500": 1.1e-14,
+		"Beta cdf 5000": 8e-15,
+		"Beta cdf 50000": 1.6e-14,
+		"BetaGeneralised cdf 500": 1e-14,
+		"BetaGeneralised cdf 5000": 3e-14,
+		"BetaGeneralised cdf 50000": 2e-13,
+		"F cdf 100000": 2.2e-14,
+		"F cdf 1000000": 6e-15,
+		"F cdf 2000": 2.7e-14,
+		"IncompleteBeta lower 500": 1.1e-14,
+		"IncompleteBeta lower 5000": 8e-15,
+		"IncompleteBeta lower 50000": 1.6e-14,
+		"Pearson6 cdf 500": 2.5e-15,
+		"Pearson6 cdf 5000": 2e-14,
+		"Pearson6 cdf 50000": 2.5e-13,
+		"StudentT cdf 1000": 2.2e-15,
+		"StudentT cdf 10000": 3.3e-15,
+		"StudentT cdf 100000": 1.5e-15, // Linux CI measured 1.40e-15 (macOS under 1.1e-15): libm exp/log differ
+		"StudentT cdf 1000000": 2e-15,
+		"T cdf 1000": 2.2e-15,
+		"T cdf 10000": 3.3e-15,
+		"T cdf 100000": 1.7e-15, // Linux CI measured 1.61e-15 (macOS under 1.1e-15)
+		"T cdf 1000000": 2e-15
 	]
 
 	@Test("Double: the incomplete beta and the beta, generalised beta, F, Pearson VI, Student t and T cdfs at shapes 500 to 1e6")
@@ -133,33 +139,43 @@ struct LargeShapeBetaTests {
 	/// Pearson VI 500, Student *t* 1000) and above it. Before the prefix change the cdfs at 30,000 measured 2.0e-29 (beta), F 5.4e-29
 	/// (d = 20,000) and Pearson VI 9.1e-29 (20,000).
 	static let decimalCeilings: [String: String] = [
-		"Beta cdf 3000": "6.4e-32",
-		"Beta cdf 30000": "1.5e-31",
-		"Beta cdf 700": "2.2e-31",
-		"Beta pdf 3000": "6.3e-33",
-		"Beta pdf 30000": "3.8e-33",
-		"Beta pdf 700": "1.9e-31",
-		"F cdf 100000": "1.1e-31",
-		"F cdf 2000": "2.7e-31",
-		"F cdf 20000": "7.6e-32",
-		"F pdf 100000": "1.6e-31",
-		"F pdf 2000": "1.3e-29",
-		"F pdf 20000": "8.6e-32",
-		"Pearson6 cdf 20000": "7.5e-32",
-		"Pearson6 cdf 500": "2.2e-31",
-		"Pearson6 cdf 5000": "6.3e-32",
+		"Beta cdf 3000": "6e-33",
+		"Beta cdf 30000": "3e-33",
+		"Beta cdf 700": "7e-33",
+		"Beta pdf 3000": "7e-33",
+		"Beta pdf 30000": "4.3e-33",
+		"Beta pdf 700": "7e-33",
+		"F cdf 100000": "8e-33",
+		"F cdf 2000": "4.3e-33",
+		"F cdf 20000": "4.7e-33",
+		"F pdf 100000": "1.5e-32",
+		"F pdf 20": "3.2e-33",
+		"F pdf 2000": "4.7e-33",
+		"F pdf 20000": "1.5e-32",
+		"F pdf 30": "7e-33",
+		"F pdf 300": "2e-32",
+		"F pdf 900": "4.4e-33",
+		"F pdf 1000000": "2.2e-32",
+		"F cdf 20": "2.2e-33",
+		"F cdf 30": "3e-33",
+		"F cdf 300": "9.2e-32",
+		"F cdf 900": "1.6e-33",
+		"F cdf 1000000": "1e-32",
+		"Pearson6 cdf 20000": "1.3e-32",
+		"Pearson6 cdf 500": "1.4e-32",
+		"Pearson6 cdf 5000": "2.1e-33",
 		"Pearson6 pdf 20000": "7.4e-32",
 		"Pearson6 pdf 500": "2.3e-31",
 		"Pearson6 pdf 5000": "2.9e-32",
 		"StudentT cdf 1000": "1.9e-30",
-		"StudentT cdf 10000": "4.5e-31",
-		"StudentT cdf 100000": "4.5e-30",
+		"StudentT cdf 10000": "1.6e-33",
+		"StudentT cdf 100000": "7.1e-33",
 		"StudentT pdf 1000": "3.5e-31",
 		"StudentT pdf 10000": "5.8e-33",
 		"StudentT pdf 100000": "4.2e-33",
 		"T cdf 1000": "1.9e-30",
-		"T cdf 10000": "4.5e-31",
-		"T cdf 100000": "4.5e-30",
+		"T cdf 10000": "1.6e-33",
+		"T cdf 100000": "7.1e-33",
 		"T pdf 1000": "3.5e-31",
 		"T pdf 10000": "5.8e-33",
 		"T pdf 100000": "4.2e-33"

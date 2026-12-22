@@ -40,6 +40,7 @@ import Numerics
 /// - ``cdf(_:)``
 /// - ``quantile(_:)``
 /// - ``quantileValue(_:)``
+/// - ``quantileResult(_:)``
 ///
 /// ## Position, count or value
 ///
@@ -69,6 +70,25 @@ public protocol DiscreteDistribution<T>: SeedableDistribution {
 	/// - Returns: The corresponding outcome.
 	func quantile(_ p: T) -> Int
 
+	/// The quantile, with the case where its true count does not fit in `Int` named rather than disguised.
+	///
+	/// ``quantile(_:)`` is the generalised inverse of the distribution function, the smallest `k` with `cdf(k) >= p`, and it returns
+	/// an `Int`. Where the true `k` is beyond `Int.max` (a negative binomial with a success probability of `1e-20`), or does not
+	/// exist (a probability of one for an unbounded support), no representable count qualifies. `quantile` stays total and returns
+	/// `Int.max` there, as the **saturation** of the inverse, and cannot say that it is one: a true count of exactly `Int.max`
+	/// looks the same. This says which case it was: ``DiscreteQuantileResult/value(_:)`` or ``DiscreteQuantileResult/overflow``.
+	///
+	/// ## The default
+	///
+	/// A conformer gets this for free: it wraps ``quantile(_:)`` as a `.value`. It **cannot detect an overflow**, because it
+	/// cannot tell `Int.max` the saturation from `Int.max` the count. The families whose support is unbounded override it:
+	/// ``DistributionNegativeBinomial``, ``DistributionLogarithmic``, ``DistributionGeometric`` and ``DistributionPoisson``.
+	/// The bounded ones (the table types and the hypergeometric) cannot overflow, and keep the default.
+	///
+	/// - Parameter p: A probability. As for ``quantile(_:)``.
+	/// - Returns: `.value` when the true count is representable, `.overflow` when it is beyond `Int.max` or infinite.
+	func quantileResult(_ p: T) -> DiscreteQuantileResult
+
 	/// The value the outcome at probability `p` stands for.
 	///
 	/// For the count distributions this is the count itself; for the table types
@@ -85,13 +105,26 @@ public protocol DiscreteDistribution<T>: SeedableDistribution {
 
 extension DiscreteDistribution {
 
+	/// A count is a value; see ``DiscreteDistribution/quantileResult(_:)``. A family whose count can exceed `Int` overrides this.
+	public func quantileResult(_ p: T) -> DiscreteQuantileResult {
+		return .value(quantile(p))
+	}
+
 	/// The count at probability `p`, converted to `T`.
 	///
 	/// The default for distributions whose outcome *is* the count returned by
 	/// ``quantile(_:)``. Table types override it, because there ``quantile(_:)`` is a
 	/// position.
+	///
+	/// A count beyond `Int` is **not** converted from the saturation `Int.max` (`9.2e18`, which would be drawn as if it were a
+	/// real outcome): it is `+infinity`, the way ``ContinuousDistribution`` states a quantile beyond its range. The value type can
+	/// hold counts larger than `Int` (a `Double` holds `7e299`), but the search does not reach them, so no finite number is
+	/// offered in their place.
 	public func quantileValue(_ p: T) -> T {
-		T(quantile(p))
+		switch quantileResult(p) {
+		case .value(let count): return T(count)
+		case .overflow: return T.infinity
+		}
 	}
 
 	/// Draws by inverting the CDF at a uniform from the open interval (0, 1).

@@ -244,11 +244,12 @@ struct LogNormalDistributionTests {
 		let mean = 1.0
 		let stdDev = 0.5
 		let dist = DistributionLogNormal(mean, stdDev)
+		var generator = SplitMix64(seed: 0x7A11_0003)
 
 		let sampleCount = 2000
 		var samples: [Double] = []
 		for _ in 0..<sampleCount {
-			let sample = dist.next()
+			let sample = dist.next(using: &generator)
 			samples.append(sample)
 			#expect(sample > 0)
 			#expect(sample.isFinite)

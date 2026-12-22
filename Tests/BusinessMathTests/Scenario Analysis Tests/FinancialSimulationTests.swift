@@ -28,9 +28,9 @@ struct FinancialSimulationTests {
 	private func createProbabilisticBuilder(
 		entity: Entity,
 		periods: [Period]
-	) -> ScenarioRunner.StatementBuilder {
-		return { drivers, periods in
-			let revenueValue = drivers["Revenue"]?.sample(for: periods[0]) ?? 1000.0
+	) -> ScenarioRunner.SeededStatementBuilder {
+		return { drivers, periods, generator in
+			let revenueValue = try drivers["Revenue"]?.sample(for: periods[0], using: &generator) ?? 1000.0
 
 			let revenueValues = Array(repeating: revenueValue, count: periods.count)
 			let revenueSeries = TimeSeries<Double>(periods: periods, values: revenueValues)
@@ -92,6 +92,7 @@ struct FinancialSimulationTests {
 			entity: entity,
 			periods: periods,
 			iterations: 100,
+			seed: 4053925889,
 			builder: builder
 		)
 
@@ -126,6 +127,7 @@ struct FinancialSimulationTests {
 			entity: entity,
 			periods: periods,
 			iterations: 50,
+			seed: 4053925890,
 			builder: builder
 		)
 
@@ -174,6 +176,7 @@ struct FinancialSimulationTests {
 			entity: entity,
 			periods: periods,
 			iterations: 1000,
+			seed: 4053925891,
 			builder: builder
 		)
 
@@ -223,6 +226,7 @@ struct FinancialSimulationTests {
 			entity: entity,
 			periods: periods,
 			iterations: 100,
+			seed: 4053925892,
 			builder: builder
 		)
 
@@ -266,6 +270,7 @@ struct FinancialSimulationTests {
 			entity: entity,
 			periods: periods,
 			iterations: 1000,
+			seed: 4053925893,
 			builder: builder
 		)
 
@@ -317,6 +322,7 @@ struct FinancialSimulationTests {
 			entity: entity,
 			periods: periods,
 			iterations: 1000,
+			seed: 4053925894,
 			builder: builder
 		)
 
@@ -360,6 +366,7 @@ struct FinancialSimulationTests {
 			entity: entity,
 			periods: periods,
 			iterations: 1000,
+			seed: 4053925895,
 			builder: builder
 		)
 
@@ -402,6 +409,7 @@ struct FinancialSimulationTests {
 			entity: entity,
 			periods: periods,
 			iterations: 1000,
+			seed: 4053925896,
 			builder: builder
 		)
 
@@ -447,6 +455,7 @@ struct FinancialSimulationTests {
 			entity: entity,
 			periods: periods,
 			iterations: 1000,
+			seed: 4053925897,
 			builder: builder
 		)
 
@@ -493,6 +502,7 @@ struct FinancialSimulationTests {
 			entity: entity,
 			periods: periods,
 			iterations: 1000,
+			seed: 4053925898,
 			builder: builder
 		)
 
@@ -534,6 +544,7 @@ struct FinancialSimulationTests {
 			entity: entity,
 			periods: periods,
 			iterations: 1,
+			seed: 4053925899,
 			builder: builder
 		)
 
@@ -574,6 +585,7 @@ struct FinancialSimulationTests {
 			entity: entity,
 			periods: periods,
 			iterations: 10000,
+			seed: 4053925900,
 			builder: builder
 		)
 
@@ -595,10 +607,10 @@ struct AdditionalFinancialSimulationTests {
 	private func singlePeriod() -> [Period] {
 		[ .quarter(year: 2025, quarter: 1) ]
 	}
-	private func builder(entity: Entity) throws -> ScenarioRunner.StatementBuilder {
-		return { drivers, periods in
+	private func builder(entity: Entity) throws -> ScenarioRunner.SeededStatementBuilder {
+		return { drivers, periods, generator in
 				// Use "Revenue" driver; default 1000.0 if missing
-			let value = drivers["Revenue"]?.sample(for: periods[0]) ?? 1000.0
+			let value = try drivers["Revenue"]?.sample(for: periods[0], using: &generator) ?? 1000.0
 			let series = TimeSeries<Double>(periods: periods, values: Array(repeating: value, count: periods.count))
 			let revenue = try Account(entity: entity, name: "Revenue", incomeStatementRole: .revenue, timeSeries: series)
 			let income = try IncomeStatement(entity: entity, periods: periods, accounts: [revenue])
@@ -619,7 +631,7 @@ struct AdditionalFinancialSimulationTests {
 			overrides["Revenue"] = AnyDriver(ProbabilisticDriver(name: "Revenue",
 																 distribution: DistributionNormal(1000.0, 100.0)))
 			let scenario = FinancialScenario(name: "P", description: "", driverOverrides: overrides)
-			let sim = try runFinancialSimulation(scenario: scenario, entity: e, periods: ps, iterations: 2000, builder: builder(entity: e))
+			let sim = try runFinancialSimulation(scenario: scenario, entity: e, periods: ps, iterations: 2000, seed: 4053925901, builder: builder(entity: e))
 
 			let q = ps[0]
 			let quantiles: [Double] = [0.05, 0.10, 0.25, 0.50, 0.75, 0.90, 0.95]
@@ -643,19 +655,15 @@ struct AdditionalFinancialSimulationTests {
 			let scenario = FinancialScenario(name: "P", description: "", driverOverrides: overrides)
 
 			let n = 5000
-			let sim = try runFinancialSimulation(scenario: scenario, entity: e, periods: ps, iterations: n, builder: builder(entity: e))
+			let sim = try runFinancialSimulation(scenario: scenario, entity: e, periods: ps, iterations: n, seed: 4053925902, builder: builder(entity: e))
 			let p = ps[0]
 			let values = try sim.projections.map { try #require($0.incomeStatement.netIncome[p]) }
 
 			let sd = stdDev(values)
 
-			// `runFinancialSimulation` takes no seed — it is one of the seedless wrappers
-			// over seeded primitives recorded in the master plan — so this draw is fresh
-			// every run and the bound is a distributional claim rather than a fixed one.
-			// At 3 sigma it fails about one run in 370 with nothing wrong, which is a red
-			// suite for reasons unrelated to any change under test. Five sigma still
-			// catches a sampler that is broken (wrong mean, wrong scale) and is spurious
-			// about one run in 3.5 million.
+			// The draw is seeded, so these bounds are checked on one fixed sample; they are
+			// kept at five standard errors so that a different seed would also pass, and a
+			// sampler that is broken (wrong mean, wrong scale) would not.
 			let se = 100.0 / pow(Double(n), 0.5)
 			#expect(abs(mean(values) - 1000.0) < 5.0 * se)
 			// Stddev within ~15%
@@ -671,7 +679,7 @@ struct AdditionalFinancialSimulationTests {
 																 distribution: DistributionNormal(1000.0, 200.0)))
 			let scenario = FinancialScenario(name: "P", description: "", driverOverrides: overrides)
 
-			let sim = try runFinancialSimulation(scenario: scenario, entity: e, periods: ps, iterations: 4000, builder: builder(entity: e))
+			let sim = try runFinancialSimulation(scenario: scenario, entity: e, periods: ps, iterations: 4000, seed: 4053925903, builder: builder(entity: e))
 			let p = ps[0]
 
 			let cvar90 = try sim.conditionalValueAtRisk(0.90) { try #require($0.incomeStatement.netIncome[p]) }

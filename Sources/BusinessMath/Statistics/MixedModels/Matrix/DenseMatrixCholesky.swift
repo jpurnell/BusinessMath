@@ -14,7 +14,9 @@ extension DenseMatrix {
 	///
 	/// - Returns: Lower triangular matrix L such that A = L * L'
 	/// - Throws: ``MatrixError/notSquare`` if the matrix is not square.
-	///   ``MatrixError/notPositiveDefinite`` if the matrix is not positive definite.
+	///   ``MatrixError/notPositiveDefinite`` if the matrix is not positive definite, or is
+	///   numerically singular: a pivot under `matrixTolerance` (about `1.2e-10` for `Double`) times
+	///   the largest diagonal entry is refused, the same floor ``choleskyDecomposition(_:)`` uses.
 	/// - Complexity: O(n³ / 3)
 	public func cholesky() throws -> DenseMatrix<T> {
 		guard isSquare else { throw MatrixError.notSquare }
@@ -23,13 +25,22 @@ extension DenseMatrix {
 
 		var L = Array(repeating: Array(repeating: T.zero, count: n), count: n)
 
+		// A pivot below this fraction of the largest diagonal entry is zero to the precision of
+		// the type, so the matrix is numerically singular. Accepting it (this used to accept any
+		// positive pivot, `1e-300` included) returns a factor every later solve divides by.
+		var largestDiagonal: T = self[0, 0]
+		for i in 1..<n where self[i, i] > largestDiagonal || self[i, i].isNaN {
+			largestDiagonal = self[i, i]
+		}
+		let pivotFloor: T = choleskyPivotFloor(largestDiagonal: largestDiagonal)
+
 		for j in 0..<n {
 			var sumDiag = T.zero
 			for k in 0..<j {
 				sumDiag += L[j][k] * L[j][k]
 			}
 			let diagVal = self[j, j] - sumDiag
-			guard diagVal > T.zero else {
+			guard diagVal > pivotFloor else {
 				throw MatrixError.notPositiveDefinite
 			}
 			L[j][j] = T.sqrt(diagVal)

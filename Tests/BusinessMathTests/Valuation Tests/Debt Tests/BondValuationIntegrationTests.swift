@@ -111,13 +111,20 @@ struct BondValuationIntegrationTests {
         let riskFreeRate = 0.03
         let recoveryRate = 0.40
 
+        // `creditSpread` takes an annual default probability and the horizon it is spread over,
+        // and `-ln(1 - PD x LGD x T) / T` has no real value once PD x LGD x T reaches one. The
+        // distress case (Z = 1, PD about 0.88) is inside that domain for one year and outside it
+        // for ten; this test used to pass at ten only because the argument of the logarithm was
+        // floored at 0.0001, which made the distressed spread 0.92 whatever the inputs were.
+        let spreadHorizon = 1.0
+
         // Scenario 1: Investment grade (Z = 3.5)
         let zScoreIG = 3.5
         let pdIG = creditModel.defaultProbability(zScore: zScoreIG)
         let spreadIG = creditModel.creditSpread(
             defaultProbability: pdIG,
             recoveryRate: recoveryRate,
-            maturity: 10.0
+            maturity: spreadHorizon
         )
         let yieldIG = riskFreeRate + spreadIG
         let priceIG = bond.price(yield: yieldIG, asOf: today)
@@ -128,7 +135,7 @@ struct BondValuationIntegrationTests {
         let spreadGZ = creditModel.creditSpread(
             defaultProbability: pdGZ,
             recoveryRate: recoveryRate,
-            maturity: 10.0
+            maturity: spreadHorizon
         )
         let yieldGZ = riskFreeRate + spreadGZ
         let priceGZ = bond.price(yield: yieldGZ, asOf: today)
@@ -139,7 +146,7 @@ struct BondValuationIntegrationTests {
         let spreadDistress = creditModel.creditSpread(
             defaultProbability: pdDistress,
             recoveryRate: recoveryRate,
-            maturity: 10.0
+            maturity: spreadHorizon
         )
         let yieldDistress = riskFreeRate + spreadDistress
         let priceDistress = bond.price(yield: yieldDistress, asOf: today)

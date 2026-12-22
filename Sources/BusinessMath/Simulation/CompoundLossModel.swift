@@ -110,9 +110,10 @@ where Frequency.T == Double, Severity.T == Double {
 	///
 	/// - Parameter generator: The random source; seed it for a reproducible stream.
 	/// - Returns: The total net loss over one period. Zero is an ordinary outcome, and
-	///   the most common one for a low frequency and a high deductible.
+	///   the most common one for a low frequency and a high deductible. `nan` when the drawn event count is beyond `Int`
+	///   (``DiscreteQuantileResult/overflow``): the total cannot be stated.
 	public func sample<G: RandomNumberGenerator>(using generator: inout G) -> Double {
-		let count = sampleCount(using: &generator)
+		guard let count = sampleCount(using: &generator) else { return Double.nan }
 		guard count > 0 else { return 0 }
 		var total: Double = 0
 		for _ in 0..<count {
@@ -125,13 +126,14 @@ where Frequency.T == Double, Severity.T == Double {
 	/// Draws one aggregate loss and reports how it was made up.
 	///
 	/// - Parameter generator: The random source.
-	/// - Returns: The event count, the gross total and the net total. The gross is
+	/// - Returns: The event count, the gross total and the net total; for an event count beyond `Int` the count is the
+	///   saturation `Int.max` and both totals are `nan`. The gross is
 	///   returned because the ratio of the two is what a deductible and a limit are
 	///   bought on, and recomputing it from the net is not possible.
 	public func sampleDetail<G: RandomNumberGenerator>(
 		using generator: inout G
 	) -> (count: Int, gross: Double, net: Double) {
-		let count = sampleCount(using: &generator)
+		guard let count = sampleCount(using: &generator) else { return (Int.max, Double.nan, Double.nan) }
 		guard count > 0 else { return (0, 0, 0) }
 		var gross: Double = 0
 		var net: Double = 0
@@ -222,11 +224,16 @@ where Frequency.T == Double, Severity.T == Double {
 
 	// MARK: - Private
 
-	/// Draws an event count by inverse transform.
-	private func sampleCount<G: RandomNumberGenerator>(using generator: inout G) -> Int {
+	/// Draws an event count by inverse transform, or `nil` when the count is beyond `Int`.
+	///
+	/// A count of `Int.max` is the saturation of the quantile, not a number of events, and looping over it would never end; the
+	/// draw reports that it cannot be stated, and the aggregate is `nan` rather than a sum over a count that was not drawn.
+	private func sampleCount<G: RandomNumberGenerator>(using generator: inout G) -> Int? {
 		let u: Double = Self.uniform(using: &generator)
-		let count = frequency.quantile(u)
-		return Swift.max(0, count)
+		switch frequency.quantileResult(u) {
+		case .value(let count): return Swift.max(0, count)
+		case .overflow: return nil
+		}
 	}
 
 	/// Draws one gross loss by inverse transform.

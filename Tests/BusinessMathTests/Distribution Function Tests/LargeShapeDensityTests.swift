@@ -120,9 +120,9 @@ struct LargeShapeDensityTests {
 	/// Student *t* 5.5e-10 (df 1e6), T 5.5e-10, F 2.7e-10 (100,000): growing with `a ln a`. The 1e-13 that remains for Pearson V and VI,
 	/// beta and F is the density's sensitivity to the rounding of its argument (`(a - 1)/x` times half an ulp of `x`), not the sum.
 	static let doubleCeilings: [String: Double] = [
-		"Beta pdf 500": 1.6e-13,
-		"Beta pdf 5000": 2.3e-14,
-		"Beta pdf 50000": 9.2e-14,
+		"Beta pdf 500": 1.3e-14,
+		"Beta pdf 5000": 8e-15,
+		"Beta pdf 50000": 1.1e-14,
 		"ChiSquared pdf 1000": 1.3e-14,
 		"ChiSquared pdf 100000": 7.5e-15,
 		"ChiSquared pdf 30000": 8.4e-15,
@@ -132,7 +132,7 @@ struct LargeShapeDensityTests {
 		"Erlang pdf 500": 1.1e-14,
 		"Erlang pdf 50000": 5.4e-15,
 		"F pdf 1000": 2.5e-14,
-		"F pdf 100000": 1.6e-13,
+		"F pdf 100000": 1.5e-14,
 		"Gamma pdf 15000": 1.1e-14,
 		"Gamma pdf 2500": 1.3e-14,
 		"Gamma pdf 500": 1.1e-14,

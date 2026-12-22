@@ -57,7 +57,7 @@ struct DriverProjectionTests {
 		let periods = Period.year(2025).quarters()
 		let projection = DriverProjection(driver: driver, periods: periods)
 
-		let results = projection.projectMonteCarlo(iterations: 1000)
+		let results = try projection.projectMonteCarlo(iterations: 1000, seed: 3524919297)
 
 		// Check statistics for each period
 		for period in periods {
@@ -77,7 +77,7 @@ struct DriverProjectionTests {
 		let periods = Period.year(2025).quarters()
 		let projection = DriverProjection(driver: driver, periods: periods)
 
-		let results = projection.projectMonteCarlo(iterations: 10_000)
+		let results = try projection.projectMonteCarlo(iterations: 10_000, seed: 3524919298)
 
 		// Check statistics for each period
 		for period in periods {
@@ -97,7 +97,7 @@ struct DriverProjectionTests {
 		let periods = [Period.month(year: 2025, month: 1)]
 		let projection = DriverProjection(driver: driver, periods: periods)
 
-		let results = projection.projectMonteCarlo(iterations: 10_000)
+		let results = try projection.projectMonteCarlo(iterations: 10_000, seed: 3524919299)
 
 		let period = periods[0]
 		let stats = try #require(results.statistics[period])
@@ -121,7 +121,7 @@ struct DriverProjectionTests {
 		let periods = Period.year(2025).quarters()
 		let projection = DriverProjection(driver: driver, periods: periods)
 
-		let results = projection.projectMonteCarlo(iterations: 10_000)
+		let results = try projection.projectMonteCarlo(iterations: 10_000, seed: 3524919300)
 		let expectedSeries = results.expected()
 
 		#expect(expectedSeries.periods.count == 4)
@@ -139,7 +139,7 @@ struct DriverProjectionTests {
 		let periods = Period.year(2025).quarters()
 		let projection = DriverProjection(driver: driver, periods: periods)
 
-		let results = projection.projectMonteCarlo(iterations: 10_000)
+		let results = try projection.projectMonteCarlo(iterations: 10_000, seed: 3524919301)
 		let medianSeries = results.median()
 
 		#expect(medianSeries.periods.count == 4)
@@ -157,7 +157,7 @@ struct DriverProjectionTests {
 		let periods = Period.year(2025).quarters()
 		let projection = DriverProjection(driver: driver, periods: periods)
 
-		let results = projection.projectMonteCarlo(iterations: 10_000)
+		let results = try projection.projectMonteCarlo(iterations: 10_000, seed: 3524919302)
 
 		let p5Series = results.percentile(0.05)
 		let p50Series = results.percentile(0.50)
@@ -180,7 +180,7 @@ struct DriverProjectionTests {
 		let periods = Period.year(2025).quarters()
 		let projection = DriverProjection(driver: driver, periods: periods)
 
-		let results = projection.projectMonteCarlo(iterations: 10_000)
+		let results = try projection.projectMonteCarlo(iterations: 10_000, seed: 3524919303)
 		let stdDevSeries = results.standardDeviation()
 
 		#expect(stdDevSeries.periods.count == 4)
@@ -204,7 +204,7 @@ struct DriverProjectionTests {
 		let periods = Period.year(2025).quarters()
 		let projection = DriverProjection(driver: revenue, periods: periods)
 
-		let results = projection.projectMonteCarlo(iterations: 10_000)
+		let results = try projection.projectMonteCarlo(iterations: 10_000, seed: 3524919304)
 
 		// Expected revenue ≈ 1000 × 100 = 100,000 per quarter
 		for period in periods {
@@ -243,7 +243,7 @@ struct DriverProjectionTests {
 		let periods = Period.year(2025).quarters()
 		let projection = DriverProjection(driver: profit, periods: periods)
 
-		let results = projection.projectMonteCarlo(iterations: 10_000)
+		let results = try projection.projectMonteCarlo(iterations: 10_000, seed: 3524919305)
 
 		// Expected profit ≈ (1000 × 100) - (20,000 + 50 × 1000) = 100,000 - 70,000 = 30,000
 		for period in periods {
@@ -269,7 +269,7 @@ struct DriverProjectionTests {
 		let periods = Period.year(2025).months()
 		let projection = DriverProjection(driver: driver, periods: periods)
 
-		let results = projection.projectMonteCarlo(iterations: 1000)
+		let results = try projection.projectMonteCarlo(iterations: 1000, seed: 3524919306)
 
 		// Each period should have similar statistics (independent sampling)
 		let firstPeriodMean = try #require(results.statistics[periods[0]]).mean
@@ -288,7 +288,7 @@ struct DriverProjectionAdditionalTests {
 		let periods = Period.year(2025).quarters()
 		let proj = DriverProjection(driver: drv, periods: periods)
 
-		let res = proj.projectMonteCarlo(iterations: 5000)
+		let res = try proj.projectMonteCarlo(iterations: 5000, seed: 3524919307)
 		let expected = res.expected()
 
 		for p in periods {
@@ -302,7 +302,7 @@ struct DriverProjectionAdditionalTests {
 		let drv = ProbabilisticDriver<Double>.normal(name: "N", mean: 0.0, stdDev: 1.0)
 		let periods = Period.year(2025).months()
 		let proj = DriverProjection(driver: drv, periods: periods)
-		let res = proj.projectMonteCarlo(iterations: 2000)
+		let res = try proj.projectMonteCarlo(iterations: 2000, seed: 3524919308)
 
 		for p in periods {
 			let s = try #require(res.statistics[p])
