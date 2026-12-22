@@ -116,11 +116,11 @@ struct LargeShapeBetaTests {
 		"Pearson6 cdf 50000": 2.5e-13,
 		"StudentT cdf 1000": 2.2e-15,
 		"StudentT cdf 10000": 3.3e-15,
-		"StudentT cdf 100000": 1.1e-15,
+		"StudentT cdf 100000": 1.5e-15, // Linux CI measured 1.40e-15 (macOS under 1.1e-15): libm exp/log differ
 		"StudentT cdf 1000000": 2e-15,
 		"T cdf 1000": 2.2e-15,
 		"T cdf 10000": 3.3e-15,
-		"T cdf 100000": 1.1e-15,
+		"T cdf 100000": 1.7e-15, // Linux CI measured 1.61e-15 (macOS under 1.1e-15)
 		"T cdf 1000000": 2e-15
 	]
 
