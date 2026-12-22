@@ -2,6 +2,10 @@
 
 The previous handoff (2026-12-08 morning, the decimal-readiness merge and branch cleanup) is in git history at `43a85907`.
 
+## Myerson conditioning experiment (2026-12-21, branch `agent/myerson`)
+
+**Done:** the 23.4-digit Myerson row was only diagnosed from code; it is now measured. Sweep reproduced (decimal: pdf 23.55, cdf 23.42 digits, case 382, `x` 1.8e-10 above the bound in `1 + d`; `Double`: 7.58 and 7.45 digits). Condition number at case 382 by mpmath at 120 digits: cdf `kappa` 1.9e11 (`x` 6.7e10, `low` 9.4e10, `mode` 2.4e10, `high` 2.8e9, `probability` 109), pdf 1.4e11. Observed error is 0.4 of `kappa * 5e-35`; worst of eight fixture cases 1.49. So it is conditioning: nothing to fix inside the type's precision. What would beat it is a double-word `1 + d` (the repo's `DoubleWord`) carrying the derived bound; not done, because the inputs themselves are rounded and the sweep's oracle uses the exact numerals, so the gain would be real only against that oracle. New: `generate_myerson_conditioning.py`, `Fixtures/myersonConditioning.json`, `MyersonConditioningTests`.
+
 ## Sixth set: Student t, F and four large-shape families (2026-12-21, branch `agent/t-f-accuracy`)
 
 **Done:** the three items that were open below. Two-word arithmetic (`doubleWordArithmetic.swift`, `regularizedIncompleteBetaTwoWord.swift`) for the incomplete beta's continued fraction and argument above a shape of 15 (`Double`) or about 320 (decimal); decimal F density from `a - 1` of 3; `nonCentralFCDF`, `Pert`, `DistributionBetaGeneralised`, `Kumaraswamy` take their position in words. Figures in `DECIMAL_READINESS.md`, "Fixes of 2026-12-21". **Open:** `BetaSubjective` shape rounding (6e-13), generalised beta and Pearson VI callers pass a rounded argument, Student t decimal cdf at df 1000 to 2400 (1.7e-30, `lnGamma` prefactor at `b` = 1/2), `DoubleSamplingPinTests` and the full suite were run by the orchestrator, not necessarily here.
