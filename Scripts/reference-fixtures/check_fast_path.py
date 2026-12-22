@@ -39,6 +39,18 @@ about once in 10^17 random arguments.
 show that the bound check can fail: the true errors are within a few bits of the claims, so a handful of
 bits must make it report BOUND FALSE (recorded in DECIMAL_READINESS.md).
 
+`--bound-fixture` writes Tests/BusinessMathTests/Fixtures/decimalFastPathBounds.json, which lets the Swift
+suite check the thing correctness rests on, with no Python at test time (`DecimalFastPathBoundTests`):
+
+- `cases`: per function, the 120 arguments of the first 12,000 draws whose estimate came closest to its
+  claimed bound, and 80 more spread evenly through the rest. Each carries the bound the estimate claimed and
+  the exact value (divided by the power of ten the estimate takes out), rounded to a 192-bit significand. The
+  test asserts `|estimate - exact| <= bound`. A rounded result cannot show a false bound unless the exact value
+  happens to lie within the violation of a tie; this can.
+- `ties`: arguments of `exp` and `log` built, not drawn, so that the exact value is a tie but for a term far
+  down (`exp(x)` at `x = (2m + 1) * 5e-34`, `log(1 - c * 1e-34)`, and their relatives), with the distance from
+  the tie running from 1e-33 to 1e-14 of a last place: across the window the fast path cannot decide in.
+
 `--fixture` writes Tests/BusinessMathTests/Fixtures/decimalFastPath.json: every structured point and the
 first 1,200 draws of the canonical run, each with the correctly rounded value from mpmath (never from the library).
 """
@@ -74,6 +86,11 @@ FUNCTIONS = {
 LARGEST = (mpf(10) ** 34 - 1) * mpf(10) ** 6111
 OVERFLOW_EDGE = LARGEST + mpf(10) ** 6111 / 2
 SMALLEST_NORMAL = mpf(10) ** -6143
+BOUND_DRAWS = 12000
+BOUND_NEAREST = 120
+BOUND_SPREAD = 80
+BOUND_FIXTURE = (Path(__file__).resolve().parents[2] / "Tests" / "BusinessMathTests" / "Fixtures"
+                 / "decimalFastPathBounds.json")
 FIXTURE = Path(__file__).resolve().parents[2] / "Tests" / "BusinessMathTests" / "Fixtures" / "decimalFastPath.json"
 
 
@@ -124,6 +141,133 @@ def estimate_error(words, value):
         else:
             claimed = mpf(2) ** int(bound) * mpf(10) ** int(shift)
         return error / claimed
+
+
+def estimate_parts(words):
+    """(value as an mpf at 260 digits, decimal shift, kind, bound parameter) of an estimate line."""
+    sign, exponent, high, middle, low, shift, kind, bound = words
+    significand = (int(high, 16) << 128) | (int(middle, 16) << 64) | int(low, 16)
+    with mp.workdps(260):
+        magnitude = mpmath.ldexp(mpf(significand), int(exponent) - 192)
+    return (-magnitude if sign == "-" else magnitude), int(shift), kind, int(bound)
+
+
+def significand_192(value):
+    """`value` as (negative, exponent, significand) with value = significand / 2^192 * 2^exponent, the
+    significand rounded to the nearest whole number in [2^191, 2^192)."""
+    with mp.workdps(260):
+        magnitude = fabs(value)
+        mantissa, exponent = mpmath.frexp(magnitude)
+        significand = int(mpmath.nint(mpmath.ldexp(mantissa, 192)))
+        if significand == 1 << 192:
+            significand >>= 1
+            exponent += 1
+    return bool(value < 0), int(exponent), significand
+
+
+def bound_cases(binary, name):
+    """The fixture's `cases` for one function: see the module documentation."""
+    done = subprocess.run([str(binary), "ziv", name, str(SEED), str(BOUND_DRAWS)], capture_output=True, text=True)
+    if done.returncode not in (0, 1):
+        raise RuntimeError(f"decimal-sweep ziv {name} failed: {done.stderr}")
+    rows = []
+    for line in done.stdout.splitlines():
+        if not line or line.startswith("#"):
+            continue
+        function, argument, estimate, fast, units, reference, previous = line.split("\t")
+        if estimate == "-":
+            continue
+        value = exact(name, argument)
+        if value is None or value == 0:
+            raise RuntimeError(f"{name}({argument}) has an estimate but no exact value")
+        words = estimate.split(" ")
+        ratio = float(estimate_error(words, value))
+        rows.append((ratio, argument, words, value))
+    rows.sort(key=lambda row: (-row[0], row[1]))
+    rest = rows[BOUND_NEAREST:]
+    step = max(len(rest) // BOUND_SPREAD, 1)
+    chosen = rows[:BOUND_NEAREST] + rest[::step][:BOUND_SPREAD]
+    cases = []
+    for ratio, argument, words, value in chosen:
+        _, shift, kind, parameter = estimate_parts(words)
+        with mp.workdps(260):
+            scaled = value / mpf(10) ** shift
+        negative, exponent, significand = significand_192(scaled)
+        cases.append({
+            "function": name, "x": argument, "shift": shift, "kind": kind, "bound": parameter,
+            "negative": negative, "exponent": exponent,
+            "high": str(significand >> 128), "middle": str((significand >> 64) & (2 ** 64 - 1)),
+            "low": str(significand & (2 ** 64 - 1)), "ratio": round(ratio, 4),
+        })
+    return cases, rows[0][0]
+
+
+def geometric(low_decade, high_decade, per_decade):
+    """Whole numbers spread evenly in the logarithm from 10^low_decade to 10^high_decade."""
+    values = set()
+    for decade in range(low_decade, high_decade):
+        for step in range(per_decade):
+            values.add(int(mpf(10) ** (decade + mpf(step) / per_decade)))
+    return sorted(values)
+
+
+def tie_arguments():
+    """Arguments whose exact value is a tie, or a 34-digit number, but for a term far below the last place.
+
+    exp: `1 + x` is a tie when `x` is an odd multiple of 5e-34 (above one) or of 5e-35 (below), and a
+    34-digit number when `x` is a multiple of 1e-33 or 1e-34; `x^2 / 2` then decides. log: `log(1 + d)` is
+    `d - d^2/2 + d^3/3`, so for `d` a few units of the last place the second term is a whole or half number of
+    last places and the third decides. None is drawn: each is a formula in a whole number from a fixed grid.
+    """
+    exp_arguments, log_arguments = set(), set()
+    for m in geometric(0, 10, 60):
+        odd = 2 * m + 1
+        exp_arguments.update([f"{odd * 5}e-34", f"-{odd * 5}e-35", f"{odd}e-33", f"-{odd}e-34"])
+    for c in geometric(0, 12, 50):
+        log_arguments.update([f"{10 ** 33 + c}e-33", f"{10 ** 34 - c}e-34"])
+    for places in range(3, 34):
+        for digit in (1, 3, 5, 7, 9):
+            log_arguments.add(f"{10 ** 33 + digit * 10 ** (33 - places)}e-33")
+            log_arguments.add(f"{10 ** 34 - digit * 10 ** (34 - places)}e-34")
+    return {"exp": sorted(exp_arguments), "log": sorted(log_arguments)}
+
+
+def tie_cases():
+    """The fixture's `ties`: the arguments of `tie_arguments` within 1e-14 of a last place of a tie, each with
+    mpmath's correctly rounded value at 200 digits and the base-10 logarithm of its distance from the tie."""
+    ties = []
+    with mp.workdps(200):
+        for name, arguments in tie_arguments().items():
+            for argument in arguments:
+                x = mpf(argument)
+                value = mpmath.exp(x) if name == "exp" else mpmath.log1p(x - 1)
+                exponent = int(floor(log10(fabs(value)))) - 33
+                scaled = fabs(value) / mpf(10) ** exponent
+                distance = fabs(scaled - floor(scaled) - mpf("0.5"))
+                if distance == 0 or distance > mpf(10) ** -14:
+                    continue
+                ties.append({"function": name, "x": argument, "expected": rounded_text(value),
+                             "distance": round(float(log10(distance)), 3)})
+    return ties
+
+
+def write_bound_fixture(binary, names):
+    cases = []
+    for name in names:
+        chosen, worst = bound_cases(binary, name)
+        cases += chosen
+        print(f"{name:10}{len(chosen):>6} cases, largest error over bound {worst:.4f}")
+    ties = tie_cases()
+    inside = sum(1 for tie in ties if tie["distance"] < -19.6)
+    print(f"{len(ties)} near ties, {inside} within 2^-65 of a last place of the tie")
+    with mp.workdps(200):
+        tiny = rounded_text(mpmath.log(mpf("4e-324")))
+    document = {
+        "source": f"mpmath {mpmath.__version__}; arguments from decimal-sweep ziv <function> {SEED} {BOUND_DRAWS}",
+        "cases": cases, "ties": ties, "logOfFourEMinus324": tiny,
+    }
+    BOUND_FIXTURE.write_text(json.dumps(document, indent=0, sort_keys=True) + "\n")
+    print(f"wrote {len(cases)} cases and {len(ties)} ties to {BOUND_FIXTURE}")
 
 
 def rounded_text(value):
@@ -209,9 +353,13 @@ def main():
                         help="also print each region's counts (the executable's own, no reference needed)")
     parser.add_argument("--changes", help="write the arguments whose last digit changes to this file")
     parser.add_argument("--fixture", action="store_true", help="rewrite decimalFastPath.json")
+    parser.add_argument("--bound-fixture", action="store_true", help="rewrite decimalFastPathBounds.json")
     options = parser.parse_args()
     binary = Path(options.bin) if options.bin else decimal_sweep_tool.build_tool()
     names = options.only.split(",") if options.only else list(FUNCTIONS)
+    if options.bound_fixture:
+        write_bound_fixture(binary, names)
+        return 0
     changes = open(options.changes, "w") if options.changes else None
     fixture_cases = [] if options.fixture else None
 

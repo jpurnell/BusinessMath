@@ -261,4 +261,91 @@ enum ZivDifferential {
 			+ "changed \(changed) undecided-probability \(meanWindow)")
 		return mismatched == 0 ? 0 : 1
 	}
+
+	// MARK: Platform fingerprint
+
+	/// A 64-bit FNV-1a hash, fed whole numbers a byte at a time, least significant first, so the digest
+	/// does not depend on the machine's byte order.
+	struct Fingerprint {
+		/// The running digest.
+		private(set) var value: UInt64 = 0xcbf2_9ce4_8422_2325
+
+		/// Feeds the eight bytes of a word.
+		mutating func add(_ word: UInt64) {
+			var rest: UInt64 = word
+			for _ in 0..<8 {
+				value = (value ^ (rest & 0xFF)) &* 0x0000_0100_0000_01B3
+				rest >>= 8
+			}
+		}
+
+		/// Feeds the sixteen bytes of a 128-bit pattern.
+		mutating func add(_ pattern: UInt128) {
+			add(UInt64(truncatingIfNeeded: pattern))
+			add(UInt64(truncatingIfNeeded: pattern >> 64))
+		}
+
+		/// Feeds the UTF-8 bytes of a numeral, then a zero byte.
+		mutating func add(_ text: String) {
+			for byte in text.utf8 { value = (value ^ UInt64(byte)) &* 0x0000_0100_0000_01B3 }
+			value = value &* 0x0000_0100_0000_01B3
+		}
+
+		/// The digest as sixteen hexadecimal digits.
+		var text: String {
+			let digits: String = String(value, radix: 16)
+			return String(repeating: "0", count: 16 - digits.count) + digits
+		}
+	}
+
+	/// The four digests of a run, and how many arguments went into them.
+	struct Fingerprints: Equatable {
+		/// The number of arguments.
+		var total: Int
+		/// Of the numerals drawn, so a difference in the draws is not mistaken for one in the results.
+		var arguments: String
+		/// Of each estimate: sign, exponent, the three significand words, decimal shift and bound.
+		var estimates: String
+		/// Of each rounding the bound proved, with a zero where it proved none.
+		var decisions: String
+		/// Of the public function's results (every NaN counted as one pattern).
+		var results: String
+	}
+
+	/// The digests of `function` over the arguments of `ziv <function> <seed> <count>`.
+	///
+	/// Equal digests on two machines mean the fast path computed the same bits on both, argument by
+	/// argument: `FastPathPlatformTests` pins them, so the Linux job compares itself with macOS.
+	static func fingerprints(for function: DecimalFastPath.Function, seed: UInt64, count: Int) -> Fingerprints? {
+		var drawn = Fingerprint()
+		var estimates = Fingerprint()
+		var decisions = Fingerprint()
+		var results = Fingerprint()
+		var total: Int = 0
+		for argument in self.arguments(for: function, seed: seed, count: count) {
+			guard let x = RealDecimal128(argument.text) else { return nil }
+			total += 1
+			drawn.add(argument.text)
+			if let estimate = DecimalFastPath.estimate(function, x.raw) {
+				estimates.add(estimate.text)
+				let rounded = DecimalFastPath.rounded(estimate)
+				decisions.add(rounded.value?.bitPattern ?? 0)
+			}
+			let value: Decimal128 = publicValue(function, x).raw
+			results.add(value.isNaN ? Decimal128.nan.bitPattern : value.bitPattern)
+		}
+		return Fingerprints(
+			total: total, arguments: drawn.text, estimates: estimates.text, decisions: decisions.text, results: results.text)
+	}
+
+	/// `decimal-sweep ziv-hash <function> <seed> <count>`: the digests of a `ziv` run on one line, to compare
+	/// two platforms without moving a million lines between them.
+	static func hash(_ arguments: [String], output: (String) -> Void) -> Int32 {
+		guard arguments.count == 3, let function = DecimalFastPath.Function(rawValue: arguments[0]),
+			let seed = UInt64(arguments[1]), let count = Int(arguments[2]), count >= 0,
+			let prints = fingerprints(for: function, seed: seed, count: count) else { return 2 }
+		output("\(function.rawValue) \(prints.total) arguments \(prints.arguments) estimates \(prints.estimates) "
+			+ "decisions \(prints.decisions) public \(prints.results)")
+		return 0
+	}
 }

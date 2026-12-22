@@ -68,7 +68,9 @@ package enum DecimalFastPath {
 	/// at most `1.5002u·(|x| + 2)`, and the subtraction is rounded, `u·|t| ≤ 2u`. So `t` is within
 	/// `u·(3.5002|x| + 5.01)` of `x − K·ln 10`. Then ``Float192Math/exponential(_:)`` with `|k| ≤ 3` adds
 	/// `(164 + 3.12)u`. In all the relative error is at most `u·(3.5002|x| + 172.2)`: `620.3u = 2^-181.7`
-	/// below 128, `57519.5u = 2^-175.2` below 16384.
+	/// below 128, `57519.5u = 2^-175.2` below 16384. The second figure is 0.19 bit under the declared
+	/// `2^-175` (the largest error measured is a fifth of the bound), so a change to the reduction has to
+	/// redo this sum before it keeps the declaration.
 	static func exponentialEstimate(_ x: Decimal128) -> Estimate? {
 		guard x.magnitude >= expTiny, let argument = ZivRounding.float(x), argument.exponent <= 14 else { return nil }
 		let estimate: Double = (argument.approximation * Float192Math.inverseLn10).rounded()

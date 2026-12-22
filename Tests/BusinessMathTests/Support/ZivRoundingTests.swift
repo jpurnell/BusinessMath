@@ -75,9 +75,9 @@ struct ZivRoundingTests {
 		#expect(negative == negativeEight)
 	}
 
-	@Test("An exact tie and an exactly representable value are never decided")
+	@Test("An exact tie is never decided; an exactly representable value is, except at the bottom of a decade")
 	@available(anyAppleOS 26.0, *)
-	func tiesAndExactValues() {
+	func tiesDeclinedExactValuesDecided() {
 		// The fraction is exactly one half: inside the window whatever the bound.
 		let tie: Float192 = Self.value(offset: 7, numerator: 1, places: 1)
 		let tieUp: Decimal128? = Self.rounded(tie, bits: 190)

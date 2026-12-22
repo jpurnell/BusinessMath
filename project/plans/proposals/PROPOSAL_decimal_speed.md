@@ -3,7 +3,8 @@
 **Date:** 2026-12-21
 **Status:** Phase 2 implemented for five functions (`exp`, `log`, `logGamma`, `erf`, `erfc`) on 2026-12-21, branch
 `agent/fast-path`; measured against this document's predictions in section 18. Phase 1 (option H), `gamma`, `erfc` from 6
-up, and phases 3 to 5 are not implemented. The owner settled open question 1: a fast result is the correctly rounded value,
+up, and phases 3 to 5 are not implemented. Reviewed independently on 2026-12-22 (no wrong result, no false bound; the test
+gap it found is closed: `DECIMAL_READINESS.md`, "Review of the fast paths"). Not yet run on Linux. The owner settled open question 1: a fast result is the correctly rounded value,
 and where that differs from today's last digit the change is recorded. The rest of this document is the proposal as written.
 **Scope:** `Sources/BusinessMathDecimal` (the functions), `Sources/BusinessMath/Statistics/SpecialFunctions` and
 `Sources/BusinessMath/Statistics/Probability Distribution/Beta Distribution` (the solvers that call them), and the
@@ -762,7 +763,8 @@ with the quiet figures of 2026-12-09, so they are usable, but a quiet rerun is o
 - **The reference for `log` was not good enough near one** and was repaired (`logOnePlusSeries`): `Wide.ln`'s absolute
   `1e-100` is `1e-67` of a result near `1e-33`, and `log(1 - 1e-33)` is a tie but for a term `3e-67` of the result. The
   design assumed `Wide` was correctly rounded wherever it was used.
-- **G7 (Linux and macOS byte-identical) was not run.**
+- **G7 (Linux and macOS byte-identical) was not run.** `decimal-sweep ziv-hash` and `FastPathPlatformTests` now exist to
+  run it: the macOS digests are recorded, and the Linux job compares itself with them.
 
 ## Appendix A. Reproducing this document's measurements
 

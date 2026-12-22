@@ -17,6 +17,7 @@ import Foundation
 /// decimal-sweep draws <seed>
 /// decimal-sweep bench [--quick] [--only name,name]
 /// decimal-sweep ziv <function> <seed> <count> [widen-bits]
+/// decimal-sweep ziv-hash <function> <seed> <count>
 /// decimal-sweep ziv-bench [repetitions]
 /// ```
 ///
@@ -77,6 +78,10 @@ enum DecimalSweepCommand {
 			return Benchmark.run(arguments: Array(arguments.dropFirst()), output: output)
 		case "ziv-bench":
 			return FastPathBenchmark.run(Array(arguments.dropFirst()), output: output)
+		case "ziv-hash":
+			let code = ZivDifferential.hash(Array(arguments.dropFirst()), output: output)
+			if code == 2 { output(usage) }
+			return code
 		case "ziv":
 			let code = ZivDifferential.run(Array(arguments.dropFirst()), output: output)
 			if code == 2 { output(usage) }
@@ -95,6 +100,7 @@ enum DecimalSweepCommand {
 		       decimal-sweep draws <seed>
 		       decimal-sweep bench [--quick] [--only name,name]   (release builds only)
 		       decimal-sweep ziv <function> <seed> <count> [widen-bits]   (a fast path beside its reference; see ZivDifferential)
+		       decimal-sweep ziv-hash <function> <seed> <count>   (digests of a ziv run's arguments, estimates, decisions and results)
 		       decimal-sweep ziv-bench [repetitions]   (the fast paths timed against what they replaced; release builds only)
 		       decimal-sweep family <Name> <seed> <per-region> [from-case]   (the family sweep; see FamilyCases)
 		       decimal-sweep family-arguments <Name> <seed> <per-region>

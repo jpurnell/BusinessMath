@@ -1727,8 +1727,8 @@ public functions. No public signature changed.
 | `log` | other `x` in `(1/sqrt 10, sqrt 10]` | absolute `2^-187` | `10.01u = 2^-187.7` |
 | `log` | every other positive `x` | absolute `2^-175` (result at least 1.15 in size) | `36281u = 2^-175.9` |
 | `logGamma` | `48 <= x < 2^96` | relative `2^-186` | `19.1u = 2^-186.7` |
-| `logGamma` | `2^-400 <= x < 48` (shifted up to 49) | absolute `2^-178` | `4204u = 2^-179.0` |
-| `erf` | `0 < |x| < 6` | relative `2^-179` | `3204u = 2^-179.4` |
+| `logGamma` | `2^-400 <= x < 48` (shifted up to 49) | absolute `2^-178` | `3729u = 2^-179.1` (was quoted as 4204u with `|k_p| <= 400`; the product's exponent is at most 210) |
+| `erf` | `0 < |x| < 6` | relative `2^-179` | `3204.6u = 2^-179.4` (was quoted as "under 3204u": the sum's count was one short) |
 | `erfc` | `0 < |x| < 6` (as `1 - erf`) | absolute `2^-178` | `2^-179 + 2u` |
 
 Outside those ranges, at a result that is subnormal, overflows, or lies outside `1e-117` to `1e150` (the table of powers of
@@ -1906,3 +1906,120 @@ not call the public `exp` or `log` and are unchanged, as their byte-identical sw
 - The contract tests use tens of thousands of operand pairs, not the proposal's 10^7 (a debug build), and there is no
   tracked-bound instantiation of the algorithms (`Float192Tracking`): the bounds are checked against mpmath instead.
 - A subnormal result always takes the reference path.
+
+## Review of the fast paths, and what it changed (2026-12-22, branch `agent/fast-path`)
+
+An independent review of `b304172f` (`project/plans/REVIEW_fast_path.md` on `review/fast-path`, commit `9bde3b1c`) re-derived
+every bound and swept about a million fresh arguments per function against mpmath. **It found no wrong result and no
+false bound**, and one serious gap in the tests, which this section closes. The reviewer's harness (`ReviewProbe.swift`, the
+`decimal-sweep review*` commands) is not merged; the tests and tools below are this branch's own.
+
+### F1, the gap: no committed test could see a false bound
+
+`DecimalFastPathTests` compares rounded results. A bound that is wrong by a factor of 100,000 still rounds correctly unless
+the exact value lies within the violation of a tie, about one argument in 2^50. The raw-bound check existed only in
+`check_fast_path.py`, which CI does not run. The reviewer proved the point with two mutations that every committed test
+passed. Now:
+
+- **`DecimalFastPathBoundTests`** with `Fixtures/decimalFastPathBounds.json` (`check_fast_path.py --bound-fixture`, mpmath
+  1.4.1): for each of the five functions, the 120 arguments of 12,000 seeded draws whose estimate came closest to its bound
+  and 80 spread through the rest: 1,000 cases, each with the exact value as a 192-bit significand and the bound the estimate
+  declared. The test asserts `|estimate - exact| <= bound` in `Float192` arithmetic, that the declared bound is the recorded
+  one, that every function has at least 190 cases checked, and that no estimate is past half its bound (the largest measured
+  is 0.39). Also 1,072 near ties of `exp` and `log` built by formula (746 of them within `2^-65` of a last place of the tie,
+  where the fast path must decline), and `log(4e-324)`.
+- **The mutations, run against these tests** (`swift test --filter` on the seven suites; 36 tests; before and after: all
+  green). "Rounding suite" is `DecimalFastPathTests`, the suite that existed before.
+
+| Mutation | Functions hit | Bound suite | Rounding suite |
+|---|---|---|---|
+| M1: `exp` declares `2^-190` / `2^-184` in place of `2^-181` / `2^-175` (the reviewer's) | `exp` | **red**: 200 estimates fail | green (cannot see it) |
+| M2: one bit of `ln 10` flipped, `2^-170` relative (the reviewer's) | `exp`, `log` | **red**: 199 fail (172 `exp`, 27 `log`) | green (cannot see it) |
+| M4: one bit of `ln(2 pi)/2` flipped at the same place | `logGamma` | **red**: 179 fail | red: 4 results misrounded |
+| M5: one bit of `2/sqrt(pi)` flipped | `erf`, `erfc` | **red**: 385 fail | red: 3 misrounded |
+| M6: one bit of `ln 2` flipped | `exp`, `log`, `erf`, `erfc` | **red**: 690 fail | red: 64 misrounded |
+
+  Every function is turned red by at least one mutation. `FastPathPlatformTests` (below) also fails under each of them,
+  because its digest covers every raw estimate and its declared bound. The harness is `mutate.sh` in the session scratchpad;
+  the mutations are one `sed` each and are quoted above in full.
+
+### The acceptance test, probed at its edges in Swift
+
+`ZivDecisionProbeTests`: 24,000 seeded synthetic values with fractions one to three units either side of the undecided
+window's edges, at one half, at zero and just under one; coefficients at `10^33`, `10^33 + 1`, `10^34 - 2`, `10^34 - 1` and
+anywhere; both kinds of bound, 70 to 199 bits; a third moved to another decade through the table of powers of ten; decimal
+shifts to 100 either way; both signs. **Every acceptance is verified exactly**: the two ends of the interval the bound allows
+are rationals, and "rounds to this coefficient at this exponent" is a pair of whole-number inequalities, done in `Natural`
+with no Python and none of the arithmetic under test. Also asserted: an unmoved value clear of the window by the
+derivation's own count is always decided (the window is no wider than documented), and an exact tie never is. A second test
+shows the exact check can itself fail (a neighbouring coefficient, a wrong decade, an interval that reaches a tie).
+
+### The table facts, asserted where the tests run
+
+The generator asserted weaker figures than the doc comments quoted (F5). `generate_float192_constants.py --check` now
+asserts the quoted ones (`exp` tail below `2^-212`, measured `2^-212.47`; `log` tail below `2^-210` at `2^-7.9`, measured
+`2^-210.15`; Stirling's first omitted term at 48 below `2^-212`, measured `2^-212.60`). Since that script does not run in
+CI, **`Float192ConstantFactsTests`** re-derives the same facts from the committed constants in whole-number arithmetic: each
+series coefficient is the nearest unit to `1/k!` or `1/(j + 1)`; the two tails as inequalities between whole numbers;
+Stirling's coefficients alternate and grow by under 63 a step, and the first omitted term at 48 (from `B_54/(54*53)`, which
+the generator prints) is below `2^-212` while the last kept one is not; `10^0` to `10^57` are exact and every
+`10^n * 10^-n` is within `2^-190` of one.
+
+### Statements corrected (the bounds were true; the text was not)
+
+- **F3.** "An exactly representable result is never accepted" was false, in `ZivRounding`'s documentation and in a test's
+  name. Only an exact tie is never accepted; an exactly representable result has fraction zero and is decided like any other,
+  except at the bottom of a decade. The test is now `tiesDeclinedExactValuesDecided`.
+- **F5.** `logGamma`'s shifted product lies between `2^-198` and `2^209`, so its logarithm's term is `528u`, not the `1003u`
+  quoted with `|k_p| <= 400`; the total is `3729u = 2^-179.1` (declared `2^-178`). The subtraction in the logarithm's reduction
+  is exact, not a rounding. `exp`'s upper bound has 0.19 bit of slack on paper (2.3 bits measured), now said where it is derived.
+- **F6.** `erf`'s sum is `(7N + 1)u = 2801u` and the total `3204.6u`, not "under 3204u"; declared `2^-179 = 4096u`.
+
+### `Wide.ln` is an absolute-accuracy primitive (F8)
+
+Documented on `Wide.ln`: accurate to about `1e-97` in absolute terms, so a result near `1e-33` keeps about 64 digits. `log`
+no longer relies on it near one. Its remaining callers are in `logGamma` (the shifted product, `pi`, `|sin pi x|`), where the
+smallest result a 34-digit argument can give is about `4e-34` (one last place from 1 or 2): at least 60 correct digits against
+the 34 kept, and the expansions of `log Gamma` about 1 and 2 have no term that makes a tie by construction.
+`DecimalFastPathBoundTests.logGammaBesideItsZeros` checks the four neighbours of 1 and 2 against mpmath and that they do
+take the reference path.
+
+### Where the fast path always falls back (F4, speed only, left as it is)
+
+- `logGamma` within about `1e-17` of 1 or 2: the absolute `2^-178` leaves too few bits of a result below `6e-18`. Fixing it
+  needs a series in `x - 1` and `x - 2` with its own proof; not attempted.
+- `erf` below about `1.1e-116`: the result needs a power of ten past the table. (`ZivRounding.decide` also declines when its
+  first guess of the decimal exponent is one decade outside the table though the corrected one would be inside; that edge is
+  a single decade and is left.)
+Both are noted in the doc comments of the functions.
+
+### Platforms
+
+`decimal-sweep ziv-hash <function> <seed> <count>` prints four FNV-1a digests of a `ziv` run: the numerals drawn, every raw
+estimate with its bound, every decision, every public result. macOS arm64, Swift 6.4.3, 100,000 draws per function:
+
+| Function | Arguments | Numerals | Estimates | Decisions | Public results |
+|---|---:|---|---|---|---|
+| `exp` | 100,050 | `a447c66913c39ae2` | `f57eb9332cbc6c75` | `a546f80914c4c4ae` | `c0df2e5e18bf877c` |
+| `log` | 100,036 | `40c81ac443759fa8` | `e8b8681d52b64a3b` | `e44ac8da95169f15` | `39856c46d88f8579` |
+| `logGamma` | 100,046 | `28b1b096174a8954` | `f1de889445a2780d` | `56bc8284f75e7290` | `616a2c39058a3783` |
+| `erf` | 100,028 | `fff0be2864d90467` | `def3912798e1dc76` | `103869f4b8da09a6` | `7b53c8904559ec3a` |
+| `erfc` | 100,028 | `8af36d2fe28e5666` | `7c4e7853570493ca` | `3129944347a1c161` | `f4cd4a3ea1289df7` |
+
+The debug and the release build give the same digests (checked at 2,000 draws against the test's literals).
+
+**Linux was not run.** Starscream was reachable and has Swift 6.4.3 (`uname`, `swift --version` over ssh), but copying the
+branch there and building was refused by the session's permission system, and that is the owner's to grant, so nothing was
+written to that host. In its place **`FastPathPlatformTests`** pins the digests of 2,000 draws per function, recorded on
+macOS arm64: the Linux CI job runs the same test and so compares itself with macOS on its first run. To compare by hand:
+build `decimal-sweep` in release on Linux and run the five `ziv-hash` commands with seed 20261221 and count 100000; the
+lines must equal the ones above.
+
+### What remains
+
+- Linux and the macOS 6.3.3 CI job (which does not build the decimal target) are still unrun; the first Linux CI run is the
+  oracle for the type checker and for the digests.
+- No tracked-bound instantiation of the algorithms. The bounds are derived by hand, re-derived by the reviewer, measured on
+  about six million arguments in all, and now asserted on 1,000 committed cases; that is evidence from four directions and
+  still not a machine-checked proof.
+- Option H, `gamma`, `erfc` from 6 up, `logGamma` below zero and the other functions of the proposal are unchanged.

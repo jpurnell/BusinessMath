@@ -68,7 +68,7 @@ enum Float192Math {
 	///    `u·(0.5 + 1.04|k|)` of `v − k·ln 2`. An absolute error `Δ` in the argument is a relative error
 	///    `e^Δ − 1` in the result.
 	/// 2. *Series.* `|s| < 2^-7`, exactly `r/64` (a change of exponent). The omitted terms sum to less than
-	///    `2^-212` (asserted by the generator). The polynomial is summed by ``Fixed191/series(_:at:)``:
+	///    `2^-212` (asserted by the generator, and by `Float192ConstantFactsTests`). The polynomial is summed by ``Fixed191/series(_:at:)``:
 	///    within `1.52u` absolute, and `e^s ≥ 0.992`, so a relative `1.54u`. Holding `s` in units of
 	///    `2^-198` moves `r` by less than `64·2^-198 = 0.5u`.
 	/// 3. *Squarings.* A square doubles a relative error and rounds once: `ε ← 2ε + u`. Six of them:
@@ -113,9 +113,11 @@ enum Float192Math {
 	///
 	/// 1. *Reduced argument.* The generator proves `|m·n/2^16 − 1| ≤ 2^-8.0056` over each of the 128
 	///    intervals (the expression is linear in `m`, so the two ends of an interval bound it). The product
-	///    `m·n` is rounded (`u`, a value near 1) and one is subtracted and rounded (`u·|r|`): the computed
-	///    `r` is within `1.01u` of the exact one, and `log(1 + ·)` has slope at most `1.005` there, so this
-	///    costs `1.016u`. The series adds `2.55u·|r| ≤ 0.011u`. Together `1.03u`.
+	///    `m·n` is rounded (`u`, on a value within `2^-8` of 1: at most `1.005u`). Subtracting one from it
+	///    is exact: the two agree in their leading seven bits or more, and the one-bit alignment stays
+	///    inside the guard word. So the computed `r` is within `1.005u` of the exact one, and
+	///    `log(1 + ·)` has slope at most `1.005` there: `1.011u`. The series adds `2.55u·|r| ≤ 0.011u`.
+	///    Together under `1.03u`.
 	/// 2. *Constants.* `k·ln 2`: `1.5u·|k|·ln 2 = 1.04u·|k|`. The tabulated offset, at most `ln 2` in
 	///    size: `0.35u`.
 	/// 3. *The two sums.* Each rounds its result: `u·(0.6932|k| + 0.7)` and `u·|ln v| ≤ u·0.6932(|k| + 1)`.
@@ -187,6 +189,11 @@ enum Float192Math {
 	/// `log Γ(x)` for a positive `x̂` within `2u` (relative) of the argument `x`, `2^-400 ≤ x < 2^96`, and
 	/// what is proved about it. `nil` outside that range.
 	///
+	/// **Where this always falls back.** Within about `1e-17` of 1 or of 2 the result is below `6e-18` in
+	/// size, and an absolute `2^-178` on it leaves fewer than the 113 bits the rounding test needs: every
+	/// such argument is estimated and then answered by the reference path. That costs time, not
+	/// correctness, and is left as it is: a bound relative to `x − 1` would need its own series and proof.
+	///
 	/// **From 48 up** the value is ``stirling(_:)`` at `x̂`: relative error below `2^-186`.
 	///
 	/// **Below 48** the argument is shifted: with `n = 49 − ⌊x̂⌋` (2 to 49),
@@ -195,12 +202,12 @@ enum Float192Math {
 	/// 1. *The product.* Its first factor is `x̂` (`2u`); each other factor `x̂ + j` is within `2u` of
 	///    `x + j` and is rounded (`u`): `3u`. There are `n − 1` multiplications (`u` each). In all
 	///    `(4n − 2)u ≤ 194u`, relative. Its logarithm is off by that, plus the logarithm's own
-	///    `(3 + 2.5|k_p|)u`; the product lies between `2^-400·48!` and `49!/0.8856`, so `|k_p| ≤ 400` and
-	///    this is at most `1003u`.
+	///    `(3 + 2.5|k_p|)u`; the product lies between `2^-400·48! > 2^-198` and `49!/0.8856 < 2^209`, so
+	///    `|k_p| ≤ 210` and this is at most `528u`.
 	/// 2. *Stirling at `y < 50`* (`y` is within `3u`): `50·(11.61·3.912 + 9.1)u < 2726u`.
 	/// 3. *The difference* rounds: `u·|log Γ(x)| ≤ 280u` on this range.
 	///
-	/// Total `194.1 + 1003 + 2726 + 280 < 4204u < 2^-178`, **absolute**. The difference cancels where
+	/// Total `194.1 + 528 + 2726 + 280 < 3729u = 2^-179.1`, declared as `2^-178`, **absolute**. The difference cancels where
 	/// `log Γ` is small (near 1 and 2), and the absolute form is what sends those arguments to the
 	/// reference path: see ``ZivRounding/Bound``.
 	static func logGamma(_ x: Float192) -> (value: Float192, bound: ZivRounding.Bound)? {
@@ -236,7 +243,10 @@ enum Float192Math {
 	}
 
 	/// `erf(a)` for `0 < a < 6`, given `â` within `2u` (relative) of `a`: relative error below
-	/// `3204u < 2^-179`. `nil` at 6 or beyond, or if the series has not converged in 400 terms.
+	/// `3206u < 2^-179 = 4096u`. `nil` at 6 or beyond, or if the series has not converged in 400 terms.
+	///
+	/// **Where the result is estimated and then not used.** Below about `1.1e-116` the result needs a power
+	/// of ten beyond the table (`10^150`), so the rounding test declines and the reference path answers.
 	///
 	/// `erf a = (2/√π)·a·e^(−a²)·S`, `S = Σ_{n≥0} (2a²)^n / (2n + 1)!!` (Abramowitz and Stegun 7.1.6):
 	/// every term is positive, so nothing cancels.
@@ -247,14 +257,14 @@ enum Float192Math {
 	/// 2. *Terms.* Each is the one before times `2a²` (`5u` and a rounding) over a whole number (a
 	///    rounding): `7u` a step, so term `n` is within `7n·u`.
 	/// 3. *Sum.* Adding positive terms, each partial sum is rounded once per later term, so a term that
-	///    enters at step `i` of `N` carries at most `7i·u + (N − i + 1)u ≤ 7N·u`. With `N ≤ 400`: `2800u`.
+	///    enters at step `i` of `N` carries at most `7i·u + (N − i + 1)u ≤ (7N + 1)·u`. With `N ≤ 400`: `2801u`.
 	/// 4. *Truncation.* The loop stops at a term `n` that is at least 200 binary places below the sum's
 	///    leading place and has `2n + 3 ≥ 2.5·(2a²)`, so every later ratio is at most 0.41 and the omitted
 	///    tail is below `0.7` of that term, which is below `2^-199 = u/256` of the sum.
 	/// 5. *`e^(−a²)`.* The argument is within `5u·a² ≤ 180u` (absolute), and ``exponential(_:)`` adds
 	///    `(164 + 1.04·52)u = 218.1u`: `398.1u`.
 	/// 6. *The product* of the constant (`u/2`), `â` (`2u`), the exponential and the sum, three roundings:
-	///    `0.5 + 2 + 398.1 + 2800 + 0.01 + 3 < 3204u = 2^-179.35`.
+	///    `0.5 + 2 + 398.1 + 2801 + 0.01 + 3 = 3204.61u < 3206u = 2^-179.35`.
 	static func errorFunction(_ a: Float192) -> Float192? {
 		guard !a.isZero, !a.negative, isBelowSix(a) else { return nil }
 		let square: Float192 = a.multiplied(by: a)

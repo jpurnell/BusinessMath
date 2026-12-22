@@ -16,6 +16,10 @@ the nearest unit of 2^-191. This script draws nothing.
 - the largest |m * inv - 1| over each interval of the logarithm's table (the reduced argument of the series);
 - the truncation of each series at the edge of its region;
 - the first omitted term of Stirling's series at the smallest argument it is used at.
+
+Each assertion is the figure the derivation quotes, not a weaker one. `Float192ConstantFactsTests` re-derives
+the same facts in whole-number arithmetic from the committed constants, so they are checked wherever the
+test suite runs, without Python.
 """
 
 import sys
@@ -111,16 +115,18 @@ def check():
     rho = mpf(2) ** mpf("-7.9")
     tail = rho ** (LOG_DEGREE + 1) / (LOG_DEGREE + 2) / (1 - rho)
     print(f"log series: omitted part of sum (-r)^j/(j+1) at |r| = 2^-7.9 is below 2^{mpmath.nstr(mpmath.log(tail, 2), 8)}")
-    assert tail < mpf(2) ** -205
+    assert tail < mpf(2) ** -210, "the logarithm's derivation quotes 2^-210"
     s = mpf(2) ** -7
     tail = s ** (EXP_DEGREE + 1) / mpmath.factorial(EXP_DEGREE + 1) / (1 - s / (EXP_DEGREE + 2))
     print(f"exp series: omitted part at |s| = 2^-7 is below 2^{mpmath.nstr(mpmath.log(tail, 2), 8)}")
-    assert tail < mpf(2) ** -210
+    assert tail < mpf(2) ** -212, "the exponential's derivation quotes 2^-212"
     y = mpf(STIRLING_FLOOR)
     omitted = abs(stirling_coefficient(STIRLING_TERMS + 1)) / y ** (2 * STIRLING_TERMS + 1)
     print(f"Stirling: first omitted term at y = {STIRLING_FLOOR} with {STIRLING_TERMS} terms is "
           f"2^{mpmath.nstr(mpmath.log(omitted, 2), 8)}")
-    assert omitted < mpf(2) ** -200
+    assert omitted < mpf(2) ** -212, "Stirling's derivation quotes 2^-212"
+    print(f"Stirling: the first omitted coefficient, B_{2 * STIRLING_TERMS + 2}/({2 * STIRLING_TERMS + 2}*{2 * STIRLING_TERMS + 1}), "
+          f"for Float192ConstantFactsTests: {literal(stirling_coefficient(STIRLING_TERMS + 1))}")
     largest = max(abs(stirling_coefficient(k + 1) / stirling_coefficient(k)) for k in range(1, STIRLING_TERMS))
     print(f"Stirling: largest ratio of successive coefficients is {mpmath.nstr(largest, 6)} "
           f"(below y^2/32 = {STIRLING_FLOOR ** 2 // 32})")

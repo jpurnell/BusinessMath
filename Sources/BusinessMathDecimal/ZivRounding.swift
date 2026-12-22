@@ -33,8 +33,11 @@ import DecimalCore
 /// - if `F ≥ 2^63 + R`, it is strictly above one half: round up;
 /// - otherwise the bound does not decide the rounding, and the answer is `nil`.
 ///
-/// A tie (fraction exactly one half) and an exactly representable result are never accepted: both sit
-/// inside the undecided window, so they go to the reference path, which rounds half to even.
+/// An exact tie (fraction exactly one half) is never accepted: it sits in the middle of the undecided
+/// window whatever the bound, so it goes to the reference path, which rounds half to even. An exactly
+/// representable result is another matter. Its fraction is zero, as far from one half as a fraction gets,
+/// and every number near it rounds to it, so it is accepted like any other (the one exception is the
+/// bottom of a decade, below).
 ///
 /// Two edges of the decade. If the whole part is exactly `10^33` and `F < R`, `W` could lie just below
 /// `10^33`, where the last place is ten times finer: `nil`. At the top, a coefficient that rounds up to
