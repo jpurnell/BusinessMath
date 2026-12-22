@@ -2023,3 +2023,8 @@ lines must equal the ones above.
   about six million arguments in all, and now asserted on 1,000 committed cases; that is evidence from four directions and
   still not a machine-checked proof.
 - Option H, `gamma`, `erfc` from 6 up, `logGamma` below zero and the other functions of the proposal are unchanged.
+
+
+### Nelson-Siegel calibration in `RealDecimal128` (2026-12-21, `agent/edge-audits`)
+
+Supersedes the disposition above that kept `calibrate` and `calibrateWithDiagnostics` in `Double`. Both are now generic over `Codable` number types. Measured on eight bonds priced exactly (mpmath, 60 digits) from two generating parameter sets, the worst error of a fitted beta against its generating value: `Double` L-BFGS alone 7.8e-10; `MultivariateLBFGS<VectorN<RealDecimal128>>` did not finish one fit in more than ten minutes (finite-difference gradient, every coupon priced in decimal per evaluation), so it is not run for decimal; the Levenberg-Marquardt refinement added here (analytic Jacobian, three-by-three solve) gives **1.1e-16 in `Double` and 4.0e-34 in `RealDecimal128`** (34 s for both cases in decimal). Fixture `nelsonSiegelCalibration.json`, test `NelsonSiegelCalibrationAccuracyTests`.

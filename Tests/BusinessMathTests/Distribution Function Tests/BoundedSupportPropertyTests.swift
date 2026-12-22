@@ -194,4 +194,89 @@ struct BoundedSupportPropertyTests {
 		for probe in probes { Self.check(probe, as: RealDecimal128.self, tiny: tiny) }
 	}
 	#endif
+
+	// MARK: - Extreme widths: where `lower + p * width` rounds past the bound
+
+	/// Uniform and Triangular at a seeded grid of lower bounds, widths and modes, widths from subnormal to the whole range of the type
+	/// (so `high - low` itself overflows), at the probabilities of `probabilities(as:tiny:)` and at `count` more drawn from SplitMix64.
+	/// A quantile of an interior probability may not be outside `[low, high]`, and may not be an infinity or `nan`: where the true
+	/// value is representable the answer is a number in the support.
+	static func extremeGridFailures<T: Real & Sendable>(as type: T.Type, tiny: T, count: Int) -> [String] {
+		var rng = SplitMix64(seed: 20261221)
+		let huge: T = T.greatestFiniteMagnitude
+		let least: T = T.leastNormalMagnitude
+		let scales: [T] = [tiny, least, T(1), huge / T(4), huge / T(2), huge]
+		var failed: [String] = []
+		var drawn: [T] = []
+		let two53: T = T(1 << 53)
+		for _ in 0..<count {
+			let bits: UInt64 = rng.next() >> 11
+			let draw: T = T(Int(bits)) / two53
+			drawn.append(draw)
+		}
+		let grid: [T] = (Self.probabilities(as: T.self, tiny: tiny) + drawn).sorted()
+		for scale in scales {
+			for (lowFraction, widthFraction, modeFraction) in [(0, 1, 1), (-1, 2, 1), (-1, 1, 3), (1, 3, 2), (0, 7, 5), (-1, 1, 1)] as [(Int, Int, Int)] {
+				let widthNumerator: T = T(widthFraction) / T(3)
+				let lowUnit: T = T(lowFraction) / T(2)
+				let low: T = lowUnit * scale / T(widthFraction + 1)
+				var high: T = low + widthNumerator * scale
+				if !high.isFinite { high = huge }
+				guard low.isFinite, high > low else { continue }
+				let uniform = DistributionUniform(low, high)
+				let mode: T = low + (high - low) * T(modeFraction) / T(modeFraction + 2)
+				let triangular = DistributionTriangular(low: low, high: high, base: Swift.min(Swift.max(mode, low), high))
+				var priorUniform: T? = nil
+				var priorTriangular: T? = nil
+				for p in grid where p < T(1) {
+					let u: T = uniform.quantile(p)
+					let t: T = triangular.quantile(p)
+					let label = "[\(low), \(high)] p = \(p)"
+					if !(u.isFinite && low <= u && u <= high) { failed.append("Uniform \(label): \(u)") }
+					if !(t.isFinite && low <= t && t <= high) { failed.append("Triangular(mode \(triangular.base)) \(label): \(t)") }
+					if let before = priorUniform, !(before <= u) { failed.append("Uniform \(label): \(u) is below the quantile before it") }
+					if let before = priorTriangular, !(before <= t) { failed.append("Triangular \(label): \(t) is below the quantile before it") }
+					priorUniform = u
+					priorTriangular = t
+				}
+			}
+		}
+		return failed
+	}
+
+	@Test("Double: Uniform and Triangular quantiles stay in the support at extreme widths", .timeLimit(testHangGuard))
+	func doubleExtremeWidths() {
+		let failed = Self.extremeGridFailures(as: Double.self, tiny: Double.leastNonzeroMagnitude, count: 200)
+		#expect(failed.isEmpty, "\(failed.count) quantiles left the support:\n\(failed.prefix(20).joined(separator: "\n"))")
+	}
+
+	#if canImport(BusinessMathDecimal)
+	@available(anyAppleOS 26.0, *)
+	@Test("RealDecimal128: Uniform and Triangular quantiles stay in the support at extreme widths", .timeLimit(testHangGuard))
+	func decimalExtremeWidths() {
+		let failed = Self.extremeGridFailures(as: RealDecimal128.self, tiny: RealDecimal128.leastNonzeroMagnitude, count: 60)
+		#expect(failed.isEmpty, "\(failed.count) quantiles left the support:\n\(failed.prefix(20).joined(separator: "\n"))")
+	}
+	#endif
+
+	@Test("Uniform and Triangular over the whole range of Double: the middle, the top and the bottom are numbers in the support")
+	func wholeRangeDouble() {
+		let huge: Double = Double.greatestFiniteMagnitude
+		let uniform = DistributionUniform(-huge, huge)
+		#expect(uniform.quantile(0.5).bitPattern == Double(0).bitPattern)
+		let top: Double = uniform.quantile(1 - Double.ulpOfOne / 2)
+		#expect(top.isFinite && top <= huge && top > 0)
+		let bottom: Double = uniform.quantile(Double.ulpOfOne)
+		#expect(bottom.isFinite && bottom >= -huge && bottom < 0)
+		let triangular = DistributionTriangular(low: -huge, high: huge, base: 0)
+		let median: Double = triangular.quantile(0.5)
+		#expect(median.isFinite && median.bitPattern == Double(0).bitPattern)
+		let upper: Double = triangular.quantile(1 - Double.ulpOfOne / 2)
+		#expect(upper.isFinite && upper <= huge && upper > 0)
+		// A subnormal width: the product `p * width * (c - a)` of the old form underflowed to zero and returned the lower bound.
+		let tiny: Double = Double.leastNonzeroMagnitude
+		let narrow = DistributionTriangular(low: 0, high: 8 * tiny, base: 4 * tiny)
+		let quarter: Double = narrow.quantile(0.5)
+		#expect(quarter.bitPattern == (4 * tiny).bitPattern)
+	}
 }

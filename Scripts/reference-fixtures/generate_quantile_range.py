@@ -190,9 +190,75 @@ def decade_cases(precision):
         add("Metalog", precision, {"coefficients": ",".join(coefficients), "boundedness": "boundedBelow0"}, "0.5", value)
 
 
+def edge_cases(precision):
+    """F, Pearson V and Dagum (added 2026-12-21): the three families that answered a bare number where the type cannot hold the root."""
+    if precision == "double":
+        small_under, small_inside, big_over, big_inside = [330, 600, 1000], [150, 285], 1000, 285
+    else:
+        small_under, small_inside, big_over, big_inside = [6300, 9000, 20000], [3000, 6000, 6150, 6160], 20000, mpf("6144.2")
+
+    # F(d1, d2): d1 d2-independent small-p behaviour is root ~ p^(2/d1), so only d1 = 1 reaches the range of a Double (root ~ p^2).
+    # The root is d2 z / (d1 (1 - z)) with z the beta(d1/2, d2/2) root. The upper tail cannot overflow: with p < 1 representable,
+    # 1 - p is at least 1e-16 (Double) or 1e-34 (RealDecimal128), and the root grows only like (1 - p)^(-2/d2) with d2 >= 1.
+    f_small = [("1e-200", "1e-250", "1e-300")] if precision == "double" else [("1e-4000", "1e-4500", "1e-5000")]
+    for d1, d2 in ((1, 1), (1, 2), (1, 7)):
+        for p_text in (f_small[0][0], f_small[0][1], f_small[0][2]):
+            a, b = mpf(d1) / 2, mpf(d2) / 2
+            z = mpmath.exp(beta_root_log(a, b, read(precision, p_text)))
+            add("F", precision, {"df1": str(d1), "df2": str(d2)}, p_text, mpf(d2) * z / (d1 * (1 - z)))
+    # In range: F(1, 1) = tan^2(pi p / 2) at p well inside, and a mid-range root, so a saturating implementation is caught too.
+    inside = ["1e-100", "1e-140"] if precision == "double" else ["1e-1500", "1e-3000"]
+    for p_text in inside:
+        z = mpmath.exp(beta_root_log(mpf(1) / 2, mpf(1) / 2, read(precision, p_text)))
+        add("F", precision, {"df1": "1", "df2": "1"}, p_text, z / (1 - z))
+
+    # Pearson V (alpha, beta): x = beta / y, y the root of P(alpha, y) = 1 - p.
+    for decade in [d for d in (330, 600, 1000)] if precision == "double" else [6300, 9000, 20000]:
+        shape = f"{3 / decade:.6g}"
+        complement = 1 - read(precision, "0.999")
+        y = mpmath.exp(gamma_root_log(read(precision, shape), complement))
+        add("Pearson5", precision, {"alpha": shape, "beta": "1"}, "0.999", 1 / y)
+    for decade in [150, 285] if precision == "double" else [3000, 6000, 6150, 6160]:
+        shape = f"{3 / decade:.6g}"
+        complement = 1 - read(precision, "0.999")
+        y = mpmath.exp(gamma_root_log(read(precision, shape), complement))
+        add("Pearson5", precision, {"alpha": shape, "beta": "1"}, "0.999", 1 / y)
+    # Overflow and in-range through the scale: alpha = 1 gives y = -log(1 - ... ) so P(1, y) = 1 - e^-y = 1 - p, y ~ 1 - p.
+    big_scale = ("1e300", "1e297") if precision == "double" else ("1e6140", "1e6130")
+    for text in big_scale:
+        y = mpmath.exp(gamma_root_log(mpf(1), 1 - read(precision, "0.9999999999")))
+        add("Pearson5", precision, {"alpha": "1", "beta": text}, "0.9999999999", read(precision, text) / y)
+    # Underflow and in-range through a tiny scale: alpha = 1, y = -log p.
+    tiny_scale = ("1e-322", "1e-300") if precision == "double" else ("1e-6175", "1e-6140")
+    for text, p_text in zip(tiny_scale, ("1e-300", "1e-10")):
+        y = -mpmath.log(read(precision, p_text))
+        add("Pearson5", precision, {"alpha": "1", "beta": text}, p_text, read(precision, text) / y)
+
+    # Dagum (loc, scale, c, d): root = scale (p^(-1/d) - 1)^(-1/c).
+    p_small = "0.001"
+    for decade in [330, 600, 1000, 150, 285] if precision == "double" else [6300, 9000, 20000, 3000, 6000, 6150, 6160]:
+        pp = read(precision, p_small)
+        c1, d1_ = "1", f"{3 / decade:.6g}"
+        add("Dagum", precision, {"location": "0", "scale": "1", "shape1": c1, "shape2": d1_}, p_small, (pp ** (-1 / read(precision, d1_)) - 1) ** (-1 / read(precision, c1)))
+        c2, d2_ = f"{3 / decade:.6g}", "1"
+        add("Dagum", precision, {"location": "0", "scale": "1", "shape1": c2, "shape2": d2_}, p_small, (pp ** (-1 / read(precision, d2_)) - 1) ** (-1 / read(precision, c2)))
+    for decade in (big_over, big_inside):
+        pp = read(precision, "0.75")
+        c = f"{(mpmath.log10(3) * 1) / decade:.6g}"
+        add("Dagum", precision, {"location": "0", "scale": "1", "shape1": c, "shape2": "1"}, "0.75", (pp ** (-1) - 1) ** (-1 / read(precision, c)))
+    dagum_scale = "1e300" if precision == "double" else "1e6140"
+    for p_text in ("0.01", "0.0000000001"):  # scale * (1/p - 1)^-1 = scale * p / (1 - p) at c = d = 1: small, in range
+        pp = read(precision, p_text)
+        add("Dagum", precision, {"location": "0", "scale": dagum_scale, "shape1": "1", "shape2": "1"}, p_text, read(precision, dagum_scale) * pp / (1 - pp))
+    for p_text in ("0.99", "0.9999999999"):
+        pp = read(precision, p_text)
+        add("Dagum", precision, {"location": "0", "scale": dagum_scale, "shape1": "1", "shape2": "1"}, p_text, read(precision, dagum_scale) * pp / (1 - pp))
+
+
 def main():
     for precision in ("double", "decimal"):
         decade_cases(precision)
+        edge_cases(precision)
     document = {"reference": f"mpmath {mpmath.__version__}, roots at {mp.dps} digits", "cases": cases}
     OUTPUT.write_text(json.dumps(document, indent=1, sort_keys=True) + "\n")
     print(f"wrote {len(cases)} cases to {OUTPUT}")
