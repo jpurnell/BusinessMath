@@ -135,9 +135,12 @@ public struct DistributionMyerson<T: Real & Sendable>: ContinuousDistribution, S
 		self.probability = probability
 
 		// The upper confidence point. For probability 0.9 this is Φ⁻¹(0.95) ≈ 1.6449.
+		// From the tail, `−Φ⁻¹(t)`, not `Φ⁻¹(1 − t)`: forming `1 − t` rounds it, and the quantile there is the mirror of the
+		// tail anyway, so the rounding was pure loss — amplified by `1/(φ(z) z)` in `z`, and by `s²` in the cdf at a
+		// standard score of `s` (about 100 at the bounded end of `MyersonConditioningTests`).
 		let upperTail: T = (1 - probability) / 2
-		let quantilePoint: T = 1 - upperTail
-		let zValue: T = inverseNormalCDF(p: quantilePoint, mean: 0, stdDev: 1)
+		let lowerQuantile: T = inverseNormalCDF(p: upperTail, mean: 0, stdDev: 1)
+		let zValue: T = -lowerQuantile
 		guard zValue.isFinite, zValue > 0 else { return nil }
 		self.z = zValue
 
@@ -148,6 +151,7 @@ public struct DistributionMyerson<T: Real & Sendable>: ContinuousDistribution, S
 
 		let ratio: T = upper / lowerArm
 		guard ratio.isFinite, ratio > 0 else { return nil }
+		let ratioLessOne: T = myersonAsymmetryLessOne(low: low, mode: mode, high: high)
 		self.asymmetry = ratio
 
 		// Only where `b − 1` is not a normal number: zero, subnormal, or non-finite. Those
@@ -182,11 +186,11 @@ public struct DistributionMyerson<T: Real & Sendable>: ContinuousDistribution, S
 			self.asymmetryLessOne = 0
 			self.logAsymmetry = 0
 		} else {
-			let offset: T = ratio - 1
+			let offset: T = ratioLessOne
 			// `log1p(b − 1)` rather than `log(b)`: the two agree away from 1, and only the
 			// first keeps its significant digits as `b` approaches it.
 			let logRatio: T = T.log(onePlus: offset)
-			guard offset != 0, logRatio != 0, logRatio.isFinite else { return nil }
+			guard offset.isFinite, offset != 0, logRatio != 0, logRatio.isFinite else { return nil }
 			self.inverseAsymmetryLessOne = 1 / offset
 			self.inverseLogAsymmetry = 1 / logRatio
 			self.asymmetryLessOne = offset
@@ -243,11 +247,10 @@ public struct DistributionMyerson<T: Real & Sendable>: ContinuousDistribution, S
 		let deviation: T = x - mode
 		let scaled: T = deviation * inverseUpperArm
 		let displacement: T = scaled * asymmetryLessOne
-		let inner: T = 1 + displacement
+		let (inner, logInner) = innerAndLogarithm(x: x, displacement: displacement)
 		// Past the bounded end there is no density, for the same reason `cdf(_:)` saturates.
 		guard inner > 0 else { return 0 }
 
-		let logInner: T = T.log(onePlus: displacement)
 		let standard: T = z * logInner * inverseLogAsymmetry
 		let normal: T = johnsonKernel(standard)
 		// d(standard)/dx: the logarithm's derivative, then the scaling into `displacement`.
@@ -280,18 +283,83 @@ public struct DistributionMyerson<T: Real & Sendable>: ContinuousDistribution, S
 		let deviation: T = x - mode
 		let scaled: T = deviation * inverseUpperArm
 		let displacement: T = scaled * asymmetryLessOne
-		let inner: T = 1 + displacement
+		// `log1p` on the displacement, matching `expm1` in the quantile: the two are
+		// inverses of each other and both avoid forming a value near 1 only to take its
+		// logarithm. Near the bounded end, two words (``innerAndLogarithm(x:displacement:)``).
+		let (inner, logInner) = innerAndLogarithm(x: x, displacement: displacement)
 
 		// Off the bounded end of the support. The bound is where `inner` reaches zero,
 		// and beyond it there is no `p` to solve for — the distribution simply does not
 		// reach. Answering 0 or 1 is the protocol's requirement and is also the truth.
-		guard inner > 0 else { return asymmetry > 1 ? 0 : 1 }
+		guard inner > 0 else { return asymmetryLessOne > 0 ? 0 : 1 }
 
-		// `log1p` on the displacement, matching `expm1` in the quantile: the two are
-		// inverses of each other and both avoid forming a value near 1 only to take its
-		// logarithm.
-		let logInner: T = T.log(onePlus: displacement)
 		let standard: T = z * logInner * inverseLogAsymmetry
 		return normalCDF(x: standard, mean: 0, stdDev: 1)
 	}
+
+	/// `1 + d` and `ln(1 + d)` for the displacement `d = (x − mode)(b − 1)/(high − mode)`.
+	///
+	/// Where `1 + d` is at least one half, `d` rounded in one word is enough: `log1p` there has a condition number below 1.5.
+	/// Below one half, toward the bounded end of the support, `1 + d` is a difference of two numbers of size one and the
+	/// relative rounding of `d` becomes an absolute error of `1 + d`, amplified by `1/(1 + d)`: 23 digits of 34 in
+	/// `RealDecimal128` at `1 + d = 1.8e-10` (`MyersonConditioningTests`). There it is formed from the exact inputs in two
+	/// words by ``myersonBoundedEndInner(x:low:mode:high:)``. A non-positive first estimate is recomputed too, so a point just
+	/// inside the bound is not refused by the rounding of `d`.
+	///
+	/// - Returns: `inner` (zero or negative beyond the bound, where `logInner` is not used) and `logInner`.
+	@inlinable
+	func innerAndLogarithm(x: T, displacement: T) -> (inner: T, logInner: T) {
+		let inner: T = 1 + displacement
+		let half: T = T(1) / T(2)
+		if inner < half, let words = myersonBoundedEndInner(x: x, low: low, mode: mode, high: high) {
+			return words
+		}
+		guard inner > 0 else { return (inner, -T.infinity) }
+		return (inner, T.log(onePlus: displacement))
+	}
+}
+
+/// `b − 1 = (high − mode)/(mode − low) − 1` for a Myerson elicitation, to a few units of rounding however near `b` is to one.
+///
+/// Formed as `((high − mode) − (mode − low))/(mode − low)` with each arm an exact two-word difference, so the subtraction of
+/// the arms cancels nothing that was rounded. `ratio − 1` instead rounds the ratio first: a relative error of `ε b/(b − 1)`,
+/// which near the bounded end of the support reaches `1 + d` undivided.
+@inlinable
+func myersonAsymmetryLessOne<T: Real>(low: T, mode: T, high: T) -> T {
+	let upper = DoubleWord<T>.exactDifference(high, mode)
+	let lower = DoubleWord<T>.exactDifference(mode, low)
+	let skewHigh: T = upper.high - lower.high
+	let skewLow: T = upper.low - lower.low
+	let skew: T = skewHigh + skewLow
+	let lowerRounded: T = lower.rounded
+	return skew / lowerRounded
+}
+
+/// `1 + d` and `ln(1 + d)` for `d = (x − mode)(b − 1)/(high − mode)`, `b = (high − mode)/(mode − low)`, from the exact inputs in
+/// two words; `nil` where a value is beyond the range in which the words can be split.
+///
+/// `1 + d = 1 + ((x − mode)/(high − mode)) · (((high − mode) − (mode − low))/(mode − low))`: every difference of inputs is
+/// exact as a ``DoubleWord``, each quotient is good to about twice the type's digits, and the sum with one is then exact to
+/// that precision whatever the cancellation. Rounded to one word `1 + d` carries a relative error of the type's own `ε`,
+/// where the single-word form `1 + (x − mode)(1/(high − mode))(b − 1)` carries `ε/(1 + d)`.
+///
+/// - Returns: `inner = 1 + d` rounded to the type and `logInner = ln(1 + d)` from both words (`-∞` where `inner` is not
+///   positive, beyond the bound, where the caller does not use it).
+@inlinable
+func myersonBoundedEndInner<T: Real>(x: T, low: T, mode: T, high: T) -> (inner: T, logInner: T)? {
+	let arithmetic = DoubleWordArithmetic<T>()
+	let range: T = T.sqrt(T.greatestFiniteMagnitude) / (4 * arithmetic.splitter)
+	guard abs(x) < range, abs(low) < range, abs(mode) < range, abs(high) < range else { return nil }
+	let deviation = DoubleWord<T>.exactDifference(x, mode)
+	let upper = DoubleWord<T>.exactDifference(high, mode)
+	let lower = DoubleWord<T>.exactDifference(mode, low)
+	let skew = arithmetic.subtract(upper, lower)
+	let position = arithmetic.divide(deviation, upper)
+	let asymmetryLessOne = arithmetic.divide(skew, lower)
+	guard abs(position.high) < range, abs(asymmetryLessOne.high) < range else { return nil }
+	let displacement = arithmetic.multiply(position, asymmetryLessOne)
+	let inner = arithmetic.add(displacement, T(1))
+	let rounded: T = inner.rounded
+	guard inner.high > 0, rounded > 0 else { return (rounded, -T.infinity) }
+	return (rounded, wordLogarithm(inner))
 }

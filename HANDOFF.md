@@ -2,6 +2,10 @@
 
 The previous handoff (2026-12-08 morning, the decimal-readiness merge and branch cleanup) is in git history at `43a85907`.
 
+## Myerson two-word `1 + d` (2026-12-22, branch `agent/myerson-dw`, on `agent/myerson` and `origin/main` b6ac2b20)
+
+**Done:** the 23.4-digit Myerson row is fixed. `1 + d` below one half is formed in two words from the exact input differences (`myersonBoundedEndInner` in `distributionMyerson.swift`), `b - 1` from the exact arm difference, `z` from the tail. Decimal cdf 23.42 to 31.0 digits, pdf 23.55 to 30.93; `Double` cdf 7.45 to 13.23, pdf 7.58 to 13.35, quantile 11.18 to 13.58; 0 rows lost more than 0.5 digit. New `MyersonConditioningTests` ceilings `8 (1 + s²) u`, red on the old code. **Open:** the remaining floor is `(1 + s²)` times the rounding of the standard score `s` (two-word `z` and logarithms would remove it); figures and timings in `DECIMAL_READINESS.md`, "Myerson".
+
 ## Myerson conditioning experiment (2026-12-21, branch `agent/myerson`)
 
 **Done:** the 23.4-digit Myerson row was only diagnosed from code; it is now measured. Sweep reproduced (decimal: pdf 23.55, cdf 23.42 digits, case 382, `x` 1.8e-10 above the bound in `1 + d`; `Double`: 7.58 and 7.45 digits). Condition number at case 382 by mpmath at 120 digits: cdf `kappa` 1.9e11 (`x` 6.7e10, `low` 9.4e10, `mode` 2.4e10, `high` 2.8e9, `probability` 109), pdf 1.4e11. Observed error is 0.4 of `kappa * 5e-35`; worst of eight fixture cases 1.49. So it is conditioning: nothing to fix inside the type's precision. What would beat it is a double-word `1 + d` (the repo's `DoubleWord`) carrying the derived bound; not done, because the inputs themselves are rounded and the sweep's oracle uses the exact numerals, so the gain would be real only against that oracle. New: `generate_myerson_conditioning.py`, `Fixtures/myersonConditioning.json`, `MyersonConditioningTests`.

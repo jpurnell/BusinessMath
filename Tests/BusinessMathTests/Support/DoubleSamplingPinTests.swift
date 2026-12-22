@@ -105,6 +105,16 @@ import Numerics
 /// place, new 3.0, 0.5 and 0.1, so two of the three moved draws are closer to the exact quantile and one (draw 1, `p = 0.93`)
 /// is two units further, the cost of the difference of two scaled normal tails that the survival function forms.
 ///
+/// **`Myerson` changed on purpose** when `z` was taken from the tail (2026-12-22): `-Φ⁻¹((1 - p)/2)` at the exact
+/// tail, where it used to form `1 - (1 - p)/2` (0.95, rounded) and mirror it back to `0.050000000000000044`. `z` moved by about
+/// 1.5 units in its last place and every value goes through it: 148 of the 227 probed values moved (draws 2, 4, 5 and 6 of the
+/// first six; both digests). Against mpmath at the exact `Double` argument (`Scripts/reference-fixtures/myerson_pin_change.py`,
+/// which holds every old and new bit pattern and reproduces all four digests): the new value is nearer for 147 of the 148 and
+/// the old for one (draw 194, 0.63 to 1.37 units in the last place); the worst moved value went from 86.8 to 43.8 units (the cdf
+/// at 0.3, just above the bound at 0.2, where the normal cdf's condition number is large), and the cdf at `low` is now exact.
+/// The density and distribution function at 0.3, 0.5 and 1 (`1 + d` of 0.036, 0.11 and 0.29) also took the new two-word `1 + d`;
+/// the draws and the quantiles cannot, since the quantile does not form it.
+///
 /// The values were captured from the code **before** each conversion (the commit that adds this row, with the
 /// type still `Double`-only) and are unchanged by it. A NaN counts as one value, whatever its payload.
 @Suite("Double draws and values of the converted distributions are pinned bit for bit")
@@ -325,7 +335,7 @@ struct DoubleSamplingPinTests {
 		"CumulativeDiscrete": Pin(first: [0x4000000000000000, 0x4008000000000000, 0x4000000000000000, 0x4008000000000000, 0x4008000000000000, 0x4000000000000000], draws: 0x5b1ec9fb150a969d, functions: 0x807125197b30fed4)
 	]
 	static let fittedRecorded: [String: Pin] = [
-		"Myerson": Pin(first: [0x4002c9cc26eb3592, 0x4021da2e0ac26f0c, 0x400bdcc816aacd58, 0x4026c605a14ca420, 0x40127c51136abc69, 0x3ffb61e1fcaca158], draws: 0x81758f403c5251de, functions: 0x299b00c5a9bd5fe8),
+		"Myerson": Pin(first: [0x4002c9cc26eb3592, 0x4021da2e0ac26f0a, 0x400bdcc816aacd58, 0x4026c605a14ca41c, 0x40127c51136abc68, 0x3ffb61e1fcaca159], draws: 0x382193a20e9c7c6e, functions: 0xfa153821c5ca3ea4),
 		"Metalog": Pin(first: [0x3fe75749ca280b75, 0x4004786059a4a326, 0x3ff2d388f159e99e, 0x4007ff28501f49fb, 0x3ff8aa792be3efda, 0x3fd9735592b70031], draws: 0x879466d2a42ef924, functions: 0x211295cc835ed23a),
 		"MomentFit": Pin(first: [0x3fcd1b2e45fa05b8, 0x40105555bc78d674, 0x3ff40d45af768146, 0x4013d7c37051ff93, 0x400040df97b1feb5, 0xbfe27ab804819701], draws: 0xfa37ca9d3bffe9e8, functions: 0xffb59af66a64b81c)
 	]

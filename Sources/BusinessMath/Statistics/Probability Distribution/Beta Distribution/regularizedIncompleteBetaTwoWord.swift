@@ -104,6 +104,7 @@ private func incompleteBetaOfWords<T: Real>(upper: DoubleWord<T>, lower: DoubleW
 }
 
 /// `ln(word)`, from the leading word's logarithm and the first-order term of the correction.
+@inlinable
 func wordLogarithm<T: Real>(_ word: DoubleWord<T>) -> T {
 	let ratio: T = word.low / word.high
 	let correction: T = T.log(onePlus: ratio)

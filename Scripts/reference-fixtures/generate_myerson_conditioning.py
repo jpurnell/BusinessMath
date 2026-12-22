@@ -20,6 +20,12 @@ placed so `1 + d` (`inner`) is 1.8e-10 (the sweep's own argument, copied as prin
 at 1e-10 (a second, less skewed shape); and a left-skewed elicitation (`b < 1`, the bound above the mode, where the
 cdf tends to one, so only the density is compared), chosen here, at 1e-10. The argument is `bound + inner * scale` rounded to 34 significant digits, as numerals; the oracle is
 evaluated at the rounded numeral.
+
+Each case also carries a `double` block (added 2026-12-21 with the two-word `1 + d`): the same five numerals rounded to the
+nearest `Double` (Python's `float`, correctly rounded; `repr` round-trips), and the oracle `F` and `f` at those **exact binary
+values**, so a `Double` evaluation is compared at the inputs it actually holds. Both carry `standardScore`, the `s = z ln(1 + d)/ln b`
+at which the normal cdf and density are taken: once `1 + d` is exact, the error left is the rounding of `s` times the normal
+cdf's condition number `|s phi(s)/Phi(s)|`, about `1 + s^2`, and the test sets its ceilings from it.
 """
 
 import json
@@ -47,6 +53,13 @@ def parts(low, mode, high, probability):
     b = (high - mode) / (mode - low)
     z = mp.sqrt(2) * mpmath.erfinv(probability)
     return b, z
+
+
+def standard_score(x, low, mode, high, probability):
+    """`s = z ln(1 + d)/ln b`, the argument of the normal cdf and density."""
+    b, z = parts(low, mode, high, probability)
+    d = (x - mode) * (b - 1) / (high - mode)
+    return z * mp.log(1 + d) / mp.log(b)
 
 
 def cdf(x, low, mode, high, probability):
@@ -85,6 +98,15 @@ SWEEP_382_X = "-4.422244629705663527365425073131204"
 LEFT_SKEWED = ("1", "5", "6", "0.9")
 
 
+def double_block(argument, numerals):
+    """The case at the nearest `Double` of each numeral, with the oracle at those exact binary values."""
+    rounded = [float(t) for t in (argument,) + tuple(numerals)]
+    point = tuple(mpf(v) for v in rounded)
+    return {"argument": repr(rounded[0]),
+            "parameters": dict(zip(("low", "mode", "high", "probability"), (repr(v) for v in rounded[1:]))),
+            "cdf": forty(cdf(*point)), "pdf": forty(pdf(*point)), "standardScore": forty(standard_score(*point))}
+
+
 def main():
     cases = []
     plan = [("sweep case 382", SWEEP_382, ("sweep", "1e-8", "1e-6", "1e-4", "1e-2", "0.5")),
@@ -105,6 +127,8 @@ def main():
                 "argument": text, "cdf": forty(cdf(*point)), "pdf": forty(pdf(*point)),
                 "kappaCDF": forty(sum(kc)), "kappaPDF": forty(sum(kp)),
                 "kappaCDFByInput": {n: mpmath.nstr(v, 6) for n, v in zip(NAMES, kc)},
+                "standardScore": forty(standard_score(*point)),
+                "double": double_block(text, numerals),
             })
     document = {"reference": f"mpmath {mpmath.__version__} at {mp.dps} digits", "cases": cases}
     OUTPUT.write_text(json.dumps(document, indent=1) + "\n")
