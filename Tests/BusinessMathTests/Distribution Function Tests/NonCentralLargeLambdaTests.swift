@@ -15,7 +15,7 @@ import TestSupport
 /// (Starscream, glibc, Swift 6.4.3) with 2.5e-12, and measured 7.0e-13 on macOS. Every weight of the mixture is derived from the
 /// Poisson weight at the mode, which was `exp(m ln h - h - lnΓ(m + 1))`: three numbers of size 1e4 there, so the rounding of the
 /// exponent, and the last bit of the platform's `lgamma`, came out of `exp` as a relative error of order 1e-12 in every weight and
-/// so in the answer. It is now Loader's saddle-point form (``poissonProbability(count:mean:)``), whose exponent is of order one.
+/// so in the answer. It is now Loader's saddle-point form (`poissonProbability(count:mean:)`), whose exponent is of order one.
 ///
 /// That alone left the case at 6.8e-13 on macOS and the worst at 2.5e-12: the mixture's terms below the top of the window are a
 /// recurrence from one term formed directly, and with a second shape too small for Loader's beta density (`df2/2` of 33 and below in

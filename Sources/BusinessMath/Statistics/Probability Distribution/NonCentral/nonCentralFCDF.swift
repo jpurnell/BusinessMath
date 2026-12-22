@@ -27,7 +27,7 @@ import Numerics
 ///
 /// Every weight is a product of the weight at the mode, and every term below the top of the window a product of a term formed
 /// directly, so an error in either is a relative error in the answer. Both are formed without numbers of size `h ln h` or
-/// `a ln a` (2026-12-22): the mode weight by Loader's form (``poissonProbability(count:mean:)``), and a term's `lnB(a, d2/2)` at a
+/// `a ln a` (2026-12-22): the mode weight by Loader's form (`poissonProbability(count:mean:)`), and a term's `lnB(a, d2/2)` at a
 /// large first shape by `logGammaDifferenceAtLargeShape(a:b:)` where the second shape is too small for Loader's beta density.
 /// The direct forms had been worth 1e-12 at a non-centrality of a few thousand, and their last bits followed the platform's
 /// `lgamma`: 7.0e-13 on macOS and 2.5e-12 on Linux at `(6, 3, 9, 3000)`, 4e-14 and below on both after.
