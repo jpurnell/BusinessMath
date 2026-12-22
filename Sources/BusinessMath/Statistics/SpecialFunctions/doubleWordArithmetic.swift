@@ -19,13 +19,22 @@ import Numerics
 ///
 /// The error-free transformations are Knuth's `TwoSum` and Dekker's `TwoProduct` with Veltkamp's splitting. They are valid in
 /// any radix (a binary `Double`, and the decimal128 whose precision of 34 digits is even) for a type that rounds to nearest.
+@usableFromInline
 struct DoubleWord<T: Real> {
 	/// The leading word.
-	var high: T
+	@usableFromInline var high: T
 	/// The correction, at most half a unit in the last place of `high`.
-	var low: T
+	@usableFromInline var low: T
+
+	/// The word `high + low`, unevaluated.
+	@inlinable
+	init(high: T, low: T) {
+		self.high = high
+		self.low = low
+	}
 
 	/// The sum of two words that is exact: `x + y` as `high + low`, with no rounding lost.
+	@inlinable
 	static func exactSum(_ x: T, _ y: T) -> DoubleWord<T> {
 		let sum: T = x + y
 		let virtual: T = sum - x
@@ -36,20 +45,24 @@ struct DoubleWord<T: Real> {
 	}
 
 	/// `x - y` with no rounding lost.
+	@inlinable
 	static func exactDifference(_ x: T, _ y: T) -> DoubleWord<T> {
 		exactSum(x, -y)
 	}
 
 	/// The word's value rounded to the working type.
+	@inlinable
 	var rounded: T { high + low }
 }
 
 /// The arithmetic on ``DoubleWord``, holding the splitting constant of the working type.
+@usableFromInline
 struct DoubleWordArithmetic<T: Real> {
 	/// `radix^ceil(p/2) + 1` for a type of `p` digits: Veltkamp's constant.
-	let splitter: T
+	@usableFromInline let splitter: T
 
 	/// The arithmetic of the working type: the splitter from the radix and the precision that `T.ulpOfOne` records (`radix^(1 - p)`).
+	@inlinable
 	init() {
 		let radix: T = T(T.radix)
 		let logRadix: T = T.log(radix)
@@ -69,7 +82,7 @@ struct DoubleWordArithmetic<T: Real> {
 	}
 
 	/// The high and low halves of `x`, each of at most half the digits, `x = high + low` exactly.
-	@inline(__always)
+	@inlinable
 	func split(_ x: T) -> (high: T, low: T) {
 		let scaled: T = splitter * x
 		let gap: T = scaled - x
@@ -78,6 +91,7 @@ struct DoubleWordArithmetic<T: Real> {
 	}
 
 	/// `x * y` as a word with no rounding lost.
+	@inlinable
 	func exactProduct(_ x: T, _ y: T) -> DoubleWord<T> {
 		let product: T = x * y
 		let left = split(x)
@@ -93,13 +107,14 @@ struct DoubleWordArithmetic<T: Real> {
 	}
 
 	/// Renormalises `high + low` where `|high| >= |low|`.
-	@inline(__always)
-	private func fastSum(_ high: T, _ low: T) -> DoubleWord<T> {
+	@inlinable
+	func fastSum(_ high: T, _ low: T) -> DoubleWord<T> {
 		let sum: T = high + low
 		let remainder: T = sum - high
 		return DoubleWord(high: sum, low: low - remainder)
 	}
 
+	@inlinable
 	func add(_ x: DoubleWord<T>, _ y: DoubleWord<T>) -> DoubleWord<T> {
 		let heads = DoubleWord<T>.exactSum(x.high, y.high)
 		let tails = DoubleWord<T>.exactSum(x.low, y.low)
@@ -109,20 +124,24 @@ struct DoubleWordArithmetic<T: Real> {
 		return fastSum(first.high, last)
 	}
 
+	@inlinable
 	func add(_ x: DoubleWord<T>, _ y: T) -> DoubleWord<T> {
 		let heads = DoubleWord<T>.exactSum(x.high, y)
 		let middle: T = heads.low + x.low
 		return fastSum(heads.high, middle)
 	}
 
+	@inlinable
 	func negate(_ x: DoubleWord<T>) -> DoubleWord<T> {
 		DoubleWord(high: -x.high, low: -x.low)
 	}
 
+	@inlinable
 	func subtract(_ x: DoubleWord<T>, _ y: DoubleWord<T>) -> DoubleWord<T> {
 		add(x, negate(y))
 	}
 
+	@inlinable
 	func multiply(_ x: DoubleWord<T>, _ y: DoubleWord<T>) -> DoubleWord<T> {
 		let head = exactProduct(x.high, y.high)
 		let crossLeft: T = x.high * y.low
@@ -132,6 +151,7 @@ struct DoubleWordArithmetic<T: Real> {
 		return fastSum(head.high, low)
 	}
 
+	@inlinable
 	func multiply(_ x: DoubleWord<T>, _ y: T) -> DoubleWord<T> {
 		let head = exactProduct(x.high, y)
 		let cross: T = x.low * y
@@ -140,6 +160,7 @@ struct DoubleWordArithmetic<T: Real> {
 	}
 
 	/// `x / y`, to about twice the working precision, by three quotient digits of the working type.
+	@inlinable
 	func divide(_ x: DoubleWord<T>, _ y: DoubleWord<T>) -> DoubleWord<T> {
 		let first: T = x.high / y.high
 		let firstTimes = multiply(y, first)
@@ -153,6 +174,7 @@ struct DoubleWordArithmetic<T: Real> {
 	}
 
 	/// `1 / y`.
+	@inlinable
 	func reciprocal(_ y: DoubleWord<T>) -> DoubleWord<T> {
 		divide(DoubleWord(high: 1, low: 0), y)
 	}
