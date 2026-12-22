@@ -1,7 +1,7 @@
 """Time `DistributionMomentFit.init` on every moment set the unit tests use, per type, one process per fit.
 
 The sets are the 72 draws of `MomentFitTerminationTests` (printed by `decimal-sweep moment-fit-draws`), the eight sets of
-`Fixtures/momentFitBands.json`, and the 40 margin sets and 4 line sets of `Fixtures/momentFitMargins.json`. Each is fitted in `Double` and in `RealDecimal128` by `decimal-sweep moment-fit-time`, which
+`Fixtures/momentFitBands.json`, the 40 margin sets and 4 line sets of `Fixtures/momentFitMargins.json`, and the 50 sets of `Fixtures/momentFitLine.json`. Each is fitted in `Double` and in `RealDecimal128` by `decimal-sweep moment-fit-time`, which
 applies the termination test's assertions (a fit reproduces the moments to 1e-8; a refusal is `impossibleMoments` at or below
 `skewness^2 + 1`, or `didNotConverge` only where a fit is not required). A fit that takes longer than --case-seconds is killed
 and counted TIMEOUT, so the run is bounded by twice the number of sets times --case-seconds. Exit status is 1 if any set violates an assertion.
@@ -71,6 +71,11 @@ def main():
     margin_fixture = json.loads((FIXTURE.parent / "momentFitMargins.json").read_text())
     for row in margin_fixture["lineSets"]:
         sets.append((f"line set, {row['gap']} below the line", "1", row["skewness"], row["kurtosis"]))
+
+    line_fixture = json.loads((FIXTURE.parent / "momentFitLine.json").read_text())
+    for row in line_fixture["sets"]:
+        sets.append((f"line fixture, skewness {row['skewness']}, {row['gap']} {'above' if row['family'] == 'unbounded' else 'below'} the line",
+                     "1", row["skewness"], row["kurtosis"]))
 
     rows = []
     for label, must, skewness, kurtosis in sets:

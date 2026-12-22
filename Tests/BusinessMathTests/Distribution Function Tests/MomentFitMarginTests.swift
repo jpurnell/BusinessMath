@@ -272,7 +272,10 @@ struct MomentFitMarginTests {
 		// Measured at the solution of the first line set (skewness 0.037, 3.5e-6 below the line): the forward difference's worst entry is
 		// off by 34 times the derivative's own size (its steps of 1.5e-8 sit in the noise of a quadrature that is exact to 1e-14), the
 		// analytic one by 1.2e-7 of it, which is the reference's own error. This is why the finite-difference Newton direction could not fit these sets.
-		#expect(forwardWorst > 1, "forward difference error \(forwardWorst) of the derivative's size")
+		// 2026-12-21: with the quadrature's strip and range corrected (a direct trapezoid in `z` where the substitution's strip is narrow) the
+		// noise is smaller and the same forward difference is off by 0.92 of the derivative's size and not 34 times it: still no
+		// derivative to steer a Newton step by.
+		#expect(forwardWorst > 0.5, "forward difference error \(forwardWorst) of the derivative's size")
 		#expect(analyticWorst < 1e-6, "analytic derivative error \(analyticWorst)")
 	}
 
