@@ -209,25 +209,37 @@ extension DistributionTriangular: ContinuousDistribution {
 		guard !p.isNaN else { return T.nan } // NaN in, NaN out — no probability, so no value. ``ContinuousDistribution/quantile(_:)``
 		let a = low, b = high, c = base
 		guard b > a, c >= a, c <= b else { return T.nan }
+		// The ends are the ends, whatever the rounding of `a + width * fraction` would give.
+		if p <= 0 { return a }
+		if p >= 1 { return b }
 
-		let width = b - a
-		let modeFraction = (c - a) / width
+		// Everything below is done on the unit interval, where nothing can overflow or underflow, and mapped back at the end.
+		// Computed in the bounds' own units, `p * width * (c - a)` overflows for a width near 1e200 and underflows to zero for a
+		// subnormal one, and `b - a` overflows outright for bounds far apart on both sides of zero.
+		let spanIsFinite: Bool = (b - a).isFinite
+		let lowBound: T = spanIsFinite ? a : a / 2
+		let highBound: T = spanIsFinite ? b : b / 2
+		let modeBound: T = spanIsFinite ? c : c / 2
+		let width: T = highBound - lowBound
+		let modeFraction: T = (modeBound - lowBound) / width
 
+		let unit: T
 		if p < modeFraction {
-			let area = p * width
-			return a + (area * (c - a)).squareRoot()
+			unit = (p * modeFraction).squareRoot()
+		} else {
+			// Not `1 - sqrt((1 - p)(1 - u))`: with the mode at the lower bound that is asked for values near zero and computes
+			// them as one minus something near one. Rationalised, with s = sqrt((1 - p)(1 - u)):
+			//     1 - s = (1 - s^2) / (1 + s) = (u + p (1 - u)) / (1 + s)
+			// so the answer is built up from the lower bound rather than down from the upper.
+			let rightFraction: T = 1 - modeFraction
+			let root: T = ((1 - p) * rightFraction).squareRoot()
+			let numerator: T = modeFraction + p * rightFraction
+			unit = numerator / (1 + root)
 		}
-
-		// Not `b − √((1−p)·W·R)`. With the mode at the lower bound this branch has to
-		// return values near `a`, and it computes them as b minus something near b.
-		//
-		// Rationalising the difference removes it. With s = √((1−p)·W·R),
-		//     W − s = (W² − s²)/(W + s) = W(L + pR)/(W + s)
-		// so the answer is built up from `a` rather than down from `b`.
-		let rightSpan = b - c
-		let leftSpan = c - a
-		let root = ((1 - p) * width * rightSpan).squareRoot()
-		let numerator = width * (leftSpan + p * rightSpan)
-		return a + numerator / (width + root)
+		let offset: T = width * unit
+		let mapped: T = lowBound + offset
+		let value: T = spanIsFinite ? mapped : 2 * mapped
+		// Rounding can put an interior value one unit in the last place past a bound; the quantile is in the support.
+		return T.minimum(T.maximum(value, a), b)
 	}
 }

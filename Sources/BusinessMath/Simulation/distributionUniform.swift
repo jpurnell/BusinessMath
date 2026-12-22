@@ -148,7 +148,24 @@ extension DistributionUniform: ContinuousDistribution {
 		guard !p.isNaN else { return T.nan } // NaN in, NaN out — no probability, so no value. ``ContinuousDistribution/quantile(_:)``
 		let lower: T = T.minimum(min, max)
 		let upper: T = T.maximum(min, max)
+		// A probability outside [0, 1] is not on the support; it extrapolates as it always did.
+		guard p >= 0, p <= 1 else { return lower + p * (upper - lower) }
+		// The ends are the ends: `lower + 1 * (upper - lower)` is not `upper` when the subtraction rounded.
+		if p == 0 { return lower }
+		if p == 1 { return upper }
 		let span: T = upper - lower
-		return lower + p * span
+		// `upper - lower` overflows when the bounds are far apart on both sides of zero. Half the span does not, and the sum is
+		// taken in two steps whose partial value stays between the bounds.
+		let interior: T
+		if span.isFinite {
+			interior = lower + p * span
+		} else {
+			let halfSpan: T = upper / 2 - lower / 2
+			let step: T = p * halfSpan
+			let partial: T = lower + step
+			interior = partial + step
+		}
+		// The rounded sum can land one unit in the last place beyond a bound for an interior `p`; the quantile is in the support.
+		return T.minimum(T.maximum(interior, lower), upper)
 	}
 }
