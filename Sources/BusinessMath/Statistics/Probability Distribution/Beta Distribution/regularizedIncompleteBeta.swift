@@ -60,6 +60,18 @@ func regularizedIncompleteBeta<T: Real>(x: T, a: T, b: T, iterationLimit: Int?) 
 ///   - b: Second shape parameter (b > 0).
 ///   - iterationLimit: The cap on continued-fraction terms, or `nil` for the one derived from the type and the shape.
 func regularizedIncompleteBeta<T: Real>(x: T, complement: T?, a: T, b: T, iterationLimit: Int?) throws -> T {
+	try regularizedIncompleteBeta(x: x, complement: complement, a: a, b: b, iterationLimit: iterationLimit, logBetaOfShapes: nil)
+}
+
+/// The incomplete beta where the caller already holds `logBeta(a, b)`, so an iteration that evaluates it at many `x` for one pair of
+/// shapes forms it once.
+///
+/// The value is exactly the one the overload above returns. `logBeta(_:_:)` is symmetric bit for bit (it reads `max` and `min` of
+/// the shapes, and its direct form `logΓ(a) + logΓ(b) - logΓ(a + b)` adds in a commutative order), so the one number serves
+/// the swapped call as well, and the prefactor uses it in the same expression where it called `logBeta(a, b)`.
+///
+/// - Parameter logBetaOfShapes: `logBeta(a, b)`, or `nil` to have it computed where it is needed.
+func regularizedIncompleteBeta<T: Real>(x: T, complement: T?, a: T, b: T, iterationLimit: Int?, logBetaOfShapes: T?) throws -> T {
 	guard a > T.zero else {
 		throw BusinessMathError.invalidInput(
 			message: "Shape parameter a must be positive",
@@ -86,7 +98,7 @@ func regularizedIncompleteBeta<T: Real>(x: T, complement: T?, a: T, b: T, iterat
 	// Where the shape is large the answer is sensitive to the last digit of everything that forms it, by `a ε` or more: the argument
 	// `x` is held to two words (its complement is exact beside it), and the continued fraction is evaluated in two words.
 	if Swift.max(a, b) > twoWordShapeFloor() {
-		return try regularizedIncompleteBetaTwoWord(x: x, complement: complement, a: a, b: b, iterationLimit: iterationLimit)
+		return try regularizedIncompleteBetaTwoWord(x: x, complement: complement, a: a, b: b, iterationLimit: iterationLimit, logBetaOfShapes: logBetaOfShapes)
 	}
 
 	// Use symmetry relation for numerical stability:
@@ -94,7 +106,7 @@ func regularizedIncompleteBeta<T: Real>(x: T, complement: T?, a: T, b: T, iterat
 	if x > (a + T(1)) / (a + b + T(2)) {
 		let swappedX: T = complement ?? (T(1) - x)
 		let swapped = try regularizedIncompleteBeta(x: swappedX, complement: complement == nil ? nil : x,
-													a: b, b: a, iterationLimit: iterationLimit)
+													a: b, b: a, iterationLimit: iterationLimit, logBetaOfShapes: logBetaOfShapes)
 		return T(1) - swapped
 	}
 
@@ -135,7 +147,8 @@ func regularizedIncompleteBeta<T: Real>(x: T, complement: T?, a: T, b: T, iterat
 		let logGap: T = rightLog / b
 		prefactor = T.exp(density + logX + logGap)
 	} else {
-		let logPrefactor: T = leftLog + rightLog - logBeta(a, b)
+		let logNormalization: T = logBetaOfShapes ?? logBeta(a, b)
+		let logPrefactor: T = leftLog + rightLog - logNormalization
 		prefactor = T.exp(logPrefactor)
 	}
 
