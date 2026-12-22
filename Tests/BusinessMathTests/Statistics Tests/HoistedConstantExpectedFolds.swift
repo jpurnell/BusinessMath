@@ -5,6 +5,10 @@
 /// where they were wrong in the last digit, so every decimal inverse that calls them moves). They were taken from the fast-path
 /// code WITHOUT option H (`agent/fast-path`, `4850df6e`), and the merged tree (fast path plus H) reproduces all 18 folds exactly, so
 /// H remains bit-identical to what it replaced. The twelve `double.*` folds are unchanged from the original recording.
+///
+/// Since 2026-12-22 the inputs are read from `Fixtures/hoistedConstantDraws.json` (the same Darwin draws, as bit patterns), and all
+/// 18 folds were reproduced from it on macOS unchanged. The six `decimal.*` folds also hold on Linux (Starscream, glibc, Swift 6.4.3)
+/// with those inputs; the twelve `double.*` folds are Darwin's and are checked only there.
 enum HoistedConstantExpectedFolds {
 	static let table: [String: String] = [
 		"decimal.large.invBeta": "fea4493f53978f99:80",
