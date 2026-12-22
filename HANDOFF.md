@@ -2,6 +2,10 @@
 
 The previous handoff (2026-12-08 morning, the decimal-readiness merge and branch cleanup) is in git history at `43a85907`.
 
+## Edge audits (2026-12-21, branch `agent/edge-audits`, based on `fix/conformance-batch-4`)
+
+**Done:** (1) Uniform and Triangular quantiles stay in the support at any width (seeded grid in `BoundedSupportPropertyTests`; red 5,679 / 1,983 before). (2) `quantileResult` underflow for `F`, `Pearson5`, `Dagum` with 78 mpmath fixture cases; the fixture also found a `Dagum` defect (overflowing base, representable root). (3) Nelson-Siegel calibration is generic; `RealDecimal128` recovers generating parameters to 4.0e-34, `Double` to 1.1e-16. **Open:** `DistributionBurr12.unsaturatedQuantile` has the mirror of the Dagum base overflow (`expm1` overflows for a small `d`, large `c`) and was not measured; the L-BFGS stage is still Double-only (its decimal run was more than ten minutes for one fit).
+
 ## Sixth set: Student t, F and four large-shape families (2026-12-21, branch `agent/t-f-accuracy`)
 
 **Done:** the three items that were open below. Two-word arithmetic (`doubleWordArithmetic.swift`, `regularizedIncompleteBetaTwoWord.swift`) for the incomplete beta's continued fraction and argument above a shape of 15 (`Double`) or about 320 (decimal); decimal F density from `a - 1` of 3; `nonCentralFCDF`, `Pert`, `DistributionBetaGeneralised`, `Kumaraswamy` take their position in words. Figures in `DECIMAL_READINESS.md`, "Fixes of 2026-12-21". **Open:** `BetaSubjective` shape rounding (6e-13), generalised beta and Pearson VI callers pass a rounded argument, Student t decimal cdf at df 1000 to 2400 (1.7e-30, `lnGamma` prefactor at `b` = 1/2), `DoubleSamplingPinTests` and the full suite were run by the orchestrator, not necessarily here.
