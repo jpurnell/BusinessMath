@@ -1,0 +1,264 @@
+//
+//  ZivDifferential.swift
+//  DecimalSweep
+//
+//  Created by Justin Purnell on 2026-12-21.
+//
+
+import BusinessMathDecimal
+import DecimalCore
+
+/// `decimal-sweep ziv <function> <seed> <count> [widen-bits]`: the fast path of one function beside its
+/// reference, argument by argument.
+///
+/// For each argument the command prints one tab-separated line:
+///
+/// ```
+/// function  argument  estimate  fast  units  reference  previous
+/// ```
+///
+/// - `estimate`: the raw 192-bit value and its proved bound (`DecimalFastPath.Estimate.text`), or `-`
+///   where the fast path does not apply (outside its range, or an exact case handled before it);
+/// - `fast`: the rounding the bound proved, or `-` if it proved none (the reference path answers);
+/// - `units`: the half-width of the undecided window, in units of `2^-64` of a last place;
+/// - `reference`: the value from `Wide`, 100 digits, rounded once;
+/// - `previous`: what the public function returned before the fast paths existed.
+///
+/// Then one line per region, starting with `# region`, counts its arguments, the ones with an estimate,
+/// the ones the bound decided, the estimated ones whose result the rounding test does not handle
+/// (`range`: a subnormal or overflowing result, or one outside the table of powers of ten) and the ones
+/// the bound left undecided, which is the fallback a caller pays for.
+///
+/// A last line, starting with `#`, counts the arguments, the ones with an estimate, the ones the bound
+/// decided, the decided ones that differ from the reference (there must be none), the arguments whose
+/// public result differs from `previous`, and the mean probability that a result is undecided, taken
+/// from the window widths.
+///
+/// The arguments are a fixed list of structured points, then draws from the function's regions: the
+/// regions of the accuracy sweep (``SweepCases``), which cover the whole domain, and dense regions over
+/// the range the fast path serves. Every draw is from ``SweepDraws``; the stream is labelled
+/// `ziv-<function>`. `Scripts/reference-fixtures/check_fast_path.py` reads the output and checks every
+/// line against mpmath.
+///
+/// `widen-bits` weakens every bound by that many bits, which makes the undecided window wide enough to
+/// see: the decided results must still equal the reference, and the undecided share must follow the
+/// window.
+@available(anyAppleOS 26.0, *)
+enum ZivDifferential {
+
+	/// Points every run includes: the exact cases, the ends of each range, and the arguments where the
+	/// method changes.
+	static func structuredPoints(for function: DecimalFastPath.Function) -> [String] {
+		switch function {
+		case .exp:
+			return [
+				"0", "1", "-1", "1e-40", "-1e-40", "9.9e-41", "-9.9e-41", "5e-34", "-5e-35", "1e-33", "-1e-34",
+				"1.5e-33", "5.000000000000000000000000000000001e-34", "1e-6000", "-1e-6000", "0.5", "-0.5",
+				"0.6931471805599453094172321214581766", "2.302585092994045684017991454684364",
+				"1.151292546497022842008995727342182", "-1.151292546497022842008995727342182",
+				"127.9999999999999999999999999999999", "128", "-128", "709.78", "-745.13", "14149.38", "14149.39",
+				"14150", "14150.1", "-14221", "-14221.7", "-14222", "-14222.1", "16383", "16384", "1e10", "-1e10",
+				"1e-39", "3e-40", "0.1", "0.01", "0.001", "10", "100", "1000", "10000", "-10", "-100", "-1000"
+			]
+		case .log:
+			return [
+				"1", "10", "100", "1e-6176", "9.999999999999999999999999999999999e6144", "1e6144", "1e-6143",
+				"1.000000000000000000000000000000001", "0.9999999999999999999999999999999999", "2", "0.5",
+				"2.718281828459045235360287471352662", "3.162277660168379331998893544432719",
+				"3.162277660168379331998893544432720", "0.3162277660168379331998893544432719",
+				"0.3162277660168379331998893544432720", "1.00390625", "0.99609375", "1.003906250000000000000000000000001",
+				"0.9960937499999999999999999999999999", "1.0039", "0.9961", "1.5", "0.75", "1.999999999999999999999999999999999",
+				"1.25", "3", "7", "0.1", "0.001", "1e30", "1e-30", "123456789", "0.000123456789", "1.1", "0.9"
+			]
+		case .logGamma:
+			return [
+				"1", "2", "0.5", "3", "4", "10", "48", "49", "50", "47.99999999999999999999999999999999",
+				"48.00000000000000000000000000000001", "1e-30", "1e-100", "1e-116", "1e-150", "1e-200", "1e28", "7.9e28",
+				"7.922816251426433759354395033599999e28", "7.922816251426433759354395033600001e28", "1e30", "1e6000",
+				"1.000000000000000000000000000000001", "0.9999999999999999999999999999999999",
+				"2.000000000000000000000000000000001", "1.999999999999999999999999999999999",
+				"1.461632144968362341262659542325721", "1.0000000001", "2.0000000001", "1.00001", "1.99999", "100", "1000",
+				"171.5", "1e6", "123456.789", "0.001", "0.999", "-0.5", "-2.5", "0", "1.5", "2.5", "47.5", "48.5", "1e-6143"
+			]
+		case .erf:
+			return [
+				"0", "1", "-1", "0.5", "-0.5", "1e-6000", "-1e-6000", "1e-100", "1e-116", "1e-118", "1e-140", "1e-30",
+				"6", "-6", "5.999999999999999999999999999999999", "-5.999999999999999999999999999999999", "5.9", "4",
+				"3", "2", "0.1", "0.01", "9", "8.73", "1e-10", "0.4769362762044698733814183536431305", "2.5", "5.5"
+			]
+		case .erfc:
+			return [
+				"0", "1", "-1", "0.5", "-0.5", "1e-40", "-1e-40", "1e-33", "-1e-34", "6", "-6",
+				"5.999999999999999999999999999999999", "-5.999999999999999999999999999999999", "5.9", "5", "4", "3", "2",
+				"0.1", "0.4769362762044698733814183536431305", "10", "30", "119.2", "120", "-10", "2.5", "5.5", "1e-10"
+			]
+		}
+	}
+
+	/// The regions drawn from: the accuracy sweep's, then dense ones over the fast path's range.
+	static func strata(for function: DecimalFastPath.Function) -> [SweepStratum] {
+		let whole: [SweepStratum] = SweepCases.strata(for: function.rawValue)
+		let dense: [SweepStratum]
+		switch function {
+		case .exp:
+			dense = [
+				SweepStratum(label: "-14222 <= x < 14150, the whole finite range") { [$0.uniform("-14222", "14150")] },
+				SweepStratum(label: "|x| < 50") { [$0.uniform("0", "50", sign: .either)] },
+				SweepStratum(label: "|x| < 1, down to 1e-39") { [$0.scientific(-39, -1, sign: .either)] },
+				SweepStratum(label: "either side of 128, where the bound changes") { [$0.uniform("120", "136", sign: .either)] },
+				SweepStratum(label: "|x| near 1e-33, where 1 + x is a tie") { [$0.scientific(-36, -32, sign: .either, significantDigits: nil)] }
+			]
+		case .log:
+			dense = [
+				SweepStratum(label: "0.5 <= x < 2") { [$0.uniform("0.5", "2")] },
+				SweepStratum(label: "beside 1, 1e-33 to 9e-2") { [$0.beside("1", kLow: 2, kHigh: 33)] },
+				SweepStratum(label: "either side of 1 + 2^-8") { [$0.near("1.00390625", sign: .positive)] },
+				SweepStratum(label: "either side of 1 - 2^-8") { [$0.near("0.99609375", sign: .positive)] },
+				SweepStratum(label: "0.99 <= x < 1.01") { [$0.uniform("0.99", "1.01")] },
+				SweepStratum(label: "whole numbers to 1e6") { [String($0.integer(in: 2...1_000_000))] }
+			]
+		case .logGamma:
+			dense = [
+				SweepStratum(label: "0 <= x < 48, the shifted range") { [$0.uniform("0", "48")] },
+				SweepStratum(label: "either side of 48") { [$0.uniform("47.9", "48.1")] },
+				SweepStratum(label: "48 <= x < 1e5") { [$0.uniform("48", "100000")] },
+				SweepStratum(label: "1e-30 <= x < 1e29") { [$0.scientific(-30, 28, sign: .positive)] },
+				SweepStratum(label: "whole numbers to 1e6") { [String($0.integer(in: 3...1_000_000))] },
+				SweepStratum(label: "0.9 <= x < 2.1") { [$0.uniform("0.9", "2.1")] },
+				SweepStratum(label: "1e-150 <= x < 1e-30") { [$0.scientific(-150, -31, sign: .positive)] }
+			]
+		case .erf:
+			dense = [
+				SweepStratum(label: "|x| < 6") { [$0.uniform("0", "6", sign: .either)] },
+				SweepStratum(label: "|x| < 1") { [$0.uniform("0", "1", sign: .either)] },
+				SweepStratum(label: "1e-100 <= |x| < 1") { [$0.scientific(-100, -1, sign: .either)] },
+				SweepStratum(label: "short decimals") { [$0.scientific(-3, 0, sign: .either, significantDigits: nil)] }
+			]
+		case .erfc:
+			dense = [
+				SweepStratum(label: "-6 <= x < 6") { [$0.uniform("-6", "6")] },
+				SweepStratum(label: "0 <= x < 3") { [$0.uniform("0", "3")] },
+				SweepStratum(label: "3 <= x < 6, where the difference cancels") { [$0.uniform("3", "6")] },
+				SweepStratum(label: "short decimals") { [$0.scientific(-3, 0, sign: .either, significantDigits: nil)] }
+			]
+		}
+		return whole + dense
+	}
+
+	/// One argument and the region it came from: 0 for the structured points, then 1 and up in the
+	/// order of ``strata(for:)``.
+	struct Argument {
+		/// The numeral.
+		let text: String
+		/// The region's index.
+		let region: Int
+	}
+
+	/// The arguments of a run: the structured points, then `count` draws, region by region in turn.
+	static func arguments(for function: DecimalFastPath.Function, seed: UInt64, count: Int) -> [Argument] {
+		var draws = SweepDraws(seed: seed, label: "ziv-" + function.rawValue)
+		var all: [Argument] = structuredPoints(for: function).map { Argument(text: draws.canonical($0), region: 0) }
+		let regions: [SweepStratum] = strata(for: function)
+		guard !regions.isEmpty else { return all }
+		for index in 0..<max(count, 0) {
+			let region: Int = index % regions.count
+			let drawn: [String] = regions[region].draw(&draws)
+			if let first = drawn.first { all.append(Argument(text: first, region: region + 1)) }
+		}
+		return all
+	}
+
+	/// What a region's arguments came to.
+	struct Tally {
+		/// Arguments drawn.
+		var arguments: Int = 0
+		/// Arguments the fast path estimated.
+		var estimated: Int = 0
+		/// Estimates whose rounding the bound proved.
+		var decided: Int = 0
+		/// Estimates whose result the rounding test does not handle.
+		var outOfRange: Int = 0
+		/// Estimates the bound left undecided.
+		var undecided: Int = 0
+	}
+
+	/// What the public function returns for `x`, by name.
+	static func publicValue(_ function: DecimalFastPath.Function, _ x: RealDecimal128) -> RealDecimal128 {
+		switch function {
+		case .exp: return RealDecimal128.exp(x)
+		case .log: return RealDecimal128.log(x)
+		case .logGamma: return RealDecimal128.logGamma(x)
+		case .erf: return RealDecimal128.erf(x)
+		case .erfc: return RealDecimal128.erfc(x)
+		}
+	}
+
+	/// Whether two results are the same value, with every NaN equal to every other.
+	static func same(_ a: Decimal128, _ b: Decimal128) -> Bool {
+		if a.isNaN || b.isNaN { return a.isNaN && b.isNaN }
+		return a == b
+	}
+
+	/// Runs the command; returns the process exit code (1 if a decided result differs from the reference).
+	static func run(_ arguments: [String], output: (String) -> Void) -> Int32 {
+		let widenGiven: Bool = arguments.count == 4
+		guard arguments.count == 3 || widenGiven, let function = DecimalFastPath.Function(rawValue: arguments[0]),
+			let seed = UInt64(arguments[1]), let count = Int(arguments[2]), count >= 0 else { return 2 }
+		let widen: Int = widenGiven ? (Int(arguments[3]) ?? -1) : 0
+		guard widen >= 0 else { return 2 }
+
+		var total: Int = 0
+		var estimated: Int = 0
+		var decided: Int = 0
+		var mismatched: Int = 0
+		var changed: Int = 0
+		var windowSum: Double = 0
+		let unitScale: Double = 0x1p-63
+		let labels: [String] = ["structured points"] + strata(for: function).map(\.label)
+		var tallies: [Tally] = [Tally](repeating: Tally(), count: labels.count)
+		for argument in self.arguments(for: function, seed: seed, count: count) {
+			let text: String = argument.text
+			guard let x = RealDecimal128(text), argument.region < tallies.count else { return 2 }
+			total += 1
+			tallies[argument.region].arguments += 1
+			let reference: Decimal128 = DecimalFastPath.reference(function, x.raw)
+			let previous: Decimal128 = DecimalFastPath.previous(function, x.raw)
+			let current: RealDecimal128 = publicValue(function, x)
+			if !same(current.raw, previous) { changed += 1 }
+			var estimateText: String = "-"
+			var fastText: String = "-"
+			var units: UInt64 = 0
+			if let estimate = DecimalFastPath.estimate(function, x.raw) {
+				estimated += 1
+				tallies[argument.region].estimated += 1
+				estimateText = estimate.text
+				let rounded = DecimalFastPath.rounded(estimate, widenedBy: widen)
+				units = rounded.units
+				windowSum += Double(units) * unitScale
+				if let fast = rounded.value {
+					decided += 1
+					tallies[argument.region].decided += 1
+					fastText = RealDecimal128(raw: fast).description
+					if !same(fast, reference) { mismatched += 1 }
+				} else if units == 0 {
+					tallies[argument.region].outOfRange += 1
+				} else {
+					tallies[argument.region].undecided += 1
+				}
+			}
+			let fields: [String] = [
+				function.rawValue, text, estimateText, fastText, String(units),
+				RealDecimal128(raw: reference).description, RealDecimal128(raw: previous).description
+			]
+			output(fields.joined(separator: "\t"))
+		}
+		for (label, tally) in zip(labels, tallies) {
+			output("# region \(label): arguments \(tally.arguments) estimated \(tally.estimated) decided \(tally.decided) "
+				+ "range \(tally.outOfRange) undecided \(tally.undecided)")
+		}
+		let meanWindow: Double = estimated > 0 ? windowSum / Double(estimated) : 0
+		output("# \(function.rawValue) arguments \(total) estimated \(estimated) decided \(decided) mismatched \(mismatched) "
+			+ "changed \(changed) undecided-probability \(meanWindow)")
+		return mismatched == 0 ? 0 : 1
+	}
+}

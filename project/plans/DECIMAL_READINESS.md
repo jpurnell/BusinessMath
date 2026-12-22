@@ -160,8 +160,8 @@ cannot be rerun; where its figures differ from these, these are the ones to trus
 
 | Functions | Largest error |
 |---|---|
-| `exp`, `exp10`, `sinh`, `cosh` | 0.500001, 0.500023, 0.499973, 0.499977 |
-| `log`, `log(onePlus:)`, `log2` | 0.63, 0.84, 0.74 |
+| `exp`, `exp10`, `sinh`, `cosh` | 0.500001, 0.500023, 0.499973, 0.499977 (`exp` 0.499999 from 2026-12-21: correctly rounded, see "The fast paths") |
+| `log`, `log(onePlus:)`, `log2` | 0.63, 0.84, 0.74 (`log` 0.49996 from 2026-12-21: correctly rounded, see "The fast paths") |
 | `log10` | 0.999 |
 | whole-number `pow`, `pow`, `root`, `tanh` | 1.33, 1.51, 1.52, 1.51 |
 | `acosh`, `atanh`, `asinh` | 3.04, 3.49, 4.54 |
@@ -1699,3 +1699,210 @@ Family sweep (seed 20261212, the six families; digits before to after): decimal 
 **Not fixed, measured.** The `Double` deep tails stay at `|ln I| eps` (the `exp` of a sum of order 30 to 55; 1e-14 at eight deviations). `BetaSubjective` 6e-13 (`Double`) and 3e-31 (decimal) is the rounding of its own shapes. The generalised beta and Pearson VI cdfs take an argument their callers already rounded (2e-13). Student t cdf at 320 to 1200 half-shape in decimal is 1.7e-30: the prefactor's `lnGamma` sum at `b` = 1/2 has no density form. Decimal F pdf is 31.7 to 32.5 digits at four deviations, not 33: the same `exp`-of-a-sum floor.
 
 - **Discrete range cases, resolved 2026-12-21 (same design, `agent/discrete-quantile`).** The count quantile is the smallest `k` with `cdf(k) >= p`. Where that `k` is beyond `Int.max`, or does not exist (`p = 1` over an unbounded support), no representable count qualifies: `DiscreteDistribution.quantileResult(_:)` answers `.overflow`, and `quantile` (unchanged signature) returns `Int.max` as the documented saturation. Negative binomial, logarithmic, geometric and Poisson override; the bounded families keep the default. Fixture `discreteQuantileRange.json` (71 cases, mpmath at 60 digits). In `Double` a count in `[2^53, Int.max]` is `.overflow` too (the type cannot count there); `RealDecimal128` returns it.
+
+## The fast paths: `exp`, `log`, `logGamma`, `erf`, `erfc` from a 192-bit computation, correctly rounded (2026-12-21, branch `agent/fast-path`)
+
+Phase 2 of `project/plans/proposals/PROPOSAL_decimal_speed.md`, for five functions. **Owner's decision (2026-12-21): a fast
+result must be the correctly rounded 34-digit value, not a copy of today's digits**, so `exp` and `log`, which were
+38-digit fixed point within one unit, change their last digit wherever the old one was not the nearest value. Every such
+change found is recorded (below, and `project/plans/decimal_fast_path_changes.tsv`).
+
+**What was built.** `Float192` (`Sources/BusinessMathDecimal/Float192.swift`): three 64-bit words and a binary exponent, 57.8
+digits, on the stack. Every operation returns its exact result rounded toward zero, so each loses less than `u = 2^-191` of
+the result; `Float192Tests` checks that against `Natural`, exactly, not to a tolerance. `Fixed191` is a fixed-point
+accumulator for the two power series. `Float192Functions.swift` holds `exp`, `ln`, Stirling's series and the series for
+`erf`, **each with its error bound derived in its doc comment**: argument reduction, table constants, series truncation and
+every rounding counted. `ZivRounding` converts a value and its bound to `Decimal128` only if every number within the bound
+rounds to the same 34 digits, and says `nil` otherwise; then the function is computed in `Wide`, 100 digits, as before. A
+wrong result needs a wrong bound; a loose bound only costs speed. `DecimalFastPath` puts the five behind the existing
+public functions. No public signature changed.
+
+**The declared bounds** (what the rounding test uses; the derived figure rounded up to a power of two):
+
+| Function | Range of the fast path | Declared bound | Derived |
+|---|---|---|---|
+| `exp` | `1e-40 <= |x| < 128` | relative `2^-181` | `620.3u = 2^-181.7` |
+| `exp` | `128 <= |x| < 16384` (the type's whole range) | relative `2^-175` | `57519.5u = 2^-175.2` |
+| `log` | `|x - 1| <= 2^-8` (series on `x - 1`, exact in decimal) | relative `2^-188` | `4.6u = 2^-188.8` |
+| `log` | other `x` in `(1/sqrt 10, sqrt 10]` | absolute `2^-187` | `10.01u = 2^-187.7` |
+| `log` | every other positive `x` | absolute `2^-175` (result at least 1.15 in size) | `36281u = 2^-175.9` |
+| `logGamma` | `48 <= x < 2^96` | relative `2^-186` | `19.1u = 2^-186.7` |
+| `logGamma` | `2^-400 <= x < 48` (shifted up to 49) | absolute `2^-178` | `4204u = 2^-179.0` |
+| `erf` | `0 < |x| < 6` | relative `2^-179` | `3204u = 2^-179.4` |
+| `erfc` | `0 < |x| < 6` (as `1 - erf`) | absolute `2^-178` | `2^-179 + 2u` |
+
+Outside those ranges, at a result that is subnormal, overflows, or lies outside `1e-117` to `1e150` (the table of powers of
+ten), and at the exact cases (`exp(0)`, `log(1)`, `logGamma(1)`, `logGamma(2)`), the fast path declines and the existing
+code answers. **Not on a fast path, and unchanged:** `logGamma` of a negative argument (the reflection), `erf` and `erfc` from
+6 up (the continued fraction), `gamma`, and every other function of the 28.
+
+**An absolute bound is what handles cancellation.** `logGamma` near 1 and 2 and `erfc` toward 6 are differences that cancel.
+Their bounds are absolute, the window of undecided results widens by itself as the result shrinks, and those arguments go
+to `Wide`: no region list to get wrong.
+
+### Evidence that the bounds are true, and the results correctly rounded
+
+`Scripts/reference-fixtures/check_fast_path.py` (mpmath 1.4.1 at 120 digits; `decimal-sweep ziv <function> 20261221 200000`
+supplies the arguments: a fixed list of structured points, then 200,000 draws per function from SwiftDeterminism over the
+accuracy sweep's regions, which cover the whole domain, and dense regions over the fast path's range). For every argument
+it compares the raw 192-bit estimate with the exact value, as a fraction of the bound the estimate claims; every result the
+fast path decided; and every result of the public function.
+
+| Function | Arguments | Estimated | Decided | Out of range | Undecided | Predicted | Bound | Fast wrong | Public wrong | Previous wrong |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `exp` | 200,050 | 200,042 | 194,847 | 4,930 | 265 (0.14%) | 1.7e-19 | 0.229 | 0 | 0 of 195,117 | 126 |
+| `log` | 200,036 | 200,006 | 199,759 | 0 | 247 (0.12%) | 1.1e-19 | 0.348 | 0 | 0 of 200,006 | 1,993 |
+| `logGamma` | 200,046 | 124,244 | 118,121 | 0 | 6,123 (4.9%) | 4.9% | 0.216 | 0 | 0 of 146,691 | 0 |
+| `erf` | 200,028 | 133,992 | 133,990 | 2 | 0 | 1.1e-19 | 0.057 | 0 | 0 of 199,888 | 0 |
+| `erfc` | 200,028 | 107,322 | 107,312 | 0 | 10 (0.009%) | 0.0095% | 0.027 | 0 | 0 of 189,165 | 0 |
+
+"Estimated" is less than "arguments" where the sweep's regions leave the fast path's range (negative `logGamma`, `erf` and
+`erfc` from 6 up, tiny arguments): those are the existing code, and are in "public wrong" too. "Out of range" is an
+estimate whose result is subnormal or overflows. "Undecided" is the fallback: see the regions below for where it comes
+from. "Predicted" is the mean, over the estimated arguments, of the share of a last place the undecided window covers.
+
+- **bound** is the largest observed error as a fraction of the claimed bound. Every one is below 1: over a million
+  arguments no estimate was outside its bound. The claims are 1.5 to 5.2 bits above the worst error seen, so they are
+  not idle either. **The check can fail:** `--tighten 3` (judging each estimate against a bound 8 times tighter) reports
+  `BOUND FALSE` and exits 1 for `exp` (largest ratio 1.83), `log` (2.64) and `logGamma` (1.60) on 20,000
+  draws; `erf` and `erfc` reach 0.43 and 0.20 of the tightened bound, because their claims carry four and five bits of slack.
+- **fast wrong: 0 of 754,029 decided results.** Each is the correctly rounded value by mpmath, and each equals
+  the `Wide` result (0 differences).
+- **public wrong: 0.** Including the arguments the fast path left to `Wide`.
+- **previous wrong** is the count of last digits that changed: the old `exp` and `log` were not the nearest value there.
+
+**Fallback rate, measured.** The share of in-range estimates the bound did not decide, by region
+(`check_fast_path.py --regions`, the executable's own counts):
+
+| Function | Region with undecided results | Undecided there | Every other region |
+|---|---|---:|---:|
+| `exp` | `|x|` from 1e-36 to 1e-32 with 1 to 6 digits, where `1 + x` is a 34-digit number or a tie | 261 of 18,181 | 0 undecided, 176,897 decided |
+| `log` | `1 +- d e-k`, k from 2 to 33 | 247 of 14,286 | 0 undecided, 185,685 decided |
+| `logGamma` | `1 +- d e-k` and `2 +- d e-k`, k from 2 to 33 | 3,014 and 3,105 of 6,897 each | 0 undecided, 110,415 decided |
+| `erf` | none | | 0 undecided, 133,971 decided |
+| `erfc` | 5.9 to 6.1 (9 of 8,318) and 3 to 6 (1 of 16,666) | 10 | 0 undecided, 82,318 decided |
+
+(The structured points add 4 undecided for `exp` and 4 for `logGamma`: the ties and the neighbours of 1 and 2 planted there.)
+
+On arguments drawn without design (every uniform and log-uniform region) the fallback rate is **0 in 689,286**,
+consistent with the predicted `1.1e-19` to `1.7e-19` for `exp`, `log` and `erf` (the mean of the window widths; the
+proposal estimated `3.5e-20`, and the difference is the slack bits in the rounding test's own analysis, which is counted
+rather than assumed). Every fallback observed is on a region built to produce one: `exp` at `|x|` near `1e-33` with a few
+digits, where `1 + x` is a 34-digit number or a tie to within `x^2/2`; `log` at `1 +- d e-k`, likewise; `logGamma` within
+about `1e-18` of 1 or 2, where its bound is absolute and the result is tiny; `erfc` approaching 6, where `1 - erf` has
+cancelled 17 digits (10 of 107,322, against 9.5e-5 predicted from the windows). Those are answered by
+`Wide`, correctly (public wrong 0).
+
+**The undecided branch itself** is exercised by weakening every bound by 60 bits (`check_fast_path.py --widen 60 --count
+20000`). The share left undecided then follows the window, function by function, and nothing decided is wrong:
+
+| Function | Decided | Undecided, measured | Predicted from the window | Fast wrong |
+|---|---:|---:|---:|---:|
+| `exp` | 17,043 | 13.8% | 13.0% | 0 |
+| `log` | 19,637 | 1.97% | 1.71% | 0 |
+| `logGamma` | 10,279 | 17.6% | 17.8% | 0 |
+| `erf` | 13,112 | 2.45% | 2.46% | 0 |
+| `erfc` | 5,531 | 48.2% | 47.2% | 0 |
+
+That agreement is what licenses reading the unweakened prediction (about `1e-19`) as the fallback rate on arguments drawn
+without design, which no sweep of this size can observe. `DecimalFastPathTests.weakenedBounds` does the same on the
+committed fixture.
+
+**The reference had to be repaired for `log`.** `Wide.ln` is accurate to `1e-100` absolute, which is `1e-67` of a result
+near `1e-33`. At `x = 1 - 1e-33` the exact value is `-(1e-33 + 5e-67 + 3.3e-100)`: a tie but for the third term, `3e-67` of
+the result. `Wide.ln` rounded it the wrong way. The reference for `log` within `1e-3` of one is now the Taylor series of
+`log(1 + d)` in `Wide`, which keeps its relative accuracy (`DecimalMath.logOnePlusSeries`). Found by this check; the old
+fixed-point `log` was wrong there too.
+
+**Committed tests** (Swift Testing, `Tests/BusinessMathTests/Support/`): `Float192Tests` (the contract of each operation,
+against `Natural`: 64 carry patterns squared and tens of thousands of seeded pairs per operation, cancellation at every
+alignment), `ZivRoundingTests` (the window's width to the unit, ties, the ends of a decade, the exponent range, all by
+hand), `DecimalFastPathTests` (`Fixtures/decimalFastPath.json`: 5,757 cases from mpmath, the structured points and the first
+1,200 draws per function of the sweep above; every fast result and every public result must equal mpmath's).
+**Red first:** with `exp` and `log` on their old paths the fixture test fails at 20 arguments (3 of `exp`, 17 of `log`) and at
+`exp(5e-34)` and `log(1 - 1e-33)` (`swift test --filter DecimalFastPathTests`, 3 issues); with the fast paths it passes.
+
+### Speed
+
+`decimal-sweep ziv-bench` (release build; 64 arguments per row from seed 20261221; each of `before`, `Wide` and `now` timed
+in the same process, 31 repetitions of about 10 ms, minimum reported). `before` is what the public function did before:
+`Fixed38` for `exp` and `log`, `Wide` for the others.
+
+**The machine was not quiet** (load average 100 to 220 on 10 cores throughout, other sessions building). Minima survive
+that far better than medians; the `before` minima here match the quiet-machine figures committed on 2026-12-09 (`exp`
+1,970 ns, `log` 2,268, `logGamma` 264,934, `erf` 166,137, `erfc` 175,116), which is the evidence that they are usable.
+Three runs:
+
+| Row | Before, ns | `Wide`, ns | Now, ns | Speed-up |
+|---|---:|---:|---:|---:|
+| `exp`, `|x| < 20` | 2,080 to 2,085 | 41,200 to 41,800 | 342 to 343 | 6.1x |
+| `exp`, `100 <= x < 1000` | 2,040 to 2,044 | 40,700 to 40,900 | 340 | 6.0x |
+| `log`, `0.01 <= x < 100` | 2,498 to 2,509 | 94,800 to 95,300 | 333 to 334 | 7.5x |
+| `log`, `0.999 <= x < 1.001` | 764 to 766 | 38,500 to 38,600 | 287 | 2.7x |
+| `logGamma`, `1 <= x < 48` | 263,300 to 264,900 | the same | 1,824 to 1,843 | 143x to 145x |
+| `logGamma`, `48 <= x < 1000` | 142,700 to 143,300 | the same | 1,103 to 1,110 | 129x |
+| `erf`, `0.1 <= x < 3` | 154,900 to 155,900 | the same | 3,464 to 3,501 | 44.5x to 44.8x |
+| `erf`, `3 <= x < 6` | 294,600 to 297,100 | the same | 8,205 to 8,240 | 36x |
+| `erfc`, `0.1 <= x < 3` | 164,100 to 164,800 | the same | 3,731 to 3,744 | 44x |
+| `erfc`, `3 <= x < 6` | 299,300 to 299,700 | the same | 8,362 to 8,377 | 36x |
+
+The range in each cell is the three runs' minima. The medians of the same runs moved by up to 10x with the load and are
+not quoted. All 64 arguments of every row were decided by the fast path.
+
+Against the proposal's estimates: `exp` 0.25 to 0.4 us and 5x to 8x predicted, 0.34 us and 6.1x measured; `log`
+0.3 to 0.5 us and 6x to 8x predicted, 0.33 us and 7.5x measured (2.7x within 0.001 of one, where the fixed-point `log` was
+already 0.77 us); `erf` and `erfc` 3 to 5 us and 35x to 55x predicted, 3.5 to 8.4 us and 36x to 45x measured; `logGamma` 2.5
+to 4 us and 60x to 100x predicted, 1.1 to 1.8 us and 129x to 145x measured. The first version of `exp`, with its series in
+`Float192`, took 1.6 us, no faster than `Fixed38`: a floating add cost more than a multiply. Summing the two power series
+in fixed point (`Fixed191`) and forming the multiply's nine word products independently, summed by column, brought it to
+0.34 us.
+
+**The family sweep's Swift CPU** (`/usr/bin/time -p decimal-sweep family <Name> 20261212 100`, user seconds, before and
+after in the same loaded minutes; the proposal measured 173, 143.5, 27 and 12.2 before):
+
+| Family | Before, s | After, s | |
+|---|---:|---:|---|
+| Poisson | 182.5 | 2.5 | 73x: it was 97% `logGamma` |
+| HyperGeometric | 236.4 | 2.0 | 120x |
+| InverseGaussian | 30.1 | 17.5 | 1.7x: its `erfc` arguments from 6 up are still `Wide` |
+| Beta | 19.7 | 8.3 | 2.4x: the inverse still recomputes `logBeta` every iteration (option H, not done) |
+
+### Accuracy sweeps, before and after (`compare_sweep_outputs.py BEFORE AFTER`)
+
+- **Functions** (`sweep_decimal_functions.py`, seed 20261209, 10,000 arguments each): 26 rows byte-identical. `exp`: worst
+  0.500001 to 0.499999 ulp, arguments above half a unit 1 to 0. `log`: worst 0.62848 to 0.49996, above half a unit 128 to 0.
+- **Solvers** (`sweep_decimal_solvers.py`): no row moved by more than 0.04 digit (`incompleteGamma` lower tail 30.91 to 30.95,
+  `inverseGamma` upper tail 32.78 to 32.74; the others identical to two decimals), which is the last digit of `exp` and
+  `log` passing through.
+- **Families** (`sweep_decimal_families.py`, 56 families, decimal): 0 rows lost more than 0.5 digit, and
+  the failure counts and the 81 anomalies are the same before and after. Of 163 rows, 7 moved in the second decimal:
+  Kumaraswamy quantile 31.51 to 31.25 (the largest loss), HypSecant quantile 31.77 to 31.88, BetaGeneralised cdf 30.13 to
+  30.07, Pearson5 pdf 29.97 to 30.02, Pert cdf 30.54 to 30.59, Poisson cdf 28.34 to 28.31, Erlang pdf 29.86 to 29.87. Each is a
+  formula that composes `exp` or `log` with other roundings, so a last digit that is now right moves the worst case of the
+  composition either way; none is a row of a function this branch computes.
+- The `Double` sweeps were not rerun: no `Double` code changed.
+- **Existing tests whose pinned figure moved** (full suite, 10,231 tests): two. `RealDecimal128FunctionTests`' ceilings for
+  `exp` and `log` went from 1 unit to 0 (its fixture, `decimalFunctions.json`, is unchanged: the values were mpmath's all
+  along, and a companion test requires each ceiling to be reached). `SubnormalArgumentTests`' measured ceiling for the decimal
+  `Gamma pdf` went from 7.3e-31 to 7.9e-31 (measured 7.84e-31 at shape 2.5, scale 0.7, x = 4e-324, where the density is the
+  exponential of a sum near 1117 formed in 34-digit arithmetic). Nothing else in the suite noticed.
+
+**Functions whose last digit changed:** `exp` and `log` only, and only toward the correctly rounded value. On the
+200,000-draw sweep: `exp` 126 of 195,117 compared results, `log` 1,993 of 200,006; all of them are listed, with the old and the new value,
+in `project/plans/decimal_fast_path_changes.tsv`. `logGamma`, `erf` and `erfc`: 0 changes in 600,000 arguments, because the
+fast result and the `Wide` result are both the correctly rounded value. Callers of `RealDecimal128.exp` and `.log` (every
+generic function in BusinessMath that takes them) inherit those last-digit changes; the 26 other functions of the type do
+not call the public `exp` or `log` and are unchanged, as their byte-identical sweep rows show.
+
+### What is not done
+
+- **Option H** (hoisting the loop-invariant `logGamma` out of the inverse incomplete beta and gamma, the proposal's phase
+  1) is not in this branch.
+- `gamma`, `erfc` from 6 up, `logGamma` below zero, the trigonometric functions, `exp2`, `expMinusOne` and the other 14
+  `Fixed38` functions have no fast path.
+- **Linux was not run.** The decision path is whole-number arithmetic (a `Double` only picks which multiple of ln 2 or
+  ln 10 to subtract, and the analysis covers either neighbour), so the results should be identical on x86_64; that is a
+  claim until CI or `decimal-sweep ziv` on Linux says so.
+- The contract tests use tens of thousands of operand pairs, not the proposal's 10^7 (a debug build), and there is no
+  tracked-bound instantiation of the algorithms (`Float192Tracking`): the bounds are checked against mpmath instead.
+- A subnormal result always takes the reference path.
