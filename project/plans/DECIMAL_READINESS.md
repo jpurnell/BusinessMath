@@ -2076,3 +2076,26 @@ Supersedes the disposition above that kept `calibrate` and `calibrateWithDiagnos
 
 GitHub's Linux job (Swift 6.4.2, Ubuntu 24.04) passed the old code by the luck of its `lgamma`'s last bits; after the change no quantity of size `h ln h` is left in these paths, so a one-unit difference in a C library function moves the answer by a few `ε`, which is why macOS and Linux now agree to the bit on all 12 cases.
 
+
+#### Non-central chi-squared and t at large non-centralities (2026-12-22, branch `agent/noncentral-measure`)
+
+The non-central F's defect (above) was in both of the other mixtures, unmeasured because their `Double` ceilings were 1e-10 and 1e-9. Fixture `nonCentralChi2TLarge.json` (`generate_noncentral_chi2_t_large.py`): the 80 cases of `decimalDistributions.json` for these two functions, recomputed at their decimal and `Double` arguments and agreeing with its 40 digits, plus a grid (chi-squared at lambda 100 to 5,000, df 1 to 100, `x` from 10 sd below the mean to 5 above; t at delta 5 to 60, nu 3 to 300, `t` from 0.4 to 2.5 delta and its mirror image), 529 cases, mpmath's own incomplete gamma and beta at 120 digits checked at 80; five t cases also against the integral over the chi density. Rerunning the generator reproduces the file byte for byte (sha256 `4dc237cc…`).
+
+**Mechanism, traced:** a copy of each walk with hooks replaced one component at a time with mpmath's value (the mode weight; the window-end incomplete function; the first directly formed step term; `Phi(-delta)`), on every case over 100 units, both types. Before: the mode weight and the step term account for nearly all of it (substituting both leaves at most 60 units in chi-squared `Double`); the window-end value mattered in one decimal chi-squared case and the `nu` = 3 decimal t cases. The 1e6-degrees-of-freedom t case (2.1e6 units `Double`, 4.7e6 decimal) was the step term's `b ln y` with `y` rounded. Two numbers in the old text here disagree with the trace: "the incomplete gamma's prefactor limit ... `ln w_mode`" (the incomplete gamma at the window's top had no part in any chi-squared `Double` case), and "the beta's own prefactor limit" for the t at df 2,000 to 20,000 (it was the step term's `b ln y`; fixed, 46 units decimal and 139 `Double` now).
+
+Worst relative error, units in the last place in brackets (macOS / Linux; decimal identical on both platforms, before and after):
+
+| | lambda or delta band | `Double` before | `Double` after | decimal before | decimal after |
+|---|---|---|---|---|---|
+| chi-squared | lambda < 100 | 2.1e-13 / 2.1e-13 (1.6e3) | 2.5e-15 (19) | 9.2e-31 (7.0e3) | 1.45e-31 (1.4e3) |
+| | 100 to 500 | 3.2e-13 / 8.7e-13 (5.3e3) | 2.8e-15 (18) | 1.3e-30 (1.1e4) | 1.1e-32 (91) |
+| | 500 to 2,000 | 7.4e-13 (3.4e3) | 4.9e-15 (33) | 1.2e-30 (1.1e4) | 1.2e-32 (114) |
+| | 2,000 to 5,000 | 5.1e-12 / 2.4e-12 (4.3e4) | 7.2e-15 (36) | 1.3e-29 (2.1e4) | 9.5e-32 (515) |
+| | 5,000 and above | 7.7e-12 (6.6e4) | 4.6e-15 (27) | 1.4e-29 (1.6e4) | 1.9e-32 (25) |
+| t | abs delta < 5 | 8.0e-12 / 4.3e-12 (7.2e4) | 2.2e-14 (139) | 5.0e-30 (1.8e4) | 1.1e-32 (46) |
+| | 5 to 15 | 2.7e-10 / 6.6e-10 (5.0e6) | 2.7e-14 / 2.0e-14 (161) | 5.6e-28 (4.7e6) | 8.8e-32 (884) |
+| | 15 to 30 | 3.2e-13 / 1.7e-13 (2.4e3) | 2.6e-14 / 3.0e-14 (234) | 8.6e-31 (8.6e3) | 8.0e-31 (4.2e3) |
+| | 30 to 45 | 1.3e-12 / 5.7e-13 (5.8e3) | 4.2e-14 / 2.5e-14 (249) | 7.7e-31 (3.9e3) | 3.7e-31 (1.5e3) |
+| | 45 and above | 1.4e-12 / 2.1e-12 (1.8e4) | 6.8e-14 (402) | 4.4e-30 (2.1e4) | 2.8e-31 (2.5e3) |
+
+**Remaining, and why:** chi-squared `Double`, the recurrences' rounding (tens of units). t `Double`, mostly `x = t² / (t² + nu)` held in one word: mpmath's mixture at the rounded `x` agrees with the answer to 7 to 57 units on four of the six worst cases (291 of 298 units at `(24, 300, 60)`); `(42, 50, 60)` and `(-90, 300, -60)` keep 260 and 300 units not attributed. Decimal chi-squared: the central incomplete gamma at the window's top below its saddle-point threshold (1,447 units at `(1384.03…, 1157, 54.56…)`, removed by substituting that value alone), and the rounding of `x / 2` and `lambda / 2` for 34-digit arguments (441 of 515 units at `(2370.16…, 53, 2708.12…)`, measured by evaluating mpmath at the rounded halves). Decimal t: the central incomplete beta at the window's end for `nu` = 3 (4,169 units at `(23, 3, 20)`, removed by substituting it). None of these is the mode weight or a log-gamma term. The seeded decimal sweeps of both functions were not rerun.

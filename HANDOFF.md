@@ -2,6 +2,10 @@
 
 The previous handoff (2026-12-08 morning, the decimal-readiness merge and branch cleanup) is in git history at `43a85907`.
 
+## Non-central chi-squared and t at large non-centralities (2026-12-22, branch `agent/noncentral-measure`, on `fix/conformance-batch-5` at 472c13f1, local, not pushed)
+
+**Done:** measured both against 529 mpmath cases (`Fixtures/nonCentralChi2TLarge.json`) on macOS and Linux (Starscream), traced every case over 100 units by replacing one component at a time with mpmath's, and fixed the two components that carried the error (mode weight, directly formed step term) plus the t's `log y` and window-end complement. `Double` worst chi-squared 7.7e-12 to 7.2e-15, t 6.6e-10 to 6.8e-14; decimal 1.4e-29 to 1.45e-31 and 5.6e-28 to 8.0e-31. Tables and mechanisms: `DECIMAL_READINESS.md`, "Non-central chi-squared and t at large non-centralities". **Open:** the t's `x` in one word (a few hundred units in `Double` at delta 60; needs a two-word `x` as the F has); the decimal window-end central incomplete gamma (shapes below about 1,500) and beta (`nu` = 3); decimal `x / 2` and `lambda / 2` rounding for 34-digit arguments; two t cases keep 260 and 300 units not attributed. The seeded decimal sweeps of both functions were not rerun.
+
 ## Platform fixes (2026-12-22, branch `agent/platform-fixes`, on `fix/conformance-batch-5` at 8d423677, local, not pushed)
 
 **Done:** (1) `HoistedConstantBitIdentityTests` reads its Darwin draws from `Fixtures/hoistedConstantDraws.json`; macOS 18 of 18 folds, Linux (Starscream) 6 of 6 decimal folds, `Double` folds Darwin-only. (2) `nonCentralFCDF`: mode weight by Loader, `lnΓ(a) - lnΓ(a + b)` by Stirling at a large first shape; `(6, 3, 9, 3000)` 7.0e-13 (macOS) / 2.5e-12 (Linux) to 8.8e-16 on both. `NonCentralLargeLambdaTests` red on both platforms before. **Open:** the same `h ln h` mode weight is in `nonCentralChiSquaredCDF` and `nonCentralTCDF` (and the chi-squared's fresh term uses `lnΓ(a + 1)` directly); their `Double` ceilings (1e-10, 1e-9) hide it. Not measured or changed here. The seeded family sweep of the non-central F (10.76 digits `Double`) was not rerun.
