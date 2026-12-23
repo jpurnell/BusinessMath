@@ -32,10 +32,17 @@ import Numerics
 ///
 /// ## Accuracy
 ///
-/// The error is the central CDF's (about 30 digits in `RealDecimal128`, see
-/// ``regularizedLowerIncompleteGamma(a:x:)``) plus the error of the mode's weight, a quantity of
-/// size `(lambda/2) ln(lambda/2)` formed from rounded logarithms. The sweep in
-/// `project/plans/DECIMAL_READINESS.md` measures both types.
+/// Every weight is a product of the weight at the mode, and every central CDF below the top of the window
+/// differs from the top's by a sum of products of one directly formed term, so an error in either is a
+/// relative error in the answer. Until 2026-12-22 both were exponents of numbers of size `h ln h`
+/// (`exp(m ln h - h - ln m!)` and `exp(a ln y - y - lnGamma(a + 1))`), worth up to 6.6e4 units in the
+/// last place in `Double` and 9e4 in `RealDecimal128` at a non-centrality of a few thousand. The weight is
+/// now Loader's form (`poissonProbability(count:mean:)`) and the term is formed where its logarithm
+/// is of order one and carried to the top of the window by exact multiplications
+/// (`gammaStepTerm(shape:scaled:logY:stepLimit:floor:)`). What remains is the recurrences' rounding,
+/// tens of units, and, in `RealDecimal128`, the central CDF's own error at shapes below about 1,500 and
+/// the rounding of `x / 2` and `lambda / 2` when the arguments use all 34 digits.
+/// `NonCentralChi2TLargeTests` and `project/plans/DECIMAL_READINESS.md` hold the measurements.
 ///
 /// - Parameters:
 ///   - x: Value at which to evaluate (x >= 0).
@@ -110,13 +117,9 @@ func poissonMixtureOfChiSquared<T: Real>(halfX y: T, shape: T, halfLambda h: T) 
 	// recurrence would carry into every term above it; it is formed afresh instead.
 	let termFloor: T = T.leastNormalMagnitude * powerOfTwo(60) as T
 
-	// The weight at the mode: exp(-h + mode ln h - ln mode!).
-	let modeValue: T = T(mode)
-	let logH: T = T.log(h)
-	let scaledLog: T = modeValue * logH
-	let logFactorial: T = T.logGamma(modeValue + one)
-	let exponent: T = scaledLog - h - logFactorial
-	let modeWeight: T = T.exp(exponent)
+	// The weight at the mode, h^mode e^-h / mode!, by Loader's form: every other weight is a product of it, so the rounding of
+	// `exp(mode ln h - h - ln mode!)` (three terms of size h ln h) was a relative error in the whole answer.
+	let modeWeight: T = poissonProbability(count: mode, mean: h)
 
 	// Up the weights to the top of the window.
 	var top = mode
@@ -155,6 +158,9 @@ func poissonMixtureOfChiSquared<T: Real>(halfX y: T, shape: T, halfLambda h: T) 
 	}
 
 	let logY: T = T.log(y)
+	// The most multiplications a directly formed term may take: the walk's length and the central CDF's own budget at the top, so
+	// forming it costs no more than the rest of the call.
+	let stepLimit: Int = top + incompleteFunctionIterationBudget(shape: topShape)
 	var sum: T = T.zero
 	var index = top
 	var weight: T = topWeight
@@ -189,10 +195,8 @@ func poissonMixtureOfChiSquared<T: Real>(halfX y: T, shape: T, halfLambda h: T) 
 		if termKnown, term > termFloor {
 			term = term * termShape / y
 		} else {
-			let scaled: T = lowerShape * logY
-			let logGammaTerm: T = T.logGamma(lowerShape + one)
-			let logTerm: T = scaled - y - logGammaTerm
-			term = T.exp(logTerm)
+			// Every term below is a product of this one, so its error is a relative error in all of them.
+			term = gammaStepTerm(shape: lowerShape, scaled: y, logY: logY, stepLimit: stepLimit, floor: termFloor)
 			termKnown = true
 		}
 		termShape = lowerShape
@@ -201,4 +205,60 @@ func poissonMixtureOfChiSquared<T: Real>(halfX y: T, shape: T, halfLambda h: T) 
 		index -= 1
 	}
 	return Swift.min(Swift.max(sum, T.zero), one)
+}
+
+/// `y^a e^(-y) / Γ(a + 1)`, the step `P(a, y) - P(a + 1, y)` of the incomplete gamma, to a relative error of a few `ε` times the
+/// square root of the number of steps it takes, where a logarithm of it could not be.
+///
+/// The mixture forms this term once, at the top of its window, and derives every term below it by multiplication, so the term's
+/// relative error is the relative error of most of the answer. Its logarithm is not of order one there: the top of the window is
+/// the mode of the Poisson weights plus about `13 sqrt(lambda / 2)`, and `x / 2` may be thousands below it, where
+/// `ln(y^a e^(-y) / Γ(a + 1))` is of size `(a - y)² / (2a)` (300 at `lambda` = 3,000 and `x` ten standard deviations under the
+/// mean), so `exp` of any one-word logarithm, whose absolute error is at least that size times `ε`, is hundreds of units in the last
+/// place wrong. The direct form `a ln y - y - lnΓ(a + 1)`, three numbers of size `a ln a`, was worse still: 1.2e4 units in
+/// `Double` and 2.5e4 in `RealDecimal128` at `lambda` = 3,000 (measured 2026-12-22 against mpmath by replacing the term alone).
+///
+/// So the term is formed where its logarithm is of order one, at `a0 = a - k` with `k = floor(a - y)` (the shape nearest `y` from
+/// above, and not below 3), by Loader's form (``logPoissonDensity(shape:mean:)``), and carried up to `a` by the exact recurrence
+/// `t(a0 + i) = t(a0 + i - 1) · y / (a0 + i)`, `k` multiplications whose roundings are independent. Where `a` is within one of `y`,
+/// below 3, or more than `stepLimit` above `y`, or where the term is under `floor` (the walk re-forms such a term at every step, and
+/// its last bits do not reach the answer), the logarithm is used: Loader's from a shape of 3, the direct form below it, where its
+/// terms are small.
+///
+/// - Parameters:
+///   - a: The shape, positive.
+///   - y: The argument, positive and finite.
+///   - logY: `ln y`, for the direct form below a shape of 3.
+///   - stepLimit: The most multiplications to take (the mixture passes the length of its window plus the central CDF's iteration
+///     budget at its top, so this costs no more than the rest of the call).
+///   - floor: The smallest product that keeps its bits.
+func gammaStepTerm<T: Real>(shape a: T, scaled y: T, logY: T, stepLimit: Int, floor: T) -> T {
+	let one: T = 1
+	let three: T = 3
+	guard a >= three else {
+		let scaled: T = a * logY
+		let logGammaTerm: T = T.logGamma(a + one)
+		let logTerm: T = scaled - y - logGammaTerm
+		return T.exp(logTerm)
+	}
+	let logDirect: T = logPoissonDensity(shape: a, mean: y)
+	let direct: T = T.exp(logDirect)
+	// A term under the floor is re-formed at every step of the walk until the terms rise above it; the logarithm, accurate to far
+	// better than the factor of 2^60 the floor has to spare, says which side it is on, so the product is taken only for a term the
+	// recurrence will carry, about once a call.
+	guard direct > floor else { return direct }
+	let excess: T = a - y
+	let room: T = a - three
+	let reach: T = Swift.min(excess, room)
+	guard reach >= one, let steps = wholeNumberFloor(reach), steps <= stepLimit else { return direct }
+	let anchor: T = a - T(steps)
+	let logAnchor: T = logPoissonDensity(shape: anchor, mean: y)
+	var term: T = T.exp(logAnchor)
+	for step in 1...steps {
+		let shape: T = anchor + T(step)
+		let scaled: T = term * y
+		term = scaled / shape
+	}
+	guard term > floor else { return direct }
+	return term
 }

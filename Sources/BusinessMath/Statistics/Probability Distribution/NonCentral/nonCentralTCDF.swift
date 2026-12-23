@@ -38,7 +38,15 @@ import Numerics
 ///
 /// ## Accuracy
 ///
-/// The error is the incomplete beta's (about 30 digits in `RealDecimal128`), plus cancellation in one
+/// Every weight is a product of the two at the mode, and every term of the window's recurrence a product of one formed directly,
+/// so an error in either is a relative error in the answer. Until 2026-12-22 both were exponents of numbers of size `d ln d`
+/// (and the step term's `b ln y` took `y`'s rounding times `b`), worth 2.7e-10 (macOS) and 6.6e-10 (Linux) in `Double` at
+/// 10^6 degrees of freedom and up to 7e4 units in the last place elsewhere. The weights are now Loader's forms
+/// (`poissonProbability(count:mean:)`, `logPoissonDensity(shape:mean:)`), the step term Loader's beta density or Stirling's
+/// difference of log gammas, formed near its own peak and carried to the window's end by exact multiplications, and the logarithm
+/// of whichever of `x` and `y` is near one comes from `log1p`. What remains in `Double` is mostly `x` held in one word (a few
+/// hundred units at `delta` of 60); in `RealDecimal128`, the window-end incomplete beta at small `nu`. The error is otherwise the
+/// incomplete beta's (about 30 digits in `RealDecimal128`), plus cancellation in one
 /// region: for `t < 0` and `delta > 0` the terms of the complementary form alternate in sign (`q_j < 0`
 /// after the reflection) and a small result loses digits in proportion to the cancellation. The absolute
 /// error there stays at the precision of the type; the sweep in `project/plans/DECIMAL_READINESS.md`
@@ -84,7 +92,8 @@ public func nonCentralTCDF<T: Real>(t: T, df: Int, delta: T) throws -> T {
 	let denominator: T = tSquared + nu
 	let x: T = tSquared / denominator
 	let y: T = nu / denominator
-	let result: T = try nonCentralTSeries(x: x, y: y, halfNu: nu / T(2), delta: signedDelta, upperTail: reflect)
+	let result: T = try nonCentralTSeries(
+		x: x, y: y, tSquared: tSquared, nu: nu, halfNu: nu / T(2), delta: signedDelta, upperTail: reflect)
 	return Swift.min(Swift.max(result, T.zero), T(1))
 }
 
@@ -93,13 +102,14 @@ public func nonCentralTCDF<T: Real>(t: T, df: Int, delta: T) throws -> T {
 /// - Parameters:
 ///   - x: `t^2 / (t^2 + nu)`, in (0, 1].
 ///   - y: `nu / (t^2 + nu)`, in [0, 1): `1 - x`, formed without a subtraction.
+///   - tSquared: `t^2`, from which the logarithm of the larger of `x` and `y` is formed.
+///   - nu: The degrees of freedom.
 ///   - halfNu: `nu / 2`.
 ///   - delta: The non-centrality, nonzero.
 ///   - upperTail: Whether to return the upper tail `P(T > t)` instead of the CDF.
-private func nonCentralTSeries<T: Real>(x: T, y: T, halfNu b: T, delta: T, upperTail: Bool) throws -> T {
+private func nonCentralTSeries<T: Real>(x: T, y: T, tSquared: T, nu: T, halfNu b: T, delta: T, upperTail: Bool) throws -> T {
 	let operation = "nonCentralTCDF"
 	let one: T = 1
-	let half: T = one / T(2)
 	let cutoff: T = T.ulpOfOne / T(16)
 	// A step term below this is within 2^60 of the subnormal range, where it has lost bits that the
 	// recurrence would carry into every term above it; it is formed afresh instead.
@@ -113,18 +123,40 @@ private func nonCentralTSeries<T: Real>(x: T, y: T, halfNu b: T, delta: T, upper
 	let budget = incompleteFunctionIterationBudget(shape: d)
 	let logD: T = T.log(d)
 	let sqrtTwo: T = T.sqrt(T(2))
-	let logX: T = T.log(x)
-	// `log y` is minus infinity when y is zero (t infinite is answered earlier); y > 0 here.
-	let logY: T = T.log(y)
+	// The logarithms the step terms raise to the powers `a` and `b`. Each of `x` and `y` is a rounded quotient, so its logarithm
+	// is off by up to `ε` absolutely, and `b ln y` by `b ε`: 5,000 units in the last place at 12,695 degrees of freedom. The one
+	// that is near one is `-log1p` of the other's ratio, `t^2 / nu` or `nu / t^2`, whose rounding is a relative error in a small
+	// logarithm. `log y` is minus infinity when y is zero (t infinite is answered earlier); y > 0 here.
+	let half: T = one / T(2)
+	let logX: T
+	let logY: T
+	if x <= half {
+		logX = T.log(x)
+		let ratio: T = tSquared / nu
+		logY = -T.log(onePlus: ratio)
+	} else {
+		let ratio: T = nu / tSquared
+		logX = -T.log(onePlus: ratio)
+		logY = T.log(y)
+	}
 	let logGammaB: T = T.logGamma(b)
 
-	// The weights at the mode: p_m = e^{-d} d^m / m!, q_m = delta e^{-d} d^m / (sqrt 2 Gamma(m + 3/2)).
+	// The weights at the mode: p_m = e^{-d} d^m / m!, q_m = delta e^{-d} d^m / (sqrt 2 Gamma(m + 3/2)). Every other weight is a
+	// product of these, so they are Loader's forms, not exponents of three numbers of size d ln d. Since sqrt(2 d) = |delta|,
+	// q_m = sign(delta) d^(m + 1/2) e^-d / Gamma(m + 3/2), the Poisson density at the real count m + 1/2.
 	let modeValue: T = T(mode)
-	let scaledLog: T = modeValue * logD
-	let logPoisson: T = scaledLog - d - T.logGamma(modeValue + one)
-	let logHalfInteger: T = scaledLog - d - T.logGamma(modeValue + one + half)
-	let modeP: T = T.exp(logPoisson)
-	let modeQ: T = delta * T.exp(logHalfInteger) / sqrtTwo
+	let halfCount: T = modeValue + half
+	let modeP: T = poissonProbability(count: mode, mean: d)
+	let modeQ: T
+	if halfCount >= T(3) {
+		let logHalfInteger: T = logPoissonDensity(shape: halfCount, mean: d)
+		let magnitude: T = T.exp(logHalfInteger)
+		modeQ = delta < T.zero ? -magnitude : magnitude
+	} else {
+		let scaledLog: T = modeValue * logD
+		let logHalfInteger: T = scaledLog - d - T.logGamma(modeValue + one + half)
+		modeQ = delta * T.exp(logHalfInteger) / sqrtTwo
+	}
 
 	/// The size of both weights together, for the stopping rule.
 	func size(_ p: T, _ q: T) -> T { abs(p) + abs(q) }
@@ -164,11 +196,14 @@ private func nonCentralTSeries<T: Real>(x: T, y: T, halfNu b: T, delta: T, upper
 			logX: logX, logY: logY, logGammaB: logGammaB)
 	}
 
+	// The most multiplications a directly formed step term may take: the window's length and the incomplete beta's own budget.
+	let stepLimit: Int = top + budget
 	// P(T <= t): beta values I_x(a, b) decrease in a, so evaluate at the top and add terms going down.
 	let halfShape: T = T(top) + half
 	let wholeShape: T = T(top) + one
-	var valueHalf: T = try regularizedIncompleteBeta(x: x, a: halfShape, b: b)
-	var valueWhole: T = try regularizedIncompleteBeta(x: x, a: wholeShape, b: b)
+	// `y = nu / (t^2 + nu)` is the complement to full precision; `1 - x` would lose it where `t^2` is large against `nu`.
+	var valueHalf: T = try regularizedIncompleteBeta(x: x, complement: y, a: halfShape, b: b, iterationLimit: nil)
+	var valueWhole: T = try regularizedIncompleteBeta(x: x, complement: y, a: wholeShape, b: b, iterationLimit: nil)
 	var halfTerm: T = T.zero
 	var halfTermShape: T = T.zero
 	var wholeTerm: T = T.zero
@@ -219,8 +254,12 @@ private func nonCentralTSeries<T: Real>(x: T, y: T, halfNu b: T, delta: T, upper
 			halfTerm = halfTerm * halfTermShape / halfDivisor
 			wholeTerm = wholeTerm * wholeTermShape / wholeDivisor
 		} else {
-			halfTerm = betaStepTerm(shape: lowerHalf, b: b, logX: logX, logY: logY, logGammaB: logGammaB)
-			wholeTerm = betaStepTerm(shape: lowerWhole, b: b, logX: logX, logY: logY, logGammaB: logGammaB)
+			halfTerm = anchoredBetaStepTerm(
+				shape: lowerHalf, b: b, x: x, y: y, logX: logX, logY: logY, logGammaB: logGammaB, stepLimit: stepLimit,
+				floor: termFloor)
+			wholeTerm = anchoredBetaStepTerm(
+				shape: lowerWhole, b: b, x: x, y: y, logX: logX, logY: logY, logGammaB: logGammaB, stepLimit: stepLimit,
+				floor: termFloor)
 			termsKnown = true
 		}
 		halfTermShape = lowerHalf
@@ -235,15 +274,103 @@ private func nonCentralTSeries<T: Real>(x: T, y: T, halfNu b: T, delta: T, upper
 }
 
 /// `t(a) = x^a y^b Gamma(a + b) / (Gamma(a + 1) Gamma(b))`, the difference `I_x(a, b) - I_x(a + 1, b)`.
-private func betaStepTerm<T: Real>(shape a: T, b: T, logX: T, logY: T, logGammaB: T) -> T {
+///
+/// Every term of the window below (or above) this one is a product of it, so its error is a relative error in most of the answer.
+/// The direct form `a ln x + b ln y + lnΓ(a + b) - lnΓ(a + 1) - lnΓ(b)` holds numbers of size `a ln a` (1.3e4 at `a` = 1,800, from a
+/// `delta` of 60) whose rounding, and the last bits of the platform's `lgamma`, `exp` turns into a relative error of that size times
+/// `ε`. In order of preference:
+///
+/// - both shapes large: `x^a y^b / (a B(a, b)) = x y / a` times the beta density, Loader's binomial form
+///   (``logBetaDensityLargeShape(a:b:x:complement:belowThreshold:)``), whose terms are of order one;
+/// - `a` from 3 and at least `b`: `lnΓ(a + b) - lnΓ(a + 1) = -(lnΓ(a) - lnΓ(a + b)) - ln a`, the difference by Stirling
+///   (``logGammaDifferenceFromThree(a:b:)``), of size `b ln a`;
+/// - `b` from 3 and above `a` (many degrees of freedom, a small shape): `lnΓ(a + b) - lnΓ(b) = -(lnΓ(b) - lnΓ(b + a))`, of size
+///   `a ln b` (taken the other way round, `b ln(a + b)` would be the size of `lnΓ(b)` itself);
+/// - otherwise the direct form, whose terms are then small.
+private func betaStepTerm<T: Real>(shape a: T, b: T, x: T, y: T, logX: T, logY: T, logGammaB: T) -> T {
 	let one: T = 1
 	let first: T = a * logX
 	let second: T = b * logY
+	let logA: T = T.log(a)
+	if let density = logBetaDensityLargeShape(a: a, b: b, x: x, complement: y, belowThreshold: true) {
+		let withX: T = density + logX
+		let withY: T = withX + logY
+		let logTerm: T = withY - logA
+		return T.exp(logTerm)
+	}
+	if a >= b, let difference = logGammaDifferenceFromThree(a: a, b: b) {
+		let powers: T = first + second
+		let lessGamma: T = powers - logGammaB
+		let lessShape: T = lessGamma - logA
+		let logTerm: T = lessShape - difference
+		return T.exp(logTerm)
+	}
+	if b > a, let difference = logGammaDifferenceFromThree(a: b, b: a) {
+		let powers: T = first + second
+		let lessDifference: T = powers - difference
+		let logTerm: T = lessDifference - T.logGamma(a + one)
+		return T.exp(logTerm)
+	}
 	let third: T = T.logGamma(a + b)
 	let fourth: T = T.logGamma(a + one)
 	let partial: T = first + second + third
 	let logTerm: T = partial - fourth - logGammaB
 	return T.exp(logTerm)
+}
+
+/// ``betaStepTerm(shape:b:x:y:logX:logY:logGammaB:)`` formed where its logarithm is of order one and carried to `a` by exact
+/// multiplications, as the non-central chi-squared's `gammaStepTerm(shape:scaled:logY:stepLimit:floor:)` does.
+///
+/// The terms `t(a)` of the window are largest near `a* = (b x - 1) / y`, where `t(a + 1) / t(a) = x (a + b) / (a + 1)` crosses one,
+/// and the end of the window, where the term is formed directly, may lie far from there: at `t` = 24, 300 degrees of freedom and
+/// `delta` = 60 the top of the window is 2,194 in `Double` and `a*` about 285, and the term formed there from its logarithm, however
+/// that logarithm is arranged, cost the answer 1.2e3 units in the last place (measured 2026-12-22 by replacing the term alone with
+/// mpmath's; 298 after this change, 291 of them the rounding of `x`). The term is
+/// therefore formed at the shape `a0` nearest `a*` that is a whole number of steps from `a` (and at least 3), and the recurrence
+/// `t(a0 + 1) = t(a0) x (a0 + b) / (a0 + 1)` (or its inverse, downward) carries it to `a`: `k` multiplications whose roundings are
+/// independent. The products use the same rounded `x` as the window's own recurrence, so the term is the one that recurrence would
+/// have reached from `a0`. Where `a` is within a step of `a*`, more than `stepLimit` steps away, or its term is under `floor` (the
+/// walk re-forms such a term at every step), the term is formed directly.
+private func anchoredBetaStepTerm<T: Real>(
+	shape a: T, b: T, x: T, y: T, logX: T, logY: T, logGammaB: T, stepLimit: Int, floor: T
+) -> T {
+	let one: T = 1
+	let three: T = 3
+	let direct: T = betaStepTerm(shape: a, b: b, x: x, y: y, logX: logX, logY: logY, logGammaB: logGammaB)
+	guard direct > floor else { return direct }
+	let scaledB: T = b * x
+	let lifted: T = scaledB - one
+	let peak: T = Swift.max(lifted / y, three)
+	if a > peak {
+		let reach: T = a - peak
+		guard reach >= one, let steps = wholeNumberFloor(reach), steps <= stepLimit else { return direct }
+		let anchor: T = a - T(steps)
+		var term: T = betaStepTerm(shape: anchor, b: b, x: x, y: y, logX: logX, logY: logY, logGammaB: logGammaB)
+		for step in 0..<steps {
+			let shape: T = anchor + T(step)
+			let span: T = shape + b
+			let grown: T = term * x
+			let scaled: T = grown * span
+			let next: T = shape + one
+			term = scaled / next
+		}
+		guard term > floor else { return direct }
+		return term
+	}
+	let reach: T = peak - a
+	guard reach >= one, let steps = wholeNumberFloor(reach), steps <= stepLimit else { return direct }
+	let anchor: T = a + T(steps)
+	var term: T = betaStepTerm(shape: anchor, b: b, x: x, y: y, logX: logX, logY: logY, logGammaB: logGammaB)
+	for step in 0..<steps {
+		// t(s - 1) = t(s) s / (x (s + b - 1)).
+		let shape: T = anchor - T(step)
+		let span: T = shape + b - one
+		let divisor: T = x * span
+		let scaled: T = term * shape
+		term = scaled / divisor
+	}
+	guard term > floor else { return direct }
+	return term
 }
 
 /// The upper tail `P(T > t)` for `t >= 0` and the non-centrality `delta`: the sum over two of
@@ -286,8 +413,9 @@ private func upperTailSeries<T: Real>(
 		}
 	}
 
-	var valueHalf: T = try regularizedIncompleteBeta(x: y, a: b, b: T(bottom) + half)
-	var valueWhole: T = try regularizedIncompleteBeta(x: y, a: b, b: T(bottom) + one)
+	let stepLimit: Int = mode + 2 * budget + 2
+	var valueHalf: T = try regularizedIncompleteBeta(x: y, complement: x, a: b, b: T(bottom) + half, iterationLimit: nil)
+	var valueWhole: T = try regularizedIncompleteBeta(x: y, complement: x, a: b, b: T(bottom) + one, iterationLimit: nil)
 	var halfTerm: T = T.zero
 	var wholeTerm: T = T.zero
 	var halfShape: T = T.zero
@@ -333,8 +461,12 @@ private func upperTailSeries<T: Real>(
 			halfTerm = stepHalf
 			wholeTerm = stepWhole
 		} else {
-			halfTerm = betaStepTerm(shape: currentHalf, b: b, logX: logX, logY: logY, logGammaB: logGammaB)
-			wholeTerm = betaStepTerm(shape: currentWhole, b: b, logX: logX, logY: logY, logGammaB: logGammaB)
+			halfTerm = anchoredBetaStepTerm(
+				shape: currentHalf, b: b, x: x, y: y, logX: logX, logY: logY, logGammaB: logGammaB, stepLimit: stepLimit,
+				floor: termFloor)
+			wholeTerm = anchoredBetaStepTerm(
+				shape: currentWhole, b: b, x: x, y: y, logX: logX, logY: logY, logGammaB: logGammaB, stepLimit: stepLimit,
+				floor: termFloor)
 			termsKnown = true
 		}
 		halfShape = currentHalf
