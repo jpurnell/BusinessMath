@@ -341,8 +341,12 @@ public enum DayCountConvention: String, Codable, Hashable, CaseIterable, Sendabl
 	/// - Returns: The counted days. Negative when `end` precedes `start`. Fractional
 	///   only for an actual-day convention over an interval that does not land on a
 	///   day boundary; ``thirty360`` is defined on dates and always returns a whole
-	///   number.
+	///   number. `NaN` when either date is one the Gregorian calendar cannot answer for:
+	///   NaN, infinite, or outside noon, 1 January 4713 BCE to 7 February 506713.
+	///   Foundation traps on a NaN date on Linux and clamps an out-of-span one to a
+	///   real-looking date everywhere, so there is no count to report.
 	public func days(from start: Date, to end: Date) -> Double {
+		guard isCalendarFaithful(start), isCalendarFaithful(end) else { return .nan }
 		let counted = countedDays(from: start, to: end)
 		guard counted.seconds != 0 else { return Double(counted.days) }
 		return Double(counted.days) + Double(counted.seconds) / 86_400.0 // fp-safety:disable — seconds per day, a positive literal
@@ -359,7 +363,10 @@ public enum DayCountConvention: String, Codable, Hashable, CaseIterable, Sendabl
 
 	/// ``days(from:to:)`` in any `Real` type, built from the integer counts so that no
 	/// conversion from `Double` is involved.
+	///
+	/// `T.nan` for a date the calendar cannot answer for, as ``days(from:to:)``.
 	func dayCount<T: Real>(from start: Date, to end: Date) -> T {
+		guard isCalendarFaithful(start), isCalendarFaithful(end) else { return T.nan }
 		let counted = countedDays(from: start, to: end)
 		let whole = T(counted.days)
 		guard counted.seconds != 0 else { return whole }
@@ -375,8 +382,11 @@ public enum DayCountConvention: String, Codable, Hashable, CaseIterable, Sendabl
 	///   - start: The start of the interval, inclusive.
 	///   - end: The end of the interval, exclusive.
 	/// - Returns: ``days(from:to:)`` divided by ``daysInYear``. Negative when `end`
-	///   precedes `start`.
+	///   precedes `start`. `T.nan` when either date is one the Gregorian calendar
+	///   cannot answer for, as in ``days(from:to:)``: a NaN, an infinity, or a date
+	///   the calendar would clamp is not a time to which anything can accrue.
 	public func yearFraction<T: Real>(from start: Date, to end: Date) -> T {
+		guard isCalendarFaithful(start), isCalendarFaithful(end) else { return T.nan }
 		// Neither actual/actual has a single denominator, so neither can go through the
 		// shared path below — one changes divisor at every 1 January the interval
 		// crosses, the other chooses a divisor from the span as a whole.

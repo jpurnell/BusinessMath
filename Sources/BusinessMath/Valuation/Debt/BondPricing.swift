@@ -191,6 +191,15 @@ public struct Bond<T: Real>: BondLike where T: Sendable {
     ///   - issueDate: Date when bond was issued
     ///   - dayCount: The convention used to turn two dates into a year fraction.
     ///     Defaults to ACT/365; pass 30/360 or ACT/ACT to match a quoted basis.
+    ///
+    /// - Precondition: `issueDate` and `maturityDate` are dates the Gregorian calendar can
+    ///   answer for: finite, and from noon, 1 January 4713 BCE to 7 February 506713. The
+    ///   coupon walk steps from one to the other with the calendar, which traps on a NaN
+    ///   date on Linux and clamps an out-of-span one, so `cashFlowSchedule` with a maturity of
+    ///   `+.infinity` did not finish in 30 seconds (measured on macOS and Linux, Swift 6.4.3),
+    ///   and with a NaN issue date it priced a bond with no coupons. The same rule, and the same
+    ///   reason, as
+    ///   ``Period/custom(start:end:)``.
     public init(
         faceValue: T,
         couponRate: T,
@@ -199,6 +208,8 @@ public struct Bond<T: Real>: BondLike where T: Sendable {
         issueDate: Date,
         dayCount: DayCountConvention = .actual365
     ) {
+        precondition(isCalendarFaithful(issueDate) && isCalendarFaithful(maturityDate),
+                     "Bond dates must be ones the Gregorian calendar can answer for; got issue \(issueDate.timeIntervalSinceReferenceDate), maturity \(maturityDate.timeIntervalSinceReferenceDate) seconds from the reference date")
         self.faceValue = faceValue
         self.couponRate = couponRate
         self.maturityDate = maturityDate
@@ -813,6 +824,15 @@ public struct AmortizingBond<T: Real>: BondLike where T: Sendable {
     ///   - amortizationSchedule: Schedule of principal repayments
     ///   - dayCount: The convention used to turn two dates into a year fraction.
     ///     Defaults to ACT/365; pass 30/360 or ACT/ACT to match a quoted basis.
+    ///
+    /// - Precondition: `issueDate` and `maturityDate` are dates the Gregorian calendar can
+    ///   answer for: finite, and from noon, 1 January 4713 BCE to 7 February 506713. The
+    ///   coupon walk steps from one to the other with the calendar, which traps on a NaN
+    ///   date on Linux and clamps an out-of-span one, so `cashFlowSchedule` with a maturity of
+    ///   `+.infinity` did not finish in 30 seconds (measured on macOS and Linux, Swift 6.4.3),
+    ///   and with a NaN issue date it priced a bond with no coupons. The same rule, and the same
+    ///   reason, as
+    ///   ``Period/custom(start:end:)``.
     public init(
         faceValue: T,
         couponRate: T,
@@ -822,6 +842,8 @@ public struct AmortizingBond<T: Real>: BondLike where T: Sendable {
         amortizationSchedule: [AmortizationPayment<T>],
         dayCount: DayCountConvention = .actual365
     ) {
+        precondition(isCalendarFaithful(issueDate) && isCalendarFaithful(maturityDate),
+                     "Bond dates must be ones the Gregorian calendar can answer for; got issue \(issueDate.timeIntervalSinceReferenceDate), maturity \(maturityDate.timeIntervalSinceReferenceDate) seconds from the reference date")
         self.faceValue = faceValue
         self.couponRate = couponRate
         self.maturityDate = maturityDate

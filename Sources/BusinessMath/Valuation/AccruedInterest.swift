@@ -54,7 +54,10 @@ import Numerics
 ///     basis 0.
 /// - Returns: The interest accrued between `issue` and `settlement`.
 /// - Throws: `BusinessMathError.invalidInput` if `settlement` is not after `issue`,
-///   `rate` is negative, or `par` is not positive.
+///   `rate` is negative, or `par` is not positive; if any of the three dates is one the
+///   Gregorian calendar cannot answer for (NaN, infinite, or outside noon, 1 January
+///   4713 BCE to 7 February 506713); or if the quasi-coupon grid would need more than
+///   1,200 periods in either direction to cover issue and settlement.
 public func accruedInterest<T: Real>(
 	issue: Date,
 	firstInterest: Date,
@@ -64,6 +67,14 @@ public func accruedInterest<T: Real>(
 	frequency: PaymentFrequency = .semiAnnual,
 	basis: DayCountConvention = .thirty360
 ) throws -> T {
+	// Before the ordering check, which a NaN date fails for the wrong reason and an infinite
+	// one passes. Measured on the unguarded code: a NaN `firstInterest` answered 0.0 (the grid
+	// was that one date, so no period was summed), and an issue of `-.infinity` answered
+	// 30,079.03 per 1,000 of par, accrued from the Julian epoch the calendar clamps it to.
+	for (role, date) in [("issue date", issue), ("first interest date", firstInterest),
+						 ("settlement date", settlement)] where !isCalendarFaithful(date) {
+		throw calendarDomainError(role, date)
+	}
 	guard settlement > issue else {
 		throw BusinessMathError.invalidInput(
 			message: "Settlement must fall after issue for interest to have accrued",
@@ -143,6 +154,16 @@ private func quasiCouponDates(
 		steps += 1
 	}
 
+	// The walks stop at the bound whether or not they reached their target. One that did not
+	// leaves the grid short of issue or settlement, and the sum would silently omit the
+	// periods it never reached.
+	guard earlier <= issue, later >= settlement else {
+		throw BusinessMathError.invalidInput(
+			message: "The quasi-coupon grid from issue to settlement is longer than the walk allows",
+			value: "more than \(Self_.maximumPeriods) periods",
+			expectedRange: "at most \(Self_.maximumPeriods) periods either side of the first interest date")
+	}
+
 	return dates.sorted()
 }
 
@@ -171,6 +192,7 @@ private enum Self_ {
 	/// The most periods the grid may extend in either direction.
 	///
 	/// A backstop against a non-terminating walk, not a limit on realistic instruments:
-	/// twelve hundred monthly periods is a century, and no accrual spans one.
+	/// twelve hundred monthly periods is a century, and no accrual spans one. Reaching it is a
+	/// thrown refusal, not a truncated grid.
 	static let maximumPeriods = 1_200
 }

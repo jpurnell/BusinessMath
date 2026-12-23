@@ -86,6 +86,37 @@ internal func calendarSafe(_ date: Date) -> Date {
 	date.timeIntervalSinceReferenceDate.isNaN ? julianEpochDate : date
 }
 
+/// The instants, in seconds from the reference date, that the UTC Gregorian calendar answers for
+/// faithfully: noon on 1 January 4713 BCE through midnight on 7 February 506713.
+///
+/// Measured 2026-12-23 by bisection on Darwin (macOS 27, arm64, Swift 6.4.3) and Linux (x86_64,
+/// Swift 6.4.3), with the same result on both. "Faithfully" means `startOfDay(for:)` lands within
+/// the same day and adding one day moves the date by exactly 86,400 seconds; 20,000 evenly spaced
+/// instants inside the span all passed. Outside it Foundation does not fail, it **clamps**: every
+/// later instant, `+.infinity` and `.greatestFiniteMagnitude` included, reads as 7 February 506713,
+/// and every earlier one as the Julian epoch. So a day count across an out-of-span date is a
+/// real-looking number (184,334,207 days from 2023 to `+.infinity`, on both platforms), and a NaN
+/// date traps on Linux. Neither is an answer, so a calculation that hands a caller's date to the
+/// calendar refuses one outside this span instead.
+internal let calendarFaithfulSeconds: ClosedRange<Double> = -211_845_067_200 ... 15_927_175_497_600
+
+/// Whether the calendar answers for `date` faithfully. `false` for NaN, both infinities and every
+/// finite date outside ``calendarFaithfulSeconds``.
+internal func isCalendarFaithful(_ date: Date) -> Bool {
+	calendarFaithfulSeconds.contains(date.timeIntervalSinceReferenceDate)
+}
+
+/// The refusal a throwing entry point gives for a date the calendar cannot answer for.
+///
+/// One message prefix for every such site, so a caller (and a test) can tell this refusal from an
+/// ordering or frequency refusal thrown by the same function.
+internal func calendarDomainError(_ role: String, _ date: Date) -> BusinessMathError {
+	BusinessMathError.invalidInput(
+		message: "A date the Gregorian calendar cannot answer for was supplied as the \(role)",
+		value: "\(date.timeIntervalSinceReferenceDate) seconds from the reference date",
+		expectedRange: "a finite date from noon, 1 January 4713 BCE to 7 February 506713")
+}
+
 /// A type-safe representation of a time period in financial models.
 ///
 /// `Period` represents a specific span of time (day, month, quarter, or year)
@@ -1398,12 +1429,29 @@ extension Period {
 	///
 	/// - Throws: `DecodingError.dataCorrupted` if a ``PeriodType/custom`` period
 	///   arrives without an `end`, or with an `end` that precedes its start. Both
-	///   are unrecoverable — there is no defensible value to substitute.
+	///   are unrecoverable — there is no defensible value to substitute. Also, for
+	///   every period type, if the `date` (or a custom period's `end`) is NaN,
+	///   infinite, or outside the span the Gregorian calendar answers for faithfully
+	///   (noon, 1 January 4713 BCE to 7 February 506713): such a date traps
+	///   Foundation on Linux or is clamped to a real-looking date, and every period
+	///   accessor hands it to the calendar.
 	public init(from decoder: Decoder) throws {
 		let container = try decoder.container(keyedBy: CodingKeys.self)
 		let decodedType = try container.decode(PeriodType.self, forKey: .type)
 		let decodedDate = try container.decode(Date.self, forKey: .date)
 		let decodedEnd = try container.decodeIfPresent(Date.self, forKey: .end)
+
+		// Every period type, not only custom: a ladder period stores its date verbatim too, and
+		// every accessor (`label`, `endDate`, `next()`, `months()`, ...) hands it to the calendar,
+		// which traps on a NaN date on Linux and clamps an out-of-span one to a real-looking date
+		// everywhere. See `calendarFaithfulSeconds`.
+		guard isCalendarFaithful(decodedDate) else {
+			throw DecodingError.dataCorruptedError(
+				forKey: .date,
+				in: container,
+				debugDescription: "A period's date must be one the Gregorian calendar can answer for; got \(decodedDate.timeIntervalSinceReferenceDate) seconds from the reference date."
+			)
+		}
 
 		if decodedType == .custom {
 			guard let decodedEnd else {
@@ -1417,8 +1465,8 @@ extension Period {
 			// persisted or wire payload reaches it directly. `>=` on a NaN-backed `Date` is
 			// synthesised as `!(<)` and answers `true`, so the ordering check alone admitted a
 			// contaminated date from a file. Operands first.
-			guard decodedDate.timeIntervalSinceReferenceDate.isFinite,
-				  decodedEnd.timeIntervalSinceReferenceDate.isFinite else {
+			// (The start was screened above, for every type.)
+			guard isCalendarFaithful(decodedEnd) else {
 				throw DecodingError.dataCorruptedError(
 					forKey: .end,
 					in: container,

@@ -94,7 +94,10 @@ public struct DebtInstrument {
     /// - Throws: ``BusinessMathError/mismatchedDimensions(message:expected:actual:)`` when
     ///   ``AmortizationType/custom(schedule:)`` carries a payment array whose length is not the
     ///   number of periods between `startDate` and `maturityDate` at `paymentFrequency`. The
-    ///   other three amortization types cannot throw.
+    ///   other three amortization types cannot throw for that reason. Every type throws
+    ///   ``BusinessMathError/invalidInput(message:value:expectedRange:)`` when `startDate` or
+    ///   `maturityDate` is a date the Gregorian calendar cannot answer for: NaN, infinite, or
+    ///   outside noon, 1 January 4713 BCE to 7 February 506713.
     ///
     /// ## Why this throws, and why only for `.custom`
     ///
@@ -123,6 +126,13 @@ public struct DebtInstrument {
     /// pre-release line, where SPM's `from:` ranges exclude pre-releases and only a caller
     /// naming an alpha exactly is affected. After `3.0.0` the trap would have been permanent.
     public func schedule() throws -> AmortizationSchedule {
+        // Measured on the unguarded code (Swift 6.4.3, macOS and Linux alike): a NaN or infinite
+        // date trapped, in `Int(round(_:))` of the non-finite period estimate in
+        // `generatePeriods`, and a maturity of 1e15 seconds did not finish in 30 seconds, because
+        // the calendar clamps every step to 7 February 506713 and the walk never reaches
+        // maturity. Neither is a date a loan can run between.
+        guard isCalendarFaithful(startDate) else { throw calendarDomainError("start date", startDate) }
+        guard isCalendarFaithful(maturityDate) else { throw calendarDomainError("maturity date", maturityDate) }
         let periods = generatePeriods()
         let periodicRate = interestRate / Double(paymentFrequency.periodsPerYear) // fp-safety:disable — periodsPerYear is a closed enum returning 12, 4, 2 or 1
         let numPayments = periods.count

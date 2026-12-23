@@ -85,13 +85,22 @@ public struct CouponPeriod<T: Real>: Sendable where T: Sendable {
 	///   - basis: The day count. Defaults to ``DayCountConvention/thirty360``, Excel's
 	///     basis 0.
 	/// - Throws: `BusinessMathError.invalidInput` if `settlement` is not before
-	///   `maturity`, or the frequency does not divide the year into whole months.
+	///   `maturity`, the frequency does not divide the year into whole months, either
+	///   date is one the Gregorian calendar cannot answer for (NaN, infinite, or outside
+	///   noon, 1 January 4713 BCE to 7 February 506713), or settlement lies more than
+	///   1,200 coupon periods before maturity.
 	public init(
 		settlement: Date,
 		maturity: Date,
 		frequency: PaymentFrequency = .semiAnnual,
 		basis: DayCountConvention = .thirty360
 	) throws {
+		// Measured on the unguarded code: a maturity of `+.infinity` walked back 1,200 periods
+		// from the date the calendar clamps it to (7 February 506713) and answered 1,200 coupons
+		// remaining with -181,472,369 days accrued. A NaN failed the ordering check below, but
+		// for the wrong reason. Screened first so the refusal names the real one.
+		guard isCalendarFaithful(settlement) else { throw calendarDomainError("settlement date", settlement) }
+		guard isCalendarFaithful(maturity) else { throw calendarDomainError("maturity date", maturity) }
 		guard settlement < maturity else {
 			throw BusinessMathError.invalidInput(
 				message: "Settlement must fall before maturity",
@@ -131,6 +140,16 @@ public struct CouponPeriod<T: Real>: Sendable where T: Sendable {
 			previous = earlier
 			remaining += 1
 			steps += 1
+		}
+
+		// The walk stops at its bound whether or not it reached settlement. Measured on the
+		// unguarded code: settlement 2023 and maturity `distantFuture` (4001) stopped 600 years
+		// short and answered -496,013 days accrued. A walk that did not arrive is a refusal.
+		guard previous <= settlement else {
+			throw BusinessMathError.invalidInput(
+				message: "Settlement lies more coupon periods before maturity than the schedule walk allows",
+				value: "more than 1200 periods",
+				expectedRange: "at most 1200 coupon periods from settlement to maturity")
 		}
 
 		self.previousCouponDate = previous
