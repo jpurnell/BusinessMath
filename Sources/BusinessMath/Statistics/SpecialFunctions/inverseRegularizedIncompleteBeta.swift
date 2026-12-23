@@ -131,11 +131,15 @@ internal func inverseIncompleteBetaRoot<T: Real>(p: T, a: T, b: T) throws -> Bet
 	let upperForm: Bool = p > half
 	let target: T = upperForm ? T(1) - p : p
 
+	// What the forward function would compute for itself at every evaluation: `logBeta(a, b)` (which differs from the direct sum
+	// of `betaLogNormalization` for a large shape against a small one), constant over the solve.
+	let forwardLogBeta: T = logBeta(a, b)
+
 	// Which half holds the root: the residual at x = 1/2, where x and w are both exactly one half.
-	let atHalf: T = try betaResidual(x: half, complement: half, a: a, b: b, target: target, upperForm: upperForm)
+	let atHalf: T = try betaResidual(x: half, complement: half, a: a, b: b, target: target, upperForm: upperForm, logBetaOfShapes: forwardLogBeta)
 	let side: BetaSide = atHalf >= T.zero ? .x : .complement
 
-	let logBeta: T = betaLogNormalization(a: a, b: b)
+	let logNormalizer: T = betaLogNormalization(a: a, b: b)
 
 	// A root below the smallest normal number cannot be iterated to (the tolerance is relative to a number with no
 	// digits left). Read it off the leading term, `I_x(a, b) = x^a / (a B(a, b)) · (1 + O(x))`: the correction is under
@@ -155,7 +159,7 @@ internal func inverseIncompleteBetaRoot<T: Real>(p: T, a: T, b: T) throws -> Bet
 		shape = b
 	}
 	let logShape: T = T.log(shape)
-	let numerator: T = logTail + logShape + logBeta
+	let numerator: T = logTail + logShape + logNormalizer
 	let logEstimate: T = numerator / shape
 	if logEstimate < logSmallestNormal {
 		let tiny: T = T.exp(logEstimate)
@@ -190,8 +194,8 @@ internal func inverseIncompleteBetaRoot<T: Real>(p: T, a: T, b: T) throws -> Bet
 		}
 		let below: T = estimate / T(2)
 		let above: T = estimate * T(2)
-		let errorBelow: T = try betaIterationError(v: below, side: side, a: a, b: b, target: target, upperForm: upperForm)
-		let errorAbove: T = try betaIterationError(v: above, side: side, a: a, b: b, target: target, upperForm: upperForm)
+		let errorBelow: T = try betaIterationError(v: below, side: side, a: a, b: b, target: target, upperForm: upperForm, logBetaOfShapes: forwardLogBeta)
+		let errorAbove: T = try betaIterationError(v: above, side: side, a: a, b: b, target: target, upperForm: upperForm, logBetaOfShapes: forwardLogBeta)
 		if errorBelow < T.zero, errorAbove >= T.zero {
 			low = below
 			high = above
@@ -213,7 +217,7 @@ internal func inverseIncompleteBetaRoot<T: Real>(p: T, a: T, b: T) throws -> Bet
 	var bracketClosed = false
 
 	for _ in 0..<iterationLimit {
-		let error: T = try betaIterationError(v: v, side: side, a: a, b: b, target: target, upperForm: upperForm)
+		let error: T = try betaIterationError(v: v, side: side, a: a, b: b, target: target, upperForm: upperForm, logBetaOfShapes: forwardLogBeta)
 		if error > T.zero { high = v } else { low = v }
 
 		// The Beta density: x^(a−1)(1−x)^(b−1) / B(a, b), in log space so that a shape of 50 against an x of 1e-8 does
@@ -225,7 +229,7 @@ internal func inverseIncompleteBetaRoot<T: Real>(p: T, a: T, b: T) throws -> Bet
 		let logW: T = side == .x ? logLarge : logSmall
 		let logLeft: T = aMinusOne * logX
 		let logRight: T = bMinusOne * logW
-		let logDensity: T = logLeft + logRight - logBeta
+		let logDensity: T = logLeft + logRight - logNormalizer
 		let density: T = T.exp(logDensity)
 
 		var step: T = T.nan
@@ -287,11 +291,11 @@ internal func inverseIncompleteBetaRoot<T: Real>(p: T, a: T, b: T) throws -> Bet
 /// The residual as a function of the iterated variable `v` (the root, or its complement), increasing in `v`.
 ///
 /// On the complement side the residual falls as `w` rises, so it is negated there.
-private func betaIterationError<T: Real>(v: T, side: BetaSide, a: T, b: T, target: T, upperForm: Bool) throws -> T {
+private func betaIterationError<T: Real>(v: T, side: BetaSide, a: T, b: T, target: T, upperForm: Bool, logBetaOfShapes: T) throws -> T {
 	let other: T = T(1) - v
 	let x: T = side == .x ? v : other
 	let w: T = side == .x ? other : v
-	let residual: T = try betaResidual(x: x, complement: w, a: a, b: b, target: target, upperForm: upperForm)
+	let residual: T = try betaResidual(x: x, complement: w, a: a, b: b, target: target, upperForm: upperForm, logBetaOfShapes: logBetaOfShapes)
 	return side == .x ? residual : -residual
 }
 
@@ -308,12 +312,12 @@ private func betaRoot<T: Real>(side: BetaSide, small: T) -> BetaRoot<T> {
 ///
 /// `I_x(a, b) - p` up to a target of one half, and `target - I_w(b, a)` (with `target = 1 - p`) above it. Both equal
 /// `I_x(a, b) - p` in exact arithmetic; the second does not subtract two numbers within 1e-10 of one.
-private func betaResidual<T: Real>(x: T, complement: T, a: T, b: T, target: T, upperForm: Bool) throws -> T {
+private func betaResidual<T: Real>(x: T, complement: T, a: T, b: T, target: T, upperForm: Bool, logBetaOfShapes: T) throws -> T {
 	if upperForm {
-		let upper: T = try regularizedIncompleteBeta(x: complement, complement: x, a: b, b: a, iterationLimit: nil)
+		let upper: T = try regularizedIncompleteBeta(x: complement, complement: x, a: b, b: a, iterationLimit: nil, logBetaOfShapes: logBetaOfShapes)
 		return target - upper
 	}
-	let lower: T = try regularizedIncompleteBeta(x: x, complement: complement, a: a, b: b, iterationLimit: nil)
+	let lower: T = try regularizedIncompleteBeta(x: x, complement: complement, a: a, b: b, iterationLimit: nil, logBetaOfShapes: logBetaOfShapes)
 	return lower - target
 }
 

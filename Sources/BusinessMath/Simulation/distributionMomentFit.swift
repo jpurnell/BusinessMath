@@ -89,6 +89,24 @@ public enum MomentFitError: Error, Sendable, Equatable {
 /// rather than returning the nearest feasible thing, because the nearest feasible
 /// thing is an answer to a question nobody asked.
 ///
+/// ## Next to the lognormal line, and on it
+///
+/// As the kurtosis approaches the line from either side the member does not disappear, it recedes: `γ` runs to `−∞` (unbounded
+/// member) or `+∞` (bounded member) while `δ` tends to the lognormal's `1/√ln ω`, and at every finite gap the member is a different
+/// distribution from the lognormal, so a set at gap `g` is fitted by the Johnson SU or SB member that has it, with `γ` of the order of
+/// `δ ln(1/g)`. That fit is returned for every gap the type can tell from the line, and it reproduces the requested moments to the
+/// tolerance of the solve (16,384 units in the last place of each residual).
+///
+/// Only a set **within 4,194,304 units in the last place of the line** (9.3e-10 in the kurtosis for `Double`, 4e-27 for
+/// `RealDecimal128`) is taken for the lognormal itself and answered with `family == .lognormal`. That is a statement about the type's
+/// resolution, and it is the one place where the fitted kurtosis differs from the requested one: by at most that amount, 2.5e5 times
+/// the solve's own tolerance. It is a decision and not a derivation (the fit there is a solve of residuals smaller than the line's own
+/// rounding, so it is stated and tested rather than approached). The
+/// lognormal answered is the true member of the line at that skewness (the moment fit's own `lognormalLineKurtosis`, tested against mpmath), so
+/// the result is a real distribution within the stated distance of the request, not a nearby-looking one. A gap above the tolerance is
+/// never rounded to the lognormal, and a solve that cannot reach the moments throws ``MomentFitError/didNotConverge`` rather than
+/// returning the nearest member.
+///
 /// ## Kurtosis is not excess kurtosis
 ///
 /// `kurtosis` here is `E[(X − μ)⁴]/σ⁴`, which is **3** for a normal. Many tools report
@@ -473,15 +491,23 @@ public struct DistributionMomentFit<T: Real & Sendable>: ContinuousDistribution,
 	/// request is answered by it. A member whose logistic is 0 or 1 to an ulp across the whole range of the density has no
 	/// variance. The node count that a `δ` at the epsilon needs, `2 (ln(2 reach/ε) + 1)/h` with the widest step, is the limit; it
 	/// is reached only by a `γ` far out where the strip is narrow.
-	static func boundedQuadratureNodes(gamma: T, delta: T) -> (low: T, step: T, count: Int)? {
+	static func boundedQuadratureNodes(gamma: T, delta: T) -> (low: T, step: T, count: Int, direct: Bool)? {
 		guard delta.isFinite, gamma.isFinite, delta >= T.ulpOfOne else { return nil }
 		let digits: T = -T.log(T.ulpOfOne)
 		let reach: T = (2 * (digits + 1)).squareRoot() + 1
 		let outside: T = abs(gamma) - reach
 		let saturation: T = delta * digits
 		guard outside <= saturation else { return nil }
-		let lowEdge: T = (-reach - gamma) / delta
-		let highEdge: T = (reach - gamma) / delta
+		// The integrand of the fourth moment is `W⁴` times the density, and `W` grows like `e^{(z − γ)/δ}` up to `z = γ`, so its peak
+		// is at `z = 4/δ` (or at `γ` where that is nearer), not at the density's mode, and the density's reach alone cuts the
+		// range short of it. `centre` is the peak of the side on which `W` grows (the upper for a positive `γ`, the lower for a
+		// negative one), the range is carried a Gaussian reach beyond it, and with `γ` large and `δ` near one (the members next
+		// to the lognormal line) the truncated moments were those of the lognormal itself, whatever `γ` was.
+		let peakOffset: T = 4 / delta
+		let upperCentre: T = Swift.min(peakOffset, Swift.max(gamma, 0))
+		let lowerCentre: T = Swift.max(-peakOffset, Swift.min(gamma, 0))
+		let lowEdge: T = (lowerCentre - reach - gamma) / delta
+		let highEdge: T = (upperCentre + reach - gamma) / delta
 		let low: T = T.asinh(lowEdge)
 		let high: T = T.asinh(highEdge)
 		let gammaSquared: T = gamma * gamma
@@ -497,15 +523,39 @@ public struct DistributionMomentFit<T: Real & Sendable>: ContinuousDistribution,
 		let numerator: T = 2 * T.pi * strip
 		let step: T = numerator / denominator
 		let span: T = high - low
-		guard step > 0, span > 0, let intervals = truncatedInteger(of: span / step) else { return nil }
-		let widestExponent: T = digits + 4
-		let widestDenominator: T = widestExponent * 3 / 2
-		let widestNumerator: T = 2 * T.pi * T(3) / T(5)
-		let widestStep: T = widestNumerator / widestDenominator
-		let farthest: T = T.log(2 * reach / T.ulpOfOne) + 1
-		guard let limit = truncatedInteger(of: 2 * farthest / widestStep), intervals <= limit else { return nil }
-		let count: Int = intervals + 1
-		return (low: low, step: span / T(count), count: count)
+		var substituted: (low: T, step: T, count: Int, direct: Bool)?
+		if step > 0, span > 0, let intervals = truncatedInteger(of: span / step) {
+			let widestExponent: T = digits + 4
+			let widestDenominator: T = widestExponent * 3 / 2
+			let widestNumerator: T = 2 * T.pi * T(3) / T(5)
+			let widestStep: T = widestNumerator / widestDenominator
+			let farthest: T = T.log(2 * reach / T.ulpOfOne) + 1
+			if let limit = truncatedInteger(of: 2 * farthest / widestStep), intervals <= limit {
+				let count: Int = intervals + 1
+				substituted = (low: low, step: span / T(count), count: count, direct: false)
+			}
+		}
+		// The same integral by the trapezoid rule in `z` itself. Its strip is the logistic's: the first pole is at `Im z = πδ`, and
+		// the density grows across the strip by `e^{d²/2}`, so `d = min(3πδ/5, 2)` (growth at most `e²`, a margin of 0.6 on the
+		// pole). It needs no more than `span/h` nodes with `h = 2πd/(1.5(L + d²/2 + 2))`, and where `δ` is not small that is
+		// a few hundred, whereas the substitution above has a strip of `2/|γ|` once `|γ|` is large (the map stretches the
+		// density's range past the layer, so `cosh t` grows across it) and takes ten thousand nodes at `γ = 30`.
+		// The cheaper of the two is used: a comparison of two derived counts, not a threshold.
+		let zLow: T = lowerCentre - reach
+		let zHigh: T = upperCentre + reach
+		let zSpan: T = zHigh - zLow
+		let poleDistance: T = T(3) * T.pi * delta / 5
+		let direct: T = Swift.min(poleDistance, 2)
+		let directGrowth: T = direct * direct / 2
+		let directExponent: T = digits + directGrowth + 2
+		let directStep: T = 2 * T.pi * direct / (directExponent * 3 / 2)
+		if directStep > 0, zSpan > 0, let intervals = truncatedInteger(of: (zSpan / directStep).rounded(.up)), intervals >= 1 {
+			if substituted == nil || intervals + 1 < (substituted?.count ?? Int.max) {
+				let count: Int = intervals + 1
+				return (low: zLow, step: zSpan / T(intervals), count: count, direct: true)
+			}
+		}
+		return substituted
 	}
 
 	/// The moments of the bounded member and, if asked, their derivatives with respect to `γ` and `ln δ`, by the trapezoid rule
@@ -550,10 +600,12 @@ public struct DistributionMomentFit<T: Real & Sendable>: ContinuousDistribution,
 		}
 		for index in 0..<nodes.count {
 			let advance: T = T(index) * nodes.step
-			let t: T = nodes.low + advance
-			let u: T = T.sinh(t)
-			let jacobian: T = T.cosh(t)
-			let z: T = gamma + delta * u
+			let at: T = nodes.low + advance
+			// On the substituted grid `at` is `t` with `z = γ + δ sinh t`; on the direct grid it is `z`, and the constant `δ` in the
+			// weight of the first is dropped with the normalising division.
+			let u: T = nodes.direct ? (at - gamma) / delta : T.sinh(at)
+			let jacobian: T = nodes.direct ? 1 : T.cosh(at)
+			let z: T = nodes.direct ? at : gamma + delta * u
 			let density: T = normalPDF(x: z, mean: 0, stdDev: 1)
 			weights.append(density * jacobian)
 			let halfArgument: T = u / 2
@@ -748,6 +800,93 @@ public struct DistributionMomentFit<T: Real & Sendable>: ContinuousDistribution,
 		return (mean: mean, variance: variance, skewness: skewness, kurtosis: kurtosis)
 	}
 
+	/// The Jacobian `(∂S/∂γ, ∂S/∂ln δ, ∂K/∂γ, ∂K/∂ln δ)` of the unbounded member's skewness `S` and kurtosis `K`, from the derivatives
+	/// of Johnson's closed forms (see ``exponentialCentralMoments(family:gamma:delta:)``).
+	///
+	/// **Why not a difference.** Next to the lognormal line `γ` is large and negative and the moments depend on it through
+	/// `cosh(2γ/δ)` and its kin, whose slope in `γ` is of the order of the distance to the line (`1e-9` at a gap of `1e-9`): a forward
+	/// difference at the type's step `√ε` changes a residual of size 3 by less than one unit in its last place, so the
+	/// Jacobian is rounding noise and a Newton step from the solution's own neighbourhood walks away from it (measured: skewness 0.2
+	/// and kurtosis 1e-7 above the line, `Double`, residual stalls near `1e-10` against a tolerance of `3.6e-12`, every one of 51
+	/// starts abandoned; the same set fits in `RealDecimal128`, whose step is `1e-17`).
+	///
+	/// With `ω = e^{1/δ²}`, `Ω = γ/δ`, `e = ω − 1`, the variance `V = e(ω cosh 2Ω + 1)/2`, third moment `M₃` and fourth `M₄` are
+	/// functions of `(ω, Ω)`; their partials follow term by term, `S = M₃V^{-3/2}` and `K = M₄V^{-2}` by the quotient rule, and
+	/// `∂Ω/∂γ = 1/δ`, `∂Ω/∂ln δ = −Ω`, `∂ω/∂ln δ = −2ω/δ²`.
+	///
+	/// - Returns: The Jacobian, or `nil` where the member has no moments (the same places ``exponentialCentralMoments(family:gamma:delta:)`` has none).
+	static func unboundedJacobian(gamma: T, delta: T) -> (T, T, T, T)? {
+		guard delta > 0, delta.isFinite, gamma.isFinite else { return nil }
+		let reciprocal: T = 1 / delta
+		let rate: T = reciprocal * reciprocal
+		let excess: T = T.expMinusOne(rate)
+		let omega: T = excess + 1
+		let root: T = omega.squareRoot()
+		let omegaSquared: T = omega * omega
+		let omegaCubed: T = omegaSquared * omega
+		let shifted: T = omega + 2
+		let line: T = omegaSquared * omegaSquared + 2 * omegaCubed + 3 * omegaSquared - 3
+		let lineSlope: T = 4 * omegaCubed + 6 * omegaSquared + 6 * omega
+		let capital: T = gamma * reciprocal
+		let sinhOne: T = T.sinh(capital)
+		let coshOne: T = T.cosh(capital)
+		let sinhTwo: T = T.sinh(2 * capital)
+		let coshTwo: T = T.cosh(2 * capital)
+		let sinhThree: T = T.sinh(3 * capital)
+		let coshThree: T = T.cosh(3 * capital)
+		let sinhFour: T = T.sinh(4 * capital)
+		let coshFour: T = T.cosh(4 * capital)
+		let excessSquared: T = excess * excess
+
+		// Variance and its partials in `Ω` and `ω`.
+		let varianceBracket: T = omega * coshTwo + 1
+		let variance: T = excess * varianceBracket / 2
+		let varianceCapital: T = excess * omega * sinhTwo
+		let varianceOmega: T = (varianceBracket + excess * coshTwo) / 2
+
+		// Third central moment `−√ω e² B / 4` with `B = ω(ω + 2) sinh 3Ω + 3 sinh Ω`.
+		let thirdBracket: T = omega * shifted * sinhThree + 3 * sinhOne
+		let thirdBracketCapital: T = 3 * omega * shifted * coshThree + 3 * coshOne
+		let thirdBracketOmega: T = (2 * omega + 2) * sinhThree
+		let third: T = -root * excessSquared * thirdBracket / 4
+		let thirdCapital: T = -root * excessSquared * thirdBracketCapital / 4
+		let thirdFirst: T = excessSquared * thirdBracket / (2 * root)
+		let thirdSecond: T = 2 * excess * root * thirdBracket
+		let thirdThird: T = root * excessSquared * thirdBracketOmega
+		let thirdOmega: T = -(thirdFirst + thirdSecond + thirdThird) / 4
+
+		// Fourth central moment `e² C / 8` with `C = ω² L cosh 4Ω + 4ω²(ω + 2) cosh 2Ω + 3(2ω + 1)`.
+		let fourthBracket: T = omegaSquared * line * coshFour + 4 * omegaSquared * shifted * coshTwo + 3 * (2 * omega + 1)
+		let fourthBracketCapital: T = 4 * omegaSquared * line * sinhFour + 8 * omegaSquared * shifted * sinhTwo
+		let leadingSlope: T = 2 * omega * line + omegaSquared * lineSlope
+		let middleSlope: T = 4 * (3 * omegaSquared + 4 * omega)
+		let fourthBracketOmega: T = leadingSlope * coshFour + middleSlope * coshTwo + 6
+		let fourth: T = excessSquared * fourthBracket / 8
+		let fourthCapital: T = excessSquared * fourthBracketCapital / 8
+		let fourthOmega: T = (2 * excess * fourthBracket + excessSquared * fourthBracketOmega) / 8
+
+		guard variance > 0, variance.isFinite else { return nil }
+		let sigma: T = variance.squareRoot()
+		let cubedSigma: T = variance * sigma
+		let fourthSigma: T = variance * variance
+		guard cubedSigma > 0, fourthSigma > 0 else { return nil }
+		let skewness: T = third / cubedSigma
+		let kurtosis: T = fourth / fourthSigma
+		let skewnessScale: T = T(3) / 2 * skewness
+		let kurtosisScale: T = 2 * kurtosis
+		let skewnessCapital: T = thirdCapital / cubedSigma - skewnessScale * varianceCapital / variance
+		let skewnessOmega: T = thirdOmega / cubedSigma - skewnessScale * varianceOmega / variance
+		let kurtosisCapital: T = fourthCapital / fourthSigma - kurtosisScale * varianceCapital / variance
+		let kurtosisOmega: T = fourthOmega / fourthSigma - kurtosisScale * varianceOmega / variance
+		let omegaRate: T = -2 * omega * rate
+		let j11: T = skewnessCapital * reciprocal
+		let j12: T = -capital * skewnessCapital + omegaRate * skewnessOmega
+		let j21: T = kurtosisCapital * reciprocal
+		let j22: T = -capital * kurtosisCapital + omegaRate * kurtosisOmega
+		guard j11.isFinite, j12.isFinite, j21.isFinite, j22.isFinite else { return nil }
+		return (j11, j12, j21, j22)
+	}
+
 	static func binomial(_ n: Int, _ k: Int) -> Int {
 		guard k >= 0, k <= n else { return 0 }
 		var result = 1
@@ -799,7 +938,30 @@ public struct DistributionMomentFit<T: Real & Sendable>: ContinuousDistribution,
 		func insideGrid(_ start: (gamma: T, delta: T)) -> Bool {
 			abs(start.gamma) <= reachGamma && start.delta >= reachLow && start.delta <= reachHigh
 		}
-		var candidates: [(gamma: T, delta: T)] = derived.filter { !insideGrid($0) }
+		// The outside starts are tried in the order they were generated, except that one whose residual is orders of magnitude
+		// larger than another's goes after it: the starts are put in decades of the residual at the start (one evaluation each, against the
+		// tens to hundreds of iterations a far start costs) and the decades are taken in order, the sort being stable. Ranking by the
+		// residual itself was tried and was worse (9 iterations became 16 at skewness 1, kurtosis 3.5: a smaller residual is not a
+		// nearer root), so only a difference of decades counts. The expansion about the normal puts `δ` at `2/√(K − 3)`, which for a
+		// skewed set far from the normal is a member whose kurtosis is 1e27 times the request's, and Newton from there crawled 97
+		// iterations (skewness 5, 1e-5 above the line, `RealDecimal128`) before the lognormal ladder's start, 14 iterations from
+		// the solution, was tried. A start with no finite moments ranks last.
+		func decade(_ start: (gamma: T, delta: T)) -> Int {
+			guard let at = shapeEvaluation(family: family, gamma: start.gamma, logDelta: T.log(start.delta),
+										   skewness: skewness, kurtosis: kurtosis) else { return Int.max }
+			let size: T = Swift.max(abs(at.residual.0) + abs(at.residual.1), T.ulpOfOne)
+			let exponent: T = T.log10(size).rounded(.down)
+			return truncatedInteger(of: exponent) ?? Int.max
+		}
+		// Only for the unbounded member, whose residual is a closed form: a bounded member's costs a quadrature, and sixteen of them
+		// to rank the starts doubled the time of the fits that the first start solved (measured: 0.06 s to 0.12 s at margins of 1e-5).
+		let outside: [(gamma: T, delta: T)] = derived.filter { !insideGrid($0) }
+		let ranked: [(start: (gamma: T, delta: T), decade: Int)] = outside.map {
+			(start: $0, decade: family == .unbounded ? decade($0) : 0)
+		}
+		var candidates: [(gamma: T, delta: T)] = ranked.enumerated().sorted {
+			$0.element.decade != $1.element.decade ? $0.element.decade < $1.element.decade : $0.offset < $1.offset
+		}.map { $0.element.start }
 
 		// Several starting points rather than one clever one. The residual surface is
 		// smooth but not globally convex, and a fixed start fails on perfectly ordinary
@@ -953,6 +1115,12 @@ public struct DistributionMomentFit<T: Real & Sendable>: ContinuousDistribution,
 		family: JohnsonFamily, gamma: T, logDelta: T,
 		skewness: T, kurtosis: T
 	) -> (residual: (T, T), jacobian: (T, T, T, T)?)? {
+		if family == .unbounded {
+			guard let residual = shapeResidual(
+				family: family, gamma: gamma, logDelta: logDelta, skewness: skewness, kurtosis: kurtosis) else { return nil }
+			let delta: T = T.exp(logDelta)
+			return (residual: residual, jacobian: unboundedJacobian(gamma: gamma, delta: delta))
+		}
 		guard family == .bounded else {
 			guard let residual = shapeResidual(
 				family: family, gamma: gamma, logDelta: logDelta, skewness: skewness, kurtosis: kurtosis) else { return nil }

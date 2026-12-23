@@ -40,6 +40,17 @@ extension Wide {
 	/// The decimal exponent comes off exactly and is returned as a multiple of ln 10; the
 	/// mantissa, in `[1, 10)`, is found by Halley's iteration `y ← y + 2(m − e^y)/(m + e^y)`
 	/// from `Double`'s logarithm, which is cubically convergent: 16 digits, 48, then past 100.
+	///
+	/// **Accurate in absolute terms only**, to about `10^-97`: the iteration compares the mantissa with
+	/// `e^y`, and ``exp(_:)`` loses about three of its 100 digits. A result much smaller than one keeps
+	/// correspondingly fewer digits of its own (a result of `10^-33` about 64), so this is not the function
+	/// for a logarithm near zero whose rounding is settled far down: `log(1 − 10^-33)` is a tie but for a
+	/// term `3·10^-67` of the result, and that is why the reference for `log` near one is
+	/// `DecimalMath.logOnePlusSeries` instead. Its remaining callers are in `logGamma` (the logarithm
+	/// of the shifted product, of `π`, and of `|sin πx|`), where the smallest result a 34-digit argument
+	/// can produce is about `4·10^-34` (one unit from 1 or 2), so at least 60 digits of the result are
+	/// right, against the 34 kept; and the expansions of `log Γ` about 1 and 2 have no term that makes a
+	/// tie by construction, as the logarithm's does.
 	static func ln(_ x: Wide) -> Wide? {
 		guard !x.isZero, !x.negative else { return nil }
 		let count: Int = x.magnitude.digitCount

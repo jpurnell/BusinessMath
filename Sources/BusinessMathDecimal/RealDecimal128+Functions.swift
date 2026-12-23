@@ -4,19 +4,29 @@ import Numerics
 // The decimal package has no elementary functions, so `Real`'s are supplied here, and every one of
 // them is computed in decimal: none goes through `Double`.
 //
-// Sixteen are computed in 38-digit fixed point (`Fixed38`) and are within a few units in the last of
+// Fourteen are computed in 38-digit fixed point (`Fixed38`) and are within a few units in the last of
 // their 34 digits. The special functions (`erf`, `erfc`, `gamma`, `logGamma`), the seven
 // trigonometric functions and `expMinusOne` from 0.5 up are computed in `Wide`, 100 digits, and rounded
 // once; each was correctly rounded in every argument of its committed sweep. The bound stated on each
 // function is the largest error measured against mpmath, and `RealDecimal128FunctionTests` asserts it.
+//
+// Five have a fast path in front (`exp`, `log`, `logGamma`, `erf`, `erfc`): the function is computed in
+// `Float192`, a 192-bit binary number, with a derived error bound, and the result is returned only if the
+// bound proves its rounding to 34 digits (`ZivRounding`, `DecimalFastPath`). Otherwise `Wide` answers. So
+// `exp` and `log` are correctly rounded, where their fixed-point versions were within one unit.
 
 // MARK: - Computed in decimal
 
 @available(anyAppleOS 26.0, *)
 extension RealDecimal128 {
 
-	/// `e^x`, computed in decimal: within 1 unit in the last place.
-	public static func exp(_ x: RealDecimal128) -> RealDecimal128 { RealDecimal128(raw: DecimalMath.exp(x.raw)) }
+	/// `e^x`, computed in decimal and correctly rounded to 34 digits.
+	///
+	/// The result is taken from a 192-bit computation whenever its error bound proves the rounding, and
+	/// from a 100-digit one otherwise; either way it is the 34-digit number nearest the exact value. Before
+	/// 2026-12-21 it was within one unit in the last place (0.500001 measured), and not the nearest value
+	/// at 1 of the committed sweep's 9,773 arguments.
+	public static func exp(_ x: RealDecimal128) -> RealDecimal128 { RealDecimal128(raw: DecimalMath.expCorrectlyRounded(x.raw)) }
 
 	/// `e^x − 1`, computed in decimal: correctly rounded in each of 10,000 sampled arguments.
 	///
@@ -31,8 +41,13 @@ extension RealDecimal128 {
 		RealDecimal128(raw: DecimalMath.expMinusOne(x.raw))
 	}
 
-	/// The natural logarithm, computed in decimal: within 1 unit in the last place.
-	public static func log(_ x: RealDecimal128) -> RealDecimal128 { RealDecimal128(raw: DecimalMath.log(x.raw)) }
+	/// The natural logarithm, computed in decimal and correctly rounded to 34 digits.
+	///
+	/// The result is taken from a 192-bit computation whenever its error bound proves the rounding, and
+	/// from a 100-digit one otherwise; either way it is the 34-digit number nearest the exact value. Before
+	/// 2026-12-21 it was within one unit in the last place (0.63 measured), and not the nearest value at
+	/// 128 of the committed sweep's 9,997 arguments. `log(1)` is exactly zero.
+	public static func log(_ x: RealDecimal128) -> RealDecimal128 { RealDecimal128(raw: DecimalMath.logCorrectlyRounded(x.raw)) }
 
 	/// `log(1 + x)`, computed in decimal: within 1 unit in the last place, however small `x` is.
 	public static func log(onePlus x: RealDecimal128) -> RealDecimal128 {
@@ -131,7 +146,10 @@ extension RealDecimal128 {
 	/// seed 20261209) was 0.499995 of a unit in the last place, which is the rounding itself, so a
 	/// caller can rely on 1 unit. A tiny `x` keeps its relative accuracy:
 	/// `erf(1e-6000)` is `2x/√π` to 34 digits. Past 9 the result is `±1`, to the last digit.
-	public static func erf(_ x: RealDecimal128) -> RealDecimal128 { RealDecimal128(raw: DecimalMath.erf(x.raw)) }
+	public static func erf(_ x: RealDecimal128) -> RealDecimal128 {
+		if let fast = DecimalFastPath.value(.erf, x.raw) { return RealDecimal128(raw: fast) }
+		return RealDecimal128(raw: DecimalMath.erf(x.raw))
+	}
 
 	/// The complementary error function, computed in decimal: correctly rounded in each of 10,000
 	/// sampled arguments.
@@ -140,7 +158,10 @@ extension RealDecimal128 {
 	/// can rely on 1 unit. It is not formed as `1 − erf(x)` for large `x`, which would lose every
 	/// digit; it keeps its 34 digits down to the smallest subnormal and is zero from about 119.23,
 	/// where `Double` gave up at about 27.
-	public static func erfc(_ x: RealDecimal128) -> RealDecimal128 { RealDecimal128(raw: DecimalMath.erfc(x.raw)) }
+	public static func erfc(_ x: RealDecimal128) -> RealDecimal128 {
+		if let fast = DecimalFastPath.value(.erfc, x.raw) { return RealDecimal128(raw: fast) }
+		return RealDecimal128(raw: DecimalMath.erfc(x.raw))
+	}
 
 	/// The gamma function, computed in decimal: correctly rounded in each of 10,000 sampled arguments.
 	///
@@ -158,7 +179,8 @@ extension RealDecimal128 {
 	/// can rely on 1 unit. Zero at 1 and at 2, and infinity at zero and at the negative whole numbers.
 	/// It stays finite far past where `gamma` overflows, to about 10^6140.
 	public static func logGamma(_ x: RealDecimal128) -> RealDecimal128 {
-		RealDecimal128(raw: DecimalMath.logGamma(x.raw))
+		if let fast = DecimalFastPath.value(.logGamma, x.raw) { return RealDecimal128(raw: fast) }
+		return RealDecimal128(raw: DecimalMath.logGamma(x.raw))
 	}
 }
 

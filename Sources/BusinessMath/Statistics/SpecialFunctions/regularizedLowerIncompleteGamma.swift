@@ -71,6 +71,18 @@ public func regularizedLowerIncompleteGamma<T: Real>(a: T, x: T) -> T {
 /// P(a, x) with the iteration cap supplied, so that the failure path can be reached by a test
 /// without a shape too large to compute. `nil` derives the cap from the type and the shape.
 func regularizedLowerIncompleteGamma<T: Real>(a: T, x: T, iterationLimit: Int?) -> T {
+	regularizedLowerIncompleteGamma(a: a, x: x, iterationLimit: iterationLimit, logGammaOfShape: nil)
+}
+
+/// P(a, x) where the caller already holds `T.logGamma(a)`, so an iteration that evaluates P at many `x` for one shape
+/// forms it once.
+///
+/// The value is exactly the one ``regularizedLowerIncompleteGamma(a:x:)`` returns: `logGammaPrefix` uses the supplied number
+/// where it would have computed `T.logGamma(a)`, in the same expression, so every floating-point operation is unchanged.
+///
+/// - Parameters:
+///   - logGammaOfShape: `T.logGamma(a)`, or `nil` to have it computed.
+func regularizedLowerIncompleteGamma<T: Real>(a: T, x: T, iterationLimit: Int?, logGammaOfShape: T?) -> T {
 	guard a > T.zero, !a.isNaN, a.isFinite else { return T.nan }
 	// Both halves of this guard answer `nan`, and here that is right rather than the
 	// one-guard-two-questions shape contract §4 forbids. This is the special function, whose
@@ -88,10 +100,10 @@ func regularizedLowerIncompleteGamma<T: Real>(a: T, x: T, iterationLimit: Int?) 
 	let limit: Int = iterationLimit ?? incompleteFunctionIterationBudget(shape: a)
 	let branchPoint: T = a + T(1)
 	if x < branchPoint {
-		guard let lower = gammaSeries(a: a, x: x, maxIterations: limit) else { return T.nan }
+		guard let lower = gammaSeries(a: a, x: x, maxIterations: limit, logGammaOfShape: logGammaOfShape) else { return T.nan }
 		return lower
 	}
-	guard let upper = gammaContinuedFraction(a: a, x: x, maxIterations: limit) else { return T.nan }
+	guard let upper = gammaContinuedFraction(a: a, x: x, maxIterations: limit, logGammaOfShape: logGammaOfShape) else { return T.nan }
 	return T(1) - upper
 }
 
@@ -163,6 +175,12 @@ public func regularizedUpperIncompleteGamma<T: Real>(a: T, x: T) -> T {
 
 /// Q(a, x) with the iteration cap supplied; see `regularizedLowerIncompleteGamma(a:x:iterationLimit:)`.
 func regularizedUpperIncompleteGamma<T: Real>(a: T, x: T, iterationLimit: Int?) -> T {
+	regularizedUpperIncompleteGamma(a: a, x: x, iterationLimit: iterationLimit, logGammaOfShape: nil)
+}
+
+/// Q(a, x) where the caller already holds `T.logGamma(a)`; see
+/// `regularizedLowerIncompleteGamma(a:x:iterationLimit:logGammaOfShape:)`.
+func regularizedUpperIncompleteGamma<T: Real>(a: T, x: T, iterationLimit: Int?, logGammaOfShape: T?) -> T {
 	guard a > T.zero, !a.isNaN, a.isFinite else { return T.nan }
 	guard x >= T.zero, !x.isNaN else { return T.nan }
 
@@ -172,10 +190,10 @@ func regularizedUpperIncompleteGamma<T: Real>(a: T, x: T, iterationLimit: Int?) 
 	let limit: Int = iterationLimit ?? incompleteFunctionIterationBudget(shape: a)
 	let branchPoint: T = a + T(1)
 	if x < branchPoint {
-		guard let lower = gammaSeries(a: a, x: x, maxIterations: limit) else { return T.nan }
+		guard let lower = gammaSeries(a: a, x: x, maxIterations: limit, logGammaOfShape: logGammaOfShape) else { return T.nan }
 		return T(1) - lower
 	}
-	guard let upper = gammaContinuedFraction(a: a, x: x, maxIterations: limit) else { return T.nan }
+	guard let upper = gammaContinuedFraction(a: a, x: x, maxIterations: limit, logGammaOfShape: logGammaOfShape) else { return T.nan }
 	return upper
 }
 
@@ -189,7 +207,7 @@ func regularizedUpperIncompleteGamma<T: Real>(a: T, x: T, iterationLimit: Int?) 
 /// before the division by `Γ(a)` brings it back into range.
 ///
 /// - Returns: P(a, x), or `nil` if the series has not converged within the iteration cap.
-private func gammaSeries<T: Real>(a: T, x: T, maxIterations: Int) -> T? {
+private func gammaSeries<T: Real>(a: T, x: T, maxIterations: Int, logGammaOfShape: T?) -> T? {
 	let epsilon: T = T.ulpOfOne
 
 	var sum: T = T(1) / a
@@ -208,7 +226,7 @@ private func gammaSeries<T: Real>(a: T, x: T, maxIterations: Int) -> T? {
 	}
 	guard converged else { return nil }
 
-	let logPrefix: T = logGammaPrefix(a: a, x: x)
+	let logPrefix: T = logGammaPrefix(a: a, x: x, logGammaOfShape: logGammaOfShape)
 	return sum * T.exp(logPrefix)
 }
 
@@ -216,7 +234,7 @@ private func gammaSeries<T: Real>(a: T, x: T, maxIterations: Int) -> T? {
 /// used where `x ≥ a + 1`. Evaluated by Lentz's algorithm.
 ///
 /// - Returns: Q(a, x), or `nil` if the fraction has not converged within the iteration cap.
-private func gammaContinuedFraction<T: Real>(a: T, x: T, maxIterations: Int) -> T? {
+private func gammaContinuedFraction<T: Real>(a: T, x: T, maxIterations: Int, logGammaOfShape: T?) -> T? {
 	let epsilon: T = T.ulpOfOne
 	let tiny: T = T.ulpOfOne * T.ulpOfOne
 
@@ -225,7 +243,7 @@ private func gammaContinuedFraction<T: Real>(a: T, x: T, maxIterations: Int) -> 
 	// not be iterated: for `x` above half of `T.greatestFiniteMagnitude` its first term `1/(x + 1 - a)` is itself subnormal,
 	// so the recurrence loses its digits, does not reach `epsilon` and the answer was `nan` where the tail is 0.
 	let smallestExponent: T = T.log(T.leastNormalMagnitude) + 2 * T.log(epsilon)
-	let earlyPrefix: T = logGammaPrefix(a: a, x: x)
+	let earlyPrefix: T = logGammaPrefix(a: a, x: x, logGammaOfShape: logGammaOfShape)
 	if earlyPrefix < smallestExponent { return T.zero }
 
 	var b: T = x + T(1) - a
@@ -259,7 +277,7 @@ private func gammaContinuedFraction<T: Real>(a: T, x: T, maxIterations: Int) -> 
 	}
 	guard converged else { return nil }
 
-	let logPrefix: T = logGammaPrefix(a: a, x: x)
+	let logPrefix: T = logGammaPrefix(a: a, x: x, logGammaOfShape: logGammaOfShape)
 	return T.exp(logPrefix) * h
 }
 
@@ -308,10 +326,19 @@ func stirlingRemainder<T: Real>(_ a: T) -> T {
 /// Below that the original expression is returned unchanged, bit for bit.
 @usableFromInline
 func logGammaPrefix<T: Real>(a: T, x: T) -> T {
+	logGammaPrefix(a: a, x: x, logGammaOfShape: nil)
+}
+
+/// `logGammaPrefix(a:x:)` where `T.logGamma(a)` is already known to the caller (the unit-scale gamma's solver holds it for the
+/// whole iteration). Below the saddle-point threshold the supplied number replaces the call in the same expression, so the
+/// result is bit-identical; above it the number is not used.
+@usableFromInline
+func logGammaPrefix<T: Real>(a: T, x: T, logGammaOfShape: T?) -> T {
 	let threshold: T = saddlePointShapeThreshold()
 	guard a > threshold, x > T.zero, x.isFinite else {
 		let logPower: T = a * T.log(x)
-		return logPower - x - T.logGamma(a)
+		let logGammaA: T = logGammaOfShape ?? T.logGamma(a)
+		return logPower - x - logGammaA
 	}
 	let stirling: T = stirlingRemainder(a)
 	let deviance: T = binomialDeviance(a: a, x: x)

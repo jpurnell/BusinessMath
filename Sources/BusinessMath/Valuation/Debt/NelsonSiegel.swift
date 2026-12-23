@@ -323,10 +323,10 @@ extension NelsonSiegelYieldCurve {
 
 // MARK: - Calibration
 
-/// Calibration is in `Double`: the minimiser (`MultivariateLBFGS`) carries a gradient tolerance, a memory size and
-/// line-search constants written for `Double`, and its accuracy in another type is unmeasured. The curve, its bond pricing
-/// and the pricing error are generic; a `RealDecimal128` curve is priced as it is, and takes the parameters of a `Double` fit.
-extension NelsonSiegelYieldCurve where T == Double {
+/// Calibration is generic over `Codable` number types. For `Double` an L-BFGS stage runs first (its gradient tolerance, memory size
+/// and line-search constants were written for `Double`) and a Levenberg-Marquardt refinement finishes the fit; for any other type
+/// (`RealDecimal128`) the refinement runs alone, from the heuristic initial guess. See `fit`.
+extension NelsonSiegelYieldCurve where T: Codable {
 	/// Calibrate Nelson-Siegel parameters to fit bond market prices
 	///
 	/// Uses L-BFGS optimization to minimize sum of squared pricing errors.
@@ -358,11 +358,11 @@ extension NelsonSiegelYieldCurve where T == Double {
 	/// print("Calibrated β₀: \(curve.parameters.beta0)")
 	/// ```
 	public static func calibrate(
-		to bonds: [BondMarketData<Double>],
-		fixedLambda: Double = 2.5,
-		initialGuess: NelsonSiegelParameters<Double>? = nil,
+		to bonds: [BondMarketData<T>],
+		fixedLambda: T = T(5) / T(2),
+		initialGuess: NelsonSiegelParameters<T>? = nil,
 		maxIterations: Int = 200,
-		tolerance: Double = 1e-6
+		tolerance: T = T(1) / T(1_000_000)
 	) throws -> NelsonSiegelYieldCurve {
 		// A bond that cannot be sized should not enter the calibration set at all. Every bond
 		// here is priced once per objective evaluation, so one unschedulable bond is not a
@@ -380,47 +380,158 @@ extension NelsonSiegelYieldCurve where T == Double {
 		// Get initial parameter guess
 		let initial = initialGuess ?? estimateInitialParameters(bonds: bonds, lambda: fixedLambda)
 
-		// Create objective function: minimize sum of squared pricing errors
-		// We optimize over (β₀, β₁, β₂) with λ fixed
-		let objective: @Sendable (VectorN<Double>) -> Double = { params in
-			let beta0 = params[0]
-			let beta1 = params[1]
-			let beta2 = params[2]
-
-			let curve = NelsonSiegelYieldCurve(parameters: NelsonSiegelParameters(
-				beta0: beta0,
-				beta1: beta1,
-				beta2: beta2,
-				lambda: fixedLambda
-			))
-
-			return curve.sumSquaredErrors(bonds: bonds)
-		}
-
-		// Set up L-BFGS optimizer
-		let optimizer = MultivariateLBFGS<VectorN<Double>>(
-			memorySize: 10,
-			maxIterations: maxIterations,
-			tolerance: tolerance,
-			useLineSearch: true,
-			recordHistory: false
-		)
-
-		// Initial guess as vector
-		let x0 = VectorN([initial.beta0, initial.beta1, initial.beta2])
-
-		// Run optimization
-		let result = try optimizer.minimizeLBFGS(function: objective, initialGuess: x0)
-
-		// Extract optimized parameters
+		let fitted = try fit(bonds: bonds, lambda: fixedLambda, initial: initial, maxIterations: maxIterations, tolerance: tolerance, recordHistory: false)
 		let optimizedParams = NelsonSiegelParameters(
-			beta0: result.solution[0],
-			beta1: result.solution[1],
-			beta2: result.solution[2],
+			beta0: fitted.beta0,
+			beta1: fitted.beta1,
+			beta2: fitted.beta2,
 			lambda: fixedLambda
 		)
 
 		return NelsonSiegelYieldCurve(parameters: optimizedParams)
+	}
+
+	/// The fit both entry points share: an L-BFGS stage where it was written and measured (`Double`), then a Levenberg-Marquardt
+	/// refinement with the analytic Jacobian, which is the stage that carries the answer to the digits the type holds.
+	///
+	/// L-BFGS stops at a gradient tolerance (1e-6 by default) and recovers the generating parameters of exactly generated prices to
+	/// about 8e-10 in `Double`. In `RealDecimal128` the same stage took more than ten minutes for one eight-bond fit without finishing
+	/// (its gradient is a finite difference and every objective evaluation prices every coupon in decimal), so it is run only
+	/// for `Double`; for any other type the refinement starts from the heuristic initial guess. The price is `exp` of a linear
+	/// function of the three betas, and its derivative with respect to each is the discounted cash flows weighted by `-t * loading`,
+	/// so the Gauss-Newton step is three-by-three.
+	private static func fit(
+		bonds: [BondMarketData<T>],
+		lambda: T,
+		initial: NelsonSiegelParameters<T>,
+		maxIterations: Int,
+		tolerance: T,
+		recordHistory: Bool
+	) throws -> (beta0: T, beta1: T, beta2: T, iterations: Int, converged: Bool) {
+		var theta: [T] = [initial.beta0, initial.beta1, initial.beta2]
+		var iterations = 0
+		var converged = false
+		if T.self == Double.self {
+			let objective: @Sendable (VectorN<T>) -> T = { params in
+				let curve = NelsonSiegelYieldCurve(parameters: NelsonSiegelParameters(beta0: params[0], beta1: params[1], beta2: params[2], lambda: lambda))
+				return curve.sumSquaredErrors(bonds: bonds)
+			}
+			let optimizer = MultivariateLBFGS<VectorN<T>>(memorySize: 10, maxIterations: maxIterations, tolerance: tolerance, useLineSearch: true, recordHistory: recordHistory)
+			let result = try optimizer.minimizeLBFGS(function: objective, initialGuess: VectorN(theta))
+			theta = [result.solution[0], result.solution[1], result.solution[2]]
+			iterations = result.iterations
+			converged = result.converged
+		}
+		let refined = refine(bonds: bonds, lambda: lambda, start: theta, maxIterations: 100)
+		theta = refined.theta
+		if T.self != Double.self {
+			iterations = refined.iterations
+			converged = refined.converged
+		}
+		return (theta[0], theta[1], theta[2], iterations, converged)
+	}
+
+	/// Levenberg-Marquardt on the sum of squared pricing errors, a step accepted only if it lowers the sum.
+	private static func refine(bonds: [BondMarketData<T>], lambda: T, start: [T], maxIterations: Int) -> (theta: [T], iterations: Int, converged: Bool) {
+		func curve(_ theta: [T]) -> NelsonSiegelYieldCurve<T> {
+			NelsonSiegelYieldCurve(parameters: NelsonSiegelParameters(beta0: theta[0], beta1: theta[1], beta2: theta[2], lambda: lambda))
+		}
+		var theta: [T] = start
+		var current: T = curve(theta).sumSquaredErrors(bonds: bonds)
+		guard current.isFinite else { return (theta, 0, false) }
+		var damping: T = 0
+		var iterations = 0
+		while iterations < maxIterations {
+			iterations += 1
+			// Normal equations JᵀJ δ = Jᵀ r, with r = market - model and J = d model / d beta.
+			var gram: [[T]] = Array(repeating: Array(repeating: T(0), count: 3), count: 3)
+			var gradient: [T] = [T(0), T(0), T(0)]
+			let model = curve(theta)
+			for bond in bonds {
+				let (value, slopes) = priceAndSlopes(bond: bond, curve: model)
+				let residual: T = bond.marketPrice - value
+				for row in 0..<3 {
+					gradient[row] += slopes[row] * residual
+					for column in 0..<3 { gram[row][column] += slopes[row] * slopes[column] }
+				}
+			}
+			var accepted = false
+			var step: [T] = [T(0), T(0), T(0)]
+			for _ in 0..<40 {
+				var system = gram
+				for diagonal in 0..<3 { system[diagonal][diagonal] += damping * (gram[diagonal][diagonal] + T.leastNormalMagnitude) }
+				guard let candidate = solveThree(system, gradient) else { damping = damping > 0 ? damping * 10 : T(1) / T(1_000_000); continue }
+				let trial: [T] = [theta[0] + candidate[0], theta[1] + candidate[1], theta[2] + candidate[2]]
+				let error: T = curve(trial).sumSquaredErrors(bonds: bonds)
+				if error.isFinite, error <= current {
+					step = candidate
+					theta = trial
+					current = error
+					damping = damping / 10 < T(1) / T(1_000_000_000_000) ? 0 : damping / 10
+					accepted = true
+					break
+				}
+				damping = damping > 0 ? damping * 10 : T(1) / T(1_000_000)
+			}
+			guard accepted else { return (theta, iterations, current == 0) }
+			var largest: T = 0
+			var scale: T = 1
+			for k in 0..<3 {
+				largest = Swift.max(largest, abs(step[k]))
+				scale = Swift.max(scale, abs(theta[k]))
+			}
+			let floor: T = 16 * T.ulpOfOne * scale
+			if largest <= floor || current == 0 { return (theta, iterations, true) }
+		}
+		return (theta, iterations, false)
+	}
+
+	/// The model price of `bond` and its derivative with respect to each of the three betas.
+	private static func priceAndSlopes(bond: BondMarketData<T>, curve: NelsonSiegelYieldCurve<T>) -> (T, [T]) {
+		let lambda: T = curve.parameters.lambda
+		func loadings(_ maturity: T) -> [T] {
+			let unit: (T, T, T) -> T = { b0, b1, b2 in
+				NelsonSiegelYieldCurve(parameters: NelsonSiegelParameters(beta0: b0, beta1: b1, beta2: b2, lambda: lambda)).yield(maturity: maturity)
+			}
+			return [unit(1, 0, 0), unit(0, 1, 0), unit(0, 0, 1)]
+		}
+		guard bond.isSchedulable, let totalPeriods = truncatedInteger(of: bond.maturity * T(bond.frequency)) else { return (T.nan, [T.nan, T.nan, T.nan]) }
+		let periodsPerYear: T = T(bond.frequency)
+		let coupon: T = bond.faceValue * bond.couponRate / periodsPerYear
+		var value: T = 0
+		var slopes: [T] = [T(0), T(0), T(0)]
+		func add(_ cashFlow: T, at maturity: T) {
+			let discount: T = T.exp(-curve.yield(maturity: maturity) * maturity)
+			let present: T = cashFlow * discount
+			value += present
+			let weights = loadings(maturity)
+			for k in 0..<3 { slopes[k] -= present * maturity * weights[k] }
+		}
+		for t in 1...Swift.max(1, totalPeriods) { add(coupon, at: T(t) / periodsPerYear) }
+		add(bond.faceValue, at: bond.maturity)
+		return (value, slopes)
+	}
+
+	/// Solves the three-by-three system `a x = b` by elimination with partial pivoting; `nil` where it is singular.
+	private static func solveThree(_ a: [[T]], _ b: [T]) -> [T]? {
+		var m: [[T]] = [a[0] + [b[0]], a[1] + [b[1]], a[2] + [b[2]]]
+		for column in 0..<3 {
+			var pivot = column
+			for row in (column + 1)..<3 where abs(m[row][column]) > abs(m[pivot][column]) { pivot = row }
+			guard abs(m[pivot][column]) > T.leastNormalMagnitude else { return nil }
+			m.swapAt(column, pivot)
+			for row in (column + 1)..<3 {
+				let factor: T = m[row][column] / m[column][column]
+				for k in column..<4 { m[row][k] -= factor * m[column][k] }
+			}
+		}
+		var x: [T] = [T(0), T(0), T(0)]
+		for row in stride(from: 2, through: 0, by: -1) {
+			var sum: T = m[row][3]
+			for k in (row + 1)..<3 { sum -= m[row][k] * x[k] }
+			x[row] = sum / m[row][row]
+		}
+		return x
 	}
 
 	/// Estimate initial parameters from bond data
@@ -435,28 +546,31 @@ extension NelsonSiegelYieldCurve where T == Double {
 	///   - lambda: Fixed decay parameter
 	/// - Returns: Initial parameter guess
 	private static func estimateInitialParameters(
-		bonds: [BondMarketData<Double>],
-		lambda: Double
-	) -> NelsonSiegelParameters<Double> {
+		bonds: [BondMarketData<T>],
+		lambda: T
+	) -> NelsonSiegelParameters<T> {
 		// Approximate yields from bond prices
-		let approxYields = bonds.map { bond -> Double in
+		let lowYield: T = T(1) / T(100)
+		let highYield: T = T(1) / T(5)
+		let approxYields = bonds.map { bond -> T in
 			// Simple yield approximation: (FV - Price) / Price / Maturity + Coupon
-			let yieldEst = (bond.faceValue - bond.marketPrice) / bond.marketPrice / bond.maturity + bond.couponRate // fp-safety:disable — marketPrice and maturity > 0 for valid bonds
-			return min(max(yieldEst, 0.01), 0.20)  // Clamp to [1%, 20%]
+			let yieldEst: T = (bond.faceValue - bond.marketPrice) / bond.marketPrice / bond.maturity + bond.couponRate // fp-safety:disable — marketPrice and maturity > 0 for valid bonds
+			return Swift.min(Swift.max(yieldEst, lowYield), highYield)  // Clamp to [1%, 20%]
 		}
 
 		// β₀: Average yield (long-term level)
-		let avgYield = approxYields.reduce(0, +) / Double(approxYields.count) // fp-safety:disable — bonds array nonempty (caller provides)
-		let beta0 = min(max(avgYield, 0.03), 0.10)
+		let avgYield = approxYields.reduce(T(0), +) / T(approxYields.count) // fp-safety:disable — bonds array nonempty (caller provides)
+		let beta0: T = Swift.min(Swift.max(avgYield, T(3) / T(100)), T(1) / T(10))
 
 		// β₁: Slope (short rate - long rate)
 		// Approximate as difference between shortest and longest
 		if let shortYield = approxYields.first, let longYield = approxYields.last {
-			let slope = shortYield - longYield
-			let beta1 = min(max(slope, -0.03), 0.03)
+			let slope: T = shortYield - longYield
+			let slopeBound: T = T(3) / T(100)
+			let beta1: T = Swift.min(Swift.max(slope, -slopeBound), slopeBound)
 
 			// β₂: Small curvature
-			let beta2 = 0.005
+			let beta2: T = T(5) / T(1000)
 
 			return NelsonSiegelParameters(beta0: beta0, beta1: beta1, beta2: beta2, lambda: lambda)
 		}
@@ -532,7 +646,7 @@ public struct NelsonSiegelCalibrationResult<T: Real & Sendable>: Sendable {
 	}
 }
 
-extension NelsonSiegelYieldCurve where T == Double {
+extension NelsonSiegelYieldCurve where T: Codable {
 	/// Calibrate with detailed diagnostic results
 	///
 	/// Same as `calibrate(to:)` but returns comprehensive calibration diagnostics
@@ -550,12 +664,12 @@ extension NelsonSiegelYieldCurve where T == Double {
 	///   placed on a coupon schedule (see ``BondMarketData/isSchedulable``), or
 	///   `OptimizationError` if the fit itself fails.
 	public static func calibrateWithDiagnostics(
-		to bonds: [BondMarketData<Double>],
-		fixedLambda: Double = 2.5,
-		initialGuess: NelsonSiegelParameters<Double>? = nil,
+		to bonds: [BondMarketData<T>],
+		fixedLambda: T = T(5) / T(2),
+		initialGuess: NelsonSiegelParameters<T>? = nil,
 		maxIterations: Int = 200,
-		tolerance: Double = 1e-6
-	) throws -> NelsonSiegelCalibrationResult<Double> {
+		tolerance: T = T(1) / T(1_000_000)
+	) throws -> NelsonSiegelCalibrationResult<T> {
 		// The same screen as `calibrate(to:...)`, for the same reason: this is the second entry
 		// point into the same objective, and a sibling that refused a bond while its twin
 		// crashed on it would be the inconsistency this sweep exists to remove. Contract §3.2.
@@ -569,39 +683,19 @@ extension NelsonSiegelYieldCurve where T == Double {
 
 		let initial = initialGuess ?? estimateInitialParameters(bonds: bonds, lambda: fixedLambda)
 
-		let objective: @Sendable (VectorN<Double>) -> Double = { params in
-			let curve = NelsonSiegelYieldCurve(parameters: NelsonSiegelParameters(
-				beta0: params[0],
-				beta1: params[1],
-				beta2: params[2],
-				lambda: fixedLambda
-			))
-			return curve.sumSquaredErrors(bonds: bonds)
-		}
-
-		let optimizer = MultivariateLBFGS<VectorN<Double>>(
-			memorySize: 10,
-			maxIterations: maxIterations,
-			tolerance: tolerance,
-			useLineSearch: true,
-			recordHistory: true
-		)
-
-		let x0 = VectorN([initial.beta0, initial.beta1, initial.beta2])
-		let result = try optimizer.minimizeLBFGS(function: objective, initialGuess: x0)
-
+		let fitted = try fit(bonds: bonds, lambda: fixedLambda, initial: initial, maxIterations: maxIterations, tolerance: tolerance, recordHistory: true)
 		let curve = NelsonSiegelYieldCurve(parameters: NelsonSiegelParameters(
-			beta0: result.solution[0],
-			beta1: result.solution[1],
-			beta2: result.solution[2],
+			beta0: fitted.beta0,
+			beta1: fitted.beta1,
+			beta2: fitted.beta2,
 			lambda: fixedLambda
 		))
 
 		return NelsonSiegelCalibrationResult(
 			curve: curve,
 			bonds: bonds,
-			iterations: result.iterations,
-			converged: result.converged
+			iterations: fitted.iterations,
+			converged: fitted.converged
 		)
 	}
 }

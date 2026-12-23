@@ -86,6 +86,34 @@ func logGammaHalfStep<T: Real>(_ h: T) -> T? {
 }
 
 
+/// `lnΓ(a) - lnΓ(a + b)` for `a` above ``saddlePointShapeThreshold()`` and any positive `b`, without the subtraction of two numbers of
+/// size `a ln a`; `nil` below the threshold.
+///
+/// From Stirling's series `lnΓ(z) = (z - 1/2) ln z - z + (1/2) ln 2π + S(z)`, with `S = stirlerr` (``stirlingRemainder(_:)``, exact to
+/// `ε` above the threshold, where both `a` and `a + b` are):
+///
+/// `lnΓ(a) - lnΓ(a + b) = -(a - 1/2) ln(1 + b/a) - b ln(a + b) + b + S(a) - S(a + b)`,
+///
+/// whose terms are of size `b ln(a + b)`, not `a ln a`. At `a` = 2,400 and `b` = 20 the three log gammas of the direct form are of size
+/// 1.6e4 and carry an absolute error of a few times 1e-12 (their rounding, and the last bit of the platform's `lgamma`), which the
+/// non-central F's mixture took as a relative error of 2.5e-12 in every term; this form's terms are of size 160.
+@usableFromInline
+func logGammaDifferenceAtLargeShape<T: Real>(a: T, b: T) -> T? {
+	let threshold: T = saddlePointShapeThreshold()
+	guard a > threshold, b > T.zero, b.isFinite else { return nil }
+	let half: T = 1 / T(2)
+	let ratio: T = b / a
+	let shiftedShape: T = a - half
+	let logRatio: T = T.log(onePlus: ratio)
+	let first: T = shiftedShape * logRatio
+	let total: T = a + b
+	let second: T = b * T.log(total)
+	let remainders: T = stirlingRemainder(a) - stirlingRemainder(total)
+	let powers: T = first + second
+	let shifted: T = b - powers
+	return shifted + remainders
+}
+
 /// `stirlerr(a)` for any `a >= 3`: ``stirlingRemainder(_:)`` above ``saddlePointShapeThreshold()``, and the shifted form below it.
 @usableFromInline
 func stirlingRemainderAnywhere<T: Real>(_ a: T) -> T {

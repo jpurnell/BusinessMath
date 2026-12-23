@@ -1,0 +1,135 @@
+{
+ "cases": [
+  {
+   "beta0": "0.05",
+   "beta1": "-0.02",
+   "beta2": "0.01",
+   "bonds": [
+    {
+     "couponRate": "0.03",
+     "faceValue": "100",
+     "frequency": 2,
+     "marketPrice": "99.851510098731052042388157198332685999118220218601",
+     "maturity": "0.5"
+    },
+    {
+     "couponRate": "0.035",
+     "faceValue": "100",
+     "frequency": 2,
+     "marketPrice": "99.966544824970452184393117771926951377598319300102",
+     "maturity": "1"
+    },
+    {
+     "couponRate": "0.04",
+     "faceValue": "100",
+     "frequency": 2,
+     "marketPrice": "100.20814359036138408334559207657423966706262670993",
+     "maturity": "2"
+    },
+    {
+     "couponRate": "0.045",
+     "faceValue": "100",
+     "frequency": 2,
+     "marketPrice": "101.00442762688869319445193323977966801463455498339",
+     "maturity": "3"
+    },
+    {
+     "couponRate": "0.05",
+     "faceValue": "100",
+     "frequency": 2,
+     "marketPrice": "102.46515037812324998746056401678462376052222052464",
+     "maturity": "5"
+    },
+    {
+     "couponRate": "0.0525",
+     "faceValue": "100",
+     "frequency": 2,
+     "marketPrice": "103.81441185244184256731833404538424673775398188773",
+     "maturity": "7"
+    },
+    {
+     "couponRate": "0.055",
+     "faceValue": "100",
+     "frequency": 2,
+     "marketPrice": "106.08509753711016181667768938216607043899077532211",
+     "maturity": "10"
+    },
+    {
+     "couponRate": "0.06",
+     "faceValue": "100",
+     "frequency": 2,
+     "marketPrice": "114.52622047058611413057389840108501621504021448511",
+     "maturity": "20"
+    }
+   ],
+   "lambda": "2.5",
+   "name": "humped"
+  },
+  {
+   "beta0": "0.04",
+   "beta1": "0.015",
+   "beta2": "-0.03",
+   "bonds": [
+    {
+     "couponRate": "0.03",
+     "faceValue": "100",
+     "frequency": 2,
+     "marketPrice": "98.946117465847953505060714583014428999399458082181",
+     "maturity": "0.5"
+    },
+    {
+     "couponRate": "0.035",
+     "faceValue": "100",
+     "frequency": 2,
+     "marketPrice": "98.711908267481658727679036498909119747059893704915",
+     "maturity": "1"
+    },
+    {
+     "couponRate": "0.04",
+     "faceValue": "100",
+     "frequency": 2,
+     "marketPrice": "99.29100722811567366138249937652296139467836548036",
+     "maturity": "2"
+    },
+    {
+     "couponRate": "0.045",
+     "faceValue": "100",
+     "frequency": 2,
+     "marketPrice": "101.13879907304024037952401803106132011195684103988",
+     "maturity": "3"
+    },
+    {
+     "couponRate": "0.05",
+     "faceValue": "100",
+     "frequency": 2,
+     "marketPrice": "105.29029180842939142657147734032934186586797914978",
+     "maturity": "5"
+    },
+    {
+     "couponRate": "0.0525",
+     "faceValue": "100",
+     "frequency": 2,
+     "marketPrice": "109.16852739963604274439505187787575264898236185173",
+     "maturity": "7"
+    },
+    {
+     "couponRate": "0.055",
+     "faceValue": "100",
+     "frequency": 2,
+     "marketPrice": "114.52233706083567527519711305891034945122638776098",
+     "maturity": "10"
+    },
+    {
+     "couponRate": "0.06",
+     "faceValue": "100",
+     "frequency": 2,
+     "marketPrice": "130.13064549327574307061705024183728150565240863298",
+     "maturity": "20"
+    }
+   ],
+   "lambda": "2.5",
+   "name": "inverted"
+  }
+ ],
+ "reference": "mpmath 1.4.1 at 60 digits"
+}

@@ -28,9 +28,9 @@ func twoWordShapeFloor<T: Real>() -> T {
 /// complement `t²/(ν + t²)` of a Student *t* is the one with a small relative error) and the other is made from it
 /// *exactly* as a pair of words, `1 - c = high + low`; the symmetry swap, the logarithms of the prefactor and the continued
 /// fraction then all use the pair. Without a complement `x` is the datum and `1 - x` is the pair.
-func regularizedIncompleteBetaTwoWord<T: Real>(x: T, complement: T?, a: T, b: T, iterationLimit: Int?) throws -> T {
+func regularizedIncompleteBetaTwoWord<T: Real>(x: T, complement: T?, a: T, b: T, iterationLimit: Int?, logBetaOfShapes: T? = nil) throws -> T {
 	let words = betaArgumentWords(x: x, complement: complement)
-	return try incompleteBetaOfWords(upper: words.upper, lower: words.lower, a: a, b: b, iterationLimit: iterationLimit)
+	return try incompleteBetaOfWords(upper: words.upper, lower: words.lower, a: a, b: b, iterationLimit: iterationLimit, logBetaOfShapes: logBetaOfShapes)
 }
 
 /// The argument of a beta as the two words `x = upper` and `1 - x = lower`, `upper + lower = 1`: the datum is `complement` where
@@ -65,15 +65,15 @@ func regularizedIncompleteBeta<T: Real>(upper: DoubleWord<T>, lower: DoubleWord<
 	}
 	if lower.high <= T.zero { return T(1) }
 	if upper.high <= T.zero { return T.zero }
-	return try incompleteBetaOfWords(upper: upper, lower: lower, a: a, b: b, iterationLimit: nil)
+	return try incompleteBetaOfWords(upper: upper, lower: lower, a: a, b: b, iterationLimit: nil, logBetaOfShapes: nil)
 }
 
 /// `I_x(a, b)` for `x = upper` and `1 - x = lower` given as words; `upper + lower = 1` exactly.
-private func incompleteBetaOfWords<T: Real>(upper: DoubleWord<T>, lower: DoubleWord<T>, a: T, b: T, iterationLimit: Int?) throws -> T {
+private func incompleteBetaOfWords<T: Real>(upper: DoubleWord<T>, lower: DoubleWord<T>, a: T, b: T, iterationLimit: Int?, logBetaOfShapes: T?) throws -> T {
 	let one: T = 1
 	let threshold: T = (a + one) / (a + b + 2)
 	if upper.high > threshold {
-		let swapped = try incompleteBetaOfWords(upper: lower, lower: upper, a: b, b: a, iterationLimit: iterationLimit)
+		let swapped = try incompleteBetaOfWords(upper: lower, lower: upper, a: b, b: a, iterationLimit: iterationLimit, logBetaOfShapes: logBetaOfShapes)
 		return one - swapped
 	}
 	let limit: Int = iterationLimit ?? incompleteFunctionIterationBudget(shape: Swift.max(a, b))
@@ -97,13 +97,15 @@ private func incompleteBetaOfWords<T: Real>(upper: DoubleWord<T>, lower: DoubleW
 	} else {
 		let powerX: T = a * logX
 		let powerC: T = b * logC
-		let logPrefactor: T = powerX + powerC - logBeta(a, b)
+		let logNormalization: T = logBetaOfShapes ?? logBeta(a, b)
+		let logPrefactor: T = powerX + powerC - logNormalization
 		prefactor = T.exp(logPrefactor)
 	}
 	return prefactor * fraction / a
 }
 
 /// `ln(word)`, from the leading word's logarithm and the first-order term of the correction.
+@inlinable
 func wordLogarithm<T: Real>(_ word: DoubleWord<T>) -> T {
 	let ratio: T = word.low / word.high
 	let correction: T = T.log(onePlus: ratio)

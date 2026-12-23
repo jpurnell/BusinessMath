@@ -262,9 +262,24 @@ public struct DistributionDagum<T: Real & Sendable>: ContinuousDistribution, Sen
 	/// The value at which the CDF equals `p`.
 	///
 	/// - Parameter p: A probability in (0, 1). At or below zero the answer is
-	///   `location`; at or above one it is infinite.
+	///   `location`; at or above one it is infinite. A root that overflows is `+infinity`, and a positive root that rounds to zero
+	///   (for a `location` of zero) is the smallest positive number: see ``quantileResult(_:)``.
 	@inlinable
 	public func quantile(_ p: T) -> T {
+		return quantileResult(p).saturated
+	}
+
+	/// The quantile with the range of `T` made explicit: ``QuantileResult/overflow(sign:)`` where the true value is beyond
+	/// the range, ``QuantileResult/underflow`` where it is positive and rounds to zero, a value otherwise.
+	/// See ``ContinuousDistribution/quantileResult(_:)``.
+	@inlinable
+	public func quantileResult(_ p: T) -> QuantileResult<T> {
+		return QuantileResult.classify(unsaturatedQuantile(p), p: p, lowerBound: location)
+	}
+
+	/// The quantile as computed, before an underflow is raised from zero to the smallest positive number.
+	@usableFromInline
+	internal func unsaturatedQuantile(_ p: T) -> T {
 		guard !p.isNaN else { return T.nan } // NaN in, NaN out — no probability, so no value. ``ContinuousDistribution/quantile(_:)``
 		guard p > 0 else { return location }
 		guard p < 1 else { return .infinity }
@@ -272,7 +287,17 @@ public struct DistributionDagum<T: Real & Sendable>: ContinuousDistribution, Sen
 		// approaches one the power approaches one, and `pow(p, -1/d) - 1` cancels away
 		// the digits that carry the answer.
 		let logP: T = T.log(p)
-		let inner: T = T.expMinusOne(logP * negativeInverseShape2)
+		let exponent: T = logP * negativeInverseShape2
+		let inner: T = T.expMinusOne(exponent)
+		guard inner.isFinite else {
+			// `p^(-1/d) - 1` overflows (a small `d` and a small `p`) while the root `(p^(-1/d) - 1)^(-1/c)` may not: with
+			// `x = -log(p)/d` the logarithm of the base is `x + log(1 - e^-x)`, and the root is `exp(-that / c)`. Measured
+			// in `RealDecimal128`, a root of 1e-6160 (representable, subnormal) came back as an underflow through the overflowed base.
+			let decay: T = T.exp(-exponent)
+			let logBase: T = exponent + T.log(onePlus: -decay)
+			let logRaised: T = logBase * negativeInverseShape1
+			return location + scale * T.exp(logRaised)
+		}
 		let raised: T = T.pow(inner, negativeInverseShape1)
 		return location + scale * raised
 	}

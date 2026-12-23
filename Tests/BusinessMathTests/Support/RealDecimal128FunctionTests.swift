@@ -54,8 +54,12 @@ struct RealDecimal128FunctionTests {
 	/// above a power of ten the subtraction lands in the decade below, so the rounding error of
 	/// `exp(x)` is several units of the result. It now takes `e^x` in 100 digits from 0.5 up and
 	/// subtracts there, and is correctly rounded in the sweep (ceiling 0).
+	///
+	/// On 2026-12-21 `exp` and `log` went from a ceiling of 1 to 0: each is now returned only when a
+	/// 192-bit computation proves its rounding, and from 100 digits otherwise (`DecimalFastPath`). The
+	/// fixture's values did not change; they were mpmath's correctly rounded ones all along.
 	static let ceilings: [(function: String, units: Int, cases: Int)] = [
-		("exp", 1, 100), ("expMinusOne", 0, 60), ("log", 1, 130), ("logOnePlus", 1, 64),
+		("exp", 0, 100), ("expMinusOne", 0, 60), ("log", 0, 130), ("logOnePlus", 1, 64),
 		("log10", 1, 48), ("log2", 1, 48), ("exp10", 1, 36), ("pow", 2, 80),
 		("wholePower", 1, 84), ("root", 2, 48), ("sinh", 1, 60), ("cosh", 0, 36),
 		("tanh", 2, 60), ("asinh", 5, 48), ("acosh", 3, 72), ("atanh", 4, 60),

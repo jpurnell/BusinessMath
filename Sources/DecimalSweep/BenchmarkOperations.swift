@@ -30,6 +30,9 @@ enum BenchOp: String, CaseIterable, Sendable {
 	case incompleteBeta, incompleteGamma, inverseBeta, inverseGamma, bondYield, amortizingYield
 	// Distributions: the quantile, the two non-central CDFs and the two discrete mass functions
 	case inverseNormal, nonCentralChi2, nonCentralT, hypergeometric, binomial, binomialLarge
+	// Myerson (low -4.15, mode -2.94, high 3.66, probability 0.53, bound -4.42163): construction alone, then construction
+	// and one cdf in the middle (`1 + d` above one half, one word) and near the bound (`1 + d` 2e-5 to 0.015, two words)
+	case myersonInit, myersonCDF, myersonCDFBoundedEnd, myersonPDFBoundedEnd
 
 	/// The heading the operation is listed under.
 	var group: String {
@@ -44,7 +47,8 @@ enum BenchOp: String, CaseIterable, Sendable {
 		case .payment, .presentValue, .npv, .irr, .normalCDF, .bondPrice: return "whole calculations"
 		case .incompleteBeta, .incompleteGamma, .inverseBeta, .inverseGamma, .bondYield, .amortizingYield:
 			return "solvers and special functions"
-		case .inverseNormal, .nonCentralChi2, .nonCentralT, .hypergeometric, .binomial, .binomialLarge:
+		case .inverseNormal, .nonCentralChi2, .nonCentralT, .hypergeometric, .binomial, .binomialLarge,
+			.myersonInit, .myersonCDF, .myersonCDFBoundedEnd, .myersonPDFBoundedEnd:
 			return "distributions"
 		}
 	}
@@ -126,6 +130,8 @@ enum BenchOp: String, CaseIterable, Sendable {
 		case .nonCentralT: return [("-3", "5"), ("0", "3")]
 		case .hypergeometric: return [("0", "1")]
 		case .binomial, .binomialLarge: return [("0.3", "0.7")]
+		case .myersonInit, .myersonCDF: return [("-2", "5")]
+		case .myersonCDFBoundedEnd, .myersonPDFBoundedEnd: return [("-4.4216", "-4.40")]
 		}
 	}
 }
@@ -274,10 +280,28 @@ func benchEvaluate<T: Real & Sendable>(_ op: BenchOp, _ row: BenchRow<T>) -> T {
 		return probability + a * T.zero
 	case .binomial: return binomialPMF(n: 60, k: 25, p: a)
 	case .binomialLarge: return binomialPMF(n: 1000, k: 480, p: a)
+	case .myersonInit, .myersonCDF, .myersonCDFBoundedEnd, .myersonPDFBoundedEnd:
+		return benchMyerson(op, a)
 	case .bondPrice:
 		return Result {
 			try bondPrice(settlement: BenchDates.settlement, maturity: BenchDates.maturity, rate: b, yield: a)
 		}.value(orElse: T.nan)
+	}
+}
+
+/// The Myerson rows of ``benchEvaluate(_:_:)``: a fixed elicitation built on every call (its construction is
+/// `myersonInit`, to subtract), and the drawn argument `x`.
+@inline(__always)
+func benchMyerson<T: Real & Sendable>(_ op: BenchOp, _ x: T) -> T {
+	let low: T = T(-415) / T(100)
+	let mode: T = T(-294) / T(100)
+	let high: T = T(366) / T(100)
+	let probability: T = T(53) / T(100)
+	guard let distribution = DistributionMyerson(low: low, mode: mode, high: high, probability: probability) else { return T.nan }
+	switch op {
+	case .myersonPDFBoundedEnd: return distribution.pdf(x)
+	case .myersonCDF, .myersonCDFBoundedEnd: return distribution.cdf(x)
+	default: return distribution.asymmetry + x * T.zero
 	}
 }
 
