@@ -114,6 +114,30 @@ func logGammaDifferenceAtLargeShape<T: Real>(a: T, b: T) -> T? {
 	return shifted + remainders
 }
 
+/// `lnΓ(a) - lnΓ(a + b)` for any `a >= 3` and positive `b`: the Stirling form of ``logGammaDifferenceAtLargeShape(a:b:)`` with
+/// ``stirlingRemainderAnywhere(_:)``, so a wide type has it from a shape of 3 and not only above its threshold (1,500 or so in
+/// `RealDecimal128`, where the direct form's two log gammas are of size 1e4 and carry an absolute error of 1e-30). Above the
+/// threshold every operation is that function's, in the same order; `nil` below 3.
+///
+/// - Parameters:
+///   - a: The first shape, at least 3.
+///   - b: The increment, positive and finite.
+@usableFromInline
+func logGammaDifferenceFromThree<T: Real>(a: T, b: T) -> T? {
+	guard a >= T(3), b > T.zero, b.isFinite else { return nil }
+	let half: T = 1 / T(2)
+	let ratio: T = b / a
+	let shiftedShape: T = a - half
+	let logRatio: T = T.log(onePlus: ratio)
+	let first: T = shiftedShape * logRatio
+	let total: T = a + b
+	let second: T = b * T.log(total)
+	let remainders: T = stirlingRemainderAnywhere(a) - stirlingRemainderAnywhere(total)
+	let powers: T = first + second
+	let shifted: T = b - powers
+	return shifted + remainders
+}
+
 /// `stirlerr(a)` for any `a >= 3`: ``stirlingRemainder(_:)`` above ``saddlePointShapeThreshold()``, and the shifted form below it.
 @usableFromInline
 func stirlingRemainderAnywhere<T: Real>(_ a: T) -> T {

@@ -27,11 +27,28 @@ func poissonProbability<T: Real>(count m: Int, mean h: T) -> T {
 		let exponent: T = scaledLog - h - logFactorial
 		return T.exp(exponent)
 	}
-	let stirling: T = stirlingRemainderAnywhere(count)
-	let deviance: T = binomialDeviance(a: count, x: h)
-	let twoPiM: T = 2 * T.pi * count
-	let halfLog: T = T.log(twoPiM) / 2
-	let saddle: T = stirling + deviance
-	let exponent: T = -saddle - halfLog
+	let exponent: T = logPoissonDensity(shape: count, mean: h)
 	return T.exp(exponent)
+}
+
+/// `ln(h^a e^(-h) / Γ(a + 1))` for a real shape `a >= 3`, by Loader's form: `-stirlerr(a) - bd0(a, h) - ln √(2π a)`.
+///
+/// The Poisson probability of ``poissonProbability(count:mean:)`` at a real count; it is also the step of the incomplete gamma's
+/// recurrence `P(a, y) = P(a + 1, y) + y^a e^(-y) / Γ(a + 1)`, which the non-central chi-squared's mixture forms directly at the top
+/// of its window. The direct form `a ln h - h - lnΓ(a + 1)` is three numbers of size `a ln a` whose sum is of order one near `a = h`,
+/// so its absolute error is about `a ln a · ε`; here every term is of order one or smaller where the value is not negligible
+/// (`stirlerr` is about `1/(12a)`, the deviance `(h - a)²/(2a)` near `a = h`), and ``stirlingRemainderAnywhere(_:)`` is exact to
+/// `ε` from 3 in every type. Callers below 3 keep the direct form, whose terms are then small.
+///
+/// - Parameters:
+///   - a: The shape, at least 3.
+///   - h: The mean, positive and finite.
+/// - Returns: The logarithm of `h^a e^(-h) / Γ(a + 1)`.
+func logPoissonDensity<T: Real>(shape a: T, mean h: T) -> T {
+	let stirling: T = stirlingRemainderAnywhere(a)
+	let deviance: T = binomialDeviance(a: a, x: h)
+	let twoPiA: T = 2 * T.pi * a
+	let halfLog: T = T.log(twoPiA) / 2
+	let saddle: T = stirling + deviance
+	return -saddle - halfLog
 }
