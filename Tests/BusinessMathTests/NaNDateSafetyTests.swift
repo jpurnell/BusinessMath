@@ -29,23 +29,43 @@ struct NaNDateSafetyTests {
 		#expect(period.startDate.timeIntervalSinceReferenceDate == Self.julianEpoch)
 	}
 
-	@Test("FiscalCalendar answers a NaN date and does not trap",
-		  .requiresUnsanitizedRuntime,
-		  arguments: [
-			FiscalCalendar.standard,
-			FiscalCalendar(yearEnd: MonthDay(month: 9, day: 30)),
-			FiscalCalendar(yearEnd: MonthDay(month: 1, day: 1))
-		  ])
-	func fiscalCalendarOfNaN(calendar: FiscalCalendar) async {
-		#if os(macOS) || os(Linux)
-		await #expect(processExitsWith: .success) { [calendar] in
-			let nan = Date(timeIntervalSinceReferenceDate: .nan)
+	/// The fiscal calendars under test: a December, a September and a 1 January year end.
+	static let fiscalCalendars: [FiscalCalendar] = [
+		FiscalCalendar.standard,
+		FiscalCalendar(yearEnd: MonthDay(month: 9, day: 30)),
+		FiscalCalendar(yearEnd: MonthDay(month: 1, day: 1))
+	]
+
+	/// Every fiscal query on every calendar in ``fiscalCalendars``, with a NaN date.
+	///
+	/// Run as one exit test rather than one per argument because an exit test's closure cannot
+	/// carry a value in: the swift-testing that ships with Xcode 26.3 (the one Chromedome's
+	/// macOS 15 build uses) rejects a capture list in `#expect(processExitsWith:)`, and an
+	/// implicit capture is rejected everywhere. The child reads the same static list, so every
+	/// calendar is still exercised and a trap in any of them still fails the test.
+	static func everyFiscalQueryOfNaN() {
+		let nan = Date(timeIntervalSinceReferenceDate: .nan)
+		for calendar in fiscalCalendars {
 			_ = calendar.fiscalYear(for: nan)
 			_ = calendar.fiscalQuarter(for: nan)
 			_ = calendar.fiscalHalf(for: nan)
 			_ = calendar.fiscalMonth(for: nan)
 		}
+	}
+
+	@Test("No fiscal query traps on a NaN date, on any of the calendars",
+		  .requiresUnsanitizedRuntime)
+	func fiscalCalendarOfNaNDoesNotTrap() async {
+		#if os(macOS) || os(Linux)
+		await #expect(processExitsWith: .success) {
+			NaNDateSafetyTests.everyFiscalQueryOfNaN()
+		}
 		#endif
+	}
+
+	@Test("FiscalCalendar answers a NaN date with the Julian-epoch answer",
+		  arguments: NaNDateSafetyTests.fiscalCalendars)
+	func fiscalCalendarOfNaN(calendar: FiscalCalendar) {
 		// The answer is the Julian-epoch date's answer, on every platform.
 		let nan = Date(timeIntervalSinceReferenceDate: .nan)
 		let epoch = Date(timeIntervalSinceReferenceDate: Self.julianEpoch)
