@@ -182,6 +182,27 @@ public struct MultivariateLBFGS<V: VectorSpace> where V.Scalar: Real {
 			let xNew = x + alpha * direction
 			let gradNew = try gradient(xNew)
 
+			// Stop when the iterate stops moving, as `MultivariateNewtonRaphson.minimizeBFGS` does and for the same reason.
+			// When the line search finds no descent step it returns its last, tiny trial step; the point does not move, the
+			// curvature check below refuses the pair, and the next iteration computes the same direction and runs the same
+			// search. That is a fixed point, and before this check only the iteration count ended it: the Nelson-Siegel
+			// calibration's L-BFGS stage sat in one on x86_64 macOS from about its 50th iteration to its 100,000th, the
+			// objective and the gradient norm the same to the last digit throughout. Reported as not converged, because the
+			// gradient test never passed; the point is the best one reached.
+			let stepNorm: V.Scalar = (xNew - x).norm
+			let pointScale: V.Scalar = Swift.max(V.Scalar(1), x.norm)
+			let stallThreshold: V.Scalar = V.Scalar.ulpOfOne * pointScale
+			if stepNorm <= stallThreshold {
+				return MultivariateOptimizationResult(
+					solution: xNew,
+					value: function(xNew),
+					iterations: iteration,
+					converged: false,
+					gradientNorm: gradNew.norm,
+					history: history
+				)
+			}
+
 			// Update history: s = x_{k+1} - x_k, y = g_{k+1} - g_k
 			let s = xNew - x
 			let y = gradNew - grad
