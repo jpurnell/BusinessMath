@@ -95,9 +95,11 @@ struct DistributionAccuracyTests {
 	/// (`logGammaDifferenceAtLargeShape(a:b:)`) and its mode weight became Loader's form: measured 3.5e-31 after. `nonCentralChi2` was
 	/// 1e-28 (measured 1.4e-29) and `nonCentralT` 1e-27 (measured 5.6e-28) until 2026-12-22, when their mode weights and directly formed
 	/// terms stopped being exponents of numbers of size `h ln h` (see `NonCentralChi2TLargeTests`): measured 1.45e-31 and 2.65e-32 after,
-	/// identical on macOS and Linux.
+	/// identical on macOS and Linux. They were 1e-30 and 1e-31 until 2026-12-23, when both walks went to two words from two-word
+	/// arguments and their window-end values became multiples of the step term: measured 6.35e-34 and 9.64e-34 after, identical on
+	/// both platforms.
 	static let decimalCeilings: [(function: String, relative: String)] = [
-		("inverseNormal", "1e-33"), ("nonCentralChi2", "1e-30"), ("nonCentralT", "1e-31"), ("nonCentralF", "1e-30"), ("hypergeometric", "1e-26"), ("binomial", "1e-27")
+		("inverseNormal", "1e-33"), ("nonCentralChi2", "1e-32"), ("nonCentralT", "1e-32"), ("nonCentralF", "1e-30"), ("hypergeometric", "1e-26"), ("binomial", "1e-27")
 	]
 
 	@available(anyAppleOS 26.0, *)
@@ -157,9 +159,10 @@ struct DistributionAccuracyTests {
 
 	/// The largest relative error each function may show on the fixture, in `Double`. `nonCentralChi2` was 1e-10 (measured 7.7e-12)
 	/// and `nonCentralT` 1e-9 (measured 2.7e-10 on macOS, 6.6e-10 on Linux) until 2026-12-22: measured 3.8e-15 and 2.2e-14 after, on
-	/// macOS and Linux (Starscream, Swift 6.4.3) alike.
+	/// macOS and Linux (Starscream, Swift 6.4.3) alike. They were 1e-14 and 1e-13 until 2026-12-23 (the two-word walks):
+	/// measured 3.2e-16 and 3.75e-16 after, on both platforms.
 	static let doubleCeilings: [(function: String, relative: Double)] = [
-		("inverseBeta", 1e-13), ("inverseNormal", 1e-15), ("nonCentralChi2", 1e-14), ("nonCentralT", 1e-13), ("nonCentralF", 1e-12), ("hypergeometric", 1e-8), ("binomial", 1e-9)
+		("inverseBeta", 1e-13), ("inverseNormal", 1e-15), ("nonCentralChi2", 1e-15), ("nonCentralT", 1e-15), ("nonCentralF", 1e-12), ("hypergeometric", 1e-8), ("binomial", 1e-9)
 	]
 
 	static func doubleError(_ item: Case) -> Double? {
