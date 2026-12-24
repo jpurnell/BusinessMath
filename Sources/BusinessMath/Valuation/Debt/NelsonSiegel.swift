@@ -410,7 +410,6 @@ extension NelsonSiegelYieldCurve where T: Codable {
 	) throws -> (beta0: T, beta1: T, beta2: T, iterations: Int, converged: Bool) {
 		var theta: [T] = [initial.beta0, initial.beta1, initial.beta2]
 		var iterations = 0
-		var converged = false
 		if T.self == Double.self {
 			let objective: @Sendable (VectorN<T>) -> T = { params in
 				let curve = NelsonSiegelYieldCurve(parameters: NelsonSiegelParameters(beta0: params[0], beta1: params[1], beta2: params[2], lambda: lambda))
@@ -420,70 +419,115 @@ extension NelsonSiegelYieldCurve where T: Codable {
 			let result = try optimizer.minimizeLBFGS(function: objective, initialGuess: VectorN(theta))
 			theta = [result.solution[0], result.solution[1], result.solution[2]]
 			iterations = result.iterations
-			converged = result.converged
 		}
+		// The refinement carries the answer, so its verdict is the fit's: the L-BFGS stage only chooses where it starts, and
+		// can end short of its gradient tolerance (it did on x86_64 macOS, where it stalled) while the refinement converges.
+		// The iterations are both stages' together.
 		let refined = refine(bonds: bonds, lambda: lambda, start: theta, maxIterations: 100)
 		theta = refined.theta
-		if T.self != Double.self {
-			iterations = refined.iterations
-			converged = refined.converged
-		}
-		return (theta[0], theta[1], theta[2], iterations, converged)
+		iterations += refined.iterations
+		return (theta[0], theta[1], theta[2], iterations, refined.converged)
 	}
 
-	/// Levenberg-Marquardt on the sum of squared pricing errors, a step accepted only if it lowers the sum.
-	private static func refine(bonds: [BondMarketData<T>], lambda: T, start: [T], maxIterations: Int) -> (theta: [T], iterations: Int, converged: Bool) {
+	/// Gauss-Newton with a Levenberg-Marquardt fallback on the sum of squared pricing errors, converged when the Gauss-Newton
+	/// step is below 16 units in the last place of the parameters.
+	///
+	/// The sum is formed from prices near 100, so its rounding is about 1e-15 and it cannot rank points nearer the minimum than
+	/// that: for the four bonds of `NelsonSiegelTests` "Realistic calibration" a point whose `beta2` is 1.25e-7 (relative) from
+	/// the minimiser has a computed sum *below* the minimiser's. Two rules follow from that.
+	///
+	/// - **Convergence is the Gauss-Newton step, not the step taken.** The test used to be the size of the step just accepted.
+	///   Near the minimum the Gauss-Newton step was rejected by the rounding of the sum, the damping grew until the step was a
+	///   sliver, the rounding let a sliver through, and the fit reported convergence where it stood: from 1,203 starts within
+	///   2e-7 of that minimiser, 479 ended more than 1e-12 (relative) from it, up to 3e-8, every one "converged"
+	///   (`NelsonSiegelRefinementTests`).
+	/// - **A Gauss-Newton step the sum cannot judge is judged by the step after it.** It is taken if it lowers the computed sum,
+	///   or if the Gauss-Newton step from where it lands is at most half as large: that contraction is what Gauss-Newton shows
+	///   inside its basin, and the rounding of the sum does not reach it. Otherwise the damped steps of Levenberg-Marquardt are
+	///   tried as before, each taken only if it lowers the sum; when none does, the fit stops and says it did not converge.
+	static func refine(bonds: [BondMarketData<T>], lambda: T, start: [T], maxIterations: Int) -> (theta: [T], iterations: Int, converged: Bool) {
 		func curve(_ theta: [T]) -> NelsonSiegelYieldCurve<T> {
 			NelsonSiegelYieldCurve(parameters: NelsonSiegelParameters(beta0: theta[0], beta1: theta[1], beta2: theta[2], lambda: lambda))
+		}
+		func moved(_ theta: [T], by step: [T]) -> [T] {
+			[theta[0] + step[0], theta[1] + step[1], theta[2] + step[2]]
 		}
 		var theta: [T] = start
 		var current: T = curve(theta).sumSquaredErrors(bonds: bonds)
 		guard current.isFinite else { return (theta, 0, false) }
-		var damping: T = 0
+		var damping: T = T(1) / T(1_000_000)
 		var iterations = 0
 		while iterations < maxIterations {
 			iterations += 1
-			// Normal equations JᵀJ δ = Jᵀ r, with r = market - model and J = d model / d beta.
-			var gram: [[T]] = Array(repeating: Array(repeating: T(0), count: 3), count: 3)
-			var gradient: [T] = [T(0), T(0), T(0)]
-			let model = curve(theta)
-			for bond in bonds {
-				let (value, slopes) = priceAndSlopes(bond: bond, curve: model)
-				let residual: T = bond.marketPrice - value
-				for row in 0..<3 {
-					gradient[row] += slopes[row] * residual
-					for column in 0..<3 { gram[row][column] += slopes[row] * slopes[column] }
+			if current == 0 { return (theta, iterations, true) }
+			let (gram, gradient) = normalEquations(bonds: bonds, curve: curve(theta))
+			if let newton = solveThree(gram, gradient) {
+				let size: T = largestMagnitude(newton)
+				// Below the floor the step is the correction the rounding still lets Gauss-Newton see; it is taken, not dropped.
+				if size <= convergenceFloor(theta) { return (moved(theta, by: newton), iterations, true) }
+				let trial: [T] = moved(theta, by: newton)
+				let error: T = curve(trial).sumSquaredErrors(bonds: bonds)
+				if error.isFinite {
+					var take: Bool = error <= current
+					if !take {
+						let (nextGram, nextGradient) = normalEquations(bonds: bonds, curve: curve(trial))
+						if let next = solveThree(nextGram, nextGradient) {
+							let half: T = size / 2
+							take = largestMagnitude(next) <= half
+						}
+					}
+					if take {
+						theta = trial
+						current = error
+						continue
+					}
 				}
 			}
 			var accepted = false
-			var step: [T] = [T(0), T(0), T(0)]
 			for _ in 0..<40 {
 				var system = gram
 				for diagonal in 0..<3 { system[diagonal][diagonal] += damping * (gram[diagonal][diagonal] + T.leastNormalMagnitude) }
-				guard let candidate = solveThree(system, gradient) else { damping = damping > 0 ? damping * 10 : T(1) / T(1_000_000); continue }
-				let trial: [T] = [theta[0] + candidate[0], theta[1] + candidate[1], theta[2] + candidate[2]]
+				guard let candidate = solveThree(system, gradient) else { damping = damping * 10; continue }
+				let trial: [T] = moved(theta, by: candidate)
 				let error: T = curve(trial).sumSquaredErrors(bonds: bonds)
 				if error.isFinite, error <= current {
-					step = candidate
 					theta = trial
 					current = error
-					damping = damping / 10 < T(1) / T(1_000_000_000_000) ? 0 : damping / 10
+					damping = Swift.max(damping / 10, T(1) / T(1_000_000_000_000))
 					accepted = true
 					break
 				}
-				damping = damping > 0 ? damping * 10 : T(1) / T(1_000_000)
+				damping = damping * 10
 			}
-			guard accepted else { return (theta, iterations, current == 0) }
-			var largest: T = 0
-			var scale: T = 1
-			for k in 0..<3 {
-				largest = Swift.max(largest, abs(step[k]))
-				scale = Swift.max(scale, abs(theta[k]))
-			}
-			let floor: T = 16 * T.ulpOfOne * scale
-			if largest <= floor || current == 0 { return (theta, iterations, true) }
+			guard accepted else { return (theta, iterations, false) }
 		}
 		return (theta, iterations, false)
+	}
+
+	/// The Gauss-Newton normal equations `JᵀJ δ = Jᵀ r` at `curve`, with `r = market - model` and `J = d model / d beta`.
+	private static func normalEquations(bonds: [BondMarketData<T>], curve: NelsonSiegelYieldCurve<T>) -> (gram: [[T]], gradient: [T]) {
+		var gram: [[T]] = Array(repeating: Array(repeating: T(0), count: 3), count: 3)
+		var gradient: [T] = [T(0), T(0), T(0)]
+		for bond in bonds {
+			let (value, slopes) = priceAndSlopes(bond: bond, curve: curve)
+			let residual: T = bond.marketPrice - value
+			for row in 0..<3 {
+				gradient[row] += slopes[row] * residual
+				for column in 0..<3 { gram[row][column] += slopes[row] * slopes[column] }
+			}
+		}
+		return (gram, gradient)
+	}
+
+	/// The largest magnitude among `values`.
+	private static func largestMagnitude(_ values: [T]) -> T {
+		values.reduce(T(0)) { Swift.max($0, abs($1)) }
+	}
+
+	/// 16 units in the last place of the largest parameter, or of 1 when every parameter is smaller.
+	private static func convergenceFloor(_ theta: [T]) -> T {
+		let scale: T = Swift.max(T(1), largestMagnitude(theta))
+		return 16 * T.ulpOfOne * scale
 	}
 
 	/// The model price of `bond` and its derivative with respect to each of the three betas.
@@ -596,10 +640,12 @@ public struct NelsonSiegelCalibrationResult<T: Real & Sendable>: Sendable {
 	/// Root mean squared error
 	public let rootMeanSquaredError: T
 
-	/// Number of optimization iterations
+	/// Number of optimization iterations: the L-BFGS stage's (for `Double`) and the refinement's together.
 	public let iterations: Int
 
-	/// Whether optimization converged
+	/// Whether the fit converged: the verdict of the refinement that produces the answer, which converges when its
+	/// Gauss-Newton step is below 16 units in the last place of the parameters. Before 2026-12-24 a `Double` fit reported the
+	/// L-BFGS stage's verdict instead, which said `false` on x86_64 macOS for a fit the refinement could finish.
 	public let converged: Bool
 
 	/// Individual bond pricing errors

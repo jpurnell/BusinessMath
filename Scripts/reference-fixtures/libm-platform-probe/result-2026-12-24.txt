@@ -1,0 +1,21 @@
+judge.py arm64=arm64.txt intel=intel.txt linux=linux.txt (a row counts where any two of the three differ):
+cos: 3902 of 20000 differ; arm64 correctly rounded at 3114 of them, worst 0.793 ulp; intel correctly rounded at 567 of them, worst 1.285 ulp; linux correctly rounded at 3884 of them, worst 0.506 ulp;
+exp: 89 of 20000 differ; arm64 correctly rounded at 49 of them, worst 0.508 ulp; intel correctly rounded at 37 of them, worst 0.514 ulp; linux correctly rounded at 72 of them, worst 0.503 ulp;
+expm1: 1703 of 20000 differ; arm64 correctly rounded at 1616 of them, worst 0.617 ulp; intel correctly rounded at 1644 of them, worst 0.546 ulp; linux correctly rounded at 80 of them, worst 0.784 ulp;
+lgamma: 10448 of 20000 differ; arm64 correctly rounded at 3128 of them, worst 3.410 ulp; intel correctly rounded at 2054 of them, worst 3.119 ulp; linux correctly rounded at 10448 of them, worst 0.500 ulp;
+log: 3 of 20000 differ; arm64 correctly rounded at 2 of them, worst 0.501 ulp; intel correctly rounded at 2 of them, worst 0.501 ulp; linux correctly rounded at 1 of them, worst 0.501 ulp;
+log1p: 1616 of 20000 differ; arm64 correctly rounded at 1613 of them, worst 0.506 ulp; intel correctly rounded at 1616 of them, worst 0.500 ulp; linux correctly rounded at 1 of them, worst 0.751 ulp;
+pow: 47 of 20000 differ; arm64 correctly rounded at 24 of them, worst 0.506 ulp; intel correctly rounded at 18 of them, worst 0.505 ulp; linux correctly rounded at 32 of them, worst 0.503 ulp;
+sin: 3955 of 20000 differ; arm64 correctly rounded at 3140 of them, worst 0.808 ulp; intel correctly rounded at 582 of them, worst 1.339 ulp; linux correctly rounded at 3936 of them, worst 0.507 ulp;
+sqrt: 0 of 20000 differ; arm64 correctly rounded at 0 of them, worst 0.000 ulp; intel correctly rounded at 0 of them, worst 0.000 ulp; linux correctly rounded at 0 of them, worst 0.000 ulp;
+tan: 7989 of 20000 differ; arm64 correctly rounded at 871 of them, worst 1.861 ulp; intel correctly rounded at 767 of them, worst 2.092 ulp; linux correctly rounded at 7970 of them, worst 0.525 ulp;
+
+arm64 macOS against x86_64 macOS alone, arguments of 20,000 where they differ:
+cos 3671
+exp 70
+expm1 142
+lgamma 5514
+log1p 3
+pow 22
+sin 3714
+tan 1828
