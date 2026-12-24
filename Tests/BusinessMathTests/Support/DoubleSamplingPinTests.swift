@@ -13,12 +13,20 @@ import Numerics
 /// - an FNV-1a digest over the bit patterns of 200 draws;
 /// - an FNV-1a digest over the bit patterns of `pdf` (or `pmf`), `cdf` and `quantile` on a fixed grid.
 ///
-/// **The recorded values are Darwin's.** Four of the five tests go through `exp`, `log`, `pow` and the gamma
-/// function, and the C library that supplies those differs between platforms in the last bit: on Linux (glibc)
-/// the same code, unconverted or converted, gives other bit patterns, which CI run 48517634614 showed on
-/// 2026-12-10. So those four run only where their values were recorded. The tabulated test uses arithmetic
-/// alone and runs everywhere. What this leaves unproven: that the conversion moved no bit *on Linux*; no
-/// pre-conversion recording exists there.
+/// **The recorded values are arm64 macOS's.** Four of the five tests go through `exp`, `log`, `pow`, `sin`, `cos` and the
+/// gamma function, and the C library that supplies those differs between platforms in the last bit (``CMathLibrary``): on
+/// Linux (glibc) the same code, unconverted or converted, gives other bit patterns, which CI run 48517634614 showed on
+/// 2026-12-10, and so does x86_64 macOS (Chromedome, 2026-12-23: 21 of the 35 rows, though Apple's library on both). So those
+/// four run bit for bit only where their values were recorded. The tabulated test uses arithmetic alone and runs everywhere.
+/// What this leaves unproven: that the conversion moved no bit *off arm64 macOS*; no pre-conversion recording exists there.
+///
+/// **Elsewhere the first six draws are held to the arm64 recording within a measured number of units in the last place**
+/// (``firstDrawsNearTheRecording()``, on x86_64 macOS and x86_64 Linux). That is not the bit-for-bit claim, and the
+/// recording is not the exact value: it is a check that a change which moves a draw by more than the platforms' libraries
+/// do is seen on every platform. Measured 2026-12-24 over all 35 transcendental rows: x86_64 macOS at most 4 units (the
+/// third `Pearson6` draw; 3 other draws moved by 1: `ChiSquaredWhole` 2 and 6, `T` 2), x86_64 Linux at most 48 (the first
+/// `JohnsonSU` draw, 0.041, the difference of two numbers near 1; `Cauchy`'s first, 0.089, is 16 away for the same reason).
+/// The digests over 200 draws and over the grid of function values are not comparable that way and run only on arm64 macOS.
 ///
 /// **`General` changed on purpose** when its quantile stopped cancelling (see `DistributionGeneral.quantile` and
 /// `Scripts/reference-fixtures/general_quantile_pin_change.py`): the fifth draw moved from `0x401b2940db7ffbbd` to
@@ -136,13 +144,31 @@ struct DoubleSamplingPinTests {
 		}
 	}
 
-	/// Whether this platform's C library is the one the transcendental rows were recorded with.
-	static var recordedOnThisPlatform: Bool {
-		#if canImport(Darwin)
-		return true
-		#else
-		return false
-		#endif
+	/// Whether this platform's C library is the one the transcendental rows were recorded with: arm64 macOS, not Darwin in
+	/// general (x86_64 macOS differs, ``CMathLibrary``).
+	static var recordedOnThisPlatform: Bool { CMathLibrary.current == .darwinArm64 }
+
+	/// The largest distance, in units in the last place, of a first-six draw from the arm64 recording, measured on each
+	/// platform where it differs (2026-12-24; see the type's documentation), and the ceiling held there: the measurement
+	/// rounded up to a power of two. `nil` where nothing was measured.
+	static var firstDrawCeiling: (measured: UInt64, ceiling: UInt64)? {
+		switch CMathLibrary.current {
+		case .darwinArm64: return (0, 0)
+		case .darwinX86_64: return (4, 4)
+		case .glibc: return (48, 64)
+		case .unmeasured: return nil
+		}
+	}
+
+	/// The distance between two finite `Double` values in units in the last place: how many representable values apart.
+	static func ulpDistance(_ first: UInt64, _ second: UInt64) -> UInt64 {
+		func ordered(_ bits: UInt64) -> Int64 {
+			let signed = Int64(bitPattern: bits)
+			return signed < 0 ? Int64.min &- signed : signed
+		}
+		let a: Int64 = ordered(first)
+		let b: Int64 = ordered(second)
+		return a > b ? UInt64(a &- b) : UInt64(b &- a)
 	}
 
 	static let seed: UInt64 = 20261210
@@ -200,6 +226,10 @@ struct DoubleSamplingPinTests {
 
 	@Test("Heavy-tailed, Burr, log-logistic, Pareto II, extreme value, inverse Gaussian, Johnson and gamma-family distributions", .enabled(if: recordedOnThisPlatform, "recorded on Darwin; these pass through the platform's exp, log and pow"))
 	func closedForm() throws {
+		#expect(Self.mismatches(try Self.closedFormRows(), recorded: Self.closedFormRecorded) == [])
+	}
+
+	static func closedFormRows() throws -> [(String, Pin)] {
 		let rows: [(String, Pin)] = [
 			("Cauchy", Self.continuous(try #require(DistributionCauchy(location: 1, scale: 2)))),
 			("Laplace", Self.continuous(try #require(DistributionLaplace(location: 0.5, scale: 1.5)))),
@@ -223,11 +253,15 @@ struct DoubleSamplingPinTests {
 			("BetaGeneralised", Self.continuous(try #require(DistributionBetaGeneralised(shape1: 2, shape2: 3, min: -1, max: 9)))),
 			("BetaSubjective", Self.continuous(try #require(DistributionBetaSubjective(min: -1, likely: 3, mean: 3.5, max: 9))))
 		]
-		#expect(Self.mismatches(rows, recorded: Self.closedFormRecorded) == [])
+		return rows
 	}
 
 	@Test("Chi-squared, F, t, Student t, Poisson, hypergeometric, negative binomial and logarithmic", .enabled(if: recordedOnThisPlatform, "recorded on Darwin; these pass through the platform's exp, log and pow"))
 	func sampledAndCounting() throws {
+		#expect(Self.mismatches(try Self.sampledAndCountingRows(), recorded: Self.sampledAndCountingRecorded) == [])
+	}
+
+	static func sampledAndCountingRows() throws -> [(String, Pin)] {
 		let rows: [(String, Pin)] = [
 			("ChiSquaredWhole", Self.continuous(DistributionChiSquared<Double>(degreesOfFreedom: 5))),
 			("ChiSquaredFractional", Self.continuous(try #require(DistributionChiSquared<Double>(realDegreesOfFreedom: 2.5)))),
@@ -239,7 +273,7 @@ struct DoubleSamplingPinTests {
 			("NegativeBinomial", Self.discrete(try #require(DistributionNegativeBinomial(successes: 3, p: 0.4)))),
 			("Logarithmic", Self.discrete(try #require(DistributionLogarithmic(p: 0.6))))
 		]
-		#expect(Self.mismatches(rows, recorded: Self.sampledAndCountingRecorded) == [])
+		return rows
 	}
 
 	@Test("Tabulated and discrete distributions, and the alias table behind the discrete one")
@@ -265,6 +299,10 @@ struct DoubleSamplingPinTests {
 
 	@Test("Myerson, metalog and moment-fit distributions", .enabled(if: recordedOnThisPlatform, "recorded on Darwin; these pass through the platform's exp, log and pow"))
 	func fitted() throws {
+		#expect(Self.mismatches(try Self.fittedRows(), recorded: Self.fittedRecorded) == [])
+	}
+
+	static func fittedRows() throws -> [(String, Pin)] {
 		let myerson = try #require(DistributionMyerson(low: 1, mode: 3, high: 10))
 		let metalog = try DistributionMetalog(coefficients: [1, 0.5, 0.2, 0.05])
 		let momentFit = try DistributionMomentFit(mean: 1, standardDeviation: 2, skewness: 0.5, kurtosis: 4)
@@ -273,17 +311,21 @@ struct DoubleSamplingPinTests {
 			("Metalog", Self.continuous(metalog)),
 			("MomentFit", Self.continuous(momentFit))
 		]
-		#expect(Self.mismatches(rows, recorded: Self.fittedRecorded) == [])
+		return rows
 	}
 
 	@Test("The multivariate normal and log-normal", .enabled(if: recordedOnThisPlatform, "recorded on Darwin; these pass through the platform's exp, log and pow"))
 	func multivariate() throws {
+		#expect(Self.mismatches(try Self.multivariateRows(), recorded: Self.multivariateRecorded) == [])
+	}
+
+	static func multivariateRows() throws -> [(String, Pin)] {
 		let normal = try DistributionMVNormal(means: [1, -2, 0.5],
 			covarianceMatrix: [[4, 1.2, 0.3], [1.2, 2, -0.4], [0.3, -0.4, 1]])
 		let logNormal = try DistributionMVLogNormal(logMeans: [0.1, -0.2], logStandardDeviations: [0.5, 0.3],
 			correlationMatrix: [[1, 0.4], [0.4, 1]])
-		var first = DeterministicRNG(seed: Self.seed)
-		var second = DeterministicRNG(seed: Self.seed)
+		var first = DeterministicRNG(seed: seed)
+		var second = DeterministicRNG(seed: seed)
 		var normalDraws: [Double] = []
 		var logNormalDraws: [Double] = []
 		for _ in 0..<100 {
@@ -294,7 +336,32 @@ struct DoubleSamplingPinTests {
 			("MVNormal", Self.pin(draws: normalDraws, functions: [])),
 			("MVLogNormal", Self.pin(draws: logNormalDraws, functions: []))
 		]
-		#expect(Self.mismatches(rows, recorded: Self.multivariateRecorded) == [])
+		return rows
+	}
+
+	@Test("Off arm64 macOS: the first six draws of every transcendental row are within the measured distance of the arm64 recording", .enabled(if: !recordedOnThisPlatform && firstDrawCeiling != nil, "arm64 macOS holds every bit; elsewhere only a measured platform has a ceiling"))
+	func firstDrawsNearTheRecording() throws {
+		let bound = try #require(Self.firstDrawCeiling)
+		var recorded: [String: Pin] = [:]
+		for table in [Self.closedFormRecorded, Self.sampledAndCountingRecorded, Self.fittedRecorded, Self.multivariateRecorded] {
+			recorded.merge(table) { kept, _ in kept }
+		}
+		let rows: [(String, Pin)] = try Self.closedFormRows() + Self.sampledAndCountingRows() + Self.fittedRows() + Self.multivariateRows()
+		#expect(rows.count == 35)
+		var worst: UInt64 = 0
+		var worstAt = ""
+		for (name, actual) in rows {
+			let expected = try #require(recorded[name], "\(name) has no recording")
+			#expect(actual.first.count == 6 && expected.first.count == 6, "\(name)")
+			for (index, pair) in zip(actual.first, expected.first).enumerated() {
+				let distance: UInt64 = Self.ulpDistance(pair.0, pair.1)
+				if distance > worst {
+					worst = distance
+					worstAt = "\(name) draw \(index + 1): 0x\(String(pair.0, radix: 16)) against 0x\(String(pair.1, radix: 16))"
+				}
+			}
+		}
+		#expect(worst <= bound.ceiling, "worst \(worst) units in the last place (measured \(bound.measured) on \(CMathLibrary.current.rawValue)): \(worstAt)")
 	}
 
 	static let closedFormRecorded: [String: Pin] = [

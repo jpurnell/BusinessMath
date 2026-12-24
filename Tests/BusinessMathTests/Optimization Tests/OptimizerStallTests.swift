@@ -91,6 +91,25 @@ struct OptimizerStallTests {
 				"a stalled search reported convergence, which would tell a caller the gradient test passed")
 	}
 
+	@Test("A stalled L-BFGS search returns instead of spending its whole budget")
+	func stalledLBFGSStopsEarly() throws {
+		// The same fixed point in L-BFGS: when the line search finds no descent step it returns its last, tiny trial step,
+		// the point does not move, the curvature check refuses the pair and the next iteration repeats this one. On x86_64
+		// macOS the Nelson-Siegel calibration's L-BFGS stage sat that way from about its 50th iteration to its 100,000th
+		// (2026-12-23), the objective and the gradient norm identical to the last digit throughout.
+		let budget = 5_000
+		let optimizer = MultivariateLBFGS<VectorN<Double>>(memorySize: 10, maxIterations: budget, tolerance: 1e-10, useLineSearch: true, recordHistory: false)
+		let result = try optimizer.minimizeLBFGS(
+			function: Self.kinkedObjective,
+			gradient: { Self.kinkedGradient($0) },
+			initialGuess: VectorN([1.0])
+		)
+		#expect(result.iterations < budget, "L-BFGS spent its entire \(budget)-iteration budget on a stalled search")
+		let x = result.solution.toArray()[0]
+		#expect(abs(x - 0.3) < 1e-3, "stopped at x = \(x), which is not the minimum of |x - 0.3|")
+		#expect(!result.converged, "a stalled search reported convergence")
+	}
+
 	@Test("Stopping early does not cost accuracy on a problem that does converge")
 	func genuineConvergenceIsUnaffected() throws {
 		// A smooth quadratic with a unique minimum at (3, −2). Any stall check must
