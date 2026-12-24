@@ -856,7 +856,13 @@ public struct DistributionMomentFit<T: Real & Sendable>: ContinuousDistribution,
 		let thirdOmega: T = -(thirdFirst + thirdSecond + thirdThird) / 4
 
 		// Fourth central moment `e² C / 8` with `C = ω² L cosh 4Ω + 4ω²(ω + 2) cosh 2Ω + 3(2ω + 1)`.
-		let fourthBracket: T = omegaSquared * line * coshFour + 4 * omegaSquared * shifted * coshTwo + 3 * (2 * omega + 1)
+		// Split into named terms (same operations, same order): one expression of eight operators made Xcode 26.3's compiler
+		// give up ("unable to type-check this expression in reasonable time"), which the newer toolchains in CI do not.
+		let fourthLeading: T = omegaSquared * line * coshFour
+		let fourthMiddle: T = 4 * omegaSquared * shifted * coshTwo
+		let fourthConstant: T = 3 * (2 * omega + 1)
+		let fourthSum: T = fourthLeading + fourthMiddle
+		let fourthBracket: T = fourthSum + fourthConstant
 		let fourthBracketCapital: T = 4 * omegaSquared * line * sinhFour + 8 * omegaSquared * shifted * sinhTwo
 		let leadingSlope: T = 2 * omega * line + omegaSquared * lineSlope
 		let middleSlope: T = 4 * (3 * omegaSquared + 4 * omega)
