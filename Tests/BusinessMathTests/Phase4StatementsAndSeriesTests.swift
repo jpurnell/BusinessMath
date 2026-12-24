@@ -581,7 +581,7 @@ struct Phase4StatementsAndSeriesTests {
 
 	/// The dates the probe above uses, as bit patterns of seconds since 1970 so they survive being
 	/// handed to an exit test's child process (a NaN does not survive a JSON round trip).
-	private static let pathologicalSecondsSince1970: [(String, UInt64)] = [
+	static let pathologicalSecondsSince1970: [(String, UInt64)] = [
 		("epoch", (0.0).bitPattern),
 		("distantPast", Date.distantPast.timeIntervalSince1970.bitPattern),
 		("distantFuture", Date.distantFuture.timeIntervalSince1970.bitPattern),
@@ -617,12 +617,7 @@ struct Phase4StatementsAndSeriesTests {
 			return
 		}
 		#endif
-		await #expect(processExitsWith: .success, "\(name)") { [bits] in
-			var calendar = Calendar(identifier: .gregorian)
-			calendar.timeZone = .gmt
-			let date = Date(timeIntervalSince1970: Double(bitPattern: bits))
-			_ = calendar.dateComponents([.year, .month, .day, .hour, .minute, .second, .nanosecond], from: date)
-		}
+		await Self.expectNoTrap(name, difference: false)
 	}
 
 	/// The difference form, `dateComponents(_:from:to:)`, which `PeriodArithmetic` uses.
@@ -645,12 +640,69 @@ struct Phase4StatementsAndSeriesTests {
 			return
 		}
 		#endif
-		await #expect(processExitsWith: .success, "\(name)") { [bits] in
-			var calendar = Calendar(identifier: .gregorian)
-			calendar.timeZone = .gmt
-			let date = Date(timeIntervalSince1970: Double(bitPattern: bits))
-			_ = calendar.dateComponents([.year, .month, .day, .hour, .minute, .second, .nanosecond],
-										from: Date(timeIntervalSince1970: 0), to: date)
+		await Self.expectNoTrap(name, difference: true)
+	}
+
+	/// Asks `Calendar.dateComponents` about the date named `name` in
+	/// ``pathologicalSecondsSince1970`` — from it, or (`difference`) from 1970 to it.
+	///
+	/// Runs inside an exit test's child process, which is why it looks the date up by name rather
+	/// than being handed it: the swift-testing that ships with Xcode 26.3 (used by Chromedome's
+	/// macOS 15 build) rejects a capture list in `#expect(processExitsWith:)`, so the closure can
+	/// carry nothing in but a literal. An unknown name exits with a failure status rather than
+	/// probing some other date.
+	static func probeDateComponents(_ name: String, difference: Bool) {
+		guard let entry = pathologicalSecondsSince1970.first(where: { $0.0 == name }) else {
+			exit(EXIT_FAILURE)
+		}
+		var calendar = Calendar(identifier: .gregorian)
+		calendar.timeZone = .gmt
+		let date = Date(timeIntervalSince1970: Double(bitPattern: entry.1))
+		let requested: Set<Calendar.Component> = [.year, .month, .day, .hour, .minute, .second, .nanosecond]
+		if difference {
+			_ = calendar.dateComponents(requested, from: Date(timeIntervalSince1970: 0), to: date)
+		} else {
+			_ = calendar.dateComponents(requested, from: date)
+		}
+	}
+
+	/// One exit test per named date, each closure carrying its date's name as a literal.
+	///
+	/// A `switch` rather than one closure because the closure cannot capture `name` (see
+	/// ``probeDateComponents(_:difference:)``). A name with no case records an issue, so adding a
+	/// date to the table without adding it here fails rather than going untested.
+	static func expectNoTrap(_ name: String, difference: Bool) async {
+		switch (name, difference) {
+		case ("epoch", false):
+			await #expect(processExitsWith: .success, "epoch") { Phase4StatementsAndSeriesTests.probeDateComponents("epoch", difference: false) }
+		case ("epoch", true):
+			await #expect(processExitsWith: .success, "epoch") { Phase4StatementsAndSeriesTests.probeDateComponents("epoch", difference: true) }
+		case ("distantPast", false):
+			await #expect(processExitsWith: .success, "distantPast") { Phase4StatementsAndSeriesTests.probeDateComponents("distantPast", difference: false) }
+		case ("distantPast", true):
+			await #expect(processExitsWith: .success, "distantPast") { Phase4StatementsAndSeriesTests.probeDateComponents("distantPast", difference: true) }
+		case ("distantFuture", false):
+			await #expect(processExitsWith: .success, "distantFuture") { Phase4StatementsAndSeriesTests.probeDateComponents("distantFuture", difference: false) }
+		case ("distantFuture", true):
+			await #expect(processExitsWith: .success, "distantFuture") { Phase4StatementsAndSeriesTests.probeDateComponents("distantFuture", difference: true) }
+		case ("nan", false):
+			await #expect(processExitsWith: .success, "nan") { Phase4StatementsAndSeriesTests.probeDateComponents("nan", difference: false) }
+		case ("nan", true):
+			await #expect(processExitsWith: .success, "nan") { Phase4StatementsAndSeriesTests.probeDateComponents("nan", difference: true) }
+		case ("+infinity", false):
+			await #expect(processExitsWith: .success, "+infinity") { Phase4StatementsAndSeriesTests.probeDateComponents("+infinity", difference: false) }
+		case ("+infinity", true):
+			await #expect(processExitsWith: .success, "+infinity") { Phase4StatementsAndSeriesTests.probeDateComponents("+infinity", difference: true) }
+		case ("-infinity", false):
+			await #expect(processExitsWith: .success, "-infinity") { Phase4StatementsAndSeriesTests.probeDateComponents("-infinity", difference: false) }
+		case ("-infinity", true):
+			await #expect(processExitsWith: .success, "-infinity") { Phase4StatementsAndSeriesTests.probeDateComponents("-infinity", difference: true) }
+		case ("greatestFinite", false):
+			await #expect(processExitsWith: .success, "greatestFinite") { Phase4StatementsAndSeriesTests.probeDateComponents("greatestFinite", difference: false) }
+		case ("greatestFinite", true):
+			await #expect(processExitsWith: .success, "greatestFinite") { Phase4StatementsAndSeriesTests.probeDateComponents("greatestFinite", difference: true) }
+		default:
+			Issue.record("No exit test is written for the date named \(name)")
 		}
 	}
 	#endif

@@ -25,20 +25,22 @@ import TestSupport
 /// `log` and `exp` come from the platform's C library, whose last bit differs between Darwin and glibc: on Linux (Starscream,
 /// Swift 6.4.3) the main and large `Double` grids came out different, the 40-draw decimal grid happened not to, and exactly the
 /// folds over the differing grids failed. That run could not say whether the library differs across platforms, only that its
-/// inputs did. The grids are now `Fixtures/hoistedConstantDraws.json`, the Darwin draws as bit patterns
-/// (`Scripts/reference-fixtures/generate_hoisted_constant_draws.py`, which refuses to run off Darwin), and
-/// ``fixtureIsTheDarwinDraws()`` draws them again here on Darwin and compares every bit, so the recorded table still describes
-/// the grid it came from.
+/// inputs did. The grids are now `Fixtures/hoistedConstantDraws.json`, the arm64 macOS draws as bit patterns
+/// (`Scripts/reference-fixtures/generate_hoisted_constant_draws.py`, which refuses to run anywhere else), and
+/// ``fixtureIsTheDarwinDraws()`` draws them again on arm64 macOS and compares every bit, so the recorded table still describes
+/// the grid it came from. (x86_64 macOS draws a different grid too: see ``recordedOnThisPlatform``.)
 ///
 /// With the inputs fixed, the two halves mean different things off Darwin:
 ///
 /// - **`RealDecimal128` runs everywhere and must match the table everywhere.** Its arithmetic is decimal and owns its own
 ///   elementary functions; none of it calls the C library, so a fold that differs on Linux is a cross-platform defect in
 ///   `RealDecimal128` and not a property of the platform. This is the test's claim that the decimal inverses are reproducible.
-/// - **`Double` runs only on Darwin**, like the transcendental rows of `DoubleSamplingPinTests`: the inverses and the forward
-///   functions call `exp`, `log`, `log1p` and `lgamma` from the C library, so their last bits legitimately follow the
-///   platform's, and the table holds Darwin's. What this leaves unproven: that option H moved no `Double` bit on Linux; no
-///   pre-change recording exists there.
+/// - **`Double` runs only on arm64 macOS**, like the transcendental rows of `DoubleSamplingPinTests`: the inverses and the
+///   forward functions call `exp`, `log`, `log1p` and `lgamma` from the C library, so their last bits legitimately follow the
+///   platform's, and the table holds arm64 macOS's (x86_64 macOS differs as well as Linux: see ``recordedOnThisPlatform``).
+///   What this leaves unproven: that option H moved no `Double` bit anywhere else; no pre-change recording exists there, so
+///   there is no platform-independent form of this claim. The accuracy of the same six functions against mpmath is held on
+///   every platform by `DistributionAccuracyTests`.
 @Suite("Option H: hoisting the loop-invariant logGamma is bit-identical", .timeLimit(testHangGuard))
 struct HoistedConstantBitIdentityTests {
 
@@ -73,14 +75,11 @@ struct HoistedConstantBitIdentityTests {
 		let b: Double
 	}
 
-	/// Whether this platform's C library is the one the `Double` folds were recorded with.
-	static var recordedOnThisPlatform: Bool {
-		#if canImport(Darwin)
-		return true
-		#else
-		return false
-		#endif
-	}
+	/// Whether this platform's C library is the one the `Double` folds and the draw fixture were recorded with: arm64 macOS,
+	/// not Darwin in general. On x86_64 macOS (Chromedome, 2026-12-23) Apple's library gave other last bits too: 11 of the 12
+	/// `Double` folds differed, and drawing the grids again there differed from the fixture at 15 of the 2,000 main draws and 3
+	/// of the 300 large ones (``CMathLibrary``).
+	static var recordedOnThisPlatform: Bool { CMathLibrary.current == .darwinArm64 }
 
 	struct Grid: Decodable {
 		let seed: String
@@ -205,7 +204,7 @@ struct HoistedConstantBitIdentityTests {
 		}
 	}
 
-	@Test("Double: the folded bit patterns of the inverse and forward functions are those recorded before the change", .enabled(if: recordedOnThisPlatform, "recorded on Darwin; these pass through the platform's exp, log and lgamma"))
+	@Test("Double: the folded bit patterns of the inverse and forward functions are those recorded before the change", .enabled(if: recordedOnThisPlatform, "recorded on arm64 macOS; these pass through the platform's exp, log and lgamma"))
 	func doubleBitIdentity() throws {
 		let folds = try Self.doubleFolds()
 		if Self.printing { Self.report(folds) }
@@ -228,7 +227,7 @@ struct HoistedConstantBitIdentityTests {
 	}
 	#endif
 
-	@Test("The draw fixture is exactly what the generator draws on Darwin, bit for bit", .enabled(if: recordedOnThisPlatform, "the recorded draws are Darwin's log and exp"))
+	@Test("The draw fixture is exactly what the generator draws on arm64 macOS, bit for bit", .enabled(if: recordedOnThisPlatform, "the recorded draws are arm64 macOS's log and exp"))
 	func fixtureIsTheDarwinDraws() throws {
 		let read = try Self.fixtureGrids()
 		let specifications: [(String, UInt64, Int, Double, Double)] = [

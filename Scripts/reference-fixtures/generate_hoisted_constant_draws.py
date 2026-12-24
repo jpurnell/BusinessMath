@@ -82,8 +82,11 @@ def grid(seed, count, low, high):
 
 
 def main():
-    if platform.system() != "Darwin":
-        sys.exit("refusing to run: the recorded grids are Darwin's log and exp; this is " + platform.system())
+    # arm64 macOS, not Darwin in general: x86_64 macOS's log and exp differ from arm64's at 15 of the 2,000 main draws and
+    # 3 of the 300 large ones (HoistedConstantBitIdentityTests.recordedOnThisPlatform, 2026-12-23).
+    if platform.system() != "Darwin" or platform.machine() != "arm64":
+        sys.exit("refusing to run: the recorded grids are arm64 macOS's log and exp; this is "
+                 + platform.system() + " " + platform.machine())
     grids = {}
     for name, seed, count, low, high in GRIDS:
         grids[name] = {"seed": format(seed, "#06x"), "count": count, "shapeLow": repr(low), "shapeHigh": repr(high),
