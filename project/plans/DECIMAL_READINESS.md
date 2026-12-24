@@ -2099,3 +2099,106 @@ Worst relative error, units in the last place in brackets (macOS / Linux; decima
 | | 45 and above | 1.4e-12 / 2.1e-12 (1.8e4) | 6.8e-14 (402) | 4.4e-30 (2.1e4) | 2.8e-31 (2.5e3) |
 
 **Remaining, and why:** chi-squared `Double`, the recurrences' rounding (tens of units). t `Double`, mostly `x = t² / (t² + nu)` held in one word: mpmath's mixture at the rounded `x` agrees with the answer to 7 to 57 units on four of the six worst cases (291 of 298 units at `(24, 300, 60)`); `(42, 50, 60)` and `(-90, 300, -60)` keep 260 and 300 units not attributed. Decimal chi-squared: the central incomplete gamma at the window's top below its saddle-point threshold (1,447 units at `(1384.03…, 1157, 54.56…)`, removed by substituting that value alone), and the rounding of `x / 2` and `lambda / 2` for 34-digit arguments (441 of 515 units at `(2370.16…, 53, 2708.12…)`, measured by evaluating mpmath at the rounded halves). Decimal t: the central incomplete beta at the window's end for `nu` = 3 (4,169 units at `(23, 3, 20)`, removed by substituting it). None of these is the mode weight or a log-gamma term. The seeded decimal sweeps of both functions were not rerun.
+
+**Corrected 2026-12-23** (the section below has the experiments). "t `Double`, mostly `x` held in one word" overstated it: the rounding of `x` explains 16 of the 49 `Double` t cases over 100 units to within 60 units, and 14 of them have under 30 units of it. The two cases left unattributed here were the step term's exponent at a second shape under `Double`'s threshold for Loader's form (`(42, 50, 60)`), and `x` and `y` not summing to one inside Loader's form (`(-90, 300, -60)`). The three decimal attributions stand. All five residuals are removed, and the sweeps are rerun, below.
+
+#### Non-central chi-squared and t: the residuals of 2026-12-22, attributed and removed (2026-12-23, branch `agent/noncentral-residuals`)
+
+The section above left five residuals. Each was re-measured on its code (`c60e2285`, unchanged on `main` at `0b239e16`) and reproduced; each attribution was checked by an experiment before anything was changed; all five are gone. On both fixtures together (857 cases) `nonCentralChiSquaredCDF` and `nonCentralTCDF` are within 4 units in the last place of mpmath in `Double`, on macOS and on Linux, and within 11 in `RealDecimal128`, outside the t's alternating region, which keeps only its absolute accuracy (below). The `RealDecimal128` results are bit-identical on macOS and Linux in all 857 cases; the `Double` results differ in 5 of 837.
+
+**The attributions, re-measured.** "Units" are units in the last place of the exact value; a signed number is `computed - exact`.
+
+| | claim of 2026-12-22 | experiment of 2026-12-23, on the old code | result |
+|---|---|---|---|
+| (a) | t, `Double`: `x = t² / (t² + nu)` held in one word | mpmath's mixture at the rounded `x`, for all 79 `Double` t cases over 60 units | Confirmed where it was claimed: -440 of -456 units at `(24, 10, 60)`, -291 of -298 at `(24, 300, 60)`, +324 of +333 at `(18, 3, 45)`, -345 of -402 at `(24, 50, 60)`. **But "mostly" was wrong:** of the 49 cases over 100 units it explains 16 to within 60 units, 24 keep 100 or more after it, and 14 have under 30 units of it (`(7.5, 50, 5)`: 195 units, none of them from `x`) |
+| (b) | `(42, 50, 60)` keeps 260 units and `(-90, 300, -60)` 300, not attributed | the old step term at its anchor, recomputed in IEEE doubles operation for operation, against mpmath; and mpmath's mixture with `x` and `y` each at its own rounding | `(42, 50, 60)`: **the step term.** 50 degrees of freedom is a second shape of 25, under `Double`'s threshold of 32 for Loader's form, so the term was the exponential of numbers of size 169 (`lnΓ(a) - lnΓ(a + b)`) and 90 (`b ln y`): +167 and +125 units of the term on the two lattices of shapes, which is 243 units of the answer against the 259 observed. `(-90, 300, -60)`: **`x` and `y` are two roundings that do not sum to one** (`x + y - 1 = 2^-56` there), and Loader's form takes `n x` and `n y` as the two means of a binomial, so every term carries a factor `exp(-n (x + y - 1))`, with `n` = 4,170 at the anchor: -249 of the -336 units (and -129 of the -131 at `(-67.5, 300, -45)`). 87 units at `(-90, 300, -60)` were not attributed |
+| (c) | chi-squared, decimal: the central incomplete gamma at the top of the window, 1,447 units at `(1384.03…, 1157, 54.56…)` | that function alone against mpmath; and the new walk with and without its own value at the top | Confirmed. `regularizedLowerIncompleteGamma` in `RealDecimal128` at `x / 2` of that case is off by +1,418 units at a shape of 693.5 (+3,111 at 692.5, +722 at 670.5, +10 at 640.5). With the walk in two words and the top's value still that function's the case kept 1,427 units; with the top's value a multiple of the step term, 10 |
+| (d) | t, decimal: the central incomplete beta at the window's end for `nu` = 3, 4,169 units at `(23, 3, 20)` | that function alone against mpmath | Confirmed. `regularizedIncompleteBeta` in `RealDecimal128` at `x` = 529/532 and a second shape of 1.5 is off by 1,700 to 9,000 units for first shapes from 330.5 to 450.5 (+2,669 at 400.5) |
+| (e) | chi-squared, decimal: the rounding of `x / 2` and `lambda / 2`, 441 of 515 units at `(2370.16…, 53, 2708.12…)` | mpmath's mixture at the halves rounded to 34 digits | Confirmed: -441 of -515. Also +177 of +134 at `(2495.02…, 94, 2738.97…)` and -123 of -91 at `(151.11…, 59, 207.80…)` |
+
+The arguments are not the limit in (e): the fixture's values are at the exact 34-digit numerals, half of one is exact in 35 digits, and the function now holds it in two words. The scripts of these experiments were scratch work and are not committed; their outputs are quoted here in full.
+
+**What the five have in common, and what changed.** Both walks were in the working type's one word. A recurrence of `k` steps in one word raises its factor to the `k`th power, so the factor's rounding arrives `k` times over ((a), (e)), and adds `k` roundings of its own (the 36 units of the chi-squared in `Double`). A term or a window-end value formed from a logarithm has the error of the logarithm's largest number ((b), (c), (d)).
+
+- **Arguments in two words** (`DoubleWord`): `x` and `y` of the t from the exact square of `t` (`studentTArgumentWords`, now without its shape floor), so they sum to one; `d = delta² / 2` from the exact square; `x / 2` and `lambda / 2` with the 35th digit as the second word (`exactHalf(of:rounded:arithmetic:)`, zero in a binary type).
+- **The walks in two words**: weights, step terms, the incomplete functions they build, and the sum (`RecurrenceFactor`, `DoubleWordArithmetic.scale`). A factor too large or too small to split is used in one word, as before.
+- **The step term without the exponential of a large number.** Chi-squared: formed at the shape nearest `y`, or at the bottom of the shapes' lattice (`e^-y`, or `2 sqrt(y / π) e^-y`) when `y` is under 3, and carried by exact multiplications; beyond the walk's own length, Loader's form with its deviance summed in two words (`binomialDevianceWord`). t: powers by multiplication in two words (`powerOfWord`) and exact gamma functions at whole numbers of halves (`gammaOfHalfInteger`, `gammaHalfStepRatio`, `gammaRatioAtSmallStep`) where a shape is 4 or less; Loader's form with two-word deviances otherwise, at any distance from the peak of the terms.
+- **The window-end value as a multiple of the step term.** `x^a y^b / (a B(a, b))`, the incomplete beta's prefactor, is the step term `t(a)` itself, and `y^a e^-y / Γ(a)` is `a t(a)`: the value is the term times a continued fraction or series summed in two words (`betaWindowEnd`, `incompleteGammaOverStepTerm(a:x:arithmetic:)`). The central functions are not called, and **are not changed: the errors measured in (c) and (d) are still theirs** (see "Not done").
+- **The square root outside the exponential** in the weight at the mode and the chi-squared's step term (`poissonDensity(shape:mean:)`): `ln sqrt(2π a)` inside the exponent cost a decimal type up to 27 units at a non-centrality of 10,000 (measured: that was the worst decimal case with the logarithm inside, and is under one unit with it outside).
+
+**Result on `nonCentralChi2TLarge.json`** (the 529 cases of the section above). Worst case of each band, relative error with units in the last place in brackets; `macOS / Linux` where they differ; decimal identical on both. "Before" is `c60e2285` re-measured on 2026-12-23, and agrees with the table above.
+
+| | band | `Double` before | `Double` after | decimal before | decimal after |
+|---|---|---|---|---|---|
+| chi-squared | lambda < 100 | 2.6e-15 (20) | 3.2e-16 (2) | 1.4e-31 (1447) | 6.4e-34 (6) |
+|  | 100 to 500 | 2.1e-15 (18) | 3.0e-16 (3) | 1.1e-32 (91) | 6.1e-34 (6) |
+|  | 500 to 2,000 | 4.9e-15 (33) | 1.4e-16 (1) | 1.2e-32 (114) | 5.7e-34 (6) |
+|  | 2,000 to 5,000 | 7.2e-15 (36) | 3.5e-16 (3) | 9.5e-32 (515) | 9.7e-34 (10) |
+|  | 5,000 and above | 3.7e-15 (34) | 2.6e-16 (1) | 1.2e-32 (117) | 7.9e-34 (8) |
+| t | abs delta < 5 | 2.2e-14 (139) | 2.7e-16 (2) / 3.7e-16 (2) | 5.8e-33 (58) | 8.1e-34 (7) |
+|  | 5 to 15 | 2.2e-14 (196) / 2.0e-14 (121) | 3.8e-16 (3) | 8.8e-32 (883) | 9.4e-34 (9) |
+|  | 15 to 30 | 1.7e-14 (137) / 3.0e-14 (234) | 2.5e-16 (2) | 8.0e-31 (4169) | 1.3e-33 (11) |
+|  | 30 to 45 | 3.3e-14 (269) / 2.5e-14 (149) | 3.8e-16 (3) | 3.7e-31 (1461) | 7.1e-34 (7) |
+|  | 45 and above | 5.2e-14 (456) | 4.4e-16 (3) | 2.8e-31 (2473) | 9.6e-34 (5) |
+
+**A second fixture, `nonCentralChi2TResiduals.json`** (`generate_noncentral_chi2_t_residuals.py`, the oracles of the first, imported; 328 cases, nothing drawn; generated on Linux with Python 3.14 and reproduced byte for byte on macOS with Python 3.10, sha256 `f64884d0…`), where the first does not reach: chi-squared at non-centralities from 2^-10 to 20 and three whose half is subnormal or zero in `Double`, `x` from 2^-10 to 1, 1,157 and 20,000 degrees of freedom, the far lower tail (results down to 1e-4900 in decimal), and five pairs of 34-digit arguments with odd last digits; t at 1, 2, 4, 8 and 9 degrees of freedom, `|t|` of 1,000, 2^20 and 1e150, non-centralities down to 1e-200, `|t|` down to 1e-160, the far lower tail and the far upper tail at 4,000 degrees of freedom. A case whose value is under 1e-290 has no `Double` half (19 cases).
+
+| | band | `Double` before | `Double` after | decimal before | decimal after |
+|---|---|---|---|---|---|
+| chi-squared | lambda < 100 | 6.1e-15 (29); 1 threw | 2.9e-16 (3) | 3.2e-30 (23286) | 7.0e-34 (7) |
+|  | 100 to 500 | 2.0e-15 (15) | 1.6e-16 (1) | 8.1e-33 (77) | 6.6e-34 (3) |
+|  | 500 to 2,000 | 2.7e-15 (12) | 2.4e-16 (2) | 9.8e-33 (49) | 3.1e-34 (2) |
+|  | 2,000 to 5,000 | 5.5e-15 (29) | 1.9e-16 (1) | 1.2e-32 (107) | 4.1e-34 (4) |
+|  | 5,000 and above | 2.4e-15 (21) | 8.1e-17 (1) | 1.5e-32 (35) | 6.5e-34 (2) |
+| t | abs delta < 5 | 4.7e-14 (339); 9 threw | 3.9e-16 (3) | 9.1e-32 (313) | 5.5e-34 (5) |
+|  | 5 to 15 | 3.2e-15 (27) | 2.3e-16 (1) | 3.2e-32 (220) | 3.5e-34 (3) |
+|  | 15 to 30 | 3.5e-14 (220) | 2.1e-16 (2) | 1.8e-30 (5595) | 1.0e-33 (3) |
+|  | 30 to 45 | 1.2e-14 (77) | 1.7e-16 (1) | 5.8e-33 (26) | 3.6e-34 (2) |
+|  | 45 and above | 5.4e-14 (405) | 3.0e-16 (2) | 6.4e-31 (4367) | 8.8e-34 (3) |
+
+Before, in `Double`: the chi-squared threw at a non-centrality of 5e-324, whose half is zero, and the t threw at all nine cases with a non-centrality of 1e-200, where `delta² / 2` underflows to zero (the weight at the mode was `exp(0 · ln 0)`); both now answer, within 3 units. The worst decimal cases before were far tails: 23,286 units at `(3000, 20000, 50)`, a result of 7e-4560, and 5,595 at `(20, 1, 20)`, one degree of freedom.
+
+**The alternating region is not fixed.** For `t < 0 < delta` the upper-tail series alternates and a small result is a difference of nearly equal sums. The walk's own arithmetic no longer loses anything there (it is in two words), but the two weights at the mode are each rounded on their own in one word, and the cancellation multiplies that: `(-0.00001, 3, 2)`, where the terms cancel by a factor of 22, measured 23 units in `RealDecimal128` on both platforms, and 31 units (macOS) and 1 (Linux) in `Double`, the difference being the last bit of the platforms' elementary functions in those two weights. Both fixtures hold these cases to absolute error (`scale` of 1; three such cases in the new one). Making the region relatively accurate needs the two weights to share their rounding, or a second word of each.
+
+**The seeded sweeps, rerun** (`sweep_decimal_distributions.py --only nonCentralChi2,nonCentralT`, seed 20261212, on Linux, with the release binaries of both trees; the section above had not rerun them). Worst units in the last place per region, before and after:
+
+| | region (100 draws each) | decimal before | decimal after | `Double` before | `Double` after |
+|---|---|---|---|---|---|
+| chi-squared | lambda in [0.1, 100), df 1 to 50, `x` within 3 sd of the mean | 110 | 7.2 | 19 | 2.7 |
+| | lambda in [100, 1000), df 1 to 100, ±4 sd | 127 | 6.5 | 41 | 2.1 |
+| | lambda in [1000, 10000), df 1 to 100, ±4 sd | 515 | 6.5 | 74 | 2.4 |
+| | left tail: lambda in [1, 200), df 1 to 30, `x` = 0.02 to 0.3 of the mean | 72 | 5.5 | 27 | 2.4 |
+| | right tail: lambda in [1, 200), df 1 to 30, `x` = 2 to 6 means | 1,648 | 6.0 | 26 | 1.8 |
+| | df in [200, 2000), lambda in [1, 500), ±4 sd | 2,463 | 8.6 | 34 | 2.5 |
+| t | large delta in [10, 40), df 5 to 100, `t` = 0.5 to 1.5 delta | 1,031 | 9.1 | 216 | 2.0 |
+| | left tail, same sign: delta in [-5, 0), df 2 to 100, `t` in [-12, -2) | 84 | 6.0 | 188 | 1.9 |
+
+The t's other five regions contain draws from the alternating region, whose relative error is the cancellation's and is no measure of the function; their worst **absolute** error:
+
+| | region (100 draws each) | decimal before | decimal after | `Double` before | `Double` after |
+|---|---|---|---|---|---|
+| t | df 1 to 30, delta in [-3, 3), `t` in [-8, 8) | 7.5e-33 | 6.5e-34 | 3.6e-15 | 3.6e-16 |
+| | df 30 to 200, delta in [-10, 10), `t` in [-12, 12) | 3.6e-32 | 7.8e-34 | 1.2e-14 | 2.1e-16 |
+| | df 201 to 2000, delta in [-10, 10), `t` in [-12, 12) | 2.0e-31 | 8.6e-34 | 8.0e-15 | 2.6e-16 |
+| | left tail, opposite sign: delta in [0.5, 5), df 2 to 100, `t` in [-8, -1) | 2.7e-32 | 3.8e-34 | 3.3e-15 | 2.0e-16 |
+| | df 2000 to 20000, delta in [-5, 5), `t` in [-8, 8) | 2.5e-31 | 7.1e-34 | 3.5e-14 | 2.0e-16 |
+
+So the statement that the alternating region keeps its absolute accuracy "at the precision of the type" was not true of the decimal type before (2.5e-31 is 250 times its `ulpOfOne`) and is now (under one). No case failed, underflowed or lacked an oracle in any of the four runs.
+
+**Cost.** The two-word walk does about ten times the arithmetic of a one-word walk (Dekker's exact product alone is 17 operations of the type). `decimal-sweep bench --only nonCentralChi2,nonCentralT` (release, Linux x86_64, minimum of 7, ns per call, at the benchmark's ordinary arguments: lambda 1 to 40 and 10 degrees of freedom; delta 0 to 3 and 20 degrees of freedom):
+
+| | `Double` before | `Double` after, not specialized | `Double` after | decimal before | decimal after |
+|---|---|---|---|---|---|
+| `nonCentralChiSquaredCDF`, 10 degrees of freedom | 15,518 | 120,811 | 3,611 | 84,438 | 407,780 |
+| `nonCentralTCDF`, 20 degrees of freedom | 98,189 | 270,537 | 7,917 | 294,344 | 990,604 |
+
+The middle column is the two-word walk before both public functions were given `@_specialize(exported: true, where T == Double)`, as the grouped-ranking code has: unspecialized, every operation of a generic `T` is a call through a witness table, and ten times the operations is most of ten times the time. Specialized, `Double` is faster than it was before the change; `RealDecimal128` lives in another module and cannot be named here, so it pays the whole cost, 4.8 and 3.4 times. The specialized and the generic code return the same bits: `decimal-sweep sweep` on 400 seeded draws of each function in each type, debug binary against release, no line differs. In a debug build (what the test suite runs) the two fixtures together took 37 seconds before and 144 after on Linux, one evaluation of every case in both types. The incomplete gamma's two-word series or continued fraction at the top of the chi-squared's window takes a number of terms that grows with the square root of the degrees of freedom, each about thirty times the one-word term's cost.
+
+**Not done.**
+
+- **The central incomplete gamma and beta below the saddle-point threshold in `RealDecimal128` are as wrong as (c) and (d) measured them** (hundreds to thousands of units at shapes in the hundreds), and that reaches every caller that is not one of these two mixtures: the central chi-squared, gamma, beta, t and F cdfs and their quantiles. The prefactor `exp(a ln x - x - lnΓ(a))` and its beta analogue are the cause. The step-term forms used here would replace them, but they change the last digits of every such result in both types (a shape from 3 to 32 in `Double` as well), so that is a change with its own fold tables and ceilings, not a rider on this one.
+- **The non-central F** still walks in one word with `x` in one word in its recurrence (3.6e-14 in `Double` and 5.8e-31 in decimal on its own fixture, by its own documentation; not re-measured here).
+- The alternating region, above.
+- 87 units of the old code's error at `(-90, 300, -60)` were not attributed; the case is now within one unit.
+- Terms within 2^60 of the smallest normal number are still formed in one word from a logarithm (the walk re-forms them at every step until they rise above that floor), so a result that small has the error of its own logarithm times `ε`; the fixtures stop at 1e-290 in `Double`.
+- Shapes of 2^41 or more (degrees of freedom above 4e12) take the one-word forms throughout; not measured.
