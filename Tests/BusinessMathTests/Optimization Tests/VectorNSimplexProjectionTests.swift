@@ -49,6 +49,20 @@ struct VectorNSimplexProjectionTests {
     /// The closest point of the simplex to `input`, found on a grid. Used to check the
     /// projection's defining property rather than restating its algorithm: a test that
     /// recomputed Duchi's steps would agree with a wrong implementation of Duchi's steps.
+    /// The sum of squared differences, left to right from zero (the order `map` then `reduce(0, +)` used).
+    ///
+    /// A plain loop with typed locals: the closure form `zip(a, b).map { ($0 - $1) * ($0 - $1) }.reduce(0, +)` made Xcode 26.3's
+    /// compiler give up ("unable to type-check this expression in reasonable time").
+    private static func squaredDistance(_ first: [Double], _ second: [Double]) -> Double {
+        var total: Double = 0
+        for (left, right) in zip(first, second) {
+            let difference: Double = left - right
+            let square: Double = difference * difference
+            total += square
+        }
+        return total
+    }
+
     private func nearestOnGrid(to input: [Double], steps: Int = 400) -> Double {
         var best = Double.infinity
         for i in 0...steps {
@@ -56,7 +70,7 @@ struct VectorNSimplexProjectionTests {
                 let a = Double(i) / Double(steps)
                 let b = Double(j) / Double(steps)
                 let candidate = [a, b, 1.0 - a - b]
-                let distance = zip(input, candidate).map { ($0 - $1) * ($0 - $1) }.reduce(0, +)
+                let distance: Double = Self.squaredDistance(input, candidate)
                 best = Swift.min(best, distance)
             }
         }
@@ -84,9 +98,10 @@ struct VectorNSimplexProjectionTests {
         let total = projected.reduce(0, +)
         #expect(abs(total - 1.0) < Self.tolerance, "\(projected) sums to \(total)")
 
-        let distance = zip(input, projected).map { ($0 - $1) * ($0 - $1) }.reduce(0, +)
-        let best = nearestOnGrid(to: input)
-        #expect(distance <= best + 1e-9,
+        let distance: Double = Self.squaredDistance(input, projected)
+        let best: Double = nearestOnGrid(to: input)
+        let bound: Double = best + 1e-9
+        #expect(distance <= bound,
                 "\(projected) is at \(distance) but the grid found \(best) for \(input)")
     }
 
