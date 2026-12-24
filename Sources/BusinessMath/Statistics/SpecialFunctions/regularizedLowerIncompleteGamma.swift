@@ -208,6 +208,14 @@ func regularizedUpperIncompleteGamma<T: Real>(a: T, x: T, iterationLimit: Int?, 
 ///
 /// - Returns: P(a, x), or `nil` if the series has not converged within the iteration cap.
 private func gammaSeries<T: Real>(a: T, x: T, maxIterations: Int, logGammaOfShape: T?) -> T? {
+	guard let sum = gammaSeriesSum(a: a, x: x, maxIterations: maxIterations) else { return nil }
+	let logPrefix: T = logGammaPrefix(a: a, x: x, logGammaOfShape: logGammaOfShape)
+	return sum * T.exp(logPrefix)
+}
+
+/// `Σ_{n≥0} xⁿ / (a(a+1)…(a+n))`, the series of P(a, x) without its prefactor `x^a e^(-x) / Γ(a)`; `nil` if it has not converged
+/// within the iteration cap.
+private func gammaSeriesSum<T: Real>(a: T, x: T, maxIterations: Int) -> T? {
 	let epsilon: T = T.ulpOfOne
 
 	var sum: T = T(1) / a
@@ -225,9 +233,43 @@ private func gammaSeries<T: Real>(a: T, x: T, maxIterations: Int, logGammaOfShap
 		}
 	}
 	guard converged else { return nil }
+	return sum
+}
 
-	let logPrefix: T = logGammaPrefix(a: a, x: x, logGammaOfShape: logGammaOfShape)
-	return sum * T.exp(logPrefix)
+/// The incomplete gamma as a multiple of the step term `t(a) = x^a e^(-x) / Γ(a + 1)` of its recurrence
+/// `P(a, x) = P(a + 1, x) + t(a)`.
+///
+/// `P(a, x) = t(a) · a Σ` for the series and `Q(a, x) = t(a) · a h` for the continued fraction, because the prefactor both share,
+/// `x^a e^(-x) / Γ(a)`, is `a t(a)`. A caller that has `t(a)` to better accuracy than the prefactor's logarithm gives (the
+/// non-central chi-squared's mixture, which forms it by multiplications from where its logarithm is of order one) takes the
+/// incomplete gamma from this: below the saddle-point threshold the prefactor is `exp(a ln x - x - lnΓ(a))`, three numbers of
+/// size `a ln a`, which cost that mixture 1,447 units in the last place of `RealDecimal128` at a shape of 693.
+enum IncompleteGammaOverStepTerm<Value> {
+	/// `P(a, x) / t(a)`, where the series is the expansion (`x < a + 1`).
+	case lower(Value)
+	/// `Q(a, x) / t(a)`, where the continued fraction is.
+	case upper(Value)
+}
+
+/// The expansion of the incomplete gamma at `(a, x)` without its prefactor: see ``IncompleteGammaOverStepTerm``. The split, the
+/// stopping rules and the iteration cap are those of ``regularizedLowerIncompleteGamma(a:x:)``; `nil` where that answers `nan`
+/// (an expansion that has not converged) or for arguments outside `a > 0`, `0 < x < ∞`.
+func incompleteGammaOverStepTerm<T: Real>(a: T, x: T) -> IncompleteGammaOverStepTerm<T>? {
+	guard a > T.zero, a.isFinite, x > T.zero, x.isFinite else { return nil }
+	let limit: Int = incompleteFunctionIterationBudget(shape: a)
+	let branchPoint: T = a + T(1)
+	if x < branchPoint {
+		guard let sum = gammaSeriesSum(a: a, x: x, maxIterations: limit) else { return nil }
+		return .lower(a * sum)
+	}
+	// As in the continued fraction of Q itself: where the prefactor is below the smallest subnormal number the tail is zero, and the
+	// fraction (which for an `x` near the largest finite number does not converge) is not iterated.
+	let epsilon: T = T.ulpOfOne
+	let smallestExponent: T = T.log(T.leastNormalMagnitude) + 2 * T.log(epsilon)
+	let prefix: T = logGammaPrefix(a: a, x: x, logGammaOfShape: nil)
+	if prefix < smallestExponent { return .upper(T.zero) }
+	guard let fraction = gammaContinuedFractionFactor(a: a, x: x, maxIterations: limit) else { return nil }
+	return .upper(a * fraction)
 }
 
 /// Continued fraction for the regularized *upper* incomplete gamma, Q(a, x) = 1 - P(a, x),
@@ -236,7 +278,6 @@ private func gammaSeries<T: Real>(a: T, x: T, maxIterations: Int, logGammaOfShap
 /// - Returns: Q(a, x), or `nil` if the fraction has not converged within the iteration cap.
 private func gammaContinuedFraction<T: Real>(a: T, x: T, maxIterations: Int, logGammaOfShape: T?) -> T? {
 	let epsilon: T = T.ulpOfOne
-	let tiny: T = T.ulpOfOne * T.ulpOfOne
 
 	// The prefix `x^a e^(-x) / Γ(a)` multiplies a fraction `h` that is at most one for `x ≥ a + 1`. Below the smallest
 	// subnormal number (the normal minimum times two epsilons) the product is zero whatever `h` is, and the fraction need
@@ -245,6 +286,17 @@ private func gammaContinuedFraction<T: Real>(a: T, x: T, maxIterations: Int, log
 	let smallestExponent: T = T.log(T.leastNormalMagnitude) + 2 * T.log(epsilon)
 	let earlyPrefix: T = logGammaPrefix(a: a, x: x, logGammaOfShape: logGammaOfShape)
 	if earlyPrefix < smallestExponent { return T.zero }
+
+	guard let h = gammaContinuedFractionFactor(a: a, x: x, maxIterations: maxIterations) else { return nil }
+	let logPrefix: T = logGammaPrefix(a: a, x: x, logGammaOfShape: logGammaOfShape)
+	return T.exp(logPrefix) * h
+}
+
+/// The continued fraction of Q(a, x) without its prefactor `x^a e^(-x) / Γ(a)`, by Lentz's algorithm; `nil` if it has not converged
+/// within the iteration cap.
+private func gammaContinuedFractionFactor<T: Real>(a: T, x: T, maxIterations: Int) -> T? {
+	let epsilon: T = T.ulpOfOne
+	let tiny: T = T.ulpOfOne * T.ulpOfOne
 
 	var b: T = x + T(1) - a
 	var c: T = T(1) / tiny
@@ -276,9 +328,7 @@ private func gammaContinuedFraction<T: Real>(a: T, x: T, maxIterations: Int, log
 		}
 	}
 	guard converged else { return nil }
-
-	let logPrefix: T = logGammaPrefix(a: a, x: x, logGammaOfShape: logGammaOfShape)
-	return T.exp(logPrefix) * h
+	return h
 }
 
 /// The shape above which the saddle-point forms (``logGammaPrefix(a:x:)``, the beta and Student *t* densities of
@@ -380,4 +430,69 @@ func binomialDeviance<T: Real>(a: T, x: T) -> T {
 	let logRatio: T = T.log(ratio)
 	let scaled: T = a * logRatio
 	return scaled + x - a
+}
+
+/// ``incompleteGammaOverStepTerm(a:x:)`` for an argument held as two words, with the series and the continued fraction summed in
+/// two words.
+///
+/// In one word both expansions carry the rounding of a thousand or more operations at a large shape, and each stops when a term
+/// or a Lentz factor is within `ε`, with what it has not summed still to come. Where the mixture's window is narrow the central
+/// cdf at its top is most of the answer and takes all of that: the non-central chi-squared at `(21629.3125, 20000, 1000)`, whose
+/// top is the continued fraction at a shape of 10,807, measured 60 units in the last place of `RealDecimal128` with the one-word
+/// expansion and 13 with this one, nothing else changed (2026-12-23). Here both run until a term or a Lentz factor is within
+/// `ε^(3/2)`, so the result is right to about `ε` of the term it multiplies. Where `x` cannot be split
+/// (``DoubleWordArithmetic/canSplitWithReciprocal(_:)``) the one-word expansion answers.
+func incompleteGammaOverStepTerm<T: Real>(
+	a: T, x factor: RecurrenceFactor<T>, arithmetic: DoubleWordArithmetic<T>
+) -> IncompleteGammaOverStepTerm<DoubleWord<T>>? {
+	let x: T = factor.word.high
+	guard a > T.zero, a.isFinite, x > T.zero, x.isFinite else { return nil }
+	guard factor.twoWords, arithmetic.canSplitWithReciprocal(a) else {
+		guard let single = incompleteGammaOverStepTerm(a: a, x: x) else { return nil }
+		switch single {
+		case .lower(let ratio): return .lower(DoubleWord(high: ratio, low: 0))
+		case .upper(let ratio): return .upper(DoubleWord(high: ratio, low: 0))
+		}
+	}
+	let limit: Int = incompleteFunctionIterationBudget(shape: a)
+	let epsilon: T = T.ulpOfOne
+	let tolerance: T = epsilon * T.sqrt(epsilon)
+	let one = DoubleWord<T>(high: 1, low: 0)
+	let branchPoint: T = a + T(1)
+	if x < branchPoint {
+		// P(a, x) / t(a) = 1 + x/(a + 1) + x²/((a + 1)(a + 2)) + …
+		var term = one
+		var sum = one
+		for n in 1...limit {
+			term = arithmetic.scale(term, by: factor, over: a + T(n))
+			sum = arithmetic.add(sum, term)
+			if term.high < sum.high * tolerance { return .lower(sum) }
+		}
+		return nil
+	}
+	let smallestExponent: T = T.log(T.leastNormalMagnitude) + 2 * T.log(epsilon)
+	let prefix: T = logGammaPrefix(a: a, x: x, logGammaOfShape: nil)
+	if prefix < smallestExponent { return .upper(DoubleWord(high: 0, low: 0)) }
+	// Q(a, x) / t(a) = a h, with h the continued fraction of Q by Lentz's algorithm, as in ``regularizedUpperIncompleteGamma(a:x:)``.
+	let tinyValue: T = epsilon * epsilon
+	let tiny = DoubleWord<T>(high: tinyValue, low: 0)
+	var b = arithmetic.add(arithmetic.add(factor.word, T(1)), -a)
+	var c = DoubleWord<T>(high: 1 / tinyValue, low: 0)
+	var d = arithmetic.reciprocal(b)
+	var h = d
+	for i in 1...limit {
+		let count: T = T(i)
+		let numerator = arithmetic.exactProduct(-count, count - a)
+		b = arithmetic.add(b, T(2))
+		d = arithmetic.add(arithmetic.multiply(numerator, d), b)
+		if abs(d.high) < tinyValue { d = tiny }
+		c = arithmetic.add(b, arithmetic.divide(numerator, c))
+		if abs(c.high) < tinyValue { c = tiny }
+		d = arithmetic.reciprocal(d)
+		let delta = arithmetic.multiply(d, c)
+		h = arithmetic.multiply(h, delta)
+		let deviation: T = (delta.high - 1) + delta.low
+		if abs(deviation) < tolerance { return .upper(arithmetic.multiply(h, a)) }
+	}
+	return nil
 }

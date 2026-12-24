@@ -20,6 +20,9 @@ import Numerics
 /// - Returns: `h^m e^(-h) / m!`.
 func poissonProbability<T: Real>(count m: Int, mean h: T) -> T {
 	let count: T = T(m)
+	// `h^0 e^(-h) / 0!`: the exponential alone. The expression below is the same number for a positive `h`, but `0 · ln h` is not a
+	// number when a mean has underflowed to zero.
+	guard m > 0 else { return T.exp(-h) }
 	guard m >= 3 else {
 		let logH: T = T.log(h)
 		let scaledLog: T = count * logH
@@ -51,4 +54,32 @@ func logPoissonDensity<T: Real>(shape a: T, mean h: T) -> T {
 	let halfLog: T = T.log(twoPiA) / 2
 	let saddle: T = stirling + deviance
 	return -saddle - halfLog
+}
+
+/// `h^a e^(-h) / Γ(a + 1)` for a real shape `a >= 3`, by Loader's form with the square root outside the exponential:
+/// `exp(-stirlerr(a) - bd0(a, h)) / sqrt(2π a)`.
+///
+/// ``logPoissonDensity(shape:mean:)`` subtracts `ln sqrt(2π a)` inside the exponent. That logarithm is of size 5 at a shape of
+/// 5,000, so its rounding is an absolute error of several `ε` in the exponent and a relative one of that size in the density; in a
+/// decimal type, whose unit in the last place is ten times coarser for a number just above 10 than for one just below, it is the
+/// larger part of what the non-central chi-squared and t kept after their walks went to two words (27 units in the last place of
+/// `RealDecimal128` at a non-centrality of 10,000, measured 2026-12-23). Near `a = h`, where both mixtures form their weights and
+/// their step terms, `stirlerr + bd0` is small, and the quotient costs a unit or two.
+///
+/// - Parameters:
+///   - a: The shape, at least 3.
+///   - h: The mean, positive and finite.
+func poissonDensity<T: Real>(shape a: T, mean h: T) -> T {
+	let stirling: T = stirlingRemainderAnywhere(a)
+	let deviance: T = binomialDeviance(a: a, x: h)
+	let saddle: T = stirling + deviance
+	let width: T = 2 * T.pi * a
+	return T.exp(-saddle) / T.sqrt(width)
+}
+
+/// The Poisson probability `h^m e^(-h) / m!` as the non-central chi-squared and t take it at the mode of their weights:
+/// ``poissonDensity(shape:mean:)`` from a count of 3, and ``poissonProbability(count:mean:)`` below it.
+func poissonWeight<T: Real>(count m: Int, mean h: T) -> T {
+	guard m >= 3 else { return poissonProbability(count: m, mean: h) }
+	return poissonDensity(shape: T(m), mean: h)
 }

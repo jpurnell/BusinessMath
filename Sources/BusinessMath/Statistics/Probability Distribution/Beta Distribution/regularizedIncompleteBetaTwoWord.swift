@@ -184,14 +184,15 @@ func continuedFractionBetaTwoWord<T: Real>(x: DoubleWord<T>, a: T, b: T, maxIter
 }
 
 /// `x = ν/(ν + t²)` and `1 - x = t²/(ν + t²)` of a Student *t* as two words, or `nil` where the single-word forms stand (a
-/// shape `ν/2` at or under ``twoWordShapeFloor()``, `t²` that overflows or is not a normal number, or a `t` too large for the
-/// splitting of its square).
+/// shape `ν/2` at or under `minimumShape`, which is ``twoWordShapeFloor()`` unless the caller gives another, `t²` that overflows
+/// or is not a normal number, or a `t` too large for the splitting of its square).
 ///
 /// `t²` is an exact product, `ν + t²` an exact sum rounded once to two words, and the smaller of `x` and `1 - x` the quotient; the
 /// other is its complement in two words.
-func studentTArgumentWords<T: Real>(t: T, degreesOfFreedom nu: T) -> (upper: DoubleWord<T>, lower: DoubleWord<T>)? {
+func studentTArgumentWords<T: Real>(t: T, degreesOfFreedom nu: T, minimumShape: T? = nil) -> (upper: DoubleWord<T>, lower: DoubleWord<T>)? {
 	let halfShape: T = nu / 2
-	guard halfShape > twoWordShapeFloor() else { return nil }
+	let shapeFloor: T = minimumShape ?? twoWordShapeFloor()
+	guard halfShape > shapeFloor else { return nil }
 	let arithmetic = DoubleWordArithmetic<T>()
 	let limit: T = T.sqrt(T.greatestFiniteMagnitude) / (2 * arithmetic.splitter)
 	let floor: T = T.leastNormalMagnitude / (T.ulpOfOne * T.ulpOfOne)

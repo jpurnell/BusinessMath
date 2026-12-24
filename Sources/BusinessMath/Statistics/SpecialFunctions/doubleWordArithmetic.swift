@@ -178,4 +178,91 @@ struct DoubleWordArithmetic<T: Real> {
 	func reciprocal(_ y: DoubleWord<T>) -> DoubleWord<T> {
 		divide(DoubleWord(high: 1, low: 0), y)
 	}
+
+	/// `x / y` for a divisor of one word, by two quotient digits of the working type.
+	@inlinable
+	func divide(_ x: DoubleWord<T>, _ y: T) -> DoubleWord<T> {
+		let first: T = x.high / y
+		let product = exactProduct(first, y)
+		let headGap: T = x.high - product.high
+		let tailGap: T = x.low - product.low
+		let remainder: T = headGap + tailGap
+		let second: T = remainder / y
+		return fastSum(first, second)
+	}
+
+	/// Whether a positive `value` and its reciprocal can both be split without overflow: Veltkamp's splitting multiplies by
+	/// ``splitter``, and a product that overflows turns every word made from it into `nan`.
+	@inlinable
+	func canSplitWithReciprocal(_ value: T) -> Bool {
+		let bound: T = T.greatestFiniteMagnitude / (4 * splitter)
+		guard value.isFinite, value > T.zero, value < bound else { return false }
+		let reciprocal: T = 1 / value
+		return reciprocal < bound
+	}
+
+	/// The factor of a recurrence: `value` and its reciprocal as two words, or, where `value` cannot be split
+	/// (``canSplitWithReciprocal(_:)``), its leading word alone and the reciprocal of that, used in the working type's own arithmetic.
+	@inlinable
+	func recurrenceFactor(_ value: DoubleWord<T>) -> RecurrenceFactor<T> {
+		guard canSplitWithReciprocal(value.high) else {
+			let single = DoubleWord<T>(high: value.high, low: 0)
+			return RecurrenceFactor(word: single, inverse: DoubleWord(high: 1 / value.high, low: 0), twoWords: false)
+		}
+		return RecurrenceFactor(word: value, inverse: reciprocal(value), twoWords: true)
+	}
+
+	/// `value * factor * multiplier`.
+	@inlinable
+	func scale(_ value: DoubleWord<T>, by factor: RecurrenceFactor<T>, times multiplier: T) -> DoubleWord<T> {
+		guard factor.twoWords else {
+			let product: T = value.high * factor.word.high
+			return DoubleWord(high: product * multiplier, low: 0)
+		}
+		return multiply(multiply(value, factor.word), multiplier)
+	}
+
+	/// `value * factor / divisor`.
+	@inlinable
+	func scale(_ value: DoubleWord<T>, by factor: RecurrenceFactor<T>, over divisor: T) -> DoubleWord<T> {
+		guard factor.twoWords else {
+			let product: T = value.high * factor.word.high
+			return DoubleWord(high: product / divisor, low: 0)
+		}
+		return divide(multiply(value, factor.word), divisor)
+	}
+
+	/// `value * multiplier / factor`.
+	@inlinable
+	func scale(_ value: DoubleWord<T>, times multiplier: T, over factor: RecurrenceFactor<T>) -> DoubleWord<T> {
+		guard factor.twoWords else {
+			let product: T = value.high * multiplier
+			return DoubleWord(high: product / factor.word.high, low: 0)
+		}
+		return multiply(multiply(value, multiplier), factor.inverse)
+	}
+}
+
+/// A positive number that a recurrence multiplies and divides by at every step, with its reciprocal: see
+/// ``DoubleWordArithmetic/recurrenceFactor(_:)``.
+///
+/// A recurrence of `k` steps raises its factor to the `k`th power, so a factor held in one word puts `k` times that word's rounding
+/// into the last term (a relative `k ε / 2`: thousands of units in the last place over the window of a non-central distribution at a
+/// non-centrality of a few thousand). Held to two words the factor's own error is `ε²`.
+@usableFromInline
+struct RecurrenceFactor<T: Real> {
+	/// The factor.
+	@usableFromInline let word: DoubleWord<T>
+	/// Its reciprocal.
+	@usableFromInline let inverse: DoubleWord<T>
+	/// Whether both are two words; `false` where the factor is too large or too small to split, and one word is used.
+	@usableFromInline let twoWords: Bool
+
+	/// A factor from its parts.
+	@inlinable
+	init(word: DoubleWord<T>, inverse: DoubleWord<T>, twoWords: Bool) {
+		self.word = word
+		self.inverse = inverse
+		self.twoWords = twoWords
+	}
 }
