@@ -141,9 +141,27 @@ struct NonCentralTSeriesSum<T: Real> {
 	let cancellation: T
 }
 
-/// The most cancellation at which the alternating series answers `P(T <= t)` for `t < 0 < delta`.
+/// The most cancellation at which the alternating series answers `P(T <= t)` for `t < 0 < delta`: 3/2, in either type.
 ///
-/// PLACEHOLDER
+/// The cancellation is the sum of the two sequences' parts over their difference, measured as the series is summed. Measured on
+/// 2026-12-24 over the 968 cases with `t < 0 < delta` of `nonCentralTLeftTailOrdinary.json`, `nonCentralTLeftTail.json`,
+/// `nonCentralChi2TResiduals.json`, `nonCentralChi2TLarge.json` and `nonCentralNearUnderflow.json`, the series' worst error in units
+/// in the last place, by its cancellation:
+///
+/// | cancellation | `Double` | `RealDecimal128` |
+/// |---|---|---|
+/// | 1.5 or less | 2.7 | 9.0 |
+/// | 1.5 to 2 | 4.9 | 9.5 |
+/// | 2 to 3 | 4.9 | 11.2 |
+/// | 16 to 24 | 18.7 | 30.1 |
+/// | 128 to 1,000 | 169 | 356 |
+/// | 1,000 to 10^6 | 96,375 | 187,944 |
+///
+/// At 1.5 or less the series is no worse than the same series is where nothing cancels (`t < 0`, `delta < 0`: 3.0 and 8.7 on
+/// `nonCentralTSeriesOrdinary.json`, the same grid with the non-centrality negated), and above it the error grows with the
+/// cancellation. The integral measures 2.6 and 3.0 at worst over the same cases, so the limit buys time, not accuracy: the
+/// series is a third of the integral's cost in `Double` and a fifth in `RealDecimal128`. On the ordinary grid 114 of 600 cases are
+/// within the limit, non-centralities of about a quarter or less.
 func nonCentralTLeftTailCancellationLimit<T: Real>(_ type: T.Type) -> T {
 	T(3) / T(2)
 }
