@@ -2242,6 +2242,21 @@ times slower. What that is made of, from a profile of the decimal inverse gamma:
 step term, and Swift's generic-metadata lookups in code that cannot be specialized inside this package for a type defined
 downstream of it. `HoistedConstantBitIdentityTests`' decimal fold (6,120 inverses) takes 1,058 seconds alone in a debug build.
 
+**The discrete probabilities (2026-12-25).** Measured against mpmath on six new fixtures (`discrete<Family>.json`, 1,185 cases,
+`DiscreteProbabilityFixtureTests`); eight of eleven functions were the exponential of log factorials or a one-word sum of such
+terms. Worst relative error in `RealDecimal128`, before to after: `binomialPMF` 7.2e-29 to 2.6e-34; `poisson` 7.2e-29,
+`poissonCDF` 4.2e-31 and `poissonSurvival` 3.2e-30 to 0 (every case the reference's own 34 digits); `hypergeometric` 8.0e-28 to
+0 and its distribution function 7.0e-30 to 2.9e-34; `DistributionGeometric.pmf` 4.9e-31 to 0;
+`DistributionNegativeBinomial.pmf` 3.7e-28 to 9.7e-34. Past 2^52 trials or counts the logarithm forms remain and are not
+measured.
+
+**The decimal fold in debug and in release.** The 6,120 inverses of `HoistedConstantBitIdentityTests` take 1,058 seconds alone in
+a debug build (1,102 under load: the beta inverse 576, the two gamma inverses 210 and 198, the 120 large-shape rows 119) and
+19.7 seconds under `swift test -c release -Xswiftc -enable-testing`, with the same six folds. The solves are all distinct and
+the hashing is under a millisecond. A profile of the release build puts 47 to 58% of the time in the decimal arithmetic itself
+and 25 to 37% in what specializing the call tree for the type could remove, so making that tree `@inlinable` (55 functions, 17
+other declarations, 11 of them private today) is worth at most about 1.3 to 1.6 times, and nothing in a debug build.
+
 **Open.** The decimal cost above, and with it the decimal fold's place in a 30-minute CI job; the series' 8.7 units; the
 non-central chi-squared near its centre above about 3e12 degrees of freedom, which spends its whole budget before refusing;
 `DistributionNegativeBinomial.pmf`, up to 12.9 units off in `Double` (found by the checker; it does not go through the functions
