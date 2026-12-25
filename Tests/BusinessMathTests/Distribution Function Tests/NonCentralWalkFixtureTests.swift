@@ -53,8 +53,8 @@ struct NonCentralWalkFixtureTests {
 	///
 	/// - F walk: 2.69e-16 at `(225.75, 1, 1, 300)` (1.9 units in the last place at worst) and 5.26e-34 at `(5001, 1, 1, 5000)` (1.7
 	///   units). On the one-word walk of the day before: see `project/plans/DECIMAL_READINESS.md`.
-	/// - Left tail: 3.87e-16 at `(-2, 4000, 2)` on macOS (2.0 units), 1.88e-16 on Linux (1.1 units); 6.49e-34 at `(-30, 4000, 5)`
-	///   (2.5 units).
+	/// - Left tail: 2.84e-16 at `(-0.5, 4000, 2)` on macOS (2.0 units; the earlier integrand measured 3.87e-16 there and 1.88e-16
+	///   on Linux, which has not been re-measured since the integrand changed); 6.49e-34 at `(-30, 4000, 5)` (1.9 units at worst).
 	/// - Near underflow, in units in the last place of the expected value: 0.7, 0.7 and 0.8 in `Double` (chi-squared, t, F) and
 	///   0.4, 0.7 and 0.5 in `RealDecimal128`. A result that is correctly rounded is within half a unit; these are within one.
 	static let entries: [Entry] = [
@@ -69,7 +69,7 @@ struct NonCentralWalkFixtureTests {
 		// The series where nothing cancels: 4.56e-16 and 1.22e-33, both at `(-1.5, 1000, -0.03125)` (3.0 and 8.7 units at worst).
 		Entry(fixture: "nonCentralTSeriesOrdinary", function: "nonCentralT", double: 9e-16, decimal: "2.5e-33", inUnits: false,
 			doubleCases: 600, decimalCases: 600),
-		// Huge degrees of freedom: t 2.06e-16 at `(-1, 1e15, 1)` and 2.82e-34 at `(-3, 1e15, -2)`; F 2.06e-16 at
+		// Huge degrees of freedom: t 2.06e-16 at `(-1, 1e15, 1)` and 3.75e-34 at `(-2, 5e12, 4)` (3.7 units, the integral); F 2.06e-16 at
 		// `(0.25, 9, 1e15, 3)` and 3.10e-34 at `(1.5, 4, 1e15, 10)`.
 		Entry(fixture: "nonCentralHugeDF", function: "nonCentralT", double: 4.5e-16, decimal: "6e-34", inUnits: false,
 			doubleCases: 28, decimalCases: 28),
