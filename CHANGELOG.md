@@ -15,10 +15,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Measured on macOS (arm64) against mpmath fixtures; the Linux host was down, so nothing below is confirmed on Linux.
 
-- **`regularizedLowerIncompleteGamma`, `regularizedUpperIncompleteGamma` and `regularizedIncompleteBeta` are within 2 units in the
-  last place in `Double` and 6 in `RealDecimal128` on 1,155 cases** (`centralIncomplete.json`); they were up to 1,071 (`P`), 6,891
-  (`Q`) and 741 (beta) units off in `Double` and 60,767, 21,922 and 61,877 in decimal. The prefactor is no longer the exponential
-  of a logarithm.
+- **`regularizedLowerIncompleteGamma`, `regularizedUpperIncompleteGamma` and `regularizedIncompleteBeta` are within one unit in
+  the last place in `Double` and in `RealDecimal128` on 1,155 cases** (`centralIncomplete.json`); they were up to 1,071 (`P`),
+  6,891 (`Q`) and 741 (beta) units off in `Double` and 60,767, 21,922 and 61,877 in decimal. The prefactor is no longer the
+  exponential of a logarithm. **That fixture's shapes are all whole sixteenths**, and a figure from it says nothing about a shape
+  that is not: on 2026-12-24 this entry claimed 2 units in `Double` (1.0, 1.0 and 1.9 measured) and 6 in decimal, and on the
+  2,000 drawn shapes of `hoistedConstantDraws.json` the same code was 21.6 units off for `Q` and 33.7 for the incomplete beta.
+- **Complements at shapes that are not small binary fractions (found 2026-12-25 by `check_rerecorded_values.py`).** Where the
+  answer is one minus a value near one, that value's last-place error is multiplied by their ratio. Four things were one word
+  there and are now two: a fractional power (`exp(f ln z)` with a two-word logarithm, where it was the type's own power); the
+  gamma series' divisors `a + n` and its continued fraction's `a - i`; the incomplete beta's `1 - I`, which was subtracted after
+  rounding; and Stirling's remainder. On the 2,000 drawn shapes, `Double`, worst distance from mpmath: `P` 1.4 to 0.50 units,
+  `Q` 21.6 to 0.50, the incomplete beta 33.7 to 1.74; all 4,600 gamma values are the correctly rounded `Double`. Every `P` and
+  `Q` of `centralIncomplete.json` is now the reference's own value in both types, and their ceilings are one unit.
+- **The continued fractions carry their inner levels in one word under proved bounds** (`gammaContinuedFractionMixed`,
+  `continuedFractionBetaMixed`; the proofs are in their doc comments, and each is tested against the two-word evaluation and,
+  for the beta, made to refuse on purpose). No value of `centralIncomplete.json` differs in either type with or without them.
 - **`nonCentralFCDF` walks in two words:** 1.9 units in `Double` and 1.7 in decimal on 285 cases (`nonCentralFWalk.json`), from
   1,603 and 9,908.
 - **`nonCentralTCDF` for `t < 0 < delta` is an integral of positive numbers, not the alternating series.** The series' small
@@ -48,25 +60,24 @@ Measured on macOS (arm64) against mpmath fixtures; the Linux host was down, so n
 - **`Pearson6.cdf` takes its argument `x / (x + β)` in two words.** With it rounded to one word the cdf was 7.85e-15 off at
   shapes of 500 where the incomplete beta itself was within a unit. Its six large-shape ceilings are tightened to twice what is
   now measured (`Double` 3e-16, 3e-16 and 4.1e-16, from 2.5e-15, 2e-14 and 2.5e-13).
-- **Cost** (release, arm64 macOS, ns per call, old tree to new at `dc1d060e`, load average 13 to 22;
-  `Scripts/reference-fixtures/evidence/2026-12-24_noncentral/`):
+- **Cost** (release, arm64 macOS, ns per call, min of 7, old tree to new at `f2ef926d`, load average 21 to 30, two alternated
+  runs within 4%; `Scripts/reference-fixtures/evidence/2026-12-25_rerecord/bench_f2ef926d.txt`):
 
   | | `Double` | `RealDecimal128` |
   |---|---|---|
-  | `incompleteBeta` | 47,282 to 4,044 | 25,061 to 308,949 |
-  | `incompleteGamma` | 2,533 to 3,159 | 14,861 to 216,423 |
-  | `inverseBeta` | 1,751,764 to 35,384 | 234,213 to 2,871,687 |
-  | `inverseGamma` | 36,846 to 24,837 | 131,266 to 1,598,237 |
-  | `nonCentralChiSquaredCDF` | 4,751 to 9,843 | 455,762 to 583,939 |
-  | `nonCentralTCDF`, t 0 to 5 | 10,358 to 14,621 | 1,432,614 to 943,706 |
-  | `nonCentralTCDF`, t -3 to 0 | 8,363 to 16,940 | 1,017,141 to 2,608,477 |
-  | `nonCentralTCDF`, t -30 to -5 | 9,999 to 17,618 | 1,527,637 to 15,260,936 |
+  | `incompleteBeta` | 46,355 to 6,433 | 25,041 to 346,182 |
+  | `incompleteGamma` | 2,490 to 4,859 | 14,643 to 253,978 |
+  | `inverseBeta` | 1,731,006 to 47,118 | 236,155 to 3,009,431 |
+  | `inverseGamma` | 36,298 to 62,526 | 129,773 to 1,576,204 |
+  | `nonCentralChiSquaredCDF` | 4,771 to 13,172 | 444,967 to 688,203 |
+  | `nonCentralTCDF`, t 0 to 5 | 10,158 to 18,268 | 1,414,214 to 1,069,713 |
+  | `nonCentralTCDF`, t -3 to 0 | 8,197 to 18,605 | 1,010,524 to 2,611,767 |
+  | `nonCentralTCDF`, t -30 to -5 | 9,783 to 19,638 | 1,515,618 to 15,017,049 |
 
-  The decimal incomplete functions and their inverses are 12 to 15 times slower than before; on 2026-12-24 they were 21 to 138
-  times. What was recovered without moving a result: the two-word constants kept per type, a fused multiply-add for the exact
-  product, and the smallest two-word primitives inlined. What remains is the two-word continued fractions (no proof yet that
-  any part of them may be carried in one word) and Swift's generic-metadata lookups in code that cannot be specialized for a
-  type defined downstream.
+  The decimal incomplete functions and their inverses are 12 to 17 times slower than before; on 2026-12-24 they were 21 to 138
+  times. `Double` is up to 2.8 times slower outside `incompleteBeta` and `inverseBeta`: the complement fixes above put a two-word
+  Stirling remainder and, at a fractional shape, a two-word logarithm and exponential into every step term, and nothing has yet
+  been done to take them back where they are not needed.
 - **Open.** The full macOS suite runs to completion (10,311 tests, 19.5 minutes) with 31 issues in 8 tests, none an accuracy
   ceiling exceeded: the 12 `Double` and 6 decimal folds of `HoistedConstantBitIdentityTests` and two `DoubleSamplingPinTests`
   rows need recording again (each changed value still to be checked against its exact one first), and eleven "within two
