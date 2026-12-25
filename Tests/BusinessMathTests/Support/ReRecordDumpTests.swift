@@ -201,6 +201,25 @@ struct ReRecordDumpTests {
 			for (label, value) in zip(labels, values.functions) { lines.append("\(name)\t\(label)\t0\t\(Self.hex(value))") }
 		}
 		#expect(lines.count == 10 * 227, "\(lines.count) values")
+		// The one discrete row that goes through the incomplete beta: its 23 function values (its draws are whole numbers).
+		let negativeBinomial = try #require(DistributionNegativeBinomial<Double>(successes: 3, p: 0.4))
+		var counted: [Double] = []
+		var countedLabels: [String] = []
+		for k in DoubleSamplingPinTests.counts {
+			counted.append(negativeBinomial.pmf(k))
+			countedLabels.append("pmf \(k)")
+		}
+		for k in DoubleSamplingPinTests.counts {
+			counted.append(negativeBinomial.cdf(k))
+			countedLabels.append("cdf \(k)")
+		}
+		for p in DoubleSamplingPinTests.probabilities {
+			counted.append(Double(negativeBinomial.quantile(p)))
+			countedLabels.append("quantile \(Self.hex(p))")
+		}
+		let countedPin = DoubleSamplingPinTests.pin(draws: DoubleSamplingPinTests.draws(negativeBinomial), functions: counted)
+		#expect(countedPin == pins["NegativeBinomial"], "NegativeBinomial: the values written are not the pinned row's")
+		for (label, value) in zip(countedLabels, counted) { lines.append("NegativeBinomial\t\(label)\t0\t\(Self.hex(value))") }
 		try Self.write(lines, to: "pinned_rows.tsv")
 		// Each inverse-transform row's uniforms, which reproduce its draws through its own quantile bit for bit (found above):
 		// the checker forms each draw's exact value from them. A row that draws another way has none.

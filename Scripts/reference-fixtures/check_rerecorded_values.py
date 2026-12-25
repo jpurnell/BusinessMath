@@ -210,10 +210,32 @@ def families():
     }
 
 
+def negative_binomial(label, got):
+    """`DistributionNegativeBinomial(successes: 3, p: 0.4)`: the failures before the third success, `p` the `Double` 0.4."""
+    r, p = 3, mpf(0.4)
+    kind, text = label.split(" ")
+    cdf = lambda k: betainc(r, k + 1, 0, p, regularized=True) if k >= 0 else mpf(0)
+    if kind == "pmf":
+        k = int(text)
+        exact = mp.binomial(k + r - 1, k) * p ** r * (1 - p) ** k if k >= 0 else mpf(0)
+        return float(binary_units(got, exact)), float(FORWARD_BOUND)
+    if kind == "cdf":
+        return float(binary_units(got, cdf(int(text)))), float(FORWARD_BOUND)
+    # A quantile is a whole number: the first count whose distribution function reaches the probability, and nothing else.
+    target = mpf(double_from_hex(text))
+    k = 0
+    while cdf(k) < target:
+        k += 1
+    return (0.0 if got == k else float("inf")), 0.0
+
+
 def check_pinned(item):
     row, label, index, value_text, uniform_text = item
-    cdf, pdf, support = families()[row]
     got = mpf(double_from_hex(value_text))
+    if row == "NegativeBinomial":
+        distance, limit = negative_binomial(label, got)
+        return (row, label, index, distance, limit, None)
+    cdf, pdf, support = families()[row]
     kind = label.split(" ")[0]
     if kind in ("pdf", "cdf"):
         x = mpf(label.split(" ")[1])
@@ -251,8 +273,9 @@ def report_pinned(new_dir, old_dir, jobs):
         print(f"pinned_rows.tsv: not present in {new_dir}")
         return True
     old = read_pinned(old_dir) if old_dir else {}
+    # A value is checked if it changed, or if the old tree's values do not hold it at all.
     changed = sorted(k for k in new if k in old and old[k] != new[k])
-    keys = changed if old else sorted(new)
+    keys = sorted(k for k in new if k not in old or old[k] != new[k])
     uniforms = {}
     uniform_path = Path(new_dir) / "pinned_uniforms.tsv"
     if uniform_path.exists():
@@ -276,7 +299,9 @@ def report_pinned(new_dir, old_dir, jobs):
         over = [r for r in measured if r[3] > r[4]]
         worst = max(measured, key=lambda r: r[3]) if measured else None
         worst_before = max((r[3] for r in theirs if r[3] is not None), default=None)
-        nearer = sum(1 for a, b in zip(mine, theirs) if a[3] is not None and b[3] is not None and a[3] < b[3])
+        before_by_key = {(r[1], r[2]): r[3] for r in theirs}
+        nearer = sum(1 for a in mine if a[3] is not None and before_by_key.get((a[1], a[2])) is not None
+                     and a[3] < before_by_key[(a[1], a[2])])
         text = f"worst now {worst[3]:.2f} (bound {worst[4]:.1f}, {worst[1]} {worst[2]})" if worst else "nothing to measure"
         was = f"{worst_before:.2f}" if worst_before is not None else "-"
         print(f"  {row:22s} changed={len(mine):4d} {text}  worst before {was}  nearer now {nearer}  over bound {len(over)}"

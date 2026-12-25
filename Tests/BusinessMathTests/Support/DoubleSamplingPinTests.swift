@@ -130,6 +130,23 @@ import Numerics
 ///
 /// The values were captured from the code **before** each conversion (the commit that adds this row, with the
 /// type still `Double`-only) and are unchanged by it. A NaN counts as one value, whatever its payload.
+///
+/// **Eleven rows changed on purpose** on 2026-12-25 (`Erlang`, `Pearson5`, `Pearson6`, `BetaGeneralised`, `BetaSubjective`,
+/// `ChiSquaredWhole`, `ChiSquaredFractional`, `F`, `T`, `StudentT` and `NegativeBinomial`), when the incomplete gamma and beta
+/// and their inverses changed in their last digits (step terms and expansions in two words; the inverses accept their
+/// iteration's fixed point, where they used to bisect away from it). Every value that changed was compared with mpmath at 50
+/// digits before the rows were recorded again (`Scripts/reference-fixtures/check_rerecorded_values.py`, on the values
+/// `ReRecordDumpTests` writes for both trees; its output is `Scripts/reference-fixtures/evidence/2026-12-25_rerecord/check_all_final.txt`):
+/// 988 values moved, each is within its bound, and the worst distance from the exact value fell in every row (in units in the
+/// last place: `Erlang` 11.9 to 0.7, `Pearson5` 7.9 to 1.3, `Pearson6` 9.0 to 3.0, `BetaGeneralised` 142 to 14,
+/// `BetaSubjective` 670 to 30, `StudentT` 7.8 to 1.2, `T` 7.5 to 1.9, `F` 4.2 to 1.8, the chi-squared rows 4.1 and 3.7 to 0.5
+/// and 0.8, `NegativeBinomial`'s five distribution-function values 4.3 to 0.3).
+///
+/// The `StudentT` figure of 10,732 and 10,741 units "at one probe" in the paragraph on the beta inverse above is very likely not
+/// an error of the quantile. The 2026-12-25 checker first reported the same 10,741 at the draw beside the median, and the cause
+/// was the checker's: `DistributionStudentT` maps the generator's bits to its uniform by `openUnitUniform`, about one unit in the
+/// last place from `Double.openUnitRandom`, and against its own uniform that draw is 0.14 units from exact
+/// (`ReRecordDumpTests.studentQuantileAtItsDrawnUniforms`). The older script has not been re-run with the right uniform.
 @Suite("Double draws and values of the converted distributions are pinned bit for bit")
 struct DoubleSamplingPinTests {
 
@@ -381,21 +398,21 @@ struct DoubleSamplingPinTests {
 		"JohnsonSU": Pin(first: [0x3fa5278afe5d9f50, 0x4007564034ec3e83, 0x3febd4ba6b46d1c6, 0x400cf719d365ce0f, 0x3ff6e7cf80f4ffcb, 0xbfe833ca6c616056], draws: 0x426c7106b85a4082, functions: 0x4bc943f755938c8),
 		"FatigueLife": Pin(first: [0x3fe233f82ab56ace, 0x4011cb94892720fe, 0x3ff5087adc0b665a, 0x40168e0d72c2ef9f, 0x400046572f7a2404, 0x3fc25237a10104c0], draws: 0x87a0992fb3df8aa, functions: 0x3578ed1dca0da619),
 		"Erf": Pin(first: [0xbfdf78df9bb9c0fb, 0x4000e2a6d7d0788d, 0x3fd2e78b3217084e, 0x4004934ce7e6820f, 0x3feb250bc5bb1f89, 0xbff2517f0cefb7b7], draws: 0xd7bdecd7f41eb245, functions: 0x20f66d943538b548),
-		"Erlang": Pin(first: [0x4011348597d44a5e, 0x40277fea3ad06ab3, 0x4018364d1f97b145, 0x402b315b0ce9c530, 0x401e22414409339a, 0x4009218b2ae88889], draws: 0xd589f202ef10e592, functions: 0x9d6bf36a03ff90c7),
-		"Pearson5": Pin(first: [0x3fe3876157464f75, 0x40013709541393bd, 0x3feb3ac745bfb132, 0x4006c408baecd236, 0x3ff1990981c10043, 0x3fde69da79956e03], draws: 0xc70cb59f76ae64a, functions: 0x4f1a5092964e4af2),
-		"Pearson6": Pin(first: [0x3ff1a664a928d2fb, 0x4012f96496fb49a4, 0x3ffb7cc7b61f3c31, 0x4018cc02cf1623d5, 0x4002aebe9f39afb9, 0x3fe8269d157be7d6], draws: 0x94026afa9f5a0fc3, functions: 0xaeac12f7fb68b3fb),
-		"BetaGeneralised": Pin(first: [0x4000b63671183348, 0x4018e4d9b2349cc5, 0x400ab9ddd6e9370c, 0x401b4bd7babeccce, 0x40110beebb2639d8, 0x3ff2e2c16e3aed46], draws: 0xf2948c0b5f27be92, functions: 0xdbf2c2edeb566678),
-		"BetaSubjective": Pin(first: [0x40041ae413b4604a, 0x401c095b6501c808, 0x400fb5fe7cca459e, 0x401e3bd78a53dcf6, 0x4013f8a2752488aa, 0x3ff70b04fa0b833c], draws: 0x1f3767e449c770b8, functions: 0xbc74d0190a5674c9)
+		"Erlang": Pin(first: [0x4011348597d44a5f, 0x40277fea3ad06ab4, 0x4018364d1f97b144, 0x402b315b0ce9c52f, 0x401e22414409339c, 0x4009218b2ae88888], draws: 0x32bb36062f612fb2, functions: 0xb9568c2a3c1aa8aa),
+		"Pearson5": Pin(first: [0x3fe3876157464f75, 0x40013709541393bd, 0x3feb3ac745bfb132, 0x4006c408baecd237, 0x3ff1990981c10045, 0x3fde69da79956e01], draws: 0x7731edd03ad95d59, functions: 0x3a5bab675bb5c46c),
+		"Pearson6": Pin(first: [0x3ff1a664a928d2fd, 0x4012f96496fb49a7, 0x3ffb7cc7b61f3c31, 0x4018cc02cf1623d5, 0x4002aebe9f39afbc, 0x3fe8269d157be7d6], draws: 0x4ec3bfba346d9f61, functions: 0x53981c0693627fd5),
+		"BetaGeneralised": Pin(first: [0x4000b63671183348, 0x4018e4d9b2349cc4, 0x400ab9ddd6e9370a, 0x401b4bd7babeccce, 0x40110beebb2639da, 0x3ff2e2c16e3aed48], draws: 0x4be6ed92dfae5fd9, functions: 0xc139fcf998ffcf8a),
+		"BetaSubjective": Pin(first: [0x40041ae413b4604a, 0x401c095b6501c808, 0x400fb5fe7cca45a2, 0x401e3bd78a53dcf6, 0x4013f8a2752488ac, 0x3ff70b04fa0b8338], draws: 0xf312844e320ca1d, functions: 0x6898439db4fb2b48)
 	]
 	static let sampledAndCountingRecorded: [String: Pin] = [
-		"ChiSquaredWhole": Pin(first: [0x3fff7720dac3dbea, 0x402b38017434f027, 0x4020be1e4ceb414d, 0x40161d53bffb3c6e, 0x400634a96aff18cc, 0x400a9238b6200e58], draws: 0x1fc745586d155a7c, functions: 0xa02794ad76713660),
-		"ChiSquaredFractional": Pin(first: [0x3fed88a105ca9347, 0x3ff6052dcd9011c7, 0x4011c5a6c24e577b, 0x3ff4588732057512, 0x401585e35772b39b, 0x3ff1a3a11bb897e0], draws: 0x6278e542bd6c38ad, functions: 0xe340af918d3250fc),
-		"F": Pin(first: [0x3fe4ecda4c838b73, 0x40019d8f63c88023, 0x3f72a653df505a55, 0x3ff3e0277d2a785c, 0x3fe546e599402809, 0x3ff23efd29f9c2e0], draws: 0xc01e455ccb559c4c, functions: 0x373e57e84e93d231),
-		"T": Pin(first: [0xbfe5d343f1b6182e, 0x3fdd659320b7309a, 0xbfdcfee2639762e3, 0x40009c22d3db8491, 0xbff5bf92bd7d2611, 0xbfc3dad23193df8a], draws: 0x10daba07a720b07d, functions: 0x626f9d3536b34840),
-		"StudentT": Pin(first: [0xbfd76c022b2da6d4, 0x3ffbf6f053d7f073, 0x3fcc0803349a51f8, 0x40020abaf2a34fbc, 0x3fe470d19a3d619b, 0xbfebff2afdbc155f], draws: 0x5b59201604ab3073, functions: 0xd24f309965a324b5),
+		"ChiSquaredWhole": Pin(first: [0x3fff7720dac3dbea, 0x402b38017434f027, 0x4020be1e4ceb414d, 0x40161d53bffb3c6e, 0x400634a96aff18cc, 0x400a9238b6200e58], draws: 0x1fc745586d155a7c, functions: 0x3e05e9803d4c7805),
+		"ChiSquaredFractional": Pin(first: [0x3fed88a105ca9347, 0x3ff6052dcd9011c7, 0x4011c5a6c24e577b, 0x3ff4588732057512, 0x401585e35772b39b, 0x3ff1a3a11bb897e0], draws: 0x6278e542bd6c38ad, functions: 0x53f4b8b9d5ee6842),
+		"F": Pin(first: [0x3fe4ecda4c838b73, 0x40019d8f63c88023, 0x3f72a653df505a55, 0x3ff3e0277d2a785c, 0x3fe546e599402809, 0x3ff23efd29f9c2e0], draws: 0xc01e455ccb559c4c, functions: 0x9dbe7ab4e71377d4),
+		"T": Pin(first: [0xbfe5d343f1b6182e, 0x3fdd659320b7309a, 0xbfdcfee2639762e3, 0x40009c22d3db8491, 0xbff5bf92bd7d2611, 0xbfc3dad23193df8a], draws: 0x10daba07a720b07d, functions: 0x87f41b62629c021d),
+		"StudentT": Pin(first: [0xbfd76c022b2da6d3, 0x3ffbf6f053d7f073, 0x3fcc0803349a51f7, 0x40020abaf2a34fbc, 0x3fe470d19a3d619c, 0xbfebff2afdbc155d], draws: 0x90e316d2e386c271, functions: 0xd0761c5182745139),
 		"Poisson": Pin(first: [0x4008000000000000, 0x401c000000000000, 0x4010000000000000, 0x4020000000000000, 0x4014000000000000, 0x4000000000000000], draws: 0x4e3b0764a6f4bbba, functions: 0x115e4cd5c2367801),
 		"HyperGeometric": Pin(first: [0x4008000000000000, 0x4014000000000000, 0x4008000000000000, 0x4014000000000000, 0x4010000000000000, 0x4000000000000000], draws: 0x4aeb85e279f24fc1, functions: 0x50939a4af117b909),
-		"NegativeBinomial": Pin(first: [0x4008000000000000, 0x4024000000000000, 0x4014000000000000, 0x4028000000000000, 0x4018000000000000, 0x4000000000000000], draws: 0xe4b75789fc034baa, functions: 0xb072942609f7e46b),
+		"NegativeBinomial": Pin(first: [0x4008000000000000, 0x4024000000000000, 0x4014000000000000, 0x4028000000000000, 0x4018000000000000, 0x4000000000000000], draws: 0xe4b75789fc034baa, functions: 0x66854a2d27791d3d),
 		"Logarithmic": Pin(first: [0x3ff0000000000000, 0x4010000000000000, 0x3ff0000000000000, 0x4014000000000000, 0x4000000000000000, 0x3ff0000000000000], draws: 0x7d52ae1d47ab87b7, functions: 0x8e0cb39be5547254)
 	]
 	static let tabulatedRecorded: [String: Pin] = [
