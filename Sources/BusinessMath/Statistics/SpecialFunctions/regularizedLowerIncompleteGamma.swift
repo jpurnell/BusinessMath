@@ -64,6 +64,7 @@ import Numerics
 /// ## See Also
 /// - ``inverseRegularizedLowerIncompleteGamma(p:a:)``
 /// - ``regularizedIncompleteBeta(x:a:b:)``
+@_specialize(exported: true, where T == Double)
 public func regularizedLowerIncompleteGamma<T: Real>(a: T, x: T) -> T {
 	regularizedLowerIncompleteGamma(a: a, x: x, iterationLimit: nil)
 }
@@ -97,14 +98,34 @@ func regularizedLowerIncompleteGamma<T: Real>(a: T, x: T, iterationLimit: Int?, 
 	// it, so P is 1 — contract §3.6, an infinity kept rather than screened.
 	if x.isInfinite { return T(1) }
 
-	let limit: Int = iterationLimit ?? incompleteFunctionIterationBudget(shape: a)
-	let branchPoint: T = a + T(1)
-	if x < branchPoint {
-		guard let lower = gammaSeries(a: a, x: x, maxIterations: limit, logGammaOfShape: logGammaOfShape) else { return T.nan }
-		return lower
+	guard let parts = incompleteGammaParts(a: a, x: x, iterationLimit: iterationLimit) else { return T.nan }
+	return parts.lower
+}
+
+/// P(a, x) and Q(a, x) together, each formed without a subtraction where it is the small one: the step term
+/// ``incompleteGammaStepTermScaled(shape:argument:arithmetic:)`` times the series (below `a + 1`) or the continued fraction (above),
+/// both summed in two words; `nil` where the expansion has not converged within its cap. The product is carried with its exponent
+/// apart and rounded once, so a result under the smallest normal number is the correctly rounded subnormal.
+///
+/// Until 2026-12-24 the prefactor `x^a e^(-x) / Γ(a)` was the exponential of a logarithm (`a ln x - x - lnΓ(a)` below the
+/// saddle-point threshold, a one-word deviance above it) and the expansions were summed in one word. On `centralIncomplete.json`
+/// that measured up to 6,891 units in the last place in `Double` (`Q(5000, 7828.4375)`) and 60,767 in `RealDecimal128`
+/// (`P(693.5, 2^-16)`).
+func incompleteGammaParts<T: Real>(a: T, x: T, iterationLimit: Int?) -> (lower: T, upper: T)? {
+	let arithmetic = DoubleWordArithmetic<T>()
+	let factor = arithmetic.recurrenceFactor(DoubleWord(high: x, low: 0))
+	guard let expansion = incompleteGammaOverStepTerm(a: a, x: factor, arithmetic: arithmetic, iterationLimit: iterationLimit) else {
+		return nil
 	}
-	guard let upper = gammaContinuedFraction(a: a, x: x, maxIterations: limit, logGammaOfShape: logGammaOfShape) else { return T.nan }
-	return T(1) - upper
+	let term = walkGammaStepTerm(shape: a, argument: factor.word, arithmetic: arithmetic)
+	switch expansion {
+	case .lower(let ratio):
+		let lower = arithmetic.multiply(term, ratio)
+		return (arithmetic.collapsed(lower), arithmetic.collapsed(arithmetic.complement(lower)))
+	case .upper(let ratio):
+		let upper = arithmetic.multiply(term, ratio)
+		return (arithmetic.collapsed(arithmetic.complement(upper)), arithmetic.collapsed(upper))
+	}
 }
 
 /// P(a, y) for `y = x * inverseScale`, with `y` supplied by the caller and the product kept for the case where `y` is not exact.
@@ -169,6 +190,7 @@ func regularizedLowerIncompleteGamma<T: Real>(a: T, x: T, scaled: T, inverseScal
 ///
 /// ## See Also
 /// - ``regularizedLowerIncompleteGamma(a:x:)``
+@_specialize(exported: true, where T == Double)
 public func regularizedUpperIncompleteGamma<T: Real>(a: T, x: T) -> T {
 	regularizedUpperIncompleteGamma(a: a, x: x, iterationLimit: nil)
 }
@@ -187,30 +209,8 @@ func regularizedUpperIncompleteGamma<T: Real>(a: T, x: T, iterationLimit: Int?, 
 	if x == T.zero { return T(1) }
 	if x.isInfinite { return T.zero }
 
-	let limit: Int = iterationLimit ?? incompleteFunctionIterationBudget(shape: a)
-	let branchPoint: T = a + T(1)
-	if x < branchPoint {
-		guard let lower = gammaSeries(a: a, x: x, maxIterations: limit, logGammaOfShape: logGammaOfShape) else { return T.nan }
-		return T(1) - lower
-	}
-	guard let upper = gammaContinuedFraction(a: a, x: x, maxIterations: limit, logGammaOfShape: logGammaOfShape) else { return T.nan }
-	return upper
-}
-
-/// Series expansion of P(a, x), used where `x < a + 1`.
-///
-/// ```
-/// P(a, x) = e^(-x) · x^a / Γ(a) · Σ_{n≥0} xⁿ / (a(a+1)…(a+n))
-/// ```
-///
-/// The prefactor is formed in log space so that a large `a` cannot overflow `x^a`
-/// before the division by `Γ(a)` brings it back into range.
-///
-/// - Returns: P(a, x), or `nil` if the series has not converged within the iteration cap.
-private func gammaSeries<T: Real>(a: T, x: T, maxIterations: Int, logGammaOfShape: T?) -> T? {
-	guard let sum = gammaSeriesSum(a: a, x: x, maxIterations: maxIterations) else { return nil }
-	let logPrefix: T = logGammaPrefix(a: a, x: x, logGammaOfShape: logGammaOfShape)
-	return sum * T.exp(logPrefix)
+	guard let parts = incompleteGammaParts(a: a, x: x, iterationLimit: iterationLimit) else { return T.nan }
+	return parts.upper
 }
 
 /// `Σ_{n≥0} xⁿ / (a(a+1)…(a+n))`, the series of P(a, x) without its prefactor `x^a e^(-x) / Γ(a)`; `nil` if it has not converged
@@ -254,9 +254,9 @@ enum IncompleteGammaOverStepTerm<Value> {
 /// The expansion of the incomplete gamma at `(a, x)` without its prefactor: see ``IncompleteGammaOverStepTerm``. The split, the
 /// stopping rules and the iteration cap are those of ``regularizedLowerIncompleteGamma(a:x:)``; `nil` where that answers `nan`
 /// (an expansion that has not converged) or for arguments outside `a > 0`, `0 < x < ∞`.
-func incompleteGammaOverStepTerm<T: Real>(a: T, x: T) -> IncompleteGammaOverStepTerm<T>? {
+func incompleteGammaOverStepTerm<T: Real>(a: T, x: T, iterationLimit: Int? = nil) -> IncompleteGammaOverStepTerm<T>? {
 	guard a > T.zero, a.isFinite, x > T.zero, x.isFinite else { return nil }
-	let limit: Int = incompleteFunctionIterationBudget(shape: a)
+	let limit: Int = iterationLimit ?? incompleteFunctionIterationBudget(shape: a)
 	let branchPoint: T = a + T(1)
 	if x < branchPoint {
 		guard let sum = gammaSeriesSum(a: a, x: x, maxIterations: limit) else { return nil }
@@ -270,26 +270,6 @@ func incompleteGammaOverStepTerm<T: Real>(a: T, x: T) -> IncompleteGammaOverStep
 	if prefix < smallestExponent { return .upper(T.zero) }
 	guard let fraction = gammaContinuedFractionFactor(a: a, x: x, maxIterations: limit) else { return nil }
 	return .upper(a * fraction)
-}
-
-/// Continued fraction for the regularized *upper* incomplete gamma, Q(a, x) = 1 - P(a, x),
-/// used where `x ≥ a + 1`. Evaluated by Lentz's algorithm.
-///
-/// - Returns: Q(a, x), or `nil` if the fraction has not converged within the iteration cap.
-private func gammaContinuedFraction<T: Real>(a: T, x: T, maxIterations: Int, logGammaOfShape: T?) -> T? {
-	let epsilon: T = T.ulpOfOne
-
-	// The prefix `x^a e^(-x) / Γ(a)` multiplies a fraction `h` that is at most one for `x ≥ a + 1`. Below the smallest
-	// subnormal number (the normal minimum times two epsilons) the product is zero whatever `h` is, and the fraction need
-	// not be iterated: for `x` above half of `T.greatestFiniteMagnitude` its first term `1/(x + 1 - a)` is itself subnormal,
-	// so the recurrence loses its digits, does not reach `epsilon` and the answer was `nan` where the tail is 0.
-	let smallestExponent: T = T.log(T.leastNormalMagnitude) + 2 * T.log(epsilon)
-	let earlyPrefix: T = logGammaPrefix(a: a, x: x, logGammaOfShape: logGammaOfShape)
-	if earlyPrefix < smallestExponent { return T.zero }
-
-	guard let h = gammaContinuedFractionFactor(a: a, x: x, maxIterations: maxIterations) else { return nil }
-	let logPrefix: T = logGammaPrefix(a: a, x: x, logGammaOfShape: logGammaOfShape)
-	return T.exp(logPrefix) * h
 }
 
 /// The continued fraction of Q(a, x) without its prefactor `x^a e^(-x) / Γ(a)`, by Lentz's algorithm; `nil` if it has not converged
@@ -443,18 +423,18 @@ func binomialDeviance<T: Real>(a: T, x: T) -> T {
 /// `ε^(3/2)`, so the result is right to about `ε` of the term it multiplies. Where `x` cannot be split
 /// (``DoubleWordArithmetic/canSplitWithReciprocal(_:)``) the one-word expansion answers.
 func incompleteGammaOverStepTerm<T: Real>(
-	a: T, x factor: RecurrenceFactor<T>, arithmetic: DoubleWordArithmetic<T>
+	a: T, x factor: RecurrenceFactor<T>, arithmetic: DoubleWordArithmetic<T>, iterationLimit: Int? = nil
 ) -> IncompleteGammaOverStepTerm<DoubleWord<T>>? {
 	let x: T = factor.word.high
 	guard a > T.zero, a.isFinite, x > T.zero, x.isFinite else { return nil }
 	guard factor.twoWords, arithmetic.canSplitWithReciprocal(a) else {
-		guard let single = incompleteGammaOverStepTerm(a: a, x: x) else { return nil }
+		guard let single = incompleteGammaOverStepTerm(a: a, x: x, iterationLimit: iterationLimit) else { return nil }
 		switch single {
 		case .lower(let ratio): return .lower(DoubleWord(high: ratio, low: 0))
 		case .upper(let ratio): return .upper(DoubleWord(high: ratio, low: 0))
 		}
 	}
-	let limit: Int = incompleteFunctionIterationBudget(shape: a)
+	let limit: Int = iterationLimit ?? incompleteFunctionIterationBudget(shape: a)
 	let epsilon: T = T.ulpOfOne
 	let tolerance: T = epsilon * T.sqrt(epsilon)
 	let one = DoubleWord<T>(high: 1, low: 0)

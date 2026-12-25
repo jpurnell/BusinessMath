@@ -266,3 +266,262 @@ struct RecurrenceFactor<T: Real> {
 		self.twoWords = twoWords
 	}
 }
+
+/// A two-word number times a power of the radix that is carried apart: `word · radix^exponent`.
+///
+/// A step term of an incomplete function, a Poisson weight far from its mode, or a power such as `(x / x0)^a` at a shape in the
+/// thousands can each be far outside the range of the working type while the product that is wanted is not. Carried this way a
+/// product can neither underflow nor overflow on the way, a result under the smallest normal number is rounded once, at the end,
+/// and no bit is lost to a subnormal intermediate. ``DoubleWordArithmetic/normalized(_:)`` keeps the word within `radix^±64`, where
+/// Dekker's products are exact.
+@usableFromInline
+struct ScaledWord<T: Real> {
+	/// The significant digits, as two words.
+	@usableFromInline var word: DoubleWord<T>
+	/// The power of the radix that multiplies them.
+	@usableFromInline var exponent: Int
+
+	/// `word · radix^exponent`.
+	@inlinable
+	init(word: DoubleWord<T>, exponent: Int) {
+		self.word = word
+		self.exponent = exponent
+	}
+}
+
+extension DoubleWordArithmetic {
+	/// `radix^n`, exact for an `n` within the type's exponent range.
+	@inlinable
+	func radixPower(_ n: Int) -> T {
+		T(sign: .plus, exponent: T.Exponent(n), significand: 1)
+	}
+
+	/// `value · radix^n`, the power applied in pieces of at most 256 so that none of them overflows or underflows on its own. The
+	/// odd piece goes first and every later one is a full 256, so only the last multiplication can land below the smallest normal
+	/// number, and a subnormal result is rounded once.
+	@inlinable
+	func shifted(_ value: T, by n: Int) -> T {
+		var result: T = value
+		var remaining = n
+		let first = remaining % 256
+		if first != 0 {
+			result *= radixPower(first)
+			remaining -= first
+		}
+		// At most `|n| / 256` passes; a result that has reached zero or infinity stays there.
+		while remaining != 0, result != T.zero, result.isFinite {
+			let step = remaining > 0 ? 256 : -256
+			result *= radixPower(step)
+			remaining -= step
+		}
+		return result
+	}
+
+	/// `s` with its word brought within `radix^±64` and the difference moved to the exponent.
+	@inlinable
+	func normalized(_ s: ScaledWord<T>) -> ScaledWord<T> {
+		let high: T = s.word.high
+		guard high != T.zero, high.isFinite else { return s }
+		let size = Int(high.exponent)
+		guard size > 64 || size < -64 else { return s }
+		return ScaledWord(word: DoubleWord(high: shifted(high, by: -size), low: shifted(s.word.low, by: -size)), exponent: s.exponent + size)
+	}
+
+	/// A two-word number as a scaled one.
+	@inlinable
+	func scaled(_ word: DoubleWord<T>) -> ScaledWord<T> {
+		normalized(ScaledWord(word: word, exponent: 0))
+	}
+
+	/// A one-word number as a scaled one.
+	@inlinable
+	func scaled(_ value: T) -> ScaledWord<T> {
+		normalized(ScaledWord(word: DoubleWord(high: value, low: 0), exponent: 0))
+	}
+
+	/// The scaled number as one word of the working type, rounded once: zero or infinity where it is outside the type's range.
+	@inlinable
+	func collapsed(_ s: ScaledWord<T>) -> T {
+		shifted(s.word.high, by: s.exponent) + shifted(s.word.low, by: s.exponent)
+	}
+
+	/// The scaled number as two words of the working type: for a number known to be within the type's range.
+	@inlinable
+	func collapsedWord(_ s: ScaledWord<T>) -> DoubleWord<T> {
+		DoubleWord(high: shifted(s.word.high, by: s.exponent), low: shifted(s.word.low, by: s.exponent))
+	}
+
+	/// `1 - s` for a scaled `s` in [0, 1], as a scaled number.
+	@inlinable
+	func complement(_ s: ScaledWord<T>) -> ScaledWord<T> {
+		scaled(subtract(DoubleWord(high: 1, low: 0), collapsedWord(s)))
+	}
+
+	@inlinable
+	func multiply(_ a: ScaledWord<T>, _ b: ScaledWord<T>) -> ScaledWord<T> {
+		normalized(ScaledWord(word: multiply(a.word, b.word), exponent: a.exponent + b.exponent))
+	}
+
+	@inlinable
+	func multiply(_ a: ScaledWord<T>, _ b: DoubleWord<T>) -> ScaledWord<T> {
+		normalized(ScaledWord(word: multiply(a.word, b), exponent: a.exponent))
+	}
+
+	@inlinable
+	func multiply(_ a: ScaledWord<T>, _ b: T) -> ScaledWord<T> {
+		normalized(ScaledWord(word: multiply(a.word, b), exponent: a.exponent))
+	}
+
+	@inlinable
+	func divide(_ a: ScaledWord<T>, _ b: T) -> ScaledWord<T> {
+		normalized(ScaledWord(word: divide(a.word, b), exponent: a.exponent))
+	}
+
+	@inlinable
+	func divide(_ a: ScaledWord<T>, _ b: ScaledWord<T>) -> ScaledWord<T> {
+		normalized(ScaledWord(word: divide(a.word, b.word), exponent: a.exponent - b.exponent))
+	}
+
+	/// `a + b`. A term more than three times the type's precision below the other, in digits of the radix, cannot reach its two
+	/// words and is left out.
+	@inlinable
+	func add(_ a: ScaledWord<T>, _ b: ScaledWord<T>) -> ScaledWord<T> {
+		if a.word.high == T.zero { return b }
+		if b.word.high == T.zero { return a }
+		let digits = -Int(T.ulpOfOne.exponent)
+		let reach = 3 * digits + 130
+		let gap = b.exponent - a.exponent
+		if gap > reach { return b }
+		if gap < -reach { return a }
+		if gap >= 0 {
+			let aligned = DoubleWord<T>(high: shifted(a.word.high, by: -gap), low: shifted(a.word.low, by: -gap))
+			return normalized(ScaledWord(word: add(aligned, b.word), exponent: b.exponent))
+		}
+		let aligned = DoubleWord<T>(high: shifted(b.word.high, by: gap), low: shifted(b.word.low, by: gap))
+		return normalized(ScaledWord(word: add(a.word, aligned), exponent: a.exponent))
+	}
+
+	/// `a / b` as one word, zero or infinity where the quotient is outside the type's range: for comparing two scaled numbers.
+	@inlinable
+	func ratio(_ a: ScaledWord<T>, to b: ScaledWord<T>) -> T {
+		let leading: T = a.word.high / b.word.high
+		return shifted(leading, by: a.exponent - b.exponent)
+	}
+
+	/// `z^n` for a whole `n >= 0`, by binary powering: each product costs `ε²`, and an error in `z` is multiplied by `n`.
+	@inlinable
+	func power(_ z: ScaledWord<T>, _ n: Int) -> ScaledWord<T> {
+		var result = ScaledWord<T>(word: DoubleWord(high: 1, low: 0), exponent: 0)
+		var base = z
+		var remaining = n
+		while remaining > 0 {
+			if remaining & 1 == 1 { result = multiply(result, base) }
+			remaining >>= 1
+			if remaining > 0 { base = multiply(base, base) }
+		}
+		return result
+	}
+
+	/// `z^s` for a positive `z` and any `s >= 0` below 2^41; `nil` for any other `s`. See ``power(_:whole:fraction:)``.
+	func power(_ z: ScaledWord<T>, exponent s: T) -> ScaledWord<T>? {
+		guard s >= T.zero, let whole = wholeNumberFloor(s) else { return nil }
+		return power(z, whole: whole, fraction: s - T(whole))
+	}
+
+	/// `z^(whole + fraction)` for a positive `z`, a whole number `whole >= 0` and a `fraction` in [0, 1): the whole part by
+	/// ``power(_:_:)``; a fraction of one half by a two-word square root; and any other fraction, an exponent under one, by the
+	/// type's own power of the leading word with the second word to first order (one word, so the result is then right to a unit
+	/// or two in the last place and not to two words). `nil` for a `z` that is not positive.
+	///
+	/// A power `x^a` of the argument of an incomplete function, written `exp(a ln x)`, has the relative error of `a ln x` times `ε`:
+	/// `25 ln y` is 248 at `y` = 5e-5.
+	func power(_ z: ScaledWord<T>, whole: Int, fraction: T) -> ScaledWord<T>? {
+		guard whole >= 0, fraction >= T.zero, z.word.high > T.zero else { return nil }
+		let wholePart = power(z, whole)
+		guard fraction > T.zero else { return wholePart }
+		let half: T = 1 / T(2)
+		if fraction == half {
+			// An odd exponent of the radix goes into the word first: the root of the radix is not a number of the type.
+			var word = z.word
+			var exponent = z.exponent
+			if exponent % 2 != 0 {
+				word = DoubleWord(high: shifted(word.high, by: 1), low: shifted(word.low, by: 1))
+				exponent -= 1
+			}
+			let root = ScaledWord<T>(word: squareRoot(word), exponent: exponent / 2)
+			return multiply(wholePart, root)
+		}
+		let leading: T = collapsed(ScaledWord(word: DoubleWord(high: z.word.high, low: 0), exponent: z.exponent))
+		guard leading > T.zero, leading.isFinite else { return nil }
+		let partial: T = T.pow(leading, fraction)
+		let relative: T = fraction * z.word.low / z.word.high
+		return multiply(wholePart, partial + partial * relative)
+	}
+
+	/// The square root of a positive two-word number, to two words: the type's root of the leading word and one Newton step
+	/// from the exact square of that root.
+	func squareRoot(_ value: DoubleWord<T>) -> DoubleWord<T> {
+		let root: T = T.sqrt(value.high)
+		guard root > T.zero, root.isFinite, canSplitWithReciprocal(root) else { return DoubleWord(high: root, low: 0) }
+		let square = exactProduct(root, root)
+		let residual: T = (value.high - square.high) + (value.low - square.low)
+		return fastSum(root, residual / (2 * root))
+	}
+
+	/// `e^r` for a two-word `r` of magnitude at most one, to two words, by its series (41 terms reach 1e-50 at `r` = 1).
+	func exponential(_ r: DoubleWord<T>) -> DoubleWord<T> {
+		var term = DoubleWord<T>(high: 1, low: 0)
+		var sum = DoubleWord<T>(high: 1, low: 0)
+		let floor: T = T.ulpOfOne * T.ulpOfOne / 16
+		for k in 1...80 {
+			term = divide(multiply(term, r), T(k))
+			sum = add(sum, term)
+			if abs(term.high) < floor { break }
+		}
+		return sum
+	}
+
+	/// `arctan(1 / q)` for a whole `q >= 2`, to two words, by its series `1/q - 1/(3 q³) + 1/(5 q⁵) - …`.
+	func arctangentOfReciprocal(_ q: Int) -> DoubleWord<T> {
+		let divisor: T = T(q)
+		let square: T = T(q * q)
+		var power = divide(DoubleWord<T>(high: 1, low: 0), divisor)
+		var sum = power
+		let floor: T = T.ulpOfOne * T.ulpOfOne / 16
+		// 1 / 5^(2k + 1) is under 1e-70 at k = 50.
+		for k in 1...120 {
+			power = divide(power, square)
+			let term = divide(power, T(2 * k + 1))
+			sum = k % 2 == 1 ? subtract(sum, term) : add(sum, term)
+			if term.high < floor { break }
+		}
+		return sum
+	}
+
+	/// `π` as two words, by Machin's formula `π = 16 arctan(1/5) - 4 arctan(1/239)`: the type's own `π` is one word, and half a
+	/// unit in its last place is a quarter of one in every `1 / sqrt(2π a)`.
+	func piWord() -> DoubleWord<T> {
+		// In `Double` Machin's formula comes to these two words (asserted in `NonCentralWalkHelperTests`).
+		if let known = DoubleWord<Double>(high: 3.141592653589793, low: 1.2246467991473532e-16) as? DoubleWord<T> { return known }
+		let first = multiply(arctangentOfReciprocal(5), T(16))
+		let second = multiply(arctangentOfReciprocal(239), T(4))
+		return subtract(first, second)
+	}
+
+	/// Euler's `e` as two words, by its series: the type's own `exp(1)` is one word.
+	@inlinable
+	func eulerWord() -> DoubleWord<T> {
+		// In `Double` the series comes to these two words (asserted in `NonCentralWalkHelperTests`).
+		if let known = DoubleWord<Double>(high: 2.718281828459045, low: 1.4456468917292502e-16) as? DoubleWord<T> { return known }
+		var term = DoubleWord<T>(high: 1, low: 0)
+		var sum = DoubleWord<T>(high: 1, low: 0)
+		let floor: T = T.ulpOfOne * T.ulpOfOne / 16
+		// 1/k! is under 1e-68 at k = 52.
+		for k in 1...80 {
+			term = divide(term, T(k))
+			sum = add(sum, term)
+			if term.high < floor { break }
+		}
+		return sum
+	}
+}

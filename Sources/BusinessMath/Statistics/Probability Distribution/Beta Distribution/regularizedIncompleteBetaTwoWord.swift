@@ -88,20 +88,11 @@ private func incompleteBetaOfWords<T: Real>(upper: DoubleWord<T>, lower: DoubleW
 		)
 	}
 
-	// The logarithms of `x` and `1 - x` at the pair's full value: `ln(h + l) = ln h + ln1p(l/h)`.
-	let logX: T = wordLogarithm(upper)
-	let logC: T = wordLogarithm(lower)
-	let prefactor: T
-	if let density = logBetaDensityLargeShapeWords(a: a, b: b, upper: upper, lower: lower) {
-		prefactor = T.exp(density + logX + logC)
-	} else {
-		let powerX: T = a * logX
-		let powerC: T = b * logC
-		let logNormalization: T = logBetaOfShapes ?? logBeta(a, b)
-		let logPrefactor: T = powerX + powerC - logNormalization
-		prefactor = T.exp(logPrefactor)
-	}
-	return prefactor * fraction / a
+	// The prefactor `x^a (1 - x)^b / (a B(a, b))` is the step term of the incomplete beta's recurrence, formed without the
+	// exponential of a large number at any shapes.
+	let arithmetic = DoubleWordArithmetic<T>()
+	let term = try walkBetaStepTerm(a: a, b: b, x: upper, y: lower, arithmetic: arithmetic)
+	return arithmetic.collapsed(arithmetic.multiply(term, fraction))
 }
 
 /// `ln(word)`, from the leading word's logarithm and the first-order term of the correction.

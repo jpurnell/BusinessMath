@@ -47,33 +47,51 @@ enum NonCentralChi2TFixture {
 		return try JSONDecoder().decode(Fixture.self, from: Data(contentsOf: url))
 	}
 
-	/// The error of one case in `T`, relative to the value (or to `scale` where that is larger), or why there is none.
-	static func error<T: Real>(_ function: String, _ arguments: [String], _ value: String, scale: String?, parse: (String) -> T?) -> Result<T, Failure> {
-		guard arguments.count == 3, let first = parse(arguments[0]), let df = Int(arguments[1]), let third = parse(arguments[2]),
-			let expected = parse(value)
-		else { return .failure(Failure(text: "\(function) \(arguments): the case does not parse")) }
-		let got: T
+	/// The function's value at one case's arguments in `T`, or why there is none.
+	static func value<T: Real>(_ function: String, _ arguments: [String], parse: (String) -> T?) -> Result<T, Failure> {
 		do {
-			if function == "nonCentralChi2" {
-				got = try nonCentralChiSquaredCDF(x: first, df: df, lambda: third)
-			} else {
-				got = try nonCentralTCDF(t: first, df: df, delta: third)
+			if function == "nonCentralF" {
+				guard arguments.count == 4, let f = parse(arguments[0]), let first = Int(arguments[1]), let second = Int(arguments[2]),
+					let lambda = parse(arguments[3])
+				else { return .failure(Failure(text: "\(function) \(arguments): the case does not parse")) }
+				return .success(try nonCentralFCDF(f: f, df1: first, df2: second, lambda: lambda))
 			}
+			guard arguments.count == 3, let first = parse(arguments[0]), let df = Int(arguments[1]), let third = parse(arguments[2])
+			else { return .failure(Failure(text: "\(function) \(arguments): the case does not parse")) }
+			if function == "nonCentralChi2" {
+				return .success(try nonCentralChiSquaredCDF(x: first, df: df, lambda: third))
+			}
+			return .success(try nonCentralTCDF(t: first, df: df, delta: third))
 		} catch {
 			return .failure(Failure(text: "\(function) \(arguments): threw \(error)"))
 		}
+	}
+
+	/// The error of one case in `T`, relative to the value (or to `scale` where that is larger), or why there is none. With
+	/// `inUnits`, the error is instead in units in the last place of the expected value (`expected.ulp`), which is the only
+	/// measure that means anything for a subnormal result.
+	static func error<T: Real>(
+		_ function: String, _ arguments: [String], _ value: String, scale: String?, inUnits: Bool = false, parse: (String) -> T?
+	) -> Result<T, Failure> {
+		guard let expected = parse(value) else { return .failure(Failure(text: "\(function) \(arguments): the value does not parse")) }
+		let got: T
+		switch self.value(function, arguments, parse: parse) {
+		case .success(let answer): got = answer
+		case .failure(let failure): return .failure(failure)
+		}
 		let gap: T = got - expected
-		let floor: T = scale.flatMap(parse) ?? T.zero
-		let size: T = Swift.max(abs(expected), floor)
 		// A `nan` answer compares false with every ceiling; it is reported as what it is.
 		guard !gap.isNaN else { return .failure(Failure(text: "\(function) \(arguments): answered \(got)")) }
+		if inUnits { return .success(abs(gap) / expected.ulp) }
+		let floor: T = scale.flatMap(parse) ?? T.zero
+		let size: T = Swift.max(abs(expected), floor)
 		return .success(abs(gap) / size)
 	}
 
 	/// The worst error of `function` over a fixture's cases in `T`, and every case over `ceiling`. `useDoubleHalf` reads each case's
 	/// `Double` arguments and value (cases without them are skipped); otherwise its decimal ones.
 	static func measure<T: Real>(
-		_ function: String, in fixture: Fixture, ceiling: T, useDoubleHalf: Bool, parse: (String) -> T?
+		_ function: String, in fixture: Fixture, ceiling: T, useDoubleHalf: Bool, inUnits: Bool = false, parse: (String) -> T?
 	) -> Measurement<T> {
 		var measurement = Measurement<T>(worst: T.zero, worstArguments: [], failures: [], cases: 0)
 		for item in fixture.cases where item.function == function {
@@ -88,7 +106,7 @@ enum NonCentralChi2TFixture {
 				value = item.value
 			}
 			measurement.cases += 1
-			switch error(function, arguments, value, scale: item.scale, parse: parse) {
+			switch error(function, arguments, value, scale: item.scale, inUnits: inUnits, parse: parse) {
 			case .success(let measured):
 				if measured > measurement.worst {
 					measurement.worst = measured
@@ -117,25 +135,29 @@ enum NonCentralChi2TFixture {
 /// - 2026-12-23: what was left was the argument of the incomplete function (`x = t² / (t² + nu)`, and the halves of 34-digit
 ///   decimals) held in one word and raised to the length of the window, the recurrences' own rounding, the step term's logarithm
 ///   where a shape is too small for Loader's form, and the window-end incomplete function's prefactor. The walks are now carried in
-///   two words from two-word arguments, and the window-end value is a multiple of the step term. After: see the ceilings.
+///   two words from two-word arguments, and the window-end value is a multiple of the step term. After: 3.46e-16 and 9.68e-34;
+///   4.43e-16 and 1.30e-33.
+/// - 2026-12-24: what was left was one word in the weight at the mode and in the step term (an exponential, a square root, `π`),
+///   and, for `t < 0 < delta`, the series' own cancellation. Both are now two words with their exponents carried apart
+///   (`ScaledWord`, `poissonWeightScaled`, `incompleteGammaStepTermScaled`, `incompleteBetaStepTermScaled`), and the alternating
+///   region is an integral of positive numbers (`nonCentralTLeftTailIntegral`). After: see the ceilings.
 @Suite("Non-central chi-squared and t at large non-centralities against a 40-digit reference", .timeLimit(testHangGuard))
 struct NonCentralChi2TLargeTests {
 
 	static let fixtureName = "nonCentralChi2TLarge"
 
-	/// The largest relative error allowed in `Double`, per function: a power of ten above what was measured on 2026-12-23, macOS (arm64)
-	/// and Linux (Starscream, x86_64, glibc, Swift 6.4.3). Chi-squared 3.46e-16 (3 units in the last place, at
-	/// `(3239.4375, 20, 3000)`) and t 4.43e-16 (3 units, `(45, 3, 45)`; 3.4 units at `(30, 300, 30)`), the same on both: the rounding of
-	/// the weights at the mode and of the step term, each formed in one word. They were 7.2e-15 (36 units) and 5.2e-14 (456 units,
-	/// `(24, 10, 60)`) on 2026-12-22, with ceilings of 1e-14 and 1e-13. A ceiling here is about twice what is measured, so that the two
-	/// platforms' elementary functions have room, and the test fails if the worst case falls under a tenth of it.
-	static let doubleCeilings: [String: Double] = ["nonCentralChi2": 1e-15, "nonCentralT": 1e-15]
+	/// The largest relative error allowed in `Double`, per function: about twice what was measured on 2026-12-24, macOS (arm64)
+	/// and Linux (Starscream, x86_64, glibc, Swift 6.4.3). Chi-squared 1.83e-16 (`(5100, 100, 5000)`; 1.0 unit in the last place at
+	/// worst) and t 1.72e-16 (`(-15, 3, -10)`; 1.3 units at worst), bit for bit the same on both. They were 3.46e-16 (3 units) and
+	/// 4.43e-16 (3.4 units) on 2026-12-23 with ceilings of 1e-15, and 7.2e-15 (36 units) and 5.2e-14 (456 units) on 2026-12-22 with
+	/// ceilings of 1e-14 and 1e-13. The test fails if the worst case falls under a tenth of its ceiling.
+	static let doubleCeilings: [String: Double] = ["nonCentralChi2": 4e-16, "nonCentralT": 4e-16]
 
-	/// The largest relative error allowed in `RealDecimal128`, per function, measured the same day, identical on both platforms.
-	/// Chi-squared 9.68e-34 (10 units, `(3548.75, 1, 3000)`), t 1.30e-33 (11 units, `(-50, 300, -20)`). They were 1.45e-31 (1,447 units,
-	/// `(1384.03…, 1157, 54.56…)`) and 8.03e-31 (4,169 units, `(23, 3, 20)`) on 2026-12-22, with ceilings of 1e-30: the central
-	/// incomplete gamma and beta at the window's end, whose prefactors the mixtures no longer use.
-	static let decimalCeilings: [String: String] = ["nonCentralChi2": "3e-33", "nonCentralT": "3e-33"]
+	/// The largest relative error allowed in `RealDecimal128`, per function, measured the same day on Linux. Chi-squared 3.83e-34
+	/// (`(3586.6875, 1, 5000)`; 1.0 unit at worst), t 4.43e-34 (`(-69, 300, -60)`; 2.0 units at worst). They were 9.68e-34 (10 units)
+	/// and 1.30e-33 (11 units) on 2026-12-23 with ceilings of 3e-33, and 1.45e-31 (1,447 units) and 8.03e-31 (4,169 units) on
+	/// 2026-12-22 with ceilings of 1e-30.
+	static let decimalCeilings: [String: String] = ["nonCentralChi2": "8e-34", "nonCentralT": "9e-34"]
 
 	@Test("Double: every case within its ceiling of mpmath, on every platform", arguments: ["nonCentralChi2", "nonCentralT"])
 	func doubleCases(function: String) throws {
@@ -181,14 +203,15 @@ struct NonCentralChi2TResidualsTests {
 
 	static let fixtureName = "nonCentralChi2TResiduals"
 
-	/// The largest relative error allowed in `Double`, per function: a power of ten above what was measured on 2026-12-23, macOS and
-	/// Linux. Chi-squared 2.93e-16 (2.5 units in the last place, `(39.125, 1, 20)`), t 3.87e-16 (2.5 units, `(1e-160, 3, 2)`), the
-	/// same on both.
-	static let doubleCeilings: [String: Double] = ["nonCentralChi2": 1e-15, "nonCentralT": 1e-15]
+	/// The largest relative error allowed in `Double`, per function: about twice what was measured on 2026-12-24, macOS and Linux.
+	/// Chi-squared 1.57e-16 (`(21000, 20000, 1000)`; 0.9 units in the last place at worst), t 1.85e-16 (`(12.5, 1, 5)`; 1.2 units at
+	/// worst), bit for bit the same on both. They were 2.93e-16 and 3.87e-16 (2.5 units each) on 2026-12-23, with ceilings of 1e-15.
+	static let doubleCeilings: [String: Double] = ["nonCentralChi2": 4e-16, "nonCentralT": 4e-16]
 
-	/// The largest relative error allowed in `RealDecimal128`, per function. Chi-squared 6.97e-34 (7 units, `(96.8125, 50, 20)`), t 1.01e-33
-	/// (3 units, `(20, 1, 20)`; 5 units at `(2, 50, 1e-8)`), identical on both platforms.
-	static let decimalCeilings: [String: String] = ["nonCentralChi2": "3e-33", "nonCentralT": "3e-33"]
+	/// The largest relative error allowed in `RealDecimal128`, per function. Chi-squared 3.56e-34 (`(0.0625, 1, 1)`; 0.9 units at
+	/// worst), t 6.98e-34 (`(45, 1, 45)`, 2.2 units). They were 6.97e-34 (7 units) and 1.01e-33 (5 units) on 2026-12-23, with
+	/// ceilings of 3e-33.
+	static let decimalCeilings: [String: String] = ["nonCentralChi2": "8e-34", "nonCentralT": "1.4e-33"]
 
 	@Test("Double: every case within its ceiling of mpmath, on every platform", arguments: ["nonCentralChi2", "nonCentralT"])
 	func doubleCases(function: String) throws {

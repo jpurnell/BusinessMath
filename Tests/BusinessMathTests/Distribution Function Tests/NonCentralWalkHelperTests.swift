@@ -7,13 +7,12 @@ import Testing
 import TestSupport
 @testable import BusinessMath
 
-/// The pieces the non-central chi-squared and t walks are built from since 2026-12-23: gamma functions and powers at whole numbers
-/// of halves, the deviance of Loader's forms in two words, division of two words by one, the exact half, and the incomplete gamma
-/// without its prefactor.
+/// The pieces the non-central walks and the incomplete functions' step terms are built from since 2026-12-23: powers at whole
+/// numbers of halves, the deviance of Loader's forms in two words, division of two words by one, the exact half, and the incomplete
+/// gamma without its prefactor.
 ///
-/// Every expectation is a closed form or an identity that does not call the function under test: a factorial, `Γ(1/2)² = π`,
-/// `Γ(z + 1/2) / Γ(z)` from the two exact products, `D(4, 1) - 4 D(2, 1) = 1` for the deviance `D(a, m) = a ln(a/m) + m - a`,
-/// `P(1, x) = 1 - e^-x`.
+/// Every expectation is a closed form or an identity that does not call the function under test: `(1/3)^k 3^k = 1`,
+/// `D(4, 1) - 4 D(2, 1) = 1` for the deviance `D(a, m) = a ln(a/m) + m - a`, `P(1, x) = 1 - e^-x`.
 @Suite("Helpers of the non-central walks", .timeLimit(testHangGuard))
 struct NonCentralWalkHelperTests {
 
@@ -24,136 +23,124 @@ struct NonCentralWalkHelperTests {
 		return gap / unit
 	}
 
-	@Test("Γ of a whole number is the factorial, exactly")
-	func wholeGamma() throws {
-		var factorial: Double = 1
-		for n in 1...8 {
-			if n > 1 { factorial *= Double(n - 1) }
-			let got: Double = try #require(gammaOfHalfInteger(Double(n)))
-			#expect(got.bitPattern == factorial.bitPattern, "Γ(\(n)) = \(got), not \(factorial)")
-		}
-	}
-
-	@Test("Γ of a half-integer: Γ(1/2)² = π and Γ(7/2) = (15/8) √π")
-	func halfGamma() throws {
-		let root: Double = try #require(gammaOfHalfInteger(0.5))
-		let square: Double = root * root
-		#expect(Self.units(square, Double.pi) <= 2, "Γ(1/2)² = \(square)")
-		let sevenHalves: Double = try #require(gammaOfHalfInteger(3.5))
-		let expected: Double = 1.875 * Double.pi.squareRoot()
-		#expect(Self.units(sevenHalves, expected) <= 2, "Γ(7/2) = \(sevenHalves), expected \(expected)")
-	}
-
-	@Test("Γ refuses what is not a whole number of halves up to 8", arguments: [0.0, 0.25, 8.5, -1.0, 3.3])
-	func gammaRefuses(z: Double) {
-		let got: Double? = gammaOfHalfInteger(z)
-		#expect(got == nil, "Γ(\(z)) answered \(String(describing: got))")
-	}
-
-	/// Stirling's branch (`z >= 3`) against the two exact products, which share nothing with it. Measured 2026-12-23: at most one
-	/// unit in the last place in `Double`.
-	@Test("Γ(z + 1/2) / Γ(z) by Stirling agrees with the exact products", arguments: [3.0, 3.5, 4.0, 5.5, 7.0, 7.5])
-	func halfStepRatio(z: Double) throws {
-		let upper: Double = try #require(gammaOfHalfInteger(z + 0.5))
-		let lower: Double = try #require(gammaOfHalfInteger(z))
-		let expected: Double = upper / lower
-		let got: Double = try #require(gammaHalfStepRatio(z))
-		#expect(Self.units(got, expected) <= 3, "ratio at \(z): \(got), expected \(expected)")
-	}
-
-	@Test("Γ(z + s) / Γ(z) at a small step: products and the half-step")
-	func ratioAtSmallStep() throws {
-		let whole: Double = try #require(gammaRatioAtSmallStep(5.0, step: 3.0))
-		#expect(whole.bitPattern == (210.0).bitPattern, "Γ(8) / Γ(5) = \(whole)")
-		let same: Double = try #require(gammaRatioAtSmallStep(5.0, step: 0.0))
-		#expect(same.bitPattern == (1.0).bitPattern)
-		// Γ(4.5) / Γ(2) = Γ(4.5), and Γ(2.5) / Γ(3) = Γ(2.5) / 2.
-		let nineHalves: Double = try #require(gammaOfHalfInteger(4.5))
-		let up: Double = try #require(gammaRatioAtSmallStep(2.0, step: 2.5))
-		#expect(Self.units(up, nineHalves) <= 3, "Γ(4.5) / Γ(2) = \(up), expected \(nineHalves)")
-		let fiveHalves: Double = try #require(gammaOfHalfInteger(2.5))
-		let down: Double = try #require(gammaRatioAtSmallStep(3.0, step: -0.5))
-		#expect(Self.units(down, fiveHalves / 2) <= 3, "Γ(2.5) / Γ(3) = \(down)")
-		let refused: Double? = gammaRatioAtSmallStep(5.0, step: 0.3)
-		#expect(refused == nil)
-	}
-
-	/// The two-word content of a power: `(1/3)^k · 3^k = 1` to about `ε²`, where one word leaves `k ε`.
-	static func powerResidual<T: Real>(_ type: T.Type, exponent: Int) -> T? {
+	/// The two-word content of a scaled power: `(1/3)^k · 3^k = 1` to about `k ε²`, where one word leaves `k ε`; and `3^k` alone is
+	/// far outside the type's range for the `k` used, which the carried exponent holds.
+	static func powerResidual<T: Real>(_ type: T.Type, exponent: Int) -> T {
 		let arithmetic = DoubleWordArithmetic<T>()
 		let third = arithmetic.divide(DoubleWord<T>(high: 1, low: 0), T(3))
-		guard let power = powerOfWord(third, exponent: T(exponent), arithmetic: arithmetic) else { return nil }
-		var scale: T = 1
-		for _ in 0..<exponent { scale *= 3 }
-		let product = arithmetic.multiply(power, scale)
+		let down = arithmetic.power(arithmetic.scaled(third), exponent)
+		let up = arithmetic.power(arithmetic.scaled(T(3)), exponent)
+		let product = arithmetic.collapsedWord(arithmetic.multiply(down, up))
 		let head: T = product.high - 1
 		return abs(head + product.low)
 	}
 
-	@Test("A power of a two-word number is right to two words", arguments: [1, 2, 7, 20, 33])
-	func powerOfTwoWords(exponent: Int) throws {
-		let residual: Double = try #require(Self.powerResidual(Double.self, exponent: exponent))
+	@Test("A scaled power is right to two words, at exponents whose powers the type cannot hold", arguments: [1, 7, 33, 700, 100_000])
+	func scaledPower(exponent: Int) {
+		let residual: Double = Self.powerResidual(Double.self, exponent: exponent)
 		let bound: Double = 64 * Double(exponent) * Double.ulpOfOne * Double.ulpOfOne
 		#expect(residual <= bound, "(1/3)^\(exponent) 3^\(exponent) - 1 = \(residual)")
-	}
-
-	@Test("A whole power of a whole number is exact, and a half power squares to the whole one")
-	func powerExactAndHalf() throws {
 		let arithmetic = DoubleWordArithmetic<Double>()
-		let three = DoubleWord<Double>(high: 3, low: 0)
-		let fifth = try #require(powerOfWord(three, exponent: 5.0, arithmetic: arithmetic))
-		#expect(fifth.high.bitPattern == (243.0).bitPattern)
-		#expect(fifth.low.bitPattern == (0.0).bitPattern)
-		// (0.3^(5/2))² = 0.3^5, both in two words.
-		let base = arithmetic.divide(DoubleWord<Double>(high: 3, low: 0), 10.0)
-		let halfPower = try #require(powerOfWord(base, exponent: 2.5, arithmetic: arithmetic))
-		let wholePower = try #require(powerOfWord(base, exponent: 5.0, arithmetic: arithmetic))
-		let squared = arithmetic.multiply(halfPower, halfPower)
-		let gap = arithmetic.subtract(squared, wholePower)
-		let relative: Double = abs(gap.high + gap.low) / wholePower.high
-		#expect(relative <= 64 * Double.ulpOfOne * Double.ulpOfOne, "relative gap \(relative)")
-		let refused = powerOfWord(base, exponent: 0.3, arithmetic: arithmetic)
-		#expect(refused == nil)
+		// 3^100000 is 1.3e47712: its exponent is carried, and its collapse to a Double is infinity, not nan.
+		let huge = arithmetic.power(arithmetic.scaled(3.0), 100_000)
+		#expect(huge.exponent > 150_000, "carried exponent \(huge.exponent)")
+		#expect(arithmetic.collapsed(huge).bitPattern == Double.infinity.bitPattern)
+		let tiny = arithmetic.power(arithmetic.scaled(1.0 / 3.0), 100_000)
+		#expect(arithmetic.collapsed(tiny).bitPattern == (0.0).bitPattern)
 	}
 
-	@Test("A power of a number too small to split is the one-word product, not nan")
-	func powerUnsplittable() throws {
+	@Test("A whole power of a whole number is exact, a fractional power squares to the whole one, and a negative exponent is refused")
+	func scaledPowerAtRealExponents() throws {
 		let arithmetic = DoubleWordArithmetic<Double>()
-		let tiny: Double = 1e-305
-		#expect(!arithmetic.canSplitWithReciprocal(tiny))
-		let square = try #require(powerOfWord(DoubleWord<Double>(high: tiny, low: 0), exponent: 1.5, arithmetic: arithmetic))
-		let expected: Double = tiny * tiny.squareRoot()
-		#expect(square.high.bitPattern == expected.bitPattern, "\(square.high), expected \(expected)")
+		let fifth = try #require(arithmetic.power(arithmetic.scaled(3.0), exponent: 5.0))
+		#expect(arithmetic.collapsed(fifth).bitPattern == (243.0).bitPattern)
+		// (0.3^2.5)² = 0.3^5: the half power is the type's own power of the fraction, right to a unit or two in the last place.
+		let base = arithmetic.scaled(arithmetic.divide(DoubleWord<Double>(high: 3, low: 0), 10.0))
+		let halfPower = try #require(arithmetic.power(base, exponent: 2.5))
+		let wholePower = try #require(arithmetic.power(base, exponent: 5.0))
+		let squared: Double = arithmetic.collapsed(arithmetic.multiply(halfPower, halfPower))
+		#expect(Self.units(squared, arithmetic.collapsed(wholePower)) <= 4, "\(squared)")
+		#expect(arithmetic.power(base, exponent: -1.0) == nil)
 	}
 
-	/// `D(4, 1) - 4 D(2, 1) - 1` in two words: zero for the true deviance (`8 ln 2 - 3 - 4 (2 ln 2 - 1) = 1`).
-	static func devianceIdentity<T: Real>(_ type: T.Type) -> T? {
-		let arithmetic = DoubleWordArithmetic<T>()
-		let one = DoubleWord<T>(high: 1, low: 0)
-		guard let wide = binomialDevianceWord(a: T(4), mean: one, arithmetic: arithmetic),
-			let narrow = binomialDevianceWord(a: T(2), mean: one, arithmetic: arithmetic)
-		else { return nil }
-		let scaled = arithmetic.multiply(narrow, T(4))
-		let gap = arithmetic.subtract(wide, scaled)
-		let head: T = gap.high - 1
-		return abs(head + gap.low)
-	}
-
-	@Test("The deviance in two words satisfies D(4, 1) - 4 D(2, 1) = 1 to two words")
-	func devianceTwoWords() throws {
-		let residual: Double = try #require(Self.devianceIdentity(Double.self))
-		// Measured 2026-12-23: 0 in `Double`. One word leaves about 1e-15.
-		#expect(residual <= 256 * Double.ulpOfOne * Double.ulpOfOne, "residual \(residual)")
+	@Test("Scaled sums align their exponents, and a term beyond the reach of two words is left out")
+	func scaledSums() {
 		let arithmetic = DoubleWordArithmetic<Double>()
-		// D(2, 1) = 2 ln 2 - 1, in one word.
-		let narrow = try #require(binomialDevianceWord(a: 2.0, mean: DoubleWord<Double>(high: 1, low: 0), arithmetic: arithmetic))
-		let expected: Double = 2 * Double.log(2) - 1
-		#expect(Self.units(narrow.high, expected) <= 4, "D(2, 1) = \(narrow.high), expected \(expected)")
-		// Equal arguments: no deviance. Arguments a factor of 100 apart: the series is refused, not run.
-		let none = try #require(binomialDevianceWord(a: 7.0, mean: DoubleWord<Double>(high: 7, low: 0), arithmetic: arithmetic))
-		#expect(none.high.bitPattern == (0.0).bitPattern)
-		let refused = binomialDevianceWord(a: 100.0, mean: DoubleWord<Double>(high: 1, low: 0), arithmetic: arithmetic)
-		#expect(refused == nil)
+		let big = arithmetic.power(arithmetic.scaled(2.0), 2000)
+		let sameSize = arithmetic.add(big, big)
+		// 2^2000 + 2^2000 = 2^2001: the ratio to 2^2000 is exactly two.
+		#expect(arithmetic.ratio(sameSize, to: big).bitPattern == (2.0).bitPattern)
+		let small = arithmetic.scaled(1.0)
+		let unchanged = arithmetic.add(big, small)
+		#expect(arithmetic.ratio(unchanged, to: big).bitPattern == (1.0).bitPattern)
+		// 1 + 2^-60 needs the second word: (1 + 2^-60) - 1 = 2^-60 exactly.
+		let fine = arithmetic.add(small, arithmetic.scaled(0x1p-60))
+		let word = arithmetic.collapsedWord(fine)
+		#expect(word.high.bitPattern == (1.0).bitPattern)
+		#expect(word.low.bitPattern == (0x1p-60).bitPattern)
+		let none = arithmetic.complement(small)
+		#expect(arithmetic.collapsed(none).bitPattern == (0.0).bitPattern)
+	}
+
+	@Test("A subnormal result of a scaled product is the correctly rounded subnormal")
+	func scaledSubnormal() {
+		let arithmetic = DoubleWordArithmetic<Double>()
+		// 2^-600 · 2^-470 · 3 = 3 · 2^-1070, a subnormal that is exact.
+		let product = arithmetic.multiply(arithmetic.multiply(arithmetic.scaled(0x1p-600), arithmetic.scaled(0x1p-470)), 3.0)
+		#expect(arithmetic.collapsed(product).bitPattern == (0x1.8p-1069).bitPattern)
+	}
+
+	@Test("Euler's e in two words: its first word is exp(1) and the pair squares to exp(2) to two words")
+	func eulerInTwoWords() {
+		let arithmetic = DoubleWordArithmetic<Double>()
+		let e = arithmetic.eulerWord()
+		#expect(e.high.bitPattern == Double.exp(1).bitPattern)
+		// e = 2.71828182845904523536028747135266…: the second word is 1.4456468917292502e-16.
+		#expect(e.low.bitPattern == (1.4456468917292502e-16).bitPattern, "second word \(e.low)")
+	}
+
+	@Test("π in two words: its first word is the type's π and its second is the next 53 bits")
+	func piInTwoWords() {
+		let arithmetic = DoubleWordArithmetic<Double>()
+		let pi = arithmetic.piWord()
+		#expect(pi.high.bitPattern == Double.pi.bitPattern)
+		// π - 3.141592653589793115997963… = 1.2246467991473532e-16.
+		#expect(pi.low.bitPattern == (1.2246467991473532e-16).bitPattern, "second word \(pi.low)")
+	}
+
+	@Test("A two-word square root squares back to its argument, and a two-word exponential of one is e")
+	func rootAndExponential() {
+		let arithmetic = DoubleWordArithmetic<Double>()
+		let two = DoubleWord<Double>(high: 2, low: 0)
+		let root = arithmetic.squareRoot(two)
+		#expect(root.high.bitPattern == (2.0).squareRoot().bitPattern)
+		let square = arithmetic.multiply(root, root)
+		let head: Double = square.high - 2
+		let residual: Double = abs(head + square.low)
+		#expect(residual <= 8 * Double.ulpOfOne * Double.ulpOfOne, "sqrt(2)² - 2 = \(residual)")
+		let e = arithmetic.exponential(DoubleWord<Double>(high: 1, low: 0))
+		let reference = arithmetic.eulerWord()
+		#expect(e.high.bitPattern == reference.high.bitPattern)
+		let gap: Double = abs(e.low - reference.low)
+		#expect(gap <= 8 * Double.ulpOfOne * Double.ulpOfOne, "second words differ by \(gap)")
+		// e^(1/2) squared is e, to two words.
+		let half = arithmetic.exponential(DoubleWord<Double>(high: 0.5, low: 0))
+		let squared = arithmetic.multiply(half, half)
+		let headOfSquare: Double = squared.high - reference.high
+		let offset: Double = abs(headOfSquare + (squared.low - reference.low))
+		#expect(offset <= 16 * Double.ulpOfOne * Double.ulpOfOne, "exp(1/2)² - e = \(offset)")
+	}
+
+	@Test("A half power is a two-word root: (10^-301)^(1/2) squared is 10^-301 to two words, at an odd carried exponent")
+	func halfPowerInTwoWords() throws {
+		let arithmetic = DoubleWordArithmetic<Double>()
+		let base = arithmetic.power(arithmetic.scaled(arithmetic.divide(DoubleWord<Double>(high: 1, low: 0), 10.0)), 301)
+		let root = try #require(arithmetic.power(base, whole: 0, fraction: 0.5))
+		let back = arithmetic.multiply(root, root)
+		let ratio = arithmetic.collapsedWord(arithmetic.divide(back, base))
+		let head: Double = ratio.high - 1
+		let residual: Double = abs(head + ratio.low)
+		#expect(residual <= 64 * Double.ulpOfOne * Double.ulpOfOne, "root² / base - 1 = \(residual)")
 	}
 
 	@Test("Two words divided by one: (1/3) · 3 = 1 to two words")
@@ -246,14 +233,12 @@ struct NonCentralWalkHelperTests {
 	}
 
 	#if canImport(BusinessMathDecimal)
-	@Test("RealDecimal128: a power and the deviance are right to two words")
+	@Test("RealDecimal128: a scaled power is right to two words")
 	@available(anyAppleOS 26.0, *)
-	func decimalTwoWords() throws {
+	func decimalTwoWords() {
 		let unit: RealDecimal128 = RealDecimal128.ulpOfOne * RealDecimal128.ulpOfOne
-		let power: RealDecimal128 = try #require(Self.powerResidual(RealDecimal128.self, exponent: 20))
-		#expect(power <= 20_000 * unit, "(1/3)^20 3^20 - 1 = \(power)")
-		let deviance: RealDecimal128 = try #require(Self.devianceIdentity(RealDecimal128.self))
-		#expect(deviance <= 20_000 * unit, "D(4, 1) - 4 D(2, 1) - 1 = \(deviance)")
+		let power: RealDecimal128 = Self.powerResidual(RealDecimal128.self, exponent: 700)
+		#expect(power <= 700_000 * unit, "(1/3)^700 3^700 - 1 = \(power)")
 	}
 
 	@Test("RealDecimal128: the Poisson probability of no events is the number the former expression gave")

@@ -150,33 +150,29 @@ func poissonMixtureOfChiSquared<T: Real>(halfX: DoubleWord<T>, shape: T, halfLam
 			operation: operation, reason: "The non-centrality \(h) * 2 is too large for the Poisson mixture",
 			suggestions: ["Non-centralities above about 1e12 are not supported"])
 	}
+	let one: T = 1
 	let arithmetic = DoubleWordArithmetic<T>()
 	let yFactor = arithmetic.recurrenceFactor(halfX)
-	let hFactor = arithmetic.recurrenceFactor(halfLambda)
+	// `y` and `h` with their exponents carried apart: the recurrences multiply and divide by them at every
+	// step, and neither a weight far below the mode nor a step term far above `y` can underflow on the way.
+	let scaledY = arithmetic.scaled(halfX)
+	let scaledH = arithmetic.scaled(halfLambda)
 	let cutoff: T = T.ulpOfOne / T(16)
 	let budget = incompleteFunctionIterationBudget(shape: h)
-	let one: T = 1
-	// A term below this is within 2^60 of the subnormal range, where it has lost bits that the
-	// recurrence would carry into every term above it; it is formed afresh instead.
-	let termFloor: T = T.leastNormalMagnitude * powerOfTwo(60) as T
 
-	// The weight at the mode, h^mode e^-h / mode!, by Loader's form (``poissonWeight(count:mean:)``): every other weight is a product of it, so the rounding of
-	// `exp(mode ln h - h - ln mode!)` (three terms of size h ln h) was a relative error in the whole answer. The mode is within one
-	// of `h`.
-	let modeWeight: T = poissonWeight(count: mode, mean: h)
+	// The weight at the mode, h^mode e^-h / mode!, to two words (``poissonWeightScaled(count:mean:arithmetic:)``): every other
+	// weight is a product of it, so its rounding is a relative error in the whole answer, and where the answer is next to one
+	// that is all of its error.
+	var topWeight = poissonWeightScaled(count: mode, mean: halfLambda, arithmetic: arithmetic)
+	let modeWeight: T = arithmetic.collapsed(topWeight)
 
 	// Up the weights to the top of the window.
 	var top = mode
-	// The weight at the count `m` moves by the relative `(m - h) / h` times a change in `h`: the second word of `h`, to first order.
-	// (A non-centrality whose half has underflowed to zero has no second word, and no quotient by it.)
-	let modeGap: T = T(mode) - h
-	let relative: T = h > T.zero ? modeGap * halfLambda.low / h : T.zero
-	var topWeight = DoubleWord<T>(high: modeWeight, low: modeWeight * relative)
 	var steps = 0
 	// At most `budget + 1` passes: the budget check below throws on the pass after the last one allowed.
 	for _ in 0...budget {
 		let next: T = T(top + 1)
-		let nextWeight = arithmetic.scale(topWeight, by: hFactor, over: next)
+		let nextWeight = arithmetic.divide(arithmetic.multiply(topWeight, scaledH), next)
 		let afterNext: T = T(top + 2)
 		let ratio: T = h / afterNext
 		let gap: T = one - ratio
@@ -184,7 +180,7 @@ func poissonMixtureOfChiSquared<T: Real>(halfX: DoubleWord<T>, shape: T, halfLam
 			throw BusinessMathError.calculationFailed(
 				operation: operation, reason: "The weights do not decrease above the mode", suggestions: [])
 		}
-		let tail: T = nextWeight.high / gap
+		let tail: T = arithmetic.collapsed(nextWeight) / gap
 		let floor: T = cutoff * modeWeight
 		if tail < floor { break }
 		top += 1
@@ -197,12 +193,9 @@ func poissonMixtureOfChiSquared<T: Real>(halfX: DoubleWord<T>, shape: T, halfLam
 		}
 	}
 
-	// The most multiplications a directly formed term may take: the walk's length and the central CDF's own budget at the top, so
-	// forming it costs no more than the rest of the call.
 	let topShape: T = shape + T(top)
-	let stepLimit: Int = top + incompleteFunctionIterationBudget(shape: topShape)
 	// The step term at the top's own shape, `t(a) = y^a e^-y / Γ(a + 1)`: the term one step down is `t(a) a / y`.
-	var term = gammaStepTerm(shape: topShape, scaled: yFactor, stepLimit: stepLimit, floor: termFloor, arithmetic: arithmetic)
+	var term = walkGammaStepTerm(shape: topShape, argument: halfX, arithmetic: arithmetic)
 	var termShape: T = topShape
 	// The central CDF at the top of the window, as a multiple of that term: its own prefactor `y^a e^-y / Γ(a)` is `a t(a)`, and
 	// taken from a logarithm below the saddle-point threshold it is an exponent of three numbers of size `a ln a` (1,447 units in the
@@ -212,171 +205,50 @@ func poissonMixtureOfChiSquared<T: Real>(halfX: DoubleWord<T>, shape: T, halfLam
 		throw BusinessMathError.calculationFailed(
 			operation: operation, reason: "The central chi-squared CDF did not converge at shape \(topShape)", suggestions: [])
 	}
-	var value: DoubleWord<T>
+	var value: ScaledWord<T>
 	switch expansion {
 	case .lower(let ratio):
 		value = arithmetic.multiply(term, ratio)
 	case .upper(let ratio):
-		let tail = arithmetic.multiply(term, ratio)
-		value = arithmetic.subtract(DoubleWord(high: one, low: 0), tail)
+		value = arithmetic.complement(arithmetic.multiply(term, ratio))
 	}
 
-	var sum = DoubleWord<T>(high: 0, low: 0)
+	var sum = arithmetic.scaled(T.zero)
 	var index = top
 	var weight = topWeight
 	var below = 0
+	// The walk below the mode ends at `j = 0` at the latest, so it can take `top` steps; a far lower tail is dominated by the terms
+	// near `j = 0`, `mode` of them away (see ``poissonMixtureOfBeta(x:complement:shape:other:halfLambda:)``).
+	let belowLimit: Int = Swift.max(2 * budget, Swift.min(top + 1, 10_000_000))
 	// One pass for each index from `top` down to 0 at most.
 	for _ in 0...top {
-		let contribution = arithmetic.multiply(weight, value)
-		sum = arithmetic.add(sum, contribution)
+		sum = arithmetic.add(sum, arithmetic.multiply(weight, value))
 		if index == 0 { break }
 		if index <= mode {
-			// The weights still to come, below `index`, are at most a geometric tail from the next one.
-			let nextWeight: T = weight.high * T(index) / h
+			// The weights still to come, below `index`, are at most a geometric tail from the next one: `weight · index / h` over
+			// the gap, against the sum so far.
 			let ratio: T = T(index - 1) / h
 			let gap: T = one - ratio
-			if gap > T.zero, sum.high > T.zero {
-				let tail: T = nextWeight / gap
-				let floor: T = cutoff * sum.high
-				if tail < floor { break }
+			if gap > T.zero, sum.word.high > T.zero {
+				let share: T = arithmetic.ratio(weight, to: sum)
+				let tail: T = share * T(index) / h
+				if tail < cutoff * gap { break }
 			}
 			below += 1
-			if below > 2 * budget {
+			if below > belowLimit {
 				throw BusinessMathError.calculationFailed(
-					operation: operation, reason: "More than \(2 * budget) terms are needed below the mode",
+					operation: operation, reason: "More than \(belowLimit) terms are needed below the mode",
 					suggestions: ["The non-centrality is too large for the budget"])
 			}
 		}
-		// Step down one term: P(a) = P(a + 1) + y^a e^-y / Gamma(a + 1), with a the lower shape.
-		let lowerShape: T = shape + T(index - 1)
-		if term.high > termFloor {
-			term = arithmetic.scale(term, times: termShape, over: yFactor)
-		} else {
-			// Every term below is a product of this one, so its error is a relative error in all of them.
-			term = gammaStepTerm(shape: lowerShape, scaled: yFactor, stepLimit: stepLimit, floor: termFloor, arithmetic: arithmetic)
-		}
-		termShape = lowerShape
+		// Step down one term: P(a) = P(a + 1) + t(a), and t(a - 1) = t(a) a / y. No term is formed again: carried with its exponent
+		// apart, a term cannot lose bits to a subnormal on the way.
+		term = arithmetic.divide(arithmetic.multiply(term, termShape), scaledY)
+		termShape -= one
 		value = arithmetic.add(value, term)
-		weight = arithmetic.scale(weight, times: T(index), over: hFactor)
+		weight = arithmetic.divide(arithmetic.multiply(weight, T(index)), scaledH)
 		index -= 1
 	}
-	let total: T = sum.rounded
+	let total: T = arithmetic.collapsed(sum)
 	return Swift.min(Swift.max(total, T.zero), one)
-}
-
-/// `y^a e^(-y) / Γ(a + 1)`, the step `P(a, y) - P(a + 1, y)` of the incomplete gamma, to a few units in the last place, where a
-/// logarithm of it could not be.
-///
-/// The mixture forms this term once, at the top of its window, and derives every term below it by multiplication, so the term's
-/// relative error is the relative error of most of the answer. Its logarithm is not of order one there: the top of the window is
-/// the mode of the Poisson weights plus about `13 sqrt(lambda / 2)`, and `x / 2` may be thousands below it, where
-/// `ln(y^a e^(-y) / Γ(a + 1))` is of size `(a - y)² / (2a)` (300 at `lambda` = 3,000 and `x` ten standard deviations under the
-/// mean), so `exp` of any one-word logarithm, whose absolute error is at least that size times `ε`, is hundreds of units in the last
-/// place wrong. The direct form `a ln y - y - lnΓ(a + 1)`, three numbers of size `a ln a`, was worse still: 1.2e4 units in
-/// `Double` and 2.5e4 in `RealDecimal128` at `lambda` = 3,000 (measured 2026-12-22 against mpmath by replacing the term alone).
-///
-/// So the term is formed where its logarithm is of order one, at `a0 = a - k` with `k = floor(a - y)` (the shape nearest `y` from
-/// above), and carried up to `a` by the exact recurrence `t(a0 + i) = t(a0 + i - 1) · y / (a0 + i)`, `k` multiplications in two
-/// words. At `a0` of 3 or more the term is Loader's form (``poissonDensity(shape:mean:)``). Below 3 (`y` under 3) the anchor is
-/// the bottom of the shapes' own lattice, `t(0) = e^-y` for a whole shape and `t(1/2) = 2 sqrt(y / π) e^-y` for a half-integer one:
-/// an exponential and a square root, where `a0 ln y` for a small `y` is again a large number (`3 ln 1e-6` is 41, which cost the
-/// lower tail at a small `x` tens of units in the last place before 2026-12-23).
-///
-/// Where `a` is more than `stepLimit` above the anchor the term is Loader's form at `a` itself with its deviance summed in two
-/// words (`gammaStepTermByDeviance`), which costs no steps, or, where that series does not apply (`y` under a tenth of `a`), the
-/// walk all the same, which is then short. Where `a` is below `y` or within one of it, or where the term is under `floor` (the walk
-/// re-forms such a term at every step, and its last bits do not reach the answer), the one-word form at `a` is used.
-///
-/// - Parameters:
-///   - a: The shape, positive, a whole number of halves (any other shape takes the logarithm).
-///   - y: The argument, positive and finite, as the factor of the recurrence.
-///   - stepLimit: The most multiplications to take (the mixture passes the length of its window plus the central CDF's iteration
-///     budget at its top, so this costs no more than the rest of the call).
-///   - floor: The smallest product that keeps its bits.
-///   - arithmetic: The two-word arithmetic of `T`.
-func gammaStepTerm<T: Real>(
-	shape a: T, scaled yFactor: RecurrenceFactor<T>, stepLimit: Int, floor: T, arithmetic: DoubleWordArithmetic<T>
-) -> DoubleWord<T> {
-	let one: T = 1
-	let three: T = 3
-	let y: T = yFactor.word.high
-	let direct: T = gammaStepTermByLogarithm(shape: a, scaled: y)
-	// A term under the floor is re-formed at every step of the walk until the terms rise above it; the logarithm, accurate to far
-	// better than the factor of 2^60 the floor has to spare, says which side it is on, so the product is taken only for a term the
-	// recurrence will carry, about once a call.
-	let single = DoubleWord<T>(high: direct, low: 0)
-	guard direct > floor else { return single }
-	let excess: T = a - y
-	guard excess >= one, let wanted = wholeNumberFloor(excess), let whole = wholeNumberFloor(a) else { return single }
-	// The anchor: `a - wanted` where that is 3 or more, and otherwise the bottom of the lattice, 0 or 1/2.
-	let base: T = a - T(whole)
-	let half: T = one / 2
-	let nearest: T = a - T(wanted)
-	let steps: Int
-	var term: DoubleWord<T>
-	if nearest >= three {
-		steps = wanted
-		term = DoubleWord(high: poissonDensity(shape: nearest, mean: y), low: 0)
-	} else if base == T.zero {
-		steps = whole
-		term = DoubleWord(high: T.exp(-y), low: 0)
-	} else if base == half {
-		steps = whole
-		let scaledRoot: T = T.sqrt(y / T.pi)
-		let decay: T = T.exp(-y)
-		term = arithmetic.multiply(arithmetic.exactProduct(scaledRoot, decay), 2)
-	} else {
-		return single
-	}
-	guard steps >= 1 else { return single }
-	// The anchor was formed at the leading word of `y`: `t(a0; y)` moves by the relative `(a0 - y) / y` times a change in `y`, the
-	// second word of `y` to first order (zero in a binary type, whose halves are exact).
-	let anchorShape: T = a - T(steps)
-	let anchorGap: T = anchorShape - y
-	let relative: T = anchorGap * yFactor.word.low / y
-	term = arithmetic.add(term, term.high * relative)
-	if steps > stepLimit {
-		// Too far from the anchor to walk at the mixture's own cost: Loader's form at `a` itself, its deviance summed in two words.
-		if let formed = gammaStepTermByDeviance(shape: a, scaled: yFactor.word, arithmetic: arithmetic) {
-			return DoubleWord(high: formed, low: 0)
-		}
-		// The deviance's series does not apply: `y` is under a tenth of `a`, where the deviance is more than `1.4 a`, so a term
-		// above the floor has a shape under `-ln(floor) / 1.4` (about 480 in `Double` and 10,000 in `RealDecimal128`) and the walk
-		// from the anchor is at most that long. A longer one is refused.
-		let depth: T = -T.log(floor)
-		guard T(steps) <= depth else { return single }
-	}
-	let anchor: T = a - T(steps)
-	for step in 1...steps {
-		let shape: T = anchor + T(step)
-		term = arithmetic.scale(term, by: yFactor, over: shape)
-	}
-	guard term.high > floor else { return single }
-	return term
-}
-
-/// `y^a e^(-y) / Γ(a + 1)` in one word at the shape itself: Loader's form from a shape of 3 (``poissonDensity(shape:mean:)``), and
-/// `exp(a ln y - y - lnΓ(a + 1))` below it. Its error is the deviance's size times `ε`.
-private func gammaStepTermByLogarithm<T: Real>(shape a: T, scaled y: T) -> T {
-	let one: T = 1
-	guard a >= T(3) else {
-		let scaled: T = a * T.log(y)
-		let logGammaTerm: T = T.logGamma(a + one)
-		let logTerm: T = scaled - y - logGammaTerm
-		return T.exp(logTerm)
-	}
-	return poissonDensity(shape: a, mean: y)
-}
-
-/// `y^a e^(-y) / Γ(a + 1) = exp(-S(a) - D(a, y)) / sqrt(2π a)` for a shape of 3 or more, with the deviance `D` summed in two words
-/// (``binomialDevianceWord(a:mean:arithmetic:)``) so that a large one costs no more than a small one; `nil` where its series does
-/// not apply (`y` below about a tenth of `a`).
-private func gammaStepTermByDeviance<T: Real>(shape a: T, scaled y: DoubleWord<T>, arithmetic: DoubleWordArithmetic<T>) -> T? {
-	guard a >= T(3), let deviance = binomialDevianceWord(a: a, mean: y, arithmetic: arithmetic) else { return nil }
-	let stirling: T = stirlingRemainderAnywhere(a)
-	let exponent = arithmetic.add(arithmetic.negate(deviance), -stirling)
-	let mass: T = T.exp(exponent.high)
-	let corrected: T = mass + mass * exponent.low
-	let width: T = 2 * T.pi * a
-	return corrected / T.sqrt(width)
 }

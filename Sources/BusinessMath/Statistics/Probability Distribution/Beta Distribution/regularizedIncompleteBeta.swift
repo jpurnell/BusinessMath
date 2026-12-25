@@ -32,6 +32,7 @@ import Numerics
 /// - Throws: `BusinessMathError.invalidInput` if x ∉ [0,1] or a,b ≤ 0;
 ///   `BusinessMathError.calculationFailed` if the continued fraction has not converged within
 ///   its derived iteration cap.
+@_specialize(exported: true, where T == Double)
 public func regularizedIncompleteBeta<T: Real>(x: T, a: T, b: T) throws -> T {
 	try regularizedIncompleteBeta(x: x, a: a, b: b, iterationLimit: nil)
 }
@@ -95,65 +96,12 @@ func regularizedIncompleteBeta<T: Real>(x: T, complement: T?, a: T, b: T, iterat
 	}
 	if let given = complement, given <= T.zero { return T(1) }
 
-	// Where the shape is large the answer is sensitive to the last digit of everything that forms it, by `a ε` or more: the argument
-	// `x` is held to two words (its complement is exact beside it), and the continued fraction is evaluated in two words.
-	if Swift.max(a, b) > twoWordShapeFloor() {
-		return try regularizedIncompleteBetaTwoWord(x: x, complement: complement, a: a, b: b, iterationLimit: iterationLimit, logBetaOfShapes: logBetaOfShapes)
-	}
-
-	// Use symmetry relation for numerical stability:
-	// When x > (a+1)/(a+b+2), the continued fraction converges faster for I_{1-x}(b,a)
-	if x > (a + T(1)) / (a + b + T(2)) {
-		let swappedX: T = complement ?? (T(1) - x)
-		let swapped = try regularizedIncompleteBeta(x: swappedX, complement: complement == nil ? nil : x,
-													a: b, b: a, iterationLimit: iterationLimit, logBetaOfShapes: logBetaOfShapes)
-		return T(1) - swapped
-	}
-
-	// The continued fraction first, so a shape too large to converge is refused before any
-	// prefactor is formed from it.
-	let limit: Int = iterationLimit ?? incompleteFunctionIterationBudget(shape: Swift.max(a, b))
-	guard let cf = continuedFractionBeta(x: x, a: a, b: b, maxIterations: limit) else {
-		throw BusinessMathError.calculationFailed(
-			operation: "regularizedIncompleteBeta",
-			reason: "The continued fraction did not converge within its iteration cap for a = \(a), b = \(b), x = \(x)",
-			suggestions: [
-				"Shapes this large need more terms than the cap allows; approximate by the normal limit",
-				"Check that the shape parameters are not an overflowed intermediate"
-			]
-		)
-	}
-
-	// Compute the prefactor: x^a × (1-x)^b / B(a,b)
-	// Work in log space to avoid overflow
-	let half: T = T(1) / T(2)
-	let leftLog: T
-	let rightLog: T
-	if let given = complement {
-		// Each logarithm is taken at the argument that is accurate for it: `x` itself when it is the small one, and
-		// `log(1 - given)` through `log1p` when `x` is within rounding of one.
-		leftLog = a * (x <= half ? T.log(x) : T.log(onePlus: -given))
-		rightLog = b * (given <= half ? T.log(given) : T.log(onePlus: -x))
-	} else {
-		leftLog = a * T.log(x)
-		rightLog = b * T.log(T(1) - x)
-	}
-	// At large shapes the three terms are of size `a ln a`; the prefactor is `x (1 - x)` times the beta density, which Loader's
-	// binomial form gives from terms of order one (and `nil` below its threshold, where the sum above stands, bit for bit).
-	let gap: T = complement ?? (T(1) - x)
-	let prefactor: T
-	if let density = logBetaDensityLargeShape(a: a, b: b, x: x, complement: gap) {
-		let logX: T = leftLog / a
-		let logGap: T = rightLog / b
-		prefactor = T.exp(density + logX + logGap)
-	} else {
-		let logNormalization: T = logBetaOfShapes ?? logBeta(a, b)
-		let logPrefactor: T = leftLog + rightLog - logNormalization
-		prefactor = T.exp(logPrefactor)
-	}
-
-	// I_x(a,b) = prefactor · CF / a, where the prefactor carries x^a(1−x)^b/B(a,b).
-	return prefactor * cf / a
+	// The argument is held to two words (its complement is exact beside it), the continued fraction is evaluated in two words, and
+	// the prefactor is the step term of the function's recurrence (``incompleteBetaStepTermScaled(a:b:x:y:arithmetic:)``), at every shape.
+	// Until 2026-12-24 that was so only above ``twoWordShapeFloor()``; below it the prefactor was `exp(a ln x + b ln(1 - x) - lnB(a, b))`
+	// in one word, which measured up to 741 units in the last place in `Double` and 61,877 in `RealDecimal128` on
+	// `centralIncomplete.json`.
+	return try regularizedIncompleteBetaTwoWord(x: x, complement: complement, a: a, b: b, iterationLimit: iterationLimit, logBetaOfShapes: logBetaOfShapes)
 }
 
 /// Evaluates the continued fraction for the incomplete beta function
