@@ -16,10 +16,13 @@ Exact values, mpmath at 50 digits:
 - a forward incomplete gamma or beta: `gammainc`, `betainc`;
 - an inverse, or a quantile, or a draw: one Newton step at 50 digits from the value itself on the exact distribution function,
   which from a value right to 1e-15 is right to 1e-29;
-- a draw: `ContinuousDistribution`'s default draws `quantile(u)` for the uniforms `ReRecordDumpTests` writes beside the rows
-  (`pinned_uniforms.tsv`), and the exact draw is the exact quantile of that uniform. A row that overrides the default does not
-  draw that way: a draw whose exact distribution function is further from its uniform than a quantile's rounding can explain
-  (the bound's own measure) is reported as unchecked, and nothing is claimed for it.
+- a draw: a row that draws by inverse transform has its uniforms in `pinned_uniforms.tsv`, and `ReRecordDumpTests` writes them
+  only after finding that the row's own quantile of each uniform is the draw, bit for bit. The exact draw is the exact
+  quantile of that uniform. A row that draws another way has no uniforms; a changed draw of such a row is reported as
+  unchecked, and nothing is claimed for it. (The first version of this script took one uniform stream for every row.
+  `DistributionStudentT` maps the generator's bits to its uniform differently, by about one unit in the last place, and the
+  script reported its draw nearest the median as 10,741 units from exact when it is within one: the quantile was right and
+  the uniform was not the one it had been given.)
 
 The script exits 1 if any checked value is further from the exact one than its bound, or if a changed value could not be checked.
 """
@@ -228,11 +231,7 @@ def check_pinned(item):
     slope = pdf(got)
     exact = got - (cdf(got) - target) / slope
     flat = abs(min(target, 1 - target) / (exact * slope)) if exact != 0 else mpf(0)
-    distance = binary_units(got, exact)
-    # A draw 2^20 units from the quantile of its uniform is not that quantile: the row draws some other way.
-    if kind == "draw" and distance > mpf(2) ** 20:
-        return (row, label, index, None, None, "not the quantile of the recorded uniform")
-    return (row, label, index, float(distance), float(4 + 4 * flat), None)
+    return (row, label, index, float(binary_units(got, exact)), float(4 + 4 * flat), None)
 
 
 def read_pinned(directory):
@@ -258,11 +257,11 @@ def report_pinned(new_dir, old_dir, jobs):
     uniform_path = Path(new_dir) / "pinned_uniforms.tsv"
     if uniform_path.exists():
         for line in uniform_path.read_text().splitlines():
-            index, text = line.split("\t")
-            uniforms[int(index)] = text
+            row, index, text = line.split("\t")
+            uniforms[(row, int(index))] = text
 
     def item(k, values):
-        return (k[0], k[1], k[2], values[k], uniforms.get(k[2]) if k[1] == "draw" else None)
+        return (k[0], k[1], k[2], values[k], uniforms.get((k[0], k[2])) if k[1] == "draw" else None)
 
     with Pool(jobs) as pool:
         after = pool.map(check_pinned, [item(k, new) for k in keys], chunksize=8)

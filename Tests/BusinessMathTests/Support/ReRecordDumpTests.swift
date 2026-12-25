@@ -111,17 +111,45 @@ struct ReRecordDumpTests {
 	}
 	#endif
 
+	/// A row's values, and the uniforms its draws are the quantiles of where it draws by inverse transform.
+	struct Row {
+		let draws: [Double]
+		let functions: [Double]
+		/// `quantile(uniforms[i]) == draws[i]`, bit for bit, for every draw; `nil` for a row that draws some other way.
+		let uniforms: [Double]?
+	}
+
+	/// The two ways a row turns the generator into the uniform it takes the quantile of: `ContinuousDistribution`'s default,
+	/// and `DistributionStudentT`'s (another mapping of the same bits, kept off the closed ends).
+	static func uniformStreams() -> [[Double]] {
+		var first = DeterministicRNG(seed: DoubleSamplingPinTests.seed)
+		var second = DeterministicRNG(seed: DoubleSamplingPinTests.seed)
+		var plain: [Double] = []
+		var clamped: [Double] = []
+		for _ in 0..<DoubleSamplingPinTests.drawCount {
+			plain.append(Double.openUnitRandom(using: &first))
+			let u: Double = openUnitUniform(Double.self, using: &second)
+			clamped.append(Swift.min(Swift.max(u, Double.ulpOfOne), 1 - Double.ulpOfOne))
+		}
+		return [plain, clamped]
+	}
+
 	/// A row's 200 draws and 27 function values, as `DoubleSamplingPinTests.continuous` takes them.
-	static func probe<D: ContinuousDistribution>(_ distribution: D) -> (draws: [Double], functions: [Double]) where D.T == Double {
+	static func probe<D: ContinuousDistribution>(_ distribution: D) -> Row where D.T == Double {
 		var values: [Double] = []
 		for x in DoubleSamplingPinTests.points { values.append(distribution.pdf(x)) }
 		for x in DoubleSamplingPinTests.points { values.append(distribution.cdf(x)) }
 		for p in DoubleSamplingPinTests.probabilities { values.append(distribution.quantile(p)) }
-		return (DoubleSamplingPinTests.draws(distribution), values)
+		let draws = DoubleSamplingPinTests.draws(distribution)
+		// The stream whose quantiles are the draws themselves, if there is one: what the checker may take the exact quantile of.
+		let matching = uniformStreams().first { stream in
+			zip(stream, draws).allSatisfy { pair in distribution.quantile(pair.0).bitPattern == pair.1.bitPattern }
+		}
+		return Row(draws: draws, functions: values, uniforms: matching)
 	}
 
 	/// The rows of `DoubleSamplingPinTests` that go through the incomplete gamma or beta, built as that test builds them.
-	static func familyRows() throws -> [(String, (draws: [Double], functions: [Double]))] {
+	static func familyRows() throws -> [(String, Row)] {
 		[
 			("Erlang", Self.probe(try #require(DistributionErlang<Double>(stages: 3, scale: 2)))),
 			("Pearson5", Self.probe(try #require(DistributionPearson5<Double>(alpha: 3, beta: 2)))),
@@ -134,6 +162,26 @@ struct ReRecordDumpTests {
 			("T", Self.probe(DistributionT<Double>(degreesOfFreedom: 5))),
 			("StudentT", Self.probe(try #require(DistributionStudentT<Double>(degreesOfFreedom: 5.5))))
 		]
+	}
+
+	/// `DistributionStudentT`'s quantile at the two uniforms its pinned row draws from that the first version of the checker
+	/// reported furthest from exact, one beside the median and one in the tail, against mpmath at 50 digits (a Newton iteration on
+	/// the exact distribution function). The quantile is within one unit in the last place at both; the 10,741 units reported for
+	/// the first was the checker taking another row's uniform, one unit in the last place away, for this row's.
+	@Test("StudentT's quantile beside the median and in the tail is within a unit of the exact one")
+	func studentQuantileAtItsDrawnUniforms() throws {
+		let distribution = try #require(DistributionStudentT<Double>(degreesOfFreedom: 5.5))
+		// The uniform's bits and the nearest `Double` to the exact quantile (0.0001460214718588107400459 and
+		// -5.397013953962452999463).
+		let cases: [(UInt64, Double)] = [
+			(0x3fe0_0074_c467_056e, 0.00014602147185881074),
+			(0x3f51_ff30_8a61_dd00, -5.397013953962453)
+		]
+		for (bits, exact) in cases {
+			let got: Double = distribution.quantile(Double(bitPattern: bits))
+			let distance: Double = abs(got - exact) / exact.ulp
+			#expect(distance <= 1, "quantile(\(Double(bitPattern: bits))) = \(got), \(distance) units from \(exact)")
+		}
 	}
 
 	@Test("Double: the pinned rows' values written digest to what DoubleSamplingPinTests pins")
@@ -154,14 +202,16 @@ struct ReRecordDumpTests {
 		}
 		#expect(lines.count == 10 * 227, "\(lines.count) values")
 		try Self.write(lines, to: "pinned_rows.tsv")
-		// The uniforms a row draws from where it draws by `ContinuousDistribution`'s default, `quantile(openUnitRandom)`: the
-		// checker reads them to form each draw's exact value, and decides per row whether the row draws that way.
-		var generator = DeterministicRNG(seed: DoubleSamplingPinTests.seed)
+		// Each inverse-transform row's uniforms, which reproduce its draws through its own quantile bit for bit (found above):
+		// the checker forms each draw's exact value from them. A row that draws another way has none.
 		var uniforms: [String] = []
-		for index in 0..<DoubleSamplingPinTests.drawCount {
-			let uniform: Double = Double.openUnitRandom(using: &generator)
-			uniforms.append("\(index)\t\(Self.hex(uniform))")
+		var inverseTransformRows = 0
+		for (name, values) in rows {
+			guard let stream = values.uniforms else { continue }
+			inverseTransformRows += 1
+			for (index, uniform) in stream.enumerated() { uniforms.append("\(name)\t\(index)\t\(Self.hex(uniform))") }
 		}
+		#expect(inverseTransformRows >= 6, "\(inverseTransformRows) rows draw by inverse transform")
 		try Self.write(uniforms, to: "pinned_uniforms.tsv")
 	}
 }
