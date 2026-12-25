@@ -45,8 +45,9 @@ struct CalendarDomainSafetyTests {
 		("a day before noon, 4713-01-01 BCE", -211_845_067_200 - 86_400)
 	]
 
-	/// 2024-01-01T00:00:00Z.
-	static let january2024 = Date(timeIntervalSinceReferenceDate: 725_846_400)
+	/// 2024-01-01T00:00:00Z. (It was 725,846,400 until 2026-12-24, which is 2024-01-02; no
+	/// assertion here depended on the day.)
+	static let january2024 = Date(timeIntervalSinceReferenceDate: 725_760_000)
 
 	/// 2025-01-01T00:00:00Z.
 	static let january2025 = Date(timeIntervalSinceReferenceDate: 757_382_400)
@@ -182,74 +183,8 @@ struct CalendarDomainSafetyTests {
 		await #expect(processExitsWith: .success) { CalendarDomainSafetyTests.everyAccrual() }
 	}
 
-	/// Builds a ``Bond`` (`amortizing == false`) or an ``AmortizingBond`` whose `role` date is
-	/// entry `index` of ``unanswerable``. Run in a child, where the constructor must stop it.
-	static func buildBond(index: Int, maturity: Bool, amortizing: Bool) {
-		let date = Date(timeIntervalSinceReferenceDate: unanswerable[index].1)
-		let issue = maturity ? january2024 : date
-		let matures = maturity ? date : january2025
-		if amortizing {
-			_ = AmortizingBond<Double>(faceValue: 1_000, couponRate: 0.05, maturityDate: matures,
-									   paymentFrequency: .semiAnnual, issueDate: issue,
-									   amortizationSchedule: [])
-		} else {
-			_ = Bond<Double>(faceValue: 1_000, couponRate: 0.05, maturityDate: matures,
-							 paymentFrequency: .semiAnnual, issueDate: issue)
-		}
-	}
-
-	/// A bond cannot be built on a date the calendar cannot answer for: the constructor's
-	/// precondition stops it, as ``Period/custom(start:end:)``'s does. Unguarded, a maturity of
-	/// `+.infinity` left `cashFlowSchedule` running past a 30-second limit (measured on macOS and
-	/// Linux, Swift 6.4.3), and a NaN issue date priced the bond with no coupons.
-	///
-	/// One literal closure per date, because the closure cannot capture the index.
-	@Test("A bond on an unanswerable date is stopped by its constructor",
-		  .requiresUnsanitizedRuntime,
-		  arguments: [false, true])
-	func bondConstructorRefuses(amortizing: Bool) async {
-		#expect(Self.unanswerable.count == 7, "one exit test per entry below")
-		if amortizing {
-			await #expect(processExitsWith: .failure) { CalendarDomainSafetyTests.buildBond(index: 0, maturity: true, amortizing: true) }
-			await #expect(processExitsWith: .failure) { CalendarDomainSafetyTests.buildBond(index: 1, maturity: true, amortizing: true) }
-			await #expect(processExitsWith: .failure) { CalendarDomainSafetyTests.buildBond(index: 2, maturity: true, amortizing: true) }
-			await #expect(processExitsWith: .failure) { CalendarDomainSafetyTests.buildBond(index: 3, maturity: true, amortizing: true) }
-			await #expect(processExitsWith: .failure) { CalendarDomainSafetyTests.buildBond(index: 4, maturity: true, amortizing: true) }
-			await #expect(processExitsWith: .failure) { CalendarDomainSafetyTests.buildBond(index: 5, maturity: true, amortizing: true) }
-			await #expect(processExitsWith: .failure) { CalendarDomainSafetyTests.buildBond(index: 6, maturity: true, amortizing: true) }
-			await #expect(processExitsWith: .failure) { CalendarDomainSafetyTests.buildBond(index: 0, maturity: false, amortizing: true) }
-			await #expect(processExitsWith: .failure) { CalendarDomainSafetyTests.buildBond(index: 1, maturity: false, amortizing: true) }
-			await #expect(processExitsWith: .failure) { CalendarDomainSafetyTests.buildBond(index: 2, maturity: false, amortizing: true) }
-			await #expect(processExitsWith: .failure) { CalendarDomainSafetyTests.buildBond(index: 3, maturity: false, amortizing: true) }
-			await #expect(processExitsWith: .failure) { CalendarDomainSafetyTests.buildBond(index: 4, maturity: false, amortizing: true) }
-			await #expect(processExitsWith: .failure) { CalendarDomainSafetyTests.buildBond(index: 5, maturity: false, amortizing: true) }
-			await #expect(processExitsWith: .failure) { CalendarDomainSafetyTests.buildBond(index: 6, maturity: false, amortizing: true) }
-		} else {
-			await #expect(processExitsWith: .failure) { CalendarDomainSafetyTests.buildBond(index: 0, maturity: true, amortizing: false) }
-			await #expect(processExitsWith: .failure) { CalendarDomainSafetyTests.buildBond(index: 1, maturity: true, amortizing: false) }
-			await #expect(processExitsWith: .failure) { CalendarDomainSafetyTests.buildBond(index: 2, maturity: true, amortizing: false) }
-			await #expect(processExitsWith: .failure) { CalendarDomainSafetyTests.buildBond(index: 3, maturity: true, amortizing: false) }
-			await #expect(processExitsWith: .failure) { CalendarDomainSafetyTests.buildBond(index: 4, maturity: true, amortizing: false) }
-			await #expect(processExitsWith: .failure) { CalendarDomainSafetyTests.buildBond(index: 5, maturity: true, amortizing: false) }
-			await #expect(processExitsWith: .failure) { CalendarDomainSafetyTests.buildBond(index: 6, maturity: true, amortizing: false) }
-			await #expect(processExitsWith: .failure) { CalendarDomainSafetyTests.buildBond(index: 0, maturity: false, amortizing: false) }
-			await #expect(processExitsWith: .failure) { CalendarDomainSafetyTests.buildBond(index: 1, maturity: false, amortizing: false) }
-			await #expect(processExitsWith: .failure) { CalendarDomainSafetyTests.buildBond(index: 2, maturity: false, amortizing: false) }
-			await #expect(processExitsWith: .failure) { CalendarDomainSafetyTests.buildBond(index: 3, maturity: false, amortizing: false) }
-			await #expect(processExitsWith: .failure) { CalendarDomainSafetyTests.buildBond(index: 4, maturity: false, amortizing: false) }
-			await #expect(processExitsWith: .failure) { CalendarDomainSafetyTests.buildBond(index: 5, maturity: false, amortizing: false) }
-			await #expect(processExitsWith: .failure) { CalendarDomainSafetyTests.buildBond(index: 6, maturity: false, amortizing: false) }
-		}
-	}
-
-	/// The control for the exit tests above: the distant dates still build a bond.
-	@Test("A bond on the distant dates still builds", .requiresUnsanitizedRuntime)
-	func bondOnDistantDatesBuilds() async {
-		await #expect(processExitsWith: .success) {
-			_ = Bond<Double>(faceValue: 1_000, couponRate: 0.05, maturityDate: .distantFuture,
-							 paymentFrequency: .semiAnnual, issueDate: .distantPast)
-		}
-	}
+	// `Bond` and `AmortizingBond` throw for such a date since 2026-12-24 (they stopped it by
+	// precondition before); their tests are in `BondValuationDateTests`.
 	#endif
 
 	// MARK: - What each entry point answers instead

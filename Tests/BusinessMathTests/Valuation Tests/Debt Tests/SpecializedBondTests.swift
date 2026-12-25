@@ -127,7 +127,7 @@ struct AmortizingBondTests {
         let maturity = try #require(calendar.date(byAdding: .year, value: 3, to: today))
 
         // 3-year bond with annual payments, 5% coupon, amortizing 1/3 each year
-        let bond = AmortizingBond(
+        let bond = try AmortizingBond(
             faceValue: 1000.0,
             couponRate: 0.05,
             maturityDate: maturity,
@@ -162,7 +162,7 @@ struct AmortizingBondTests {
         let today = Date()
         let maturity = try #require(calendar.date(byAdding: .year, value: 3, to: today))
 
-        let bond = AmortizingBond(
+        let bond = try AmortizingBond(
             faceValue: 1000.0,
             couponRate: 0.05,
             maturityDate: maturity,
@@ -186,7 +186,7 @@ struct AmortizingBondTests {
         let today = Date()
         let maturity = try #require(calendar.date(byAdding: .year, value: 3, to: today))
 
-        let bond = AmortizingBond(
+        let bond = try AmortizingBond(
             faceValue: 1000.0,
             couponRate: 0.06,
             maturityDate: maturity,
@@ -222,7 +222,7 @@ struct AmortizingBondTests {
             amortSchedule.append(AmortizationPayment(date: date, principalAmount: 100.0))
         }
 
-        let bond = AmortizingBond(
+        let bond = try AmortizingBond(
             faceValue: 1000.0,
             couponRate: 0.05,
             maturityDate: maturity,
@@ -245,7 +245,7 @@ struct AmortizingBondTests {
         let maturity = try #require(calendar.date(byAdding: .year, value: 2, to: today))
 
         // 2-year bond with semiannual coupons, annual principal payments
-        let bond = AmortizingBond(
+        let bond = try AmortizingBond(
             faceValue: 1000.0,
             couponRate: 0.06,
             maturityDate: maturity,

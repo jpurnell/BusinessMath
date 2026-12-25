@@ -294,17 +294,19 @@ enum SolverCases {
 				guard let date = SolverDates.calendar.date(byAdding: .year, value: year, to: issue) else { return nil }
 				schedule.append(AmortizationPayment(date: date, principalAmount: installment))
 			}
-			let bond = AmortizingBond<T>(
+			// The dates are built by the calendar from a fixed issue date, so construction cannot
+			// throw; if it did, the case has no line, as for the calendar failures above.
+			guard let bond = try? AmortizingBond<T>(
 				faceValue: face, couponRate: values[1], maturityDate: maturity, paymentFrequency: frequency,
-				issueDate: issue, amortizationSchedule: schedule)
+				issueDate: issue, amortizationSchedule: schedule) else { return nil }
 			price = bond.price(yield: yield, asOf: issue)
 			flows = bond.cashFlowSchedule(asOf: issue)
 			dayCount = bond.dayCount
 			recovered = Result { try bond.yieldToMaturity(price: price, asOf: issue) }
 		} else {
-			let bond = Bond<T>(
+			guard let bond = try? Bond<T>(
 				faceValue: face, couponRate: values[1], maturityDate: maturity, paymentFrequency: frequency,
-				issueDate: issue)
+				issueDate: issue) else { return nil }
 			price = bond.price(yield: yield, asOf: issue)
 			flows = bond.cashFlowSchedule(asOf: issue)
 			dayCount = bond.dayCount

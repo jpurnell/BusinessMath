@@ -73,7 +73,7 @@ struct BondValuationIntegrationTests {
         )
 
         // Step 6: Price the bond
-        let bond = Bond(
+        let bond = try Bond(
             faceValue: 1000.0,
             couponRate: 0.05,  // 5% coupon
             maturityDate: maturity,
@@ -99,7 +99,7 @@ struct BondValuationIntegrationTests {
         let today = try Self.referenceDate()
         let maturity = try #require(calendar.date(byAdding: .year, value: 10, to: today))
 
-        let bond = Bond(
+        let bond = try Bond(
             faceValue: 1000.0,
             couponRate: 0.06,
             maturityDate: maturity,
@@ -169,7 +169,7 @@ struct BondValuationIntegrationTests {
         let maturity = try #require(calendar.date(byAdding: .year, value: 10, to: today))
 
         // Create underlying bond
-        let bond = Bond(
+        let bond = try Bond(
             faceValue: 1000.0,
             couponRate: 0.07,  // 7% coupon (high coupon → more likely to be called)
             maturityDate: maturity,
@@ -247,7 +247,7 @@ struct BondValuationIntegrationTests {
         let today = try Self.referenceDate()
         let maturity = try #require(calendar.date(byAdding: .year, value: 10, to: today))
 
-        let bond = Bond(
+        let bond = try Bond(
             faceValue: 1000.0,
             couponRate: 0.06,
             maturityDate: maturity,
@@ -385,7 +385,7 @@ struct BondValuationIntegrationTests {
         let today = try Self.referenceDate()
         let maturity = try #require(calendar.date(byAdding: .year, value: 10, to: today))
 
-        let bond = Bond(
+        let bond = try Bond(
             faceValue: 1000.0,
             couponRate: 0.06,
             maturityDate: maturity,
@@ -532,7 +532,7 @@ struct BondValuationIntegrationTests {
         #expect(abs(impliedRecovery - recoveryRate) < 0.01)  // Within 1%
 
         // Step 4: Price bond with this spread
-        let bond = Bond(
+        let bond = try Bond(
             faceValue: 1000.0,
             couponRate: 0.05,
             maturityDate: maturity,

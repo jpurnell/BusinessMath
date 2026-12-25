@@ -28,7 +28,7 @@ struct CallableBondTests {
         let maturity = try #require(calendar.date(byAdding: .year, value: 10, to: today))
 
         // Create underlying bond
-        let bond = Bond(
+        let bond = try Bond(
             faceValue: 1000.0,
             couponRate: 0.06,
             maturityDate: maturity,
@@ -65,7 +65,7 @@ struct CallableBondTests {
         let today = try Self.referenceDate()
         let maturity = try #require(calendar.date(byAdding: .year, value: 10, to: today))
 
-        let bond = Bond(
+        let bond = try Bond(
             faceValue: 1000.0,
             couponRate: 0.06,
             maturityDate: maturity,
@@ -98,7 +98,7 @@ struct CallableBondTests {
         let today = try Self.referenceDate()
         let maturity = try #require(calendar.date(byAdding: .year, value: 10, to: today))
 
-        let bond = Bond(
+        let bond = try Bond(
             faceValue: 1000.0,
             couponRate: 0.06,
             maturityDate: maturity,
@@ -138,7 +138,7 @@ struct CallableBondTests {
         let today = try Self.referenceDate()
         let maturity = try #require(calendar.date(byAdding: .year, value: 10, to: today))
 
-        let bond = Bond(
+        let bond = try Bond(
             faceValue: 1000.0,
             couponRate: 0.06,
             maturityDate: maturity,
@@ -178,7 +178,7 @@ struct CallableBondTests {
         let today = try Self.referenceDate()
         let maturity = try #require(calendar.date(byAdding: .year, value: 10, to: today))
 
-        let bond = Bond(
+        let bond = try Bond(
             faceValue: 1000.0,
             couponRate: 0.06,
             maturityDate: maturity,
@@ -220,7 +220,7 @@ struct CallableBondTests {
         let today = try Self.referenceDate()
         let maturity = try #require(calendar.date(byAdding: .year, value: 10, to: today))
 
-        let bond = Bond(
+        let bond = try Bond(
             faceValue: 1000.0,
             couponRate: 0.06,
             maturityDate: maturity,
@@ -262,7 +262,7 @@ struct CallableBondTests {
         let today = try Self.referenceDate()
         let maturity = try #require(calendar.date(byAdding: .year, value: 10, to: today))
 
-        let bond = Bond(
+        let bond = try Bond(
             faceValue: 1000.0,
             couponRate: 0.06,
             maturityDate: maturity,
@@ -303,7 +303,7 @@ struct CallableBondTests {
         let today = try Self.referenceDate()
         let maturity = try #require(calendar.date(byAdding: .year, value: 10, to: today))
 
-        let bond = Bond(
+        let bond = try Bond(
             faceValue: Float(1000.0),
             couponRate: Float(0.06),
             maturityDate: maturity,
@@ -335,7 +335,7 @@ struct CallableBondTests {
         let today = try Self.referenceDate()
         let maturity = try #require(calendar.date(byAdding: .year, value: 10, to: today))
 
-        let bond = Bond(
+        let bond = try Bond(
             faceValue: 1000.0,
             couponRate: 0.06,
             maturityDate: maturity,

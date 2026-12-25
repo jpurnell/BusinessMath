@@ -79,7 +79,7 @@ public struct CallProvision<T: Real> where T: Sendable {
 /// let marketPrice = TimeSeries(periods: Period.documentationQuarters, values: [45, 47, 49, 51])
 /// let maturity = Calendar.current.date(from: DateComponents(year: 2034, month: 1, day: 1)) ?? Date()
 /// let today = Calendar.current.date(from: DateComponents(year: 2024, month: 1, day: 1)) ?? Date()
-/// let bond = Bond(
+/// let bond = try Bond(
 ///     faceValue: 1000.0,
 ///     couponRate: 0.06,
 ///     maturityDate: maturity,
@@ -165,6 +165,13 @@ public struct CallableBond<T: Real> where T: Sendable {
     /// - If bond value ≤ call price: Bond continues (not called)
     ///
     /// Result: Bond value = min(continuation value, call price) at call dates
+    ///
+    /// NaN when `asOf` or a call date is one the Gregorian calendar cannot answer for (NaN,
+    /// infinite, or outside noon, 1 January 4713 BCE to 7 February 506713). Measured on the
+    /// unguarded code (macOS with Swift 6.4.2, Linux with 6.4.3): a valuation date of NaN, an infinity or
+    /// `±greatestFiniteMagnitude` trapped in `Int(_:)` of the interval to maturity, and a call date
+    /// of that kind matched no step of the tree, so the call was ignored and the bond priced as if
+    /// it had none.
     public func price(
         riskFreeRate: T,
         spread: T,
@@ -172,6 +179,7 @@ public struct CallableBond<T: Real> where T: Sendable {
         asOf: Date = Date(),
         steps: Int = 50
     ) -> T {
+        guard isCalendarFaithful(asOf), unanswerableCallDate == nil else { return T.nan }
         // Calculate time to maturity
         let timeInterval = bond.maturityDate.timeIntervalSince(asOf)
 
@@ -323,7 +331,9 @@ public struct CallableBond<T: Real> where T: Sendable {
     ///   - volatility: Interest rate volatility
     ///   - asOf: Valuation date
     /// - Returns: Option-adjusted spread (as decimal)
-    /// - Throws: `OptimizationError.failedToConverge` if OAS cannot be found
+    /// - Throws: `BusinessMathError.invalidInput` when `asOf` ("... supplied as the valuation
+    ///   date") or a call date ("... supplied as the call date") is one the Gregorian calendar
+    ///   cannot answer for; `OptimizationError.failedToConverge` if OAS cannot be found
     ///
     /// ## Interpretation
     ///
@@ -339,7 +349,7 @@ public struct CallableBond<T: Real> where T: Sendable {
     /// let maturity = Calendar.current.date(from: DateComponents(year: 2034, month: 1, day: 1)) ?? Date()
     /// let year3 = Calendar.current.date(from: DateComponents(year: 2027, month: 1, day: 1)) ?? Date()
     ///
-    /// let bond = Bond(
+    /// let bond = try Bond(
     ///     faceValue: 1000.0,
     ///     couponRate: 0.06,
     ///     maturityDate: maturity,
@@ -365,6 +375,8 @@ public struct CallableBond<T: Real> where T: Sendable {
         volatility: T,
         asOf: Date = Date()
     ) throws -> T {
+        guard isCalendarFaithful(asOf) else { throw calendarDomainError("valuation date", asOf) }
+        if let callDate = unanswerableCallDate { throw calendarDomainError("call date", callDate) }
         // Initial guess: use bond's YTM minus risk-free rate
         var oas = try bond.yieldToMaturity(price: marketPrice, asOf: asOf) - riskFreeRate
 
@@ -457,7 +469,7 @@ public struct CallableBond<T: Real> where T: Sendable {
     /// let maturity = Calendar.current.date(from: DateComponents(year: 2034, month: 1, day: 1)) ?? Date()
     /// let year3 = Calendar.current.date(from: DateComponents(year: 2027, month: 1, day: 1)) ?? Date()
     ///
-    /// let bond = Bond(
+    /// let bond = try Bond(
     ///     faceValue: 1000.0,
     ///     couponRate: 0.06,
     ///     maturityDate: maturity,
@@ -513,6 +525,11 @@ public struct CallableBond<T: Real> where T: Sendable {
     }
 
     // MARK: - Helper Methods
+
+    /// The first call date the Gregorian calendar cannot answer for, if any.
+    private var unanswerableCallDate: Date? {
+        callSchedule.first { !isCalendarFaithful($0.date) }?.date
+    }
 
     /// Find cash flow at a specific time step
     private func cashFlowAtStep(
