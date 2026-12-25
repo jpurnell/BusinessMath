@@ -171,6 +171,28 @@ struct NonCentralWalkFixtureTests {
 	}
 	#endif
 
+	#if canImport(BusinessMathDecimal)
+	/// The continued fraction the decimal integrand takes the normal tail from, against the type's own `erfc` (computed in 100
+	/// digits) times its own `exp`, from where the fraction starts to an argument of 36: within two units in the last place. A
+	/// fraction cut too short is the failure this guards: at eight terms over the estimate it was 1e-29 off at 25.
+	@Test("RealDecimal128: erfc's continued fraction is within two units in the last place of erfc from 3 to 36")
+	@available(anyAppleOS 26.0, *)
+	func erfcContinuedFractionAgreesWithErfc() throws {
+		for text in ["3", "3.25", "4.5", "6", "9.25", "13", "20", "25", "30", "36"] {
+			let x: RealDecimal128 = try #require(RealDecimal128(text))
+			let scaled: RealDecimal128 = try #require(erfcScaledByContinuedFraction(x))
+			let square: RealDecimal128 = x * x
+			let got: RealDecimal128 = scaled * RealDecimal128.exp(-square)
+			let expected: RealDecimal128 = RealDecimal128.erfc(x)
+			let gap: RealDecimal128 = got - expected
+			let units: RealDecimal128 = abs(gap) / expected.ulp
+			#expect(units <= 2, "x = \(text): \(got) against \(expected), \(units) units")
+		}
+		let below: RealDecimal128? = erfcScaledByContinuedFraction(try #require(RealDecimal128("2.5")))
+		#expect(below == nil)
+	}
+	#endif
+
 	/// The integral's cost at ordinary arguments: the nodes of a call, which were 258 on average over this grid, and 733 at one
 	/// degree of freedom, before the integrand was taken relative to the grid's origin and its left side summed in closed form.
 	@Test("The left-tail integral takes at most 150 nodes at ordinary arguments, at any degrees of freedom from 1 to 1,000")

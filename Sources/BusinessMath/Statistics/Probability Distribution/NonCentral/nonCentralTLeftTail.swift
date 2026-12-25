@@ -317,6 +317,29 @@ private struct LeftTailIntegrand<T: Real> {
 	}
 }
 
+/// `erfc(x) e^(x²)` for `x >= 3` by its continued fraction; `nil` below 3 or where more than 4,000 terms would be needed.
+///
+/// `erfc(x) e^(x²) = 1 / (sqrt(π) (x + (1/2) / (x + 1 / (x + (3/2) / (x + 2 / (x + …))))))`, evaluated from its tail, where every step
+/// divides by a number above `x` and so damps the rounding of the step before. Truncated after `n` terms the fraction is off by
+/// about `n! / (2 x²)^n` while that still falls and by about `e^(-2 x sqrt(2 n))` after: the terms taken are twice the `n` that
+/// brings the second under `ε / 16`, and forty more, which puts the first under it from `x` = 3 up (238 terms at `x` = 3 in
+/// `RealDecimal128`, 60 at 9, 44 at 25). With eight more instead of forty the result was 1e-29 off at `x` = 25 (measured
+/// 2026-12-24 on `nonCentralTLeftTail.json`).
+func erfcScaledByContinuedFraction<T: Real>(_ x: T) -> T? {
+	let two: T = 2
+	guard x >= T(3), x.isFinite else { return nil }
+	let digits: T = T.log(T(16) / T.ulpOfOne) + T(4)
+	let reach: T = digits / (two * x)
+	guard let needed = wholeNumberFloor(reach * reach / two) else { return nil }
+	let terms = 2 * (needed + 1) + 40
+	guard terms <= 4000 else { return nil }
+	var fraction: T = x
+	for k in stride(from: terms, through: 1, by: -1) {
+		fraction = x + T(k) / (two * fraction)
+	}
+	return 1 / (T.sqrt(T.pi) * fraction)
+}
+
 /// The left-tail integrand at ordinary arguments, relative to its value's gamma term at the grid's origin, and the trapezoid rule
 /// over it: for every case in which each node that matters, and the normal tail at it, is a number of the type with all its digits.
 ///
@@ -379,37 +402,23 @@ private struct LeftTailOrdinaryIntegrand<T: Real> {
 		return Node(gamma: gamma, value: value, bound: value >= floor ? nil : floor)
 	}
 
-	/// `Φ(-z)` for `z >= 3 sqrt(2)` by the continued fraction of `erfc`, in a type whose own `erfc` is not the platform's; `nil` for
-	/// `Double` and below that argument.
-	///
-	/// `erfc(x) = e^(-x²) / sqrt(π) · 1 / (x + (1/2) / (x + 1 / (x + (3/2) / (x + 2 / (x + …)))))`, evaluated from its tail, where
-	/// every step divides by a number above `x` and so damps the rounding of the step before. Truncated after `n` terms the
-	/// fraction is off by about `e^(-2 x sqrt(2 n))`; twice the `n` that brings that under `ε / 16`, and eight more, are taken (200
-	/// terms at `x` = 3 in `RealDecimal128`, 30 at `x` = 9). `e^(-x²)` is one `exp`, of `-z² / 2` from the two words of `z`.
+	/// `Φ(-z)` for `z >= 3 sqrt(2)` by the continued fraction of `erfc` (``erfcScaledByContinuedFraction(_:)``), in a type whose own
+	/// `erfc` is not the platform's; `nil` for `Double` and below that argument. `e^(-x²)` is one `exp`, of `-z² / 2` from the two
+	/// words of `z`.
 	///
 	/// `RealDecimal128`'s `erfc` is computed in 100 digits by its own continued fraction in whole-number arithmetic, about a
 	/// millisecond a call at these arguments: with it a call of the non-central t's deep left tail took 106 ms (release, measured
-	/// 2026-12-24), every microsecond of it there. `Double`'s is the platform's and costs less than this fraction.
+	/// 2026-12-24), nearly all of it there. `Double`'s is the platform's and costs less than this fraction.
 	func farNormalTail(minus z: DoubleWord<T>) -> T? {
 		guard T.self != Double.self else { return nil }
 		let one: T = 1
 		let two: T = 2
 		let x: T = arithmetic.divide(z, constants.rootTwo).high
-		guard x >= T(3), x.isFinite else { return nil }
-		let digits: T = T.log(T(16) / T.ulpOfOne) + T(4)
-		let reach: T = digits / (two * x)
-		guard let needed = wholeNumberFloor(reach * reach / two) else { return nil }
-		let terms = 2 * (needed + 1) + 8
-		guard terms <= 4000 else { return nil }
-		var fraction: T = x
-		for k in stride(from: terms, through: 1, by: -1) {
-			fraction = x + T(k) / (two * fraction)
-		}
+		guard let scaled = erfcScaledByContinuedFraction(x) else { return nil }
 		let halfSquare = arithmetic.multiply(arithmetic.multiply(z, z), one / two)
 		let leading: T = T.exp(-halfSquare.high)
 		let decay: T = leading - leading * halfSquare.low
-		let scale: T = two * T.sqrt(T.pi)
-		return decay / (scale * fraction)
+		return decay * scaled / two
 	}
 
 	/// The summand over every node below `x` of a run with the ratio `e^(-stride)`, in closed form; `nil` where `x` is not yet
