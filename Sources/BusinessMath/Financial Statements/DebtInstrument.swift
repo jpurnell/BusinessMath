@@ -295,7 +295,7 @@ public struct DebtInstrument {
             let nextDate: Date?
             switch paymentFrequency {
             case .monthly:
-                let components = calendar.dateComponents([.year, .month], from: currentDate)
+                let components = calendar.astronomicalComponents([.year, .month], from: currentDate)
                 if let year = components.year, let month = components.month {
                     period = Period.month(year: year, month: month)
                 } else {
@@ -303,7 +303,7 @@ public struct DebtInstrument {
                 }
                 nextDate = calendar.date(byAdding: .month, value: 1, to: currentDate)
             case .quarterly:
-                let components = calendar.dateComponents([.year, .month], from: currentDate)
+                let components = calendar.astronomicalComponents([.year, .month], from: currentDate)
                 if let year = components.year, let month = components.month {
                     let quarter = ((month - 1) / 3) + 1
                     period = Period.quarter(year: year, quarter: quarter)
@@ -313,7 +313,7 @@ public struct DebtInstrument {
                 nextDate = calendar.date(byAdding: .month, value: 3, to: currentDate)
             case .semiAnnual:
                 // Use monthly periods for semi-annual, treated as 6-month intervals
-                let components = calendar.dateComponents([.year, .month], from: currentDate)
+                let components = calendar.astronomicalComponents([.year, .month], from: currentDate)
                 if let year = components.year, let month = components.month {
                     period = Period.month(year: year, month: month)
                 } else {
@@ -321,7 +321,7 @@ public struct DebtInstrument {
                 }
                 nextDate = calendar.date(byAdding: .month, value: 6, to: currentDate)
             case .annual:
-                let components = calendar.dateComponents([.year], from: currentDate)
+                let components = calendar.astronomicalComponents([.year], from: currentDate)
                 if let year = components.year {
                     period = Period.year(year)
                 } else {

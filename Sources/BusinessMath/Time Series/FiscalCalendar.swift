@@ -202,7 +202,7 @@ public struct FiscalCalendar: Codable, Equatable, Sendable {
 	/// ```
 	public func fiscalYear(for date: Date) -> Int {
 		let calendar = gregorianUTC
-		let components = calendar.dateComponents([.year, .month, .day], from: calendarSafe(date))
+		let components = calendar.astronomicalComponents([.year, .month, .day], from: calendarSafe(date))
 		let calendarYear = components.year ?? 0
 		let month = components.month ?? 0
 		let day = components.day ?? 0

@@ -512,8 +512,8 @@ public enum DayCountConvention: String, Codable, Hashable, CaseIterable, Sendabl
 		}
 
 		let calendar = gregorianUTC
-		guard let startYear = calendar.dateComponents([.year], from: start).year,
-			  let endYear = calendar.dateComponents([.year], from: end).year else {
+		guard let startYear = calendar.astronomicalComponents([.year], from: start).year,
+			  let endYear = calendar.astronomicalComponents([.year], from: end).year else {
 			return T.zero
 		}
 
@@ -557,8 +557,8 @@ public enum DayCountConvention: String, Codable, Hashable, CaseIterable, Sendabl
 		}
 
 		let calendar = gregorianUTC
-		let startParts = calendar.dateComponents([.year, .month, .day], from: start)
-		let endParts = calendar.dateComponents([.year, .month, .day], from: end)
+		let startParts = calendar.astronomicalComponents([.year, .month, .day], from: start)
+		let endParts = calendar.astronomicalComponents([.year, .month, .day], from: end)
 		guard let startYear = startParts.year, let endYear = endParts.year,
 			  let startMonth = startParts.month, let endMonth = endParts.month,
 			  let startDay = startParts.day, let endDay = endParts.day else {
@@ -672,12 +672,21 @@ public enum DayCountConvention: String, Codable, Hashable, CaseIterable, Sendabl
 		return calendar.dateComponents([.day], from: from, to: to).day ?? 0
 	}
 
-	/// 366 in a leap year, 365 otherwise.
+	/// The number of days in a calendar year.
 	///
-	/// The Gregorian rule, derived rather than looked up: every fourth year, except
+	/// From 1583, the Gregorian rule, derived rather than looked up: every fourth year, except
 	/// centuries, except every fourth century. 2000 is a leap year and 2100 is not.
+	///
+	/// The year is astronomical (1 BCE is 0) and the length is the calendar's own. Foundation's
+	/// Gregorian calendar is Julian before 15 October 1582, so a year before 1582 is a leap year when
+	/// it is divisible by four (1500 has 366 days, as does 1 BCE), and 1582 itself has 355: ten days
+	/// were dropped. Until 2026-12-24 this used the Gregorian rule for every year, so the whole of 1500
+	/// measured 1.0027 years and the whole of 1582 0.9726. Computed rather than asked of the calendar,
+	/// because the calendar clamps the 1 January after 506713.
 	private static func daysInYear(of year: Int) -> Int {
 		let divisibleByFour = year % 4 == 0
+		guard year >= 1582 else { return divisibleByFour ? 366 : 365 }
+		guard year != 1582 else { return 355 }
 		let divisibleByHundred = year % 100 == 0
 		let divisibleByFourHundred = year % 400 == 0
 		let isLeap = divisibleByFour && (!divisibleByHundred || divisibleByFourHundred)
@@ -703,8 +712,8 @@ public enum DayCountConvention: String, Codable, Hashable, CaseIterable, Sendabl
 
 	private static func thirty360Days(from start: Date, to end: Date, style: ThirtyStyle) -> Int {
 		let calendar = gregorianUTC
-		let from = calendar.dateComponents([.year, .month, .day], from: start)
-		let to = calendar.dateComponents([.year, .month, .day], from: end)
+		let from = calendar.astronomicalComponents([.year, .month, .day], from: start)
+		let to = calendar.astronomicalComponents([.year, .month, .day], from: end)
 
 		guard let startYear = from.year, let startMonth = from.month, let startDay = from.day,
 			  let endYear = to.year, let endMonth = to.month, let endDay = to.day else {

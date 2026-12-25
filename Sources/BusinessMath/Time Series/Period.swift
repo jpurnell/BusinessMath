@@ -117,6 +117,39 @@ internal func calendarDomainError(_ role: String, _ date: Date) -> BusinessMathE
 		expectedRange: "a finite date from noon, 1 January 4713 BCE to 7 February 506713")
 }
 
+// MARK: - Astronomical years
+
+/// A year counted astronomically (ISO 8601): 1 BCE is 0, 2 BCE is -1.
+///
+/// Foundation's Gregorian calendar counts `.year` within its era, so 1 BCE and 1 CE are both 1 and the
+/// years before the common era *decrease* through time. `Calendar.date(from:)` reads a year given with
+/// no era astronomically (`DateComponents(year: 0)` is 1 BCE), which is how every `Period` constructor
+/// builds its dates. Every year read back from a date goes through this, so it round-trips.
+internal func astronomicalYearNumber(era: Int?, year: Int) -> Int {
+	era == 0 ? 1 - year : year
+}
+
+extension Calendar {
+	/// The astronomical year of `date` (1 BCE is 0, 2 BCE is -1).
+	func astronomicalYear(of date: Date) -> Int {
+		let parts = dateComponents([.era, .year], from: date)
+		return astronomicalYearNumber(era: parts.era, year: parts.year ?? 0)
+	}
+
+	/// `dateComponents(_:from:)` with the year astronomical and no era, so the components rebuild the
+	/// same date through `date(from:)`.
+	func astronomicalComponents(_ components: Set<Calendar.Component>, from date: Date) -> DateComponents {
+		var wanted = components
+		wanted.insert(.era)
+		var parts = dateComponents(wanted, from: date)
+		if let year = parts.year {
+			parts.year = astronomicalYearNumber(era: parts.era, year: year)
+		}
+		parts.era = nil
+		return parts
+	}
+}
+
 /// A type-safe representation of a time period in financial models.
 ///
 /// `Period` represents a specific span of time (day, month, quarter, or year)
@@ -657,7 +690,7 @@ public struct Period: Hashable, Comparable, Codable, Sendable {
 	/// For custom formatting, use ``formatted(using:)``.
 	public var label: String {
 		let calendar = cachedCalendar
-		let components = calendar.dateComponents([.year, .month, .day, .hour, .minute, .second, .nanosecond], from: startDate)
+		let components = calendar.astronomicalComponents([.year, .month, .day, .hour, .minute, .second, .nanosecond], from: startDate)
 
 		switch type {
 		case .millisecond:
@@ -718,7 +751,7 @@ public struct Period: Hashable, Comparable, Codable, Sendable {
 			return "\(yearStr)-\(halfStr)"
 
 		case .annual:
-			return String(components.year ?? 0)
+			return Period.yearString(components.year ?? 0)
 
 		case .custom:
 			// ISO 8601 interval notation, so the label is unambiguous about being a range.
@@ -726,7 +759,9 @@ public struct Period: Hashable, Comparable, Codable, Sendable {
 		}
 	}
 
-	/// A year with at least four digits, zero-padded on the left and never truncated.
+	/// A year with at least four digits, zero-padded on the left and never truncated, and a minus
+	/// sign before the common era: the astronomical year of ISO 8601, so `"0000"` is 1 BCE and
+	/// `"-0001"` is 2 BCE, the year `Period.year(-1)` builds.
 	///
 	/// The labels used to pad with `paddingLeft(toLength:)`, which keeps only the last four
 	/// characters of a longer string (June 12345 was labelled `"2345-06"`, 506713-02-07
@@ -734,14 +769,15 @@ public struct Period: Hashable, Comparable, Codable, Sendable {
 	/// `padding(toLength:withPad:startingAt:)`, which pads on the right (`distantPast`, 0001-01-01,
 	/// was `"1000-01-01"`). Each was a real-looking label for another year.
 	static func yearString(_ year: Int) -> String {
-		let digits = String(year)
-		guard digits.count < 4 else { return digits }
-		return String(repeating: "0", count: 4 - digits.count) + digits
+		let sign = year < 0 ? "-" : ""
+		let digits = String(year.magnitude)
+		guard digits.count < 4 else { return sign + digits }
+		return sign + String(repeating: "0", count: 4 - digits.count) + digits
 	}
 
 	/// Renders a date as `YYYY-MM-DD` using the cached calendar.
 	private static func isoDayString(for date: Date) -> String {
-		let components = cachedCalendar.dateComponents([.year, .month, .day], from: date)
+		let components = cachedCalendar.astronomicalComponents([.year, .month, .day], from: date)
 		let yearStr = Period.yearString(components.year ?? 0)
 		let monthStr = String(components.month ?? 0).paddingLeft(toLength: 2, withPad: "0")
 		let dayStr = String(components.day ?? 0).paddingLeft(toLength: 2, withPad: "0")
@@ -816,7 +852,7 @@ public struct Period: Hashable, Comparable, Codable, Sendable {
 
 		case .quarterly:
 			let calendar = cachedCalendar
-			let startComponents = calendar.dateComponents([.year, .month], from: startDate)
+			let startComponents = calendar.astronomicalComponents([.year, .month], from: startDate)
 
 			return (0..<3).map { offset in
 				Period.month(year: startComponents.year ?? 0,
@@ -825,7 +861,7 @@ public struct Period: Hashable, Comparable, Codable, Sendable {
 
 		case .semiannual:
 			let calendar = cachedCalendar
-			let startComponents = calendar.dateComponents([.year, .month], from: startDate)
+			let startComponents = calendar.astronomicalComponents([.year, .month], from: startDate)
 
 			return (0..<6).map { offset in
 				Period.month(year: startComponents.year ?? 0,
@@ -834,7 +870,7 @@ public struct Period: Hashable, Comparable, Codable, Sendable {
 
 		case .annual:
 			let calendar = cachedCalendar
-			let year = calendar.component(.year, from: startDate)
+			let year = calendar.astronomicalYear(of: startDate)
 
 			return (1...12).map { month in
 				Period.month(year: year, month: month)
@@ -870,7 +906,7 @@ public struct Period: Hashable, Comparable, Codable, Sendable {
 
 		case .semiannual:
 			let calendar = cachedCalendar
-			let components = calendar.dateComponents([.year, .month], from: startDate)
+			let components = calendar.astronomicalComponents([.year, .month], from: startDate)
 			let year = components.year ?? 0
 			let firstQuarter = ((components.month ?? 1) - 1) / 3 + 1
 
@@ -880,7 +916,7 @@ public struct Period: Hashable, Comparable, Codable, Sendable {
 
 		case .annual:
 			let calendar = cachedCalendar
-			let year = calendar.component(.year, from: startDate)
+			let year = calendar.astronomicalYear(of: startDate)
 
 			return (1...4).map { quarter in
 				Period.quarter(year: year, quarter: quarter)
@@ -910,7 +946,7 @@ public struct Period: Hashable, Comparable, Codable, Sendable {
 
 		case .annual:
 			let calendar = cachedCalendar
-			let year = calendar.component(.year, from: startDate)
+			let year = calendar.astronomicalYear(of: startDate)
 
 			return (1...2).map { half in
 				Period.semiannual(year: year, half: half)
@@ -993,7 +1029,7 @@ public struct Period: Hashable, Comparable, Codable, Sendable {
 			var hours: [Period] = []
 
 			while currentDate < end {
-				let components = calendar.dateComponents([.year, .month, .day, .hour], from: currentDate)
+				let components = calendar.astronomicalComponents([.year, .month, .day, .hour], from: currentDate)
 				hours.append(Period.hour(
 					year: components.year ?? 0,
 					month: components.month ?? 1,
@@ -1038,7 +1074,7 @@ public struct Period: Hashable, Comparable, Codable, Sendable {
 			var minutes: [Period] = []
 
 			while currentDate < end {
-				let components = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: currentDate)
+				let components = calendar.astronomicalComponents([.year, .month, .day, .hour, .minute], from: currentDate)
 				minutes.append(Period.minute(
 					year: components.year ?? 0,
 					month: components.month ?? 1,
@@ -1084,7 +1120,7 @@ public struct Period: Hashable, Comparable, Codable, Sendable {
 			var seconds: [Period] = []
 
 			while currentDate < end {
-				let components = calendar.dateComponents([.year, .month, .day, .hour, .minute, .second], from: currentDate)
+				let components = calendar.astronomicalComponents([.year, .month, .day, .hour, .minute, .second], from: currentDate)
 				seconds.append(Period.second(
 					year: components.year ?? 0,
 					month: components.month ?? 1,
@@ -1129,7 +1165,7 @@ public struct Period: Hashable, Comparable, Codable, Sendable {
 			var milliseconds: [Period] = []
 
 			while currentDate < end {
-				let components = calendar.dateComponents([.year, .month, .day, .hour, .minute, .second, .nanosecond], from: currentDate)
+				let components = calendar.astronomicalComponents([.year, .month, .day, .hour, .minute, .second, .nanosecond], from: currentDate)
 				let ms = (components.nanosecond ?? 0) / 1_000_000
 				milliseconds.append(Period.millisecond(
 					year: components.year ?? 0,
@@ -1188,7 +1224,7 @@ public struct Period: Hashable, Comparable, Codable, Sendable {
 
 	/// The millisecond period containing `date`.
 	private static func millisecondAnchored(_ date: Date, in calendar: Calendar) -> Period {
-		let components = calendar.dateComponents(
+		let components = calendar.astronomicalComponents(
 			[.year, .month, .day, .hour, .minute, .second, .nanosecond], from: date)
 		return Period.millisecond(
 			year: components.year ?? 0,
@@ -1203,7 +1239,7 @@ public struct Period: Hashable, Comparable, Codable, Sendable {
 
 	/// The second period containing `date`.
 	private static func secondAnchored(_ date: Date, in calendar: Calendar) -> Period {
-		let components = calendar.dateComponents(
+		let components = calendar.astronomicalComponents(
 			[.year, .month, .day, .hour, .minute, .second], from: date)
 		return Period.second(
 			year: components.year ?? 0,
@@ -1217,7 +1253,7 @@ public struct Period: Hashable, Comparable, Codable, Sendable {
 
 	/// The minute period containing `date`.
 	private static func minuteAnchored(_ date: Date, in calendar: Calendar) -> Period {
-		let components = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: date)
+		let components = calendar.astronomicalComponents([.year, .month, .day, .hour, .minute], from: date)
 		return Period.minute(
 			year: components.year ?? 0,
 			month: components.month ?? 1,
@@ -1229,7 +1265,7 @@ public struct Period: Hashable, Comparable, Codable, Sendable {
 
 	/// The hourly period containing `date`.
 	private static func hourAnchored(_ date: Date, in calendar: Calendar) -> Period {
-		let components = calendar.dateComponents([.year, .month, .day, .hour], from: date)
+		let components = calendar.astronomicalComponents([.year, .month, .day, .hour], from: date)
 		return Period.hour(
 			year: components.year ?? 0,
 			month: components.month ?? 1,
@@ -1240,7 +1276,7 @@ public struct Period: Hashable, Comparable, Codable, Sendable {
 
 	/// The monthly period containing `date`.
 	private static func monthAnchored(_ date: Date, in calendar: Calendar) -> Period {
-		let components = calendar.dateComponents([.year, .month], from: date)
+		let components = calendar.astronomicalComponents([.year, .month], from: date)
 		return Period.month(year: components.year ?? 0, month: components.month ?? 1)
 	}
 
@@ -1251,7 +1287,7 @@ public struct Period: Hashable, Comparable, Codable, Sendable {
 	/// re-anchored to a quarter-start month, this map is only ever asked about months 1, 4,
 	/// 7 and 10.
 	private static func quarterAnchored(_ date: Date, in calendar: Calendar) -> Period {
-		let components = calendar.dateComponents([.year, .month], from: date)
+		let components = calendar.astronomicalComponents([.year, .month], from: date)
 		let month = components.month ?? 1
 		let quarter = ((month - 1) / 3) + 1
 		return Period.quarter(year: components.year ?? 0, quarter: quarter)
@@ -1259,7 +1295,7 @@ public struct Period: Hashable, Comparable, Codable, Sendable {
 
 	/// The semiannual period containing `date`.
 	private static func semiannualAnchored(_ date: Date, in calendar: Calendar) -> Period {
-		let components = calendar.dateComponents([.year, .month], from: date)
+		let components = calendar.astronomicalComponents([.year, .month], from: date)
 		let month = components.month ?? 1
 		let half = ((month - 1) / 6) + 1
 		return Period.semiannual(year: components.year ?? 0, half: half)
@@ -1267,7 +1303,7 @@ public struct Period: Hashable, Comparable, Codable, Sendable {
 
 	/// The annual period containing `date`.
 	private static func yearAnchored(_ date: Date, in calendar: Calendar) -> Period {
-		let components = calendar.dateComponents([.year], from: date)
+		let components = calendar.astronomicalComponents([.year], from: date)
 		return Period.year(components.year ?? 0)
 	}
 
@@ -1581,7 +1617,9 @@ extension Period {
 ///   `half == 1` even though it spills into Q3 and H2. Use ``Period/startDate``,
 ///   ``Period/endDate``, and ``Period/durationInDays`` when the extent matters.
 extension Period {
-	/// The year in which this period starts.
+	/// The year in which this period starts, counted astronomically: 1 BCE is 0 and 2 BCE is -1,
+	/// the numbering ``Period/year(_:)`` and the other constructors read. Until 2026-12-24 this was
+	/// the year within its era, so `Period.year(-1).year` was 2.
 	///
 	/// ## Example
 	/// ```swift
@@ -1590,7 +1628,7 @@ extension Period {
 	/// ```
 	public var year: Int {
 		let calendar = cachedCalendar
-		return calendar.component(.year, from: startDate)
+		return calendar.astronomicalYear(of: startDate)
 	}
 
 	/// The half of the year in which this period starts (1-2).
