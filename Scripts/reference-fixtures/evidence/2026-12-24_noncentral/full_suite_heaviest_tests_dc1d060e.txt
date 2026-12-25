@@ -1,0 +1,14 @@
+Full macOS suite, debug, arm64, tree dc1d060e, 2026-12-25: 10,311 tests in 1,035 suites, 1,172.8 s wall, exit code 1 (31 issues in 8 tests).
+Wall time per test, heaviest twelve. Tests run in parallel, so a time includes waiting for a core; only the first is longer than everything else together.
+  1172.7 s  failed  RealDecimal128: the folded bit patterns of the inverses are those recorded before the change
+   526.7 s  passed  Sampling follows the distribution
+   409.6 s  passed  RealDecimal128: quantiles stay in [min, max] and are monotone; cdf and pdf are right at and outside the edges
+   401.9 s  passed  Poisson quantileValue equals the count, in RealDecimal128
+   392.4 s  passed  Stream composition maintains O(1) memory
+   390.2 s  passed  Progress updates are stamped with the injected instant
+   390.1 s  passed  An optimizer left to its default stamps progress from the system clock
+   389.8 s  passed  Sample at regular intervals
+   389.8 s  passed  Timeout completes normally for fast stream
+   389.4 s  passed  Debouncing drops and preserves order, whatever the scheduler does
+   389.4 s  passed  50 DMUs with 3 inputs / 3 outputs — all scores in (0, 1]
+   389.4 s  passed  Debounce emits last value after silence

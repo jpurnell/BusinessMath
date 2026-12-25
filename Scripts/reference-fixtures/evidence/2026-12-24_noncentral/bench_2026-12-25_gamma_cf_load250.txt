@@ -1,0 +1,11 @@
+== sweep_p8 load before: 274.33 163.12 105.47
+incompleteGamma, a in 1 to 50     3270        3364        218455       220004       67x       65x
+inverseBeta, a, b in 1 to 20      36971       37214       2986854      3079757      81x       83x
+inverseGamma, a in 1 to 50        25350       25472       1606248      1618332      63x       64x
+nonCentralChiSquaredCDF, df 10    9915        10004       589980       593990       60x       59x
+== sweep_q3 load before: 253.68 162.33 105.86
+incompleteGamma, a in 1 to 50     2506        2571        167007       172731       67x       67x
+inverseBeta, a, b in 1 to 20      36393       36500       2945222      2969175      81x       81x
+inverseGamma, a in 1 to 50        27658       28029       1097272      1102854      40x       39x
+nonCentralChiSquaredCDF, df 10    10191       10271       597096       604618       59x       59x
+load after: 233.78 161.09 106.08
