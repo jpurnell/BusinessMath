@@ -42,6 +42,7 @@ public func regularizedIncompleteBeta<T: Real>(x: T, a: T, b: T) throws -> T {
 ///
 /// - Parameter iterationLimit: The cap on continued-fraction terms, or `nil` for the one derived
 ///   from the type and the shape (`incompleteFunctionIterationBudget(shape:)`).
+@_specialize(where T == Double)
 func regularizedIncompleteBeta<T: Real>(x: T, a: T, b: T, iterationLimit: Int?) throws -> T {
 	try regularizedIncompleteBeta(x: x, complement: nil, a: a, b: b, iterationLimit: iterationLimit)
 }
@@ -60,6 +61,7 @@ func regularizedIncompleteBeta<T: Real>(x: T, a: T, b: T, iterationLimit: Int?) 
 ///   - a: First shape parameter (a > 0).
 ///   - b: Second shape parameter (b > 0).
 ///   - iterationLimit: The cap on continued-fraction terms, or `nil` for the one derived from the type and the shape.
+@_specialize(where T == Double)
 func regularizedIncompleteBeta<T: Real>(x: T, complement: T?, a: T, b: T, iterationLimit: Int?) throws -> T {
 	try regularizedIncompleteBeta(x: x, complement: complement, a: a, b: b, iterationLimit: iterationLimit, logBetaOfShapes: nil)
 }
@@ -72,6 +74,7 @@ func regularizedIncompleteBeta<T: Real>(x: T, complement: T?, a: T, b: T, iterat
 /// the swapped call as well, and the prefactor uses it in the same expression where it called `logBeta(a, b)`.
 ///
 /// - Parameter logBetaOfShapes: `logBeta(a, b)`, or `nil` to have it computed where it is needed.
+@_specialize(where T == Double)
 func regularizedIncompleteBeta<T: Real>(x: T, complement: T?, a: T, b: T, iterationLimit: Int?, logBetaOfShapes: T?) throws -> T {
 	guard a > T.zero else {
 		throw BusinessMathError.invalidInput(

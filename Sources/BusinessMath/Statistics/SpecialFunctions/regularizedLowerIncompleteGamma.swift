@@ -71,6 +71,7 @@ public func regularizedLowerIncompleteGamma<T: Real>(a: T, x: T) -> T {
 
 /// P(a, x) with the iteration cap supplied, so that the failure path can be reached by a test
 /// without a shape too large to compute. `nil` derives the cap from the type and the shape.
+@_specialize(where T == Double)
 func regularizedLowerIncompleteGamma<T: Real>(a: T, x: T, iterationLimit: Int?) -> T {
 	regularizedLowerIncompleteGamma(a: a, x: x, iterationLimit: iterationLimit, logGammaOfShape: nil)
 }
@@ -83,6 +84,7 @@ func regularizedLowerIncompleteGamma<T: Real>(a: T, x: T, iterationLimit: Int?) 
 ///
 /// - Parameters:
 ///   - logGammaOfShape: `T.logGamma(a)`, or `nil` to have it computed.
+@_specialize(where T == Double)
 func regularizedLowerIncompleteGamma<T: Real>(a: T, x: T, iterationLimit: Int?, logGammaOfShape: T?) -> T {
 	guard a > T.zero, !a.isNaN, a.isFinite else { return T.nan }
 	// Both halves of this guard answer `nan`, and here that is right rather than the
@@ -111,6 +113,7 @@ func regularizedLowerIncompleteGamma<T: Real>(a: T, x: T, iterationLimit: Int?, 
 /// saddle-point threshold, a one-word deviance above it) and the expansions were summed in one word. On `centralIncomplete.json`
 /// that measured up to 6,891 units in the last place in `Double` (`Q(5000, 7828.4375)`) and 60,767 in `RealDecimal128`
 /// (`P(693.5, 2^-16)`).
+@_specialize(where T == Double)
 func incompleteGammaParts<T: Real>(a: T, x: T, iterationLimit: Int?) -> (lower: T, upper: T)? {
 	let arithmetic = DoubleWordArithmetic<T>()
 	let factor = arithmetic.recurrenceFactor(DoubleWord(high: x, low: 0))
@@ -196,12 +199,14 @@ public func regularizedUpperIncompleteGamma<T: Real>(a: T, x: T) -> T {
 }
 
 /// Q(a, x) with the iteration cap supplied; see `regularizedLowerIncompleteGamma(a:x:iterationLimit:)`.
+@_specialize(where T == Double)
 func regularizedUpperIncompleteGamma<T: Real>(a: T, x: T, iterationLimit: Int?) -> T {
 	regularizedUpperIncompleteGamma(a: a, x: x, iterationLimit: iterationLimit, logGammaOfShape: nil)
 }
 
 /// Q(a, x) where the caller already holds `T.logGamma(a)`; see
 /// `regularizedLowerIncompleteGamma(a:x:iterationLimit:logGammaOfShape:)`.
+@_specialize(where T == Double)
 func regularizedUpperIncompleteGamma<T: Real>(a: T, x: T, iterationLimit: Int?, logGammaOfShape: T?) -> T {
 	guard a > T.zero, !a.isNaN, a.isFinite else { return T.nan }
 	guard x >= T.zero, !x.isNaN else { return T.nan }
@@ -254,6 +259,7 @@ enum IncompleteGammaOverStepTerm<Value> {
 /// The expansion of the incomplete gamma at `(a, x)` without its prefactor: see ``IncompleteGammaOverStepTerm``. The split, the
 /// stopping rules and the iteration cap are those of ``regularizedLowerIncompleteGamma(a:x:)``; `nil` where that answers `nan`
 /// (an expansion that has not converged) or for arguments outside `a > 0`, `0 < x < ∞`.
+@_specialize(where T == Double)
 func incompleteGammaOverStepTerm<T: Real>(a: T, x: T, iterationLimit: Int? = nil) -> IncompleteGammaOverStepTerm<T>? {
 	guard a > T.zero, a.isFinite, x > T.zero, x.isFinite else { return nil }
 	let limit: Int = iterationLimit ?? incompleteFunctionIterationBudget(shape: a)

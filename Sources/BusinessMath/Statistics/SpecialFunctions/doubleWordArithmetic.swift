@@ -342,7 +342,10 @@ extension DoubleWordArithmetic {
 	/// The scaled number as one word of the working type, rounded once: zero or infinity where it is outside the type's range.
 	@inlinable
 	func collapsed(_ s: ScaledWord<T>) -> T {
-		shifted(s.word.high, by: s.exponent) + shifted(s.word.low, by: s.exponent)
+		let leading: T = shifted(s.word.high, by: s.exponent)
+		// Beyond the type's range the second word may overflow with the other sign, and the sum of two infinities is not a number.
+		guard leading.isFinite else { return leading }
+		return leading + shifted(s.word.low, by: s.exponent)
 	}
 
 	/// The scaled number as two words of the working type: for a number known to be within the type's range.

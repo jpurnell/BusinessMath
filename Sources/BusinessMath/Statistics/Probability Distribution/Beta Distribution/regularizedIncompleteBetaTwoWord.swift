@@ -28,6 +28,7 @@ func twoWordShapeFloor<T: Real>() -> T {
 /// complement `t²/(ν + t²)` of a Student *t* is the one with a small relative error) and the other is made from it
 /// *exactly* as a pair of words, `1 - c = high + low`; the symmetry swap, the logarithms of the prefactor and the continued
 /// fraction then all use the pair. Without a complement `x` is the datum and `1 - x` is the pair.
+@_specialize(where T == Double)
 func regularizedIncompleteBetaTwoWord<T: Real>(x: T, complement: T?, a: T, b: T, iterationLimit: Int?, logBetaOfShapes: T? = nil) throws -> T {
 	let words = betaArgumentWords(x: x, complement: complement)
 	return try incompleteBetaOfWords(upper: words.upper, lower: words.lower, a: a, b: b, iterationLimit: iterationLimit, logBetaOfShapes: logBetaOfShapes)
@@ -57,6 +58,7 @@ func betaArgumentWords<T: Real>(x: T, complement: T?) -> (upper: DoubleWord<T>, 
 ///   - b: Second shape parameter (b > 0).
 /// - Returns: `I_x(a, b)` in [0, 1].
 /// - Throws: `BusinessMathError.calculationFailed` if the continued fraction has not converged within its iteration cap.
+@_specialize(where T == Double)
 func regularizedIncompleteBeta<T: Real>(upper: DoubleWord<T>, lower: DoubleWord<T>, a: T, b: T) throws -> T {
 	guard a > T.zero, b > T.zero else {
 		throw BusinessMathError.invalidInput(

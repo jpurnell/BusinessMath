@@ -44,8 +44,14 @@ struct LargeShapeGammaTests {
 	/// The worst relative error per function and shape.
 	static func worst() throws -> [String: Double] {
 		var worst: [String: Double] = [:]
+		// An error of zero is recorded too: since 2026-12-24 every case of every key is the reference's own `Double` on arm64 macOS,
+		// and a key that was only noted when it erred left the table empty.
 		func note(_ key: String, _ error: Double) {
-			if error > (worst[key] ?? 0) { worst[key] = error }
+			guard let known = worst[key] else {
+				worst[key] = error
+				return
+			}
+			if error > known { worst[key] = error }
 		}
 		for item in try fixture().cases {
 			guard let y = Double(item.argument), let lower = Double(item.lower), let upper = Double(item.upper),
