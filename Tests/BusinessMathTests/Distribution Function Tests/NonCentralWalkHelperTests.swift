@@ -173,6 +173,49 @@ struct NonCentralWalkHelperTests {
 	}
 	#endif
 
+	/// The incomplete gamma's series with its tail in one word against the same series all in two words: the bound proved in
+	/// ``incompleteGammaOverStepTerm(a:x:arithmetic:iterationLimit:oneWordTail:)`` is `ε / 128` of the sum. Shapes from 1/4 to
+	/// 20,000 and arguments from a thousandth of the shape to just under `a + 1`, where the terms fall slowest; nothing drawn.
+	static func seriesTailGap<T: Real>(_ type: T.Type) -> (worst: T, switched: Int, cases: Int) {
+		let arithmetic = DoubleWordArithmetic<T>()
+		var worst: T = 0
+		var switched = 0
+		var cases = 0
+		let shapes: [T] = [T(1) / T(4), T(1), T(5) / T(2), T(12), T(75) / T(2), T(150), T(1387) / T(2), T(5000), T(20000)]
+		let fractions: [T] = [T(1) / T(1000), T(1) / T(8), T(1) / T(2), T(7) / T(8), T(63) / T(64), T(1)]
+		for a in shapes {
+			for fraction in fractions {
+				let x: T = fraction * a + (fraction == T(1) ? T(15) / T(16) : T.zero)
+				let factor = arithmetic.recurrenceFactor(DoubleWord(high: x, low: 0))
+				guard let full = incompleteGammaOverStepTerm(a: a, x: factor, arithmetic: arithmetic),
+					let mixed = incompleteGammaOverStepTerm(a: a, x: factor, arithmetic: arithmetic, oneWordTail: true),
+					case .lower(let exact) = full, case .lower(let got) = mixed else { continue }
+				cases += 1
+				let difference = arithmetic.subtract(got, exact)
+				let gap: T = abs(difference.high + difference.low) / exact.high
+				if gap > T.zero { switched += 1 }
+				worst = Swift.max(worst, gap)
+			}
+		}
+		return (worst, switched, cases)
+	}
+
+	@Test("The gamma series with a one-word tail is within ε/128 of the two-word series")
+	func seriesTailWithinItsBound() {
+		let double = Self.seriesTailGap(Double.self)
+		#expect(double.cases == 54, "\(double.cases) cases took the series")
+		#expect(double.switched >= 30, "\(double.switched) cases differ, so few reached the one-word tail")
+		#expect(double.worst <= Double.ulpOfOne / 128, "worst \(double.worst / Double.ulpOfOne) ε")
+		#if canImport(BusinessMathDecimal)
+		if #available(anyAppleOS 26.0, *) {
+			let decimal = Self.seriesTailGap(RealDecimal128.self)
+			#expect(decimal.cases == 54, "\(decimal.cases) cases took the series")
+			#expect(decimal.switched >= 30, "\(decimal.switched) cases differ, so few reached the one-word tail")
+			#expect(decimal.worst <= RealDecimal128.ulpOfOne / 128, "worst \(decimal.worst / RealDecimal128.ulpOfOne) ε")
+		}
+		#endif
+	}
+
 	@Test("A two-word square root squares back to its argument, and a two-word exponential of one is e")
 	func rootAndExponential() {
 		let arithmetic = DoubleWordArithmetic<Double>()

@@ -117,14 +117,25 @@ func regularizedLowerIncompleteGamma<T: Real>(a: T, x: T, iterationLimit: Int?, 
 func incompleteGammaParts<T: Real>(a: T, x: T, iterationLimit: Int?) -> (lower: T, upper: T)? {
 	let arithmetic = DoubleWordArithmetic<T>()
 	let factor = arithmetic.recurrenceFactor(DoubleWord(high: x, low: 0))
-	guard let expansion = incompleteGammaOverStepTerm(a: a, x: factor, arithmetic: arithmetic, iterationLimit: iterationLimit) else {
+	guard let expansion = incompleteGammaOverStepTerm(
+		a: a, x: factor, arithmetic: arithmetic, iterationLimit: iterationLimit, oneWordTail: true) else {
 		return nil
 	}
 	let term = walkGammaStepTerm(shape: a, argument: factor.word, arithmetic: arithmetic)
 	switch expansion {
 	case .lower(let ratio):
 		let lower = arithmetic.multiply(term, ratio)
-		return (arithmetic.collapsed(lower), arithmetic.collapsed(arithmetic.complement(lower)))
+		let lowerValue: T = arithmetic.collapsed(lower)
+		let upperValue: T = arithmetic.collapsed(arithmetic.complement(lower))
+		// The one-word tail leaves the series within `ε / 128` of itself, which is `ε / 16` of the complement only while the
+		// complement is at least an eighth of `P`. Below that the series is summed again, all of it in two words.
+		if upperValue * T(8) < lowerValue {
+			guard let exact = incompleteGammaOverStepTerm(a: a, x: factor, arithmetic: arithmetic, iterationLimit: iterationLimit),
+				case .lower(let exactRatio) = exact else { return nil }
+			let exactLower = arithmetic.multiply(term, exactRatio)
+			return (arithmetic.collapsed(exactLower), arithmetic.collapsed(arithmetic.complement(exactLower)))
+		}
+		return (lowerValue, upperValue)
 	case .upper(let ratio):
 		let upper = arithmetic.multiply(term, ratio)
 		return (arithmetic.collapsed(arithmetic.complement(upper)), arithmetic.collapsed(upper))
@@ -428,8 +439,25 @@ func binomialDeviance<T: Real>(a: T, x: T) -> T {
 /// expansion and 13 with this one, nothing else changed (2026-12-23). Here both run until a term or a Lentz factor is within
 /// `ε^(3/2)`, so the result is right to about `ε` of the term it multiplies. Where `x` cannot be split
 /// (``DoubleWordArithmetic/canSplitWithReciprocal(_:)``) the one-word expansion answers.
+///
+/// **The series' tail in one word (`oneWordTail`).** The series' terms are `t_n = t_(n-1) x / (a + n)`, positive, with ratios
+/// `r_n = x / (a + n) < 1` that fall with `n` (the series is taken only below `a + 1`). From the term `t_m` on, the terms may be
+/// carried in one word and added to the two-word sum, and the sum is then off by at most `S ε / 128` (`S` the sum, `ε` the
+/// type's `ulpOfOne`), provided the switch is made only where `336 r t_m <= S_m (1 - r)²` for `r = x / (a + m + 1)`:
+///
+/// - One step in one word, `τ_k = fl(fl(τ_(k-1) x_h) / fl(a + k))`, has four roundings of at most `ε / 2` each (the product, the
+///   sum `a + k`, the quotient, and `x_h` for the two words of `x`), and the first term `τ_m` is the leading word of `t_m`, one
+///   more. So `τ_(m+j) = t_(m+j) (1 + θ_j)` with `|θ_j| <= (1 + ε/2)^(4j + 1) - 1 <= 1.01 (4j + 1) ε / 2` for every `j` up to
+///   the iteration budget (`(4j + 1) ε / 2` is under 1/100 until `j` is `1 / (200 ε)`, 2e13 in `Double`).
+/// - `t_(m+j) <= t_m r^j`, because the ratios fall. So the tail's error is at most
+///   `1.01 (ε / 2) t_m Σ_(j>=1) (4j + 1) r^j = 1.01 (ε / 2) t_m (4 r / (1 - r)² + r / (1 - r)) <= 2.525 ε t_m r / (1 - r)²`.
+/// - With `336 r t_m <= S_m (1 - r)²` that is at most `S_m ε / 133`, and `S_m <= S`. The 4% between 133 and 128 covers the
+///   rounding of the test itself (three one-word operations) and of adding each one-word term into the two-word sum (`ε²` each).
+///
+/// A caller that also takes the complement `1 - P` must not take it where `1 - P < P / 8`: there the same absolute error is more
+/// than `ε / 16` of the complement. ``incompleteGammaParts(a:x:iterationLimit:)`` checks that and sums again in two words.
 func incompleteGammaOverStepTerm<T: Real>(
-	a: T, x factor: RecurrenceFactor<T>, arithmetic: DoubleWordArithmetic<T>, iterationLimit: Int? = nil
+	a: T, x factor: RecurrenceFactor<T>, arithmetic: DoubleWordArithmetic<T>, iterationLimit: Int? = nil, oneWordTail: Bool = false
 ) -> IncompleteGammaOverStepTerm<DoubleWord<T>>? {
 	let x: T = factor.word.high
 	guard a > T.zero, a.isFinite, x > T.zero, x.isFinite else { return nil }
@@ -453,6 +481,20 @@ func incompleteGammaOverStepTerm<T: Real>(
 			term = arithmetic.scale(term, by: factor, over: a + T(n))
 			sum = arithmetic.add(sum, term)
 			if term.high < sum.high * tolerance { return .lower(sum) }
+			guard oneWordTail, n < limit else { continue }
+			// 336 r t_m <= S_m (1 - r)², with r the next ratio: see "The series' tail in one word" above.
+			let ratio: T = x / (a + T(n + 1))
+			let gap: T = T(1) - ratio
+			let weighed: T = T(336) * ratio * term.high
+			let allowance: T = sum.high * gap * gap
+			guard gap > T.zero, weighed <= allowance else { continue }
+			var tail: T = term.high
+			for k in (n + 1)...limit {
+				tail = tail * x / (a + T(k))
+				sum = arithmetic.add(sum, tail)
+				if tail < sum.high * tolerance { return .lower(sum) }
+			}
+			return nil
 		}
 		return nil
 	}
