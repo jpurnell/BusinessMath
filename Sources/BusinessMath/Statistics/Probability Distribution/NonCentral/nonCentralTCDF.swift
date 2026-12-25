@@ -141,7 +141,8 @@ struct NonCentralTSeriesSum<T: Real> {
 	let cancellation: T
 }
 
-/// The most cancellation at which the alternating series answers `P(T <= t)` for `t < 0 < delta`: 3/2, in either type.
+/// The most cancellation at which the alternating series answers `P(T <= t)` for `t < 0 < delta`: 3/2 in `Double`, and zero (the
+/// series is never used) in every other type.
 ///
 /// The cancellation is the sum of the two sequences' parts over their difference, measured as the series is summed. Measured on
 /// 2026-12-24 over the 968 cases with `t < 0 < delta` of `nonCentralTLeftTailOrdinary.json`, `nonCentralTLeftTail.json`,
@@ -159,11 +160,13 @@ struct NonCentralTSeriesSum<T: Real> {
 ///
 /// At 1.5 or less the series is no worse than the same series is where nothing cancels (`t < 0`, `delta < 0`: 3.0 and 8.7 on
 /// `nonCentralTSeriesOrdinary.json`, the same grid with the non-centrality negated), and above it the error grows with the
-/// cancellation. The integral measures 2.6 and 3.0 at worst over the same cases, so the limit buys time, not accuracy: the
-/// series is a third of the integral's cost in `Double` and a fifth in `RealDecimal128`. On the ordinary grid 114 of 600 cases are
-/// within the limit, non-centralities of about a quarter or less.
+/// cancellation. Over the 114 cases of the ordinary grid within 1.5 (non-centralities of about a quarter or less) the integral
+/// measures 2.6 in `Double` and 1.1 in `RealDecimal128`. So in `Double` the series costs no accuracy there and is the faster of
+/// the two; in `RealDecimal128` it would cost eight units in the last place, and the integral answers instead. A type that has
+/// not been measured gets the integral.
 func nonCentralTLeftTailCancellationLimit<T: Real>(_ type: T.Type) -> T {
-	T(3) / T(2)
+	guard T.self == Double.self else { return T.zero }
+	return T(3) / T(2)
 }
 
 /// The alternating series for `t < 0 < delta`, `P(T <= t; delta) = P(T > |t|; -delta)`, with the cancellation of its two sequences.
@@ -174,7 +177,7 @@ func nonCentralTLeftTailSeries<T: Real>(
 	try nonCentralTSeries(x: x, y: y, halfNu: nu / T(2), delta: -delta, upperTail: true)
 }
 
-/// `P(T <= t)` for `t < 0 < delta`: the alternating series where its terms cancel by no more than
+/// `P(T <= t)` for `t < 0 < delta`: the alternating series where the type has a limit and its terms cancel by no more than
 /// ``nonCentralTLeftTailCancellationLimit(_:)``, and the integral of positive numbers
 /// (``nonCentralTLeftTailIntegral(absoluteT:nu:delta:)``) everywhere else, including where the series cannot be summed.
 @_specialize(where T == Double)
@@ -182,14 +185,16 @@ private func nonCentralTLeftTail<T: Real>(absoluteT: T, nu: T, delta: T, x: Doub
 	let limit: T = nonCentralTLeftTailCancellationLimit(T.self)
 	// As `t` rises to zero the series cancels by `Φ(delta) / Φ(-delta)`, the least it does at this `delta`: where that is past the
 	// limit the series is not summed. The screen saves time only; what it lets through is still measured.
-	let lowerHalf: T = normalCDF(x: -delta)
-	let upperHalf: T = normalCDF(x: delta)
-	if upperHalf <= limit * lowerHalf {
-		do {
-			let series = try nonCentralTLeftTailSeries(nu: nu, delta: delta, x: x, y: y)
-			if series.cancellation <= limit { return series.value }
-		} catch {
-			// The integral is the answer wherever the series has none.
+	if limit > T.zero {
+		let lowerHalf: T = normalCDF(x: -delta)
+		let upperHalf: T = normalCDF(x: delta)
+		if upperHalf <= limit * lowerHalf {
+			do {
+				let series = try nonCentralTLeftTailSeries(nu: nu, delta: delta, x: x, y: y)
+				if series.cancellation <= limit { return series.value }
+			} catch {
+				// The integral is the answer wherever the series has none.
+			}
 		}
 	}
 	return try nonCentralTLeftTailIntegral(absoluteT: absoluteT, nu: nu, delta: delta).value

@@ -131,6 +131,22 @@ struct NonCentralWalkFixtureTests {
 		#expect(byIntegral >= 400, "\(byIntegral) cases answered by the integral")
 	}
 
+	#if canImport(BusinessMathDecimal)
+	/// In `RealDecimal128` the series is not used for `t < 0 < delta` at any cancellation: over the 114 cases of the ordinary grid
+	/// where it cancels by 1.5 or less it measured 9.0 units in the last place against the integral's 1.1 (2026-12-24).
+	@Test("RealDecimal128: t < 0 < delta is always the integral")
+	@available(anyAppleOS 26.0, *)
+	func decimalLeftTailIsTheIntegral() throws {
+		let limit: RealDecimal128 = nonCentralTLeftTailCancellationLimit(RealDecimal128.self)
+		#expect(limit == 0)
+		let t: RealDecimal128 = try #require(RealDecimal128("-1.5"))
+		let delta: RealDecimal128 = try #require(RealDecimal128("0.03125"))
+		let got: RealDecimal128 = try nonCentralTCDF(t: t, df: 1000, delta: delta)
+		let integral = try nonCentralTLeftTailIntegral(absoluteT: -t, nu: 1000, delta: delta)
+		#expect(got == integral.value, "\(got) is not the integral's \(integral.value)")
+	}
+	#endif
+
 	/// The integral's cost at ordinary arguments: the nodes of a call, which were 258 on average over this grid, and 733 at one
 	/// degree of freedom, before the integrand was taken relative to the grid's origin and its left side summed in closed form.
 	@Test("The left-tail integral takes at most 150 nodes at ordinary arguments, at any degrees of freedom from 1 to 1,000")
