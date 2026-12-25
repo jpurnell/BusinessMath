@@ -11,6 +11,48 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### [Unreleased]
 
+#### The incomplete gamma and beta in two words, the non-central F, and the non-central t's left tail (2026-12-24, branch `agent/noncentral-residuals`; not finished, see "Open")
+
+Measured on macOS (arm64) against mpmath fixtures; the Linux host was down, so nothing below is confirmed on Linux.
+
+- **`regularizedLowerIncompleteGamma`, `regularizedUpperIncompleteGamma` and `regularizedIncompleteBeta` are within 2 units in the
+  last place in `Double` and 6 in `RealDecimal128` on 1,155 cases** (`centralIncomplete.json`); they were up to 1,071 (`P`), 6,891
+  (`Q`) and 741 (beta) units off in `Double` and 60,767, 21,922 and 61,877 in decimal. The prefactor is no longer the exponential
+  of a logarithm.
+- **`nonCentralFCDF` walks in two words:** 1.9 units in `Double` and 1.7 in decimal on 285 cases (`nonCentralFWalk.json`), from
+  1,603 and 9,908.
+- **`nonCentralTCDF` for `t < 0 < delta` is an integral of positive numbers, not the alternating series.** The series' small
+  result lost digits with its cancellation: at twenty degrees of freedom, 16 units in `Double` at a non-centrality of 1, 2,440 at
+  2 and 111,902 at 3; in the deep tail the relative error was without bound (1e102). The integral is within 2.6 units in
+  `Double` and 3.0 in decimal over 968 cases. In `Double` the series still answers where it measures its own cancellation at 1.5 or
+  less, where it is as accurate and faster.
+- **A defect at huge degrees of freedom:** above 2^42 the t and the F returned plausible wrong values (the t answered 1 at 1e15
+  degrees of freedom where the probability is 0.1587). Fixed below 2^52; past that the beta term and the left-tail integral refuse.
+- **Results near the smallest normal number** are within one and a half units in the last place, subnormals included.
+- **The series where nothing cancels is less accurate than was reported on 2026-12-23:** 3.0 units in `Double` and 8.7 in
+  decimal at a small non-centrality and 100 or more degrees of freedom (`nonCentralTSeriesOrdinary.json`), against the 4 and 11
+  claimed for the two older fixtures' range. Not yet traced.
+- **Cost** (release, arm64 macOS, ns per call, old tree to new; `Scripts/reference-fixtures/evidence/2026-12-24_noncentral/`):
+
+  | | `Double` | `RealDecimal128` |
+  |---|---|---|
+  | `incompleteBeta` | 48,479 to 4,168 | 25,534 to 529,472 |
+  | `incompleteGamma` | 2,558 to 3,577 | 15,361 to 471,326 |
+  | `inverseBeta` | 1,785,911 to 128,982 | 242,007 to 21,139,130 |
+  | `inverseGamma` | 37,947 to 83,269 | 133,288 to 18,411,252 |
+  | `nonCentralChiSquaredCDF` | 4,803 to 12,080 | 454,997 to 1,091,008 |
+  | `nonCentralTCDF`, t 0 to 5 | 10,715 to 14,930 | 1,448,890 to 1,754,005 |
+  | `nonCentralTCDF`, t -3 to 0 | 8,481 to 25,490 | 1,035,396 to 4,033,762 |
+  | `nonCentralTCDF`, t -30 to -5 | 10,172 to 24,110 | 1,553,155 to 16,651,166 |
+
+  The decimal incomplete functions are 21 to 31 times slower and their inverses 87 to 138 times.
+- **Open.** The full suite has not passed on this tree. Known: `HoistedConstantBitIdentityTests`' decimal fold did not finish in
+  26 minutes of a debug run (the decimal inverses' cost) and its `Double` folds need recording again; two sampling pins
+  (`DoubleSamplingPinTests`) and eight "within two decades of its ceiling" checks need re-measuring; `Pearson6 cdf` exceeds two
+  ceilings in `LargeShapeBetaTests` because its argument `y / (1 + y)` is rounded to one word (the value returned is within 0.66
+  units of the incomplete beta at that rounded argument). The non-central chi-squared near its centre above about 3e12 degrees
+  of freedom still spends its whole budget before refusing.
+
 #### The non-central chi-squared and t: the residuals of 2026-12-22, attributed and removed (branch `agent/noncentral-residuals`)
 
 - **`nonCentralChiSquaredCDF` and `nonCentralTCDF` are within 4 units in the last place of mpmath in `Double` and 11 in `RealDecimal128` on 857 cases, on macOS and Linux; they were up to 456 units off in `Double` and 23,286 in decimal, and ten calls with valid arguments threw.** The work of 2026-12-22 left five residuals and attributed four. Each attribution was re-checked by an experiment on the old code (`DECIMAL_READINESS.md`, "the residuals of 2026-12-22, attributed and removed"): the t's `x = t² / (t² + nu)` in one word, raised to the length of the window (440 of 456 units at `(24, 10, 60)`), which explained fewer cases than was said (16 of the 49 over 100 units); the step term's exponent where the second shape is too small for Loader's form in the type (the unattributed 260 units at `(42, 50, 60)`); `x` and `y` not summing to one inside Loader's form, a factor `exp(-n (x + y - 1))` (249 of the 336 units at `(-90, 300, -60)`, the other unattributed case); the central incomplete gamma and beta at the window's end, themselves 1,418 and 2,669 units off in `RealDecimal128` there; and the rounding of `x / 2` and `lambda / 2` for 34-digit decimals (441 of 515 units). Both walks are now carried in two words of the working type from two-word arguments (`DoubleWord`, `RecurrenceFactor`, `exactHalf`), the step term is formed without the exponential of a large number (`powerOfWord`, `gammaOfHalfInteger`, `gammaHalfStepRatio`, `gammaRatioAtSmallStep`, `binomialDevianceWord`, `poissonDensity`), and the window-end value is that term times a series or continued fraction summed in two words (`incompleteGammaOverStepTerm`), so the central functions' own prefactors are not used. On `nonCentralChi2TLarge.json` (529 cases): `Double` chi-squared 7.2e-15 to 3.5e-16, t 5.2e-14 to 4.4e-16; decimal 1.45e-31 to 9.7e-34 and 8.0e-31 to 1.3e-33.
