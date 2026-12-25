@@ -1,0 +1,41 @@
+root 4181
+100.0% benchEvaluate<A>(_:_:)
+100.0% inverseRegularizedLowerIncompleteGamma<A>(p:a:)
+100.0% inverseIncompleteGammaRoot<A>(lower:a:)
+100.0% inverseIncompleteGammaRoot<A>(target:useUpperTail:a:)
+ 99.8% gammaResidual<A>(a:x:target:useUpperTail:logGammaOfShape:)
+ 99.6% incompleteGammaParts<A>(a:x:iterationLimit:)
+ 51.6% regularizedUpperIncompleteGamma<A>(a:x:iterationLimit:logGammaOfShape:)
+ 51.1% walkGammaStepTerm<A>(shape:argument:arithmetic:)
+ 50.9% incompleteGammaStepTermScaled<A>(shape:argument:arithmetic:)
+ 48.1% regularizedLowerIncompleteGamma<A>(a:x:iterationLimit:logGammaOfShape:)
+ 46.8% incompleteGammaOverStepTerm<A>(a:x:arithmetic:iterationLimit:)
+ 44.3% DoubleWordArithmetic.divide(_:_:)
+ 35.9% GammaStepTermShape.init(_:arithmetic:)
+ 32.2% ???
+ 31.1% DoubleWordArithmetic.add(_:_:)
+ 31.0% DoubleWordArithmetic.exactProduct(_:_:)
+ 27.7% Decimal128._addingSlowPath(_:rounding:_:)
+ 22.6% DoubleWordArithmetic.multiply(_:_:)
+ 19.3% __swift_instantiateGenericMetadata
+ 18.1% AdditiveArithmetic.- infix(_:_:) in conformance RealDecimal128
+ 16.8% DoubleWordArithmetic.fastSum(_:_:)
+ 16.7% _swift_getGenericMetadata(swift::MetadataRequest, void const* const*, swift::TargetTypeContextDescriptor<swift::InProces
+ 15.0% DoubleWordArithmetic.exponential(_:)
+ 15.0% DoubleWordArithmetic.split(_:)
+ 14.9% incompleteGammaStepTermScaled<A>(prepared:argument:arithmetic:)
+ 14.6% DoubleWord.exactSum(_:_:)
+ 14.3% DoubleWordArithmetic.piWord()
+ 14.0% DoubleWordArithmetic.arctangentOfReciprocal(_:)
+ 13.1% DoubleWordArithmetic.scale(_:by:over:)
+ 11.8% DoubleWordArithmetic.eulerWord()
+ 10.6% Decimal128._multiplied(by:rounding:_:)
+  8.8% DoubleWordArithmetic.subtract(_:_:)
+  7.9% Decimal128._pack(isSignMinus:biasedExponent:significand:sticky:preferredBiasedExponent:_:_:)
+  7.9% DoubleWordArithmetic.reciprocal(_:)
+  7.1% getCache(swift::TargetTypeContextDescriptor<swift::InProcess> const&)
+  6.9% swift::LockingConcurrentMap<swift::GenericCacheEntry, swift::LockingConcurrentMapStorage<swift::GenericCacheEntry, (unsi
+  5.7% swift::StableAddressConcurrentReadableHashMap<swift::GenericCacheEntry, swift::TaggedMetadataAllocator<(unsigned short)1
+  4.9% Decimal128._divided(by:rounding:_:)
+  4.4% swift::metadataimpl::ValueWitnesses<swift::metadataimpl::NativeBox<(anonymous namespace)::int128_like, 16ul, 16ul, 16ul>
+  3.9% UInt128._quotientAndRemainder(fullWidth:dividingBy1e:)

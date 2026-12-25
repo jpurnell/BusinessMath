@@ -1,0 +1,25 @@
+== sweep_base load before: 51.08 115.84 147.27
+incompleteBeta, a, b in 1 to 20   47856       48033       25440        25605        0.5x      0.5x
+incompleteGamma, a in 1 to 50     2529        2550        15049        15153        6.0x      5.9x
+inverseGamma, a in 1 to 50        37047       37294       131826       132504       3.6x      3.6x
+nonCentralChiSquaredCDF, df 10    4709        4842        450934       457794       96x       95x
+nonCentralTCDF, t -3 to 0         8674        8922        1023281      1034761      118x      116x
+== sweep_s4b load before: 46.53 112.73 145.80
+incompleteBeta, a, b in 1 to 20   4213        4301        370541       378330       88x       88x
+incompleteGamma, a in 1 to 50     3693        3715        289616       294152       78x       79x
+inverseGamma, a in 1 to 50        84115       85158       10854097     10937033     129x      128x
+nonCentralChiSquaredCDF, df 10    9814        9908        710987       716966       72x       72x
+nonCentralTCDF, t -3 to 0         22468       22743       3523931      3541613      157x      156x
+== sweep_new9 load before: 41.65 109.51 144.27
+incompleteBeta, a, b in 1 to 20   4156        4230        531169       538334       128x      127x
+incompleteGamma, a in 1 to 50     3511        3576        477674       485586       136x      136x
+inverseGamma, a in 1 to 50        81837       83688       18351384     18412494     224x      220x
+nonCentralChiSquaredCDF, df 10    11978       12099       1085758      1092753      91x       90x
+nonCentralTCDF, t -3 to 0         24958       25328       3993832      4016538      160x      159x
+== sweep_s4b load before: 35.46 103.74 141.39
+incompleteBeta, a, b in 1 to 20   4159        4269        367155       375431       88x       88x
+incompleteGamma, a in 1 to 50     3583        3716        288833       290972       81x       78x
+inverseGamma, a in 1 to 50        84239       84368       10903156     10909905     129x      129x
+nonCentralChiSquaredCDF, df 10    9804        9903        713848       717597       73x       72x
+nonCentralTCDF, t -3 to 0         22432       22604       3513384      3539502      157x      157x
+load after: 32.12 99.64 139.27

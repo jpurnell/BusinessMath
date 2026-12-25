@@ -13,3 +13,11 @@ All of it is macOS (arm64, Swift 6.4.3). The Linux host was down: nothing here h
 
 The three rows `nonCentralTCDF, t 0 to 5`, `t -3 to 0` and `t -30 to -5` split the non-central t's row by region: terms of one sign,
 `t < 0 < delta` at ordinary arguments, and the deep left tail. All are at twenty degrees of freedom.
+
+## 2026-12-25
+
+| File | What it is |
+|---|---|
+| `profile_decimal_inverseGamma_98b4355a.txt` | Inclusive share of samples per function under the decimal `inverseGamma` row (`sample`, 1 ms, 4,181 samples, release). The forward incomplete gamma is 99.6% of it, so it is that function's profile too. |
+| `bench_2026-12-25_constants_fma.txt` | Old tree, the tree with the per-type constants kept and the fused exact product (`362cb3fe`), the tree before them (`98b4355a`), and the new tree again. The machine was not quiet; the load average is printed before each run, and the two runs of the new tree agree to 1%. |
+| `calltree.py`, `incl.py` | The two scripts that read a `sample` call graph. |
