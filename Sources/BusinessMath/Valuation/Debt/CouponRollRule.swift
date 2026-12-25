@@ -65,27 +65,76 @@ public enum CouponRollRule: String, Sendable, Hashable, CaseIterable, Codable {
 	/// The coupon date `periods` steps of `stepMonths` months from `anchor`, which is negative to
 	/// count back.
 	///
-	/// Always computed from `anchor` in one move, so the day of the month cannot drift. `nil` only
-	/// when the calendar cannot produce the date.
+	/// Always computed from `anchor` in one move, so the day of the month cannot drift.
+	///
+	/// **Integer arithmetic, not Foundation's date addition.** The target year and month come from
+	/// the anchor's year and month as one month count; the day is the anchor's, clamped to the target
+	/// month's length (or, under ``endOfMonth``, that length), and the length comes from the leap rule
+	/// in ``daysInMonth(year:month:)``. Foundation is asked only to read the anchor's components and to
+	/// build the date from the result. Until 2026-12-25 this called `Calendar.date(byAdding: .month,
+	/// value:to:)`, which on CI's macOS 26.7.3 (`macos-26`) answered 1 March 2026 for 29 February 2032
+	/// less 72 months, rolling over instead of clamping, and 28 February 2024 for 31 August 2030 less
+	/// 78 months, where macOS 27.2 answered 28 and 29 February. A coupon date must not depend on which.
+	///
+	/// `nil` when the calendar cannot build the date, or builds a different one (a day among the ten
+	/// that the Julian-to-Gregorian change removed in October 1582).
 	func date(from anchor: Date, periods: Int, stepMonths: Int) -> Date? {
 		let calendar = gregorianUTC
+		let parts = calendar.astronomicalComponents([.year, .month, .day, .hour, .minute, .second, .nanosecond],
+													from: anchor)
+		guard let year = parts.year, let month = parts.month, let day = parts.day else { return nil }
 		let months = periods * stepMonths
-		// Foundation clamps the day to the target month's length: 31 January plus one month is
-		// 29 February 2024, plus two months is 31 March.
-		guard let moved = calendar.date(byAdding: .month, value: months, to: anchor) else { return nil }
-		guard self == .endOfMonth, months != 0, Self.isLastDayOfMonth(anchor, calendar: calendar) else {
-			return moved
-		}
-		guard let days = calendar.range(of: .day, in: .month, for: moved) else { return nil }
-		let day = calendar.component(.day, from: moved)
-		return calendar.date(byAdding: .day, value: days.count - day, to: moved)
+		let monthIndex = year * 12 + (month - 1) + months
+		let targetYear = Self.floorDivision(monthIndex, by: 12)
+		let targetMonth = monthIndex - targetYear * 12 + 1
+		let targetLength = Self.daysInMonth(year: targetYear, month: targetMonth)
+		let anchorIsMonthEnd = day == Self.daysInMonth(year: year, month: month)
+		let toMonthEnd = self == .endOfMonth && months != 0 && anchorIsMonthEnd
+		let targetDay = toMonthEnd ? targetLength : Swift.min(day, targetLength)
+
+		var target = DateComponents()
+		target.year = targetYear
+		target.month = targetMonth
+		target.day = targetDay
+		target.hour = parts.hour
+		target.minute = parts.minute
+		target.second = parts.second
+		target.nanosecond = parts.nanosecond
+		guard let built = calendar.date(from: target) else { return nil }
+		let check = calendar.astronomicalComponents([.year, .month, .day], from: built)
+		guard check.year == targetYear, check.month == targetMonth, check.day == targetDay else { return nil }
+		return built
 	}
 
-	/// Whether `date` is the last day of its month, read from the following day so the calendar
-	/// applies the leap rule.
-	static func isLastDayOfMonth(_ date: Date, calendar: Calendar) -> Bool {
-		guard let tomorrow = calendar.date(byAdding: .day, value: 1, to: date) else { return false }
-		return calendar.component(.day, from: tomorrow) == 1
+	/// Days in `month` (1 to 12) of the astronomical `year` (1 BCE is 0), by the calendar's own leap
+	/// rule: Julian before 1582 (every fourth year), Gregorian from 1582 (every fourth year, except
+	/// centuries, except every fourth century). February 1582 has 28 days under either rule.
+	static func daysInMonth(year: Int, month: Int) -> Int {
+		switch month {
+		case 4, 6, 9, 11:
+			return 30
+		case 2:
+			return isLeapYear(year) ? 29 : 28
+		default:
+			return 31
+		}
+	}
+
+	/// Whether the astronomical `year` has a 29 February, by the rule ``daysInMonth(year:month:)`` states.
+	static func isLeapYear(_ year: Int) -> Bool {
+		let divisibleByFour = year % 4 == 0
+		guard year >= 1582 else { return divisibleByFour }
+		let divisibleByHundred = year % 100 == 0
+		let divisibleByFourHundred = year % 400 == 0
+		return divisibleByFour && (!divisibleByHundred || divisibleByFourHundred)
+	}
+
+	/// `numerator / denominator` rounded toward negative infinity, for a month count before year 0.
+	/// The denominator is positive.
+	static func floorDivision(_ numerator: Int, by denominator: Int) -> Int {
+		let quotient = numerator / denominator
+		let remainder = numerator % denominator
+		return remainder < 0 ? quotient - 1 : quotient
 	}
 }
 
