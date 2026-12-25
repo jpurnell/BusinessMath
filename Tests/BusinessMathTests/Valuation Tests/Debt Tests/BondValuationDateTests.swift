@@ -112,8 +112,10 @@ struct BondValuationDateTests {
 		let edge = try Bond<Double>(faceValue: 1_000, couponRate: 0.05, maturityDate: lastSecond,
 									paymentFrequency: .semiAnnual, issueDate: yearBefore)
 		let flows = edge.cashFlowSchedule(asOf: yearBefore)
-		// Two coupons of 25 (six and twelve months on) and the principal, measured 2026-12-24.
-		let check109: Bool = Self.amounts(flows) == [25, 25, 1_000]
+		// Three coupons of 25, counted back from maturity (at maturity and 6 and 12 months before;
+		// 18 months before is before issue), and the principal. The forward walk before 2026-12-24
+		// paid two, six and twelve months after issue, and lost the coupon at maturity.
+		let check109: Bool = Self.amounts(flows) == [25, 25, 25, 1_000]
 		#expect(check109)
 		#expect(flows.last?.date == lastSecond)
 	}
@@ -197,14 +199,14 @@ struct BondValuationDateTests {
 		let ordinaryCall = CallProvision<Double>(date: Date(timeIntervalSinceReferenceDate: 820_454_400), callPrice: 1_020)
 		let ordinary = try CallableBond(bond: bond, callSchedule: [ordinaryCall])
 
-		let price: Double = ordinary.price(riskFreeRate: 0.03, spread: 0.01, volatility: 0.1, asOf: date)
-		let duration: Double = ordinary.effectiveDuration(riskFreeRate: 0.03, spread: 0.01, volatility: 0.1, asOf: date)
-		let option: Double = ordinary.callOptionValue(riskFreeRate: 0.03, spread: 0.01, volatility: 0.1, asOf: date)
+		let price: Double = ordinary.price(riskFreeRate: 0.03, spread: 0.01, volatility: 0.01, asOf: date)
+		let duration: Double = ordinary.effectiveDuration(riskFreeRate: 0.03, spread: 0.01, volatility: 0.01, asOf: date)
+		let option: Double = ordinary.callOptionValue(riskFreeRate: 0.03, spread: 0.01, volatility: 0.01, asOf: date)
 		#expect(price.isNaN, "price as of \(name): \(price)")
 		#expect(duration.isNaN, "effective duration as of \(name): \(duration)")
 		#expect(option.isNaN, "call option value as of \(name): \(option)")
 		#expect("OAS as of \(name)") {
-			_ = try ordinary.optionAdjustedSpread(marketPrice: 990, riskFreeRate: 0.03, volatility: 0.1, asOf: date)
+			_ = try ordinary.optionAdjustedSpread(marketPrice: 990, riskFreeRate: 0.03, volatility: 0.01, asOf: date)
 		} throws: { Self.isRefusal($0, role: "valuation date") }
 	}
 
@@ -248,8 +250,11 @@ struct BondValuationDateTests {
 		let principals: [Double] = Self.seconds(flows.filter { $0.type == .principal })
 		let check192: Bool = Self.seconds(flows) == expectedSeconds
 		#expect(check192, "as of \(name)")
-		#expect(coupons == Self.annualSeconds, "as of \(name)")
-		#expect(principals == Self.annualSeconds, "as of \(name)")
+		let annualBits: [UInt64] = Self.annualSeconds.map { $0.bitPattern }
+		let couponBits: [UInt64] = coupons.map { $0.bitPattern }
+		let principalBits: [UInt64] = principals.map { $0.bitPattern }
+		#expect(couponBits == annualBits, "as of \(name)")
+		#expect(principalBits == annualBits, "as of \(name)")
 		let check196: Bool = Self.allNaN(flows)
 		#expect(check196, "as of \(name): \(Self.amounts(flows))")
 	}

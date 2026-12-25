@@ -52,6 +52,9 @@ import Numerics
 ///     quarterly.
 ///   - basis: The day count. Defaults to ``DayCountConvention/thirty360``, Excel's
 ///     basis 0.
+///   - rollRule: Which day of the month the quasi-coupon dates fall on, each moved from
+///     `firstInterest` in one step. Defaults to ``CouponRollRule/standard``
+///     (``CouponRollRule/endOfMonth``, as Excel's `ACCRINT` grid).
 /// - Returns: The interest accrued between `issue` and `settlement`.
 /// - Throws: `BusinessMathError.invalidInput` if `settlement` is not after `issue`,
 ///   `rate` is negative, or `par` is not positive; if any of the three dates is one the
@@ -65,7 +68,8 @@ public func accruedInterest<T: Real>(
 	rate: T,
 	par: T = T(1000),
 	frequency: PaymentFrequency = .semiAnnual,
-	basis: DayCountConvention = .thirty360
+	basis: DayCountConvention = .thirty360,
+	rollRule: CouponRollRule = .standard
 ) throws -> T {
 	// Before the ordering check, which a NaN date fails for the wrong reason and an infinite
 	// one passes. Measured on the unguarded code: a NaN `firstInterest` answered 0.0 (the grid
@@ -93,7 +97,8 @@ public func accruedInterest<T: Real>(
 
 	let periodsPerYear = frequency.periodsPerYear
 	let grid = try quasiCouponDates(firstInterest: firstInterest, issue: issue,
-									settlement: settlement, periodsPerYear: periodsPerYear)
+									settlement: settlement, periodsPerYear: periodsPerYear,
+									rollRule: rollRule)
 
 	var accrued: T = T.zero
 	for index in 0..<(grid.count - 1) {
@@ -122,7 +127,7 @@ public func accruedInterest<T: Real>(
 /// coupon phase, then forwards if settlement runs past it — which happens when a trade
 /// settles after the first payment.
 private func quasiCouponDates(
-	firstInterest: Date, issue: Date, settlement: Date, periodsPerYear: Int
+	firstInterest: Date, issue: Date, settlement: Date, periodsPerYear: Int, rollRule: CouponRollRule
 ) throws -> [Date] {
 	guard periodsPerYear > 0, 12 % periodsPerYear == 0 else {
 		throw BusinessMathError.invalidInput(
@@ -130,16 +135,16 @@ private func quasiCouponDates(
 			value: "\(periodsPerYear) per year", expectedRange: "1, 2, 3, 4, 6 or 12")
 	}
 	let step = 12 / periodsPerYear
-	// The same walk as ``CouponPeriod``'s, and the same reason not to use
-	// `Calendar.current`. See the note on `gregorianUTC`.
-	let calendar = gregorianUTC
+	// Each date is `firstInterest` moved a whole number of periods in one step, on the UTC
+	// calendar (see `CouponRollRule.date` and `gregorianUTC`). Until 2026-12-24 each was
+	// stepped from its neighbour, so the day of the month drifted down in both directions.
 
 	var dates: [Date] = [firstInterest]
 
 	var earlier = firstInterest
 	var steps = 0
 	while earlier > issue, steps < Self_.maximumPeriods {
-		guard let previous = calendar.date(byAdding: .month, value: -step, to: earlier) else { break }
+		guard let previous = rollRule.date(from: firstInterest, periods: -(steps + 1), stepMonths: step) else { break }
 		dates.append(previous)
 		earlier = previous
 		steps += 1
@@ -148,7 +153,7 @@ private func quasiCouponDates(
 	var later = firstInterest
 	steps = 0
 	while later < settlement, steps < Self_.maximumPeriods {
-		guard let next = calendar.date(byAdding: .month, value: step, to: later) else { break }
+		guard let next = rollRule.date(from: firstInterest, periods: steps + 1, stepMonths: step) else { break }
 		dates.append(next)
 		later = next
 		steps += 1
@@ -172,7 +177,7 @@ private func quasiCouponDates(
 /// Fixed for every convention with a fixed year length — a semi-annual period is 180
 /// days on any 30/360 or actual/360 basis, whatever the calendar says. The
 /// actual/actual conventions are the exception, and the reason the sum in
-/// ``accruedInterest(issue:firstInterest:settlement:rate:par:frequency:basis:)`` cannot
+/// ``accruedInterest(issue:firstInterest:settlement:rate:par:frequency:basis:rollRule:)`` cannot
 /// be collapsed into one year fraction: there, a period is as long as it actually is.
 private func normalPeriodLength<T: Real>(
 	basis: DayCountConvention, periodsPerYear: Int, periodStart: Date, periodEnd: Date

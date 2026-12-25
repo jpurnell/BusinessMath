@@ -87,14 +87,26 @@ struct AccruedInterestTests {
 		let actualDays = DayCountConvention.actual365.days(from: issue, to: midpoint)
 		#expect(actualDays.isEqual(to: 182), "the period is \(actualDays) actual days")
 
+		// 30 May is a quasi-coupon date only under `.anchorDay`. The first interest date, 30 November,
+		// is the last day of its month, so under the standard end-of-month rule (Excel's, measured by the
+		// owner 2026-12-24) the quasi-coupon dates are 30 November and 31 May, and 30 May is a day short.
+		// This identity is about the bases, so it states the rule that makes 30 May a coupon date.
 		for basis in [DayCountConvention.thirty360, .thirty360European,
 					  .actualActual, .isdaActualActual] {
 			let accrued: Double = try accruedInterest(
 				issue: issue, firstInterest: first, settlement: midpoint,
-				rate: rate, par: par, frequency: .semiAnnual, basis: basis)
+				rate: rate, par: par, frequency: .semiAnnual, basis: basis, rollRule: .anchorDay)
 			#expect(abs(accrued - coupon) < 1e-9,
 				"\(basis.rawValue): one period accrued \(accrued), not \(coupon)")
 		}
+
+		// Under the default rule the actual/actual period is 30 November to 31 May, 183 days, of which
+		// settlement on 30 May has accrued 182 (measured: 310.79234972677597, which is 312.5 × 182/183).
+		let monthEnd: Double = try accruedInterest(
+			issue: issue, firstInterest: first, settlement: midpoint,
+			rate: rate, par: par, frequency: .semiAnnual, basis: .actualActual)
+		let shortOfAPeriod: Double = coupon * 182.0 / 183.0
+		#expect(abs(monthEnd - shortOfAPeriod) < 1e-9, "got \(monthEnd)")
 
 		let over360: Double = try accruedInterest(
 			issue: issue, firstInterest: first, settlement: midpoint,

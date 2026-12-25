@@ -72,6 +72,12 @@ public struct BondCashFlow<T: Real>: Sendable where T: Sendable {
 /// semiannual bond priced at a 5% yield: **12¢ at two years, 31¢ at ten, 55¢ at thirty**,
 /// per 1,000 of face. Callers who settle on 30/360 or ACT/ACT can now say so, which is
 /// the point of the change.
+///
+/// Those three figures were measured on bonds whose maturity is `issue + years × 365.25 days`,
+/// which is not a whole number of coupon periods after issue, and the coupon walk of the
+/// time (forward from issue) dropped the coupon due at maturity. From 2026-12-24 coupons are
+/// counted back from maturity and the ten-year bond prices at 999.70, not 984.45; the
+/// day-count comparison has not been re-measured on the corrected schedule.
 
 /// Protocol for any instrument that can be priced like a bond
 public protocol BondLike {
@@ -197,7 +203,16 @@ public struct Bond<T: Real>: BondLike where T: Sendable {
     /// The day-count convention governing this bond's year fractions.
     public let dayCount: DayCountConvention
 
+    /// Which day of the month the coupons fall on. See ``CouponRollRule``.
+    public let rollRule: CouponRollRule
+
     /// Initialize a fixed-rate bond
+    ///
+    /// Coupons are counted **backward from maturity**: one on the maturity date and one every
+    /// `12 / periodsPerYear` months before it, each moved from maturity in one step under
+    /// `rollRule`, for every such date after `issueDate`. When the span is not a whole number of
+    /// periods the first period is the short one; its coupon is the same amount as every other,
+    /// `faceValue × couponRate / periodsPerYear`.
     ///
     /// - Parameters:
     ///   - faceValue: Par value of the bond (typically $1000)
@@ -207,6 +222,9 @@ public struct Bond<T: Real>: BondLike where T: Sendable {
     ///   - issueDate: Date when bond was issued
     ///   - dayCount: The convention used to turn two dates into a year fraction.
     ///     Defaults to ACT/365; pass 30/360 or ACT/ACT to match a quoted basis.
+    ///   - rollRule: Which day of the month the coupons fall on. Defaults to
+    ///     ``CouponRollRule/standard`` (``CouponRollRule/endOfMonth``): a 30 September
+    ///     maturity pays on 31 March. Pass ``CouponRollRule/anchorDay`` for 30 March.
     ///
     /// - Throws: `BusinessMathError.invalidInput` ("A date the Gregorian calendar cannot answer
     ///   for was supplied as the issue date" or "... maturity date") when `issueDate` or
@@ -224,7 +242,8 @@ public struct Bond<T: Real>: BondLike where T: Sendable {
         maturityDate: Date,
         paymentFrequency: PaymentFrequency,
         issueDate: Date,
-        dayCount: DayCountConvention = .actual365
+        dayCount: DayCountConvention = .actual365,
+        rollRule: CouponRollRule = .standard
     ) throws {
         guard isCalendarFaithful(issueDate) else { throw calendarDomainError("issue date", issueDate) }
         guard isCalendarFaithful(maturityDate) else { throw calendarDomainError("maturity date", maturityDate) }
@@ -234,6 +253,7 @@ public struct Bond<T: Real>: BondLike where T: Sendable {
         self.paymentFrequency = paymentFrequency
         self.issueDate = issueDate
         self.dayCount = dayCount
+        self.rollRule = rollRule
     }
 
     /// Generate the complete cash flow schedule for the bond
@@ -272,30 +292,18 @@ public struct Bond<T: Real>: BondLike where T: Sendable {
     private func flows(after asOf: Date) -> [BondCashFlow<T>] {
         var cashFlows: [BondCashFlow<T>] = []
 
-        let calendar = gregorianUTC
         let periodsPerYear = paymentFrequency.periodsPerYear
         let m = T(periodsPerYear)  // Convert Int to T
         let couponPayment = faceValue * couponRate / m
 
-        // Calculate months between payments
-        let monthsBetween = 12 / periodsPerYear
-
-        // Generate coupon payment dates
-        var currentDate = issueDate
-        while currentDate < maturityDate {
-            currentDate = calendar.date(
-                byAdding: .month,
-                value: monthsBetween,
-                to: currentDate
-            ) ?? currentDate
-
-            if currentDate <= maturityDate && currentDate > asOf {
-                cashFlows.append(BondCashFlow(
-                    date: currentDate,
-                    amount: couponPayment,
-                    type: .coupon
-                ))
-            }
+        // Backward from maturity, each date moved from maturity in one step. This walked forward
+        // from issue, adding months to the previous date, until 2026-12-24: the day of the month
+        // could only fall (31 January paid on the 29th from February on), and a span that was not
+        // a whole number of periods lost its last coupon (see `CouponRollRule`).
+        for date in couponDatesBackward(to: maturityDate, after: issueDate,
+                                        stepMonths: 12 / periodsPerYear, rule: rollRule)
+        where date > asOf {
+            cashFlows.append(BondCashFlow(date: date, amount: couponPayment, type: .coupon))
         }
 
         // Add principal repayment at maturity (if in the future)
@@ -879,7 +887,13 @@ public struct AmortizingBond<T: Real>: BondLike where T: Sendable {
     /// The day-count convention governing this bond's year fractions.
     public let dayCount: DayCountConvention
 
+    /// Which day of the month the coupons fall on. See ``CouponRollRule``.
+    public let rollRule: CouponRollRule
+
     /// Initialize an amortizing bond
+    ///
+    /// Coupon dates are those of a ``Bond`` with the same dates, frequency and rule: backward
+    /// from maturity, with any short period first.
     ///
     /// - Parameters:
     ///   - faceValue: Par value of the bond
@@ -890,6 +904,8 @@ public struct AmortizingBond<T: Real>: BondLike where T: Sendable {
     ///   - amortizationSchedule: Schedule of principal repayments
     ///   - dayCount: The convention used to turn two dates into a year fraction.
     ///     Defaults to ACT/365; pass 30/360 or ACT/ACT to match a quoted basis.
+    ///   - rollRule: Which day of the month the coupons fall on. Defaults to
+    ///     ``CouponRollRule/standard`` (``CouponRollRule/endOfMonth``).
     ///
     /// - Throws: `BusinessMathError.invalidInput` ("A date the Gregorian calendar cannot answer
     ///   for was supplied as the issue date", "... maturity date" or "... amortization payment
@@ -908,7 +924,8 @@ public struct AmortizingBond<T: Real>: BondLike where T: Sendable {
         paymentFrequency: PaymentFrequency,
         issueDate: Date,
         amortizationSchedule: [AmortizationPayment<T>],
-        dayCount: DayCountConvention = .actual365
+        dayCount: DayCountConvention = .actual365,
+        rollRule: CouponRollRule = .standard
     ) throws {
         guard isCalendarFaithful(issueDate) else { throw calendarDomainError("issue date", issueDate) }
         guard isCalendarFaithful(maturityDate) else { throw calendarDomainError("maturity date", maturityDate) }
@@ -922,6 +939,7 @@ public struct AmortizingBond<T: Real>: BondLike where T: Sendable {
         self.issueDate = issueDate
         self.amortizationSchedule = amortizationSchedule
         self.dayCount = dayCount
+        self.rollRule = rollRule
     }
 
     /// Generate cash flow schedule with coupons and principal payments
@@ -941,24 +959,17 @@ public struct AmortizingBond<T: Real>: BondLike where T: Sendable {
     private func flows(after asOf: Date) -> [BondCashFlow<T>] {
         var cashFlows: [BondCashFlow<T>] = []
 
-        let calendar = gregorianUTC
         let periodsPerYear = paymentFrequency.periodsPerYear
         let m = T(periodsPerYear)
-        let monthsBetween = 12 / periodsPerYear
 
         // Track remaining principal for coupon calculations
         var remainingPrincipal = faceValue
 
-        // Generate coupon payment dates
-        var currentDate = issueDate
-        while currentDate < maturityDate {
-            currentDate = calendar.date(
-                byAdding: .month,
-                value: monthsBetween,
-                to: currentDate
-            ) ?? currentDate
-
-            if currentDate <= maturityDate && currentDate > asOf {
+        // The same dates as `Bond`: backward from maturity, each moved from it in one step.
+        let couponDates = couponDatesBackward(to: maturityDate, after: issueDate,
+                                              stepMonths: 12 / periodsPerYear, rule: rollRule)
+        for currentDate in couponDates {
+            if currentDate > asOf {
                 // Calculate coupon on current remaining principal
                 let couponPayment = remainingPrincipal * couponRate / m
                 cashFlows.append(BondCashFlow(

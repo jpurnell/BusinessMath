@@ -117,21 +117,25 @@ struct BondDayCountTests {
 		#expect(amortB < amortA, "amortizing: \(amortB) should discount harder than \(amortA)")
 	}
 
-	/// What the change cost existing callers, pinned so it cannot drift unnoticed.
+	/// The reference ten-year bond's ACT/365 price, pinned so it cannot drift unnoticed.
 	///
-	/// Measured against the legacy block on a 5%-coupon semiannual bond priced at a 5%
-	/// yield: the ten-year price moves from 984.7583 to 984.4520, **31 cents on a
-	/// thousand**. The old bond tests pass through this change not because nothing moved
-	/// but because their bands are a full dollar wide — which is worth knowing.
-	@Test("The ACT/365 price of the reference ten-year bond is 984.45")
+	/// When the day count changed, this pinned 984.4520 against the legacy 365.25 block's
+	/// 984.7583, **31 cents on a thousand**. Both figures were a 5% bond at a 5% yield missing
+	/// its last coupon: maturity is `asOf + 10 × 365.25 days`, 2033-11-14 10:13:20 UTC, twelve
+	/// hours before the tenth anniversary of issue, and the coupon walk of the time (forward
+	/// from issue) put the twentieth coupon twelve hours after maturity and dropped it. Coupons
+	/// are counted back from maturity since 2026-12-24, so all twenty are paid, the last on the
+	/// maturity date, and the price is 999.70. The 31-cent comparison was not re-measured: the
+	/// legacy block it compared against no longer exists.
+	@Test("The ACT/365 price of the reference ten-year bond is 999.70, with all twenty coupons")
 	func theMoveIsPinned() throws {
-		let price: Double = try bond(.actual365, years: 10).price(yield: 0.05, asOf: Self.asOf)
-		#expect(abs(price - 984.4520185073686) < 1e-9, "price was \(price)")
+		let reference = try bond(.actual365, years: 10)
+		let price: Double = reference.price(yield: 0.05, asOf: Self.asOf)
+		#expect(abs(price - 999.7026005201906) < 1e-9, "price was \(price)")
 
-		// The legacy 365.25 answer, for the record. The gap is the cost of the change.
-		let legacy: Double = 984.7583259666203
-		let move: Double = legacy - price
-		#expect(move > 0.30 && move < 0.31, "the move was \(move)")
+		let coupons = reference.cashFlowSchedule(asOf: Self.asOf).filter { $0.type == .coupon }
+		#expect(coupons.count == 20)
+		#expect(coupons.last?.date == reference.maturityDate)
 	}
 
 	/// The four figures printed in `3.10-BondValuationGuide.md`, pinned.
