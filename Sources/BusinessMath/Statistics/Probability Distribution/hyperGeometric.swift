@@ -43,6 +43,22 @@ public func hypergeometric<T: Real>(total: Int, r: Int, n: Int, x: Int) -> T {
     guard x <= n else { return T.zero }
     guard (n - x) <= (total - r) else { return T.zero }
 
+    // No draws, or every member drawn: one outcome, and the guards above have established that `x` is it.
+    if n == 0 || n == total { return T(1) }
+    // P = b(x; r, θ) b(n - x; N - r, θ) / b(n; N, θ) for the binomial probability `b` at any `θ` (Loader's identity: the
+    // powers of `θ` and of `1 - θ` cancel exactly), taken at `θ = n / N` where all three are near their modes, each in two
+    // words with its exponent apart. Until 2026-12-25 this was the exponential of the nine log factorials below: 2.2e-10 of
+    // the answer in `Double` at `(100000, 5000, 1000, 14)` (`DiscreteProbabilityFixtureTests`). They remain past 2^52.
+    let arithmetic = DoubleWordArithmetic<T>()
+    let size: T = T(total)
+    let drawn = arithmetic.divide(DoubleWord<T>(high: T(n), low: 0), size)
+    let left = arithmetic.divide(DoubleWord<T>(high: T(total - n), low: 0), size)
+    if let marked = binomialProbabilityScaled(trials: r, successes: x, success: drawn, failure: left, arithmetic: arithmetic),
+       let unmarked = binomialProbabilityScaled(trials: total - r, successes: n - x, success: drawn, failure: left, arithmetic: arithmetic),
+       let all = binomialProbabilityScaled(trials: total, successes: n, success: drawn, failure: left, arithmetic: arithmetic) {
+        let ratio: T = arithmetic.collapsed(arithmetic.divide(arithmetic.multiply(marked, unmarked), all))
+        return Swift.min(ratio, T(1))
+    }
     // P = C(r, x) C(N - r, n - x) / C(N, n), in the log of T so that nothing overflows, and every
     // factorial is T's own: `ln k! = logGamma(k + 1)`. Each binomial coefficient is bound to a name
     // so the sum is three terms, not nine.

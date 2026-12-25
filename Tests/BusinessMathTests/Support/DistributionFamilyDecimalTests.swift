@@ -389,8 +389,8 @@ enum DistributionFamilyDecimal {
 		("Poisson", "pmf", "1e-33"), // 2026-12-25: measured 0, one unit; was 1e-31
 		("Poisson", "cdf", "1e-33"), // 2026-12-25: measured 0, one unit; was 1e-32
 		("Poisson", "quantile", "0"),
-		("HyperGeometric", "pmf", "1e-30"),
-		("HyperGeometric", "cdf", "1e-31"),
+		("HyperGeometric", "pmf", "2.1e-34"), // 2026-12-25: measured 1.02e-34, twice that; was 1e-30
+		("HyperGeometric", "cdf", "3.1e-34"), // 2026-12-25: measured 1.51e-34, twice that; was 1e-31
 		("HyperGeometric", "quantile", "0"),
 		("NegativeBinomial", "pmf", "1e-33"), // 2026-12-25: measured 0, one unit; was 1e-32
 		("NegativeBinomial", "cdf", "1e-33"), // 2026-12-25: measured 0, one unit; was 1e-31

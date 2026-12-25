@@ -115,9 +115,11 @@ public struct DistributionHyperGeometric<T: Real & Sendable>: DiscreteDistributi
 	public func cdf(_ k: Int) -> T {
 		guard k >= supportLowerBound else { return 0 }
 		guard k < supportUpperBound else { return 1 }
-		var total: T = 0
-		for i in supportLowerBound...k { total += pmf(i) }
-		return Swift.min(total, 1)
+		// Summed in two words, so that the additions do not round what the terms have right.
+		let arithmetic = DoubleWordArithmetic<T>()
+		var total = DoubleWord<T>(high: 0, low: 0)
+		for i in supportLowerBound...k { total = arithmetic.add(total, pmf(i)) }
+		return Swift.min(total.high, 1)
 	}
 
 	/// The smallest `k` for which `cdf(k) >= p`.

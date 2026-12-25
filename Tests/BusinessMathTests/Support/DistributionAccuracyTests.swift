@@ -101,8 +101,11 @@ struct DistributionAccuracyTests {
 	///
 	/// Tightened on 2026-12-25 to twice what is measured on arm64 macOS (the incomplete functions, their inverses and the
 	/// non-central F walk in two words), and to one unit in the last place where the measurement is zero: `nonCentralF` from 1e-30, measured 0.
+	///
+	/// `hypergeometric` from 1e-26 (measured 6.35e-34, twice that) and `binomial` from 1e-27 (measured 0, one unit) on 2026-12-25,
+	/// when both stopped being the exponential of log factorials; in `Double` both measure 0, from 1e-8 and 1e-9.
 	static let decimalCeilings: [(function: String, relative: String)] = [
-		("inverseNormal", "1e-33"), ("nonCentralChi2", "1e-32"), ("nonCentralT", "1e-32"), ("nonCentralF", "1e-33"), ("hypergeometric", "1e-26"), ("binomial", "1e-27")
+		("inverseNormal", "1e-33"), ("nonCentralChi2", "1e-32"), ("nonCentralT", "1e-32"), ("nonCentralF", "1e-33"), ("hypergeometric", "1.3e-33"), ("binomial", "1e-33")
 	]
 
 	@available(anyAppleOS 26.0, *)
@@ -172,7 +175,7 @@ struct DistributionAccuracyTests {
 	/// `inverseBeta` from 1e-13, measured 1.81e-16, to four times that and not two, because the solver's density goes through
 	/// the platform's `log` and `exp` and only arm64 macOS has been measured.
 	static let doubleCeilings: [(function: String, relative: Double)] = [
-		("inverseBeta", 8e-16), ("inverseNormal", 1e-15), ("nonCentralChi2", 1e-15), ("nonCentralT", 1e-15), ("nonCentralF", 2.3e-16), ("hypergeometric", 1e-8), ("binomial", 1e-9)
+		("inverseBeta", 8e-16), ("inverseNormal", 1e-15), ("nonCentralChi2", 1e-15), ("nonCentralT", 1e-15), ("nonCentralF", 2.3e-16), ("hypergeometric", 2.3e-16), ("binomial", 2.3e-16)
 	]
 
 	static func doubleError(_ item: Case) -> Double? {
