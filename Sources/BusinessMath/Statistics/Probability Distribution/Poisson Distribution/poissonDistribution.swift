@@ -30,14 +30,15 @@ import Numerics
 /// worse than a wrong number, because there is no value to inspect and nothing to catch.
 /// `pow(µ, x)` overflowed to infinity on the same inputs for its own reasons.
 ///
-/// The identity used instead is
+/// The identity used after that was
 ///
 /// ```
 /// P(X = k) = exp(k·ln µ − µ − ln Γ(k+1))
 /// ```
 ///
-/// which forms no large intermediate at all: every term stays within a few hundred in
-/// magnitude for any `k` and `µ` a `Double` can represent. `ln Γ(k+1)` is the log factorial.
+/// which forms no large intermediate but is only as right as its largest logarithm: a relative error of 4.7e-11 at a count
+/// of 19,575 and a mean of 20,000. Since 2026-12-25 the probability is the incomplete gamma's step term, a product of two-word
+/// powers with its exponent carried apart, within a unit or two in the last place; the logarithm remains past a count of 2^52.
 ///
 ///    let x = 5
 ///    let µ = 3.5
@@ -54,6 +55,21 @@ public func poisson<T: Real>(_ x: Int, µ: T) -> T {
 	// The degenerate case. All the mass sits at zero, and `log(0)` must not be reached.
 	guard µ > T(0) else { return x == 0 ? T(1) : T(0) }
 
+	// An infinite rate has no probability to give: the logarithm's form answered `nan` there too.
+	guard µ.isFinite else { return T.nan }
+	// The probability is the step term of the incomplete gamma's recurrence at the shape `x` and the argument `µ`,
+	// `µ^x e^-µ / x!`, formed as a product of two-word powers with its exponent carried apart. Until 2026-12-25 it was the
+	// exponential of the logarithm below, whose error is that of its largest part: 4.7e-11 of the answer in `Double` at a count
+	// of 19,575 and a mean of 20,000 (`DiscreteProbabilityFixtureTests`).
+	let arithmetic = DoubleWordArithmetic<T>()
+	let mean = DoubleWord<T>(high: µ, low: 0)
+	if x == 0 {
+		return arithmetic.collapsed(poissonWeightScaled(count: 0, mean: mean, arithmetic: arithmetic))
+	}
+	if let term = incompleteGammaStepTermScaled(shape: T(x), argument: mean, arithmetic: arithmetic) {
+		return arithmetic.collapsed(term)
+	}
+	// Past a count of 2^52 only.
 	let count: T = T(x)
 	let logRate: T = count * T.log(µ)
 	let logFactorial: T = T.logGamma(count + T(1))

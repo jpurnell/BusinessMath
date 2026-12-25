@@ -126,6 +126,10 @@ struct DiscreteProbabilityFixtureTests {
 	/// The largest relative error allowed, per function, in `Double` and in `RealDecimal128`: twice what was measured on arm64
 	/// macOS on 2026-12-25 (the measurement is beside each). A function is listed once it is within two units in the last place.
 	static let ceilings: [String: (double: Double, decimal: String)] = [
+		// Every case of the three Poisson functions is the reference's own value in both types (a measured zero): one unit.
+		"poissonPMF": (2.3e-16, "1e-33"),
+		"poissonCDF": (2.3e-16, "1e-33"),
+		"poissonSurvival": (2.3e-16, "1e-33"),
 		"logarithmicPMF": (4.6e-16, "1.5e-33"), // 2.27e-16 at (0.998046875, 5000); 7.10e-34 at (0.0625, 10)
 		"geometricCDF": (2.6e-16, "3.1e-34"), // 1.27e-16 at (0.25, 2); 1.54e-34 at (0.40625, 2)
 		"negativeBinomialCDF": (2.3e-16, "8.1e-34") // 1.13e-16 at (17, 0.40625, 3); 4.03e-34 at (17, 0.40625, 1)

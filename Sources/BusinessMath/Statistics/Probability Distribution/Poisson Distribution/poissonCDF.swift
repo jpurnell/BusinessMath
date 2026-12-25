@@ -18,8 +18,9 @@ import Numerics
 ///   - µ: The average number of occurrences in the given interval (mean of the Poisson distribution). This must be a non-negative number.
 /// - Returns: The cumulative probability `P(X ≤ x)` where `X` is a Poisson random variable.
 ///
-/// - Note: The function sums the probabilities for values from `0` to `floor(x)` to obtain the cumulative distribution function. It uses the
-///   exponential function and the power function to calculate each term in the sum and the factorial function to normalize the probability.
+/// - Note: The value is `Q(floor(x) + 1, µ)`, the regularized upper incomplete gamma (``regularizedUpperIncompleteGamma(a:x:)``), which is the
+///   sum of the probabilities from `0` to `floor(x)`. It is `nan` where that function has no answer (an expansion past its budget), and for an
+///   argument so large that the type cannot tell it from the next count.
 ///
 /// - Note: A degenerate Poisson (`µ = 0`) is the point mass at zero, so the CDF is `1` for every `k ≥ 0`. That case is written out rather than
 ///   summed, because the general term evaluates `pow(0, 0)`, which is `NaN` here rather than the `1` the limit requires.
@@ -48,34 +49,12 @@ public func poissonCDF<T: Real>(_ x: T, µ: T) -> T {
 	// any half-integer grid passed. `Real` refines `FloatingPoint`, so `.rounded(.down)`
 	// is available for every conforming type.
 	let floored = x.rounded(.down)
-	// Convert that floor to an `Int` to index the sum. `Real` gives no numeric
-	// conversion to `Int`, so this counts *up to* the floor and stops there.
-	//
-	// The old cap of 10_000 was a silent truncation: for a rate above it the sum simply
-	// stopped and returned a number smaller than the true probability, with nothing to
-	// say so. The loop now runs to the floor, and terminates on the mass instead — see
-	// below — so the bound is a property of the distribution rather than a constant.
-	var n = 0
-	while T(n) < floored { n += 1 }
-
-	// Each term as exp(k·ln µ − µ − ln Γ(k+1)), for the reason given on `poisson(_:µ:)`:
-	// the previous form divided by `Int` factorial and trapped for any k above 20.
-	//
-	// A recurrence — p₀ = exp(−µ), pₖ = pₖ₋₁·µ/k — would be cheaper, but p₀ underflows
-	// to zero for µ beyond about 745, which would silently return 0 for every argument.
-	// Evaluating each term in log space costs a `logGamma` per term and cannot underflow
-	// until the term genuinely is negligible.
-	let logRate: T = T.log(µ)
-	var total: T = T(0)
-	for k in 0...n {
-		let count: T = T(k)
-		let logNumerator: T = count * logRate
-		let logTerm: T = logNumerator - µ - T.logGamma(count + T(1))
-		total += T.exp(logTerm)
-		// Past the mean the terms fall away geometrically. Once the accumulated mass is
-		// 1 to within representable precision, every remaining term is below the ulp of
-		// the total and adding them changes nothing.
-		if total >= T(1) { return T(1) }
-	}
-	return T.minimum(total, T(1))
+	// `P(X ≤ k) = Q(k + 1, µ)`, the regularized upper incomplete gamma. Until 2026-12-25 this summed `k + 1` terms, each the
+	// exponential of a logarithm: 1,642 units in the last place from exact in `Double` at `(747, 1000.25)`
+	// (`DiscreteProbabilityFixtureTests`), and a loop of `x` steps to turn the argument into a count, which did not end in any
+	// useful time for an argument in the billions.
+	let shape: T = floored + 1
+	// Past the last count the type can tell from its successor there is no `k + 1` to take, and no answer.
+	guard shape > floored else { return T.nan }
+	return regularizedUpperIncompleteGamma(a: shape, x: µ)
 }

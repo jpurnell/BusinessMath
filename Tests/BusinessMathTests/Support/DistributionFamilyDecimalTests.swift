@@ -386,8 +386,8 @@ enum DistributionFamilyDecimal {
 		("StudentT", "pdf", "1e-32"),
 		("StudentT", "cdf", "1e-32"),
 		("StudentT", "quantile", "1e-32"),
-		("Poisson", "pmf", "1e-31"),
-		("Poisson", "cdf", "1e-32"),
+		("Poisson", "pmf", "1e-33"), // 2026-12-25: measured 0, one unit; was 1e-31
+		("Poisson", "cdf", "1e-33"), // 2026-12-25: measured 0, one unit; was 1e-32
 		("Poisson", "quantile", "0"),
 		("HyperGeometric", "pmf", "1e-30"),
 		("HyperGeometric", "cdf", "1e-31"),

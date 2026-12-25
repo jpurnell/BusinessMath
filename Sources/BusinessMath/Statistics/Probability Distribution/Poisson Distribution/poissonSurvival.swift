@@ -73,10 +73,10 @@ import Numerics
 ///   - lambda: The rate, finite and `λ ≥ 0`.
 /// - Returns: `P(X ≥ k)` for `X ~ Poisson(λ)`, in [0, 1].
 /// - Throws: `BusinessMathError.invalidInput` when `k` is negative, or when `lambda` is
-///   negative, `nan` or infinite.
+///   negative, `nan` or infinite; `BusinessMathError.calculationFailed` where the incomplete gamma
+///   it is taken from has no answer.
 ///
-/// - Complexity: O(√λ) terms near the mean and fewer in the tails; the sum stops once a
-///   term is below the precision of the total.
+/// - Complexity: That of ``regularizedLowerIncompleteGamma(a:x:)`` at the shape `k`.
 ///
 /// - SeeAlso: ``poissonCDF(_:µ:)``, ``poisson(_:µ:)``
 public func poissonSurvival<T: Real>(k: Int, lambda: T) throws -> T {
@@ -98,51 +98,15 @@ public func poissonSurvival<T: Real>(k: Int, lambda: T) throws -> T {
     // logarithm below, which would be -infinity.
     guard lambda > T.zero else { return T.zero }
 
-    let count: T = T(k)
-    if count > lambda {
-        return poissonUpperTailSum(from: k, lambda: lambda)
+    // `P(X ≥ k) = P(k, λ)`, the regularized lower incomplete gamma. Until 2026-12-25 this was a sum of terms started from the
+    // exponential of a logarithm: 4,732 units in the last place from exact in `Double` at `(1095, 1000.25)`
+    // (`DiscreteProbabilityFixtureTests`).
+    let tail: T = regularizedLowerIncompleteGamma(a: T(k), x: lambda)
+    guard !tail.isNaN else {
+        throw BusinessMathError.calculationFailed(
+            operation: "poissonSurvival",
+            reason: "The incomplete gamma has no answer at a count of \(k) and a rate of \(lambda)",
+            suggestions: ["A count or a rate in the trillions is past the expansion's budget"])
     }
-    let below: T = poissonLowerTailSum(through: k - 1, lambda: lambda)
-    return max(T.zero, T(1) - below)
-}
-
-/// `P(X = j)` in log space: `exp(j ln λ − λ − ln Γ(j + 1))`. `lambda` must be positive.
-private func poissonTerm<T: Real>(_ j: Int, lambda: T) -> T {
-    let count: T = T(j)
-    let logPower: T = count * T.log(lambda)
-    let logTerm: T = logPower - lambda - T.logGamma(count + T(1))
-    return T.exp(logTerm)
-}
-
-/// `Σ_{j ≥ k} P(X = j)` for `k > λ > 0`, summed upward until a term stops mattering.
-///
-/// Every ratio `λ/(j + 1)` is below 1 and falling, so the terms decrease geometrically
-/// and the loop ends: either a term drops below the total's precision, or it underflows to
-/// zero, which satisfies the same test.
-private func poissonUpperTailSum<T: Real>(from k: Int, lambda: T) -> T {
-    var term: T = poissonTerm(k, lambda: lambda)
-    var total: T = term
-    var j: Int = k
-    while term > total * T.ulpOfOne {
-        j += 1
-        term *= lambda / T(j)
-        total += term
-    }
-    return min(total, T(1))
-}
-
-/// `Σ_{j ≤ upper} P(X = j)` for `0 ≤ upper < λ`, summed downward from `upper`.
-///
-/// Every ratio `j/λ` is below 1 and falling, so the loop ends on a negligible term, or at
-/// `j = 0` at the latest.
-private func poissonLowerTailSum<T: Real>(through upper: Int, lambda: T) -> T {
-    var term: T = poissonTerm(upper, lambda: lambda)
-    var total: T = term
-    var j: Int = upper
-    while j > 0, term > total * T.ulpOfOne {
-        term *= T(j) / lambda
-        j -= 1
-        total += term
-    }
-    return total
+    return tail
 }
