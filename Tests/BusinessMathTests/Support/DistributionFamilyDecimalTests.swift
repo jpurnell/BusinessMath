@@ -396,7 +396,7 @@ enum DistributionFamilyDecimal {
 		("NegativeBinomial", "cdf", "1e-33"), // 2026-12-25: measured 0, one unit; was 1e-31
 		("NegativeBinomial", "quantile", "0"),
 		("Logarithmic", "pmf", "1e-33"),
-		("Logarithmic", "cdf", "1e-33"),
+		("Logarithmic", "cdf", "9.2e-34"), // 2026-12-25: measured 4.58e-34, twice that; was 1e-33
 		("Cumul", "pdf", "1e-33"),
 		("Cumul", "cdf", "0"),
 		("Cumul", "quantile", "1e-33"),

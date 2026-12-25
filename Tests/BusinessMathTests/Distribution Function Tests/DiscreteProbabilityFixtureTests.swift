@@ -134,6 +134,7 @@ struct DiscreteProbabilityFixtureTests {
 		"hypergeometricPMF": (2.3e-16, "1e-33"), // the reference's own value at every case, in both types
 		"hypergeometricCDF": (4.2e-16, "5.8e-34"), // 2.07e-16 at (60, 30, 30, 1); 2.86e-34 at (60, 30, 30, 11)
 		"geometricPMF": (2.3e-16, "1e-33"), // the reference's own value at every case, in both types
+		"logarithmicCDF": (3.8e-16, "6.1e-34"), // 1.86e-16 at (0.9375, 3); 3.00e-34 at (0.25, 10)
 		"logarithmicPMF": (4.6e-16, "1.5e-33"), // 2.27e-16 at (0.998046875, 5000); 7.10e-34 at (0.0625, 10)
 		"geometricCDF": (2.6e-16, "3.1e-34"), // 1.27e-16 at (0.25, 2); 1.54e-34 at (0.40625, 2)
 		"negativeBinomialCDF": (2.3e-16, "8.1e-34") // 1.13e-16 at (17, 0.40625, 3); 4.03e-34 at (17, 0.40625, 1)
@@ -172,4 +173,10 @@ struct DiscreteProbabilityFixtureTests {
 		#expect(measured.worst >= floor, "\(function): worst \(measured.worst) at \(measured.worstArguments) is far below its ceiling \(ceiling)")
 	}
 	#endif
+
+	@Test("Every function of the fixtures is listed with a ceiling")
+	func everyFunctionIsListed() {
+		let missing = Self.functions.map(\.function).filter { Self.ceilings[$0] == nil }
+		#expect(missing == [], "no ceiling yet for \(missing)")
+	}
 }

@@ -145,6 +145,11 @@ import Numerics
 /// `NegativeBinomial` was recorded once more the same day, when its probability mass function stopped being the exponential of
 /// three logarithms: its ten changed values went from 12.9 units from exact to 0.4, by the same checker.
 ///
+/// `Poisson`, `HyperGeometric` and `Logarithmic` were recorded the same day, after `DiscreteProbabilityFixtureTests` measured
+/// every discrete probability against mpmath: the Poisson's and the hypergeometric's were the exponential of log factorials
+/// (their changed values went from 16.8 and 102.7 units from exact to 0.5 and 0.7), and the logarithmic's distribution function
+/// is now summed in two words (one value moved, 0.43 units to 0.57, both within one). No draw of any counting row moved.
+///
 /// The `StudentT` figure of 10,732 and 10,741 units "at one probe" in the paragraph on the beta inverse above is very likely not
 /// an error of the quantile. The 2026-12-25 checker first reported the same 10,741 at the draw beside the median, and the cause
 /// was the checker's: `DistributionStudentT` maps the generator's bits to its uniform by `openUnitUniform`, about one unit in the
@@ -416,7 +421,7 @@ struct DoubleSamplingPinTests {
 		"Poisson": Pin(first: [0x4008000000000000, 0x401c000000000000, 0x4010000000000000, 0x4020000000000000, 0x4014000000000000, 0x4000000000000000], draws: 0x4e3b0764a6f4bbba, functions: 0x440696eabcc6e402),
 		"HyperGeometric": Pin(first: [0x4008000000000000, 0x4014000000000000, 0x4008000000000000, 0x4014000000000000, 0x4010000000000000, 0x4000000000000000], draws: 0x4aeb85e279f24fc1, functions: 0xd6d452e8b20b42ef),
 		"NegativeBinomial": Pin(first: [0x4008000000000000, 0x4024000000000000, 0x4014000000000000, 0x4028000000000000, 0x4018000000000000, 0x4000000000000000], draws: 0xe4b75789fc034baa, functions: 0x49d7a6e7e0caf7b2),
-		"Logarithmic": Pin(first: [0x3ff0000000000000, 0x4010000000000000, 0x3ff0000000000000, 0x4014000000000000, 0x4000000000000000, 0x3ff0000000000000], draws: 0x7d52ae1d47ab87b7, functions: 0x8e0cb39be5547254)
+		"Logarithmic": Pin(first: [0x3ff0000000000000, 0x4010000000000000, 0x3ff0000000000000, 0x4014000000000000, 0x4000000000000000, 0x3ff0000000000000], draws: 0x7d52ae1d47ab87b7, functions: 0x3a8211ec299666dd)
 	]
 	static let tabulatedRecorded: [String: Pin] = [
 		"Cumul": Pin(first: [0x400312bc26e95e60, 0x40209c4fdb962bfa, 0x400d921c7e732c33, 0x40224699b9ef4cc4, 0x4012376b17afa57a, 0x3ff1748bdaebfa2a], draws: 0xff5d5dd6745fc091, functions: 0x26435cb23847dba2),

@@ -302,12 +302,15 @@ public struct DistributionLogarithmic<T: Real & Sendable>: DiscreteDistribution,
 	@inlinable
 	public func cdf(_ k: Int) -> T {
 		guard k >= 1 else { return 0 }
-		var total: T = 0
+		// Summed in two words: a one-word sum of 300 terms was 3.0 units in the last place from exact in `Double` at
+		// `p` = 0.9375 (`DiscreteProbabilityFixtureTests`), each addition rounding what the terms had right.
+		let arithmetic = DoubleWordArithmetic<T>()
+		var total = DoubleWord<T>(high: 0, low: 0)
 		for i in 1...k {
-			total += pmf(i)
-			if total >= 1 { return 1 }
+			total = arithmetic.add(total, pmf(i))
+			if total.high >= 1 { return 1 }
 		}
-		return Swift.min(total, 1)
+		return Swift.min(total.high, 1)
 	}
 
 	/// The mass above `k`, `P(X > k) = normaliser * sum_{i > k} p^i / i`.

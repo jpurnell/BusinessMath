@@ -28,6 +28,31 @@ Measured on macOS (arm64) against mpmath fixtures; the Linux host was down, so n
   rounding; and Stirling's remainder. On the 2,000 drawn shapes, `Double`, worst distance from mpmath: `P` 1.4 to 0.50 units,
   `Q` 21.6 to 0.50, the incomplete beta 33.7 to 1.74; all 4,600 gamma values are the correctly rounded `Double`. Every `P` and
   `Q` of `centralIncomplete.json` is now the reference's own value in both types, and their ceilings are one unit.
+- **Every discrete probability measured against mpmath, and six fixed** (`DiscreteProbabilityFixtureTests`, six fixtures
+  `discrete<Family>.json`, 1,185 cases from `generate_discrete_probabilities.py`). Each of the six was the exponential of a sum
+  of logarithms of factorials, or a one-word sum of such terms. Worst relative error before and after, `Double` then
+  `RealDecimal128`:
+
+  | | before | after |
+  |---|---|---|
+  | `binomialPMF` | 4.6e-11, 7.2e-29 | 1.7e-16, 2.6e-34 |
+  | `poisson` | 4.7e-11, 7.2e-29 | 0, 0 |
+  | `poissonCDF` | 3.6e-13, 4.2e-31 | 0, 0 |
+  | `poissonSurvival` | 1.05e-12, 3.2e-30 | 0, 0 |
+  | `hypergeometric` | 2.2e-10, 8.0e-28 | 0, 0 |
+  | `DistributionHyperGeometric.cdf` | 1.1e-11, 7.0e-30 | 2.1e-16, 2.9e-34 |
+  | `DistributionGeometric.pmf` | 3.7e-14, 4.9e-31 | 0, 0 |
+  | `DistributionLogarithmic.cdf` | 6.7e-16, 5.0e-34 | 1.9e-16, 3.0e-34 |
+
+  A zero is every case of the fixture equal to the reference rounded to the type. The Poisson probability is the incomplete
+  gamma's step term and its distribution function and survival are `Q(k + 1, μ)` and `P(k, μ)`; the binomial is the incomplete
+  beta's step term; the hypergeometric is three binomial terms by Loader's identity, in two words; the geometric is a two-word
+  whole power; the two distribution functions are summed in two words. `DistributionLogarithmic.pmf`,
+  `DistributionGeometric.cdf` and `DistributionNegativeBinomial.cdf` were within 1.1 units and are unchanged.
+  **Behaviour changes:** `poissonCDF` no longer loops once per count (an argument in the billions did not return in useful
+  time) and answers `nan` where the incomplete gamma has no answer or the argument is past the last count the type can tell from
+  its successor; `poissonSurvival` throws `calculationFailed` where the incomplete gamma has no answer; `poisson` at an infinite
+  mean is `nan` at every count (it was already, by `∞ - ∞`).
 - **`DistributionNegativeBinomial.pmf` is the incomplete beta's step term, not the exponential of three logarithms.** Found by
   `check_rerecorded_values.py`: 12.9 units in the last place from exact in `Double` at `(3, 0.4, 8)`, and on the new
   `negativeBinomialPMF.json` (435 cases, mpmath) a relative error of 2.7e-10 at 150 successes, `p` = 2^-9 and 100,000 failures,
