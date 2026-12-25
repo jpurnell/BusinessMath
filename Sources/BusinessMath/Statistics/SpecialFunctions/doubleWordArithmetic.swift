@@ -34,7 +34,7 @@ struct DoubleWord<T: Real> {
 	}
 
 	/// The sum of two words that is exact: `x + y` as `high + low`, with no rounding lost.
-	@inlinable
+	@inlinable @inline(__always)
 	static func exactSum(_ x: T, _ y: T) -> DoubleWord<T> {
 		let sum: T = x + y
 		let virtual: T = sum - x
@@ -45,7 +45,7 @@ struct DoubleWord<T: Real> {
 	}
 
 	/// `x - y` with no rounding lost.
-	@inlinable
+	@inlinable @inline(__always)
 	static func exactDifference(_ x: T, _ y: T) -> DoubleWord<T> {
 		exactSum(x, -y)
 	}
@@ -122,7 +122,7 @@ struct DoubleWordArithmetic<T: Real> {
 	}
 
 	/// The high and low halves of `x`, each of at most half the digits, `x = high + low` exactly.
-	@inlinable
+	@inlinable @inline(__always)
 	func split(_ x: T) -> (high: T, low: T) {
 		let scaled: T = splitter * x
 		let gap: T = scaled - x
@@ -135,7 +135,7 @@ struct DoubleWordArithmetic<T: Real> {
 	/// In a binary type by Dekker's product. In any other the second word is one fused multiply-add, `x y - round(x y)`
 	/// exactly (IEEE 754's `fusedMultiplyAdd`): the same word Dekker's product gives, for a seventh of the multiplications
 	/// (``exactProductBySplitting(_:_:)`` is that product, and `NonCentralWalkHelperTests` holds the two equal).
-	@inlinable
+	@inlinable @inline(__always)
 	func exactProduct(_ x: T, _ y: T) -> DoubleWord<T> {
 		guard T.radix == 2 else {
 			let product: T = x * y
@@ -146,7 +146,7 @@ struct DoubleWordArithmetic<T: Real> {
 	}
 
 	/// `x * y` as a word with no rounding lost, by Dekker's product with Veltkamp's splitting.
-	@inlinable
+	@inlinable @inline(__always)
 	func exactProductBySplitting(_ x: T, _ y: T) -> DoubleWord<T> {
 		let product: T = x * y
 		let left = split(x)
@@ -162,14 +162,14 @@ struct DoubleWordArithmetic<T: Real> {
 	}
 
 	/// Renormalises `high + low` where `|high| >= |low|`.
-	@inlinable
+	@inlinable @inline(__always)
 	func fastSum(_ high: T, _ low: T) -> DoubleWord<T> {
 		let sum: T = high + low
 		let remainder: T = sum - high
 		return DoubleWord(high: sum, low: low - remainder)
 	}
 
-	@inlinable
+	@inlinable @inline(__always)
 	func add(_ x: DoubleWord<T>, _ y: DoubleWord<T>) -> DoubleWord<T> {
 		let heads = DoubleWord<T>.exactSum(x.high, y.high)
 		let tails = DoubleWord<T>.exactSum(x.low, y.low)
@@ -179,19 +179,19 @@ struct DoubleWordArithmetic<T: Real> {
 		return fastSum(first.high, last)
 	}
 
-	@inlinable
+	@inlinable @inline(__always)
 	func add(_ x: DoubleWord<T>, _ y: T) -> DoubleWord<T> {
 		let heads = DoubleWord<T>.exactSum(x.high, y)
 		let middle: T = heads.low + x.low
 		return fastSum(heads.high, middle)
 	}
 
-	@inlinable
+	@inlinable @inline(__always)
 	func negate(_ x: DoubleWord<T>) -> DoubleWord<T> {
 		DoubleWord(high: -x.high, low: -x.low)
 	}
 
-	@inlinable
+	@inlinable @inline(__always)
 	func subtract(_ x: DoubleWord<T>, _ y: DoubleWord<T>) -> DoubleWord<T> {
 		add(x, negate(y))
 	}
