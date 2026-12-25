@@ -44,6 +44,8 @@ import Numerics
 ///   - redemption: Redemption value per 100 of face. Usually 100.
 ///   - frequency: Coupons a year.
 ///   - basis: The day count. Defaults to Excel's basis 0.
+///   - rollRule: Which day of the month the coupon grid falls on. Defaults to
+///     ``CouponRollRule/standard``; see ``CouponPeriod``.
 /// - Returns: The clean price per 100 of face value.
 /// - Throws: `BusinessMathError.invalidInput` for a settlement at or after maturity, a
 ///   negative rate or yield, or a non-positive redemption.
@@ -54,7 +56,8 @@ public func bondPrice<T: Real & Sendable>(
 	yield: T,
 	redemption: T = T(100),
 	frequency: PaymentFrequency = .semiAnnual,
-	basis: DayCountConvention = .thirty360
+	basis: DayCountConvention = .thirty360,
+	rollRule: CouponRollRule = .standard
 ) throws -> T {
 	guard rate >= T.zero else {
 		throw BusinessMathError.invalidInput(
@@ -71,7 +74,7 @@ public func bondPrice<T: Real & Sendable>(
 	}
 
 	let period = try CouponPeriod<T>(settlement: settlement, maturity: maturity,
-									 frequency: frequency, basis: basis)
+									 frequency: frequency, basis: basis, rollRule: rollRule)
 	let perYear = T(frequency.periodsPerYear)
 	let periodicYield: T = yield / perYear
 	let coupon: T = T(100) * rate / perYear
@@ -102,7 +105,7 @@ public func bondPrice<T: Real & Sendable>(
 
 /// The yield implied by a bond's price — Excel's `YIELD`.
 ///
-/// The inverse of ``bondPrice(settlement:maturity:rate:yield:redemption:frequency:basis:)``,
+/// The inverse of ``bondPrice(settlement:maturity:rate:yield:redemption:frequency:basis:rollRule:)``,
 /// found by bisection on the price. Price falls monotonically as yield rises, so a
 /// bracket cannot miss the root and bisection cannot diverge — worth the extra
 /// iterations over a Newton step whose derivative would have to be differenced anyway.
@@ -115,6 +118,8 @@ public func bondPrice<T: Real & Sendable>(
 ///   - redemption: Redemption value per 100 of face. Usually 100.
 ///   - frequency: Coupons a year.
 ///   - basis: The day count.
+///   - rollRule: Which day of the month the coupon grid falls on. Defaults to
+///     ``CouponRollRule/standard``; see ``CouponPeriod``.
 /// - Returns: The annual yield to maturity.
 /// - Throws: `BusinessMathError.invalidInput` for invalid arguments, or when no yield in
 ///   `[0, 100]` produces the given price.
@@ -125,7 +130,8 @@ public func bondYield<T: Real & Sendable>(
 	price: T,
 	redemption: T = T(100),
 	frequency: PaymentFrequency = .semiAnnual,
-	basis: DayCountConvention = .thirty360
+	basis: DayCountConvention = .thirty360,
+	rollRule: CouponRollRule = .standard
 ) throws -> T {
 	guard price > T.zero else {
 		throw BusinessMathError.invalidInput(
@@ -135,7 +141,7 @@ public func bondYield<T: Real & Sendable>(
 	func priceAt(_ candidate: T) throws -> T {
 		try bondPrice(settlement: settlement, maturity: maturity, rate: rate,
 					  yield: candidate, redemption: redemption,
-					  frequency: frequency, basis: basis)
+					  frequency: frequency, basis: basis, rollRule: rollRule)
 	}
 
 	var low: T = T.zero
@@ -185,6 +191,8 @@ public func bondYield<T: Real & Sendable>(
 ///   - yield: The annual yield to maturity.
 ///   - frequency: Coupons a year.
 ///   - basis: The day count.
+///   - rollRule: Which day of the month the coupon grid falls on. Defaults to
+///     ``CouponRollRule/standard``; see ``CouponPeriod``.
 /// - Returns: Macaulay duration, in years.
 /// - Throws: `BusinessMathError.invalidInput` for invalid arguments.
 public func bondDuration<T: Real & Sendable>(
@@ -193,7 +201,8 @@ public func bondDuration<T: Real & Sendable>(
 	rate: T,
 	yield: T,
 	frequency: PaymentFrequency = .semiAnnual,
-	basis: DayCountConvention = .thirty360
+	basis: DayCountConvention = .thirty360,
+	rollRule: CouponRollRule = .standard
 ) throws -> T {
 	guard rate >= T.zero, yield >= T.zero else {
 		throw BusinessMathError.invalidInput(
@@ -202,7 +211,7 @@ public func bondDuration<T: Real & Sendable>(
 	}
 
 	let period = try CouponPeriod<T>(settlement: settlement, maturity: maturity,
-									 frequency: frequency, basis: basis)
+									 frequency: frequency, basis: basis, rollRule: rollRule)
 	let perYear = T(frequency.periodsPerYear)
 	let periodicYield: T = yield / perYear
 	let coupon: T = T(100) * rate / perYear
@@ -242,6 +251,9 @@ public func bondDuration<T: Real & Sendable>(
 /// in yield does to the price. The division converts one into the other, and it is the
 /// only difference between them.
 ///
+/// Takes the same arguments as ``bondDuration(settlement:maturity:rate:yield:frequency:basis:rollRule:)``,
+/// including `rollRule`, which defaults to ``CouponRollRule/standard``.
+///
 /// - Returns: Modified duration, in years.
 /// - Throws: `BusinessMathError.invalidInput` for invalid arguments.
 public func bondModifiedDuration<T: Real & Sendable>(
@@ -250,11 +262,12 @@ public func bondModifiedDuration<T: Real & Sendable>(
 	rate: T,
 	yield: T,
 	frequency: PaymentFrequency = .semiAnnual,
-	basis: DayCountConvention = .thirty360
+	basis: DayCountConvention = .thirty360,
+	rollRule: CouponRollRule = .standard
 ) throws -> T {
 	let macaulay: T = try bondDuration(settlement: settlement, maturity: maturity,
 									   rate: rate, yield: yield,
-									   frequency: frequency, basis: basis)
+									   frequency: frequency, basis: basis, rollRule: rollRule)
 	let perYear = T(frequency.periodsPerYear)
 	return macaulay / (T(1) + yield / perYear)
 }

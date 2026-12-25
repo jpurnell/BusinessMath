@@ -32,7 +32,7 @@ struct BondPricingTests {
         let today = try Self.referenceDate()
         let maturity = try #require(calendar.date(byAdding: .year, value: 10, to: today))
 
-        let bond = Bond(
+        let bond = try Bond(
             faceValue: 1000.0,
             couponRate: 0.05,
             maturityDate: maturity,
@@ -54,7 +54,7 @@ struct BondPricingTests {
         let today = try Self.referenceDate()
         let maturity = try #require(calendar.date(byAdding: .year, value: 10, to: today))
 
-        let bond = Bond(
+        let bond = try Bond(
             faceValue: 1000.0,
             couponRate: 0.06,
             maturityDate: maturity,
@@ -77,7 +77,7 @@ struct BondPricingTests {
         let today = try Self.referenceDate()
         let maturity = try #require(calendar.date(byAdding: .year, value: 10, to: today))
 
-        let bond = Bond(
+        let bond = try Bond(
             faceValue: 1000.0,
             couponRate: 0.04,
             maturityDate: maturity,
@@ -100,7 +100,7 @@ struct BondPricingTests {
         let today = try Self.referenceDate()
         let maturity = try #require(calendar.date(byAdding: .year, value: 5, to: today))
 
-        let bond = Bond(
+        let bond = try Bond(
             faceValue: 1000.0,
             couponRate: 0.05,
             maturityDate: maturity,
@@ -122,7 +122,7 @@ struct BondPricingTests {
         let today = try Self.referenceDate()
         let maturity = try #require(calendar.date(byAdding: .year, value: 5, to: today))
 
-        let bond = Bond(
+        let bond = try Bond(
             faceValue: 1000.0,
             couponRate: 0.06,
             maturityDate: maturity,
@@ -144,7 +144,7 @@ struct BondPricingTests {
         let issueDate = try #require(calendar.date(byAdding: .month, value: -6, to: Date()))
         let maturityDate = try #require(calendar.date(byAdding: .year, value: 10, to: issueDate))
 
-        let bond = Bond(
+        let bond = try Bond(
             faceValue: 1000.0,
             couponRate: 0.05,
             maturityDate: maturityDate,
@@ -168,7 +168,7 @@ struct BondPricingTests {
         let today = try Self.referenceDate()
         let maturity = try #require(calendar.date(byAdding: .year, value: 10, to: today))
 
-        let bond = Bond(
+        let bond = try Bond(
             faceValue: 1000.0,
             couponRate: 0.05,
             maturityDate: maturity,
@@ -190,7 +190,7 @@ struct BondPricingTests {
         let today = try Self.referenceDate()
         let maturity = try #require(calendar.date(byAdding: .year, value: 10, to: today))
 
-        let bond = Bond(
+        let bond = try Bond(
             faceValue: 1000.0,
             couponRate: 0.06,
             maturityDate: maturity,
@@ -213,7 +213,7 @@ struct BondPricingTests {
         let today = try Self.referenceDate()
         let maturity = try #require(calendar.date(byAdding: .year, value: 10, to: today))
 
-        let bond = Bond(
+        let bond = try Bond(
             faceValue: 1000.0,
             couponRate: 0.04,
             maturityDate: maturity,
@@ -236,7 +236,7 @@ struct BondPricingTests {
         let today = try Self.referenceDate()
         let maturity = try #require(calendar.date(byAdding: .year, value: 10, to: today))
 
-        let bond = Bond(
+        let bond = try Bond(
             faceValue: 1000.0,
             couponRate: 0.05,
             maturityDate: maturity,
@@ -263,7 +263,7 @@ struct BondPricingTests {
         let today = try Self.referenceDate()
         let maturity = try #require(calendar.date(byAdding: .year, value: 10, to: today))
 
-        let bond = Bond(
+        let bond = try Bond(
             faceValue: 1000.0,
             couponRate: 0.06,
             maturityDate: maturity,
@@ -291,7 +291,7 @@ struct BondPricingTests {
         let today = try Self.referenceDate()
         let maturity = try #require(calendar.date(byAdding: .year, value: 5, to: today))
 
-        let bond = Bond(
+        let bond = try Bond(
             faceValue: 1000.0,
             couponRate: 0.05,
             maturityDate: maturity,
@@ -314,7 +314,7 @@ struct BondPricingTests {
         let today = try Self.referenceDate()
         let maturity = try #require(calendar.date(byAdding: .year, value: 10, to: today))
 
-        let bond = Bond(
+        let bond = try Bond(
             faceValue: 1000.0,
             couponRate: 0.05,
             maturityDate: maturity,
@@ -339,7 +339,7 @@ struct BondPricingTests {
         let today = try Self.referenceDate()
         let maturity = try #require(calendar.date(byAdding: .year, value: 10, to: today))
 
-        let bond = Bond(
+        let bond = try Bond(
             faceValue: 1000.0,
             couponRate: 0.05,
             maturityDate: maturity,
@@ -370,7 +370,7 @@ struct BondPricingTests {
         let today = try Self.referenceDate()
         let maturity = try #require(calendar.date(byAdding: .year, value: 10, to: today))
 
-        let bond = Bond(
+        let bond = try Bond(
             faceValue: 1000.0,
             couponRate: 0.05,
             maturityDate: maturity,
@@ -393,7 +393,7 @@ struct BondPricingTests {
         let today = try Self.referenceDate()
         let maturity = try #require(calendar.date(byAdding: .year, value: 10, to: today))
 
-        let bond = Bond(
+        let bond = try Bond(
             faceValue: 1000.0,
             couponRate: 0.05,
             maturityDate: maturity,
@@ -432,7 +432,7 @@ struct BondPricingTests {
         let today = try Self.referenceDate()
         let maturity = try #require(calendar.date(byAdding: .year, value: 10, to: today))
 
-        let bond = Bond(
+        let bond = try Bond(
             faceValue: 1000.0,
             couponRate: 0.001,  // 0.1% coupon (nearly zero)
             maturityDate: maturity,
@@ -455,7 +455,7 @@ struct BondPricingTests {
         let today = try Self.referenceDate()
         let maturity = try #require(calendar.date(byAdding: .year, value: 1, to: today))
 
-        let bond = Bond(
+        let bond = try Bond(
             faceValue: 1000.0,
             couponRate: 0.05,
             maturityDate: maturity,
@@ -477,7 +477,7 @@ struct BondPricingTests {
         let today = try Self.referenceDate()
         let maturity = try #require(calendar.date(byAdding: .year, value: 30, to: today))
 
-        let bond = Bond(
+        let bond = try Bond(
             faceValue: 1000.0,
             couponRate: 0.05,
             maturityDate: maturity,
@@ -505,7 +505,7 @@ struct BondPricingTests {
         let today = try Self.referenceDate()
         let maturity = try #require(calendar.date(byAdding: .year, value: 10, to: today))
 
-        let bond = Bond<Float>(
+        let bond = try Bond<Float>(
             faceValue: 1000.0,
             couponRate: 0.05,
             maturityDate: maturity,
@@ -529,7 +529,7 @@ struct BondPricingTests {
         let today = try Self.referenceDate()
         let maturity = try #require(calendar.date(byAdding: .year, value: 10, to: today))
 
-        let lowCouponBond = Bond(
+        let lowCouponBond = try Bond(
             faceValue: 1000.0,
             couponRate: 0.04,
             maturityDate: maturity,
@@ -537,7 +537,7 @@ struct BondPricingTests {
             issueDate: today
         )
 
-        let highCouponBond = Bond(
+        let highCouponBond = try Bond(
             faceValue: 1000.0,
             couponRate: 0.06,
             maturityDate: maturity,
@@ -561,7 +561,7 @@ struct BondPricingTests {
         let shortMaturity = try #require(calendar.date(byAdding: .year, value: 5, to: today))
         let longMaturity = try #require(calendar.date(byAdding: .year, value: 20, to: today))
 
-        let shortBond = Bond(
+        let shortBond = try Bond(
             faceValue: 1000.0,
             couponRate: 0.05,
             maturityDate: shortMaturity,
@@ -569,7 +569,7 @@ struct BondPricingTests {
             issueDate: today
         )
 
-        let longBond = Bond(
+        let longBond = try Bond(
             faceValue: 1000.0,
             couponRate: 0.05,
             maturityDate: longMaturity,

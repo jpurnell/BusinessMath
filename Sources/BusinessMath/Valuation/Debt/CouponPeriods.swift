@@ -84,14 +84,28 @@ public struct CouponPeriod<T: Real>: Sendable where T: Sendable {
 	///   - frequency: Coupons a year. Excel allows annual, semi-annual and quarterly.
 	///   - basis: The day count. Defaults to ``DayCountConvention/thirty360``, Excel's
 	///     basis 0.
+	///   - rollRule: Which day of the month the grid's dates fall on. Defaults to
+	///     ``CouponRollRule/standard`` (``CouponRollRule/endOfMonth``), which reproduces
+	///     Excel's `COUPPCD` and `COUPNCD`: a 30 September maturity puts coupons on 31 March,
+	///     or on 30 March under ``CouponRollRule/anchorDay``.
 	/// - Throws: `BusinessMathError.invalidInput` if `settlement` is not before
-	///   `maturity`, or the frequency does not divide the year into whole months.
+	///   `maturity`, the frequency does not divide the year into whole months, either
+	///   date is one the Gregorian calendar cannot answer for (NaN, infinite, or outside
+	///   noon, 1 January 4713 BCE to 7 February 506713), or settlement lies more than
+	///   1,200 coupon periods before maturity.
 	public init(
 		settlement: Date,
 		maturity: Date,
 		frequency: PaymentFrequency = .semiAnnual,
-		basis: DayCountConvention = .thirty360
+		basis: DayCountConvention = .thirty360,
+		rollRule: CouponRollRule = .standard
 	) throws {
+		// Measured on the unguarded code: a maturity of `+.infinity` walked back 1,200 periods
+		// from the date the calendar clamps it to (7 February 506713) and answered 1,200 coupons
+		// remaining with -181,472,369 days accrued. A NaN failed the ordering check below, but
+		// for the wrong reason. Screened first so the refusal names the real one.
+		guard isCalendarFaithful(settlement) else { throw calendarDomainError("settlement date", settlement) }
+		guard isCalendarFaithful(maturity) else { throw calendarDomainError("maturity date", maturity) }
 		guard settlement < maturity else {
 			throw BusinessMathError.invalidInput(
 				message: "Settlement must fall before maturity",
@@ -105,32 +119,36 @@ public struct CouponPeriod<T: Real>: Sendable where T: Sendable {
 		}
 
 		let step = 12 / periodsPerYear
-		// Not `Calendar.current`. The walk below adds months to a wall-clock time and
-		// reads the result back as year-month-day, which is only correct while the
-		// zone's UTC offset is the same on both dates. Across a daylight-saving
-		// transition it is not: stepping back six months from 15 November keeps 19:00
-		// local and lands on 23:00 UTC the *previous* day, moving the whole grid.
+		// The dates come from `CouponRollRule.date`, which moves maturity on the UTC
+		// Gregorian calendar, not `Calendar.current`: across a daylight-saving transition a
+		// month added to a wall-clock time lands on the previous UTC day. See `gregorianUTC`
+		// and `BondClockZoneInvarianceTests`.
 		//
-		// A large fixed offset is harmless — `BondClockZoneInvarianceTests` shows the
-		// defect this replaces was invisible in Tokyo (+9), Niue (−11) and Kathmandu
-		// (+5:45) and visible only in New York and Lord Howe. See `gregorianUTC`.
-		let calendar = gregorianUTC
-
-		// Walk back from maturity until the date at or before settlement is found. The
-		// bound is a backstop against a non-terminating walk, not a limit on realistic
-		// instruments: a century of monthly coupons is 1,200.
+		// Walk back from maturity until the date at or before settlement is found, each date
+		// moved from maturity in one step (until 2026-12-24 each was stepped from the one
+		// after it, so the day of the month drifted down: a 31 March maturity put coupons on
+		// 30 March). The bound is a backstop against a non-terminating walk, not a limit on
+		// realistic instruments: a century of monthly coupons is 1,200.
 		var next = maturity
 		var previous = maturity
 		var remaining = 0
-		var steps = 0
-		while previous > settlement, steps < 1_200 {
-			next = previous
-			guard let earlier = calendar.date(byAdding: .month, value: -step, to: previous) else {
+		while previous > settlement, remaining < 1_200 {
+			guard let earlier = rollRule.date(from: maturity, periods: -(remaining + 1), stepMonths: step) else {
 				break
 			}
+			next = previous
 			previous = earlier
 			remaining += 1
-			steps += 1
+		}
+
+		// The walk stops at its bound whether or not it reached settlement. Measured on the
+		// unguarded code: settlement 2023 and maturity `distantFuture` (4001) stopped 600 years
+		// short and answered -496,013 days accrued. A walk that did not arrive is a refusal.
+		guard previous <= settlement else {
+			throw BusinessMathError.invalidInput(
+				message: "Settlement lies more coupon periods before maturity than the schedule walk allows",
+				value: "more than 1200 periods",
+				expectedRange: "at most 1200 coupon periods from settlement to maturity")
 		}
 
 		self.previousCouponDate = previous

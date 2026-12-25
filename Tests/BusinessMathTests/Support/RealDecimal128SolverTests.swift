@@ -154,7 +154,7 @@ struct RealDecimal128SolverTests {
 			let maturity: Date = calendar.date(byAdding: .year, value: item.years, to: issue) ?? issue
 			let coupon: RealDecimal128 = try #require(RealDecimal128(item.coupon))
 			let known: RealDecimal128 = try #require(RealDecimal128(item.yield))
-			let bond = Bond<RealDecimal128>(
+			let bond = try Bond<RealDecimal128>(
 				faceValue: RealDecimal128(item.face), couponRate: coupon, maturityDate: maturity,
 				paymentFrequency: item.frequency, issueDate: issue)
 			let price: RealDecimal128 = bond.price(yield: known, asOf: issue)

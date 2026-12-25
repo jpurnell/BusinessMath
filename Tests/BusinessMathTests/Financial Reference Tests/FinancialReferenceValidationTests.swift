@@ -87,11 +87,11 @@ struct FinancialReferenceValidationTests {
 		let issueDate = calendar.date(from: DateComponents(year: 2020, month: 1, day: 1)) ?? Date()
 		let maturityDate = calendar.date(from: DateComponents(year: 2030, month: 1, day: 1)) ?? Date()
 
-		let lowCouponBond = Bond<Double>(
+		let lowCouponBond = try Bond<Double>(
 			faceValue: 1000.0, couponRate: 0.02,
 			maturityDate: maturityDate, paymentFrequency: .semiAnnual, issueDate: issueDate
 		)
-		let highCouponBond = Bond<Double>(
+		let highCouponBond = try Bond<Double>(
 			faceValue: 1000.0, couponRate: 0.08,
 			maturityDate: maturityDate, paymentFrequency: .semiAnnual, issueDate: issueDate
 		)

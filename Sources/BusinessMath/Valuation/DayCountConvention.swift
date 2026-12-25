@@ -341,8 +341,12 @@ public enum DayCountConvention: String, Codable, Hashable, CaseIterable, Sendabl
 	/// - Returns: The counted days. Negative when `end` precedes `start`. Fractional
 	///   only for an actual-day convention over an interval that does not land on a
 	///   day boundary; ``thirty360`` is defined on dates and always returns a whole
-	///   number.
+	///   number. `NaN` when either date is one the Gregorian calendar cannot answer for:
+	///   NaN, infinite, or outside noon, 1 January 4713 BCE to 7 February 506713.
+	///   Foundation traps on a NaN date on Linux and clamps an out-of-span one to a
+	///   real-looking date everywhere, so there is no count to report.
 	public func days(from start: Date, to end: Date) -> Double {
+		guard isCalendarFaithful(start), isCalendarFaithful(end) else { return .nan }
 		let counted = countedDays(from: start, to: end)
 		guard counted.seconds != 0 else { return Double(counted.days) }
 		return Double(counted.days) + Double(counted.seconds) / 86_400.0 // fp-safety:disable — seconds per day, a positive literal
@@ -359,7 +363,10 @@ public enum DayCountConvention: String, Codable, Hashable, CaseIterable, Sendabl
 
 	/// ``days(from:to:)`` in any `Real` type, built from the integer counts so that no
 	/// conversion from `Double` is involved.
+	///
+	/// `T.nan` for a date the calendar cannot answer for, as ``days(from:to:)``.
 	func dayCount<T: Real>(from start: Date, to end: Date) -> T {
+		guard isCalendarFaithful(start), isCalendarFaithful(end) else { return T.nan }
 		let counted = countedDays(from: start, to: end)
 		let whole = T(counted.days)
 		guard counted.seconds != 0 else { return whole }
@@ -375,8 +382,11 @@ public enum DayCountConvention: String, Codable, Hashable, CaseIterable, Sendabl
 	///   - start: The start of the interval, inclusive.
 	///   - end: The end of the interval, exclusive.
 	/// - Returns: ``days(from:to:)`` divided by ``daysInYear``. Negative when `end`
-	///   precedes `start`.
+	///   precedes `start`. `T.nan` when either date is one the Gregorian calendar
+	///   cannot answer for, as in ``days(from:to:)``: a NaN, an infinity, or a date
+	///   the calendar would clamp is not a time to which anything can accrue.
 	public func yearFraction<T: Real>(from start: Date, to end: Date) -> T {
+		guard isCalendarFaithful(start), isCalendarFaithful(end) else { return T.nan }
 		// Neither actual/actual has a single denominator, so neither can go through the
 		// shared path below — one changes divisor at every 1 January the interval
 		// crosses, the other chooses a divisor from the span as a whole.
@@ -502,8 +512,8 @@ public enum DayCountConvention: String, Codable, Hashable, CaseIterable, Sendabl
 		}
 
 		let calendar = gregorianUTC
-		guard let startYear = calendar.dateComponents([.year], from: start).year,
-			  let endYear = calendar.dateComponents([.year], from: end).year else {
+		guard let startYear = calendar.astronomicalComponents([.year], from: start).year,
+			  let endYear = calendar.astronomicalComponents([.year], from: end).year else {
 			return T.zero
 		}
 
@@ -547,8 +557,8 @@ public enum DayCountConvention: String, Codable, Hashable, CaseIterable, Sendabl
 		}
 
 		let calendar = gregorianUTC
-		let startParts = calendar.dateComponents([.year, .month, .day], from: start)
-		let endParts = calendar.dateComponents([.year, .month, .day], from: end)
+		let startParts = calendar.astronomicalComponents([.year, .month, .day], from: start)
+		let endParts = calendar.astronomicalComponents([.year, .month, .day], from: end)
 		guard let startYear = startParts.year, let endYear = endParts.year,
 			  let startMonth = startParts.month, let endMonth = endParts.month,
 			  let startDay = startParts.day, let endDay = endParts.day else {
@@ -662,12 +672,21 @@ public enum DayCountConvention: String, Codable, Hashable, CaseIterable, Sendabl
 		return calendar.dateComponents([.day], from: from, to: to).day ?? 0
 	}
 
-	/// 366 in a leap year, 365 otherwise.
+	/// The number of days in a calendar year.
 	///
-	/// The Gregorian rule, derived rather than looked up: every fourth year, except
+	/// From 1583, the Gregorian rule, derived rather than looked up: every fourth year, except
 	/// centuries, except every fourth century. 2000 is a leap year and 2100 is not.
+	///
+	/// The year is astronomical (1 BCE is 0) and the length is the calendar's own. Foundation's
+	/// Gregorian calendar is Julian before 15 October 1582, so a year before 1582 is a leap year when
+	/// it is divisible by four (1500 has 366 days, as does 1 BCE), and 1582 itself has 355: ten days
+	/// were dropped. Until 2026-12-24 this used the Gregorian rule for every year, so the whole of 1500
+	/// measured 1.0027 years and the whole of 1582 0.9726. Computed rather than asked of the calendar,
+	/// because the calendar clamps the 1 January after 506713.
 	private static func daysInYear(of year: Int) -> Int {
 		let divisibleByFour = year % 4 == 0
+		guard year >= 1582 else { return divisibleByFour ? 366 : 365 }
+		guard year != 1582 else { return 355 }
 		let divisibleByHundred = year % 100 == 0
 		let divisibleByFourHundred = year % 400 == 0
 		let isLeap = divisibleByFour && (!divisibleByHundred || divisibleByFourHundred)
@@ -693,8 +712,8 @@ public enum DayCountConvention: String, Codable, Hashable, CaseIterable, Sendabl
 
 	private static func thirty360Days(from start: Date, to end: Date, style: ThirtyStyle) -> Int {
 		let calendar = gregorianUTC
-		let from = calendar.dateComponents([.year, .month, .day], from: start)
-		let to = calendar.dateComponents([.year, .month, .day], from: end)
+		let from = calendar.astronomicalComponents([.year, .month, .day], from: start)
+		let to = calendar.astronomicalComponents([.year, .month, .day], from: end)
 
 		guard let startYear = from.year, let startMonth = from.month, let startDay = from.day,
 			  let endYear = to.year, let endMonth = to.month, let endDay = to.day else {
