@@ -111,9 +111,11 @@ struct LargeShapeBetaTests {
 		"IncompleteBeta lower 500": 1.1e-14,
 		"IncompleteBeta lower 5000": 8e-15,
 		"IncompleteBeta lower 50000": 1.6e-14,
-		"Pearson6 cdf 500": 2.5e-15,
-		"Pearson6 cdf 5000": 2e-14,
-		"Pearson6 cdf 50000": 2.5e-13,
+		// Pearson VI's cdf, since its argument `x / (x + β)` is two words (2026-12-25): measured 1.47e-16, 1.46e-16 and 2.01e-16 on
+		// arm64 macOS, and each ceiling is twice that. With the argument rounded to one word they were 2.5e-15, 2e-14 and 2.5e-13.
+		"Pearson6 cdf 500": 3e-16,
+		"Pearson6 cdf 5000": 3e-16,
+		"Pearson6 cdf 50000": 4.1e-16,
 		"StudentT cdf 1000": 2.2e-15,
 		"StudentT cdf 10000": 3.3e-15,
 		"StudentT cdf 100000": 1.5e-15, // Linux CI measured 1.40e-15 (macOS under 1.1e-15): libm exp/log differ
@@ -161,9 +163,11 @@ struct LargeShapeBetaTests {
 		"F cdf 300": "9.2e-32",
 		"F cdf 900": "1.6e-33",
 		"F cdf 1000000": "1e-32",
-		"Pearson6 cdf 20000": "1.3e-32",
-		"Pearson6 cdf 500": "1.4e-32",
-		"Pearson6 cdf 5000": "2.1e-33",
+		// Pearson VI's cdf with its argument in two words (2026-12-25): measured 2e-34, 0 and 4e-34, against 1.3e-32, 1.4e-32 and
+		// 2.1e-33 before. Each ceiling is twice the measurement, and one unit in the last place of a value near one where it was zero.
+		"Pearson6 cdf 20000": "4e-34",
+		"Pearson6 cdf 500": "1e-33",
+		"Pearson6 cdf 5000": "8e-34",
 		"Pearson6 pdf 20000": "7.4e-32",
 		"Pearson6 pdf 500": "2.3e-31",
 		"Pearson6 pdf 5000": "2.9e-32",
