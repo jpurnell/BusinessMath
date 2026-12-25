@@ -95,9 +95,9 @@ struct BondDayCountTests {
 	func everyInstrumentHonoursIt() throws {
 		let maturity = Self.asOf.addingTimeInterval(10 * 365.25 * 24 * 3600)
 
-		let zero365 = ZeroCouponBond<Double>(faceValue: 1000, maturityDate: maturity,
+		let zero365 = try ZeroCouponBond<Double>(faceValue: 1000, maturityDate: maturity,
 											 issueDate: Self.asOf, dayCount: .actual365)
-		let zero360 = ZeroCouponBond<Double>(faceValue: 1000, maturityDate: maturity,
+		let zero360 = try ZeroCouponBond<Double>(faceValue: 1000, maturityDate: maturity,
 											 issueDate: Self.asOf, dayCount: .actual360)
 		let zeroA: Double = zero365.price(yield: 0.05, asOf: Self.asOf)
 		let zeroB: Double = zero360.price(yield: 0.05, asOf: Self.asOf)

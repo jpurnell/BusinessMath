@@ -19,7 +19,7 @@ struct ZeroCouponBondTests {
         let today = Date()
         let maturity = try #require(calendar.date(byAdding: .year, value: 10, to: today))
 
-        let bond = ZeroCouponBond(
+        let bond = try ZeroCouponBond(
             faceValue: 1000.0,
             maturityDate: maturity,
             issueDate: today
@@ -40,7 +40,7 @@ struct ZeroCouponBondTests {
         let today = Date()
         let maturity = try #require(calendar.date(byAdding: .year, value: 5, to: today))
 
-        let bond = ZeroCouponBond(
+        let bond = try ZeroCouponBond(
             faceValue: 1000.0,
             maturityDate: maturity,
             issueDate: today
@@ -60,7 +60,7 @@ struct ZeroCouponBondTests {
         let today = Date()
         let maturity = try #require(calendar.date(byAdding: .year, value: 10, to: today))
 
-        let bond = ZeroCouponBond(
+        let bond = try ZeroCouponBond(
             faceValue: 1000.0,
             maturityDate: maturity,
             issueDate: today
@@ -83,7 +83,7 @@ struct ZeroCouponBondTests {
         let today = Date()
         let maturity = try #require(calendar.date(byAdding: .year, value: 10, to: today))
 
-        let bond = ZeroCouponBond(
+        let bond = try ZeroCouponBond(
             faceValue: 1000.0,
             maturityDate: maturity,
             issueDate: today
@@ -102,7 +102,7 @@ struct ZeroCouponBondTests {
         let today = Date()
         let maturity = try #require(calendar.date(byAdding: .year, value: 10, to: today))
 
-        let bond = ZeroCouponBond(
+        let bond = try ZeroCouponBond(
             faceValue: 1000.0,
             maturityDate: maturity,
             issueDate: today

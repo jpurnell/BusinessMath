@@ -74,7 +74,6 @@ struct BondValuationDateTests {
 	}
 
 	static func seconds(_ flows: [BondCashFlow<Double>]) -> [Double] { flows.map { $0.date.timeIntervalSinceReferenceDate } }
-	static func bits(_ flows: [BondCashFlow<Double>]) -> [UInt64] { flows.map { $0.date.timeIntervalSinceReferenceDate.bitPattern } }
 	static func dates(_ flows: [BondCashFlow<Double>]) -> [Date] { flows.map { $0.date } }
 	static func types(_ flows: [BondCashFlow<Double>]) -> [BondCashFlowType] { flows.map { $0.type } }
 	static func amounts(_ flows: [BondCashFlow<Double>]) -> [Double] { flows.map { $0.amount } }
@@ -157,17 +156,27 @@ struct BondValuationDateTests {
 		} throws: { Self.isRefusal($0, role: "valuation date") }
 	}
 
-	@Test("A zero-coupon bond's yield refuses an unanswerable valuation or maturity date",
+	@Test("A zero-coupon bond's yield refuses an unanswerable valuation date",
 		  arguments: BondValuationDateTests.unanswerable)
-	func zeroCouponYieldRefuses(name: String, seconds: Double) {
+	func zeroCouponYieldRefuses(name: String, seconds: Double) throws {
 		let date = Date(timeIntervalSinceReferenceDate: seconds)
-		let ordinary = ZeroCouponBond<Double>(faceValue: 1_000, maturityDate: Self.maturity, issueDate: Self.issue)
-		let maturing = ZeroCouponBond<Double>(faceValue: 1_000, maturityDate: date, issueDate: Self.issue)
+		let ordinary = try ZeroCouponBond<Double>(faceValue: 1_000, maturityDate: Self.maturity, issueDate: Self.issue)
 		#expect("as of \(name)") {
 			_ = try ordinary.yieldToMaturity(price: 600, asOf: date)
 		} throws: { Self.isRefusal($0, role: "valuation date") }
+	}
+
+	/// Measured on the code before this test: a zero-coupon bond accepted any date, and a NaN or
+	/// `+.infinity` maturity gave an empty schedule (a price of NaN, but a sum of 0 over the flows).
+	@Test("A zero-coupon bond on an unanswerable issue or maturity date throws, naming the date",
+		  arguments: BondValuationDateTests.unanswerable)
+	func zeroCouponConstructorThrows(name: String, seconds: Double) {
+		let date = Date(timeIntervalSinceReferenceDate: seconds)
+		#expect("issue \(name)") {
+			_ = try ZeroCouponBond<Double>(faceValue: 1_000, maturityDate: Self.maturity, issueDate: date)
+		} throws: { Self.isRefusal($0, role: "issue date") }
 		#expect("maturity \(name)") {
-			_ = try maturing.yieldToMaturity(price: 600, asOf: Self.midLife)
+			_ = try ZeroCouponBond<Double>(faceValue: 1_000, maturityDate: date, issueDate: Self.issue)
 		} throws: { Self.isRefusal($0, role: "maturity date") }
 	}
 
@@ -177,32 +186,37 @@ struct BondValuationDateTests {
 	/// `Int(_:)` of a non-finite interval) for a valuation date of NaN or either infinity; a date
 	/// before the span priced at 0.00036 with an effective duration of 181. A call date the calendar
 	/// cannot answer for matched no step of the tree, so the call was silently ignored: every such
-	/// date priced the same 1,158.23 and answered an OAS of 0.0649.
-	@Test("A callable bond valued as of, or callable on, an unanswerable date is NaN",
+	/// date priced the same 1,158.23 and answered an OAS of 0.0649. Such a call date is now refused
+	/// by the constructor (`callableConstructorThrows`).
+	@Test("A callable bond valued as of an unanswerable date is NaN",
 		  arguments: BondValuationDateTests.unanswerable)
 	func callableIsNaN(name: String, seconds: Double) throws {
 		let date = Date(timeIntervalSinceReferenceDate: seconds)
 		let bond = try Self.bond()
 		// 2027-01-01T00:00:00Z.
 		let ordinaryCall = CallProvision<Double>(date: Date(timeIntervalSinceReferenceDate: 820_454_400), callPrice: 1_020)
-		let ordinary = CallableBond(bond: bond, callSchedule: [ordinaryCall])
-		let badCall = CallableBond(bond: bond, callSchedule: [CallProvision<Double>(date: date, callPrice: 1_020)])
+		let ordinary = try CallableBond(bond: bond, callSchedule: [ordinaryCall])
 
 		let price: Double = ordinary.price(riskFreeRate: 0.03, spread: 0.01, volatility: 0.1, asOf: date)
 		let duration: Double = ordinary.effectiveDuration(riskFreeRate: 0.03, spread: 0.01, volatility: 0.1, asOf: date)
 		let option: Double = ordinary.callOptionValue(riskFreeRate: 0.03, spread: 0.01, volatility: 0.1, asOf: date)
-		let calledPrice: Double = badCall.price(riskFreeRate: 0.03, spread: 0.01, volatility: 0.1, asOf: Self.issue)
-		let calledOption: Double = badCall.callOptionValue(riskFreeRate: 0.03, spread: 0.01, volatility: 0.1, asOf: Self.issue)
 		#expect(price.isNaN, "price as of \(name): \(price)")
 		#expect(duration.isNaN, "effective duration as of \(name): \(duration)")
 		#expect(option.isNaN, "call option value as of \(name): \(option)")
-		#expect(calledPrice.isNaN, "price with a call on \(name): \(calledPrice)")
-		#expect(calledOption.isNaN, "call option value with a call on \(name): \(calledOption)")
 		#expect("OAS as of \(name)") {
 			_ = try ordinary.optionAdjustedSpread(marketPrice: 990, riskFreeRate: 0.03, volatility: 0.1, asOf: date)
 		} throws: { Self.isRefusal($0, role: "valuation date") }
-		#expect("OAS with a call on \(name)") {
-			_ = try badCall.optionAdjustedSpread(marketPrice: 990, riskFreeRate: 0.03, volatility: 0.1, asOf: Self.issue)
+	}
+
+	@Test("A callable bond with a call date the calendar cannot answer for throws, naming it",
+		  arguments: BondValuationDateTests.unanswerable)
+	func callableConstructorThrows(name: String, seconds: Double) throws {
+		let date = Date(timeIntervalSinceReferenceDate: seconds)
+		let bond = try Self.bond()
+		// 2027-01-01T00:00:00Z, then the unanswerable date: the second provision is the one named.
+		let good = CallProvision<Double>(date: Date(timeIntervalSinceReferenceDate: 820_454_400), callPrice: 1_020)
+		#expect("call on \(name)") {
+			_ = try CallableBond(bond: bond, callSchedule: [good, CallProvision<Double>(date: date, callPrice: 1_010)])
 		} throws: { Self.isRefusal($0, role: "call date") }
 	}
 
@@ -240,26 +254,18 @@ struct BondValuationDateTests {
 		#expect(check196, "as of \(name): \(Self.amounts(flows))")
 	}
 
-	@Test("A zero-coupon schedule across an unanswerable date is one NaN principal",
+	@Test("A zero-coupon schedule as of an unanswerable date is one NaN principal",
 		  arguments: BondValuationDateTests.unanswerable)
-	func zeroCouponScheduleIsPoisoned(name: String, seconds: Double) {
+	func zeroCouponScheduleIsPoisoned(name: String, seconds: Double) throws {
 		let date = Date(timeIntervalSinceReferenceDate: seconds)
-		let ordinary = ZeroCouponBond<Double>(faceValue: 1_000, maturityDate: Self.maturity, issueDate: Self.issue)
-		let maturing = ZeroCouponBond<Double>(faceValue: 1_000, maturityDate: date, issueDate: Self.issue)
+		let ordinary = try ZeroCouponBond<Double>(faceValue: 1_000, maturityDate: Self.maturity, issueDate: Self.issue)
 		let byValuation = ordinary.cashFlowSchedule(asOf: date)
-		let byMaturity = maturing.cashFlowSchedule(asOf: Self.midLife)
 		let check208: Bool = Self.dates(byValuation) == [Self.maturity]
 		#expect(check208, "as of \(name)")
 		let check210: Bool = Self.types(byValuation) == [.principal]
 		#expect(check210, "as of \(name)")
 		let check212: Bool = Self.allNaN(byValuation)
 		#expect(check212, "as of \(name): \(Self.amounts(byValuation))")
-		let check214: Bool = Self.bits(byMaturity) == [seconds.bitPattern]
-		#expect(check214, "maturity \(name)")
-		let check217: Bool = Self.types(byMaturity) == [.principal]
-		#expect(check217, "maturity \(name)")
-		let check219: Bool = Self.allNaN(byMaturity)
-		#expect(check219, "maturity \(name): \(Self.amounts(byMaturity))")
 	}
 
 	/// The control: a valuation date after maturity is a real date with nothing left to pay. The

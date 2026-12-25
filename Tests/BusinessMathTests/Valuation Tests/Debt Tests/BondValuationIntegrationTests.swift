@@ -181,7 +181,7 @@ struct BondValuationIntegrationTests {
         let callDate = try #require(calendar.date(byAdding: .year, value: 3, to: today))
         let callSchedule = [CallProvision(date: callDate, callPrice: 1040.0)]
 
-        let callableBond = CallableBond(
+        let callableBond = try CallableBond(
             bond: bond,
             callSchedule: callSchedule
         )
@@ -189,7 +189,7 @@ struct BondValuationIntegrationTests {
         // Market conditions
         let riskFreeRate = 0.03
         let creditSpread = 0.025  // 250 bps
-        let volatility = 0.15
+        let volatility = 0.01  // additive: 100 bp a year
 
         // Step 1: Price non-callable bond
         let straightYield = riskFreeRate + creditSpread
@@ -258,7 +258,7 @@ struct BondValuationIntegrationTests {
         let callDate = try #require(calendar.date(byAdding: .year, value: 3, to: today))
         let callSchedule = [CallProvision(date: callDate, callPrice: 1050.0)]
 
-        let callableBond = CallableBond(
+        let callableBond = try CallableBond(
             bond: bond,
             callSchedule: callSchedule
         )
@@ -267,9 +267,9 @@ struct BondValuationIntegrationTests {
         let spread = 0.02
 
         // Price at different volatilities
-        let volLow = 0.05
-        let volMid = 0.15
-        let volHigh = 0.25
+        let volLow = 0.005  // additive volatilities: 50, 100 and 200 bp a year
+        let volMid = 0.01
+        let volHigh = 0.02
 
         let priceLow = callableBond.price(
             riskFreeRate: riskFreeRate,
@@ -396,14 +396,14 @@ struct BondValuationIntegrationTests {
         let callDate = try #require(calendar.date(byAdding: .year, value: 3, to: today))
         let callSchedule = [CallProvision(date: callDate, callPrice: 1050.0)]
 
-        let callableBond = CallableBond(
+        let callableBond = try CallableBond(
             bond: bond,
             callSchedule: callSchedule
         )
 
         let riskFreeRate = 0.03
         let creditSpread = 0.020  // 200 bps
-        let volatility = 0.15
+        let volatility = 0.01  // additive: 100 bp a year
 
         // Price the callable bond
         let marketPrice = callableBond.price(

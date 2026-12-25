@@ -242,15 +242,13 @@ struct CalendarDomainSafetyTests {
 	/// Measured on the unguarded code: a zero-coupon bond maturing at `-.infinity` priced at
 	/// 6.47e145 per 1,000 of face on Linux, and one valued as of `+.infinity` at `inf`; a NaN date
 	/// trapped. The price is the face discounted over a year fraction, and there is none.
-	@Test("A zero-coupon bond priced across an unanswerable date is NaN",
+	/// Since 2026-12-24 such a maturity is refused by the constructor (`BondValuationDateTests`).
+	@Test("A zero-coupon bond priced as of an unanswerable date is NaN",
 		  arguments: CalendarDomainSafetyTests.unanswerable)
-	func zeroCouponPriceIsNaN(name: String, seconds: Double) {
+	func zeroCouponPriceIsNaN(name: String, seconds: Double) throws {
 		let date = Date(timeIntervalSinceReferenceDate: seconds)
-		let maturing = ZeroCouponBond<Double>(faceValue: 1_000, maturityDate: date, issueDate: Self.january2024)
-		let ordinary = ZeroCouponBond<Double>(faceValue: 1_000, maturityDate: Self.january2025, issueDate: Self.january2024)
-		let byMaturity: Double = maturing.price(yield: 0.05, asOf: Self.july2024)
+		let ordinary = try ZeroCouponBond<Double>(faceValue: 1_000, maturityDate: Self.january2025, issueDate: Self.january2024)
 		let byValuation: Double = ordinary.price(yield: 0.05, asOf: date)
-		#expect(byMaturity.isNaN, "maturity \(name): \(byMaturity)")
 		#expect(byValuation.isNaN, "as of \(name): \(byValuation)")
 	}
 
