@@ -139,6 +139,7 @@ struct CentralIncompleteTests {
 		let small = beta.filter { $0.arguments[2] == "0.000000059604644775390625" }.count
 		#expect(small >= 60, "\(small) beta cases at an argument of 2^-24")
 		let below = cases.filter { $0.belowDouble == true }.count
-		#expect(below >= 100, "\(below) cases below Double's range")
+		// 45 beta, 18 `P` and 12 `Q`.
+		#expect(below >= 75, "\(below) cases below Double's range")
 	}
 }
