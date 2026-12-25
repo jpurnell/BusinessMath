@@ -489,7 +489,12 @@ func incompleteGammaOverStepTerm<T: Real>(
 		var term = one
 		var sum = one
 		for n in 1...limit {
-			term = arithmetic.scale(term, by: factor, over: a + T(n))
+			// `a + n` as two words: rounded to one it is half a unit in the last place of every term from here on, for a shape
+			// that is not a whole number of small binary fractions, and that is the sum's error. Harmless in `P`, and 72 times
+			// itself in `Q = 1 - P` at `P` = 0.986: 22 units in the last place in `Double` at a shape of 0.055 (measured
+			// 2026-12-25 on the drawn shapes of `hoistedConstantDraws.json`).
+			let divisor = DoubleWord<T>.exactSum(a, T(n))
+			term = arithmetic.divide(arithmetic.multiply(term, factor.word), divisor)
 			sum = arithmetic.add(sum, term)
 			if term.high < sum.high * tolerance { return .lower(sum) }
 			guard oneWordTail, n < limit else { continue }
@@ -525,7 +530,8 @@ func incompleteGammaOverStepTerm<T: Real>(
 	var h = d
 	for i in 1...limit {
 		let count: T = T(i)
-		let numerator = arithmetic.exactProduct(-count, count - a)
+		// -i (i - a) = i (a - i), with `a - i` two words.
+		let numerator = arithmetic.multiply(DoubleWord<T>.exactDifference(a, count), count)
 		b = arithmetic.add(b, T(2))
 		d = arithmetic.add(arithmetic.multiply(numerator, d), b)
 		if abs(d.high) < tinyValue { d = tiny }
@@ -637,7 +643,7 @@ func gammaContinuedFractionMixed<T: Real>(a: T, x: T, arithmetic: DoubleWordArit
 	var level = DoubleWord<T>(high: values[switchLevel], low: 0)
 	for i in stride(from: switchLevel - 1, through: 0, by: -1) {
 		let next: T = T(i + 1)
-		let numerator = arithmetic.exactProduct(next, a - next)
+		let numerator = arithmetic.multiply(DoubleWord<T>.exactDifference(a, next), next)
 		let offset = arithmetic.add(base, T(2 * i))
 		level = arithmetic.add(offset, arithmetic.divide(numerator, level))
 	}

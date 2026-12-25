@@ -260,6 +260,58 @@ struct NonCentralWalkHelperTests {
 		#endif
 	}
 
+	/// A fractional power to two words: `(z^f)² = (z²)^f`, with `z²` the two-word square (an identity that does not touch `f`,
+	/// whose double is not always a number of a decimal type), and `ln(z)` exponentiates back to `z`, both to a few `ε²`, where
+	/// the type's own power left `ε`. Fractions that are neither
+	/// zero nor a half, and words on both sides of one.
+	static func fractionalPowerResidual<T: Real>(_ type: T.Type) -> (power: T, logarithm: T) {
+		let arithmetic = DoubleWordArithmetic<T>()
+		var worstPower: T = 0
+		var worstLogarithm: T = 0
+		let words: [T] = [T(1) / T(3), T(7) / T(9), T(10) / T(9), T(17) / T(7), T(1000) / T(3), T(1) / T(977)]
+		let fractions: [T] = [T(1) / T(3), T(558875) / T(10_000_000), T(5) / T(7), T(15) / T(16), T(1) / T(1024)]
+		for value in words {
+			let word = arithmetic.divide(DoubleWord<T>(high: value, low: 0), T(3))
+			if let logarithm = arithmetic.logarithm(word) {
+				let back = arithmetic.collapsedWord(arithmetic.exponentialScaled(logarithm))
+				let difference = arithmetic.subtract(back, word)
+				worstLogarithm = Swift.max(worstLogarithm, abs(difference.high + difference.low) / word.high)
+			} else {
+				worstLogarithm = T.infinity
+			}
+			for fraction in fractions {
+				let scaled = arithmetic.scaled(word)
+				let squared = arithmetic.scaled(arithmetic.multiply(word, word))
+				guard let first = arithmetic.power(scaled, whole: 0, fraction: fraction),
+					let second = arithmetic.power(squared, whole: 0, fraction: fraction) else {
+					worstPower = T.infinity
+					continue
+				}
+				let product = arithmetic.collapsedWord(arithmetic.multiply(first, first))
+				let expected = arithmetic.collapsedWord(second)
+				let difference = arithmetic.subtract(product, expected)
+				worstPower = Swift.max(worstPower, abs(difference.high + difference.low) / expected.high)
+			}
+		}
+		return (worstPower, worstLogarithm)
+	}
+
+	@Test("A fractional power and a logarithm are right to two words")
+	func fractionalPowerInTwoWords() {
+		let double = Self.fractionalPowerResidual(Double.self)
+		let squared: Double = Double.ulpOfOne * Double.ulpOfOne
+		#expect(double.logarithm <= 64 * squared, "exp(ln w) - w = \(double.logarithm / squared) ε²")
+		#expect(double.power <= 256 * squared, "(w^f)² - (w²)^f = \(double.power / squared) ε²")
+		#if canImport(BusinessMathDecimal)
+		if #available(anyAppleOS 26.0, *) {
+			let decimal = Self.fractionalPowerResidual(RealDecimal128.self)
+			let squaredDecimal: RealDecimal128 = RealDecimal128.ulpOfOne * RealDecimal128.ulpOfOne
+			#expect(decimal.logarithm <= 64 * squaredDecimal, "exp(ln w) - w = \(decimal.logarithm / squaredDecimal) ε²")
+			#expect(decimal.power <= 256 * squaredDecimal, "(w^f)² - (w²)^f = \(decimal.power / squaredDecimal) ε²")
+		}
+		#endif
+	}
+
 	@Test("A two-word square root squares back to its argument, and a two-word exponential of one is e")
 	func rootAndExponential() {
 		let arithmetic = DoubleWordArithmetic<Double>()

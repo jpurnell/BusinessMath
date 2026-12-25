@@ -487,9 +487,16 @@ extension DoubleWordArithmetic {
 	}
 
 	/// `z^(whole + fraction)` for a positive `z`, a whole number `whole >= 0` and a `fraction` in [0, 1): the whole part by
-	/// ``power(_:_:)``; a fraction of one half by a two-word square root; and any other fraction, an exponent under one, by the
-	/// type's own power of the leading word with the second word to first order (one word, so the result is then right to a unit
-	/// or two in the last place and not to two words). `nil` for a `z` that is not positive.
+	/// ``power(_:_:)``; a fraction of one half by a two-word square root; and any other fraction as `exp(f ln z)` with the
+	/// logarithm and the exponential both two words (``logarithm(_:)``, ``exponentialScaled(_:)``). Only where `z` is outside the
+	/// type's range, or within `1 / ε²` of its smallest normal number, is the fractional power the type's own, one word. `nil` for a `z` that
+	/// is not positive.
+	///
+	/// Until 2026-12-25 every fraction but one half was the type's own power, right to a unit or so in the last place. A step
+	/// term with that error is harmless where it is the answer and not where the answer is its complement: `Q(a, x)` at a shape
+	/// of 0.056 and `x` = 0.85 is `1 - P` with `P` = 0.983, sixty times the term's error, and measured 21.6 units in the last
+	/// place in `Double` (34 for the incomplete beta) on the 2,000 drawn shapes of `hoistedConstantDraws.json`. The fixtures of
+	/// `centralIncomplete.json` have shapes that are whole numbers of sixteenths, most of them halves, and did not show it.
 	///
 	/// A power `x^a` of the argument of an incomplete function, written `exp(a ln x)`, has the relative error of `a ln x` times `ε`:
 	/// `25 ln y` is 248 at `y` = 5e-5.
@@ -509,11 +516,45 @@ extension DoubleWordArithmetic {
 			let root = ScaledWord<T>(word: squareRoot(word), exponent: exponent / 2)
 			return multiply(wholePart, root)
 		}
+		// Any other fraction, to two words wherever `z` is a number of the type with both its words: z^f = exp(f ln z).
+		let inRange = collapsedWord(z)
+		let smallest: T = T.leastNormalMagnitude / (T.ulpOfOne * T.ulpOfOne)
+		if inRange.high.isFinite, inRange.high > smallest, let logarithm = logarithm(inRange) {
+			return multiply(wholePart, exponentialScaled(multiply(logarithm, fraction)))
+		}
 		let leading: T = collapsed(ScaledWord(word: DoubleWord(high: z.word.high, low: 0), exponent: z.exponent))
 		guard leading > T.zero, leading.isFinite else { return nil }
 		let partial: T = T.pow(leading, fraction)
 		let relative: T = fraction * z.word.low / z.word.high
 		return multiply(wholePart, partial + partial * relative)
+	}
+
+	/// `ln(w)` for a positive two-word `w`, to two words: the type's logarithm of the leading word and one Newton step,
+	/// `ln w = L + ln(w e^(-L))`, where `w e^(-L) = 1 + δ` with `δ` of the size of `ε` and `ln(1 + δ) = δ - δ²/2` to `ε³`. `nil`
+	/// for a `w` that is not positive and finite.
+	func logarithm(_ w: DoubleWord<T>) -> DoubleWord<T>? {
+		guard w.high > T.zero, w.high.isFinite else { return nil }
+		let first: T = T.log(w.high)
+		guard first.isFinite else { return nil }
+		let back = collapsedWord(multiply(exponentialScaled(DoubleWord(high: -first, low: 0)), w))
+		let excess = add(back, T(-1))
+		let square = multiply(excess, excess)
+		let correction = subtract(excess, multiply(square, T(1) / T(2)))
+		return add(correction, first)
+	}
+
+	/// `e^r` for a two-word `r` of any size, with its exponent carried apart: `e` or `1 / e` to the whole number nearest `|r|` by
+	/// ``power(_:_:)``, times ``exponential(_:)`` of what is left, at most one half.
+	func exponentialScaled(_ r: DoubleWord<T>) -> ScaledWord<T> {
+		let half: T = T(1) / T(2)
+		let size: T = abs(r.high)
+		guard size > half, let count = wholeNumberFloor(size + half, bits: 52) else {
+			return scaled(exponential(r))
+		}
+		let signedCount: T = r.high < T.zero ? -T(count) : T(count)
+		let rest = add(r, -signedCount)
+		let base = r.high < T.zero ? reciprocal(euler) : euler
+		return multiply(power(scaled(base), count), exponential(rest))
 	}
 
 	/// The square root of a positive two-word number, to two words: the type's root of the leading word and one Newton step

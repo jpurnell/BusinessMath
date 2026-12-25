@@ -73,13 +73,25 @@ func regularizedIncompleteBeta<T: Real>(upper: DoubleWord<T>, lower: DoubleWord<
 /// `I_x(a, b)` for `x = upper` and `1 - x = lower` given as words; `upper + lower = 1` exactly.
 private func incompleteBetaOfWords<T: Real>(upper: DoubleWord<T>, lower: DoubleWord<T>, a: T, b: T, iterationLimit: Int?, logBetaOfShapes: T?) throws -> T {
 	let one: T = 1
+	let arithmetic = DoubleWordArithmetic<T>()
 	let threshold: T = (a + one) / (a + b + 2)
 	if upper.high > threshold {
-		let swapped = try incompleteBetaOfWords(upper: lower, lower: upper, a: b, b: a, iterationLimit: iterationLimit, logBetaOfShapes: logBetaOfShapes)
-		return one - swapped
+		// `1 - I_(1-x)(b, a)`, the complement taken in two words before anything is rounded. Until 2026-12-25 the swapped value
+		// was rounded to one word and then subtracted, so half a unit in its last place became `1 / I` times that in the
+		// answer: 34 units in the last place in `Double` at `I` = 0.030 (`a` = 2.62, `b` = 0.052, `x` = 0.795).
+		let swapped = try incompleteBetaScaled(upper: lower, lower: upper, a: b, b: a, iterationLimit: iterationLimit, arithmetic: arithmetic)
+		return arithmetic.collapsed(arithmetic.complement(swapped))
 	}
+	return arithmetic.collapsed(
+		try incompleteBetaScaled(upper: upper, lower: lower, a: a, b: b, iterationLimit: iterationLimit, arithmetic: arithmetic))
+}
+
+/// `I_x(a, b)` by the continued fraction at `x = upper` itself (no swap), as a scaled two-word number.
+private func incompleteBetaScaled<T: Real>(
+	upper: DoubleWord<T>, lower: DoubleWord<T>, a: T, b: T, iterationLimit: Int?, arithmetic: DoubleWordArithmetic<T>
+) throws -> ScaledWord<T> {
 	let limit: Int = iterationLimit ?? incompleteFunctionIterationBudget(shape: Swift.max(a, b))
-	guard let fraction = continuedFractionBetaTwoWord(x: upper, a: a, b: b, maxIterations: limit) else {
+	guard let fraction = continuedFractionBetaWords(x: upper, a: a, b: b, maxIterations: limit) else {
 		throw BusinessMathError.calculationFailed(
 			operation: "regularizedIncompleteBeta",
 			reason: "The continued fraction did not converge within its iteration cap for a = \(a), b = \(b), x = \(upper.rounded)",
@@ -92,9 +104,8 @@ private func incompleteBetaOfWords<T: Real>(upper: DoubleWord<T>, lower: DoubleW
 
 	// The prefactor `x^a (1 - x)^b / (a B(a, b))` is the step term of the incomplete beta's recurrence, formed without the
 	// exponential of a large number at any shapes.
-	let arithmetic = DoubleWordArithmetic<T>()
 	let term = try walkBetaStepTerm(a: a, b: b, x: upper, y: lower, arithmetic: arithmetic)
-	return arithmetic.collapsed(arithmetic.multiply(term, fraction))
+	return arithmetic.multiply(term, fraction)
 }
 
 /// `ln(word)`, from the leading word's logarithm and the first-order term of the correction.
@@ -112,6 +123,11 @@ func wordLogarithm<T: Real>(_ word: DoubleWord<T>) -> T {
 ///
 /// - Returns: The fraction rounded to the working type, or `nil` if it has not converged within `maxIterations` terms.
 func continuedFractionBetaTwoWord<T: Real>(x: DoubleWord<T>, a: T, b: T, maxIterations: Int) -> T? {
+	continuedFractionBetaWords(x: x, a: a, b: b, maxIterations: maxIterations)?.rounded
+}
+
+/// ``continuedFractionBetaTwoWord(x:a:b:maxIterations:)`` with both words of the fraction.
+func continuedFractionBetaWords<T: Real>(x: DoubleWord<T>, a: T, b: T, maxIterations: Int) -> DoubleWord<T>? {
 	let arithmetic = DoubleWordArithmetic<T>()
 	let epsilon: T = T.ulpOfOne / 1024
 	let tinyValue: T = T.ulpOfOne * T.ulpOfOne
@@ -170,7 +186,7 @@ func continuedFractionBetaTwoWord<T: Real>(x: DoubleWord<T>, a: T, b: T, maxIter
 
 		let distance: T = (delta.high - 1) + delta.low
 		if abs(distance) < epsilon {
-			return h.rounded
+			return h
 		}
 	}
 	return nil
