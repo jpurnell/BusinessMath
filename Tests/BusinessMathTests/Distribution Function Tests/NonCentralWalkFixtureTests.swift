@@ -96,6 +96,90 @@ struct NonCentralWalkFixtureTests {
 		#expect(belowDouble >= 20, "\(belowDouble) cases below Double's range")
 	}
 
+	/// For `t < 0 < delta` the function returns the alternating series' sum where the series measured its own cancellation at
+	/// ``nonCentralTLeftTailCancellationLimit(_:)`` or less, and the integral's value everywhere else: on the ordinary grid, which
+	/// holds both kinds, each case's answer is exactly the one or the other.
+	@Test("t < 0 < delta: the series answers at a cancellation of 1.5 or less and the integral everywhere else")
+	func leftTailChoosesByMeasuredCancellation() throws {
+		let limit: Double = nonCentralTLeftTailCancellationLimit(Double.self)
+		#expect(limit == 1.5)
+		let fixture = try NonCentralChi2TFixture.load("nonCentralTLeftTailOrdinary")
+		var bySeries = 0
+		var byIntegral = 0
+		for item in fixture.cases {
+			let t: Double = try #require(Double(item.arguments[0]))
+			let df: Int = try #require(Int(item.arguments[1]))
+			let delta: Double = try #require(Double(item.arguments[2]))
+			#expect(t < 0 && delta > 0, "\(item.arguments) is outside t < 0 < delta")
+			let nu: Double = Double(df)
+			let size: Double = -t
+			let square: Double = size * size
+			let whole: Double = square + nu
+			let words = nonCentralTBetaArgument(absoluteT: size, nu: nu, x: square / whole, y: nu / whole)
+			let series = try nonCentralTLeftTailSeries(nu: nu, delta: delta, x: words.x, y: words.y)
+			let got: Double = try nonCentralTCDF(t: t, df: df, delta: delta)
+			if series.cancellation <= limit {
+				bySeries += 1
+				#expect(got == series.value, "\(item.arguments): cancellation \(series.cancellation), \(got) is not the series' \(series.value)")
+			} else {
+				byIntegral += 1
+				let integral = try nonCentralTLeftTailIntegral(absoluteT: size, nu: nu, delta: delta)
+				#expect(got == integral.value, "\(item.arguments): cancellation \(series.cancellation), \(got) is not the integral's \(integral.value)")
+			}
+		}
+		#expect(bySeries >= 100, "\(bySeries) cases answered by the series")
+		#expect(byIntegral >= 400, "\(byIntegral) cases answered by the integral")
+	}
+
+	/// The integral's cost at ordinary arguments: the nodes of a call, which were 258 on average over this grid, and 733 at one
+	/// degree of freedom, before the integrand was taken relative to the grid's origin and its left side summed in closed form.
+	@Test("The left-tail integral takes at most 150 nodes at ordinary arguments, at any degrees of freedom from 1 to 1,000")
+	func leftTailIntegralNodeCount() throws {
+		let fixture = try NonCentralChi2TFixture.load("nonCentralTLeftTailOrdinary")
+		var most = 0
+		var total = 0
+		for item in fixture.cases {
+			let t: Double = try #require(Double(item.arguments[0]))
+			let df: Int = try #require(Int(item.arguments[1]))
+			let delta: Double = try #require(Double(item.arguments[2]))
+			let integral = try nonCentralTLeftTailIntegral(absoluteT: -t, nu: Double(df), delta: delta)
+			most = max(most, integral.nodes)
+			total += integral.nodes
+		}
+		#expect(most <= 150, "\(most) nodes at most")
+		#expect(total <= 100 * fixture.cases.count, "\(total) nodes over \(fixture.cases.count) cases")
+		#expect(total >= 40 * fixture.cases.count, "\(total) nodes over \(fixture.cases.count) cases is fewer than the rule can need")
+	}
+
+	/// Which refusal: the left-tail integral's, for degrees of freedom whose half is 2^52 or more.
+	@Test("t < 0 < delta at 2^53 degrees of freedom is refused by the left-tail integral")
+	func leftTailRefusesAShapePastTwoWords() throws {
+		let degrees: Int = 1 << 53
+		do {
+			let value: Double = try nonCentralTCDF(t: -1, df: degrees, delta: 1)
+			Issue.record("answered \(value)")
+		} catch let BusinessMathError.calculationFailed(operation, reason, _) {
+			#expect(operation == "nonCentralTCDF")
+			#expect(reason.contains("too many for the left-tail integral"), "\(reason)")
+		}
+	}
+
+	/// Which refusal: the beta step term's, for a shape of 2^52 beside one of 4 or less, where no form of the term has its digits.
+	@Test("The incomplete beta's step term refuses a shape of 2^52 beside a shape of 4 or less")
+	func betaStepTermRefusesAShapePastTwoWords() throws {
+		let arithmetic = DoubleWordArithmetic<Double>()
+		let large: Double = 4_503_599_627_370_496
+		let x = DoubleWord<Double>(high: 0.25, low: 0)
+		let y = DoubleWord<Double>(high: 0.75, low: 0)
+		do {
+			let term = try walkBetaStepTerm(a: 1.5, b: large, x: x, y: y, arithmetic: arithmetic)
+			Issue.record("answered \(arithmetic.collapsed(term))")
+		} catch let BusinessMathError.calculationFailed(operation, reason, _) {
+			#expect(operation == "regularizedIncompleteBeta")
+			#expect(reason.contains("past what the function's prefactor can be formed at"), "\(reason)")
+		}
+	}
+
 	/// The near-underflow fixture has results on both sides of the smallest normal `Double` (2.2e-308).
 	@Test("The near-underflow fixture straddles the smallest normal Double")
 	func nearUnderflowStraddlesTheFloor() throws {
