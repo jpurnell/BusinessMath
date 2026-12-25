@@ -21,3 +21,5 @@ The three rows `nonCentralTCDF, t 0 to 5`, `t -3 to 0` and `t -30 to -5` split t
 | `profile_decimal_inverseGamma_98b4355a.txt` | Inclusive share of samples per function under the decimal `inverseGamma` row (`sample`, 1 ms, 4,181 samples, release). The forward incomplete gamma is 99.6% of it, so it is that function's profile too. |
 | `bench_2026-12-25_constants_fma.txt` | Old tree, the tree with the per-type constants kept and the fused exact product (`362cb3fe`), the tree before them (`98b4355a`), and the new tree again. The machine was not quiet; the load average is printed before each run, and the two runs of the new tree agree to 1%. |
 | `calltree.py`, `incl.py` | The two scripts that read a `sample` call graph. |
+| `bench_2026-12-25_final_dc1d060e.txt` | Old tree against `dc1d060e`, alternated twice, all nine rows; load average 13 to 22. |
+| `profile_decimal_inverseGamma_after_cache_fma_tail.txt` | The decimal `inverseGamma` profile again after the kept constants, the fused product, the solver's fixed-point acceptance and the one-word series tail (721 samples). |

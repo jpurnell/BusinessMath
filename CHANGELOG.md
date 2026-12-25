@@ -32,26 +32,41 @@ Measured on macOS (arm64) against mpmath fixtures; the Linux host was down, so n
 - **The series where nothing cancels is less accurate than was reported on 2026-12-23:** 3.0 units in `Double` and 8.7 in
   decimal at a small non-centrality and 100 or more degrees of freedom (`nonCentralTSeriesOrdinary.json`), against the 4 and 11
   claimed for the two older fixtures' range. Not yet traced.
-- **Cost** (release, arm64 macOS, ns per call, old tree to new; `Scripts/reference-fixtures/evidence/2026-12-24_noncentral/`):
+- **The inverse incomplete gamma and beta accept the iteration's fixed point.** A step too small to move the estimate left it on
+  an end of the bracket, which the solver's strict in-bracket test rejected, and the whole bracket was then bisected back down,
+  one forward evaluation a bit: 69 evaluations for 6 at `p` = 0.9, `a` = 25 in `RealDecimal128`, ending 4.7 units in the last
+  place from the root where the fixed point is 0.28. The defect was older than this work; the more accurate forward functions
+  exposed it. Results of both inverses may change in their last digits.
+- **`Pearson6.cdf` takes its argument `x / (x + β)` in two words.** With it rounded to one word the cdf was 7.85e-15 off at
+  shapes of 500 where the incomplete beta itself was within a unit. Its six large-shape ceilings are tightened to twice what is
+  now measured (`Double` 3e-16, 3e-16 and 4.1e-16, from 2.5e-15, 2e-14 and 2.5e-13).
+- **Cost** (release, arm64 macOS, ns per call, old tree to new at `dc1d060e`, load average 13 to 22;
+  `Scripts/reference-fixtures/evidence/2026-12-24_noncentral/`):
 
   | | `Double` | `RealDecimal128` |
   |---|---|---|
-  | `incompleteBeta` | 48,479 to 4,168 | 25,534 to 529,472 |
-  | `incompleteGamma` | 2,558 to 3,577 | 15,361 to 471,326 |
-  | `inverseBeta` | 1,785,911 to 128,982 | 242,007 to 21,139,130 |
-  | `inverseGamma` | 37,947 to 83,269 | 133,288 to 18,411,252 |
-  | `nonCentralChiSquaredCDF` | 4,803 to 12,080 | 454,997 to 1,091,008 |
-  | `nonCentralTCDF`, t 0 to 5 | 10,715 to 14,930 | 1,448,890 to 1,754,005 |
-  | `nonCentralTCDF`, t -3 to 0 | 8,481 to 25,490 | 1,035,396 to 4,033,762 |
-  | `nonCentralTCDF`, t -30 to -5 | 10,172 to 24,110 | 1,553,155 to 16,651,166 |
+  | `incompleteBeta` | 47,282 to 4,044 | 25,061 to 308,949 |
+  | `incompleteGamma` | 2,533 to 3,159 | 14,861 to 216,423 |
+  | `inverseBeta` | 1,751,764 to 35,384 | 234,213 to 2,871,687 |
+  | `inverseGamma` | 36,846 to 24,837 | 131,266 to 1,598,237 |
+  | `nonCentralChiSquaredCDF` | 4,751 to 9,843 | 455,762 to 583,939 |
+  | `nonCentralTCDF`, t 0 to 5 | 10,358 to 14,621 | 1,432,614 to 943,706 |
+  | `nonCentralTCDF`, t -3 to 0 | 8,363 to 16,940 | 1,017,141 to 2,608,477 |
+  | `nonCentralTCDF`, t -30 to -5 | 9,999 to 17,618 | 1,527,637 to 15,260,936 |
 
-  The decimal incomplete functions are 21 to 31 times slower and their inverses 87 to 138 times.
-- **Open.** The full suite has not passed on this tree. Known: `HoistedConstantBitIdentityTests`' decimal fold did not finish in
-  26 minutes of a debug run (the decimal inverses' cost) and its `Double` folds need recording again; two sampling pins
-  (`DoubleSamplingPinTests`) and eight "within two decades of its ceiling" checks need re-measuring; `Pearson6 cdf` exceeds two
-  ceilings in `LargeShapeBetaTests` because its argument `y / (1 + y)` is rounded to one word (the value returned is within 0.66
-  units of the incomplete beta at that rounded argument). The non-central chi-squared near its centre above about 3e12 degrees
-  of freedom still spends its whole budget before refusing.
+  The decimal incomplete functions and their inverses are 12 to 15 times slower than before; on 2026-12-24 they were 21 to 138
+  times. What was recovered without moving a result: the two-word constants kept per type, a fused multiply-add for the exact
+  product, and the smallest two-word primitives inlined. What remains is the two-word continued fractions (no proof yet that
+  any part of them may be carried in one word) and Swift's generic-metadata lookups in code that cannot be specialized for a
+  type defined downstream.
+- **Open.** The full macOS suite runs to completion (10,311 tests, 19.5 minutes) with 31 issues in 8 tests, none an accuracy
+  ceiling exceeded: the 12 `Double` and 6 decimal folds of `HoistedConstantBitIdentityTests` and two `DoubleSamplingPinTests`
+  rows need recording again (each changed value still to be checked against its exact one first), and eleven "within two
+  decades of its ceiling" checks need re-measuring. The decimal fold takes the whole 19.5 minutes in a debug build, which does
+  not leave CI's 30-minute macOS job its margin. `Double` `nonCentralTCDF` for `t < 0 < delta` is twice the old series, which
+  was wrong there; under the unchanged agreement test the floor measured is about 1.7 times (88 nodes a call at twenty degrees
+  of freedom, a third of the time in the platform's `exp` and `erfc`). The non-central chi-squared near its centre above about
+  3e12 degrees of freedom still spends its whole budget before refusing. Nothing is measured on Linux.
 
 #### The non-central chi-squared and t: the residuals of 2026-12-22, attributed and removed (branch `agent/noncentral-residuals`)
 

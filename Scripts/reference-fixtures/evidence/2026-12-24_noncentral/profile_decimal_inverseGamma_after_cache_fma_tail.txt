@@ -1,0 +1,47 @@
+root 721
+100.0% benchEvaluate<A>(_:_:)
+ 99.9% inverseRegularizedLowerIncompleteGamma<A>(p:a:)
+ 99.7% inverseIncompleteGammaRoot<A>(lower:a:)
+ 99.7% inverseIncompleteGammaRoot<A>(target:useUpperTail:a:)
+ 98.3% gammaResidual<A>(a:x:target:useUpperTail:logGammaOfShape:)
+ 98.2% incompleteGammaParts<A>(a:x:iterationLimit:)
+ 66.7% regularizedUpperIncompleteGamma<A>(a:x:iterationLimit:logGammaOfShape:)
+ 56.4% incompleteGammaOverStepTerm<A>(a:x:arithmetic:iterationLimit:oneWordTail:)
+ 41.3% DoubleWordArithmetic.divide(_:_:)
+ 39.9% walkGammaStepTerm<A>(shape:argument:arithmetic:)
+ 39.9% incompleteGammaStepTermScaled<A>(shape:argument:arithmetic:)
+ 38.4% DoubleWordArithmetic.add(_:_:)
+ 31.6% regularizedLowerIncompleteGamma<A>(a:x:iterationLimit:logGammaOfShape:)
+ 25.8% __swift_instantiateGenericMetadata
+ 25.4% DoubleWordArithmetic.multiply(_:_:)
+ 24.7% ???
+ 23.4% DoubleWordArithmetic.exponential(_:)
+ 23.2% _swift_getGenericMetadata(swift::MetadataRequest, void const* const*, swift::TargetTypeContextDescriptor<swift::InProces
+ 22.5% Decimal128._addingSlowPath(_:rounding:_:)
+ 21.2% incompleteGammaStepTermScaled<A>(prepared:argument:arithmetic:)
+ 20.8% DoubleWordArithmetic.fastSum(_:_:)
+ 20.2% DoubleWord.exactSum(_:_:)
+ 18.7% GammaStepTermShape.init(_:arithmetic:)
+ 18.2% DoubleWordArithmetic.reciprocal(_:)
+ 16.0% DoubleWordArithmetic.subtract(_:_:)
+ 13.6% DoubleWordArithmetic.exactProduct(_:_:)
+ 12.6% AdditiveArithmetic.- infix(_:_:) in conformance RealDecimal128
+ 12.6% getCache(swift::TargetTypeContextDescriptor<swift::InProcess> const&)
+  6.5% stirlingRemainderAnywhere<A>(_:)
+  6.4% swift::LockingConcurrentMap<swift::GenericCacheEntry, swift::LockingConcurrentMapStorage<swift::GenericCacheEntry, (unsi
+  6.2% Decimal128._multiplied(by:rounding:_:)
+  6.0% swift::TargetContextDescriptor<swift::InProcess>::getGenericContext() const
+  5.8% stirlingRemainderShifted<A>(_:)
+  5.5% Decimal128._pack(isSignMinus:biasedExponent:significand:sticky:preferredBiasedExponent:_:_:)
+  5.5% Decimal128._addingProductSlowPath(_:_:rounding:_:)
+  5.4% FloatingPoint.addingProduct(_:_:) in conformance RealDecimal128
+  4.4% swift::StableAddressConcurrentReadableHashMap<swift::GenericCacheEntry, swift::TaggedMetadataAllocator<(unsigned short)1
+  3.9% Decimal128._divided(by:rounding:_:)
+  3.3% DoubleWordArithmetic.power(_:whole:fraction:)
+  2.9% swift::metadataimpl::ValueWitnesses<swift::metadataimpl::NativeBox<(anonymous namespace)::int128_like, 16ul, 16ul, 16ul>
+  2.4% Decimal128._adding(_:rounding:_:)
+  2.4% DoubleWordArithmetic.scale(_:by:over:)
+  1.9% swift::MetadataCacheKey::operator==(swift::MetadataCacheKey const&) const
+  1.9% UInt128._quotientAndRemainder(fullWidth:dividingBy1e:)
+  1.8% DoubleWordArithmetic.power(_:_:)
+  1.5% swift::MetadataCacheEntryBase<swift::GenericCacheEntry, void const*>::awaitSatisfyingState(swift::ConcurrencyControl&, s
