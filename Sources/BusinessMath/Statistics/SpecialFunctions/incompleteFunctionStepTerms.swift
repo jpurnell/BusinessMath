@@ -31,9 +31,10 @@ import Numerics
 ///
 /// Every factor is two words: the shape itself (a shape that is not a whole number of halves plus a whole lift is not a number of
 /// the type, and `|ln(x / a)|` times its rounding is an error in the term), `π` (``DoubleWordArithmetic/piWord()``), the square
-/// root and the exponential of the remainder. Only Stirling's remainder is one word, and it is under 1/36, so its rounding is
-/// under a thirty-sixth of a unit in the last place of the term. For a shape whose fraction is neither zero nor one half the
-/// fractional power is the type's own, and the term is right to a unit or two in the last place, not to two words.
+/// root, the exponential of the remainder, a fractional power at any fraction (``DoubleWordArithmetic/power(_:whole:fraction:)``)
+/// and the leading parts of Stirling's remainder (``stirlingRemainderWord(_:arithmetic:)``). Until 2026-12-25 the remainder and
+/// any fraction but one half were one word, which this comment recorded as harmless; it was, in the term, and was not where the
+/// answer is the term's complement (see ``DoubleWordArithmetic/power(_:whole:fraction:)``).
 func incompleteGammaStepTermScaled<T: Real>(
 	shape a: T, argument x: DoubleWord<T>, arithmetic: DoubleWordArithmetic<T>
 ) -> ScaledWord<T>? {
