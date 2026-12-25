@@ -312,6 +312,27 @@ struct NonCentralWalkHelperTests {
 		#endif
 	}
 
+	/// Stirling's remainder with its leading parts in two words, against lnΓ where that is exact: at a whole number
+	/// `stirlerr(n) = ln(n!) - ((n + 1/2) ln n - n + ln(2π)/2)`. The values are mpmath's at 60 digits, each as the nearest `Double`
+	/// and what that leaves; the two-word remainder is within a thousandth of `ε` of them where the one-word one is within a few
+	/// hundredths.
+	@Test("Stirling's remainder in two words is within ε/1000 at 3, 4, 17 and 250")
+	func stirlingRemainderInTwoWords() {
+		let arithmetic = DoubleWordArithmetic<Double>()
+		let cases: [(Double, Double, Double)] = [
+			(3, 0.02767792568499834, 7.917435820236853e-19),
+			(4, 0.020790672103765093, -2.5325724267208116e-19),
+			(17, 0.004901395948434738, -2.3443950847392425e-19),
+			(250, 0.00033333315555636824, 3.0303683086107297e-22)
+		]
+		for (shape, high, low) in cases {
+			let got = arithmetic.stirlingCheck(shape)
+			let offHigh: Double = got.high - high
+			let gap: Double = abs(offHigh + (got.low - low))
+			#expect(gap <= Double.ulpOfOne / 1000, "stirlerr(\(shape)): off by \(gap / Double.ulpOfOne) ε")
+		}
+	}
+
 	@Test("A two-word square root squares back to its argument, and a two-word exponential of one is e")
 	func rootAndExponential() {
 		let arithmetic = DoubleWordArithmetic<Double>()
@@ -474,4 +495,11 @@ struct NonCentralWalkHelperTests {
 		#expect(exact.low.isEqual(to: 0), "second word \(exact.low)")
 	}
 	#endif
+}
+
+extension DoubleWordArithmetic {
+	/// ``stirlingRemainderWord(_:arithmetic:)`` at a one-word shape, for the test above.
+	func stirlingCheck(_ shape: T) -> DoubleWord<T> {
+		stirlingRemainderWord(DoubleWord(high: shape, low: 0), arithmetic: self)
+	}
 }

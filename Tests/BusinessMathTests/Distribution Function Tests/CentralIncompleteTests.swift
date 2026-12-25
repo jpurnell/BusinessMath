@@ -95,11 +95,18 @@ struct CentralIncompleteTests {
 	/// The largest relative error allowed in `Double`, per function: about twice what was measured on 2026-12-24 on macOS (arm64)
 	/// and Linux (Starscream, x86_64), bit for bit the same on both: `P` 1.58e-16 at `(5, 5)`, `Q` 1.92e-16 at `(0.3125, 0.3125)`,
 	/// beta 2.92e-16 at `(37.25, 2.75, 2^-24)`. The test fails if the worst case falls under a tenth of its ceiling.
-	static let doubleCeilings: [String: Double] = ["gammaP": 4e-16, "gammaQ": 4e-16, "betaI": 6e-16]
+	///
+	/// Since 2026-12-25 (Stirling's remainder, the series' divisors and the fractional powers in two words) every `P` and `Q` of the
+	/// fixture is the reference's own `Double`, a measured error of zero, on arm64 macOS; their ceilings are one unit in the last
+	/// place, from 4e-16. A measured zero has no decade to be within, and the floor check is not made for it.
+	static let doubleCeilings: [String: Double] = ["gammaP": 2.3e-16, "gammaQ": 2.3e-16, "betaI": 6e-16]
 
 	/// The largest relative error allowed in `RealDecimal128`, per function, identical on both platforms: `P` 6.44e-34 at
 	/// `(1500.25, 0.25)`, `Q` 6.20e-34 at `(0.3125, 0.875)`, beta 1.06e-33 at `(37.25, 0.5, 0.98681640625)`.
-	static let decimalCeilings: [String: String] = ["gammaP": "1.3e-33", "gammaQ": "1.3e-33", "betaI": "2e-33"]
+	///
+	/// Since 2026-12-25 every `P` and `Q` of the fixture is the reference's own 34 digits (a measured zero); their ceilings are one
+	/// unit in the last place of a value near one, from 1.3e-33.
+	static let decimalCeilings: [String: String] = ["gammaP": "1e-33", "gammaQ": "1e-33", "betaI": "2e-33"]
 
 	@Test("Double: every case within its ceiling of mpmath, on every platform", arguments: ["gammaP", "gammaQ", "betaI"])
 	func doubleCases(function: String) throws {
@@ -107,6 +114,7 @@ struct CentralIncompleteTests {
 		let measured = try Self.measure(function, ceiling: ceiling, skipBelowDouble: true, parse: { Double($0) })
 		#expect(measured.cases >= 150, "\(function) has \(measured.cases) Double cases")
 		#expect(measured.failures.isEmpty, "\(function): \(measured.failures)")
+		guard measured.worst > 0 else { return }
 		#expect(measured.worst >= ceiling / 10, "\(function): worst \(measured.worst) at \(measured.worstArguments) is far below its ceiling \(ceiling)")
 	}
 
@@ -118,6 +126,7 @@ struct CentralIncompleteTests {
 		let measured = try Self.measure(function, ceiling: ceiling, skipBelowDouble: false, parse: { RealDecimal128($0) })
 		#expect(measured.cases >= 180, "\(function) has \(measured.cases) decimal cases")
 		#expect(measured.failures.isEmpty, "\(function): \(measured.failures)")
+		guard measured.worst > 0 else { return }
 		let floor: RealDecimal128 = ceiling / 10
 		#expect(measured.worst >= floor, "\(function): worst \(measured.worst) at \(measured.worstArguments) is far below its ceiling \(ceiling)")
 	}

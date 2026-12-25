@@ -68,13 +68,61 @@ struct GammaStepTermShape<T: Real> {
 		lifts = Swift.max(0, 3 - wholeA)
 		whole = wholeA + lifts
 		shape = arithmetic.add(DoubleWord<T>(high: T(whole), low: 0), fraction)
-		let stirling: T = stirlingRemainderAnywhere(shape.high)
+		let stirling = stirlingRemainderWord(shape, arithmetic: arithmetic)
 		let width = arithmetic.multiply(arithmetic.multiply(arithmetic.piWord(), T(2)), shape)
-		let decay = arithmetic.exponential(DoubleWord(high: -stirling, low: 0))
+		let decay = arithmetic.exponential(arithmetic.negate(stirling))
 		atShape = arithmetic.divide(decay, arithmetic.squareRoot(width))
 		euler = arithmetic.eulerWord()
 		inverseEuler = arithmetic.reciprocal(euler)
 	}
+}
+
+/// Stirling's remainder `stirlerr(s)` for `s >= 3` with its leading parts in two words: the recurrence and the series of
+/// ``stirlingRemainderShifted(_:)``, `stirlerr(z) = stirlerr(z + 1) + u²/3 + u⁴/5 + …` (`u = 1 / (2z + 1)`) up to 40 and
+/// `1 / (12 z) - 1 / (360 z³) + …` there, with every `u²/3` and the `1 / (12 z)` two words and the rest one.
+///
+/// In one word the remainder is right to about its own size times `ε`, 0.02 `ε` at a shape of 3, and that is the step term's
+/// relative error. Where the answer is the term's complement it is multiplied: `Q(0.116, 0.98) = 1 - P` at `P` = 0.97 was 4.7
+/// units in the last place in `Double` with everything else in two words (measured 2026-12-25). What is left in one word here
+/// is under 1.5e-4 in all (the `u⁴/5` terms over at most 37 shifts, and the series from its second term), so its rounding is
+/// under a hundredth of that of the whole remainder.
+func stirlingRemainderWord<T: Real>(_ s: DoubleWord<T>, arithmetic: DoubleWordArithmetic<T>) -> DoubleWord<T> {
+	let one: T = 1
+	let target: T = 40
+	var z = s
+	var leading = DoubleWord<T>(high: 0, low: 0)
+	var rest: T = 0
+	// At most 37 shifts from a shape of 3.
+	for _ in 0..<64 {
+		guard z.high < target else { break }
+		let reciprocal = arithmetic.reciprocal(arithmetic.add(arithmetic.multiply(z, T(2)), one))
+		let squared = arithmetic.multiply(reciprocal, reciprocal)
+		leading = arithmetic.add(leading, arithmetic.divide(squared, T(3)))
+		let small: T = squared.high
+		var term: T = small * small
+		var sum: T = 0
+		for k in 2...60 {
+			let piece: T = term / T(2 * k + 1)
+			let next: T = sum + piece
+			if next == sum { break }
+			sum = next
+			term *= small
+		}
+		rest += sum
+		z = arithmetic.add(z, one)
+	}
+	leading = arithmetic.add(leading, arithmetic.reciprocal(arithmetic.multiply(z, T(12))))
+	// The series from its second term, `B₂ⱼ/(2j(2j - 1))` for `j` = 2 to 13, by Horner in `1/z²`.
+	let numerators: [Int] = [-1, 1, -1, 1, -691, 1, -3617, 43867, -174611, 77683, -236364091, 657931]
+	let denominators: [Int] = [360, 1260, 1680, 1188, 360360, 156, 122400, 244188, 125400, 5796, 1506960, 300]
+	let inverseSquare: T = one / (z.high * z.high)
+	var accumulated: T = 0
+	for index in stride(from: numerators.count - 1, through: 0, by: -1) {
+		let coefficient: T = T(numerators[index]) / T(denominators[index])
+		accumulated = coefficient + accumulated * inverseSquare
+	}
+	rest += accumulated * inverseSquare / z.high
+	return arithmetic.add(leading, rest)
 }
 
 /// ``incompleteGammaStepTermScaled(shape:argument:arithmetic:)`` at a prepared shape.
