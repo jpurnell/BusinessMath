@@ -16,8 +16,8 @@ functions fall back to a one-word form there. No fixture reached it before this 
 - F: the mixture of `generate_noncentral_f_walk.py` at 120 digits, checked at 80.
 
 The non-central chi-squared is not here: within forty deviations of its mean at these degrees of freedom the central function
-needs more terms than its budget allows and refuses, and outside them the value is 0 or 1. `NonCentralWalkFixtureTests` asserts
-the refusal.
+needs more terms than its budget allows and refuses, and outside them the value is 0 or 1. No test asserts that refusal: it
+is reached only after the whole budget of ten million terms, 12 to 65 seconds in a debug build.
 """
 
 import hashlib

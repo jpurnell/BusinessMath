@@ -7,7 +7,7 @@ import Testing
 import TestSupport
 @testable import BusinessMath
 
-/// Three fixtures of 2026-12-24 for the non-central cdfs, scored by `NonCentralChi2TFixture`:
+/// Six fixtures of 2026-12-24 for the non-central cdfs, scored by `NonCentralChi2TFixture`:
 ///
 /// - `nonCentralFWalk.json` (`generate_noncentral_f_walk.py`): the non-central F at non-centralities from 1/2 to 5,000, degrees of
 ///   freedom from 1 to 600 on either side, `f` from a thirty-second of where the distribution sits to 32 times it, and five cases
@@ -18,6 +18,17 @@ import TestSupport
 /// - `nonCentralNearUnderflow.json` (`generate_noncentral_near_underflow.py`): all three cdfs where the result is within a few
 ///   hundred binades of the type's smallest normal number or below it, scored in units in the last place of the expected value
 ///   (its `ulp`), which below the smallest normal number is the spacing of the subnormals.
+/// - `nonCentralTLeftTailOrdinary.json` (`generate_noncentral_t_left_tail_ordinary.py`): `t < 0 < delta` at ordinary arguments,
+///   statistics from -3 to -1/512 against non-centralities from 1/32 to 3 at 1 to 1,000 degrees of freedom, by the left-tail
+///   fixture's two oracles. It holds both of the function's methods there: in `Double` the alternating series where it cancels by
+///   1.5 or less (114 of the 600 cases) and the integral elsewhere; in `RealDecimal128` the integral alone.
+/// - `nonCentralTSeriesOrdinary.json` (`generate_noncentral_t_series_ordinary.py`): the same grid with the non-centrality negated,
+///   where the series has terms of one sign and nothing cancels. The series is less accurate here than the two older fixtures
+///   showed: 3.0 units in the last place in `Double` (at `(-1.5, 100, -0.25)`) and 8.7 in `RealDecimal128` (at
+///   `(-1.5, 1000, -0.03125)`), against 1.3 and 2.2 on `nonCentralChi2TLarge.json` and `nonCentralChi2TResiduals.json`, which do
+///   not reach a small non-centrality at 100 or more degrees of freedom.
+/// - `nonCentralHugeDF.json` (`generate_noncentral_huge_df.py`): the t and the F at 2^42 to 10^15 degrees of freedom, past what
+///   the step terms' whole-number powers took until this date (the t answered 1 where the probability is 0.1587).
 @Suite("Non-central F walk, t left tail and results near underflow against 40-digit references", .timeLimit(testHangGuard))
 struct NonCentralWalkFixtureTests {
 
@@ -51,6 +62,19 @@ struct NonCentralWalkFixtureTests {
 			doubleCases: 200, decimalCases: 280),
 		Entry(fixture: "nonCentralTLeftTail", function: "nonCentralT", double: 8e-16, decimal: "1.3e-33", inUnits: false,
 			doubleCases: 100, decimalCases: 170),
+		// Ordinary left tail: 5.71e-16 at `(-1.5, 100, 0.03125)` (2.6 units, the series) and 5.81e-34 at `(-0.5, 1000, 0.75)` (2.2
+		// units at worst, the integral). Measured on macOS (arm64) only: the Linux host was down.
+		Entry(fixture: "nonCentralTLeftTailOrdinary", function: "nonCentralT", double: 1.2e-15, decimal: "1.2e-33", inUnits: false,
+			doubleCases: 600, decimalCases: 600),
+		// The series where nothing cancels: 4.56e-16 and 1.22e-33, both at `(-1.5, 1000, -0.03125)` (3.0 and 8.7 units at worst).
+		Entry(fixture: "nonCentralTSeriesOrdinary", function: "nonCentralT", double: 9e-16, decimal: "2.5e-33", inUnits: false,
+			doubleCases: 600, decimalCases: 600),
+		// Huge degrees of freedom: t 2.06e-16 at `(-1, 1e15, 1)` and 2.82e-34 at `(-3, 1e15, -2)`; F 2.06e-16 at
+		// `(0.25, 9, 1e15, 3)` and 3.10e-34 at `(1.5, 4, 1e15, 10)`.
+		Entry(fixture: "nonCentralHugeDF", function: "nonCentralT", double: 4.5e-16, decimal: "6e-34", inUnits: false,
+			doubleCases: 28, decimalCases: 28),
+		Entry(fixture: "nonCentralHugeDF", function: "nonCentralF", double: 4.5e-16, decimal: "6.5e-34", inUnits: false,
+			doubleCases: 20, decimalCases: 20),
 		Entry(fixture: "nonCentralNearUnderflow", function: "nonCentralChi2", double: 2, decimal: "2", inUnits: true,
 			doubleCases: 13, decimalCases: 16),
 		Entry(fixture: "nonCentralNearUnderflow", function: "nonCentralT", double: 2, decimal: "2", inUnits: true,
