@@ -363,12 +363,46 @@ private struct LeftTailOrdinaryIntegrand<T: Real> {
 		guard gamma.isFinite else { return nil }
 		guard gamma > T.zero else { return Node(gamma: T.zero, value: T.zero, bound: nil) }
 		let z = arithmetic.add(arithmetic.squareRoot(arithmetic.multiply(x, doubledRatio)), delta)
-		let tail: T = normalLowerTail(minus: z, constants: constants, arithmetic: arithmetic)
+		let tail: T = farNormalTail(minus: z) ?? normalLowerTail(minus: z, constants: constants, arithmetic: arithmetic)
 		let tailFloor: T = T.leastNormalMagnitude / T.ulpOfOne
 		guard tail >= tailFloor else { return Node(gamma: gamma, value: T.zero, bound: gamma * tailFloor) }
 		let value: T = tail * gamma
 		let floor: T = tailFloor / T.ulpOfOne
 		return Node(gamma: gamma, value: value, bound: value >= floor ? nil : floor)
+	}
+
+	/// `Φ(-z)` by its asymptotic series `φ(z) / z · (1 - 1/z² + 3/z⁴ - …)` where the series reaches `ε / 16` before its terms turn,
+	/// which it does once `z² >= 2 ln(16 / ε) + 8` (`z` of 9.3 in `Double`, 13 in `RealDecimal128`); `nil` below that.
+	///
+	/// A type's `erfc` may cost far more at a large argument than at a small one: `RealDecimal128`'s, computed in 100 digits, made a
+	/// node of the deep tail thirty times a node at ordinary arguments (0.9 ms against 29 µs, measured 2026-12-24). The series
+	/// needs one `exp`, of `-z² / 2` from the two words of `z`.
+	func farNormalTail(minus z: DoubleWord<T>) -> T? {
+		let one: T = 1
+		let two: T = 2
+		let sixteenth: T = T.ulpOfOne / T(16)
+		let square: T = z.high * z.high
+		guard square >= two * T.log(one / sixteenth) + T(8) else { return nil }
+		var term: T = one
+		var series: T = one
+		var settled = false
+		for k in 1...400 {
+			let next: T = -term * T(2 * k - 1) / square
+			guard abs(next) < abs(term) else { break }
+			term = next
+			series += term
+			if abs(term) < sixteenth {
+				settled = true
+				break
+			}
+		}
+		guard settled else { return nil }
+		let halfSquare = arithmetic.multiply(arithmetic.multiply(z, z), one / two)
+		let leading: T = T.exp(-halfSquare.high)
+		let decay: T = leading - leading * halfSquare.low
+		let width: T = T.sqrt(two * T.pi)
+		let scale: T = decay * series / width
+		return scale / (z.high + z.low)
 	}
 
 	/// The summand over every node below `x` of a run with the ratio `e^(-stride)`, in closed form; `nil` where `x` is not yet
