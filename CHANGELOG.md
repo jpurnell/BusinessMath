@@ -37,6 +37,14 @@ Measured on macOS (arm64) against mpmath fixtures; the Linux host was down, so n
   one forward evaluation a bit: 69 evaluations for 6 at `p` = 0.9, `a` = 25 in `RealDecimal128`, ending 4.7 units in the last
   place from the root where the fixed point is 0.28. The defect was older than this work; the more accurate forward functions
   exposed it. Results of both inverses may change in their last digits.
+- **Behaviour change: `periodicRate` returns the root where it used to return a value beside it.** It had the same acceptance
+  defect as the two inverses: a Newton step of zero left the candidate on an end of the bracket, and the solver bisected away
+  from the root it had found. For two periods, a present value of -1,000 and a future value of 2,250 (a rate of one half, at
+  which the residual is exactly zero) it returned 0.4999999999999997, six units in the last place low with a residual of
+  9.1e-13; it now returns a rate whose residual is exactly zero (0.5 or its neighbour 0.5000000000000001). Before and after
+  on the other cases measured: 0.24999999999999983 to 0.25, 0.049999999999999926 to 0.050000000000000044, and
+  0.007701472488201702 to 0.007701472488201705 for the documented example (48 periods, 200 a period, 8,000 borrowed). Any
+  stored rate computed by this function may differ in its last digits.
 - **`Pearson6.cdf` takes its argument `x / (x + β)` in two words.** With it rounded to one word the cdf was 7.85e-15 off at
   shapes of 500 where the incomplete beta itself was within a unit. Its six large-shape ceilings are tightened to twice what is
   now measured (`Double` 3e-16, 3e-16 and 4.1e-16, from 2.5e-15, 2e-14 and 2.5e-13).
