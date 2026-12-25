@@ -328,6 +328,8 @@ public struct DistributionPearson6<T: Real & Sendable>: ContinuousDistribution, 
 		// screen is against `+infinity` specifically, not `isFinite`: `-infinity` is a genuine
 		// observation below the support and was already answered 0 on the line above (§3.6).
 		guard x < T.infinity else { return 1 }
+		// The argument `x / (x + β)` in two words wherever it can be formed; the one-word map below is for the ends of the range.
+		if let byWords = pearson6DistributionByWords(x: x, beta: beta, alpha1: alpha1, alpha2: alpha2) { return byWords }
 		let y: T = x * inverseBeta
 		// `x * inverseBeta` overflows for `x` near the largest finite number (`inf / inf = nan` below); the distance of the
 		// mapped argument from one is `beta / x` there, and the answer is one less a tail that is (distance)^alpha2 at most.

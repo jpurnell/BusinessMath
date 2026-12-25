@@ -108,6 +108,71 @@ struct NonCentralWalkHelperTests {
 		#expect(pi.low.bitPattern == (1.2246467991473532e-16).bitPattern, "second word \(pi.low)")
 	}
 
+	/// `DoubleWordArithmetic.init()` takes `Double`'s constants as written and every other type's from a cache. The kept ones are
+	/// the derived ones bit for bit, so a result cannot depend on whether the cache was warm. `Double`'s written second words are
+	/// the correctly rounded ones (asserted in the two tests above); the derivation, itself two-word arithmetic, reaches them to
+	/// `ε²` and not to the last bit of the second word, and `Double` has only ever used the written ones.
+	@Test("The kept constants are the derived ones bit for bit, and Double's written ones are within ε² of the derived")
+	func constantsAreTheDerivedOnes() throws {
+		let written = DoubleWordArithmetic<Double>()
+		let derived = DoubleWordArithmetic<Double>.derived()
+		#expect(written.splitter.bitPattern == derived.splitter.bitPattern)
+		#expect(written.pi.high.bitPattern == derived.pi.high.bitPattern)
+		#expect(written.euler.high.bitPattern == derived.euler.high.bitPattern)
+		let squaredUnit: Double = Double.ulpOfOne * Double.ulpOfOne
+		let piGap: Double = abs(written.pi.low - derived.pi.low)
+		let eulerGap: Double = abs(written.euler.low - derived.euler.low)
+		#expect(piGap <= 16 * squaredUnit, "π's second words differ by \(piGap)")
+		#expect(eulerGap <= 16 * squaredUnit, "e's second words differ by \(eulerGap)")
+		#if canImport(BusinessMathDecimal)
+		if #available(anyAppleOS 26.0, *) {
+			let kept = DoubleWordArithmetic<RealDecimal128>()
+			let again = DoubleWordArithmetic<RealDecimal128>()
+			let fresh = DoubleWordArithmetic<RealDecimal128>.derived()
+			for other in [again, fresh] {
+				#expect(kept.splitter == other.splitter)
+				#expect(kept.pi.high == other.pi.high && kept.pi.low == other.pi.low)
+				#expect(kept.euler.high == other.euler.high && kept.euler.low == other.euler.low)
+			}
+			#expect(kept.splitter == RealDecimal128(sign: .plus, exponent: 17, significand: 1) + 1)
+			#expect(kept.pi.high == RealDecimal128.pi)
+			// π = 3.141592653589793238462643383279502 88419716939937510582…: the type's π rounds up to …503, and the second word
+			// is what that overshoots by, -1.158028306006248941790250554076922e-34, here to `ε²` of π.
+			let second: RealDecimal128 = try #require(RealDecimal128("-1.158028306006248941790250554076922e-34"))
+			let secondGap: RealDecimal128 = abs(kept.pi.low - second)
+			let squaredDecimalUnit: RealDecimal128 = RealDecimal128.ulpOfOne * RealDecimal128.ulpOfOne
+			#expect(secondGap <= 16 * squaredDecimalUnit, "second word \(kept.pi.low)")
+		}
+		#endif
+	}
+
+	#if canImport(BusinessMathDecimal)
+	/// Outside a binary type the exact product's second word is one fused multiply-add. It is the same word as Dekker's
+	/// product, which every two-word result was measured with: 900 pairs of 34-digit numbers over 60 decades, formed here by
+	/// arithmetic on fixed numerals, nothing drawn.
+	@Test("RealDecimal128: the fused exact product is Dekker's product, word for word")
+	@available(anyAppleOS 26.0, *)
+	func fusedExactProductIsDekkers() throws {
+		let arithmetic = DoubleWordArithmetic<RealDecimal128>()
+		let third: RealDecimal128 = RealDecimal128(1) / 3
+		let seventh: RealDecimal128 = RealDecimal128(1) / 7
+		var nonzeroLow = 0
+		var x: RealDecimal128 = try #require(RealDecimal128("1.234567890123456789012345678901234e-30"))
+		for _ in 0..<30 {
+			var y: RealDecimal128 = try #require(RealDecimal128("9.876543210987654321098765432109876e-30"))
+			for _ in 0..<30 {
+				let fused = arithmetic.exactProduct(x, y)
+				let split = arithmetic.exactProductBySplitting(x, y)
+				#expect(fused.high == split.high && fused.low == split.low, "\(x) · \(y): \(fused.low) against \(split.low)")
+				if fused.low != 0 { nonzeroLow += 1 }
+				y = y * 97 + seventh * y
+			}
+			x = -(x * 113) + third * x
+		}
+		#expect(nonzeroLow >= 850, "\(nonzeroLow) products with a second word")
+	}
+	#endif
+
 	@Test("A two-word square root squares back to its argument, and a two-word exponential of one is e")
 	func rootAndExponential() {
 		let arithmetic = DoubleWordArithmetic<Double>()

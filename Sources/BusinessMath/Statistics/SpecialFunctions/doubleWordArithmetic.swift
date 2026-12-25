@@ -60,10 +60,50 @@ struct DoubleWord<T: Real> {
 struct DoubleWordArithmetic<T: Real> {
 	/// `radix^ceil(p/2) + 1` for a type of `p` digits: Veltkamp's constant.
 	@usableFromInline let splitter: T
+	/// `π` as two words (``piWord()``).
+	@usableFromInline let pi: DoubleWord<T>
+	/// Euler's `e` as two words (``eulerWord()``).
+	@usableFromInline let euler: DoubleWord<T>
 
-	/// The arithmetic of the working type: the splitter from the radix and the precision that `T.ulpOfOne` records (`radix^(1 - p)`).
+	/// The arithmetic of the working type, with its three constants.
+	///
+	/// The constants are functions of the type alone, and deriving them costs two logarithms and three series of some fifty
+	/// two-word terms: a quarter of a call of the incomplete gamma in `RealDecimal128` while every call derived them again
+	/// (measured 2026-12-25). `Double`'s are written out, as they always were (the correctly rounded second words, which
+	/// ``derived()`` reaches to `ε²`); any other type's are derived once and kept (``TwoWordConstantCache``), and are the
+	/// values ``derived()`` computes bit for bit.
 	@inlinable
 	init() {
+		let known = DoubleWordArithmetic<Double>(
+			splitter: 134_217_729, pi: DoubleWord(high: 3.141592653589793, low: 1.2246467991473532e-16),
+			euler: DoubleWord(high: 2.718281828459045, low: 1.4456468917292502e-16))
+		if let same = known as? DoubleWordArithmetic<T> {
+			self = same
+		} else {
+			self = TwoWordConstantCache.shared.arithmetic(T.self)
+		}
+	}
+
+	/// The arithmetic with its constants given.
+	@usableFromInline
+	init(splitter: T, pi: DoubleWord<T>, euler: DoubleWord<T>) {
+		self.splitter = splitter
+		self.pi = pi
+		self.euler = euler
+	}
+
+	/// The arithmetic with its constants derived from the type: the splitter from the radix and the precision that
+	/// `T.ulpOfOne` records (`radix^(1 - p)`), `π` by Machin's formula and `e` by its series.
+	@usableFromInline
+	static func derived() -> DoubleWordArithmetic<T> {
+		let zero = DoubleWord<T>(high: 0, low: 0)
+		let bare = DoubleWordArithmetic<T>(splitter: derivedSplitter(), pi: zero, euler: zero)
+		return DoubleWordArithmetic<T>(splitter: bare.splitter, pi: bare.derivedPi(), euler: bare.derivedEuler())
+	}
+
+	/// Veltkamp's constant from the radix and the precision of the type.
+	@usableFromInline
+	static func derivedSplitter() -> T {
 		let radix: T = T(T.radix)
 		let logRadix: T = T.log(radix)
 		let logUnit: T = T.log(T.ulpOfOne)
@@ -78,7 +118,7 @@ struct DoubleWordArithmetic<T: Real> {
 		let half: Int = (digits + 1) / 2
 		var power: T = 1
 		for _ in 0..<half { power *= radix }
-		splitter = power + 1
+		return power + 1
 	}
 
 	/// The high and low halves of `x`, each of at most half the digits, `x = high + low` exactly.
@@ -91,8 +131,23 @@ struct DoubleWordArithmetic<T: Real> {
 	}
 
 	/// `x * y` as a word with no rounding lost.
+	///
+	/// In a binary type by Dekker's product. In any other the second word is one fused multiply-add, `x y - round(x y)`
+	/// exactly (IEEE 754's `fusedMultiplyAdd`): the same word Dekker's product gives, for a seventh of the multiplications
+	/// (``exactProductBySplitting(_:_:)`` is that product, and `NonCentralWalkHelperTests` holds the two equal).
 	@inlinable
 	func exactProduct(_ x: T, _ y: T) -> DoubleWord<T> {
+		guard T.radix == 2 else {
+			let product: T = x * y
+			let negated: T = -product
+			return DoubleWord(high: product, low: negated.addingProduct(x, y))
+		}
+		return exactProductBySplitting(x, y)
+	}
+
+	/// `x * y` as a word with no rounding lost, by Dekker's product with Veltkamp's splitting.
+	@inlinable
+	func exactProductBySplitting(_ x: T, _ y: T) -> DoubleWord<T> {
 		let product: T = x * y
 		let left = split(x)
 		let right = split(y)
@@ -503,9 +558,11 @@ extension DoubleWordArithmetic {
 
 	/// `π` as two words, by Machin's formula `π = 16 arctan(1/5) - 4 arctan(1/239)`: the type's own `π` is one word, and half a
 	/// unit in its last place is a quarter of one in every `1 / sqrt(2π a)`.
-	func piWord() -> DoubleWord<T> {
-		// In `Double` Machin's formula comes to these two words (asserted in `NonCentralWalkHelperTests`).
-		if let known = DoubleWord<Double>(high: 3.141592653589793, low: 1.2246467991473532e-16) as? DoubleWord<T> { return known }
+	@inlinable
+	func piWord() -> DoubleWord<T> { pi }
+
+	/// ``piWord()``, derived.
+	func derivedPi() -> DoubleWord<T> {
 		let first = multiply(arctangentOfReciprocal(5), T(16))
 		let second = multiply(arctangentOfReciprocal(239), T(4))
 		return subtract(first, second)
@@ -513,9 +570,10 @@ extension DoubleWordArithmetic {
 
 	/// Euler's `e` as two words, by its series: the type's own `exp(1)` is one word.
 	@inlinable
-	func eulerWord() -> DoubleWord<T> {
-		// In `Double` the series comes to these two words (asserted in `NonCentralWalkHelperTests`).
-		if let known = DoubleWord<Double>(high: 2.718281828459045, low: 1.4456468917292502e-16) as? DoubleWord<T> { return known }
+	func eulerWord() -> DoubleWord<T> { euler }
+
+	/// ``eulerWord()``, derived.
+	func derivedEuler() -> DoubleWord<T> {
 		var term = DoubleWord<T>(high: 1, low: 0)
 		var sum = DoubleWord<T>(high: 1, low: 0)
 		let floor: T = T.ulpOfOne * T.ulpOfOne / 16
@@ -526,5 +584,33 @@ extension DoubleWordArithmetic {
 			if term.high < floor { break }
 		}
 		return sum
+	}
+}
+
+/// The two-word arithmetic of each type other than `Double`, derived once.
+///
+/// A generic function cannot hold a stored constant per type, so the constants are kept here by the type's identity.
+// Justification: the only mutable state is the dictionary, and every read and write of it is inside `lock`.
+@usableFromInline
+final class TwoWordConstantCache: @unchecked Sendable {
+	/// The one cache.
+	@usableFromInline static let shared = TwoWordConstantCache()
+	private let lock = NSLock()
+	private var known: [ObjectIdentifier: Any] = [:] // Justification: guarded by `lock` in `arithmetic(_:)`, its only user.
+
+	/// The arithmetic of `T`: what ``DoubleWordArithmetic/derived()`` returns, computed on the first request.
+	@usableFromInline
+	func arithmetic<T: Real>(_ type: T.Type) -> DoubleWordArithmetic<T> {
+		let key = ObjectIdentifier(type)
+		lock.lock()
+		let found = known[key] as? DoubleWordArithmetic<T>
+		lock.unlock()
+		if let found { return found }
+		// Derived outside the lock: two threads may both derive it, and both store the same value.
+		let made = DoubleWordArithmetic<T>.derived()
+		lock.lock()
+		known[key] = made
+		lock.unlock()
+		return made
 	}
 }
