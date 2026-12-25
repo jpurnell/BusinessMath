@@ -44,6 +44,18 @@ public func binomialPMF<T: Real>(n: Int, k: Int, p: T) -> T {
     guard !p.isNaN else { return T.nan }
     guard p >= 0, p <= 1 else { return T(0) }
 
+    // Strictly inside (0, 1): the incomplete beta's step term, a product of two-word powers with its exponent carried apart
+    // (``binomialProbabilityScaled(trials:successes:success:failure:arithmetic:)``). What follows this was all there was until
+    // 2026-12-25, and past where the coefficient fits an `Int` it is the exponential of three logarithms: 4.6e-11 of the answer
+    // in `Double` at `(20000, 5001, 0.25)` (`DiscreteProbabilityFixtureTests`). It remains for `p` of 0 or 1 and past 2^52 trials.
+    if p > 0, p < 1 {
+        let arithmetic = DoubleWordArithmetic<T>()
+        let success = DoubleWord<T>(high: p, low: 0)
+        let failure = DoubleWord<T>.exactDifference(T(1), p)
+        if let scaled = binomialProbabilityScaled(trials: n, successes: k, success: success, failure: failure, arithmetic: arithmetic) {
+            return arithmetic.collapsed(scaled)
+        }
+    }
     // Use the integer-exponent `pow` overload: with a real exponent, the boundary term
     // `pow(0, 0)` evaluates as `exp(0 · log 0) = NaN`, whereas the integer overload
     // correctly yields 1 (an empty product) — so p = 0 / p = 1 stay well-defined.
@@ -85,6 +97,25 @@ public func binomialPMF<T: Real>(n: Int, k: Int, p: T) -> T {
 /// The product `C(n - k + i, i) = C(n - k + i - 1, i - 1) (n - k + i) / i` is exact at every step
 /// (the running value is itself a binomial coefficient), so the only failure is overflow of the
 /// multiplication, which is detected, not wrapped.
+/// `C(n, k) s^k f^(n - k)` in two words with its exponent carried apart, for any positive two-word `s` and `f` (they need not sum
+/// to one); `nil` past 2^52 trials.
+///
+/// For `0 < k < n` it is the step term of the incomplete beta's recurrence at the shapes `(n - k, k + 1)` and the argument `f`,
+/// `f^(n-k) s^(k+1) Γ(n + 1) / (Γ(n - k + 1) Γ(k + 1))` (``incompleteBetaStepTermScaled(a:b:x:y:arithmetic:)``), over `s`; at
+/// either end it is a whole power.
+func binomialProbabilityScaled<T: Real>(
+    trials n: Int, successes k: Int, success: DoubleWord<T>, failure: DoubleWord<T>, arithmetic: DoubleWordArithmetic<T>
+) -> ScaledWord<T>? {
+    guard n >= 0, k >= 0, k <= n, success.high > T.zero, failure.high > T.zero else { return nil }
+    guard wholeNumberFloor(T(n), bits: 52) != nil else { return nil }
+    if k == 0 { return arithmetic.power(arithmetic.scaled(failure), n) }
+    if k == n { return arithmetic.power(arithmetic.scaled(success), n) }
+    guard let term = incompleteBetaStepTermScaled(a: T(n - k), b: T(k + 1), x: failure, y: success, arithmetic: arithmetic) else {
+        return nil
+    }
+    return arithmetic.divide(term, arithmetic.scaled(success))
+}
+
 func exactBinomialCoefficient(_ n: Int, _ k: Int) -> Int? {
     guard n >= 0, k >= 0, k <= n else { return nil }
     let chosen = Swift.min(k, n - k)
