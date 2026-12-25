@@ -98,8 +98,11 @@ struct DistributionAccuracyTests {
 	/// identical on macOS and Linux. They were 1e-30 and 1e-31 until 2026-12-23, when both walks went to two words from two-word
 	/// arguments and their window-end values became multiples of the step term: measured 6.35e-34 and 9.64e-34 after, identical on
 	/// both platforms.
+	///
+	/// Tightened on 2026-12-25 to twice what is measured on arm64 macOS (the incomplete functions, their inverses and the
+	/// non-central F walk in two words), and to one unit in the last place where the measurement is zero: `nonCentralF` from 1e-30, measured 0.
 	static let decimalCeilings: [(function: String, relative: String)] = [
-		("inverseNormal", "1e-33"), ("nonCentralChi2", "1e-32"), ("nonCentralT", "1e-32"), ("nonCentralF", "1e-30"), ("hypergeometric", "1e-26"), ("binomial", "1e-27")
+		("inverseNormal", "1e-33"), ("nonCentralChi2", "1e-32"), ("nonCentralT", "1e-32"), ("nonCentralF", "1e-33"), ("hypergeometric", "1e-26"), ("binomial", "1e-27")
 	]
 
 	@available(anyAppleOS 26.0, *)
@@ -150,6 +153,8 @@ struct DistributionAccuracyTests {
 		for ceiling in Self.decimalCeilings {
 			let limit: RealDecimal128 = try #require(RealDecimal128(ceiling.relative))
 			let measured = Self.decimalWorst(ceiling.function, in: fixture)
+			// A measured zero has no decade to be within; its ceiling is one unit in the last place.
+			guard measured.error > 0 else { continue }
 			let floor: RealDecimal128 = limit / 100
 			#expect(measured.error >= floor, "\(ceiling.function): worst \(measured.error) is far below its ceiling \(limit)")
 		}
@@ -161,8 +166,13 @@ struct DistributionAccuracyTests {
 	/// and `nonCentralT` 1e-9 (measured 2.7e-10 on macOS, 6.6e-10 on Linux) until 2026-12-22: measured 3.8e-15 and 2.2e-14 after, on
 	/// macOS and Linux (Starscream, Swift 6.4.3) alike. They were 1e-14 and 1e-13 until 2026-12-23 (the two-word walks):
 	/// measured 3.2e-16 and 3.75e-16 after, on both platforms.
+	///
+	/// Tightened on 2026-12-25 to twice what is measured on arm64 macOS (the incomplete functions, their inverses and the
+	/// non-central F walk in two words), and to one unit in the last place where the measurement is zero: `nonCentralF` from 1e-12, measured 0; and
+	/// `inverseBeta` from 1e-13, measured 1.81e-16, to four times that and not two, because the solver's density goes through
+	/// the platform's `log` and `exp` and only arm64 macOS has been measured.
 	static let doubleCeilings: [(function: String, relative: Double)] = [
-		("inverseBeta", 1e-13), ("inverseNormal", 1e-15), ("nonCentralChi2", 1e-15), ("nonCentralT", 1e-15), ("nonCentralF", 1e-12), ("hypergeometric", 1e-8), ("binomial", 1e-9)
+		("inverseBeta", 8e-16), ("inverseNormal", 1e-15), ("nonCentralChi2", 1e-15), ("nonCentralT", 1e-15), ("nonCentralF", 2.3e-16), ("hypergeometric", 1e-8), ("binomial", 1e-9)
 	]
 
 	static func doubleError(_ item: Case) -> Double? {
@@ -204,6 +214,7 @@ struct DistributionAccuracyTests {
 			for item in fixture.cases where item.function == ceiling.function && item.doubleArguments != nil {
 				if let error = Self.doubleError(item) { worst = Swift.max(worst, error) }
 			}
+			guard worst > 0 else { continue }
 			let floor: Double = ceiling.relative / 100
 			#expect(worst >= floor, "\(ceiling.function): worst \(worst) is far below its ceiling \(ceiling.relative)")
 		}

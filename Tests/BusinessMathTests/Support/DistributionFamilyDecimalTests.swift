@@ -361,10 +361,10 @@ enum DistributionFamilyDecimal {
 		("Erlang", "quantile", "1e-32"),
 		("Pearson5", "pdf", "1e-32"),
 		("Pearson5", "cdf", "1e-32"),
-		("Pearson5", "quantile", "1e-31"),
+		("Pearson5", "quantile", "1.2e-33"), // 2026-12-25: measured 5.79e-34, twice that; was 1e-31
 		("Pearson6", "pdf", "1e-32"),
 		("Pearson6", "cdf", "1e-32"),
-		("Pearson6", "quantile", "1e-31"),
+		("Pearson6", "quantile", "1.1e-33"), // 2026-12-25: measured 5.28e-34, twice that; was 1e-31
 		("BetaGeneralised", "pdf", "1e-32"),
 		("BetaGeneralised", "cdf", "1e-32"),
 		("BetaGeneralised", "quantile", "1e-32"),
@@ -378,7 +378,7 @@ enum DistributionFamilyDecimal {
 		("ChiSquared", "cdf", "1e-32"),
 		("ChiSquared", "quantile", "1e-32"),
 		("F", "pdf", "1e-31"),
-		("F", "cdf", "1e-31"),
+		("F", "cdf", "8e-34"), // 2026-12-25: measured 4.0e-34, twice that; was 1e-31
 		("F", "quantile", "1e-32"),
 		("T", "pdf", "1e-32"),
 		("T", "cdf", "1e-31"),

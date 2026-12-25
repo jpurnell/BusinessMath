@@ -44,9 +44,14 @@ struct RealDecimal128SolverTests {
 	/// beta's was the loosest (1e-27) because the fixture holds two shapes of 100,000, where the log-space
 	/// prefactor `x^a (1-x)^b / B(a, b)` is a quantity of 1e5 formed to 34 digits; it is now Loader's binomial
 	/// form above a shape of about 1,200 (`logBetaDensityLargeShape`), measured at 1.6e-31, so its ceiling is 1e-30.
+	///
+	/// Tightened on 2026-12-25 to twice what is measured on arm64 macOS (the incomplete functions, their inverses and the
+	/// non-central F walk in two words), and to one unit in the last place where the measurement is zero:
+	/// `incompleteBeta` from 1e-30 (measured 3.97e-34), `incompleteGamma` from 1e-29 (0), `inverseBeta` from 1e-31 (1.72e-34) and
+	/// `inverseGamma` from 1e-30 (2.43e-33).
 	static let ceilings: [(function: String, relative: String)] = [
-		("incompleteBeta", "1e-30"), ("incompleteGamma", "1e-29"),
-		("inverseBeta", "1e-31"), ("inverseGamma", "1e-30")
+		("incompleteBeta", "8e-34"), ("incompleteGamma", "1e-33"),
+		("inverseBeta", "3.5e-34"), ("inverseGamma", "5e-33")
 	]
 
 	/// The value of `body`, or NaN if it threw.
@@ -127,6 +132,7 @@ struct RealDecimal128SolverTests {
 		for ceiling in Self.ceilings {
 			let limit: RealDecimal128 = try #require(RealDecimal128(ceiling.relative))
 			let measured = Self.worst(ceiling.function, in: fixture)
+			guard measured.error > 0 else { continue }
 			let floor: RealDecimal128 = limit / 100
 			#expect(measured.error >= floor, "\(ceiling.function): worst \(measured.error) is far below its ceiling \(limit)")
 		}
