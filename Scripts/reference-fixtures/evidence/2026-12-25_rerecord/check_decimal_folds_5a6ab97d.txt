@@ -1,0 +1,9 @@
+== hoisted_decimal.tsv: units in the last place from the exact value
+  decimal.large.invBeta        n=   40 changed=    0 worst now     0.47 (bound 4.1, index 36)  worst of the changed before -  over bound 0  threw 0
+  decimal.large.invGammaLower  n=   40 changed=    0 worst now     0.48 (bound 4.2, index 22)  worst of the changed before -  over bound 0  threw 0
+  decimal.large.invGammaUpper  n=   40 changed=    0 worst now     0.51 (bound 4.3, index 33)  worst of the changed before -  over bound 0  threw 0
+  decimal.main.invBeta         n= 2000 changed=    0 worst now    39.83 (bound 76.5, index 209)  worst of the changed before -  over bound 0  threw 0
+  decimal.main.invGammaLower   n= 2000 changed=    0 worst now    36.03 (bound 60.7, index 213)  worst of the changed before -  over bound 0  threw 0
+  decimal.main.invGammaUpper   n= 2000 changed=    0 worst now    32.56 (bound 269.1, index 204)  worst of the changed before -  over bound 0  threw 0
+every checked value is within its bound
+exit 0

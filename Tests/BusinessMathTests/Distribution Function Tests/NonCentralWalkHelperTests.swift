@@ -333,6 +333,67 @@ struct NonCentralWalkHelperTests {
 		}
 	}
 
+	/// The incomplete beta's continued fraction with its inner levels in one word against the two-word Lentz evaluation, whose
+	/// own tolerance is `ε / 1024`: the bound proved in ``continuedFractionBetaMixed(x:a:b:maxIterations:arithmetic:localInflation:)``
+	/// is `ε / 1024 + ε^(3/2)`, so the two are within `ε / 256`. Shapes from 1/4 to 5,000, with `a + 2b` on both sides of one, and
+	/// arguments from a hundredth of the threshold `(a + 1) / (a + b + 2)` up to it; nothing drawn.
+	static func betaFractionGap<T: Real>(_ type: T.Type) -> (worst: T, mixed: Int, cases: Int) {
+		let arithmetic = DoubleWordArithmetic<T>()
+		var worst: T = 0
+		var mixedCount = 0
+		var cases = 0
+		let shapes: [(T, T)] = [
+			(T(1) / T(4), T(1) / T(4)), (T(1) / T(3), T(1) / T(5)), (T(5) / T(2), T(1) / T(18)), (T(2), T(3)), (T(12), T(7) / T(2)),
+			(T(7) / T(2), T(40)), (T(150), T(150)), (T(1387) / T(2), T(25)), (T(5000), T(3000))
+		]
+		let parts: [T] = [T(1) / T(100), T(1) / T(4), T(1) / T(2), T(7) / T(8), T(1)]
+		for (a, b) in shapes {
+			let threshold: T = (a + 1) / (a + b + 2)
+			for part in parts {
+				let x = DoubleWord<T>(high: part * threshold, low: 0)
+				let budget = incompleteFunctionIterationBudget(shape: Swift.max(a, b))
+				guard let exact = continuedFractionBetaWords(x: x, a: a, b: b, maxIterations: budget) else { continue }
+				cases += 1
+				guard let got = continuedFractionBetaMixed(x: x, a: a, b: b, maxIterations: budget, arithmetic: arithmetic) else { continue }
+				mixedCount += 1
+				let difference = arithmetic.subtract(got, exact)
+				worst = Swift.max(worst, abs(difference.high + difference.low) / abs(exact.high))
+			}
+		}
+		return (worst, mixedCount, cases)
+	}
+
+	@Test("The beta continued fraction with one-word inner levels is within ε/256 of the two-word evaluation")
+	func betaFractionWithinItsBound() {
+		let double = Self.betaFractionGap(Double.self)
+		#expect(double.cases >= 40, "\(double.cases) cases converged in two words")
+		#expect(double.mixed >= 20, "\(double.mixed) of \(double.cases) cases were answered by the mixed evaluation")
+		#expect(double.worst <= Double.ulpOfOne / 256, "worst \(double.worst / Double.ulpOfOne) ε")
+		#if canImport(BusinessMathDecimal)
+		if #available(anyAppleOS 26.0, *) {
+			let decimal = Self.betaFractionGap(RealDecimal128.self)
+			#expect(decimal.cases >= 40, "\(decimal.cases) cases converged in two words")
+			#expect(decimal.mixed >= 20, "\(decimal.mixed) of \(decimal.cases) cases were answered by the mixed evaluation")
+			#expect(decimal.worst <= RealDecimal128.ulpOfOne / 256, "worst \(decimal.worst / RealDecimal128.ulpOfOne) ε")
+		}
+		#endif
+	}
+
+	/// The carried bound refuses where it cannot be established, and the caller's two-word evaluation answers instead: with the
+	/// rounding terms multiplied by 2^40 the bound passes its ceiling of 2^-20 at once; and past the fraction's own range of
+	/// arguments a level is not positive (`a` = 1, `b` = 20, `x` = 0.9: the outermost is `1 - 9.45 / g_1`).
+	@Test("The beta fraction's carried bound refuses an inflated rounding and a level that is not positive")
+	func betaFractionRefuses() {
+		let arithmetic = DoubleWordArithmetic<Double>()
+		let x = DoubleWord<Double>(high: 0.2, low: 0)
+		let sound = continuedFractionBetaMixed(x: x, a: 2, b: 3, maxIterations: 360, arithmetic: arithmetic)
+		#expect(sound.map { $0.high > 0 } == true, "the uninflated evaluation answers at (2, 3, 0.2)")
+		let inflated = continuedFractionBetaMixed(x: x, a: 2, b: 3, maxIterations: 360, arithmetic: arithmetic, localInflation: 0x1p40)
+		#expect(inflated.map { $0.high } == Double?.none, "an inflated rounding was not refused")
+		let outside = continuedFractionBetaMixed(x: DoubleWord(high: 0.9, low: 0), a: 1, b: 20, maxIterations: 360, arithmetic: arithmetic)
+		#expect(outside.map { $0.high } == Double?.none, "a level that is not positive was not refused")
+	}
+
 	@Test("A two-word square root squares back to its argument, and a two-word exponential of one is e")
 	func rootAndExponential() {
 		let arithmetic = DoubleWordArithmetic<Double>()
