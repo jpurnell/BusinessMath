@@ -154,5 +154,14 @@ struct ReRecordDumpTests {
 		}
 		#expect(lines.count == 10 * 227, "\(lines.count) values")
 		try Self.write(lines, to: "pinned_rows.tsv")
+		// The uniforms a row draws from where it draws by `ContinuousDistribution`'s default, `quantile(openUnitRandom)`: the
+		// checker reads them to form each draw's exact value, and decides per row whether the row draws that way.
+		var generator = DeterministicRNG(seed: DoubleSamplingPinTests.seed)
+		var uniforms: [String] = []
+		for index in 0..<DoubleSamplingPinTests.drawCount {
+			let uniform: Double = Double.openUnitRandom(using: &generator)
+			uniforms.append("\(index)\t\(Self.hex(uniform))")
+		}
+		try Self.write(uniforms, to: "pinned_uniforms.tsv")
 	}
 }
