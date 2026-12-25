@@ -55,8 +55,9 @@ struct NonCentralWalkFixtureTests {
 	///   units). On the one-word walk of the day before: see `project/plans/DECIMAL_READINESS.md`.
 	/// - Left tail: 2.84e-16 at `(-0.5, 4000, 2)` on macOS (2.0 units; the earlier integrand measured 3.87e-16 there and 1.88e-16
 	///   on Linux, which has not been re-measured since the integrand changed); 6.49e-34 at `(-30, 4000, 5)` (1.9 units at worst).
-	/// - Near underflow, in units in the last place of the expected value: 0.7, 0.7 and 0.8 in `Double` (chi-squared, t, F) and
-	///   0.4, 0.7 and 0.5 in `RealDecimal128`. A result that is correctly rounded is within half a unit; these are within one.
+	/// - Near underflow, in units in the last place of the expected value: 0.7, 1.4 and 0.8 in `Double` (chi-squared, t, F) and
+	///   0.4, 1.1 and 0.5 in `RealDecimal128`. A result that is correctly rounded is within half a unit; these are within one and
+	///   a half (the t was 0.7 in both types with the earlier integrand, at eight times the cost).
 	static let entries: [Entry] = [
 		Entry(fixture: "nonCentralFWalk", function: "nonCentralF", double: 6e-16, decimal: "1.1e-33", inUnits: false,
 			doubleCases: 200, decimalCases: 280),
