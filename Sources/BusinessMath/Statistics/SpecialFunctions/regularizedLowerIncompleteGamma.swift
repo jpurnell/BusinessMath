@@ -85,7 +85,9 @@ func regularizedLowerIncompleteGamma<T: Real>(a: T, x: T, iterationLimit: Int?) 
 /// - Parameters:
 ///   - logGammaOfShape: `T.logGamma(a)`, or `nil` to have it computed.
 @_specialize(where T == Double)
-func regularizedLowerIncompleteGamma<T: Real>(a: T, x: T, iterationLimit: Int?, logGammaOfShape: T?) -> T {
+func regularizedLowerIncompleteGamma<T: Real>(
+	a: T, x: T, iterationLimit: Int?, logGammaOfShape: T?, preparedShape: GammaStepTermShape<T>? = nil
+) -> T {
 	guard a > T.zero, !a.isNaN, a.isFinite else { return T.nan }
 	// Both halves of this guard answer `nan`, and here that is right rather than the
 	// one-guard-two-questions shape contract §4 forbids. This is the special function, whose
@@ -100,7 +102,7 @@ func regularizedLowerIncompleteGamma<T: Real>(a: T, x: T, iterationLimit: Int?, 
 	// it, so P is 1 — contract §3.6, an infinity kept rather than screened.
 	if x.isInfinite { return T(1) }
 
-	guard let parts = incompleteGammaParts(a: a, x: x, iterationLimit: iterationLimit) else { return T.nan }
+	guard let parts = incompleteGammaParts(a: a, x: x, iterationLimit: iterationLimit, preparedShape: preparedShape) else { return T.nan }
 	return parts.lower
 }
 
@@ -114,14 +116,21 @@ func regularizedLowerIncompleteGamma<T: Real>(a: T, x: T, iterationLimit: Int?, 
 /// that measured up to 6,891 units in the last place in `Double` (`Q(5000, 7828.4375)`) and 60,767 in `RealDecimal128`
 /// (`P(693.5, 2^-16)`).
 @_specialize(where T == Double)
-func incompleteGammaParts<T: Real>(a: T, x: T, iterationLimit: Int?) -> (lower: T, upper: T)? {
+func incompleteGammaParts<T: Real>(
+	a: T, x: T, iterationLimit: Int?, preparedShape: GammaStepTermShape<T>? = nil
+) -> (lower: T, upper: T)? {
 	let arithmetic = DoubleWordArithmetic<T>()
 	let factor = arithmetic.recurrenceFactor(DoubleWord(high: x, low: 0))
 	guard let expansion = incompleteGammaOverStepTerm(
 		a: a, x: factor, arithmetic: arithmetic, iterationLimit: iterationLimit, oneWordTail: true) else {
 		return nil
 	}
-	let term = walkGammaStepTerm(shape: a, argument: factor.word, arithmetic: arithmetic)
+	// The parts of the step term that depend on the shape alone, where the caller holds them (a solver, whose every evaluation
+	// is at one shape): the same term, without forming them again.
+	let prepared: ScaledWord<T>? = preparedShape.flatMap {
+		incompleteGammaStepTermScaled(prepared: $0, argument: factor.word, arithmetic: arithmetic)
+	}
+	let term = prepared ?? walkGammaStepTerm(shape: a, argument: factor.word, arithmetic: arithmetic)
 	switch expansion {
 	case .lower(let ratio):
 		let lower = arithmetic.multiply(term, ratio)
@@ -218,14 +227,16 @@ func regularizedUpperIncompleteGamma<T: Real>(a: T, x: T, iterationLimit: Int?) 
 /// Q(a, x) where the caller already holds `T.logGamma(a)`; see
 /// `regularizedLowerIncompleteGamma(a:x:iterationLimit:logGammaOfShape:)`.
 @_specialize(where T == Double)
-func regularizedUpperIncompleteGamma<T: Real>(a: T, x: T, iterationLimit: Int?, logGammaOfShape: T?) -> T {
+func regularizedUpperIncompleteGamma<T: Real>(
+	a: T, x: T, iterationLimit: Int?, logGammaOfShape: T?, preparedShape: GammaStepTermShape<T>? = nil
+) -> T {
 	guard a > T.zero, !a.isNaN, a.isFinite else { return T.nan }
 	guard x >= T.zero, !x.isNaN else { return T.nan }
 
 	if x == T.zero { return T(1) }
 	if x.isInfinite { return T.zero }
 
-	guard let parts = incompleteGammaParts(a: a, x: x, iterationLimit: iterationLimit) else { return T.nan }
+	guard let parts = incompleteGammaParts(a: a, x: x, iterationLimit: iterationLimit, preparedShape: preparedShape) else { return T.nan }
 	return parts.upper
 }
 
@@ -501,6 +512,10 @@ func incompleteGammaOverStepTerm<T: Real>(
 	let smallestExponent: T = T.log(T.leastNormalMagnitude) + 2 * T.log(epsilon)
 	let prefix: T = logGammaPrefix(a: a, x: x, logGammaOfShape: nil)
 	if prefix < smallestExponent { return .upper(DoubleWord(high: 0, low: 0)) }
+	if oneWordTail, factor.word.low == T.zero,
+		let mixed = gammaContinuedFractionMixed(a: a, x: x, arithmetic: arithmetic, limit: limit) {
+		return .upper(arithmetic.multiply(mixed, a))
+	}
 	// Q(a, x) / t(a) = a h, with h the continued fraction of Q by Lentz's algorithm, as in ``regularizedUpperIncompleteGamma(a:x:)``.
 	let tinyValue: T = epsilon * epsilon
 	let tiny = DoubleWord<T>(high: tinyValue, low: 0)
@@ -523,4 +538,108 @@ func incompleteGammaOverStepTerm<T: Real>(
 		if abs(deviation) < tolerance { return .upper(arithmetic.multiply(h, a)) }
 	}
 	return nil
+}
+
+/// The incomplete gamma's continued fraction `h = 1 / f_0` for `x >= a + 1`, evaluated from its tail with all but its outermost
+/// levels in one word; `nil` where the number of levels its bounds ask for is past `limit` (the caller's two-word Lentz
+/// evaluation then answers).
+///
+/// `f_i = b_i + a_(i+1) / f_(i+1)` with `b_i = x + 2i + 1 - a` and `a_i = i (a - i)`, the fraction of
+/// ``regularizedUpperIncompleteGamma(a:x:)``. What the evaluation relies on, each proved here:
+///
+/// 1. **Every level is positive.** `b_i >= 2i + 2 > 0` because `x >= a + 1`. For `i + 1 <= a` the numerator is not negative,
+///    so `f_i >= b_i`. For `i + 1 > a`, if `f_(i+1) >= x + i + 1` then `(i + 1) / f_(i+1) < 1` and
+///    `f_i >= b_i - (i + 1 - a) = x + i`. The truncated tail starts at `f_N = b_N >= x + N`, so by induction
+///    `f_i >= x + i` for every `i >= a - 1`.
+/// 2. **A level damps the error below it.** A relative error `e` in `f_(i+1)` is a relative `ρ_i e` in `f_i`, with
+///    `ρ_i = |a_(i+1)| / (f_(i+1) f_i)`. For `i + 1 <= a` that is `(f_i - b_i) / f_i < 1`. For `i + 1 > a` it is at most
+///    `ρ̄_i = (i + 1)(i + 1 - a) / ((x + i + 1)(x + i))`, by 1, and both factors of that are under one (`1 - a < x`).
+/// 3. **Truncation.** Stopping at `N` replaces the true `f_N` by `b_N`, off by `|a_(N+1)| / f_(N+1) <= N + 1 - a < x + N`: a
+///    relative error under one, which reaches `f_0` multiplied by `ρ_0 ρ_1 … ρ_(N-1) <= ρ̄_0 … ρ̄_(N-1)` (where `i + 1 <= a`, `ρ̄_i` is
+///    `a_(i+1)` over `b_i` times the lower bound of `f_(i+1)` from 1, or one if that is less). `N` is the first count at which that product,
+///    rounded upwards, is under `ε^(3/2)`, the two-word evaluation's own tolerance.
+/// 4. **One word below level `K`.** One level in one word has local relative error at most `4.1 ε`: `b_i` is two roundings and
+///    `b_i / f_i <= 1 + ρ_i`, the quotient is three (the two of `a_(i+1)` and the division) times `ρ_i`, and the sum is one,
+///    so `ε (1 + ρ_i) + 1.5 ε ρ_i + ε / 2 <= 4 ε`, with 2.5% for second order. So the computed `f_i` has relative error
+///    `E_i <= ρ_i E_(i+1) + 4.1 ε`, `E_N = ε`, a bound the evaluation carries with it, using `ρ_i` from the computed levels
+///    inflated by `2^-10` (the levels' own error is under `2^-12` while `N` is under `1 / (2^14 ε)`, which `limit` is far below).
+/// 5. **Two words from level `K` up.** `K` is the first level with `E_K ρ_0 … ρ_(K-1) <= ε / 256`. Levels `K - 1` to `0` are
+///    then evaluated in two words from the one-word `f_K`, exactly as the two-word evaluation forms them, so `f_0` is within
+///    `ε / 256` of the two-word value of the same truncated fraction, and `ε / 256 + ε^(3/2)` of the fraction.
+///
+/// The continued fraction is taken only where `Q < 1/2 < P`, so the same absolute error is under `ε / 256` of `P` too.
+func gammaContinuedFractionMixed<T: Real>(a: T, x: T, arithmetic: DoubleWordArithmetic<T>, limit: Int) -> DoubleWord<T>? {
+	let one: T = 1
+	let two: T = 2
+	let epsilon: T = T.ulpOfOne
+	guard x >= a + one, x.isFinite, a > T.zero else { return nil }
+	let truncation: T = epsilon * T.sqrt(epsilon)
+	let upward: T = one + T(4) * epsilon
+	// Whether 3's count can be within `limit` at all, before counting: beyond `a` the bounds multiply to about
+	// `((x + N) / x)^-(2x + a - 1)`, which is under the tolerance at `N = x (exp(-ln(tolerance) / (2x + a - 1)) - 1)`. For a
+	// small `x` that is far past any budget (the bound is loose there, where the fraction itself converges quickly), and the
+	// count would be run to `limit` for nothing. This saves time only: a count that is started is still held to `limit`.
+	let needed: T = -T.log(truncation) / (two * x + a - one)
+	guard needed < T(64), x * T.expMinusOne(needed) <= T(limit) else { return nil }
+	// 3: the number of levels.
+	var product: T = one
+	var levels = 0
+	for i in 0..<limit {
+		let next: T = T(i + 1)
+		let bound: T
+		if next > a {
+			let first: T = next / (x + next)
+			let second: T = (next - a) / (x + T(i))
+			bound = first * second
+		} else {
+			// f_i >= b_i here; f_(i+1) >= b_(i+1) if its own numerator is not negative, and x + i + 1 otherwise.
+			let lower: T = x + T(2 * i + 1) - a
+			let upper: T = next + one <= a ? lower + two : x + next
+			bound = Swift.min(one, next * (a - next) / (lower * upper))
+		}
+		product = product * bound * upward
+		if product <= truncation {
+			levels = i + 1
+			break
+		}
+	}
+	guard levels > 0 else { return nil }
+	// 4: every level in one word, with its damping and its error bound.
+	let inflation: T = one + one / T(1024)
+	let local: T = T(41) * epsilon / T(10)
+	var values = [T](repeating: T.zero, count: levels + 1)
+	var damping = [T](repeating: T.zero, count: levels)
+	var errors = [T](repeating: T.zero, count: levels + 1)
+	values[levels] = x + T(2 * levels + 1) - a
+	errors[levels] = epsilon
+	for i in stride(from: levels - 1, through: 0, by: -1) {
+		let next: T = T(i + 1)
+		let numerator: T = next * (a - next)
+		let below: T = values[i + 1]
+		let level: T = (x + T(2 * i + 1) - a) + numerator / below
+		guard level > T.zero, level.isFinite else { return nil }
+		values[i] = level
+		damping[i] = abs(numerator) / (below * level) * inflation
+		errors[i] = damping[i] * errors[i + 1] + local
+	}
+	// 5: the first level whose error, damped by the levels above it, is under ε / 256.
+	let allowed: T = epsilon / T(256)
+	var above: T = one
+	var switchLevel = levels
+	for k in 0...levels {
+		if errors[k] * above <= allowed {
+			switchLevel = k
+			break
+		}
+		if k < levels { above = above * damping[k] * upward }
+	}
+	let base = arithmetic.add(arithmetic.add(DoubleWord<T>(high: x, low: 0), one), -a)
+	var level = DoubleWord<T>(high: values[switchLevel], low: 0)
+	for i in stride(from: switchLevel - 1, through: 0, by: -1) {
+		let next: T = T(i + 1)
+		let numerator = arithmetic.exactProduct(next, a - next)
+		let offset = arithmetic.add(base, T(2 * i))
+		level = arithmetic.add(offset, arithmetic.divide(numerator, level))
+	}
+	return arithmetic.reciprocal(level)
 }

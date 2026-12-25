@@ -258,6 +258,9 @@ private func inverseIncompleteGammaRoot<T: Real>(target: T, useUpperTail: Bool, 
 	let logLeadingTermExact: T = T.log(T.ulpOfOne)
 	// `logΓ(a)` is constant over the whole solve: the forward function and the density both read this one value.
 	let logGammaA: T = T.logGamma(a)
+	// The parts of the incomplete gamma's step term that depend on the shape alone are constant over the solve too: Stirling's
+	// remainder and its exponential were a third of every forward evaluation in `RealDecimal128` (measured 2026-12-25).
+	let preparedShape = GammaStepTermShape<T>(a, arithmetic: DoubleWordArithmetic<T>())
 	if logEstimate < logLeadingTermExact {
 		let estimate: T = T.exp(logEstimate)
 		// A target below the smallest normal number has fewer digits than the type (one, at the least subnormal), so
@@ -268,8 +271,8 @@ private func inverseIncompleteGammaRoot<T: Real>(target: T, useUpperTail: Bool, 
 		}
 		let below: T = estimate / T(2)
 		let above: T = estimate * T(2)
-		let errorBelow: T = gammaResidual(a: a, x: below, target: target, useUpperTail: useUpperTail, logGammaOfShape: logGammaA)
-		let errorAbove: T = gammaResidual(a: a, x: above, target: target, useUpperTail: useUpperTail, logGammaOfShape: logGammaA)
+		let errorBelow: T = gammaResidual(a: a, x: below, target: target, useUpperTail: useUpperTail, logGammaOfShape: logGammaA, preparedShape: preparedShape)
+		let errorAbove: T = gammaResidual(a: a, x: above, target: target, useUpperTail: useUpperTail, logGammaOfShape: logGammaA, preparedShape: preparedShape)
 		if errorBelow < T.zero, errorAbove >= T.zero {
 			low = below
 			high = above
@@ -281,7 +284,7 @@ private func inverseIncompleteGammaRoot<T: Real>(target: T, useUpperTail: Bool, 
 	var bracketFound = seeded
 	let doublingLimit = exponentRangeInDoublings(of: T.self)
 	while !seeded, expansions < doublingLimit {
-		let residual = gammaResidual(a: a, x: high, target: target, useUpperTail: useUpperTail, logGammaOfShape: logGammaA)
+		let residual = gammaResidual(a: a, x: high, target: target, useUpperTail: useUpperTail, logGammaOfShape: logGammaA, preparedShape: preparedShape)
 		if residual >= T.zero {
 			bracketFound = true
 			break
@@ -316,7 +319,7 @@ private func inverseIncompleteGammaRoot<T: Real>(target: T, useUpperTail: Bool, 
 	var previousStep: T = T.infinity
 	var bracketClosed = false
 	for _ in 0..<iterationLimit {
-		let error: T = gammaResidual(a: a, x: x, target: target, useUpperTail: useUpperTail, logGammaOfShape: logGammaA)
+		let error: T = gammaResidual(a: a, x: x, target: target, useUpperTail: useUpperTail, logGammaOfShape: logGammaA, preparedShape: preparedShape)
 		if error > T.zero { high = x } else { low = x }
 
 		// The density of the unit-scale gamma: P′(a, x) = x^(a−1) e^(−x) / Γ(a),
@@ -409,13 +412,17 @@ private func inverseIncompleteGammaRoot<T: Real>(target: T, useUpperTail: Bool, 
 /// Both branches equal `P(a, x) − p` in exact arithmetic. They differ in floating
 /// point precisely where it matters: near `p = 1`, the lower branch cancels and the
 /// upper one does not.
-private func gammaResidual<T: Real>(a: T, x: T, target: T, useUpperTail: Bool, logGammaOfShape: T) -> T {
+private func gammaResidual<T: Real>(
+	a: T, x: T, target: T, useUpperTail: Bool, logGammaOfShape: T, preparedShape: GammaStepTermShape<T>?
+) -> T {
 	if useUpperTail {
 		// target is 1 − p, and (1 − p) − Q(a, x) == P(a, x) − p without the cancellation.
-		let upper: T = regularizedUpperIncompleteGamma(a: a, x: x, iterationLimit: nil, logGammaOfShape: logGammaOfShape)
+		let upper: T = regularizedUpperIncompleteGamma(
+			a: a, x: x, iterationLimit: nil, logGammaOfShape: logGammaOfShape, preparedShape: preparedShape)
 		return target - upper
 	}
-	let lower: T = regularizedLowerIncompleteGamma(a: a, x: x, iterationLimit: nil, logGammaOfShape: logGammaOfShape)
+	let lower: T = regularizedLowerIncompleteGamma(
+		a: a, x: x, iterationLimit: nil, logGammaOfShape: logGammaOfShape, preparedShape: preparedShape)
 	return lower - target
 }
 

@@ -216,6 +216,50 @@ struct NonCentralWalkHelperTests {
 		#endif
 	}
 
+	/// The incomplete gamma's continued fraction with its inner levels in one word against the two-word Lentz evaluation: the
+	/// bound proved in ``gammaContinuedFractionMixed(a:x:arithmetic:limit:)`` is `ε / 256 + ε^(3/2)`. Shapes from 1/4 to 20,000
+	/// and arguments from `a + 1`, where the fraction converges slowest, to 30 times the shape; nothing drawn.
+	static func continuedFractionGap<T: Real>(_ type: T.Type) -> (worst: T, mixed: Int, cases: Int) {
+		let arithmetic = DoubleWordArithmetic<T>()
+		var worst: T = 0
+		var mixedCount = 0
+		var cases = 0
+		let shapes: [T] = [T(1) / T(4), T(1), T(5) / T(2), T(12), T(75) / T(2), T(150), T(1387) / T(2), T(5000), T(20000)]
+		let multiples: [T] = [T(1), T(33) / T(32), T(5) / T(4), T(2), T(6), T(30)]
+		for a in shapes {
+			for multiple in multiples {
+				let x: T = multiple * a + T(1)
+				let factor = arithmetic.recurrenceFactor(DoubleWord(high: x, low: 0))
+				let budget = incompleteFunctionIterationBudget(shape: a)
+				guard let full = incompleteGammaOverStepTerm(a: a, x: factor, arithmetic: arithmetic),
+					case .upper(let exact) = full, exact.high > T.zero else { continue }
+				cases += 1
+				guard let inner = gammaContinuedFractionMixed(a: a, x: x, arithmetic: arithmetic, limit: budget) else { continue }
+				mixedCount += 1
+				let got = arithmetic.multiply(inner, a)
+				let difference = arithmetic.subtract(got, exact)
+				worst = Swift.max(worst, abs(difference.high + difference.low) / exact.high)
+			}
+		}
+		return (worst, mixedCount, cases)
+	}
+
+	@Test("The gamma continued fraction with one-word inner levels is within ε/128 of the two-word evaluation")
+	func continuedFractionWithinItsBound() {
+		let double = Self.continuedFractionGap(Double.self)
+		#expect(double.cases >= 44, "\(double.cases) cases took the continued fraction")
+		#expect(double.mixed >= 30, "\(double.mixed) of \(double.cases) cases were within the mixed evaluation's budget")
+		#expect(double.worst <= Double.ulpOfOne / 128, "worst \(double.worst / Double.ulpOfOne) ε")
+		#if canImport(BusinessMathDecimal)
+		if #available(anyAppleOS 26.0, *) {
+			let decimal = Self.continuedFractionGap(RealDecimal128.self)
+			#expect(decimal.cases >= 44, "\(decimal.cases) cases took the continued fraction")
+			#expect(decimal.mixed >= 30, "\(decimal.mixed) of \(decimal.cases) cases were within the mixed evaluation's budget")
+			#expect(decimal.worst <= RealDecimal128.ulpOfOne / 128, "worst \(decimal.worst / RealDecimal128.ulpOfOne) ε")
+		}
+		#endif
+	}
+
 	@Test("A two-word square root squares back to its argument, and a two-word exponential of one is e")
 	func rootAndExponential() {
 		let arithmetic = DoubleWordArithmetic<Double>()
