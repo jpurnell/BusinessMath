@@ -267,16 +267,6 @@ struct DoubleWordArithmetic<T: Real> {
 		return RecurrenceFactor(word: value, inverse: reciprocal(value), twoWords: true)
 	}
 
-	/// `value * factor * multiplier`.
-	@inlinable
-	func scale(_ value: DoubleWord<T>, by factor: RecurrenceFactor<T>, times multiplier: T) -> DoubleWord<T> {
-		guard factor.twoWords else {
-			let product: T = value.high * factor.word.high
-			return DoubleWord(high: product * multiplier, low: 0)
-		}
-		return multiply(multiply(value, factor.word), multiplier)
-	}
-
 	/// `value * factor / divisor`.
 	@inlinable
 	func scale(_ value: DoubleWord<T>, by factor: RecurrenceFactor<T>, over divisor: T) -> DoubleWord<T> {
@@ -285,16 +275,6 @@ struct DoubleWordArithmetic<T: Real> {
 			return DoubleWord(high: product / divisor, low: 0)
 		}
 		return divide(multiply(value, factor.word), divisor)
-	}
-
-	/// `value * multiplier / factor`.
-	@inlinable
-	func scale(_ value: DoubleWord<T>, times multiplier: T, over factor: RecurrenceFactor<T>) -> DoubleWord<T> {
-		guard factor.twoWords else {
-			let product: T = value.high * multiplier
-			return DoubleWord(high: product / factor.word.high, low: 0)
-		}
-		return multiply(multiply(value, multiplier), factor.inverse)
 	}
 }
 

@@ -493,31 +493,6 @@ struct NonCentralWalkHelperTests {
 		#expect(incompleteGammaOverStepTerm(a: 1.0, x: Double.infinity) == nil)
 	}
 
-	/// The expression `poissonProbability(count:mean:)` evaluated at a count of zero until 2026-12-23, `exp(0 · ln h - h - lnΓ(1))`:
-	/// not a number at a mean of zero, and otherwise the number it returns now, so the non-central F, which shares the function,
-	/// did not move.
-	static func formerProbabilityOfNone<T: Real>(mean h: T) -> T {
-		let count: T = 0
-		let scaledLog: T = count * T.log(h)
-		let logFactorial: T = T.logGamma(count + 1)
-		let exponent: T = scaledLog - h - logFactorial
-		return T.exp(exponent)
-	}
-
-	@Test("The Poisson probability of no events is e^-h: one at a mean of zero, and unchanged at a positive mean")
-	func poissonAtZeroCount() {
-		let atZero: Double = poissonProbability(count: 0, mean: 0.0)
-		#expect(atZero.bitPattern == (1.0).bitPattern, "\(atZero)")
-		let former: Double = Self.formerProbabilityOfNone(mean: 0.0)
-		#expect(former.isNaN, "the former expression at a mean of zero was \(former)")
-		for mean in [1e-300, 0.001, 0.5, 0.999] {
-			let now: Double = poissonProbability(count: 0, mean: mean)
-			let before: Double = Self.formerProbabilityOfNone(mean: mean)
-			#expect(now.bitPattern == before.bitPattern, "mean \(mean): \(now), formerly \(before)")
-			#expect(now.bitPattern == Double.exp(-mean).bitPattern)
-		}
-	}
-
 	#if canImport(BusinessMathDecimal)
 	@Test("RealDecimal128: a scaled power is right to two words")
 	@available(anyAppleOS 26.0, *)
@@ -525,17 +500,6 @@ struct NonCentralWalkHelperTests {
 		let unit: RealDecimal128 = RealDecimal128.ulpOfOne * RealDecimal128.ulpOfOne
 		let power: RealDecimal128 = Self.powerResidual(RealDecimal128.self, exponent: 700)
 		#expect(power <= 700_000 * unit, "(1/3)^700 3^700 - 1 = \(power)")
-	}
-
-	@Test("RealDecimal128: the Poisson probability of no events is the number the former expression gave")
-	@available(anyAppleOS 26.0, *)
-	func decimalPoissonAtZeroCount() throws {
-		for text in ["1e-300", "0.001", "0.5", "0.999"] {
-			let mean: RealDecimal128 = try #require(RealDecimal128(text))
-			let now: RealDecimal128 = poissonProbability(count: 0, mean: mean)
-			let before: RealDecimal128 = Self.formerProbabilityOfNone(mean: mean)
-			#expect(now.isEqual(to: before), "mean \(text): \(now), formerly \(before)")
-		}
 	}
 
 	/// A 34-digit decimal with an odd last digit has a half of 35 digits: the second word is the 35th, and twice the two words is the

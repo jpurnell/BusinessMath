@@ -131,7 +131,7 @@ struct NonCentralWalkFixtureTests {
 	@Test("t < 0 < delta: the series answers at a cancellation of 1.5 or less and the integral everywhere else")
 	func leftTailChoosesByMeasuredCancellation() throws {
 		let limit: Double = nonCentralTLeftTailCancellationLimit(Double.self)
-		#expect(limit == 1.5)
+		#expect(limit.bitPattern == (1.5).bitPattern)
 		let fixture = try NonCentralChi2TFixture.load("nonCentralTLeftTailOrdinary")
 		var bySeries = 0
 		var byIntegral = 0
@@ -149,11 +149,11 @@ struct NonCentralWalkFixtureTests {
 			let got: Double = try nonCentralTCDF(t: t, df: df, delta: delta)
 			if series.cancellation <= limit {
 				bySeries += 1
-				#expect(got == series.value, "\(item.arguments): cancellation \(series.cancellation), \(got) is not the series' \(series.value)")
+				#expect(got.bitPattern == series.value.bitPattern, "\(item.arguments): cancellation \(series.cancellation), \(got) is not the series' \(series.value)")
 			} else {
 				byIntegral += 1
 				let integral = try nonCentralTLeftTailIntegral(absoluteT: size, nu: nu, delta: delta)
-				#expect(got == integral.value, "\(item.arguments): cancellation \(series.cancellation), \(got) is not the integral's \(integral.value)")
+				#expect(got.bitPattern == integral.value.bitPattern, "\(item.arguments): cancellation \(series.cancellation), \(got) is not the integral's \(integral.value)")
 			}
 		}
 		#expect(bySeries >= 100, "\(bySeries) cases answered by the series")

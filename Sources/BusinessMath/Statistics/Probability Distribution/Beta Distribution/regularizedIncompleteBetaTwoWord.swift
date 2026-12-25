@@ -7,6 +7,11 @@
 
 import Foundation
 import Numerics
+#if canImport(os)
+import os
+
+private let logger = Logger(subsystem: "com.businessmath", category: "regularizedIncompleteBetaTwoWord")
+#endif
 
 /// The larger shape above which ``regularizedIncompleteBeta(x:complement:a:b:iterationLimit:)`` holds its argument and its continued
 /// fraction to two words of the working type: `(1/ε)^0.075`, 15 in `Double` and about 320 in `RealDecimal128`.
@@ -269,7 +274,10 @@ func pearson6DistributionByWords<T: Real>(x: T, beta: T, alpha1: T, alpha2: T) -
 	do {
 		return try regularizedIncompleteBeta(upper: words.upper, lower: words.lower, a: alpha1, b: alpha2)
 	} catch {
-		// The one-word form answers, or reports, in the caller.
+		// The one-word form answers, or reports, in the caller; why this one had no answer is kept.
+		#if canImport(os)
+		logger.warning("Pearson6: the two-word distribution function had no answer and the one-word form is used: \(error, privacy: .public)")
+		#endif
 		return nil
 	}
 }

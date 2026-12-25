@@ -1,5 +1,10 @@
 import Foundation
 import Numerics
+#if canImport(os)
+import os
+
+private let logger = Logger(subsystem: "com.businessmath", category: "nonCentralTCDF")
+#endif
 
 /// Cumulative distribution function of the non-central t-distribution.
 ///
@@ -69,9 +74,9 @@ import Numerics
 /// **`t < 0 < delta` is not the series.** There the terms of the complementary form alternate in sign (`q_j < 0` after the
 /// reflection) and a small result loses digits in proportion to the cancellation: 16 units in the last place in `Double` at a
 /// non-centrality of 1 and twenty degrees of freedom, 2,440 at 2 and 111,902 at 3. The region is answered by an integral of
-/// positive numbers (``nonCentralTLeftTailIntegral(absoluteT:nu:delta:)``), to 2.6 units in `Double` and 3.0 in `RealDecimal128`
+/// positive numbers (`nonCentralTLeftTailIntegral(absoluteT:nu:delta:)`), to 2.6 units in `Double` and 3.0 in `RealDecimal128`
 /// at worst over 968 cases, and in `Double` by the series where it measures its own cancellation at 1.5 or less
-/// (``nonCentralTLeftTailCancellationLimit(_:)``). The integral costs about three times the series in `Double` and four times
+/// (`nonCentralTLeftTailCancellationLimit(_:)`). The integral costs about three times the series in `Double` and four times
 /// in `RealDecimal128` at ordinary arguments (release, macOS arm64, 2026-12-24).
 ///
 /// - Parameters:
@@ -199,7 +204,10 @@ private func nonCentralTLeftTail<T: Real>(absoluteT: T, nu: T, delta: T, x: Doub
 				let series = try nonCentralTLeftTailSeries(nu: nu, delta: delta, x: x, y: y)
 				if series.cancellation <= limit { return series.value }
 			} catch {
-				// The integral is the answer wherever the series has none.
+				// The integral is the answer wherever the series has none; why it had none is kept.
+				#if canImport(os)
+				logger.warning("nonCentralTCDF: the series for t < 0 < delta had no answer and the integral is used: \(error, privacy: .public)")
+				#endif
 			}
 		}
 	}

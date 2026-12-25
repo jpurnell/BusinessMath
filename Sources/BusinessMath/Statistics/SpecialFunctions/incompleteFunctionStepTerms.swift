@@ -276,7 +276,7 @@ func walkBetaStepTerm<T: Real>(
 /// The Poisson weight `h^m e^-h / m!` to two words, with its exponent carried apart: the incomplete gamma's step term at the shape
 /// `m` and the argument `h`, and `e^-h` by its series at a count of zero (where the mean is under one, the count being its floor).
 ///
-/// The one-word weight (``poissonWeight(count:mean:)``) carries the rounding of an exponential, a square root and `π`. Every
+/// The one-word weight (`poissonWeight(count:mean:)`, removed 2026-12-25 when nothing called it) carried the rounding of an exponential, a square root and `π`. Every
 /// weight of a Poisson mixture is a product of the one at the mode, so that rounding was a relative error in the whole sum: 14
 /// units in the last place of `RealDecimal128` at a chi-squared CDF next to one (`(5708.125, 1, 5000)`).
 func poissonWeightScaled<T: Real>(count m: Int, mean h: DoubleWord<T>, arithmetic: DoubleWordArithmetic<T>) -> ScaledWord<T> {
