@@ -85,6 +85,19 @@ public func distributionGeometric<T: Real, G: RandomNumberGenerator>(_ p: T, usi
 	return trials > T(1) ? trials : T(1)
 }
 
+/// `(1 - p)^(k - 1) p`, the probability that the first success is the `k`-th trial, for `0 < p < 1` and `k >= 1`: a whole power of
+/// the two-word `1 - p` with its exponent carried apart.
+///
+/// Until 2026-12-25 it was `exp((k - 1) log1p(-p)) p`, whose error is the logarithm's times `k`: 166 units in the last place of
+/// `Double` at `p` = 0.0625 and `k` = 5,000 (`DiscreteProbabilityFixtureTests`).
+@usableFromInline
+func geometricProbability<T: Real>(trials k: Int, p: T) -> T {
+	let arithmetic = DoubleWordArithmetic<T>()
+	let failure = DoubleWord<T>.exactDifference(T(1), p)
+	let survival = arithmetic.power(arithmetic.scaled(failure), k - 1)
+	return arithmetic.collapsed(arithmetic.multiply(survival, p))
+}
+
 /// A geometric distribution generator for modeling number of trials until first success.
 ///
 /// The geometric distribution models scenarios like: number of coin flips until heads,
@@ -169,10 +182,7 @@ extension DistributionGeometric: DiscreteDistribution {
 		guard p > 0, p <= 1 else { return T.nan } // unreachable: `init(_:)` refuses every `p` outside (0, 1]
 		guard k >= 1 else { return 0 }
 		if p == 1 { return k == 1 ? 1 : 0 }
-		let failures = T(k - 1)
-		let logSurvival: T = failures * T.log(onePlus: -p)
-		let survival = T.exp(logSurvival)
-		return survival * p
+		return geometricProbability(trials: k, p: p)
 	}
 
 	/// P(X ≤ k) = 1 − (1 − p)^k.

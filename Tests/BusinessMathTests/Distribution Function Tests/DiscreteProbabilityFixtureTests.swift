@@ -133,6 +133,7 @@ struct DiscreteProbabilityFixtureTests {
 		"binomialPMF": (3.4e-16, "5.3e-34"), // 1.70e-16 at (150, 1, 0.25); 2.61e-34 at (1000, 1, 0.25)
 		"hypergeometricPMF": (2.3e-16, "1e-33"), // the reference's own value at every case, in both types
 		"hypergeometricCDF": (4.2e-16, "5.8e-34"), // 2.07e-16 at (60, 30, 30, 1); 2.86e-34 at (60, 30, 30, 11)
+		"geometricPMF": (2.3e-16, "1e-33"), // the reference's own value at every case, in both types
 		"logarithmicPMF": (4.6e-16, "1.5e-33"), // 2.27e-16 at (0.998046875, 5000); 7.10e-34 at (0.0625, 10)
 		"geometricCDF": (2.6e-16, "3.1e-34"), // 1.27e-16 at (0.25, 2); 1.54e-34 at (0.40625, 2)
 		"negativeBinomialCDF": (2.3e-16, "8.1e-34") // 1.13e-16 at (17, 0.40625, 3); 4.03e-34 at (17, 0.40625, 1)
