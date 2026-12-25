@@ -122,6 +122,26 @@ struct AnnuitySolvingTests {
 		}
 	}
 
+	/// Where the rate is a number of the type and the residual at it is exactly zero, Newton's step from it is zero. Until
+	/// 2026-12-25 that step left the candidate on an end of the bracket, the strict in-bracket test rejected it, and the solver
+	/// bisected away from the root it had found: 0.4999999999999997 for a half, six units in the last place off, where the
+	/// residual is 9e-13. The residual can be exactly zero at a neighbour of the root too (it is at 0.5000000000000001 for the
+	/// first case), and either is an answer: what is held is a residual of exactly zero, within one unit of the root.
+	@Test("RATE returns a rate whose residual is exactly zero where the root's is", arguments: [
+		(2.0, -1000.0, 2250.0, 0.5), (1.0, -1000.0, 1250.0, 0.25), (10.0, -1024.0, 59049.0, 0.5), (4.0, -16.0, 81.0, 0.5),
+	])
+	func rateReturnsAnExactRoot(periods: Double, presentValue: Double, futureValue: Double, expected: Double) throws {
+		let atRoot: Double = annuityResidual(
+			rate: expected, periods: periods, payment: 0, presentValue: presentValue, futureValue: futureValue, type: .ordinary)
+		#expect(atRoot == 0, "the residual at \(expected) is \(atRoot), so the case does not test an exact root")
+		let rate: Double = try periodicRate(periods: periods, payment: 0, presentValue: presentValue, futureValue: futureValue)
+		let atRate: Double = annuityResidual(
+			rate: rate, periods: periods, payment: 0, presentValue: presentValue, futureValue: futureValue, type: .ordinary)
+		#expect(atRate == 0, "the residual at the returned \(rate) is \(atRate)")
+		let distance: Double = abs(rate - expected)
+		#expect(distance <= expected.ulp, "\(rate)")
+	}
+
 	@Test("RATE and the existing payment function are inverses")
 	func rateInvertsPayment() throws {
 		// payment() uses the magnitude convention — positive present value in, positive

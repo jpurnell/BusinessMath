@@ -228,6 +228,12 @@ public func periodicRate<T: Real>(
 		// equal to a bracket endpoint, which the strict comparison would reject.
 		if insideBracket, abs(delta) < converged { return candidate }
 
+		// A step too small to move the rate at all, an exact root among them. The rate is where the residual was just taken, so
+		// it is an end of the bracket and `candidate == rate` fails the strict comparison above; until 2026-12-25 the solver
+		// then bisected away from the root it had found, and answered 0.4999999999999997 for a rate of one half whose
+		// residual is exactly zero.
+		if candidate == rate, abs(delta) < converged { return rate }
+
 		if insideBracket {
 			rate = candidate
 		} else {
