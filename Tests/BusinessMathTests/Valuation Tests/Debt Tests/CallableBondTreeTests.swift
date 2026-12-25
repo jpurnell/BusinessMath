@@ -118,8 +118,12 @@ struct CallableBondTreeTests {
 			let amounts: [Double] = flows.map { $0.amount }
 			let expectedDates: [Double] = item.flows.map { $0.date }
 			let expectedAmounts: [Double] = try item.flows.map { try Self.number($0.amount) }
-			#expect(dates == expectedDates, "\(item.name)")
-			#expect(amounts == expectedAmounts, "\(item.name)")
+			let dateBits: [UInt64] = dates.map { $0.bitPattern }
+			let expectedDateBits: [UInt64] = expectedDates.map { $0.bitPattern }
+			let amountBits: [UInt64] = amounts.map { $0.bitPattern }
+			let expectedAmountBits: [UInt64] = expectedAmounts.map { $0.bitPattern }
+			#expect(dateBits == expectedDateBits, "\(item.name)")
+			#expect(amountBits == expectedAmountBits, "\(item.name)")
 		}
 	}
 

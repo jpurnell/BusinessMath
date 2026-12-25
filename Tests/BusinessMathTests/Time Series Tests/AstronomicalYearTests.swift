@@ -110,10 +110,10 @@ struct AstronomicalYearTests {
 		let thirtyAcross: Double = DayCountConvention.thirty360.days(from: start1BCE, to: start1CE)
 		let isdaLeap: Double = DayCountConvention.isdaActualActual.yearFraction(from: start1BCE, to: start1CE)
 		let spreadsheet: Double = DayCountConvention.actualActual.yearFraction(from: start2BCE, to: start1BCE)
-		#expect(thirtyBefore == 360, "got \(thirtyBefore)")
-		#expect(thirtyAcross == 360, "got \(thirtyAcross)")
-		#expect(isdaLeap == 1, "got \(isdaLeap)")
-		#expect(spreadsheet == 1, "got \(spreadsheet)")
+		#expect(thirtyBefore.bitPattern == Double(360).bitPattern, "got \(thirtyBefore)")
+		#expect(thirtyAcross.bitPattern == Double(360).bitPattern, "got \(thirtyAcross)")
+		#expect(isdaLeap.bitPattern == Double(1).bitPattern, "got \(isdaLeap)")
+		#expect(spreadsheet.bitPattern == Double(1).bitPattern, "got \(spreadsheet)")
 	}
 
 	/// 1500 is a leap year in the Julian calendar Foundation uses before 1582, and 1582 has 355 days.
@@ -126,8 +126,8 @@ struct AstronomicalYearTests {
 		let part1500: Double = DayCountConvention.isdaActualActual.yearFraction(
 			from: Period.month(year: 1500, month: 3).startDate, to: Period.month(year: 1500, month: 9).startDate)
 		let expectedPart: Double = 184.0 / 366.0
-		#expect(whole1500 == 1, "got \(whole1500)")
-		#expect(whole1582 == 1, "got \(whole1582)")
+		#expect(whole1500.bitPattern == Double(1).bitPattern, "got \(whole1500)")
+		#expect(whole1582.bitPattern == Double(1).bitPattern, "got \(whole1582)")
 		#expect(part1500.bitPattern == expectedPart.bitPattern, "got \(part1500)")
 	}
 

@@ -259,14 +259,16 @@ func benchEvaluate<T: Real & Sendable>(_ op: BenchOp, _ row: BenchRow<T>) -> T {
 		// Price at the drawn yield `a` (coupon `b`), then ask the bond for the yield back.
 		// The bench dates are fixed and in the calendar's span, so construction cannot throw;
 		// if it ever did, the row is NaN like every other refusal here.
-		guard let bond = try? Bond<T>(faceValue: T(1000), couponRate: b, maturityDate: BenchDates.maturity,
-									  paymentFrequency: .semiAnnual, issueDate: BenchDates.settlement) else { return T.nan }
+		let built = Result { try Bond<T>(faceValue: T(1000), couponRate: b, maturityDate: BenchDates.maturity,
+										 paymentFrequency: .semiAnnual, issueDate: BenchDates.settlement) }
+		guard case .success(let bond) = built else { return T.nan }
 		let price: T = bond.price(yield: a, asOf: BenchDates.settlement)
 		return Result { try bond.yieldToMaturity(price: price, asOf: BenchDates.settlement) }.value(orElse: T.nan)
 	case .amortizingYield:
-		guard let bond = try? AmortizingBond<T>(faceValue: T(1000), couponRate: b, maturityDate: BenchDates.maturity,
-												paymentFrequency: .semiAnnual, issueDate: BenchDates.settlement,
-												amortizationSchedule: benchAmortization(T.self)) else { return T.nan }
+		let built = Result { try AmortizingBond<T>(faceValue: T(1000), couponRate: b, maturityDate: BenchDates.maturity,
+												   paymentFrequency: .semiAnnual, issueDate: BenchDates.settlement,
+												   amortizationSchedule: benchAmortization(T.self)) }
+		guard case .success(let bond) = built else { return T.nan }
 		let price: T = bond.price(yield: a, asOf: BenchDates.settlement)
 		return Result { try bond.yieldToMaturity(price: price, asOf: BenchDates.settlement) }.value(orElse: T.nan)
 	case .inverseNormal: return inverseNormalCDF(p: a)
