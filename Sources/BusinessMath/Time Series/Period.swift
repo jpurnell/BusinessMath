@@ -661,7 +661,7 @@ public struct Period: Hashable, Comparable, Codable, Sendable {
 
 		switch type {
 		case .millisecond:
-			let yearStr = String(components.year ?? 0).paddingLeft(toLength: 4, withPad: "0")
+			let yearStr = Period.yearString(components.year ?? 0)
 			let monthStr = String(components.month ?? 0).paddingLeft(toLength: 2, withPad: "0")
 			let dayStr = String(components.day ?? 0).paddingLeft(toLength: 2, withPad: "0")
 			let hourStr = String(components.hour ?? 0).paddingLeft(toLength: 2, withPad: "0")
@@ -671,7 +671,7 @@ public struct Period: Hashable, Comparable, Codable, Sendable {
 			return "\(yearStr)-\(monthStr)-\(dayStr)T\(hourStr):\(minuteStr):\(secondStr).\(msStr)"
 
 		case .second:
-			let yearStr = String(components.year ?? 0).paddingLeft(toLength: 4, withPad: "0")
+			let yearStr = Period.yearString(components.year ?? 0)
 			let monthStr = String(components.month ?? 0).paddingLeft(toLength: 2, withPad: "0")
 			let dayStr = String(components.day ?? 0).paddingLeft(toLength: 2, withPad: "0")
 			let hourStr = String(components.hour ?? 0).paddingLeft(toLength: 2, withPad: "0")
@@ -680,7 +680,7 @@ public struct Period: Hashable, Comparable, Codable, Sendable {
 			return "\(yearStr)-\(monthStr)-\(dayStr)T\(hourStr):\(minuteStr):\(secondStr)"
 
 		case .minute:
-			let yearStr = String(components.year ?? 0).paddingLeft(toLength: 4, withPad: "0")
+			let yearStr = Period.yearString(components.year ?? 0)
 			let monthStr = String(components.month ?? 0).paddingLeft(toLength: 2, withPad: "0")
 			let dayStr = String(components.day ?? 0).paddingLeft(toLength: 2, withPad: "0")
 			let hourStr = String(components.hour ?? 0).paddingLeft(toLength: 2, withPad: "0")
@@ -688,31 +688,31 @@ public struct Period: Hashable, Comparable, Codable, Sendable {
 			return "\(yearStr)-\(monthStr)-\(dayStr)T\(hourStr):\(minuteStr)"
 
 		case .hourly:
-			let yearStr = String(components.year ?? 0).paddingLeft(toLength: 4, withPad: "0")
+			let yearStr = Period.yearString(components.year ?? 0)
 			let monthStr = String(components.month ?? 0).paddingLeft(toLength: 2, withPad: "0")
 			let dayStr = String(components.day ?? 0).paddingLeft(toLength: 2, withPad: "0")
 			let hourStr = String(components.hour ?? 0).paddingLeft(toLength: 2, withPad: "0")
 			return "\(yearStr)-\(monthStr)-\(dayStr)T\(hourStr)"
 
 		case .daily:
-			let yearStr = String(year).padding(toLength: 4, withPad: "0", startingAt: 0)
+			let yearStr = Period.yearString(year)
 			let monthStr = String(month).paddingLeft(toLength: 2, withPad: "0")
 			let dayStr = String(day).paddingLeft(toLength: 2, withPad: "0")
 			return "\(yearStr)-\(monthStr)-\(dayStr)"
 
 		case .monthly:
-			let yearStr = String(year).paddingLeft(toLength: 4, withPad: "0")
+			let yearStr = Period.yearString(year)
 			let monthStr = String(month).paddingLeft(toLength: 2, withPad: "0")
 			return "\(yearStr)-\(monthStr)"
 
 		case .quarterly:
-			let yearStr = String(year).paddingLeft(toLength: 4, withPad: "0")
+			let yearStr = Period.yearString(year)
 			let quarter = ((components.month ?? 1) - 1) / 3 + 1
 			let quarterStr = String(quarter).paddingLeft(toLength: 2, withPad: "Q")
 			return "\(yearStr)-\(quarterStr)"
 
 		case .semiannual:
-			let yearStr = String(year).paddingLeft(toLength: 4, withPad: "0")
+			let yearStr = Period.yearString(year)
 			let half = ((components.month ?? 1) - 1) / 6 + 1
 			let halfStr = String(half).paddingLeft(toLength: 2, withPad: "H")
 			return "\(yearStr)-\(halfStr)"
@@ -726,10 +726,23 @@ public struct Period: Hashable, Comparable, Codable, Sendable {
 		}
 	}
 
+	/// A year with at least four digits, zero-padded on the left and never truncated.
+	///
+	/// The labels used to pad with `paddingLeft(toLength:)`, which keeps only the last four
+	/// characters of a longer string (June 12345 was labelled `"2345-06"`, 506713-02-07
+	/// `"5067-02-07"` by the daily label), and the daily label with Foundation's
+	/// `padding(toLength:withPad:startingAt:)`, which pads on the right (`distantPast`, 0001-01-01,
+	/// was `"1000-01-01"`). Each was a real-looking label for another year.
+	static func yearString(_ year: Int) -> String {
+		let digits = String(year)
+		guard digits.count < 4 else { return digits }
+		return String(repeating: "0", count: 4 - digits.count) + digits
+	}
+
 	/// Renders a date as `YYYY-MM-DD` using the cached calendar.
 	private static func isoDayString(for date: Date) -> String {
 		let components = cachedCalendar.dateComponents([.year, .month, .day], from: date)
-		let yearStr = String(components.year ?? 0).paddingLeft(toLength: 4, withPad: "0")
+		let yearStr = Period.yearString(components.year ?? 0)
 		let monthStr = String(components.month ?? 0).paddingLeft(toLength: 2, withPad: "0")
 		let dayStr = String(components.day ?? 0).paddingLeft(toLength: 2, withPad: "0")
 		return "\(yearStr)-\(monthStr)-\(dayStr)"
