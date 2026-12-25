@@ -1,0 +1,31 @@
+== hoisted_double.tsv: units in the last place from the exact value
+  double.large.beta            n=  300 changed=  111 worst now     0.50 (bound 4.0, index 76)  worst of the changed before 1682.33  over bound 0  threw 0
+  double.large.gammaLower      n=  300 changed=   86 worst now     0.50 (bound 4.0, index 237)  worst of the changed before 3214.17  over bound 0  threw 0
+  double.large.gammaUpper      n=  300 changed=  116 worst now     0.50 (bound 4.0, index 141)  worst of the changed before 1494.77  over bound 0  threw 0
+  double.large.invBeta         n=  300 changed=  168 worst now     0.72 (bound 4.5, index 230)  worst of the changed before 4.37  over bound 0  threw 0
+  double.large.invGammaLower   n=  300 changed=  224 worst now     0.52 (bound 4.8, index 181)  worst of the changed before 4.41  over bound 0  threw 0
+  double.large.invGammaUpper   n=  300 changed=  220 worst now     0.51 (bound 4.5, index 276)  worst of the changed before 4.30  over bound 0  threw 0
+  double.main.beta             n= 2000 changed= 1255 worst now     1.74 (bound 4.0, index 672)  worst of the changed before 459.28  over bound 0  threw 0
+  double.main.gammaLower       n= 2000 changed= 1187 worst now     0.50 (bound 4.0, index 432)  worst of the changed before 463.59  over bound 0  threw 0
+  double.main.gammaUpper       n= 2000 changed= 1140 worst now     0.50 (bound 4.0, index 1888)  worst of the changed before 258.64  over bound 0  threw 0
+  double.main.invBeta          n= 2000 changed= 1305 worst now    15.71 (bound 74.2, index 180)  worst of the changed before 1163.48  over bound 0  threw 0
+  double.main.invGammaLower    n= 2000 changed= 1689 worst now    11.65 (bound 69.2, index 1334)  worst of the changed before 91.16  over bound 0  threw 0
+  double.main.invGammaUpper    n= 2000 changed= 1702 worst now    12.72 (bound 234.5, index 626)  worst of the changed before 122.92  over bound 0  threw 0
+hoisted_decimal.tsv: not present in res/dump_new
+== pinned_rows.tsv: the values that changed, units in the last place from the exact value
+  BetaGeneralised        changed= 150 worst now 14.01 (bound 77.8, draw 168)  worst before 142.01  nearer now 143  over bound 0  unchecked 0
+  BetaSubjective         changed= 153 worst now 30.01 (bound 302.7, draw 58)  worst before 670.01  nearer now 140  over bound 0  unchecked 0
+  ChiSquaredFractional   changed=   9 worst now 0.81 (bound 9.0, quantile 3fe0000000000000 0)  worst before 3.74  nearer now 9  over bound 0  unchecked 0
+  ChiSquaredWhole        changed=   8 worst now 0.49 (bound 4.0, cdf 3.5 0)  worst before 4.06  nearer now 8  over bound 0  unchecked 0
+  Erlang                 changed= 160 worst now 0.72 (bound 7.0, draw 9)  worst before 11.94  nearer now 151  over bound 0  unchecked 0
+  F                      changed=   7 worst now 1.80 (bound 8.7, quantile 3fe0000000000000 0)  worst before 4.20  nearer now 6  over bound 0  unchecked 0
+  Pearson5               changed= 139 worst now 1.28 (bound 5.6, draw 153)  worst before 7.94  nearer now 132  over bound 0  unchecked 0
+  Pearson6               changed= 170 worst now 3.04 (bound 7.3, draw 149)  worst before 8.99  nearer now 163  over bound 0  unchecked 0
+  StudentT               changed= 177 worst now 10741.83 (bound 35920.2, draw 9)  worst before 10740.83  nearer now 106  over bound 12  unchecked 0
+      over: draw 12: 64.65 units against 4.84
+      over: draw 19: 6.89 units against 5.11
+      over: draw 25: 9.40 units against 5.19
+      over: draw 74: 81.94 units against 4.86
+      over: draw 104: 6.33 units against 5.26
+  T                      changed=  10 worst now 1.86 (bound 4.0, cdf -0.5 0)  worst before 7.46  nearer now 10  over bound 0  unchecked 0
+NOT every value is within its bound, or some could not be checked
