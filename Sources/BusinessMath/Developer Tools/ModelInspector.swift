@@ -328,12 +328,12 @@ public struct ModelInspector: Sendable {
 
         summary += "Financial Metrics:\n"
         summary += "------------------\n"
-		summary += "\("Total Revenue:".padding(toLength: 15, withPad: " ", startingAt: 0))\(totalRevenue.currency())\n"
-		summary += "\("Total Costs:".padding(toLength: 15, withPad: " ", startingAt: 0))\(totalCosts.currency())\n"
-		summary += "\("Profit:".padding(toLength: 15, withPad: " ", startingAt: 0))\(profit.currency())\n"
+		summary += "\("Total Revenue:".paddingRight(toLength: 15))\(totalRevenue.currency())\n"
+		summary += "\("Total Costs:".paddingRight(toLength: 15))\(totalCosts.currency())\n"
+		summary += "\("Profit:".paddingRight(toLength: 15))\(profit.currency())\n"
 
         let margin = totalRevenue > 0 ? (profit / totalRevenue) : 0
-		summary += "\("Profit Margin:".padding(toLength: 15, withPad: " ", startingAt: 0))\(margin.percent())\n\n"
+		summary += "\("Profit Margin:".paddingRight(toLength: 15))\(margin.percent())\n\n"
 
         // List revenue sources
         if !model.revenueComponents.isEmpty {

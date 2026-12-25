@@ -99,11 +99,11 @@ public struct PerformanceBenchmark<V: VectorSpace> where V.Scalar == Double {
 			var output = "=== Optimization Performance Comparison ===\n\n"
 
 			// Table header (use string interpolation to avoid C string issues)
-			let col1 = "Optimizer".padding(toLength: 25, withPad: " ", startingAt: 0)
-			let col2 = "Avg Time".padding(toLength: 10, withPad: " ", startingAt: 0)
-			let col3 = "Iterations".padding(toLength: 10, withPad: " ", startingAt: 0)
-			let col4 = "Success Rate".padding(toLength: 12, withPad: " ", startingAt: 0)
-			let col5 = "Best Obj".padding(toLength: 22, withPad: " ", startingAt: 0)
+			let col1 = "Optimizer".paddingRight(toLength: 25)
+			let col2 = "Avg Time".paddingRight(toLength: 10)
+			let col3 = "Iterations".paddingRight(toLength: 10)
+			let col4 = "Success Rate".paddingRight(toLength: 12)
+			let col5 = "Best Obj".paddingRight(toLength: 22)
 			output += "\(col1) \(col2) \(col3) \(col4) \(col5)\n"
 			output += String(repeating: "-", count: 75) + "\n"
 
@@ -113,7 +113,7 @@ public struct PerformanceBenchmark<V: VectorSpace> where V.Scalar == Double {
 				let marker = isWinner ? "→ " : "  "
 
 				// Use string interpolation to avoid C string issues
-				let name = result.name.padding(toLength: 23, withPad: " ", startingAt: 0)
+				let name = result.name.paddingRight(toLength: 23)
 				let time = result.avgTime.number(4).paddingLeft(toLength: 8)
 				let iters = result.avgIterations.number(0).paddingLeft(toLength: 12)
 				let success = result.successRate.percent(1).paddingLeft(toLength: 7)

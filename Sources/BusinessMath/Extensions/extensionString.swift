@@ -5,26 +5,38 @@
 //  Created by Justin Purnell on 12/2/25.
 //
 
-/// Returns a new string formed from the String by appending as many occurrences as necessary of a given pad string to the beginning of a string.
-/// /// - Parameters:
-///   - toLength: Number of characters to add
-///   - withPad: The character to append to the beginning of the string
+/// Padding for display that never removes any of the value.
 extension StringProtocol {
-	/// Returns a new string padded on the left to the specified length.
+	/// Returns the string padded on the left to at least `toLength` characters.
 	///
-	/// If the string is shorter than the target length, the padding character is
-	/// repeated and prepended. If the string is longer, only the suffix is returned.
+	/// A string shorter than `toLength` has `character` prepended until it is `toLength` long; a
+	/// string as long or longer is returned whole. Until 2026-12-24 a longer string was cut to its
+	/// last `toLength` characters, so `"-1,234,567.89"` padded to 8 read `"4,567.89"`: a
+	/// real-looking number with its sign and leading digits gone.
 	///
 	/// - Parameters:
-	///   - toLength: The target length of the resulting string.
+	///   - toLength: The minimum length of the result.
 	///   - character: The character used for padding. Defaults to space.
-	/// - Returns: A string padded to the specified length, or the suffix if longer.
+	/// - Returns: The padded string, never shorter than the original.
 	public func paddingLeft(toLength: Int, withPad character: Character = " ") -> String {
 		let stringLength = self.count
-		if stringLength < toLength {
-			return String(repeatElement(character, count: toLength - stringLength)) + self
-		} else {
-			return String(self.suffix(toLength))
-		}
+		guard stringLength < toLength else { return String(self) }
+		return String(repeatElement(character, count: toLength - stringLength)) + self
+	}
+
+	/// Returns the string padded on the right to at least `toLength` characters.
+	///
+	/// The counterpart of ``paddingLeft(toLength:withPad:)``, and unlike Foundation's
+	/// `padding(toLength:withPad:startingAt:)`, which truncates a longer string on the right, a
+	/// string as long or longer is returned whole.
+	///
+	/// - Parameters:
+	///   - toLength: The minimum length of the result.
+	///   - character: The character used for padding. Defaults to space.
+	/// - Returns: The padded string, never shorter than the original.
+	public func paddingRight(toLength: Int, withPad character: Character = " ") -> String {
+		let stringLength = self.count
+		guard stringLength < toLength else { return String(self) }
+		return self + String(repeatElement(character, count: toLength - stringLength))
 	}
 }

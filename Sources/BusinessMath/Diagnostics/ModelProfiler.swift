@@ -501,23 +501,23 @@ public struct PerformanceReport: Sendable {
         }
 
         // Header row with proper padding
-        let opHeader = "Operation".padding(toLength: 40, withPad: " ", startingAt: 0)
-        let countHeader = "Count".padding(toLength: 8, withPad: " ", startingAt: 0)
-        let totalHeader = "Total".padding(toLength: 12, withPad: " ", startingAt: 0)
-        let avgHeader = "Avg".padding(toLength: 12, withPad: " ", startingAt: 0)
-        let minHeader = "Min".padding(toLength: 12, withPad: " ", startingAt: 0)
-        let maxHeader = "Max".padding(toLength: 12, withPad: " ", startingAt: 0)
+        let opHeader = "Operation".paddingRight(toLength: 40)
+        let countHeader = "Count".paddingRight(toLength: 8)
+        let totalHeader = "Total".paddingRight(toLength: 12)
+        let avgHeader = "Avg".paddingRight(toLength: 12)
+        let minHeader = "Min".paddingRight(toLength: 12)
+        let maxHeader = "Max".paddingRight(toLength: 12)
 
         output += "\(opHeader) \(countHeader) \(totalHeader) \(avgHeader) \(minHeader) \(maxHeader)\n"
         output += String(repeating: "-", count: 97) + "\n"
 
         for op in operations {
-			let opName = "\(op.operation.padding(toLength: 40, withPad: " ", startingAt: 0))"
-			let count = "\(Double(op.executionCount).number(0).padding(toLength: 8, withPad: " ", startingAt: 0))"
-			let total = "\(op.totalTime.number().padding(toLength: 12, withPad: " ", startingAt: 0))"
-			let avg = "\(op.averageTime.number().padding(toLength: 12, withPad: " ", startingAt: 0))"
-			let min = "\(op.minTime.number().padding(toLength: 12, withPad: " ", startingAt: 0))"
-			let max = "\(op.maxTime.number().padding(toLength: 12, withPad: " ", startingAt: 0))"
+			let opName = "\(op.operation.paddingRight(toLength: 40))"
+			let count = "\(Double(op.executionCount).number(0).paddingRight(toLength: 8))"
+			let total = "\(op.totalTime.number().paddingRight(toLength: 12))"
+			let avg = "\(op.averageTime.number().paddingRight(toLength: 12))"
+			let min = "\(op.minTime.number().paddingRight(toLength: 12))"
+			let max = "\(op.maxTime.number().paddingRight(toLength: 12))"
 
 			output += "\(opName) \(count) \(total) \(avg) \(min) \(max)\n"
         }
