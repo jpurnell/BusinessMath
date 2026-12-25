@@ -23,6 +23,50 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **`swift build --build-tests` failed on Chromedome (macOS 15.8.4, x86_64, Swift 6.4.3)**, where `Testing` and its macros come from Xcode 26.3, whose `#expect(processExitsWith:)` rejects a capture list: `NaNDateSafetyTests.swift:41` and `Phase4StatementsAndSeriesTests.swift:620` and `:648`. The other files the log listed failed only because they were in the same compile batch. The exit tests now pass nothing in: the fiscal-calendar child walks a static list of the same three calendars, and the two `dateComponents` probes look their date up by a literal name, one closure per name. The Linux-only known-issue canaries keep their capture lists. The whole test target now builds there.
 
+#### x86_64 macOS: a Nelson-Siegel defect, and the Double recordings scoped to arm64 macOS (branch `agent/chromedome-tests`)
+
+Chromedome (x86_64 macOS 15.8.4, Xcode 26.3, Swift 6.4.3) failed 21 issues in 8 tests, identically on code from before the
+type-check fixes. One was a real defect; the rest were arm64 recordings meeting another C library.
+
+- **Nelson-Siegel calibration could stop short of the minimum and call it converged, on every platform.** "Realistic
+  calibration" on x86_64 macOS returned `beta2` 1.25e-7 (relative) from the least-squares minimiser (mpmath at 50 digits,
+  `Scripts/reference-fixtures/nelson_siegel_realistic_minimizer.py`; arm64 macOS 3.0e-14, Linux 1.7e-14), with 200 iterations
+  and `converged == false`. The sum of squares is formed from prices near 100, so it cannot rank points nearer the minimum
+  than about 1e-15 (the x86_64 answer's computed sum was *below* the minimiser's). From such a point the Levenberg-Marquardt
+  refinement rejected the Gauss-Newton step, raised the damping until the step was a sliver the rounding let through, and
+  passed its convergence test, which measured that damped step. On arm64 macOS, of 1,203 starts within 2e-7 of the
+  minimiser, 479 ended more than 1e-12 from it (up to 3e-8), all reporting convergence. The refinement now converges on
+  the Gauss-Newton step (under 16 ulp, then taken) and takes a Gauss-Newton step the sum cannot judge when the step after it
+  is at most half as large. Worst over 1,204 starts: 1.0597e-13 on arm64 macOS, x86_64 macOS and x86_64 Linux alike, the
+  conditioning of the fit in `Double` (Jacobian singular values 939, 94.9, 21.2) (`NelsonSiegelRefinementTests`). A `Double`
+  fit now reports the refinement's verdict and both stages' iterations: "Realistic calibration" 29 (arm64), 30 (x86_64
+  macOS), 28 (Linux) iterations, converged on all three.
+- **`MultivariateLBFGS` stops when the iterate stops moving**, as `minimizeBFGS` already did. On x86_64 macOS the
+  Nelson-Siegel L-BFGS stage found no descent step from about iteration 27 and repeated that iteration to its cap (to
+  100,000 when asked), the objective `0.0034186421153008634` and gradient norm `1.288431696636767e-06` unchanged throughout.
+  It now returns there, not converged (`OptimizerStallTests`).
+- **Why the other tests differed: the C library, not FMA.** `Scripts/reference-fixtures/libm-platform-probe/` evaluates ten
+  functions at 20,000 seeded arguments each on every host and judges the differences with mpmath. Apple's library on arm64
+  and on x86_64 disagree at lgamma 5,514, sin 3,714, cos 3,671, tan 1,828, expm1 142, exp 70, pow 22, log1p 3, log 0, sqrt 0;
+  neither is correctly rounded where they differ (lgamma worst 3.41 and 3.12 ulp; glibc's lgamma, sin, cos, tan are). Swift
+  emits `fmul` then `fadd` for `a * b + c` on arm64 (`contraction.swift`), and BusinessMath's `Double` code calls no FMA.
+- **`DoubleSamplingPinTests` and `HoistedConstantBitIdentityTests` hold their bits on arm64 macOS only** (`CMathLibrary`), where
+  they were recorded; before, `canImport(Darwin)` included x86_64 macOS, where 21 of 35 pinned rows, 11 of 12 `Double` folds
+  and 15 of 2,000 (main) and 3 of 300 (large) redrawn grid inputs differ. Off arm64 macOS a new check holds the first six
+  draws of all 35 transcendental rows within a measured distance of the arm64 recording: x86_64 macOS measured 4 ulp (third
+  `Pearson6` draw; ceiling 4), x86_64 Linux 48 (first `JohnsonSU` draw, 0.041, a difference of numbers near 1; ceiling 64).
+  The folds have no platform-independent form; `DistributionAccuracyTests` holds those six functions against mpmath on every
+  platform. `generate_hoisted_constant_draws.py` now refuses to run off arm64 macOS.
+- **`SubnormalArgumentTests`: `StudentT pdf` has a measured ceiling of its own on x86_64 macOS, 5.2e-16.** All 83 measured keys
+  were identical on the three platforms except `StudentT pdf` and `StudentT pdf subnormal` (one case, `nu = 0.05` where
+  `log1p(t²/nu)` is 0): 3.85e-16 on arm64 macOS and Linux, 5.135e-16 on x86_64 macOS. The density is
+  `exp(lgamma(0.525) - lgamma(0.025) - log(0.05 pi)/2)`, and the one input that differs is `lgamma(0.525)`: 0.25 ulp from the
+  exact value on arm64 macOS and glibc, 0.75 on x86_64 macOS. The difference of two log gammas near 0.52 and 3.68 costs
+  about one ulp of 3.68 whatever the library, so the density is 3.0 ulp off on arm64 and 4.0 on x86_64.
+- **Full suites at `f48d6ded`:** arm64 macOS 10,271 tests passed; x86_64 macOS (Chromedome) 10,271 passed, 160 decimal tests
+  skipped by availability (`Requires anyAppleOS 26.0`), none failed; x86_64 Linux (Starscream) 10,225 passed with the 2 known
+  Linux canaries.
+
 #### The non-central chi-squared and t at large non-centralities (branch `agent/noncentral-measure`)
 
 - **`nonCentralChiSquaredCDF` and `nonCentralTCDF` lost up to 7.7e-12 and 6.6e-10 in `Double` (1.4e-29 and 5.6e-28 in decimal) to the same defect the non-central F had.** A trace that replaced one component of each walk at a time with mpmath's put the error on the Poisson weight at the mode (`exp(m ln h - h - lnΓ(m + 1))`) and the one step term each walk forms directly (`exp(a ln y - y - lnΓ(a + 1))`; `exp(a ln x + b ln y + lnΓ(a + b) - lnΓ(a + 1) - lnΓ(b))`), all exponents of numbers of size `h ln h`; the t's step term also took `y`'s rounding times `b` (2.7e-10 at 10^6 degrees of freedom). The weights are now Loader's forms (`poissonProbability(count:mean:)`, and the new `logPoissonDensity(shape:mean:)`, which `poissonProbability` now calls with the same operations, so the non-central F is bit-identical); the step terms are formed where their logarithm is of order one and carried to the window's end by exact multiplications (`gammaStepTerm`, `anchoredBetaStepTerm`), with Loader's beta density or Stirling's difference of log gammas (`logGammaDifferenceFromThree(a:b:)`) at the anchor; the t takes the logarithm of whichever of `x`, `y` is near one by `log1p` and passes `y` to the window-end incomplete beta as the complement. New `NonCentralChi2TLargeTests` (529 mpmath cases, lambda to 10,000 and delta to 60, `generate_noncentral_chi2_t_large.py`; red on macOS and Linux before): `Double` chi-squared 7.7e-12 to 7.2e-15, t 6.6e-10 to 6.8e-14 (worst of macOS and Linux); decimal chi-squared 1.4e-29 to 1.45e-31, t 5.6e-28 to 8.0e-31. `DistributionAccuracyTests` ceilings tightened to what is measured: `Double` 1e-10 to 1e-14 (chi-squared) and 1e-9 to 1e-13 (t); decimal 1e-28 to 1e-30 and 1e-27 to 1e-31. Not fixed, and named in the test: `x` held in one word in the t (a few hundred units at delta 60), the central incomplete gamma and beta at the window's end in decimal (1,447 and 4,169 units), and, in decimal, the rounding of `x / 2` and `lambda / 2` for 34-digit arguments (441 of 515 units in one case).

@@ -210,6 +210,27 @@ struct SubnormalArgumentTests {
 		"Weibull pdf subnormal": 8.7e-14
 	]
 
+	/// Where a platform's C library measures differently from arm64 macOS's, its own measured ceiling for that key
+	/// (``CMathLibrary``). Measured 2026-12-24 on all three platforms over every key of ``doubleCeilings``: every key but these
+	/// two came out identical to the last digit on arm64 macOS, x86_64 macOS and x86_64 Linux.
+	///
+	/// `StudentT pdf` and `StudentT pdf subnormal` are one case, `ν = 0.05` at an argument whose `log1p(t²/ν)` is 0, so the
+	/// density is `exp(lgamma(0.525) - lgamma(0.025) - log(0.05π)/2)`. The two log gammas are near 0.52 and 3.68 and their
+	/// difference is formed in `Double`, so the density carries about one unit in the last place of 3.68 (4.4e-16, relative)
+	/// whatever the library: 3.0 units in the last place of the exact density on arm64 macOS and Linux (3.85e-16), 4.0 on x86_64
+	/// macOS (5.135e-16). The one input that differs is `lgamma(0.525)`: `0x3fe0caf92c5102e6` on arm64 macOS and glibc (0.25
+	/// units in the last place from the exact value, correctly rounded), `...02e5` on x86_64 macOS (0.75 units, not). That is
+	/// the platform's last bit, not an inaccuracy of this library, so the ceiling there is that platform's measurement, rounded
+	/// up to two digits as above.
+	static let doubleCeilingsByPlatform: [CMathLibrary: [String: Double]] = [
+		.darwinX86_64: ["StudentT pdf": 5.2e-16, "StudentT pdf subnormal": 5.2e-16],
+	]
+
+	/// The ceiling for `key` on this platform: its own measurement where it has one, otherwise arm64 macOS's.
+	static func doubleCeiling(_ key: String) -> Double {
+		doubleCeilingsByPlatform[CMathLibrary.current]?[key] ?? doubleCeilings[key] ?? 1e-15
+	}
+
 	@Test("Double: the reproducing case of the seeded sweep, the cdf at 77 subnormal units")
 	func reproducer() throws {
 		let df = Double(bitPattern: 0x3fae553d5cfc04f2)
@@ -231,7 +252,7 @@ struct SubnormalArgumentTests {
 		let worst = try Self.worst(precision: "double", floor: 1e-300) { Double($0) }
 		#expect(worst.count >= 50, "\(worst.count) family functions")
 		for (key, entry) in worst.sorted(by: { $0.key < $1.key }) {
-			let ceiling: Double = Self.doubleCeilings[key] ?? 1e-15
+			let ceiling: Double = Self.doubleCeiling(key)
 			#expect(entry.error <= ceiling, "\(key): worst \(entry.error); \(entry.note)")
 		}
 	}
