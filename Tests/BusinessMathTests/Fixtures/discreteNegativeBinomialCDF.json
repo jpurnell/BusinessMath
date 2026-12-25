@@ -1,0 +1,2027 @@
+{
+ "cases": [
+  {
+   "arguments": [
+    "1",
+    "0.001953125",
+    "0"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "1.953125000000000000000000000000000000000e-3"
+  },
+  {
+   "arguments": [
+    "1",
+    "0.001953125",
+    "1"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "3.902435302734375000000000000000000000000e-3"
+  },
+  {
+   "arguments": [
+    "1",
+    "0.001953125",
+    "3"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "7.789641604176722466945648193359375000000e-3"
+  },
+  {
+   "arguments": [
+    "1",
+    "0.001953125",
+    "8"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "1.744141991724279918008906204940200023335e-2"
+  },
+  {
+   "arguments": [
+    "1",
+    "0.001953125",
+    "20"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "4.022436132855368913813664466451129666749e-2"
+  },
+  {
+   "arguments": [
+    "1",
+    "0.001953125",
+    "57"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "1.071994046106800415645542136667588714006e-1"
+  },
+  {
+   "arguments": [
+    "1",
+    "0.001953125",
+    "300"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "4.448214390711442314195788663332880039231e-1"
+  },
+  {
+   "arguments": [
+    "1",
+    "0.001953125",
+    "5000"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "9.999432655650852314381778796318145985599e-1"
+  },
+  {
+   "arguments": [
+    "1",
+    "0.0625",
+    "0"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "6.250000000000000000000000000000000000000e-2"
+  },
+  {
+   "arguments": [
+    "1",
+    "0.0625",
+    "1"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "1.210937500000000000000000000000000000000e-1"
+  },
+  {
+   "arguments": [
+    "1",
+    "0.0625",
+    "3"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "2.275238037109375000000000000000000000000e-1"
+  },
+  {
+   "arguments": [
+    "1",
+    "0.0625",
+    "8"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "4.405754932813579216599464416503906250000e-1"
+  },
+  {
+   "arguments": [
+    "1",
+    "0.0625",
+    "20"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "7.421323844796846793237691365118003894273e-1"
+  },
+  {
+   "arguments": [
+    "1",
+    "0.0625",
+    "57"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "9.763225989034364575779100142003637371157e-1"
+  },
+  {
+   "arguments": [
+    "1",
+    "0.0625",
+    "300"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "9.999999963410691965226608209150088884274e-1"
+  },
+  {
+   "arguments": [
+    "1",
+    "0.0625",
+    "5000"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "1.000000000000000000000000000000000000000"
+  },
+  {
+   "arguments": [
+    "1",
+    "0.25",
+    "0"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "2.500000000000000000000000000000000000000e-1"
+  },
+  {
+   "arguments": [
+    "1",
+    "0.25",
+    "1"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "4.375000000000000000000000000000000000000e-1"
+  },
+  {
+   "arguments": [
+    "1",
+    "0.25",
+    "3"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "6.835937500000000000000000000000000000000e-1"
+  },
+  {
+   "arguments": [
+    "1",
+    "0.25",
+    "8"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "9.249153137207031250000000000000000000000e-1"
+  },
+  {
+   "arguments": [
+    "1",
+    "0.25",
+    "20"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "9.976215910457995050819590687751770019531e-1"
+  },
+  {
+   "arguments": [
+    "1",
+    "0.25",
+    "57"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "9.999999433038881253488501674222179960891e-1"
+  },
+  {
+   "arguments": [
+    "1",
+    "0.25",
+    "300"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "9.999999999999999999999999999999999999753e-1"
+  },
+  {
+   "arguments": [
+    "1",
+    "0.25",
+    "5000"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "1.000000000000000000000000000000000000000"
+  },
+  {
+   "arguments": [
+    "1",
+    "0.40625",
+    "0"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "4.062500000000000000000000000000000000000e-1"
+  },
+  {
+   "arguments": [
+    "1",
+    "0.40625",
+    "1"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "6.474609375000000000000000000000000000000e-1"
+  },
+  {
+   "arguments": [
+    "1",
+    "0.40625",
+    "3"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "8.757162094116210937500000000000000000000e-1"
+  },
+  {
+   "arguments": [
+    "1",
+    "0.40625",
+    "8"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "9.908286640169592374149942770600318908691e-1"
+  },
+  {
+   "arguments": [
+    "1",
+    "0.40625",
+    "20"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "9.999823933765846838525120017745893854005e-1"
+  },
+  {
+   "arguments": [
+    "1",
+    "0.40625",
+    "57"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "9.999999999999260377502755645020924857017e-1"
+  },
+  {
+   "arguments": [
+    "1",
+    "0.40625",
+    "300"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "1.000000000000000000000000000000000000000"
+  },
+  {
+   "arguments": [
+    "1",
+    "0.40625",
+    "5000"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "1.000000000000000000000000000000000000000"
+  },
+  {
+   "arguments": [
+    "1",
+    "0.5",
+    "0"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "5.000000000000000000000000000000000000000e-1"
+  },
+  {
+   "arguments": [
+    "1",
+    "0.5",
+    "1"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "7.500000000000000000000000000000000000000e-1"
+  },
+  {
+   "arguments": [
+    "1",
+    "0.5",
+    "3"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "9.375000000000000000000000000000000000000e-1"
+  },
+  {
+   "arguments": [
+    "1",
+    "0.5",
+    "8"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "9.980468750000000000000000000000000000000e-1"
+  },
+  {
+   "arguments": [
+    "1",
+    "0.5",
+    "20"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "9.999995231628417968750000000000000000000e-1"
+  },
+  {
+   "arguments": [
+    "1",
+    "0.5",
+    "57"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "9.999999999999999965305530480463858111762e-1"
+  },
+  {
+   "arguments": [
+    "1",
+    "0.5",
+    "300"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "1.000000000000000000000000000000000000000"
+  },
+  {
+   "arguments": [
+    "1",
+    "0.5",
+    "5000"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "1.000000000000000000000000000000000000000"
+  },
+  {
+   "arguments": [
+    "1",
+    "0.9375",
+    "0"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "9.375000000000000000000000000000000000000e-1"
+  },
+  {
+   "arguments": [
+    "1",
+    "0.9375",
+    "1"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "9.960937500000000000000000000000000000000e-1"
+  },
+  {
+   "arguments": [
+    "1",
+    "0.9375",
+    "3"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "9.999847412109375000000000000000000000000e-1"
+  },
+  {
+   "arguments": [
+    "1",
+    "0.9375",
+    "8"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "9.999999999854480847716331481933593750000e-1"
+  },
+  {
+   "arguments": [
+    "1",
+    "0.9375",
+    "20"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "9.999999999999999999999999483012117154358e-1"
+  },
+  {
+   "arguments": [
+    "1",
+    "0.9375",
+    "57"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "1.000000000000000000000000000000000000000"
+  },
+  {
+   "arguments": [
+    "1",
+    "0.9375",
+    "300"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "1.000000000000000000000000000000000000000"
+  },
+  {
+   "arguments": [
+    "1",
+    "0.9375",
+    "5000"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "1.000000000000000000000000000000000000000"
+  },
+  {
+   "arguments": [
+    "1",
+    "0.998046875",
+    "0"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "9.980468750000000000000000000000000000000e-1"
+  },
+  {
+   "arguments": [
+    "1",
+    "0.998046875",
+    "1"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "9.999961853027343750000000000000000000000e-1"
+  },
+  {
+   "arguments": [
+    "1",
+    "0.998046875",
+    "3"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "9.999999999854480847716331481933593750000e-1"
+  },
+  {
+   "arguments": [
+    "1",
+    "0.998046875",
+    "8"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "9.999999999999999999999995864096937234862e-1"
+  },
+  {
+   "arguments": [
+    "1",
+    "0.998046875",
+    "20"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "1.000000000000000000000000000000000000000"
+  },
+  {
+   "arguments": [
+    "1",
+    "0.998046875",
+    "57"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "1.000000000000000000000000000000000000000"
+  },
+  {
+   "arguments": [
+    "1",
+    "0.998046875",
+    "300"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "1.000000000000000000000000000000000000000"
+  },
+  {
+   "arguments": [
+    "1",
+    "0.998046875",
+    "5000"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "1.000000000000000000000000000000000000000"
+  },
+  {
+   "arguments": [
+    "3",
+    "0.001953125",
+    "0"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "7.450580596923828125000000000000000000000e-9"
+  },
+  {
+   "arguments": [
+    "3",
+    "0.001953125",
+    "1"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "2.975866664201021194458007812500000000000e-8"
+  },
+  {
+   "arguments": [
+    "3",
+    "0.001953125",
+    "3"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "1.483577983796280364003905560821294784546e-7"
+  },
+  {
+   "arguments": [
+    "3",
+    "0.001953125",
+    "8"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "1.215017931469317818532896401616883306490e-6"
+  },
+  {
+   "arguments": [
+    "3",
+    "0.001953125",
+    "20"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "1.281408914140111248721064485159654579697e-5"
+  },
+  {
+   "arguments": [
+    "3",
+    "0.001953125",
+    "57"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "2.345749773778414967210921329144800510753e-4"
+  },
+  {
+   "arguments": [
+    "3",
+    "0.001953125",
+    "300"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "2.217930667579952108779716353661882182062e-2"
+  },
+  {
+   "arguments": [
+    "3",
+    "0.001953125",
+    "5000"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "9.966821754663479474205119654953765518761e-1"
+  },
+  {
+   "arguments": [
+    "3",
+    "0.0625",
+    "0"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "2.441406250000000000000000000000000000000e-4"
+  },
+  {
+   "arguments": [
+    "3",
+    "0.0625",
+    "1"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "9.307861328125000000000000000000000000000e-4"
+  },
+  {
+   "arguments": [
+    "3",
+    "0.0625",
+    "3"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "4.229903221130371093750000000000000000000e-3"
+  },
+  {
+   "arguments": [
+    "3",
+    "0.0625",
+    "8"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "2.756286918048544976045377552509307861328e-2"
+  },
+  {
+   "arguments": [
+    "3",
+    "0.0625",
+    "20"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "1.709959079171112932947734349578582831979e-1"
+  },
+  {
+   "arguments": [
+    "3",
+    "0.0625",
+    "57"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "7.322418899431583776876933246486446052734e-1"
+  },
+  {
+   "arguments": [
+    "3",
+    "0.0625",
+    "300"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "9.999992778899961559155963089413830860153e-1"
+  },
+  {
+   "arguments": [
+    "3",
+    "0.0625",
+    "5000"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "1.000000000000000000000000000000000000000"
+  },
+  {
+   "arguments": [
+    "3",
+    "0.25",
+    "0"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "1.562500000000000000000000000000000000000e-2"
+  },
+  {
+   "arguments": [
+    "3",
+    "0.25",
+    "1"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "5.078125000000000000000000000000000000000e-2"
+  },
+  {
+   "arguments": [
+    "3",
+    "0.25",
+    "3"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "1.694335937500000000000000000000000000000e-1"
+  },
+  {
+   "arguments": [
+    "3",
+    "0.25",
+    "8"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "5.447990894317626953125000000000000000000e-1"
+  },
+  {
+   "arguments": [
+    "3",
+    "0.25",
+    "20"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "9.507966647599772613830282352864742279053e-1"
+  },
+  {
+   "arguments": [
+    "3",
+    "0.25",
+    "57"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "9.999930582698023473998423737578158961595e-1"
+  },
+  {
+   "arguments": [
+    "3",
+    "0.25",
+    "300"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "9.999999999999999999999999999999999278282e-1"
+  },
+  {
+   "arguments": [
+    "3",
+    "0.25",
+    "5000"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "1.000000000000000000000000000000000000000"
+  },
+  {
+   "arguments": [
+    "3",
+    "0.40625",
+    "0"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "6.704711914062500000000000000000000000000e-2"
+  },
+  {
+   "arguments": [
+    "3",
+    "0.40625",
+    "1"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "1.864748001098632812500000000000000000000e-1"
+  },
+  {
+   "arguments": [
+    "3",
+    "0.40625",
+    "3"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "4.686382468789815902709960937500000000000e-1"
+  },
+  {
+   "arguments": [
+    "3",
+    "0.40625",
+    "8"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "8.891826756658560981794181543591548688710e-1"
+  },
+  {
+   "arguments": [
+    "3",
+    "0.40625",
+    "20"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "9.991609515468320188659503658185424005477e-1"
+  },
+  {
+   "arguments": [
+    "3",
+    "0.40625",
+    "57"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "9.999999999772977063738896037277258529220e-1"
+  },
+  {
+   "arguments": [
+    "3",
+    "0.40625",
+    "300"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "1.000000000000000000000000000000000000000"
+  },
+  {
+   "arguments": [
+    "3",
+    "0.40625",
+    "5000"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "1.000000000000000000000000000000000000000"
+  },
+  {
+   "arguments": [
+    "3",
+    "0.5",
+    "0"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "1.250000000000000000000000000000000000000e-1"
+  },
+  {
+   "arguments": [
+    "3",
+    "0.5",
+    "1"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "3.125000000000000000000000000000000000000e-1"
+  },
+  {
+   "arguments": [
+    "3",
+    "0.5",
+    "3"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "6.562500000000000000000000000000000000000e-1"
+  },
+  {
+   "arguments": [
+    "3",
+    "0.5",
+    "8"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "9.672851562500000000000000000000000000000e-1"
+  },
+  {
+   "arguments": [
+    "3",
+    "0.5",
+    "20"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "9.999669790267944335937500000000000000000e-1"
+  },
+  {
+   "arguments": [
+    "3",
+    "0.5",
+    "57"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "9.999999999999984118606577432331050658831e-1"
+  },
+  {
+   "arguments": [
+    "3",
+    "0.5",
+    "300"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "1.000000000000000000000000000000000000000"
+  },
+  {
+   "arguments": [
+    "3",
+    "0.5",
+    "5000"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "1.000000000000000000000000000000000000000"
+  },
+  {
+   "arguments": [
+    "3",
+    "0.9375",
+    "0"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "8.239746093750000000000000000000000000000e-1"
+  },
+  {
+   "arguments": [
+    "3",
+    "0.9375",
+    "1"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "9.784698486328125000000000000000000000000e-1"
+  },
+  {
+   "arguments": [
+    "3",
+    "0.9375",
+    "3"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "9.997934103012084960937500000000000000000e-1"
+  },
+  {
+   "arguments": [
+    "3",
+    "0.9375",
+    "8"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "9.999999992871266840666066855192184448242e-1"
+  },
+  {
+   "arguments": [
+    "3",
+    "0.9375",
+    "20"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "9.999999999999999999999884342136568543828e-1"
+  },
+  {
+   "arguments": [
+    "3",
+    "0.9375",
+    "57"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "1.000000000000000000000000000000000000000"
+  },
+  {
+   "arguments": [
+    "3",
+    "0.9375",
+    "300"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "1.000000000000000000000000000000000000000"
+  },
+  {
+   "arguments": [
+    "3",
+    "0.9375",
+    "5000"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "1.000000000000000000000000000000000000000"
+  },
+  {
+   "arguments": [
+    "3",
+    "0.998046875",
+    "0"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "9.941520616412162780761718750000000000000e-1"
+  },
+  {
+   "arguments": [
+    "3",
+    "0.998046875",
+    "1"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "9.999771713773952797055244445800781250000e-1"
+  },
+  {
+   "arguments": [
+    "3",
+    "0.998046875",
+    "3"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "9.999999997824028374893146065005566924810e-1"
+  },
+  {
+   "arguments": [
+    "3",
+    "0.998046875",
+    "8"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "9.999999999999999999999773324337204379543e-1"
+  },
+  {
+   "arguments": [
+    "3",
+    "0.998046875",
+    "20"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "1.000000000000000000000000000000000000000"
+  },
+  {
+   "arguments": [
+    "3",
+    "0.998046875",
+    "57"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "1.000000000000000000000000000000000000000"
+  },
+  {
+   "arguments": [
+    "3",
+    "0.998046875",
+    "300"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "1.000000000000000000000000000000000000000"
+  },
+  {
+   "arguments": [
+    "3",
+    "0.998046875",
+    "5000"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "1.000000000000000000000000000000000000000"
+  },
+  {
+   "arguments": [
+    "17",
+    "0.001953125",
+    "0"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "8.758115402030106693273309895561975820502e-47"
+  },
+  {
+   "arguments": [
+    "17",
+    "0.001953125",
+    "1"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "1.573552804360838895926194877524894835406e-45"
+  },
+  {
+   "arguments": [
+    "17",
+    "0.001953125",
+    "3"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "9.929102336247256493512318322788815627459e-44"
+  },
+  {
+   "arguments": [
+    "17",
+    "0.001953125",
+    "8"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "9.333674567779684813998843250686234963024e-41"
+  },
+  {
+   "arguments": [
+    "17",
+    "0.001953125",
+    "20"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "1.342512485954316476123939832874212735865e-36"
+  },
+  {
+   "arguments": [
+    "17",
+    "0.001953125",
+    "57"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "1.809052104919146475527067992470542814558e-30"
+  },
+  {
+   "arguments": [
+    "17",
+    "0.001953125",
+    "300"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "3.015529629381849435222879593552549217749e-19"
+  },
+  {
+   "arguments": [
+    "17",
+    "0.001953125",
+    "5000"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "2.281787414469292168637034128230160305624e-2"
+  },
+  {
+   "arguments": [
+    "17",
+    "0.0625",
+    "0"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "3.388131789017201356273290002718567848206e-21"
+  },
+  {
+   "arguments": [
+    "17",
+    "0.0625",
+    "1"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "5.738648217647884797187884942104574292898e-20"
+  },
+  {
+   "arguments": [
+    "17",
+    "0.0625",
+    "3"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "3.218188359348794373498633958341486049903e-18"
+  },
+  {
+   "arguments": [
+    "17",
+    "0.0625",
+    "8"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "2.253104130034353624644290247952619941396e-15"
+  },
+  {
+   "arguments": [
+    "17",
+    "0.0625",
+    "20"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "1.599859994739746370840680095320429989794e-11"
+  },
+  {
+   "arguments": [
+    "17",
+    "0.0625",
+    "57"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "2.477614848793950267576475824775042271713e-6"
+  },
+  {
+   "arguments": [
+    "17",
+    "0.0625",
+    "300"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "7.748406433246896727646942877211763233084e-1"
+  },
+  {
+   "arguments": [
+    "17",
+    "0.0625",
+    "5000"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "1.000000000000000000000000000000000000000"
+  },
+  {
+   "arguments": [
+    "17",
+    "0.25",
+    "0"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "5.820766091346740722656250000000000000000e-11"
+  },
+  {
+   "arguments": [
+    "17",
+    "0.25",
+    "1"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "8.003553375601768493652343750000000000000e-10"
+  },
+  {
+   "arguments": [
+    "17",
+    "0.25",
+    "3"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "2.960496203741058707237243652343750000000e-8"
+  },
+  {
+   "arguments": [
+    "17",
+    "0.25",
+    "8"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "7.363541324245659325242741033434867858887e-6"
+  },
+  {
+   "arguments": [
+    "17",
+    "0.25",
+    "20"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "4.532909896992970979981818870682003241868e-3"
+  },
+  {
+   "arguments": [
+    "17",
+    "0.25",
+    "57"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "6.985613216044791851993984489931406140434e-1"
+  },
+  {
+   "arguments": [
+    "17",
+    "0.25",
+    "300"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "9.999999999999999999976887493339544305200e-1"
+  },
+  {
+   "arguments": [
+    "17",
+    "0.25",
+    "5000"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "1.000000000000000000000000000000000000000"
+  },
+  {
+   "arguments": [
+    "17",
+    "0.40625",
+    "0"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "2.236080105947599117301198579457573363018e-7"
+  },
+  {
+   "arguments": [
+    "17",
+    "0.40625",
+    "1"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "2.480651367535617770756017174085745449598e-6"
+  },
+  {
+   "arguments": [
+    "17",
+    "0.40625",
+    "3"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "5.989639590362195211623023513124448603871e-5"
+  },
+  {
+   "arguments": [
+    "17",
+    "0.40625",
+    "8"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "5.227733551293754065253998566925822310225e-3"
+  },
+  {
+   "arguments": [
+    "17",
+    "0.40625",
+    "20"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "3.089585542888725547051227447410610157573e-1"
+  },
+  {
+   "arguments": [
+    "17",
+    "0.40625",
+    "57"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "9.995591216565572439423197614045007555320e-1"
+  },
+  {
+   "arguments": [
+    "17",
+    "0.40625",
+    "300"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "1.000000000000000000000000000000000000000"
+  },
+  {
+   "arguments": [
+    "17",
+    "0.40625",
+    "5000"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "1.000000000000000000000000000000000000000"
+  },
+  {
+   "arguments": [
+    "17",
+    "0.5",
+    "0"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "7.629394531250000000000000000000000000000e-6"
+  },
+  {
+   "arguments": [
+    "17",
+    "0.5",
+    "1"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "7.247924804687500000000000000000000000000e-5"
+  },
+  {
+   "arguments": [
+    "17",
+    "0.5",
+    "3"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "1.288414001464843750000000000000000000000e-3"
+  },
+  {
+   "arguments": [
+    "17",
+    "0.5",
+    "8"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "5.387607216835021972656250000000000000000e-2"
+  },
+  {
+   "arguments": [
+    "17",
+    "0.5",
+    "20"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "7.443121092073852196335792541503906250000e-1"
+  },
+  {
+   "arguments": [
+    "17",
+    "0.5",
+    "57"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "9.999995162554431199050549550861807790447e-1"
+  },
+  {
+   "arguments": [
+    "17",
+    "0.5",
+    "300"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "1.000000000000000000000000000000000000000"
+  },
+  {
+   "arguments": [
+    "17",
+    "0.5",
+    "5000"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "1.000000000000000000000000000000000000000"
+  },
+  {
+   "arguments": [
+    "17",
+    "0.9375",
+    "0"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "3.338194972985557502387647579172869072295e-1"
+  },
+  {
+   "arguments": [
+    "17",
+    "0.9375",
+    "1"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "6.885027131782712348674523132044042461608e-1"
+  },
+  {
+   "arguments": [
+    "17",
+    "0.9375",
+    "3"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "9.669844568963290958454452765353049693061e-1"
+  },
+  {
+   "arguments": [
+    "17",
+    "0.9375",
+    "8"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "9.999881738511548499459167808334861123618e-1"
+  },
+  {
+   "arguments": [
+    "17",
+    "0.9375",
+    "20"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "9.999999999999997509630957832613680309374e-1"
+  },
+  {
+   "arguments": [
+    "17",
+    "0.9375",
+    "57"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "1.000000000000000000000000000000000000000"
+  },
+  {
+   "arguments": [
+    "17",
+    "0.9375",
+    "300"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "1.000000000000000000000000000000000000000"
+  },
+  {
+   "arguments": [
+    "17",
+    "0.9375",
+    "5000"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "1.000000000000000000000000000000000000000"
+  },
+  {
+   "arguments": [
+    "17",
+    "0.998046875",
+    "0"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "9.673106418916886999436993459109447431752e-1"
+  },
+  {
+   "arguments": [
+    "17",
+    "0.998046875",
+    "1"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "9.994283780482486763090174882556440803510e-1"
+  },
+  {
+   "arguments": [
+    "17",
+    "0.998046875",
+    "3"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "9.999999312372224933322726805699370735452e-1"
+  },
+  {
+   "arguments": [
+    "17",
+    "0.998046875",
+    "8"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "9.999999999999999991784958582036362749601e-1"
+  },
+  {
+   "arguments": [
+    "17",
+    "0.998046875",
+    "20"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "1.000000000000000000000000000000000000000"
+  },
+  {
+   "arguments": [
+    "17",
+    "0.998046875",
+    "57"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "1.000000000000000000000000000000000000000"
+  },
+  {
+   "arguments": [
+    "17",
+    "0.998046875",
+    "300"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "1.000000000000000000000000000000000000000"
+  },
+  {
+   "arguments": [
+    "17",
+    "0.998046875",
+    "5000"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "1.000000000000000000000000000000000000000"
+  },
+  {
+   "arguments": [
+    "150",
+    "0.001953125",
+    "0"
+   ],
+   "belowDouble": true,
+   "function": "negativeBinomialCDF",
+   "value": "4.069170183912851115854114817406265008932e-407"
+  },
+  {
+   "arguments": [
+    "150",
+    "0.001953125",
+    "1"
+   ],
+   "belowDouble": true,
+   "function": "negativeBinomialCDF",
+   "value": "6.132525580685223003936234522279340246468e-405"
+  },
+  {
+   "arguments": [
+    "150",
+    "0.001953125",
+    "3"
+   ],
+   "belowDouble": true,
+   "function": "negativeBinomialCDF",
+   "value": "2.367752327192771212604771494214291965501e-401"
+  },
+  {
+   "arguments": [
+    "150",
+    "0.001953125",
+    "8"
+   ],
+   "belowDouble": true,
+   "function": "negativeBinomialCDF",
+   "value": "3.223172843692621031153268853474664591479e-394"
+  },
+  {
+   "arguments": [
+    "150",
+    "0.001953125",
+    "20"
+   ],
+   "belowDouble": true,
+   "function": "negativeBinomialCDF",
+   "value": "2.043624898027876590729825664136913143344e-381"
+  },
+  {
+   "arguments": [
+    "150",
+    "0.001953125",
+    "57"
+   ],
+   "belowDouble": true,
+   "function": "negativeBinomialCDF",
+   "value": "1.823673187104854101261670919220837875273e-355"
+  },
+  {
+   "arguments": [
+    "150",
+    "0.001953125",
+    "300"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "2.252546974159556627437643564912337264456e-284"
+  },
+  {
+   "arguments": [
+    "150",
+    "0.001953125",
+    "5000"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "2.856560554776317248165339620314187247753e-118"
+  },
+  {
+   "arguments": [
+    "150",
+    "0.0625",
+    "0"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "2.409919865102884117740750034712508936431e-181"
+  },
+  {
+   "arguments": [
+    "150",
+    "0.0625",
+    "1"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "3.413049008951959631750337236661590781220e-179"
+  },
+  {
+   "arguments": [
+    "150",
+    "0.0625",
+    "3"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "1.163730708138654569936339920781431291624e-175"
+  },
+  {
+   "arguments": [
+    "150",
+    "0.0625",
+    "8"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "1.161004616599502630926021069045041024768e-168"
+  },
+  {
+   "arguments": [
+    "150",
+    "0.0625",
+    "20"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "3.491740988648645610291161040518194715082e-156"
+  },
+  {
+   "arguments": [
+    "150",
+    "0.0625",
+    "57"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "3.125678107317998692289070883761304132375e-131"
+  },
+  {
+   "arguments": [
+    "150",
+    "0.0625",
+    "300"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "1.074449754123175313949754827973307715683e-66"
+  },
+  {
+   "arguments": [
+    "150",
+    "0.0625",
+    "5000"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "9.999999999999999999999999998380838001845e-1"
+  },
+  {
+   "arguments": [
+    "150",
+    "0.25",
+    "0"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "4.909093465297726553095771954986275642975e-91"
+  },
+  {
+   "arguments": [
+    "150",
+    "0.25",
+    "1"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "5.571821083112919637763701168909422854777e-89"
+  },
+  {
+   "arguments": [
+    "150",
+    "0.25",
+    "3"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "1.220183101268833815591724851614832795504e-85"
+  },
+  {
+   "arguments": [
+    "150",
+    "0.25",
+    "8"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "4.024728013189292955496003849196456660615e-79"
+  },
+  {
+   "arguments": [
+    "150",
+    "0.25",
+    "20"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "8.502546895942783969163423282441263293115e-68"
+  },
+  {
+   "arguments": [
+    "150",
+    "0.25",
+    "57"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "2.124218215032088554528985032888385424781e-46"
+  },
+  {
+   "arguments": [
+    "150",
+    "0.25",
+    "300"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "4.597650029818449725126171752368476702992e-5"
+  },
+  {
+   "arguments": [
+    "150",
+    "0.25",
+    "5000"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "1.000000000000000000000000000000000000000"
+  },
+  {
+   "arguments": [
+    "150",
+    "0.40625",
+    "0"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "2.084520152171067089751709836593646655547e-59"
+  },
+  {
+   "arguments": [
+    "150",
+    "0.40625",
+    "1"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "1.877370962049067297707633671582153019152e-57"
+  },
+  {
+   "arguments": [
+    "150",
+    "0.40625",
+    "3"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "2.588774386318121773736116122358928940709e-54"
+  },
+  {
+   "arguments": [
+    "150",
+    "0.40625",
+    "8"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "2.687300295628271704309300905732862436770e-48"
+  },
+  {
+   "arguments": [
+    "150",
+    "0.40625",
+    "20"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "3.546987523270211959110174609425571151962e-38"
+  },
+  {
+   "arguments": [
+    "150",
+    "0.40625",
+    "57"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "1.747665218545394601753020244116668695353e-20"
+  },
+  {
+   "arguments": [
+    "150",
+    "0.40625",
+    "300"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "9.993847327907078510729139696904181287412e-1"
+  },
+  {
+   "arguments": [
+    "150",
+    "0.40625",
+    "5000"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "1.000000000000000000000000000000000000000"
+  },
+  {
+   "arguments": [
+    "150",
+    "0.5",
+    "0"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "7.006492321624085354618647916449580656401e-46"
+  },
+  {
+   "arguments": [
+    "150",
+    "0.5",
+    "1"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "5.324934164434304869510172416501681298865e-44"
+  },
+  {
+   "arguments": [
+    "150",
+    "0.5",
+    "3"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "5.229102865705291442072375859624442159437e-41"
+  },
+  {
+   "arguments": [
+    "150",
+    "0.5",
+    "8"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "2.324084364524973639579392276646010093283e-35"
+  },
+  {
+   "arguments": [
+    "150",
+    "0.5",
+    "20"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "4.016180397711307671166401358210733647472e-26"
+  },
+  {
+   "arguments": [
+    "150",
+    "0.5",
+    "57"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "3.877286734270141434711707442078851207569e-11"
+  },
+  {
+   "arguments": [
+    "150",
+    "0.5",
+    "300"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "9.999999999996676395017128661296975127183e-1"
+  },
+  {
+   "arguments": [
+    "150",
+    "0.5",
+    "5000"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "1.000000000000000000000000000000000000000"
+  },
+  {
+   "arguments": [
+    "150",
+    "0.9375",
+    "0"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "6.247287030150897261576369031226982123424e-5"
+  },
+  {
+   "arguments": [
+    "150",
+    "0.9375",
+    "1"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "6.481560293781555908885482869897993953052e-4"
+  },
+  {
+   "arguments": [
+    "150",
+    "0.9375",
+    "3"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "1.216354105809868154911647460187351888550e-2"
+  },
+  {
+   "arguments": [
+    "150",
+    "0.9375",
+    "8"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "3.400552063971580842859288473020344463193e-1"
+  },
+  {
+   "arguments": [
+    "150",
+    "0.9375",
+    "20"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "9.977224914297610418374843123088655907637e-1"
+  },
+  {
+   "arguments": [
+    "150",
+    "0.9375",
+    "57"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "9.999999999999999999998498242478148523230e-1"
+  },
+  {
+   "arguments": [
+    "150",
+    "0.9375",
+    "300"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "1.000000000000000000000000000000000000000"
+  },
+  {
+   "arguments": [
+    "150",
+    "0.9375",
+    "5000"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "1.000000000000000000000000000000000000000"
+  },
+  {
+   "arguments": [
+    "150",
+    "0.998046875",
+    "0"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "7.458317612158291453666919914012625640918e-1"
+  },
+  {
+   "arguments": [
+    "150",
+    "0.998046875",
+    "1"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "9.643371600095290902983400357571012059155e-1"
+  },
+  {
+   "arguments": [
+    "150",
+    "0.998046875",
+    "3"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "9.997467085068744371075606083748043256622e-1"
+  },
+  {
+   "arguments": [
+    "150",
+    "0.998046875",
+    "8"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "9.999999999573176524728184392278398231108e-1"
+  },
+  {
+   "arguments": [
+    "150",
+    "0.998046875",
+    "20"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "9.999999999999999999999999999996400457106e-1"
+  },
+  {
+   "arguments": [
+    "150",
+    "0.998046875",
+    "57"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "1.000000000000000000000000000000000000000"
+  },
+  {
+   "arguments": [
+    "150",
+    "0.998046875",
+    "300"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "1.000000000000000000000000000000000000000"
+  },
+  {
+   "arguments": [
+    "150",
+    "0.998046875",
+    "5000"
+   ],
+   "function": "negativeBinomialCDF",
+   "value": "1.000000000000000000000000000000000000000"
+  }
+ ],
+ "reference": "mpmath 1.4.1, the definitions at 100 digits, checked at 70"
+}

@@ -134,6 +134,29 @@ struct ReRecordDumpTests {
 		return [plain, clamped]
 	}
 
+	/// Writes a counting row's values as `DoubleSamplingPinTests.discrete` takes them, having checked they digest to its pin.
+	static func counting<D: DiscreteDistribution>(_ name: String, _ distribution: D, pins: [String: DoubleSamplingPinTests.Pin], into lines: inout [String]) throws where D.T == Double {
+		var values: [Double] = []
+		var labels: [String] = []
+		for k in DoubleSamplingPinTests.counts {
+			values.append(distribution.pmf(k))
+			labels.append("pmf \(k)")
+		}
+		for k in DoubleSamplingPinTests.counts {
+			values.append(distribution.cdf(k))
+			labels.append("cdf \(k)")
+		}
+		for p in DoubleSamplingPinTests.probabilities {
+			values.append(Double(distribution.quantile(p)))
+			labels.append("quantile \(Self.hex(p))")
+		}
+		let draws = DoubleSamplingPinTests.draws(distribution)
+		let pin = DoubleSamplingPinTests.pin(draws: draws, functions: values)
+		#expect(pin == pins[name], "\(name): the values written are not the pinned row's")
+		for (label, value) in zip(labels, values) { lines.append("\(name)\t\(label)\t0\t\(Self.hex(value))") }
+		for (index, value) in draws.enumerated() { lines.append("\(name)\tcount\t\(index)\t\(Self.hex(value))") }
+	}
+
 	/// A row's 200 draws and 27 function values, as `DoubleSamplingPinTests.continuous` takes them.
 	static func probe<D: ContinuousDistribution>(_ distribution: D) -> Row where D.T == Double {
 		var values: [Double] = []
@@ -201,25 +224,12 @@ struct ReRecordDumpTests {
 			for (label, value) in zip(labels, values.functions) { lines.append("\(name)\t\(label)\t0\t\(Self.hex(value))") }
 		}
 		#expect(lines.count == 10 * 227, "\(lines.count) values")
-		// The one discrete row that goes through the incomplete beta: its 23 function values (its draws are whole numbers).
-		let negativeBinomial = try #require(DistributionNegativeBinomial<Double>(successes: 3, p: 0.4))
-		var counted: [Double] = []
-		var countedLabels: [String] = []
-		for k in DoubleSamplingPinTests.counts {
-			counted.append(negativeBinomial.pmf(k))
-			countedLabels.append("pmf \(k)")
-		}
-		for k in DoubleSamplingPinTests.counts {
-			counted.append(negativeBinomial.cdf(k))
-			countedLabels.append("cdf \(k)")
-		}
-		for p in DoubleSamplingPinTests.probabilities {
-			counted.append(Double(negativeBinomial.quantile(p)))
-			countedLabels.append("quantile \(Self.hex(p))")
-		}
-		let countedPin = DoubleSamplingPinTests.pin(draws: DoubleSamplingPinTests.draws(negativeBinomial), functions: counted)
-		#expect(countedPin == pins["NegativeBinomial"], "NegativeBinomial: the values written are not the pinned row's")
-		for (label, value) in zip(countedLabels, counted) { lines.append("NegativeBinomial\t\(label)\t0\t\(Self.hex(value))") }
+		// The four counting rows: their 23 function values, and their draws (whole numbers, which the checker can only compare
+		// with the old tree's: a draw that moved is reported as unchecked).
+		try Self.counting("Poisson", try #require(DistributionPoisson<Double>(lambda: 4.2)), pins: pins, into: &lines)
+		try Self.counting("HyperGeometric", try #require(DistributionHyperGeometric<Double>(draws: 10, successes: 12, population: 40)), pins: pins, into: &lines)
+		try Self.counting("NegativeBinomial", try #require(DistributionNegativeBinomial<Double>(successes: 3, p: 0.4)), pins: pins, into: &lines)
+		try Self.counting("Logarithmic", try #require(DistributionLogarithmic<Double>(p: 0.6)), pins: pins, into: &lines)
 		try Self.write(lines, to: "pinned_rows.tsv")
 		// Each inverse-transform row's uniforms, which reproduce its draws through its own quantile bit for bit (found above):
 		// the checker forms each draw's exact value from them. A row that draws another way has none.

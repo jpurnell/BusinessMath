@@ -210,30 +210,46 @@ def families():
     }
 
 
-def negative_binomial(label, got):
-    """`DistributionNegativeBinomial(successes: 3, p: 0.4)`: the failures before the third success, `p` the `Double` 0.4."""
-    r, p = 3, mpf(0.4)
+def counting_families():
+    """The four counting rows of `DoubleSamplingPinTests`: (probability of a count, the lowest count), parameters as the `Double`s."""
+    rate, wait, chance = mpf(4.2), mpf(0.4), mpf(0.6)
+    return {
+        "Poisson": (lambda k: mp.exp(-rate) * rate ** k / mp.factorial(k), 0, None),
+        # 10 draws from 40 of which 12 are marked
+        "HyperGeometric": (lambda k: mp.binomial(12, k) * mp.binomial(28, 10 - k) / mp.binomial(40, 10), 0, 10),
+        "NegativeBinomial": (lambda k: mp.binomial(k + 2, k) * wait ** 3 * (1 - wait) ** k, 0, None),
+        "Logarithmic": (lambda k: -chance ** k / (k * mp.log(1 - chance)), 1, None),
+    }
+
+
+def counting(row, label, got):
+    """A counting row's value against the definition: a probability, a sum of them, or the first count whose sum reaches `p`."""
+    term, lowest, highest = counting_families()[row]
+    inside = lambda k: k >= lowest and (highest is None or k <= highest)
     kind, text = label.split(" ")
-    cdf = lambda k: betainc(r, k + 1, 0, p, regularized=True) if k >= 0 else mpf(0)
     if kind == "pmf":
         k = int(text)
-        exact = mp.binomial(k + r - 1, k) * p ** r * (1 - p) ** k if k >= 0 else mpf(0)
-        return float(binary_units(got, exact)), float(FORWARD_BOUND)
+        return float(binary_units(got, term(k) if inside(k) else mpf(0))), float(FORWARD_BOUND)
     if kind == "cdf":
-        return float(binary_units(got, cdf(int(text)))), float(FORWARD_BOUND)
+        k = int(text) if highest is None else min(int(text), highest)
+        return float(binary_units(got, mp.fsum(term(j) for j in range(lowest, k + 1)))), float(FORWARD_BOUND)
     # A quantile is a whole number: the first count whose distribution function reaches the probability, and nothing else.
     target = mpf(double_from_hex(text))
-    k = 0
-    while cdf(k) < target:
+    k = lowest
+    total = term(k)
+    while total < target and (highest is None or k < highest):
         k += 1
+        total += term(k)
     return (0.0 if got == k else float("inf")), 0.0
 
 
 def check_pinned(item):
     row, label, index, value_text, uniform_text = item
     got = mpf(double_from_hex(value_text))
-    if row == "NegativeBinomial":
-        distance, limit = negative_binomial(label, got)
+    if row in counting_families():
+        if label == "count":
+            return (row, label, index, None, None, "a draw of a counting row: compared with the old tree's only")
+        distance, limit = counting(row, label, got)
         return (row, label, index, distance, limit, None)
     cdf, pdf, support = families()[row]
     kind = label.split(" ")[0]

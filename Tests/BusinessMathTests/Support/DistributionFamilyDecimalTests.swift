@@ -392,8 +392,8 @@ enum DistributionFamilyDecimal {
 		("HyperGeometric", "pmf", "1e-30"),
 		("HyperGeometric", "cdf", "1e-31"),
 		("HyperGeometric", "quantile", "0"),
-		("NegativeBinomial", "pmf", "1e-32"),
-		("NegativeBinomial", "cdf", "1e-31"),
+		("NegativeBinomial", "pmf", "1e-33"), // 2026-12-25: measured 0, one unit; was 1e-32
+		("NegativeBinomial", "cdf", "1e-33"), // 2026-12-25: measured 0, one unit; was 1e-31
 		("NegativeBinomial", "quantile", "0"),
 		("Logarithmic", "pmf", "1e-33"),
 		("Logarithmic", "cdf", "1e-33"),

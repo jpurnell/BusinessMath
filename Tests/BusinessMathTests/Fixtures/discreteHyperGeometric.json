@@ -1,0 +1,1067 @@
+{
+ "cases": [
+  {
+   "arguments": [
+    "10",
+    "4",
+    "3",
+    "0"
+   ],
+   "function": "hypergeometricPMF",
+   "value": "1.666666666666666666666666666666666666667e-1"
+  },
+  {
+   "arguments": [
+    "10",
+    "4",
+    "3",
+    "0"
+   ],
+   "function": "hypergeometricCDF",
+   "value": "1.666666666666666666666666666666666666667e-1"
+  },
+  {
+   "arguments": [
+    "10",
+    "4",
+    "3",
+    "1"
+   ],
+   "function": "hypergeometricPMF",
+   "value": "5.000000000000000000000000000000000000000e-1"
+  },
+  {
+   "arguments": [
+    "10",
+    "4",
+    "3",
+    "1"
+   ],
+   "function": "hypergeometricCDF",
+   "value": "6.666666666666666666666666666666666666667e-1"
+  },
+  {
+   "arguments": [
+    "10",
+    "4",
+    "3",
+    "2"
+   ],
+   "function": "hypergeometricPMF",
+   "value": "3.000000000000000000000000000000000000000e-1"
+  },
+  {
+   "arguments": [
+    "10",
+    "4",
+    "3",
+    "2"
+   ],
+   "function": "hypergeometricCDF",
+   "value": "9.666666666666666666666666666666666666667e-1"
+  },
+  {
+   "arguments": [
+    "10",
+    "4",
+    "3",
+    "3"
+   ],
+   "function": "hypergeometricPMF",
+   "value": "3.333333333333333333333333333333333333333e-2"
+  },
+  {
+   "arguments": [
+    "10",
+    "4",
+    "3",
+    "3"
+   ],
+   "function": "hypergeometricCDF",
+   "value": "1.000000000000000000000000000000000000000"
+  },
+  {
+   "arguments": [
+    "50",
+    "20",
+    "10",
+    "0"
+   ],
+   "function": "hypergeometricPMF",
+   "value": "2.924863842545260824065086625277788792591e-3"
+  },
+  {
+   "arguments": [
+    "50",
+    "20",
+    "10",
+    "0"
+   ],
+   "function": "hypergeometricCDF",
+   "value": "2.924863842545260824065086625277788792591e-3"
+  },
+  {
+   "arguments": [
+    "50",
+    "20",
+    "10",
+    "1"
+   ],
+   "function": "hypergeometricPMF",
+   "value": "2.785584611947867451490558690740751231039e-2"
+  },
+  {
+   "arguments": [
+    "50",
+    "20",
+    "10",
+    "1"
+   ],
+   "function": "hypergeometricCDF",
+   "value": "3.078070996202393533897067353268530110298e-2"
+  },
+  {
+   "arguments": [
+    "50",
+    "20",
+    "10",
+    "2"
+   ],
+   "function": "hypergeometricPMF",
+   "value": "1.082579474188830305011103491174246501154e-1"
+  },
+  {
+   "arguments": [
+    "50",
+    "20",
+    "10",
+    "2"
+   ],
+   "function": "hypergeometricCDF",
+   "value": "1.390386573809069658400810226501099512183e-1"
+  },
+  {
+   "arguments": [
+    "50",
+    "20",
+    "10",
+    "3"
+   ],
+   "function": "hypergeometricPMF",
+   "value": "2.259296293959298027849259459841905741538e-1"
+  },
+  {
+   "arguments": [
+    "50",
+    "20",
+    "10",
+    "3"
+   ],
+   "function": "hypergeometricCDF",
+   "value": "3.649682867768367686250069686343005253722e-1"
+  },
+  {
+   "arguments": [
+    "50",
+    "20",
+    "10",
+    "4"
+   ],
+   "function": "hypergeometricPMF",
+   "value": "2.800586031053713180354811205429028992115e-1"
+  },
+  {
+   "arguments": [
+    "50",
+    "20",
+    "10",
+    "4"
+   ],
+   "function": "hypergeometricCDF",
+   "value": "6.450268898822080866604880891772034245837e-1"
+  },
+  {
+   "arguments": [
+    "50",
+    "20",
+    "10",
+    "5"
+   ],
+   "function": "hypergeometricPMF",
+   "value": "2.150850071849251722512495005769494265944e-1"
+  },
+  {
+   "arguments": [
+    "50",
+    "20",
+    "10",
+    "5"
+   ],
+   "function": "hypergeometricCDF",
+   "value": "8.601118970671332589117375897541528511781e-1"
+  },
+  {
+   "arguments": [
+    "50",
+    "20",
+    "10",
+    "6"
+   ],
+   "function": "hypergeometricPMF",
+   "value": "1.034062534542909481977161060466103012473e-1"
+  },
+  {
+   "arguments": [
+    "50",
+    "20",
+    "10",
+    "6"
+   ],
+   "function": "hypergeometricCDF",
+   "value": "9.635181505214242071094536958007631524254e-1"
+  },
+  {
+   "arguments": [
+    "50",
+    "20",
+    "10",
+    "10"
+   ],
+   "function": "hypergeometricPMF",
+   "value": "1.798588365135754496414693567434807891305e-5"
+  },
+  {
+   "arguments": [
+    "50",
+    "20",
+    "10",
+    "10"
+   ],
+   "function": "hypergeometricCDF",
+   "value": "1.000000000000000000000000000000000000000"
+  },
+  {
+   "arguments": [
+    "50",
+    "20",
+    "10",
+    "9"
+   ],
+   "function": "hypergeometricPMF",
+   "value": "4.905240995824784990221891547549476067196e-4"
+  },
+  {
+   "arguments": [
+    "50",
+    "20",
+    "10",
+    "9"
+   ],
+   "function": "hypergeometricCDF",
+   "value": "9.999820141163486424550358530643256519211e-1"
+  },
+  {
+   "arguments": [
+    "60",
+    "30",
+    "30",
+    "0"
+   ],
+   "function": "hypergeometricPMF",
+   "value": "8.455616946072367778845224415835620817627e-18"
+  },
+  {
+   "arguments": [
+    "60",
+    "30",
+    "30",
+    "0"
+   ],
+   "function": "hypergeometricCDF",
+   "value": "8.455616946072367778845224415835620817627e-18"
+  },
+  {
+   "arguments": [
+    "60",
+    "30",
+    "30",
+    "1"
+   ],
+   "function": "hypergeometricPMF",
+   "value": "7.610055251465131000960701974252058735864e-15"
+  },
+  {
+   "arguments": [
+    "60",
+    "30",
+    "30",
+    "1"
+   ],
+   "function": "hypergeometricCDF",
+   "value": "7.618510868411203368739547198667894356682e-15"
+  },
+  {
+   "arguments": [
+    "60",
+    "30",
+    "30",
+    "3"
+   ],
+   "function": "hypergeometricPMF",
+   "value": "1.393790074922784815193731411808680393094e-10"
+  },
+  {
+   "arguments": [
+    "60",
+    "30",
+    "30",
+    "3"
+   ],
+   "function": "hypergeometricCDF",
+   "value": "1.409866401197674365156938683181532025530e-10"
+  },
+  {
+   "arguments": [
+    "60",
+    "30",
+    "30",
+    "11"
+   ],
+   "function": "hypergeometricPMF",
+   "value": "2.523276086385480676578479334428933675416e-2"
+  },
+  {
+   "arguments": [
+    "60",
+    "30",
+    "30",
+    "11"
+   ],
+   "function": "hypergeometricCDF",
+   "value": "3.492435499474978992555785691193997423737e-2"
+  },
+  {
+   "arguments": [
+    "60",
+    "30",
+    "30",
+    "14"
+   ],
+   "function": "hypergeometricPMF",
+   "value": "1.788173105111548515850143049099388655358e-1"
+  },
+  {
+   "arguments": [
+    "60",
+    "30",
+    "30",
+    "14"
+   ],
+   "function": "hypergeometricCDF",
+   "value": "3.982728189092096844316363065401236676063e-1"
+  },
+  {
+   "arguments": [
+    "60",
+    "30",
+    "30",
+    "15"
+   ],
+   "function": "hypergeometricPMF",
+   "value": "2.034543621815806311367273869197526647874e-1"
+  },
+  {
+   "arguments": [
+    "60",
+    "30",
+    "30",
+    "15"
+   ],
+   "function": "hypergeometricCDF",
+   "value": "6.017271810907903155683636934598763323937e-1"
+  },
+  {
+   "arguments": [
+    "60",
+    "30",
+    "30",
+    "16"
+   ],
+   "function": "hypergeometricPMF",
+   "value": "1.788173105111548515850143049099388655358e-1"
+  },
+  {
+   "arguments": [
+    "60",
+    "30",
+    "30",
+    "16"
+   ],
+   "function": "hypergeometricCDF",
+   "value": "7.805444916019451671533779983698151979294e-1"
+  },
+  {
+   "arguments": [
+    "60",
+    "30",
+    "30",
+    "19"
+   ],
+   "function": "hypergeometricPMF",
+   "value": "2.523276086385480676578479334428933675416e-2"
+  },
+  {
+   "arguments": [
+    "60",
+    "30",
+    "30",
+    "19"
+   ],
+   "function": "hypergeometricCDF",
+   "value": "9.903084058691050168402269364323493625168e-1"
+  },
+  {
+   "arguments": [
+    "60",
+    "30",
+    "30",
+    "27"
+   ],
+   "function": "hypergeometricPMF",
+   "value": "1.393790074922784815193731411808680393094e-10"
+  },
+  {
+   "arguments": [
+    "60",
+    "30",
+    "30",
+    "27"
+   ],
+   "function": "hypergeometricCDF",
+   "value": "9.999999999983923673725110450036792728627e-1"
+  },
+  {
+   "arguments": [
+    "60",
+    "30",
+    "30",
+    "29"
+   ],
+   "function": "hypergeometricPMF",
+   "value": "7.610055251465131000960701974252058735864e-15"
+  },
+  {
+   "arguments": [
+    "60",
+    "30",
+    "30",
+    "29"
+   ],
+   "function": "hypergeometricCDF",
+   "value": "9.999999999999999915443830539276322211548e-1"
+  },
+  {
+   "arguments": [
+    "60",
+    "30",
+    "30",
+    "30"
+   ],
+   "function": "hypergeometricPMF",
+   "value": "8.455616946072367778845224415835620817627e-18"
+  },
+  {
+   "arguments": [
+    "60",
+    "30",
+    "30",
+    "30"
+   ],
+   "function": "hypergeometricCDF",
+   "value": "1.000000000000000000000000000000000000000"
+  },
+  {
+   "arguments": [
+    "500",
+    "100",
+    "50",
+    "0"
+   ],
+   "function": "hypergeometricPMF",
+   "value": "7.360755374836875669625840606801498562934e-6"
+  },
+  {
+   "arguments": [
+    "500",
+    "100",
+    "50",
+    "0"
+   ],
+   "function": "hypergeometricCDF",
+   "value": "7.360755374836875669625840606801498562934e-6"
+  },
+  {
+   "arguments": [
+    "500",
+    "100",
+    "50",
+    "1"
+   ],
+   "function": "hypergeometricPMF",
+   "value": "1.048540651686164625302826297265170735461e-4"
+  },
+  {
+   "arguments": [
+    "500",
+    "100",
+    "50",
+    "1"
+   ],
+   "function": "hypergeometricCDF",
+   "value": "1.122148205434533381999084703333185721090e-4"
+  },
+  {
+   "arguments": [
+    "500",
+    "100",
+    "50",
+    "6"
+   ],
+   "function": "hypergeometricPMF",
+   "value": "5.145021073836955722884563825129117881725e-2"
+  },
+  {
+   "arguments": [
+    "500",
+    "100",
+    "50",
+    "6"
+   ],
+   "function": "hypergeometricCDF",
+   "value": "9.153420927858214911116411820679877282471e-2"
+  },
+  {
+   "arguments": [
+    "500",
+    "100",
+    "50",
+    "9"
+   ],
+   "function": "hypergeometricPMF",
+   "value": "1.421935778972990890355687059590108810811e-1"
+  },
+  {
+   "arguments": [
+    "500",
+    "100",
+    "50",
+    "9"
+   ],
+   "function": "hypergeometricCDF",
+   "value": "4.377805207673864997398957397451386740448e-1"
+  },
+  {
+   "arguments": [
+    "500",
+    "100",
+    "50",
+    "10"
+   ],
+   "function": "hypergeometricPMF",
+   "value": "1.473678442041174725532519005369637770316e-1"
+  },
+  {
+   "arguments": [
+    "500",
+    "100",
+    "50",
+    "10"
+   ],
+   "function": "hypergeometricCDF",
+   "value": "5.851483649715039722931476402821024510764e-1"
+  },
+  {
+   "arguments": [
+    "500",
+    "100",
+    "50",
+    "11"
+   ],
+   "function": "hypergeometricPMF",
+   "value": "1.335996572991243770314043923276428096988e-1"
+  },
+  {
+   "arguments": [
+    "500",
+    "100",
+    "50",
+    "11"
+   ],
+   "function": "hypergeometricCDF",
+   "value": "7.187480222706283493245520326097452607752e-1"
+  },
+  {
+   "arguments": [
+    "500",
+    "100",
+    "50",
+    "14"
+   ],
+   "function": "hypergeometricPMF",
+   "value": "4.778350358970057803955958797085810845789e-2"
+  },
+  {
+   "arguments": [
+    "500",
+    "100",
+    "50",
+    "14"
+   ],
+   "function": "hypergeometricCDF",
+   "value": "9.489281616217339370827983848171351366933e-1"
+  },
+  {
+   "arguments": [
+    "500",
+    "100",
+    "50",
+    "22"
+   ],
+   "function": "hypergeometricPMF",
+   "value": "2.845587922279567904712065342949106718072e-5"
+  },
+  {
+   "arguments": [
+    "500",
+    "100",
+    "50",
+    "22"
+   ],
+   "function": "hypergeometricCDF",
+   "value": "9.999906424629790228303218584764322502691e-1"
+  },
+  {
+   "arguments": [
+    "500",
+    "100",
+    "50",
+    "49"
+   ],
+   "function": "hypergeometricPMF",
+   "value": "1.709507557423366277870854039425776152401e-38"
+  },
+  {
+   "arguments": [
+    "500",
+    "100",
+    "50",
+    "49"
+   ],
+   "function": "hypergeometricCDF",
+   "value": "1.000000000000000000000000000000000000000"
+  },
+  {
+   "arguments": [
+    "500",
+    "100",
+    "50",
+    "50"
+   ],
+   "function": "hypergeometricPMF",
+   "value": "4.359244271429584008570677800535729188622e-41"
+  },
+  {
+   "arguments": [
+    "500",
+    "100",
+    "50",
+    "50"
+   ],
+   "function": "hypergeometricCDF",
+   "value": "1.000000000000000000000000000000000000000"
+  },
+  {
+   "arguments": [
+    "5000",
+    "300",
+    "200",
+    "0"
+   ],
+   "function": "hypergeometricPMF",
+   "value": "3.251743490384445101178139786214122724968e-6"
+  },
+  {
+   "arguments": [
+    "5000",
+    "300",
+    "200",
+    "0"
+   ],
+   "function": "hypergeometricCDF",
+   "value": "3.251743490384445101178139786214122724968e-6"
+  },
+  {
+   "arguments": [
+    "5000",
+    "300",
+    "200",
+    "1"
+   ],
+   "function": "hypergeometricPMF",
+   "value": "4.334694721685552234407651347985944534505e-5"
+  },
+  {
+   "arguments": [
+    "5000",
+    "300",
+    "200",
+    "1"
+   ],
+   "function": "hypergeometricCDF",
+   "value": "4.659869070723996744525465326607356807002e-5"
+  },
+  {
+   "arguments": [
+    "5000",
+    "300",
+    "200",
+    "6"
+   ],
+   "function": "hypergeometricPMF",
+   "value": "2.226727243545692256144348878901657556525e-2"
+  },
+  {
+   "arguments": [
+    "5000",
+    "300",
+    "200",
+    "6"
+   ],
+   "function": "hypergeometricCDF",
+   "value": "3.838000224616523066491810293833429429884e-2"
+  },
+  {
+   "arguments": [
+    "5000",
+    "300",
+    "200",
+    "11"
+   ],
+   "function": "hypergeometricPMF",
+   "value": "1.193380003001661525446502815950473341273e-1"
+  },
+  {
+   "arguments": [
+    "5000",
+    "300",
+    "200",
+    "11"
+   ],
+   "function": "hypergeometricCDF",
+   "value": "4.557727382300102335545160367143013999881e-1"
+  },
+  {
+   "arguments": [
+    "5000",
+    "300",
+    "200",
+    "12"
+   ],
+   "function": "hypergeometricPMF",
+   "value": "1.203893490395126961092889891955356168249e-1"
+  },
+  {
+   "arguments": [
+    "5000",
+    "300",
+    "200",
+    "12"
+   ],
+   "function": "hypergeometricCDF",
+   "value": "5.761620872695229296638050259098370168130e-1"
+  },
+  {
+   "arguments": [
+    "5000",
+    "300",
+    "200",
+    "13"
+   ],
+   "function": "hypergeometricPMF",
+   "value": "1.111040057678735860188744146142439863875e-1"
+  },
+  {
+   "arguments": [
+    "5000",
+    "300",
+    "200",
+    "13"
+   ],
+   "function": "hypergeometricCDF",
+   "value": "6.872660930373965156826794405240810032005e-1"
+  },
+  {
+   "arguments": [
+    "5000",
+    "300",
+    "200",
+    "18"
+   ],
+   "function": "hypergeometricPMF",
+   "value": "2.343647065792073822306813060371952266714e-2"
+  },
+  {
+   "arguments": [
+    "5000",
+    "300",
+    "200",
+    "18"
+   ],
+   "function": "hypergeometricCDF",
+   "value": "9.700522645850129945994069044072689894698e-1"
+  },
+  {
+   "arguments": [
+    "5000",
+    "300",
+    "200",
+    "30"
+   ],
+   "function": "hypergeometricPMF",
+   "value": "1.398306459783285302306657367373990353136e-6"
+  },
+  {
+   "arguments": [
+    "5000",
+    "300",
+    "200",
+    "30"
+   ],
+   "function": "hypergeometricCDF",
+   "value": "9.999993395236214958449762267197106444780e-1"
+  },
+  {
+   "arguments": [
+    "5000",
+    "300",
+    "200",
+    "199"
+   ],
+   "function": "hypergeometricPMF",
+   "value": "2.770485556426721050041699564110633148095e-278"
+  },
+  {
+   "arguments": [
+    "5000",
+    "300",
+    "200",
+    "199"
+   ],
+   "function": "hypergeometricCDF",
+   "value": "1.000000000000000000000000000000000000000"
+  },
+  {
+   "arguments": [
+    "5000",
+    "300",
+    "200",
+    "200"
+   ],
+   "function": "hypergeometricPMF",
+   "value": "2.976798310628710915470336765693339871890e-282"
+  },
+  {
+   "arguments": [
+    "5000",
+    "300",
+    "200",
+    "200"
+   ],
+   "function": "hypergeometricCDF",
+   "value": "1.000000000000000000000000000000000000000"
+  },
+  {
+   "arguments": [
+    "100000",
+    "5000",
+    "1000",
+    "0"
+   ],
+   "function": "hypergeometricPMF",
+   "value": "4.061109495222388234564758389869637674372e-23"
+  },
+  {
+   "arguments": [
+    "100000",
+    "5000",
+    "1000",
+    "1"
+   ],
+   "function": "hypergeometricPMF",
+   "value": "2.160141644888026847887128003888063783562e-21"
+  },
+  {
+   "arguments": [
+    "100000",
+    "5000",
+    "1000",
+    "14"
+   ],
+   "function": "hypergeometricPMF",
+   "value": "6.052436380719873369120664025888741755548e-10"
+  },
+  {
+   "arguments": [
+    "100000",
+    "5000",
+    "1000",
+    "38"
+   ],
+   "function": "hypergeometricPMF",
+   "value": "1.253976155622444016568410005681914368346e-2"
+  },
+  {
+   "arguments": [
+    "100000",
+    "5000",
+    "1000",
+    "49"
+   ],
+   "function": "hypergeometricPMF",
+   "value": "5.800630904274921251579192717988975150320e-2"
+  },
+  {
+   "arguments": [
+    "100000",
+    "5000",
+    "1000",
+    "50"
+   ],
+   "function": "hypergeometricPMF",
+   "value": "5.807909909690365443031732604481022559647e-2"
+  },
+  {
+   "arguments": [
+    "100000",
+    "5000",
+    "1000",
+    "51"
+   ],
+   "function": "hypergeometricPMF",
+   "value": "5.693968781293033023980256555125600104478e-2"
+  },
+  {
+   "arguments": [
+    "100000",
+    "5000",
+    "1000",
+    "62"
+   ],
+   "function": "hypergeometricPMF",
+   "value": "1.260052525909160021145865671315603338233e-2"
+  },
+  {
+   "arguments": [
+    "100000",
+    "5000",
+    "1000",
+    "86"
+   ],
+   "function": "hypergeometricPMF",
+   "value": "4.737729875456756503502597372660714728400e-7"
+  },
+  {
+   "arguments": [
+    "100000",
+    "5000",
+    "1000",
+    "999"
+   ],
+   "belowDouble": true,
+   "function": "hypergeometricPMF",
+   "value": "8.244178330986283519301635539796391210160e-1342"
+  },
+  {
+   "arguments": [
+    "100000",
+    "5000",
+    "1000",
+    "1000"
+   ],
+   "belowDouble": true,
+   "function": "hypergeometricPMF",
+   "value": "3.472100789713275827444825662602669603353e-1346"
+  },
+  {
+   "arguments": [
+    "100000",
+    "60000",
+    "70000",
+    "41226"
+   ],
+   "function": "hypergeometricPMF",
+   "value": "6.693278938561115775293634264619550877753e-29"
+  },
+  {
+   "arguments": [
+    "100000",
+    "60000",
+    "70000",
+    "41742"
+   ],
+   "function": "hypergeometricPMF",
+   "value": "7.563551488403121822817605571919289045528e-6"
+  },
+  {
+   "arguments": [
+    "100000",
+    "60000",
+    "70000",
+    "41999"
+   ],
+   "function": "hypergeometricPMF",
+   "value": "5.618894128954914984743408776412746024401e-3"
+  },
+  {
+   "arguments": [
+    "100000",
+    "60000",
+    "70000",
+    "42000"
+   ],
+   "function": "hypergeometricPMF",
+   "value": "5.619406975678776205069228581069737617119e-3"
+  },
+  {
+   "arguments": [
+    "100000",
+    "60000",
+    "70000",
+    "42001"
+   ],
+   "function": "hypergeometricPMF",
+   "value": "5.618804949714312866559095530042519708177e-3"
+  },
+  {
+   "arguments": [
+    "100000",
+    "60000",
+    "70000",
+    "42258"
+   ],
+   "function": "hypergeometricPMF",
+   "value": "7.669693673551852117085762726070027960084e-6"
+  },
+  {
+   "arguments": [
+    "100000",
+    "60000",
+    "70000",
+    "42774"
+   ],
+   "function": "hypergeometricPMF",
+   "value": "1.076800341993168665509841097639637802378e-28"
+  }
+ ],
+ "reference": "mpmath 1.4.1, the definitions at 100 digits, checked at 70"
+}
