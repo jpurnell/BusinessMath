@@ -2202,3 +2202,47 @@ The middle column is the two-word walk before both public functions were given `
 - 87 units of the old code's error at `(-90, 300, -60)` were not attributed; the case is now within one unit.
 - Terms within 2^60 of the smallest normal number are still formed in one word from a logarithm (the walk re-forms them at every step until they rise above that floor), so a result that small has the error of its own logarithm times `ε`; the fixtures stop at 1e-290 in `Double`.
 - Shapes of 2^41 or more (degrees of freedom above 4e12) take the one-word forms throughout; not measured.
+
+### The incomplete gamma and beta, the non-central F and the non-central t's left tail (2026-12-24 and 2026-12-25, `agent/noncentral-residuals`)
+
+Measured on arm64 macOS only; the Linux host was down for both days, so nothing in this section is confirmed on Linux.
+
+**What changed.** The prefactor of both incomplete functions is their recurrence's step term, formed without the exponential of a
+large number (`incompleteFunctionStepTerms.swift`); the series and continued fractions are two-word, with their tails and inner
+levels in one word only under bounds proved in the doc comments of `incompleteGammaOverStepTerm`, `gammaContinuedFractionMixed`
+and `continuedFractionBetaMixed`; the non-central F walks in two words; and the non-central t for `t < 0 < delta` is an integral
+of positive numbers (`nonCentralTLeftTail.swift`) where the alternating series lost digits to its own cancellation.
+
+**Accuracy, `RealDecimal128`, worst distance from mpmath in units in the last place.**
+
+| Fixture (cases) | Before | After |
+|---|---|---|
+| `centralIncomplete.json` (1,155): `P`, `Q`, incomplete beta | 60,767, 21,922, 61,877 | 0.5, 0.5, 1.0 |
+| `nonCentralFWalk.json` (285) | 9,908 | 1.7 |
+| `nonCentralChi2TLarge.json`, `nonCentralChi2TResiduals.json`: chi-squared, t | 9.7, 10.6 | 1.0, 2.2 |
+| `nonCentralTLeftTail.json` (175, deep tail) | relative error up to 1e283 | 1.6 |
+| `nonCentralTLeftTailOrdinary.json` (600) | up to 187,944 (the series, by its cancellation) | 2.9 |
+| `nonCentralTSeriesOrdinary.json` (600, the series where nothing cancels) | not measured before | 8.7 |
+| `nonCentralHugeDF.json` (48): t, F | wrong in the first digit at 1e15 degrees of freedom | 1.1, 0.8 |
+| `nonCentralNearUnderflow.json` (38): chi-squared, t, F | three threw; t without bound; F 4,103 | 0.4, 1.7, 0.5 |
+| the 6,120 inverses behind `HoistedConstantBitIdentityTests`' decimal folds | not measured before | every one within `4 + 4 |P / (x P')|` units; 39.8 at worst, where the distribution is flat |
+
+Two things the fixtures did not show and a checker did. `centralIncomplete.json` has shapes that are all whole sixteenths. At drawn
+shapes (`hoistedConstantDraws.json`) a complement, `Q = 1 - P` or the incomplete beta's `1 - I`, was up to 21.6 and 33.7 units
+off in `Double` on 2026-12-24, because a fractional power, the series' divisors, Stirling's remainder and the subtraction itself
+were one word; all four are two words now (`Scripts/reference-fixtures/check_rerecorded_values.py`, which compares every value
+behind a recorded fold or pinned row with mpmath). And the series of the non-central t where nothing cancels is 8.7 units off at
+a small non-centrality and 1,000 degrees of freedom, which is not yet traced.
+
+**Cost, `RealDecimal128`, release, ns per call (old tree to `f2ef926d`, load average 21 to 30).** `incompleteBeta` 25,041 to
+346,182; `incompleteGamma` 14,643 to 253,978; `inverseBeta` 236,155 to 3,009,431; `inverseGamma` 129,773 to 1,576,204;
+`nonCentralChiSquaredCDF` 444,967 to 688,203; `nonCentralTCDF` 1,414,214 to 1,069,713 for `t` from 0 to 5, 1,010,524 to 2,611,767
+for `t` from -3 to 0 and 1,515,618 to 15,017,049 for `t` from -30 to -5. The incomplete functions and their inverses are 12 to 17
+times slower. What that is made of, from a profile of the decimal inverse gamma: two-word arithmetic in the expansions and the
+step term, and Swift's generic-metadata lookups in code that cannot be specialized inside this package for a type defined
+downstream of it. `HoistedConstantBitIdentityTests`' decimal fold (6,120 inverses) takes 1,058 seconds alone in a debug build.
+
+**Open.** The decimal cost above, and with it the decimal fold's place in a 30-minute CI job; the series' 8.7 units; the
+non-central chi-squared near its centre above about 3e12 degrees of freedom, which spends its whole budget before refusing;
+`DistributionNegativeBinomial.pmf`, up to 12.9 units off in `Double` (found by the checker; it does not go through the functions
+changed here and was not changed); and every Linux measurement.
