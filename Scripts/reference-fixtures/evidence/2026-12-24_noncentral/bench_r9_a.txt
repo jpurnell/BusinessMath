@@ -1,0 +1,13 @@
+== sweep_new9 load before: 13.41 16.98 42.80
+timing: ContinuousClock; 7 repetitions of about 50 ms; ns per call, loop and checksum overhead subtracted
+incompleteBeta, a, b in 1 to 20   4168        4211        529472       534633       127x      127x
+incompleteGamma, a in 1 to 50     3577        3595        471326       487587       132x      136x
+inverseBeta, a, b in 1 to 20      128982      130545      21139130     21230804     164x      163x
+inverseGamma, a in 1 to 50        83269       84645       18411252     18442433     221x      218x
+nonCentralChiSquaredCDF, df 10    12080       12345       1091008      1100143      90x       89x
+nonCentralTCDF, df 20             20502       20866       2715675      2725707      132x      131x
+nonCentralTCDF, t 0 to 5          14930       15054       1754005      1767255      117x      117x
+nonCentralTCDF, t -3 to 0         25490       25541       4033762      4063658      158x      159x
+nonCentralTCDF, t -30 to -5       24110       24253       16651166     16736271     691x      690x
+checksum (Double): 15115364608749831004  checksum (RealDecimal128): 4485397174947616496
+load after: 14.71 16.71 41.36

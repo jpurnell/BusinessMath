@@ -1,0 +1,21 @@
+== nonCentralTLeftTail
+Q nonCentralT     n=175  worst        1.9 units rel 2.96e-34 at -30,300,0.5                              time 32.1 s
+failed: 0 []
+over 4 units: 0
+  Q nonCentralT     6.492e-34 at -30,4000,5
+== nonCentralHugeDF
+Q nonCentralF     n=20   worst        0.8 units rel 1.95e-34 at 1.00000095367431640625,10000000000000,7, time 1.0 s
+Q nonCentralT     n=28   worst        3.7 units rel 3.75e-34 at -2,5000000000000,4                       time 4.6 s
+failed: 0 []
+over 4 units: 0
+  Q nonCentralF     3.101e-34 at 1.5,4,1000000000000000,10
+  Q nonCentralT     3.747e-34 at -2,5000000000000,4
+== nonCentralNearUnderflow
+Q nonCentralChi2  n=16   worst        0.4 units rel 2.09e-34 at 1,2,1400                                 time 20.2 s
+Q nonCentralF     n=8    worst        0.5 units rel 1.33e-34 at 0.125,6,40,1460                          time 3.4 s
+Q nonCentralT     n=14   worst        1.1 units rel 1.38e-34 at -2,10,37.25                              time 7.0 s
+failed: 0 []
+over 4 units: 0
+  Q nonCentralChi2  9.480e-34 at 1,2,28612
+  Q nonCentralF     1.327e-34 at 0.125,6,40,1460
+  Q nonCentralT     4.204e-34 at 0.5,10,37
