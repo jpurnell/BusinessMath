@@ -112,7 +112,10 @@ struct LargeShapeFamilyTests {
 	static let doubleCeilings: [String: Double] = [
 		"BetaSubjective cdf 0.004987": 2.5e-14,
 		"BetaSubjective cdf 4.545450": 2.2e-13,
-		"BetaSubjective cdf 6.250312": 1.3e-14,
+		// 1.3e-14 until 2026-12-24, when the incomplete beta's own error happened to offset part of the shapes' rounding. The value
+		// returned is now within 0.03 units in the last place of `I_x` at the rounded shapes (5000.000000003886, 3000.000000002332),
+		// and that exact value is 1.656e-14 from the reference (mpmath, 60 digits, at x = 5.817014358864897).
+		"BetaSubjective cdf 6.250312": 1.7e-14,
 		"BetaSubjective cdf 7.692311": 6e-13,
 		"BetaSubjective pdf 0.004987": 2e-14,
 		"BetaSubjective pdf 4.545450": 2.2e-13,
@@ -145,6 +148,24 @@ struct LargeShapeFamilyTests {
 			let ceiling: Double = Self.doubleCeilings[key] ?? 1e-15
 			#expect(entry.error <= ceiling, "\(key): worst \(entry.error); \(entry.note)")
 		}
+	}
+
+	/// The `BetaSubjective cdf 6.250312` ceiling was raised from 1.3e-14 to 1.7e-14 on 2026-12-24: what is left there is the rounding
+	/// of the distribution's own shapes, which this function does not form. This holds the part it does form: at those rounded
+	/// shapes (5000.000000003886 and 3000.000000002332, read back here from the same arithmetic) the value returned is within a
+	/// tenth of a unit in the last place of the incomplete beta itself (mpmath at 80 digits, the position `x / 10` exact:
+	/// 1.43535555709767673453784570134881e-15, held as the nearest `Double` and the rest). A regression in the incomplete beta
+	/// cannot hide under the raised ceiling.
+	@Test("Double: BetaSubjective at the raised ceiling's case is within 0.1 units of the incomplete beta at its own shapes")
+	func betaSubjectiveAtItsRoundedShapes() throws {
+		let built = try #require(DistributionBetaSubjective<Double>(min: 0, likely: 6.250312578144536, mean: 6.25, max: 10))
+		let got: Double = built.cdf(5.817014358864897)
+		let referenceHigh: Double = 1.4353555570976767e-15
+		let referenceLow: Double = 8.57831849702457e-33
+		let offLeading: Double = got - referenceHigh
+		let gap: Double = offLeading - referenceLow
+		let units: Double = abs(gap) / referenceHigh.ulp
+		#expect(units < 0.1, "\(got) is \(units) units in the last place from the incomplete beta at the rounded shapes")
 	}
 
 	#if canImport(BusinessMathDecimal)

@@ -112,25 +112,69 @@ public func nonCentralTCDF<T: Real>(t: T, df: Int, delta: T) throws -> T {
 	// A statistic whose square has underflowed to nothing against `nu`: every incomplete beta of the series is zero (or one, in the
 	// upper tail's complementary form), and either way the answer is the normal term.
 	guard x > T.zero else { return normalCDF(x: -delta) }
-	// `t < 0 < delta`: the reflected series alternates and its small result is a difference of nearly equal sums. The same
-	// probability is an integral of positive numbers (``nonCentralTLeftTailIntegral(absoluteT:nu:delta:)``).
-	if reflect, delta > T.zero {
-		let tail: T = try nonCentralTLeftTailIntegral(absoluteT: positiveT, nu: nu, delta: delta)
-		return Swift.min(Swift.max(tail, T.zero), T(1))
-	}
 	// `x` and `y` as two words from the exact square of `t`: the recurrences raise them to powers in the thousands. Where the
 	// square cannot be split (`|t|` above about 1e145 or below about 1e-138 in `Double`) the rounded quotients stand.
-	let xWord: DoubleWord<T>
-	let yWord: DoubleWord<T>
-	if let words = studentTArgumentWords(t: positiveT, degreesOfFreedom: nu, minimumShape: 0) {
-		xWord = words.lower
-		yWord = words.upper
-	} else {
-		xWord = DoubleWord(high: x, low: 0)
-		yWord = DoubleWord(high: y, low: 0)
+	let words = nonCentralTBetaArgument(absoluteT: positiveT, nu: nu, x: x, y: y)
+	// `t < 0 < delta`: the reflected series alternates, and its result is a difference of two sums.
+	if reflect, delta > T.zero {
+		let tail: T = try nonCentralTLeftTail(absoluteT: positiveT, nu: nu, delta: delta, x: words.x, y: words.y)
+		return Swift.min(Swift.max(tail, T.zero), T(1))
 	}
-	let result: T = try nonCentralTSeries(x: xWord, y: yWord, halfNu: nu / T(2), delta: signedDelta, upperTail: reflect)
-	return Swift.min(Swift.max(result, T.zero), T(1))
+	let result = try nonCentralTSeries(x: words.x, y: words.y, halfNu: nu / T(2), delta: signedDelta, upperTail: reflect)
+	return Swift.min(Swift.max(result.value, T.zero), T(1))
+}
+
+/// `x = t² / (t² + nu)` and `y = nu / (t² + nu)` as two words from the exact square of `t`, or the rounded quotients given where the
+/// square cannot be split.
+func nonCentralTBetaArgument<T: Real>(absoluteT: T, nu: T, x: T, y: T) -> (x: DoubleWord<T>, y: DoubleWord<T>) {
+	if let words = studentTArgumentWords(t: absoluteT, degreesOfFreedom: nu, minimumShape: 0) {
+		return (words.lower, words.upper)
+	}
+	return (DoubleWord(high: x, low: 0), DoubleWord(high: y, low: 0))
+}
+
+/// A sum of the series and how far its terms cancelled.
+struct NonCentralTSeriesSum<T: Real> {
+	/// The sum.
+	let value: T
+	/// The sum of the sizes of the two sequences' parts over the size of their sum: 1 where every term is positive.
+	let cancellation: T
+}
+
+/// The most cancellation at which the alternating series answers `P(T <= t)` for `t < 0 < delta`.
+///
+/// PLACEHOLDER
+func nonCentralTLeftTailCancellationLimit<T: Real>(_ type: T.Type) -> T {
+	T(3) / T(2)
+}
+
+/// The alternating series for `t < 0 < delta`, `P(T <= t; delta) = P(T > |t|; -delta)`, with the cancellation of its two sequences.
+@_specialize(where T == Double)
+func nonCentralTLeftTailSeries<T: Real>(
+	nu: T, delta: T, x: DoubleWord<T>, y: DoubleWord<T>
+) throws -> NonCentralTSeriesSum<T> {
+	try nonCentralTSeries(x: x, y: y, halfNu: nu / T(2), delta: -delta, upperTail: true)
+}
+
+/// `P(T <= t)` for `t < 0 < delta`: the alternating series where its terms cancel by no more than
+/// ``nonCentralTLeftTailCancellationLimit(_:)``, and the integral of positive numbers
+/// (``nonCentralTLeftTailIntegral(absoluteT:nu:delta:)``) everywhere else, including where the series cannot be summed.
+@_specialize(where T == Double)
+private func nonCentralTLeftTail<T: Real>(absoluteT: T, nu: T, delta: T, x: DoubleWord<T>, y: DoubleWord<T>) throws -> T {
+	let limit: T = nonCentralTLeftTailCancellationLimit(T.self)
+	// As `t` rises to zero the series cancels by `Φ(delta) / Φ(-delta)`, the least it does at this `delta`: where that is past the
+	// limit the series is not summed. The screen saves time only; what it lets through is still measured.
+	let lowerHalf: T = normalCDF(x: -delta)
+	let upperHalf: T = normalCDF(x: delta)
+	if upperHalf <= limit * lowerHalf {
+		do {
+			let series = try nonCentralTLeftTailSeries(nu: nu, delta: delta, x: x, y: y)
+			if series.cancellation <= limit { return series.value }
+		} catch {
+			// The integral is the answer wherever the series has none.
+		}
+	}
+	return try nonCentralTLeftTailIntegral(absoluteT: absoluteT, nu: nu, delta: delta).value
 }
 
 /// What the step terms and the window-end values of the non-central t's series share: the beta argument as two words, the second
@@ -161,7 +205,9 @@ private struct BetaWalk<T: Real> {
 ///   - halfNu: `nu / 2`.
 ///   - delta: The non-centrality, nonzero.
 ///   - upperTail: Whether to return the upper tail `P(T > t)` instead of the CDF.
-private func nonCentralTSeries<T: Real>(x: DoubleWord<T>, y: DoubleWord<T>, halfNu b: T, delta: T, upperTail: Bool) throws -> T {
+private func nonCentralTSeries<T: Real>(
+	x: DoubleWord<T>, y: DoubleWord<T>, halfNu b: T, delta: T, upperTail: Bool
+) throws -> NonCentralTSeriesSum<T> {
 	let operation = "nonCentralTCDF"
 	let one: T = 1
 	let half: T = one / T(2)
@@ -198,7 +244,8 @@ private func nonCentralTSeries<T: Real>(x: DoubleWord<T>, y: DoubleWord<T>, half
 	let walk = BetaWalk(arithmetic: arithmetic, x: x, y: y, scaledX: arithmetic.scaled(x), b: b)
 
 	if upperTail {
-		return try upperTailSeries(walk: walk, d: scaledD, mode: mode, modeP: modePWord, modeQ: modeQWord, budget: budget)
+		return try upperTailSeries(
+			walk: walk, d: scaledD, mode: mode, modeP: modePWord, sizeQ: magnitudeQ, alternating: delta < T.zero, budget: budget)
 	}
 
 	// Walk the weights up from the mode, to find the top of the window.
@@ -296,7 +343,7 @@ private func nonCentralTSeries<T: Real>(x: DoubleWord<T>, y: DoubleWord<T>, half
 		weightQ = arithmetic.divide(arithmetic.multiply(weightQ, T(index) + half), scaledD)
 		index -= 1
 	}
-	return arithmetic.collapsed(arithmetic.add(base, arithmetic.multiply(sum, half)))
+	return NonCentralTSeriesSum(value: arithmetic.collapsed(arithmetic.add(base, arithmetic.multiply(sum, half))), cancellation: one)
 }
 
 /// `I_x(a, b)` and `1 - I_x(a, b)` at one end of the window, from the step term `t(a)` at the same shape.
@@ -339,11 +386,16 @@ private func betaWindowEnd<T: Real>(
 
 /// The upper tail `P(T > t)` for `t >= 0` and a positive non-centrality `delta`: the sum over two of
 /// `p_j I_y(b, j + 1/2) + q_j I_y(b, j + 1)`, whose beta values increase with `j`, so the window is
-/// anchored at its bottom and the recurrence adds terms going up. Every weight and value is positive: a negative non-centrality
-/// here is the alternating region, which ``nonCentralTLeftTailIntegral(absoluteT:nu:delta:)`` answers.
+/// anchored at its bottom and the recurrence adds terms going up.
+///
+/// With `alternating` (a negative non-centrality, the region `t < 0 < delta` after the reflection) the `q` sequence is subtracted.
+/// The two sequences are then summed apart, each a sum of positive numbers, and the result is their difference: its relative error
+/// is the sequences' own times `cancellation`, their sum over their difference. Every stopping rule measures the weights by size,
+/// and the terms still to come against the difference, or against the rounding of the sum where the difference is under that.
 private func upperTailSeries<T: Real>(
-	walk: BetaWalk<T>, d scaledD: ScaledWord<T>, mode: Int, modeP: ScaledWord<T>, modeQ: ScaledWord<T>, budget: Int
-) throws -> T {
+	walk: BetaWalk<T>, d scaledD: ScaledWord<T>, mode: Int, modeP: ScaledWord<T>, sizeQ modeQ: ScaledWord<T>, alternating: Bool,
+	budget: Int
+) throws -> NonCentralTSeriesSum<T> {
 	let operation = "nonCentralTCDF"
 	let one: T = 1
 	let half: T = one / T(2)
@@ -387,22 +439,31 @@ private func upperTailSeries<T: Real>(
 	var wholeTerm = try walkBetaStepTerm(a: wholeShape, b: b, x: walk.x, y: walk.y, arithmetic: arithmetic)
 	var valueHalf = try betaWindowEnd(shape: halfShape, term: halfTerm, walk: walk).upper
 	var valueWhole = try betaWindowEnd(shape: wholeShape, term: wholeTerm, walk: walk).upper
+	// Every pair, or with `alternating` the `p` parts alone, with the `q` parts in `sumQ`.
 	var sum = arithmetic.scaled(T.zero)
+	var sumQ = arithmetic.scaled(T.zero)
 	var index = bottom
 	var weightP = bottomP
 	var weightQ = bottomQ
 	var above = 0
 	// From `bottom` up past the mode: the weights above it need at most `2 * budget` passes, after which the check throws.
 	for _ in 0...(mode + 2 * budget + 2) {
-		let pair = arithmetic.add(arithmetic.multiply(weightP, valueHalf), arithmetic.multiply(weightQ, valueWhole))
-		sum = arithmetic.add(sum, pair)
+		let partP = arithmetic.multiply(weightP, valueHalf)
+		let partQ = arithmetic.multiply(weightQ, valueWhole)
+		if alternating {
+			sum = arithmetic.add(sum, partP)
+			sumQ = arithmetic.add(sumQ, partQ)
+		} else {
+			sum = arithmetic.add(sum, arithmetic.add(partP, partQ))
+		}
 		if index >= mode {
 			// The weights still to come, above `index`, are at most a geometric tail from the next one, and no value is above one.
 			let ratio: T = d / T(index + 2)
 			let gap: T = one - ratio
-			if gap > T.zero, sum.word.high > T.zero {
-				let shareP: T = arithmetic.ratio(weightP, to: sum) / T(index + 1)
-				let shareQ: T = arithmetic.ratio(weightQ, to: sum) / (T(index + 1) + half)
+			let reference = alternating ? alternatingReference(sum, sumQ, arithmetic: arithmetic) : sum
+			if gap > T.zero, reference.word.high > T.zero {
+				let shareP: T = arithmetic.ratio(weightP, to: reference) / T(index + 1)
+				let shareQ: T = arithmetic.ratio(weightQ, to: reference) / (T(index + 1) + half)
 				let tail: T = (shareP + shareQ) * d
 				if tail < cutoff * gap { break }
 			}
@@ -426,5 +487,23 @@ private func upperTailSeries<T: Real>(
 		weightQ = arithmetic.divide(arithmetic.multiply(weightQ, scaledD), T(index + 1) + half)
 		index += 1
 	}
-	return arithmetic.collapsed(arithmetic.multiply(sum, half))
+	guard alternating else {
+		return NonCentralTSeriesSum(value: arithmetic.collapsed(arithmetic.multiply(sum, half)), cancellation: one)
+	}
+	let difference = arithmetic.add(sum, arithmetic.multiply(sumQ, -one))
+	guard difference.word.high > T.zero else { return NonCentralTSeriesSum(value: T.zero, cancellation: T.infinity) }
+	let cancellation: T = arithmetic.ratio(arithmetic.add(sum, sumQ), to: difference)
+	return NonCentralTSeriesSum(value: arithmetic.collapsed(arithmetic.multiply(difference, half)), cancellation: cancellation)
+}
+
+/// What the terms still to come are measured against in the alternating series: the difference of the two sums, or the rounding
+/// of their sum where the difference is under it (or not positive).
+private func alternatingReference<T: Real>(
+	_ sumP: ScaledWord<T>, _ sumQ: ScaledWord<T>, arithmetic: DoubleWordArithmetic<T>
+) -> ScaledWord<T> {
+	let minusOne: T = -1
+	let rounding = arithmetic.multiply(arithmetic.add(sumP, sumQ), T.ulpOfOne)
+	let difference = arithmetic.add(sumP, arithmetic.multiply(sumQ, minusOne))
+	guard difference.word.high > T.zero, rounding.word.high > T.zero else { return rounding }
+	return arithmetic.ratio(difference, to: rounding) > T(1) ? difference : rounding
 }

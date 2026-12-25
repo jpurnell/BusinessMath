@@ -30,6 +30,9 @@ enum BenchOp: String, CaseIterable, Sendable {
 	case incompleteBeta, incompleteGamma, inverseBeta, inverseGamma, bondYield, amortizingYield
 	// Distributions: the quantile, the two non-central CDFs and the two discrete mass functions
 	case inverseNormal, nonCentralChi2, nonCentralT, hypergeometric, binomial, binomialLarge
+	// The non-central t by region: `t >= 0` (terms of one sign), `t < 0 < delta` at ordinary arguments (the alternating series or
+	// the integral, by the series' cancellation), and the deep left tail (the integral)
+	case nonCentralTRight, nonCentralTLeft, nonCentralTDeep
 	// Myerson (low -4.15, mode -2.94, high 3.66, probability 0.53, bound -4.42163): construction alone, then construction
 	// and one cdf in the middle (`1 + d` above one half, one word) and near the bound (`1 + d` 2e-5 to 0.015, two words)
 	case myersonInit, myersonCDF, myersonCDFBoundedEnd, myersonPDFBoundedEnd
@@ -48,6 +51,7 @@ enum BenchOp: String, CaseIterable, Sendable {
 		case .incompleteBeta, .incompleteGamma, .inverseBeta, .inverseGamma, .bondYield, .amortizingYield:
 			return "solvers and special functions"
 		case .inverseNormal, .nonCentralChi2, .nonCentralT, .hypergeometric, .binomial, .binomialLarge,
+			.nonCentralTRight, .nonCentralTLeft, .nonCentralTDeep,
 			.myersonInit, .myersonCDF, .myersonCDFBoundedEnd, .myersonPDFBoundedEnd:
 			return "distributions"
 		}
@@ -76,6 +80,9 @@ enum BenchOp: String, CaseIterable, Sendable {
 		case .inverseNormal: return "inverseNormalCDF, p in 0.001 to 0.999"
 		case .nonCentralChi2: return "nonCentralChiSquaredCDF, df 10"
 		case .nonCentralT: return "nonCentralTCDF, df 20"
+		case .nonCentralTRight: return "nonCentralTCDF, t 0 to 5"
+		case .nonCentralTLeft: return "nonCentralTCDF, t -3 to 0"
+		case .nonCentralTDeep: return "nonCentralTCDF, t -30 to -5"
 		case .hypergeometric: return "hypergeometric, N 1000, n 200"
 		case .binomial: return "binomialPMF, n 60, k 25"
 		case .binomialLarge: return "binomialPMF, n 1000, k 480 (unfixed code traps)"
@@ -128,6 +135,9 @@ enum BenchOp: String, CaseIterable, Sendable {
 		case .inverseNormal: return [("0.001", "0.999")]
 		case .nonCentralChi2: return [("5", "60"), ("1", "40")]
 		case .nonCentralT: return [("-3", "5"), ("0", "3")]
+		case .nonCentralTRight: return [("0", "5"), ("0", "3")]
+		case .nonCentralTLeft: return [("-3", "0"), ("0", "3")]
+		case .nonCentralTDeep: return [("-30", "-5"), ("3", "10")]
 		case .hypergeometric: return [("0", "1")]
 		case .binomial, .binomialLarge: return [("0.3", "0.7")]
 		case .myersonInit, .myersonCDF: return [("-2", "5")]
@@ -271,7 +281,7 @@ func benchEvaluate<T: Real & Sendable>(_ op: BenchOp, _ row: BenchRow<T>) -> T {
 	case .nonCentralChi2:
 		// `a` is the statistic, `b` the non-centrality; ten degrees of freedom.
 		return Result { try nonCentralChiSquaredCDF(x: a, df: 10, lambda: b) }.value(orElse: T.nan)
-	case .nonCentralT:
+	case .nonCentralT, .nonCentralTRight, .nonCentralTLeft, .nonCentralTDeep:
 		// `a` is the statistic, `b` the non-centrality; twenty degrees of freedom.
 		return Result { try nonCentralTCDF(t: a, df: 20, delta: b) }.value(orElse: T.nan)
 	case .hypergeometric:
