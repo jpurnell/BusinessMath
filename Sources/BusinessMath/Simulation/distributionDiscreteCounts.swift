@@ -8,6 +8,31 @@ import Numerics
 
 // MARK: - Negative binomial
 
+/// `C(k + s - 1, k) p^s (1 - p)^k`, the negative binomial's probability of `k` failures before the `s`-th success, right to a few
+/// units in the last place; `nil` where `k` or `s` is 2^52 or more.
+///
+/// It is the step term of the incomplete beta's recurrence at the shapes `(k, s)` and the argument `1 - p`,
+/// `(1 - p)^k p^s Γ(k + s) / (Γ(k + 1) Γ(s))` (``incompleteBetaStepTermScaled(a:b:x:y:arithmetic:)``): two powers of two-word
+/// quotients with their exponents carried apart, and `1 - p` in two words. At no failures it is `p^s` by multiplications.
+///
+/// Until 2026-12-25 this was `exp(ln C + s ln p + k ln(1 - p))`, whose error is that of the largest of three logarithms: 12.9
+/// units in the last place of `Double` at `(3, 0.4, 8)`, and a relative error of 2.7e-10 at `(150, 2^-9, 100000)`
+/// (`NegativeBinomialPMFTests`).
+@usableFromInline
+func negativeBinomialProbability<T: Real>(failures k: Int, successes s: Int, p: T) -> T? {
+	let one: T = 1
+	guard k >= 0, s > 0, p > T.zero, p < one else { return nil }
+	let arithmetic = DoubleWordArithmetic<T>()
+	guard k > 0 else {
+		guard wholeNumberFloor(T(s), bits: 52) != nil else { return nil }
+		return arithmetic.collapsed(arithmetic.power(arithmetic.scaled(p), s))
+	}
+	let failure = DoubleWord<T>.exactDifference(one, p)
+	let success = DoubleWord<T>(high: p, low: 0)
+	guard let term = incompleteBetaStepTermScaled(a: T(k), b: T(s), x: failure, y: success, arithmetic: arithmetic) else { return nil }
+	return arithmetic.collapsed(term)
+}
+
 /// A negative binomial distribution: the number of **failures** before the `s`-th
 /// success, in independent trials each succeeding with probability `p`.
 ///
@@ -64,8 +89,8 @@ public struct DistributionNegativeBinomial<T: Real & Sendable>: DiscreteDistribu
 		// A deliberate IEEE comparison: p = 1 is the degenerate case the initialiser
 		// admits, and one is exact in binary.
 		if p.isEqual(to: 1) { return k == 0 ? 1 : 0 }
-		// Log space throughout: the binomial coefficient overflows well before the
-		// probability underflows, so forming it directly would lose ordinary cases.
+		if let exact = negativeBinomialProbability(failures: k, successes: successes, p: p) { return exact }
+		// Past a count or a wait of 2^52 only: the logarithm of the probability, right to the size of its largest part.
 		let count: T = T(k)
 		let logCoefficient: T = logBinomialCoefficient(k + successes - 1, k)
 		let logSuccess: T = successesReal * T.log(p)

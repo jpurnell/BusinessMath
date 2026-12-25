@@ -28,6 +28,10 @@ Measured on macOS (arm64) against mpmath fixtures; the Linux host was down, so n
   rounding; and Stirling's remainder. On the 2,000 drawn shapes, `Double`, worst distance from mpmath: `P` 1.4 to 0.50 units,
   `Q` 21.6 to 0.50, the incomplete beta 33.7 to 1.74; all 4,600 gamma values are the correctly rounded `Double`. Every `P` and
   `Q` of `centralIncomplete.json` is now the reference's own value in both types, and their ceilings are one unit.
+- **`DistributionNegativeBinomial.pmf` is the incomplete beta's step term, not the exponential of three logarithms.** Found by
+  `check_rerecorded_values.py`: 12.9 units in the last place from exact in `Double` at `(3, 0.4, 8)`, and on the new
+  `negativeBinomialPMF.json` (435 cases, mpmath) a relative error of 2.7e-10 at 150 successes, `p` = 2^-9 and 100,000 failures,
+  3.7e-28 in `RealDecimal128`. Now 1.58e-16 and 9.73e-34 at worst. Past a count or a wait of 2^52 the old form remains.
 - **The continued fractions carry their inner levels in one word under proved bounds** (`gammaContinuedFractionMixed`,
   `continuedFractionBetaMixed`; the proofs are in their doc comments, and each is tested against the two-word evaluation and,
   for the beta, made to refuse on purpose). No value of `centralIncomplete.json` differs in either type with or without them.

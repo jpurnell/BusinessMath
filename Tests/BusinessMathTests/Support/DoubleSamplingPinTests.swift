@@ -142,6 +142,9 @@ import Numerics
 /// `BetaSubjective` 670 to 30, `StudentT` 7.8 to 1.2, `T` 7.5 to 1.9, `F` 4.2 to 1.8, the chi-squared rows 4.1 and 3.7 to 0.5
 /// and 0.8, `NegativeBinomial`'s five distribution-function values 4.3 to 0.3).
 ///
+/// `NegativeBinomial` was recorded once more the same day, when its probability mass function stopped being the exponential of
+/// three logarithms: its ten changed values went from 12.9 units from exact to 0.4, by the same checker.
+///
 /// The `StudentT` figure of 10,732 and 10,741 units "at one probe" in the paragraph on the beta inverse above is very likely not
 /// an error of the quantile. The 2026-12-25 checker first reported the same 10,741 at the draw beside the median, and the cause
 /// was the checker's: `DistributionStudentT` maps the generator's bits to its uniform by `openUnitUniform`, about one unit in the
@@ -412,7 +415,7 @@ struct DoubleSamplingPinTests {
 		"StudentT": Pin(first: [0xbfd76c022b2da6d3, 0x3ffbf6f053d7f073, 0x3fcc0803349a51f7, 0x40020abaf2a34fbc, 0x3fe470d19a3d619c, 0xbfebff2afdbc155d], draws: 0x90e316d2e386c271, functions: 0xd0761c5182745139),
 		"Poisson": Pin(first: [0x4008000000000000, 0x401c000000000000, 0x4010000000000000, 0x4020000000000000, 0x4014000000000000, 0x4000000000000000], draws: 0x4e3b0764a6f4bbba, functions: 0x115e4cd5c2367801),
 		"HyperGeometric": Pin(first: [0x4008000000000000, 0x4014000000000000, 0x4008000000000000, 0x4014000000000000, 0x4010000000000000, 0x4000000000000000], draws: 0x4aeb85e279f24fc1, functions: 0x50939a4af117b909),
-		"NegativeBinomial": Pin(first: [0x4008000000000000, 0x4024000000000000, 0x4014000000000000, 0x4028000000000000, 0x4018000000000000, 0x4000000000000000], draws: 0xe4b75789fc034baa, functions: 0x66854a2d27791d3d),
+		"NegativeBinomial": Pin(first: [0x4008000000000000, 0x4024000000000000, 0x4014000000000000, 0x4028000000000000, 0x4018000000000000, 0x4000000000000000], draws: 0xe4b75789fc034baa, functions: 0x49d7a6e7e0caf7b2),
 		"Logarithmic": Pin(first: [0x3ff0000000000000, 0x4010000000000000, 0x3ff0000000000000, 0x4014000000000000, 0x4000000000000000, 0x3ff0000000000000], draws: 0x7d52ae1d47ab87b7, functions: 0x8e0cb39be5547254)
 	]
 	static let tabulatedRecorded: [String: Pin] = [
