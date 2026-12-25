@@ -517,6 +517,18 @@ private struct LeftTailOrdinaryIntegrand<T: Real> {
 		return false
 	}
 
+	/// `atan(s)` for `s >= 0` to about 1e-5, from five levels of its continued fraction `s / (1 + s² / (3 + 4 s² / (5 + 9 s² / (7 +
+	/// 16 s² / 9))))` on [0, 1] and `π/2 - atan(1/s)` above: for the step model alone, which is read to two digits.
+	static func roughArctangent(_ s: T) -> T {
+		let one: T = 1
+		guard s <= one else { return T.pi / T(2) - roughArctangent(one / s) }
+		let square: T = s * s
+		let fourth: T = T(7) + T(16) * square / T(9)
+		let third: T = T(5) + T(9) * square / fourth
+		let second: T = T(3) + T(4) * square / third
+		return s / (one + square / second)
+	}
+
 	/// The first step: the largest number of a few leading digits that is at most nine tenths of the step at which the
 	/// trapezoid rule's error for a gamma kernel of the peak's curvature is the agreement test's `8 ε`, and at most one half.
 	///
@@ -528,7 +540,9 @@ private struct LeftTailOrdinaryIntegrand<T: Real> {
 	/// allows a step a third longer at ten degrees of freedom than the kernel does, and the first halving then failed the test and
 	/// a second doubled the nodes: 127 a call at twenty degrees of freedom (measured 2026-12-25).
 	///
-	/// The model and the margin cost time where they are wrong, never accuracy: the agreement test decides.
+	/// The model and the margin cost time where they are wrong, never accuracy: the agreement test decides. For the same reason
+	/// the arctangent is ``roughArctangent(_:)``: the type's own costs 100 microseconds a call in `RealDecimal128` (measured
+	/// 2026-12-25), and thirteen of them were a quarter of a call of the integral.
 	func firstStep(width: T) -> T {
 		let one: T = 1
 		let two: T = 2
@@ -540,8 +554,8 @@ private struct LeftTailOrdinaryIntegrand<T: Real> {
 		func logError(_ h: T) -> T {
 			let frequency: T = two * T.pi / h
 			let slant: T = frequency / curvature
-			let stretch: T = T.log(onePlus: slant * slant) / two
-			let turn: T = frequency * T.atan(slant)
+			let stretch: T = T.log(one + slant * slant) / two
+			let turn: T = frequency * Self.roughArctangent(slant)
 			let size: T = curvature * curvature + frequency * frequency
 			let correction: T = curvature / (T(12) * size) - one / (T(12) * curvature)
 			return (curvature - half) * stretch - turn + correction
