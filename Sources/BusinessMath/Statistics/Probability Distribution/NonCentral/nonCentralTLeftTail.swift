@@ -517,17 +517,48 @@ private struct LeftTailOrdinaryIntegrand<T: Real> {
 		return false
 	}
 
-	/// The first step: the largest number of a few leading digits that is at most `0.9 c` widths of the peak and at most one half,
-	/// where `c = π sqrt(2 / ln(2 / (8 ε)))` is the step at which the trapezoid rule's error for a Gaussian of that width,
-	/// `2 exp(-2 π² σ² / h²)`, is the agreement test's `8 ε`: the first halving then passes the test for an integrand like a
-	/// Gaussian. The margin and the model cost time where they are wrong, never accuracy: the test decides.
+	/// The first step: the largest number of a few leading digits that is at most nine tenths of the step at which the
+	/// trapezoid rule's error for a gamma kernel of the peak's curvature is the agreement test's `8 ε`, and at most one half.
+	///
+	/// In `w = ln x` the gamma term is `exp(a w - e^w)`, whose Fourier transform is `Γ(a + iξ)`, so the trapezoid rule at a step
+	/// `h` is off by about `2 |Γ(a + 2πi / h)| / Γ(a)` of the integral. The normal tail narrows the integrand, and the curvature
+	/// `κ = 1 / width²` at its peak stands for `a` (it is `a` exactly without the tail). By Stirling,
+	/// `ln |Γ(κ + iξ)| - ln Γ(κ) = (κ - 1/2) ln(1 + ξ²/κ²) / 2 - ξ atan(ξ / κ) + κ / (12 (κ² + ξ²)) - 1 / (12 κ)`,
+	/// which falls as `ξ` grows, and the step is found by bisection on it. A Gaussian of the same curvature, which this replaces,
+	/// allows a step a third longer at ten degrees of freedom than the kernel does, and the first halving then failed the test and
+	/// a second doubled the nodes: 127 a call at twenty degrees of freedom (measured 2026-12-25).
+	///
+	/// The model and the margin cost time where they are wrong, never accuracy: the agreement test decides.
 	func firstStep(width: T) -> T {
 		let one: T = 1
 		let two: T = 2
-		let tolerance: T = T(8) * T.ulpOfOne
-		let model: T = T.pi * T.sqrt(two / T.log(two / tolerance))
-		let target: T = Swift.min(model * width * T(9) / T(10), one / two)
-		guard target > T.zero, target.isFinite else { return one / T(4) }
+		let half: T = one / two
+		guard width > T.zero, width.isFinite else { return one / T(4) }
+		let curvature: T = Swift.max(one / (width * width), one)
+		let allowed: T = T.log(T(4) * T.ulpOfOne)
+		/// `ln(|Γ(κ + iξ)| / Γ(κ))` for `ξ = 2π / h`.
+		func logError(_ h: T) -> T {
+			let frequency: T = two * T.pi / h
+			let slant: T = frequency / curvature
+			let stretch: T = T.log(onePlus: slant * slant) / two
+			let turn: T = frequency * T.atan(slant)
+			let size: T = curvature * curvature + frequency * frequency
+			let correction: T = curvature / (T(12) * size) - one / (T(12) * curvature)
+			return (curvature - half) * stretch - turn + correction
+		}
+		// The largest step in (0, 1/2] whose modelled error `2 exp(logError)` is within `8 ε`: twelve halvings of the bracket.
+		var low: T = T.zero
+		var high: T = half
+		if logError(high) > allowed {
+			for _ in 0..<12 {
+				let middle: T = (low + high) / two
+				if logError(middle) > allowed { high = middle } else { low = middle }
+			}
+		} else {
+			low = half
+		}
+		let target: T = Swift.min(low * T(9) / T(10), half)
+		guard target > T.zero, target.isFinite else { return Swift.min(width / two, one / T(4)) }
 		let kept = T.radix == 2 ? 3 : 1
 		let unit: T = T(sign: .plus, exponent: target.exponent - T.Exponent(kept), significand: 1)
 		return (target / unit).rounded(.down) * unit
