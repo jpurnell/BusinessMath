@@ -113,6 +113,14 @@ struct NonCentralTLeftTailQuadrature<T: Real> {
 /// adds the ones midway between them; and the sums are compared until two in a row agree to eight units in the last place. If
 /// seven halvings do not agree the function throws: it does not return the last sum.
 ///
+/// **Two forms of the same sum.** That grid, with every node's gamma term a scaled two-word number, is what answers the deep
+/// tail and results near the type's smallest normal number. At ordinary arguments the sum is taken first in a cheaper form
+/// (`LeftTailOrdinaryIntegrand`: the gamma term relative to the grid's origin, one `exp` a node, and the left side of the grid in
+/// closed form), which gives way to this one wherever a node that matters would not have its digits. Both stop at the same
+/// agreement test. Measured 2026-12-24 over the 968 cases with `t < 0 < delta` of the five fixtures: 2.6 units in the last place
+/// at worst in `Double` and 3.0 in `RealDecimal128`, with 73 and 177 nodes a call on the ordinary grid (258 before the cheaper
+/// form, and 733 at one degree of freedom).
+///
 /// - Parameters:
 ///   - absoluteT: `|t|`, positive.
 ///   - nu: The degrees of freedom.

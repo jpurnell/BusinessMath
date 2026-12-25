@@ -62,11 +62,17 @@ import Numerics
 /// it replaces. This function is specialized for `Double` (`@_specialize`), where it is faster than before the change; a decimal
 /// type pays the difference (3.4 times at ordinary arguments, measured in a release build).
 ///
-/// **One region keeps only its absolute accuracy:** for `t < 0` and `delta > 0` the terms of the complementary form alternate in
-/// sign (`q_j < 0` after the reflection) and a small result loses digits in proportion to the cancellation, because the two
-/// weights at the mode are each rounded on their own: 23 units in the last place of `RealDecimal128` at `(-0.00001, 3, 2)`, where
-/// the terms cancel by a factor of 22. The absolute error there stays at the precision of the type; the sweep in
-/// `project/plans/DECIMAL_READINESS.md` reports the relative error of that region separately.
+/// The series is less accurate than that at a small non-centrality and 100 or more degrees of freedom, which those two fixtures
+/// do not reach: 3.0 units in the last place in `Double` (at `(-1.5, 100, -0.25)`) and 8.7 in `RealDecimal128` (at
+/// `(-1.5, 1000, -0.03125)`) over the 600 cases of `nonCentralTSeriesOrdinary.json` (measured 2026-12-24; not yet traced).
+///
+/// **`t < 0 < delta` is not the series.** There the terms of the complementary form alternate in sign (`q_j < 0` after the
+/// reflection) and a small result loses digits in proportion to the cancellation: 16 units in the last place in `Double` at a
+/// non-centrality of 1 and twenty degrees of freedom, 2,440 at 2 and 111,902 at 3. The region is answered by an integral of
+/// positive numbers (``nonCentralTLeftTailIntegral(absoluteT:nu:delta:)``), to 2.6 units in `Double` and 3.0 in `RealDecimal128`
+/// at worst over 968 cases, and in `Double` by the series where it measures its own cancellation at 1.5 or less
+/// (``nonCentralTLeftTailCancellationLimit(_:)``). The integral costs about three times the series in `Double` and four times
+/// in `RealDecimal128` at ordinary arguments (release, macOS arm64, 2026-12-24).
 ///
 /// - Parameters:
 ///   - t: Value at which to evaluate (any real number; infinities answer 0 and 1).
