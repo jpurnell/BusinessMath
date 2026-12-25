@@ -358,6 +358,17 @@ private func inverseIncompleteGammaRoot<T: Real>(target: T, useUpperTail: Bool, 
 			return GammaRoot(value: candidate, logValue: nil)
 		}
 
+		// A step too small to move `x` at all. `x` is where the residual was just taken, so it is an end of the bracket and
+		// `candidate == x` fails the strict comparison above: the iteration is at its fixed point, and until 2026-12-25 it fell
+		// through to bisection and halved the whole bracket back down to this point, one forward evaluation a bit. At
+		// `p` = 0.9, `a` = 25 in `RealDecimal128` that was 69 evaluations for 6, and the bisection's end was 4.7 units in the
+		// last place from the root where this point is 0.28 (mpmath, 60 digits). Halley's step is the residual over the
+		// density divided by a factor of at least one half, so a step under half a unit in the last place of `x` puts the
+		// linearised root within one unit of it.
+		if candidate == x, size < tolerance {
+			return GammaRoot(value: x, logValue: nil)
+		}
+
 		if insideBracket {
 			// A small step that has not at least halved is the forward function's noise.
 			let noiseFloor: T = noiseCeiling * x

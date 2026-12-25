@@ -254,6 +254,13 @@ internal func inverseIncompleteBetaRoot<T: Real>(p: T, a: T, b: T) throws -> Bet
 			return betaRoot(side: side, small: candidate)
 		}
 
+		// A step too small to move `v` at all: the fixed point of the iteration, which the strict comparison rejects because
+		// `v` has just become an end of the bracket. See the same test in ``inverseRegularizedLowerIncompleteGamma(p:a:)``:
+		// without it the bracket is bisected back down to this point, one forward evaluation a bit.
+		if candidate == v, size < tolerance {
+			return betaRoot(side: side, small: v)
+		}
+
 		if insideBracket {
 			// A small step that has not at least halved is the forward function's noise.
 			let noiseFloor: T = noiseCeiling * scale
