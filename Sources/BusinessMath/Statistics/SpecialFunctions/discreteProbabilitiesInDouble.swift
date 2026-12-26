@@ -23,7 +23,8 @@ import Numerics
 ///
 /// ## The forms
 ///
-/// With `S(k) = k^k e^-k / k!` (``TwoWordTables/modeTerms``, and its reciprocal ``TwoWordTables/inverseModeTerms``):
+/// With `S(k) = k^k e^-k / k!` (``TwoWordTables/modeTerms``, and its reciprocal ``TwoWordTables/inverseModeTerms``; the same
+/// function at half-integers, ``TwoWordTables/halfModeTerms``, serves the incomplete gamma's step term there):
 ///
 /// - Poisson: `e^-µ µ^k / k! = S(k) · (µ/k)^k · e^(k - µ)`.
 /// - Binomial: `C(n, k) s^k f^(n-k) = S(k) S(n-k) / S(n) · (n s / k)^k · (n f / (n - k))^(n-k)`, for any positive `s` and `f`.
@@ -261,12 +262,34 @@ enum DoubleDiscrete {
 		return Swift.min(value, 1)
 	}
 
-	/// The incomplete gamma's step term `x^a e^-x / Γ(a + 1)` at a whole shape from 1 to 1,024 and an argument up to 1,024: the
-	/// Poisson term of that count at that mean, with its exponent apart. `nil` at any other shape.
+	/// The incomplete gamma's step term `x^a e^-x / Γ(a + 1)` at a whole shape from 1 to 1,024 or a half-integer one from 1/2 to
+	/// 1,023 1/2, and an argument up to 1,024, with its exponent apart; `nil` at any other shape.
+	///
+	/// At a whole shape it is the Poisson term of that count at that mean. At `a = k + 1/2` it is the same form with the
+	/// constant at a half-integer (``TwoWordTables/halfModeTerms``), `S(a) (x/a)^a e^(a - x)`, and
+	/// `(x/a)^a = (x/a)^k sqrt(x/a)`. The square root is the type's root of the leading word and one Newton step from the exact
+	/// square of that root: Algorithm 6 of Lefèvre, Louvet, Muller, Picot and Rideau, "Accurate calculation of Euclidean norms
+	/// using double-word arithmetic", ACM TOMS 49(1), 2023 (bound `25u²/8`), with the residual's second word subtracted
+	/// separately, which is one more rounding of a number below `u x`: under `4u²` in all. With the quotient's `3u²`, the power's
+	/// `1,024 · 10u²` and one more product, the half-integer term is right to `2^-67.8` like the whole one; the exponential is
+	/// still nearly all of it.
 	static func gammaStepTerm(shape a: Double, argument x: Word) -> ScaledWord<Double>? {
-		guard a >= 1, a <= Double(largestCount), a == a.rounded(.down) else { return nil }
-		guard let term = poissonTerm(count: Int(a), mean: x) else { return nil }
-		return arithmetic.normalized(ScaledWord(word: term.word, exponent: term.exponent))
+		guard a >= 0.5, a <= Double(largestCount) else { return nil }
+		let whole: Double = a.rounded(.down)
+		if a == whole {
+			guard let term = poissonTerm(count: Int(a), mean: x) else { return nil }
+			return arithmetic.normalized(ScaledWord(word: term.word, exponent: term.exponent))
+		}
+		guard a - whole == 0.5, x.high >= 0x1p-64, x.high <= 1024 else { return nil }
+		let count: Int = Int(whole)
+		let ratio = arithmetic.divide(x, a)
+		guard let raised = power(ratio, count) else { return nil }
+		let root = arithmetic.squareRoot(ratio)
+		let gap = arithmetic.add(Word.exactSum(a, -x.high), -x.low)
+		guard let growth = exponential(gap) else { return nil }
+		guard let rooted = times(raised, root), let atMode = times(word(TwoWordTables.halfModeTerms, count), rooted),
+			let value = times(atMode, growth.word) else { return nil }
+		return arithmetic.normalized(ScaledWord(word: value, exponent: growth.exponent))
 	}
 
 	// MARK: Binomial family

@@ -61,6 +61,26 @@ struct DoubleDiscreteTests {
 		#expect(worst <= 0x1p-90, "worst gap between S(k + 1) and S(k) (1 + 1/k)^k / e is \(worst)")
 	}
 
+	/// `S(a + 1) / S(a) = (1 + 1/a)^a / e` at a half-integer `a` too, and `S(1/2) = sqrt(2 / (π e))`.
+	@Test("Each half-integer mode term is the one before times (1 + 1/a)^a / e, and the first is sqrt(2 / (π e))")
+	func halfModeTermsFollowTheirRecurrence() throws {
+		let inverseEuler = Self.arithmetic.reciprocal(Self.arithmetic.eulerWord())
+		let two = Word(high: 2, low: 0)
+		let first = Self.arithmetic.squareRoot(Self.arithmetic.multiply(Self.arithmetic.divide(two, Self.arithmetic.piWord()), inverseEuler))
+		#expect(Self.relativeGap(DoubleDiscrete.word(TwoWordTables.halfModeTerms, 0), first) <= 0x1p-98)
+		var worst: Double = 0
+		for k in 0..<1023 {
+			let a: Double = Double(k) + 0.5
+			let step = Self.arithmetic.divide(Word(high: a + 1, low: 0), a)
+			let raised = try #require(DoubleDiscrete.power(step, k))
+			let rooted = Self.arithmetic.multiply(raised, Self.arithmetic.squareRoot(step))
+			let factor = Self.arithmetic.multiply(rooted, inverseEuler)
+			let expected = Self.arithmetic.multiply(DoubleDiscrete.word(TwoWordTables.halfModeTerms, k), factor)
+			worst = Swift.max(worst, Self.relativeGap(DoubleDiscrete.word(TwoWordTables.halfModeTerms, k + 1), expected))
+		}
+		#expect(worst <= 0x1p-90, "worst gap between S(a + 1) and S(a) (1 + 1/a)^a / e is \(worst)")
+	}
+
 	@Test("The roots of two: the 128th power of each is two to its index, and ln 2 / 128 is in two words")
 	func rootsAndLogarithm() throws {
 		var worst: Double = 0
@@ -227,7 +247,7 @@ struct DoubleDiscreteTests {
 		var worst: Double = 0
 		var worstAt = ""
 		var cases = 0
-		for shape in [1.0, 2.0, 3.0, 5.0, 17.0, 40.0, 41.0, 100.0, 320.0, 693.0, 1024.0] {
+		for shape in [0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 5.0, 7.5, 17.0, 31.5, 40.0, 41.0, 100.0, 320.5, 693.0, 693.5, 1023.5, 1024.0] {
 			for ratio in [0.03125, 0.5, 0.9, 1.0, 1.1, 2.0, 12.0] {
 				let x: Double = shape * ratio
 				guard x <= 1024 else { continue }
@@ -248,12 +268,13 @@ struct DoubleDiscreteTests {
 				cases += 1
 			}
 		}
-		#expect(cases >= 55, "\(cases) cases answered")
+		#expect(cases >= 95, "\(cases) cases answered")
 		// Against mpmath at six of these (2026-12-25): this term is 2^-71.9 to 2^-75.9 from exact, and the general one 2^-65.3 at
 		// shapes of 1 and 3 (parts of its Stirling remainder are one word) and 2^-72 to 2^-82 from 17 up. The gap is the general
 		// term's.
 		#expect(worst <= 0x1p-64, "worst relative gap \(worst) at \(worstAt)")
-		#expect(DoubleDiscrete.gammaStepTerm(shape: 2.5, argument: Word(high: 2, low: 0)) == nil)
+		#expect(DoubleDiscrete.gammaStepTerm(shape: 2.25, argument: Word(high: 2, low: 0)) == nil)
+		#expect(DoubleDiscrete.gammaStepTerm(shape: 0.25, argument: Word(high: 2, low: 0)) == nil)
 		#expect(DoubleDiscrete.gammaStepTerm(shape: 0, argument: Word(high: 2, low: 0)) == nil)
 		#expect(DoubleDiscrete.gammaStepTerm(shape: 1025, argument: Word(high: 2, low: 0)) == nil)
 		#expect(DoubleDiscrete.gammaStepTerm(shape: 5, argument: Word(high: 1025, low: 0)) == nil)

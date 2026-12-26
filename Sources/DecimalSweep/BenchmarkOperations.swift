@@ -38,7 +38,7 @@ enum BenchOp: String, CaseIterable, Sendable {
 	// (1 + r)^n for r from 0.001 to 0.5: the real-exponent power, the whole-exponent power, and one-word binary powering
 	case powReal12, powReal120, powReal360, powWhole12, powWhole120, powWhole360, powSquared12, powSquared120, powSquared360, powTwoWord12, powTwoWord120, powTwoWord360
 	// The regularized incomplete gamma at a whole shape of 7 (a chi-squared of 14 degrees of freedom, an Erlang of 7 stages)
-	case gammaWhole
+	case gammaWhole, gammaHalf
 	case poissonPMF, poissonPMFLarge, poissonCDF, poissonSurvival, poissonQuantile, geometricPMF, logarithmicCDF, negativeBinomialPMF
 	// Myerson (low -4.15, mode -2.94, high 3.66, probability 0.53, bound -4.42163): construction alone, then construction
 	// and one cdf in the middle (`1 + d` above one half, one word) and near the bound (`1 + d` 2e-5 to 0.015, two words)
@@ -60,7 +60,7 @@ enum BenchOp: String, CaseIterable, Sendable {
 		case .inverseNormal, .nonCentralChi2, .nonCentralT, .hypergeometric, .binomial, .binomialLarge,
 			.nonCentralTRight, .nonCentralTLeft, .nonCentralTDeep,
 			.powReal12, .powReal120, .powReal360, .powWhole12, .powWhole120, .powWhole360, .powSquared12, .powSquared120, .powSquared360, .powTwoWord12, .powTwoWord120, .powTwoWord360,
-			.gammaWhole,
+			.gammaWhole, .gammaHalf,
 			.poissonPMF, .poissonPMFLarge, .poissonCDF, .poissonSurvival, .poissonQuantile, .geometricPMF, .logarithmicCDF, .negativeBinomialPMF,
 			.myersonInit, .myersonCDF, .myersonCDFBoundedEnd, .myersonPDFBoundedEnd:
 			return "distributions"
@@ -94,6 +94,7 @@ enum BenchOp: String, CaseIterable, Sendable {
 		case .nonCentralTLeft: return "nonCentralTCDF, t -3 to 0"
 		case .nonCentralTDeep: return "nonCentralTCDF, t -30 to -5"
 		case .gammaWhole: return "incompleteGamma, a = 7, x 0.5 to 25"
+		case .gammaHalf: return "incompleteGamma, a = 7.5, x 0.5 to 25"
 		case .poissonPMF: return "poisson(7), mean 0.5 to 25"
 		case .poissonPMFLarge: return "poisson(150), mean 100 to 200"
 		case .poissonCDF: return "poissonCDF(7), mean 0.5 to 25"
@@ -158,7 +159,7 @@ enum BenchOp: String, CaseIterable, Sendable {
 		case .nonCentralTLeft: return [("-3", "0"), ("0", "3")]
 		case .nonCentralTDeep: return [("-30", "-5"), ("3", "10")]
 		case .powReal12, .powReal120, .powReal360, .powWhole12, .powWhole120, .powWhole360, .powSquared12, .powSquared120, .powSquared360, .powTwoWord12, .powTwoWord120, .powTwoWord360: return [("0.001", "0.5")]
-		case .poissonPMF, .poissonCDF, .poissonSurvival, .gammaWhole: return [("0.5", "25")]
+		case .poissonPMF, .poissonCDF, .poissonSurvival, .gammaWhole, .gammaHalf: return [("0.5", "25")]
 		case .poissonPMFLarge: return [("100", "200")]
 		case .poissonQuantile: return [("0.5", "25"), ("0.01", "0.99")]
 		case .geometricPMF, .logarithmicCDF, .negativeBinomialPMF: return [("0.05", "0.95")]
@@ -321,6 +322,7 @@ func benchEvaluate<T: Real & Sendable>(_ op: BenchOp, _ row: BenchRow<T>) -> T {
 	case .powTwoWord120: return benchTwoWordPower(T(1) + a, 120)
 	case .powTwoWord360: return benchTwoWordPower(T(1) + a, 360)
 	case .gammaWhole: return regularizedLowerIncompleteGamma(a: T(7), x: a)
+	case .gammaHalf: return regularizedLowerIncompleteGamma(a: T(15) / T(2), x: a)
 	case .poissonPMF: return poisson(7, µ: a)
 	case .poissonPMFLarge: return poisson(150, µ: a)
 	case .poissonCDF: return poissonCDF(T(7), µ: a)

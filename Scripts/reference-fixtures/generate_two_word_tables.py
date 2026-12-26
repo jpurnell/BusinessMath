@@ -10,6 +10,7 @@ digits), so `high + low` is `c` to a relative `2^-106`:
 
 - `modeTerms[k] = k^k e^-k / k!` for `k` from 0 to 1,024 (1 at `k = 0`): the Poisson probability of a count at a mean equal to it.
 - `inverseModeTerms[k]`, the reciprocal of `modeTerms[k]`.
+- `halfModeTerms[k] = a^a e^-a / Γ(a + 1)` at `a = k + 1/2`, for `k` from 0 to 1,023: the same function of a half-integer.
 - `rootsOfTwo[j] = 2^(j/128)` for `j` from 0 to 127.
 - `logTwoOver128High`, `ln 2 / 128` rounded to 35 significant bits (so that a whole multiple of it below 2^18 is exact in a
   `Double`), and `logTwoOver128Low`, the nearest `Double` to the rest.
@@ -18,7 +19,7 @@ digits), so `high + low` is `c` to a relative `2^-106`:
 import hashlib
 from pathlib import Path
 
-from mpmath import mp, mpf, exp, factorial, log, floor, nstr
+from mpmath import mp, mpf, exp, factorial, gamma, log, floor, nstr
 
 ROOT = Path(__file__).resolve().parents[2]
 OUTPUT = ROOT / "Sources" / "BusinessMath" / "Statistics" / "SpecialFunctions" / "TwoWordTables.swift"
@@ -50,6 +51,7 @@ def block(name, doc, values):
 def main():
     modes = [mpf(1)] + [mpf(k) ** k * exp(-k) / factorial(k) for k in range(1, 1025)]
     inverses = [1 / m for m in modes]
+    halves = [(mpf(k) + mpf(1) / 2) ** (mpf(k) + mpf(1) / 2) * exp(-(mpf(k) + mpf(1) / 2)) / gamma(mpf(k) + mpf(3) / 2) for k in range(1024)]
     roots = [mpf(2) ** (mpf(j) / 128) for j in range(128)]
     c = log(2) / 128
     scale = mpf(2) ** (35 - 1 - int(floor(log(c, 2))))     # 35 significant bits
@@ -69,6 +71,8 @@ enum TwoWordTables {{
 {block("modeTerms", ["`k^k e^-k / k!` at index `2k` (leading word) and `2k + 1`, for `k` from 0 to 1,024; 1 at `k = 0`."], modes)}
 
 {block("inverseModeTerms", ["`k! e^k / k^k`, the reciprocal of ``modeTerms``, laid out the same way."], inverses)}
+
+{block("halfModeTerms", ["`a^a e^-a / Γ(a + 1)` at `a = k + 1/2`, at index `2k` and `2k + 1`, for `k` from 0 to 1,023."], halves)}
 
 {block("rootsOfTwo", ["`2^(j/128)` at index `2j` and `2j + 1`, for `j` from 0 to 127."], roots)}
 
