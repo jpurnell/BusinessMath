@@ -72,7 +72,7 @@ public func presentValue<T: Real>(futureValue: T, rate: T, periods: Int) -> T {
 	guard periods > 0 else { return futureValue }
 
 	// PV = FV / (1 + r)^n
-	let discountFactor = T.pow(T(1) + rate, T(periods))
+	let discountFactor = wholePower(T(1) + rate, periods)
 	return futureValue / discountFactor
 }
 
@@ -191,7 +191,7 @@ public func presentValueAnnuity<T: Real>(
 	// Calculate ordinary annuity present value
 	// PV = PMT * [(1 - (1 + r)^-n) / r]
 	let onePlusRate = T(1) + rate
-	let discountFactor = T.pow(onePlusRate, T(-periods))
+	let discountFactor = wholePower(onePlusRate, -periods)
 	let numerator = T(1) - discountFactor
 	let pvOrdinary = payment * (numerator / rate)
 

@@ -28,6 +28,18 @@ Measured on macOS (arm64) against mpmath fixtures; the Linux host was down, so n
   rounding; and Stirling's remainder. On the 2,000 drawn shapes, `Double`, worst distance from mpmath: `P` 1.4 to 0.50 units,
   `Q` 21.6 to 0.50, the incomplete beta 33.7 to 1.74; all 4,600 gamma values are the correctly rounded `Double`. Every `P` and
   `Q` of `centralIncomplete.json` is now the reference's own value in both types, and their ceilings are one unit.
+- **`(1 + r)^n` in the time-value functions is correctly rounded in `RealDecimal128`** (`wholePower`; `futureValue`,
+  `presentValue`, `payment`, `npv` and its relatives, `mirr`). Each took the power from the real-exponent `pow`, which in decimal is
+  `exp(n ln x)`: up to 1.37 units in the last place from exact and not the correctly rounded value at 2,964 of 18,720 powers
+  (52 rates from 0.001 to 0.5, `n` from 1 to 360, against exact arithmetic). It is now binary powering in two words, rounded once:
+  the correctly rounded value at every one of them (measured; not proved for radix 10), and several times cheaper. **Decimal
+  results of those functions can change in their last digit.** `Double` is unchanged bit for bit: its power is already within
+  0.503 units and faster than any product, and binary powering in one word, the obvious cheaper form, measured up to 194 units off.
+- **The discrete probabilities in `Double` are as fast as they were before they were made right** (`DoubleDiscrete`). The step
+  terms that replaced the exponential of log factorials cost about 9,000 operations a call and ran unspecialized. At a whole
+  count the hard factor is a constant, so a table of `k^k e^-k / k!` to 1,024, whole powers in two words and a short exponential
+  give the same accuracy (proved: at most 0.5001 units in the last place; measured: every one of 588 reference cases is the
+  correctly rounded value) for a few dozen operations. Outside counts of 1,024 the general evaluation answers as before.
 - **Every discrete probability measured against mpmath, and six fixed** (`DiscreteProbabilityFixtureTests`, six fixtures
   `discrete<Family>.json`, 1,185 cases from `generate_discrete_probabilities.py`). Each of the six was the exponential of a sum
   of logarithms of factorials, or a one-word sum of such terms. Worst relative error before and after, `Double` then

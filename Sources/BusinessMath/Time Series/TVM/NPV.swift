@@ -84,7 +84,7 @@ import Numerics
 public func npv<T: Real>(discountRate r: T, cashFlows c: [T]) -> T {
 	var presentValue = T.zero
 	for (period, flow) in c.enumerated() {
-		let discountFactor = T.pow(T(1) + r, T(period))
+		let discountFactor = wholePower(T(1) + r, period)
 		presentValue = presentValue + flow / discountFactor
 	}
 
@@ -123,7 +123,7 @@ public func calculateNPVDerivative<T: Real>(discountRate: T, cashFlows: [T]) -> 
 	for (period, cashFlow) in cashFlows.enumerated() {
 		if period > 0 {  // Skip period 0 (derivative term is 0)
 			let numerator = T(period) * cashFlow
-			let denominator = T.pow(T(1) + discountRate, T(period + 1))
+			let denominator = wholePower(T(1) + discountRate, period + 1)
 			derivative = derivative - numerator / denominator
 		}
 	}
@@ -241,7 +241,7 @@ public func npvExcel<T: Real>(rate: T, cashFlows: [T]) -> T {
 		// Excel discounts all cash flows by at least one period
 		// So period 0 becomes (1+r)^1, period 1 becomes (1+r)^2, etc.
 		let period = index + 1
-		let discountFactor = T.pow(T(1) + rate, T(period))
+		let discountFactor = wholePower(T(1) + rate, period)
 		presentValue = presentValue + flow / discountFactor
 	}
 
@@ -309,7 +309,7 @@ public func profitabilityIndex<T: Real>(rate: T, cashFlows: [T]) -> T {
 		// 1.3888 and the truncated one 1.1367. `npv` on the same flows returns `nan`.
 		guard !flow.isNaN else { return T.nan }
 
-		let discountFactor = T.pow(T(1) + rate, T(period))
+		let discountFactor = wholePower(T(1) + rate, period)
 		let presentValue = flow / discountFactor
 
 		if flow > T.zero {
@@ -468,7 +468,7 @@ public func discountedPaybackPeriod<T: Real>(rate: T, cashFlows: [T]) -> Int? {
 	var cumulativePV = T.zero
 
 	for (period, flow) in cashFlows.enumerated() {
-		let discountFactor = T.pow(T(1) + rate, T(period))
+		let discountFactor = wholePower(T(1) + rate, period)
 		let presentValue = flow / discountFactor
 		cumulativePV = cumulativePV + presentValue
 

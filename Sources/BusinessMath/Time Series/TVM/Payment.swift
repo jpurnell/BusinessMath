@@ -92,7 +92,7 @@ public func payment<T: Real>(
 	// Calculate payment using standard formula
 	// PMT = [PV * r(1+r)^n - FV * r] / [(1+r)^n - 1]
 	let onePlusRate = T(1) + rate
-	let factor = T.pow(onePlusRate, T(periods))
+	let factor = wholePower(onePlusRate, periods)
 	let numerator = presentValue * rate * factor - futureValue * rate
 	let denominator = factor - T(1)
 	var pmt = numerator / denominator
@@ -238,7 +238,7 @@ public func interestPayment<T: Real>(
 
 		let periodsPaid = period - 1
 		let onePlusRate = T(1) + rate
-		let factor = T.pow(onePlusRate, T(periodsPaid))
+		let factor = wholePower(onePlusRate, periodsPaid)
 
 		if rate == T.zero {
 			remainingBalance = presentValue - pmt * T(periodsPaid)
