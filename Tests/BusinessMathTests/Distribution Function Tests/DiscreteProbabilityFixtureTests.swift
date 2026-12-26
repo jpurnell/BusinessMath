@@ -130,7 +130,9 @@ struct DiscreteProbabilityFixtureTests {
 		"poissonPMF": (2.3e-16, "1e-33"),
 		"poissonCDF": (2.3e-16, "1e-33"),
 		"poissonSurvival": (2.3e-16, "1e-33"),
-		"binomialPMF": (3.4e-16, "5.3e-34"), // 1.70e-16 at (150, 1, 0.25); 2.61e-34 at (1000, 1, 0.25)
+		// Double: the reference's own value at every case since `DoubleDiscrete` (it was 1.70e-16 at (150, 1, 0.25) by the step
+		// term), so one unit. Decimal: 2.61e-34 at (1000, 1, 0.25).
+		"binomialPMF": (2.3e-16, "5.3e-34"),
 		"hypergeometricPMF": (2.3e-16, "1e-33"), // the reference's own value at every case, in both types
 		"hypergeometricCDF": (4.2e-16, "5.8e-34"), // 2.07e-16 at (60, 30, 30, 1); 2.86e-34 at (60, 30, 30, 11)
 		"geometricPMF": (2.3e-16, "1e-33"), // the reference's own value at every case, in both types

@@ -38,6 +38,12 @@ import Numerics
 func incompleteGammaStepTermScaled<T: Real>(
 	shape a: T, argument x: DoubleWord<T>, arithmetic: DoubleWordArithmetic<T>
 ) -> ScaledWord<T>? {
+	// In `Double` at a whole shape up to 1,024: the Poisson term of that count from a tabulated constant, a whole power and a
+	// short exponential, right to 2^-67 (``DoubleDiscrete``), for a few dozen operations where what follows takes thousands.
+	if let shape = a as? Double, let argument = x as? DoubleWord<Double>,
+	   let fast = DoubleDiscrete.gammaStepTerm(shape: shape, argument: argument), let term = fast as? ScaledWord<T> {
+		return term
+	}
 	guard let prepared = GammaStepTermShape(a, arithmetic: arithmetic) else { return nil }
 	return incompleteGammaStepTermScaled(prepared: prepared, argument: x, arithmetic: arithmetic)
 }

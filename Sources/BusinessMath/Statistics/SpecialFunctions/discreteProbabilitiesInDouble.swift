@@ -182,12 +182,18 @@ enum DoubleDiscrete {
 
 	/// `e^-µ µ^k / k!` as `word · 2^exponent`, for `0 <= k <= 1,024` and `2^-64 <= µ <= 1,024`; `nil` otherwise or out of range.
 	static func poissonTerm(count k: Int, mean: Double) -> (word: Word, exponent: Int)? {
-		guard k >= 0, k <= largestCount, mean >= 0x1p-64, mean <= 1024 else { return nil }
-		guard k > 0 else { return exponential(Word(high: -mean, low: 0)) }
+		poissonTerm(count: k, mean: Word(high: mean, low: 0))
+	}
+
+	/// ``poissonTerm(count:mean:)`` at a two-word mean: `k - µ` is then one exact sum and one two-word addition (`2u²`), which is
+	/// an error of `2u² |k - µ| <= 2^-95` in the exponent and so in the term.
+	static func poissonTerm(count k: Int, mean: Word) -> (word: Word, exponent: Int)? {
+		guard k >= 0, k <= largestCount, mean.high >= 0x1p-64, mean.high <= 1024 else { return nil }
+		guard k > 0 else { return exponential(arithmetic.negate(mean)) }
 		let count: Double = Double(k)
-		let ratio = arithmetic.divide(Word(high: mean, low: 0), count)
+		let ratio = arithmetic.divide(mean, count)
 		guard let raised = power(ratio, k) else { return nil }
-		let gap = Word.exactSum(count, -mean)
+		let gap = arithmetic.add(Word.exactSum(count, -mean.high), -mean.low)
 		guard let growth = exponential(gap) else { return nil }
 		guard let atMode = times(word(TwoWordTables.modeTerms, k), raised), let value = times(atMode, growth.word) else { return nil }
 		return (value, growth.exponent)
@@ -253,6 +259,14 @@ enum DoubleDiscrete {
 		}
 		guard converged, let value = finish(sum, exponent: anchor.exponent) else { return nil }
 		return Swift.min(value, 1)
+	}
+
+	/// The incomplete gamma's step term `x^a e^-x / Γ(a + 1)` at a whole shape from 1 to 1,024 and an argument up to 1,024: the
+	/// Poisson term of that count at that mean, with its exponent apart. `nil` at any other shape.
+	static func gammaStepTerm(shape a: Double, argument x: Word) -> ScaledWord<Double>? {
+		guard a >= 1, a <= Double(largestCount), a == a.rounded(.down) else { return nil }
+		guard let term = poissonTerm(count: Int(a), mean: x) else { return nil }
+		return arithmetic.normalized(ScaledWord(word: term.word, exponent: term.exponent))
 	}
 
 	// MARK: Binomial family

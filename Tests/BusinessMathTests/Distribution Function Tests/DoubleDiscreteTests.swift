@@ -221,6 +221,44 @@ struct DoubleDiscreteTests {
 		#expect(measured.differing * 50 <= measured.answered, "\(measured.differing) of \(measured.answered) are the neighbour")
 	}
 
+	/// The general step term, by Stirling's remainder and scaled powers, shares only the two-word primitives with this one.
+	@Test("The gamma step term at a whole shape agrees with the general one to 2^-64, and is refused at any other shape")
+	func gammaStepTermAgainstGeneral() throws {
+		var worst: Double = 0
+		var worstAt = ""
+		var cases = 0
+		for shape in [1.0, 2.0, 3.0, 5.0, 17.0, 40.0, 41.0, 100.0, 320.0, 693.0, 1024.0] {
+			for ratio in [0.03125, 0.5, 0.9, 1.0, 1.1, 2.0, 12.0] {
+				let x: Double = shape * ratio
+				guard x <= 1024 else { continue }
+				let argument = Word(high: x, low: x.ulp / 5)
+				// A term below 2^-900 is refused, and the general form answers ((1/32)^1024 at the far end of this grid).
+				guard let fast = DoubleDiscrete.gammaStepTerm(shape: shape, argument: argument) else { continue }
+				let prepared = try #require(GammaStepTermShape(shape, arithmetic: Self.arithmetic))
+				let general = try #require(incompleteGammaStepTermScaled(prepared: prepared, argument: argument, arithmetic: Self.arithmetic))
+				let quotient = Self.arithmetic.divide(fast, general)
+				let gap: Double = abs(Self.arithmetic.collapsed(quotient) - 1)
+				let fine = Self.arithmetic.add(Self.arithmetic.collapsedWord(quotient), -1.0)
+				let exactGap: Double = abs(fine.high)
+				#expect(gap < 1e-10)
+				if exactGap > worst {
+					worst = exactGap
+					worstAt = "(\(shape), \(x))"
+				}
+				cases += 1
+			}
+		}
+		#expect(cases >= 55, "\(cases) cases answered")
+		// Against mpmath at six of these (2026-12-25): this term is 2^-71.9 to 2^-75.9 from exact, and the general one 2^-65.3 at
+		// shapes of 1 and 3 (parts of its Stirling remainder are one word) and 2^-72 to 2^-82 from 17 up. The gap is the general
+		// term's.
+		#expect(worst <= 0x1p-64, "worst relative gap \(worst) at \(worstAt)")
+		#expect(DoubleDiscrete.gammaStepTerm(shape: 2.5, argument: Word(high: 2, low: 0)) == nil)
+		#expect(DoubleDiscrete.gammaStepTerm(shape: 0, argument: Word(high: 2, low: 0)) == nil)
+		#expect(DoubleDiscrete.gammaStepTerm(shape: 1025, argument: Word(high: 2, low: 0)) == nil)
+		#expect(DoubleDiscrete.gammaStepTerm(shape: 5, argument: Word(high: 1025, low: 0)) == nil)
+	}
+
 	@Test("It refuses what its tables and its range do not reach")
 	func refusals() {
 		#expect(DoubleDiscrete.poisson(count: 1025, mean: 1000) == nil)
