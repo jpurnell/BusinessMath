@@ -235,7 +235,8 @@ struct DoubleDiscreteTests {
 		let measured = try Self.againstFixtures()
 		#expect(measured.answered >= 500, "\(measured.answered) cases answered: \(measured.byFunction)")
 		for function in ["binomialPMF", "poissonPMF", "poissonCDF", "poissonSurvival", "hypergeometricPMF", "geometricPMF"] {
-			#expect((measured.byFunction[function] ?? 0) >= 20, "\(function): \(measured.byFunction[function] ?? 0) cases answered")
+			let answered: Int = try #require(measured.byFunction[function], "\(function): no case answered")
+			#expect(answered >= 20, "\(function): \(answered) cases answered")
 		}
 		#expect(measured.worst <= 1, "worst \(measured.worst) units at \(measured.worstAt)")
 		#expect(measured.differing * 50 <= measured.answered, "\(measured.differing) of \(measured.answered) are the neighbour")

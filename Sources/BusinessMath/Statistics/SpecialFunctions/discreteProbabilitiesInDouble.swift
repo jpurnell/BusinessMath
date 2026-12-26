@@ -276,11 +276,14 @@ enum DoubleDiscrete {
 	static func gammaStepTerm(shape a: Double, argument x: Word) -> ScaledWord<Double>? {
 		guard a >= 0.5, a <= Double(largestCount) else { return nil }
 		let whole: Double = a.rounded(.down)
-		if a == whole {
+		// IEEE comparisons, chosen deliberately: `a` is a whole number, or it is exactly one half above one (the difference of
+		// two `Double`s this close is exact).
+		if a.isEqual(to: whole) {
 			guard let term = poissonTerm(count: Int(a), mean: x) else { return nil }
 			return arithmetic.normalized(ScaledWord(word: term.word, exponent: term.exponent))
 		}
-		guard a - whole == 0.5, x.high >= 0x1p-64, x.high <= 1024 else { return nil }
+		let fraction: Double = a - whole
+		guard fraction.isEqual(to: 0.5), x.high >= 0x1p-64, x.high <= 1024 else { return nil }
 		let count: Int = Int(whole)
 		let ratio = arithmetic.divide(x, a)
 		guard let raised = power(ratio, count) else { return nil }

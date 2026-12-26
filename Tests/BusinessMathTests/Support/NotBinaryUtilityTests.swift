@@ -32,15 +32,38 @@ struct NotBinaryUtilityTests {
 		#expect(differing.isEmpty, "erfInv differs at \(differing)")
 	}
 
-	@Test("Hypergeometric probability agrees with Double")
-	func hypergeometricProbability() {
-		var differing: [String] = []
-		for (total, r, n, x) in [(50, 10, 8, 2), (50, 10, 8, 0), (100, 30, 20, 7), (10, 4, 4, 4), (10, 4, 5, 9)] {
-			let money: NotBinary = hypergeometric(total: total, r: r, n: n, x: x)
-			let plain: Double = hypergeometric(total: total, r: r, n: n, x: x)
-			if money.value.bitPattern != plain.bitPattern { differing.append("\(total),\(r),\(n),\(x)") }
+	/// Until 2026-12-25 this held the two types to the same bits, which was true while both ran one evaluation. They no longer
+	/// do: `Double` takes its tabulated form up to a population of 1,024 (`DoubleDiscrete`) and every other type the general
+	/// one, and two correct evaluations may round a value that lies near a midpoint to different neighbours. What is true of
+	/// both is that each is within a stated distance of the exact probability, so that is what is held, against
+	/// `Fixtures/discreteHyperGeometric.json` (mpmath, exact binomial coefficients): one unit in the last place for each, the
+	/// ceiling `DiscreteProbabilityFixtureTests` gives the function. Measured 2026-12-26 on arm64 macOS: both types are the
+	/// reference rounded to a `Double` at all 60 cases.
+	@Test("Hypergeometric probability is within a unit of the exact value in a type that is not binary, as it is in Double")
+	func hypergeometricProbability() throws {
+		let ceiling: Double = try #require(DiscreteProbabilityFixtureTests.ceilings["hypergeometricPMF"]).double
+		var cases = 0
+		var worstMoney: Double = 0
+		var worstPlain: Double = 0
+		for item in try DiscreteProbabilityFixtureTests.fixture("HyperGeometric").cases
+		where item.function == "hypergeometricPMF" && item.belowDouble != true {
+			let numbers = item.arguments.compactMap { Int($0) }
+			let expected: Double = try #require(Double(item.value))
+			#expect(numbers.count == 4)
+			guard numbers.count == 4 else { continue }
+			let money: NotBinary = hypergeometric(total: numbers[0], r: numbers[1], n: numbers[2], x: numbers[3])
+			let plain: Double = hypergeometric(total: numbers[0], r: numbers[1], n: numbers[2], x: numbers[3])
+			worstMoney = Swift.max(worstMoney, abs(money.value - expected) / expected)
+			worstPlain = Swift.max(worstPlain, abs(plain - expected) / expected)
+			cases += 1
 		}
-		#expect(differing.isEmpty, "hypergeometric differs at \(differing)")
+		#expect(cases == 60, "\(cases) cases")
+		#expect(worstMoney <= ceiling, "the general evaluation: worst relative error \(worstMoney)")
+		#expect(worstPlain <= ceiling, "Double: worst relative error \(worstPlain)")
+		// Outside the support both are exactly zero.
+		let moneyOutside: NotBinary = hypergeometric(total: 10, r: 4, n: 5, x: 9)
+		let plainOutside: Double = hypergeometric(total: 10, r: 4, n: 5, x: 9)
+		#expect(moneyOutside.value.bitPattern == (0.0).bitPattern && plainOutside.bitPattern == (0.0).bitPattern)
 	}
 
 	@Test("Percent rank agrees with Double and with the significant-digit rule")
