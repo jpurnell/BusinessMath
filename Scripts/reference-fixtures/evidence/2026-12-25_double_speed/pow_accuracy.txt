@@ -1,0 +1,12 @@
+Double
+  pow(T, T)          worst    0.503 at r=0.055 n=321  mean 0.251  not correctly rounded    23 of 18720  | n 1-12: 0.50  n 13-120: 0.50  n 121-360: 0.50
+  pow(T, Int)        worst    0.503 at r=0.055 n=321  mean 0.251  not correctly rounded    23 of 18720  | n 1-12: 0.50  n 13-120: 0.50  n 121-360: 0.50
+  one-word squaring  worst  194.302 at r=0.014 n=348  mean 25.067  not correctly rounded 17561 of 18720  | n 1-12: 4.45  n 13-120: 60.44  n 121-360: 194.30
+  two-word squaring  worst    0.500 at r=0.125 n= 17  mean 0.250  not correctly rounded     0 of 18720  | n 1-12: 0.50  n 13-120: 0.50  n 121-360: 0.50
+  pow(T, T(-n))      worst    0.506 at r=0.500 n=127  mean 0.249  not correctly rounded    23 of 18720  | n 1-12: 0.50  n 13-120: 0.50  n 121-360: 0.51
+RealDecimal128
+  pow(T, T)          worst    1.365 at r=0.035 n=127  mean 0.292  not correctly rounded  2964 of 18720  | n 1-12: 0.62  n 13-120: 1.30  n 121-360: 1.37
+  pow(T, Int)        worst    1.365 at r=0.035 n=127  mean 0.292  not correctly rounded  2964 of 18720  | n 1-12: 0.62  n 13-120: 1.30  n 121-360: 1.37
+  one-word squaring  worst  103.888 at r=0.009 n=256  mean 5.873  not correctly rounded 14597 of 18720  | n 1-12: 0.50  n 13-120: 23.13  n 121-360: 103.89
+  two-word squaring  worst    0.500 at r=0.475 n= 11  mean 0.240  not correctly rounded     5 of 18720  | n 1-12: 0.50  n 13-120: 0.50  n 121-360: 0.50
+  pow(T, T(-n))      worst    1.349 at r=0.005 n= 56  mean 0.316  not correctly rounded  3428 of 18720  | n 1-12: 1.24  n 13-120: 1.35  n 121-360: 1.32
