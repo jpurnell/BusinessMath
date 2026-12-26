@@ -50,6 +50,10 @@ public func hypergeometric<T: Real>(total: Int, r: Int, n: Int, x: Int) -> T {
     // powers of `θ` and of `1 - θ` cancel exactly), taken at `θ = n / N` where all three are near their modes, each in two
     // words with its exponent apart. Until 2026-12-25 this was the exponential of the nine log factorials below: 2.2e-10 of
     // the answer in `Double` at `(100000, 5000, 1000, 14)` (`DiscreteProbabilityFixtureTests`). They remain past 2^52.
+    // In `Double`, up to a population of 1,024: two binomial terms and tabulated constants (``DoubleDiscrete``).
+    if T.self == Double.self, let fast = DoubleDiscrete.hypergeometric(total: total, marked: r, draws: n, count: x), let value = fast as? T {
+        return value
+    }
     let arithmetic = DoubleWordArithmetic<T>()
     let size: T = T(total)
     let drawn = arithmetic.divide(DoubleWord<T>(high: T(n), low: 0), size)

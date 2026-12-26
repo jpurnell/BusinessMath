@@ -50,6 +50,10 @@ public func binomialPMF<T: Real>(n: Int, k: Int, p: T) -> T {
     // 2026-12-25, and past where the coefficient fits an `Int` it is the exponential of three logarithms: 4.6e-11 of the answer
     // in `Double` at `(20000, 5001, 0.25)` (`DiscreteProbabilityFixtureTests`). It remains for `p` of 0 or 1 and past 2^52 trials.
     if p > 0, p < 1 {
+        // In `Double`, up to 1,024 trials: tabulated constants and two whole powers (``DoubleDiscrete``).
+        if let chance = p as? Double, let fast = DoubleDiscrete.binomial(trials: n, successes: k, p: chance), let value = fast as? T {
+            return value
+        }
         let arithmetic = DoubleWordArithmetic<T>()
         let success = DoubleWord<T>(high: p, low: 0)
         let failure = DoubleWord<T>.exactDifference(T(1), p)

@@ -23,6 +23,10 @@ import Numerics
 func negativeBinomialProbability<T: Real>(failures k: Int, successes s: Int, p: T) -> T? {
 	let one: T = 1
 	guard k >= 0, s > 0, p > T.zero, p < one else { return nil }
+	// In `Double`, up to 1,024 trials in all: a binomial term from tabulated constants (``DoubleDiscrete``).
+	if let chance = p as? Double, let fast = DoubleDiscrete.negativeBinomial(failures: k, successes: s, p: chance), let value = fast as? T {
+		return value
+	}
 	let arithmetic = DoubleWordArithmetic<T>()
 	guard k > 0 else {
 		guard wholeNumberFloor(T(s), bits: 52) != nil else { return nil }

@@ -55,6 +55,10 @@ struct DoubleWord<T: Real> {
 	var rounded: T { high + low }
 }
 
+extension DoubleWord: Sendable where T: Sendable {}
+
+extension DoubleWordArithmetic: Sendable where T: Sendable {}
+
 /// The arithmetic on ``DoubleWord``, holding the splitting constant of the working type.
 @usableFromInline
 struct DoubleWordArithmetic<T: Real> {

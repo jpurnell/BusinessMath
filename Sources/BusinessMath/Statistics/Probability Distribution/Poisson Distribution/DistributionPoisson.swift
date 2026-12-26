@@ -153,7 +153,7 @@ public struct DistributionPoisson<T: Real & Sendable>: DiscreteDistribution, Sen
 				let shape: T = counted + 1
 				// A count the type cannot tell from its neighbour is not evaluated: it reads as "not reached".
 				guard shape > counted else { return false }
-				return regularizedLowerIncompleteGamma(a: shape, x: lambda) <= allowed
+				return poissonUpperTailProbability(from: k + 1, mean: lambda) <= allowed
 			}
 			// The answer may be zero itself (`P(X = 0) = exp(-lambda)` can exceed `p`); `low` below is a count known to fall short.
 			if reaches(0) { return .value(0) }

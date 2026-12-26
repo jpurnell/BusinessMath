@@ -35,6 +35,8 @@ enum BenchOp: String, CaseIterable, Sendable {
 	case nonCentralTRight, nonCentralTLeft, nonCentralTDeep
 	// The discrete probabilities: a Poisson at a count of 7 (mean 0.5 to 25) and of 150 (mean 100 to 200), its distribution
 	// function, survival and quantile; the geometric, logarithmic and negative binomial
+	// (1 + r)^n for r from 0.001 to 0.5: the real-exponent power, the whole-exponent power, and one-word binary powering
+	case powReal12, powReal120, powReal360, powWhole12, powWhole120, powWhole360, powSquared12, powSquared120, powSquared360, powTwoWord12, powTwoWord120, powTwoWord360
 	case poissonPMF, poissonPMFLarge, poissonCDF, poissonSurvival, poissonQuantile, geometricPMF, logarithmicCDF, negativeBinomialPMF
 	// Myerson (low -4.15, mode -2.94, high 3.66, probability 0.53, bound -4.42163): construction alone, then construction
 	// and one cdf in the middle (`1 + d` above one half, one word) and near the bound (`1 + d` 2e-5 to 0.015, two words)
@@ -55,6 +57,7 @@ enum BenchOp: String, CaseIterable, Sendable {
 			return "solvers and special functions"
 		case .inverseNormal, .nonCentralChi2, .nonCentralT, .hypergeometric, .binomial, .binomialLarge,
 			.nonCentralTRight, .nonCentralTLeft, .nonCentralTDeep,
+			.powReal12, .powReal120, .powReal360, .powWhole12, .powWhole120, .powWhole360, .powSquared12, .powSquared120, .powSquared360, .powTwoWord12, .powTwoWord120, .powTwoWord360,
 			.poissonPMF, .poissonPMFLarge, .poissonCDF, .poissonSurvival, .poissonQuantile, .geometricPMF, .logarithmicCDF, .negativeBinomialPMF,
 			.myersonInit, .myersonCDF, .myersonCDFBoundedEnd, .myersonPDFBoundedEnd:
 			return "distributions"
@@ -150,6 +153,7 @@ enum BenchOp: String, CaseIterable, Sendable {
 		case .nonCentralTRight: return [("0", "5"), ("0", "3")]
 		case .nonCentralTLeft: return [("-3", "0"), ("0", "3")]
 		case .nonCentralTDeep: return [("-30", "-5"), ("3", "10")]
+		case .powReal12, .powReal120, .powReal360, .powWhole12, .powWhole120, .powWhole360, .powSquared12, .powSquared120, .powSquared360, .powTwoWord12, .powTwoWord120, .powTwoWord360: return [("0.001", "0.5")]
 		case .poissonPMF, .poissonCDF, .poissonSurvival: return [("0.5", "25")]
 		case .poissonPMFLarge: return [("100", "200")]
 		case .poissonQuantile: return [("0.5", "25"), ("0.01", "0.99")]
@@ -300,6 +304,18 @@ func benchEvaluate<T: Real & Sendable>(_ op: BenchOp, _ row: BenchRow<T>) -> T {
 	case .nonCentralT, .nonCentralTRight, .nonCentralTLeft, .nonCentralTDeep:
 		// `a` is the statistic, `b` the non-centrality; twenty degrees of freedom.
 		return Result { try nonCentralTCDF(t: a, df: 20, delta: b) }.value(orElse: T.nan)
+	case .powReal12: return T.pow(T(1) + a, T(12))
+	case .powWhole12: return T.pow(T(1) + a, 12)
+	case .powSquared12: return benchSquaring(T(1) + a, 12)
+	case .powReal120: return T.pow(T(1) + a, T(120))
+	case .powWhole120: return T.pow(T(1) + a, 120)
+	case .powSquared120: return benchSquaring(T(1) + a, 120)
+	case .powReal360: return T.pow(T(1) + a, T(360))
+	case .powWhole360: return T.pow(T(1) + a, 360)
+	case .powSquared360: return benchSquaring(T(1) + a, 360)
+	case .powTwoWord12: return benchTwoWordPower(T(1) + a, 12)
+	case .powTwoWord120: return benchTwoWordPower(T(1) + a, 120)
+	case .powTwoWord360: return benchTwoWordPower(T(1) + a, 360)
 	case .poissonPMF: return poisson(7, µ: a)
 	case .poissonPMFLarge: return poisson(150, µ: a)
 	case .poissonCDF: return poissonCDF(T(7), µ: a)
@@ -349,4 +365,67 @@ func benchAmortization<T: Real & Sendable>(_: T.Type) -> [AmortizationPayment<T>
 		payments.append(AmortizationPayment(date: date, principalAmount: T(100)))
 	}
 	return payments
+}
+
+/// `base^n` for a whole `n >= 0` by binary powering in the working type.
+@inline(__always)
+func benchSquaring<T: Real>(_ base: T, _ n: Int) -> T {
+	var result: T = 1
+	var power: T = base
+	var remaining = n
+	while remaining > 0 {
+		if remaining & 1 == 1 { result *= power }
+		remaining >>= 1
+		if remaining > 0 { power *= power }
+	}
+	return result
+}
+
+/// `x * y` with nothing lost, as the library's two-word arithmetic forms it: Dekker's product in a binary type, one fused
+/// multiply-add in any other.
+@inline(__always)
+func benchExactProduct<T: Real>(_ x: T, _ y: T) -> (high: T, low: T) {
+	let product: T = x * y
+	guard T.radix == 2 else { return (product, (-product).addingProduct(x, y)) }
+	let splitter: T = T(134_217_729)
+	let scaledX: T = splitter * x
+	let highX: T = scaledX - (scaledX - x)
+	let lowX: T = x - highX
+	let scaledY: T = splitter * y
+	let highY: T = scaledY - (scaledY - y)
+	let lowY: T = y - highY
+	let first: T = highX * highY - product
+	let second: T = first + highX * lowY
+	let third: T = second + lowX * highY
+	return (product, third + lowX * lowY)
+}
+
+/// `base^n` for a whole `n >= 0` by binary powering in two words of the working type, rounded to one at the end.
+@inline(__always)
+func benchTwoWordPower<T: Real>(_ base: T, _ n: Int) -> T {
+	var resultHigh: T = 1
+	var resultLow: T = 0
+	var powerHigh: T = base
+	var powerLow: T = 0
+	var remaining = n
+	while remaining > 0 {
+		if remaining & 1 == 1 {
+			let head = benchExactProduct(resultHigh, powerHigh)
+			let cross: T = resultHigh * powerLow + resultLow * powerHigh
+			let low: T = head.low + cross
+			let sum: T = head.high + low
+			resultLow = low - (sum - head.high)
+			resultHigh = sum
+		}
+		remaining >>= 1
+		if remaining > 0 {
+			let head = benchExactProduct(powerHigh, powerHigh)
+			let cross: T = 2 * (powerHigh * powerLow)
+			let low: T = head.low + cross
+			let sum: T = head.high + low
+			powerLow = low - (sum - head.high)
+			powerHigh = sum
+		}
+	}
+	return resultHigh
 }

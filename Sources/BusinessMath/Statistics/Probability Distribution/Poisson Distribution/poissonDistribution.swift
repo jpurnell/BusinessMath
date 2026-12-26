@@ -62,6 +62,9 @@ public func poisson<T: Real>(_ x: Int, µ: T) -> T {
 	// `µ^x e^-µ / x!`, formed as a product of two-word powers with its exponent carried apart. Until 2026-12-25 it was the
 	// exponential of the logarithm below, whose error is that of its largest part: 4.7e-11 of the answer in `Double` at a count
 	// of 19,575 and a mean of 20,000 (`DiscreteProbabilityFixtureTests`).
+	// In `Double`, at a count up to 1,024 and a mean up to 1,024: the same number from a tabulated constant, a whole power and a
+	// short exponential, within 0.5001 units in the last place by the bounds proved on ``DoubleDiscrete``.
+	if let mean = µ as? Double, let fast = DoubleDiscrete.poisson(count: x, mean: mean), let value = fast as? T { return value }
 	let arithmetic = DoubleWordArithmetic<T>()
 	let mean = DoubleWord<T>(high: µ, low: 0)
 	if x == 0 {

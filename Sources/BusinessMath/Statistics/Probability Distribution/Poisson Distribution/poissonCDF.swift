@@ -54,6 +54,11 @@ public func poissonCDF<T: Real>(_ x: T, µ: T) -> T {
 	// exponential of a logarithm: 1,642 units in the last place from exact in `Double` at `(747, 1000.25)`
 	// (`DiscreteProbabilityFixtureTests`), and a loop of `x` steps to turn the argument into a count, which did not end in any
 	// useful time for an argument in the billions.
+	// In `Double`, at a count up to 128 and a mean up to 100: the terms themselves, summed in two words (``DoubleDiscrete``).
+	if let mean = µ as? Double, let count = floored as? Double, count <= 128,
+	   let fast = DoubleDiscrete.poissonLowerTail(through: Int(count), mean: mean), let value = fast as? T {
+		return value
+	}
 	let shape: T = floored + 1
 	// Past the last count the type can tell from its successor there is no `k + 1` to take, and no answer.
 	guard shape > floored else { return T.nan }

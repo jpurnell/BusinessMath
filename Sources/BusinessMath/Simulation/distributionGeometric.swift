@@ -93,6 +93,8 @@ public func distributionGeometric<T: Real, G: RandomNumberGenerator>(_ p: T, usi
 @usableFromInline
 @_specialize(where T == Double)
 func geometricProbability<T: Real>(trials k: Int, p: T) -> T {
+	// In `Double`, where the power stays in range: the same product without its exponent carried apart (``DoubleDiscrete``).
+	if let chance = p as? Double, let fast = DoubleDiscrete.geometric(trials: k, p: chance), let value = fast as? T { return value }
 	let arithmetic = DoubleWordArithmetic<T>()
 	let failure = DoubleWord<T>.exactDifference(T(1), p)
 	let survival = arithmetic.power(arithmetic.scaled(failure), k - 1)

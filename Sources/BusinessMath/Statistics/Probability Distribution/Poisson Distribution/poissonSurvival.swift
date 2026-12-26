@@ -102,7 +102,7 @@ public func poissonSurvival<T: Real>(k: Int, lambda: T) throws -> T {
     // `P(X ≥ k) = P(k, λ)`, the regularized lower incomplete gamma. Until 2026-12-25 this was a sum of terms started from the
     // exponential of a logarithm: 4,732 units in the last place from exact in `Double` at `(1095, 1000.25)`
     // (`DiscreteProbabilityFixtureTests`).
-    let tail: T = regularizedLowerIncompleteGamma(a: T(k), x: lambda)
+    let tail: T = poissonUpperTailProbability(from: k, mean: lambda)
     guard !tail.isNaN else {
         throw BusinessMathError.calculationFailed(
             operation: "poissonSurvival",
@@ -110,4 +110,15 @@ public func poissonSurvival<T: Real>(k: Int, lambda: T) throws -> T {
             suggestions: ["A count or a rate in the trillions is past the expansion's budget"])
     }
     return tail
+}
+
+/// `P(X >= k)` for a Poisson of mean `µ` and a count `k >= 1`: `P(k, µ)`, the regularized lower incomplete gamma, and `nan` where
+/// that has no answer. In `Double` at a mean up to 100 it is the terms themselves, summed in two words (``DoubleDiscrete``).
+@usableFromInline
+@_specialize(where T == Double)
+func poissonUpperTailProbability<T: Real>(from k: Int, mean: T) -> T {
+	if let rate = mean as? Double, let fast = DoubleDiscrete.poissonUpperTail(from: k, mean: rate), let value = fast as? T {
+		return value
+	}
+	return regularizedLowerIncompleteGamma(a: T(k), x: mean)
 }
