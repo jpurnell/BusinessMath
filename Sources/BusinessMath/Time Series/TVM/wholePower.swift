@@ -26,9 +26,17 @@ import Numerics
 /// - Parameters:
 ///   - base: The number raised.
 ///   - exponent: The whole power, of either sign.
-@usableFromInline
+@inline(__always)
 func wholePower<T: Real>(_ base: T, _ exponent: Int) -> T {
 	guard T.radix != 2 else { return T.pow(base, T(exponent)) }
+	return wholePowerInTwoWords(base, exponent)
+}
+
+/// The two-word half of ``wholePower(_:_:)``, kept out of line: a generic function that names the two-word types fetches their
+/// metadata on entry, and that cost a binary type's call 50 nanoseconds for a branch it never takes (measured 2026-12-26:
+/// `payment` in `Double`, 56 to 108 ns with this body inline, release, quiet).
+@inline(never)
+func wholePowerInTwoWords<T: Real>(_ base: T, _ exponent: Int) -> T {
 	let lowest: T = T(1) / T(16)
 	let highest: T = T(16)
 	let magnitude: UInt = exponent.magnitude

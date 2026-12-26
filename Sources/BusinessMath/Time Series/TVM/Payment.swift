@@ -75,6 +75,7 @@ import Numerics
 /// - If `rate` is 0: PMT = (PV - FV) / periods
 /// - If `periods` is 0: returns 0
 /// - Annuity due payments are slightly lower (payment at period start)
+@_specialize(exported: true, where T == Double)
 public func payment<T: Real>(
 	presentValue: T,
 	rate: T,
@@ -198,6 +199,7 @@ public func principalPayment<T: Real>(
 /// - Interest portion decreases over time (as principal is paid down)
 /// - Returns 0 for period 0
 /// - Calculated based on remaining balance at start of period
+@_specialize(exported: true, where T == Double)
 public func interestPayment<T: Real>(
 	rate: T,
 	period: Int,

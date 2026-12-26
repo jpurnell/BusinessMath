@@ -35,6 +35,10 @@ Measured on macOS (arm64) against mpmath fixtures; the Linux host was down, so n
   the correctly rounded value at every one of them (measured; not proved for radix 10), and several times cheaper. **Decimal
   results of those functions can change in their last digit.** `Double` is unchanged bit for bit: its power is already within
   0.503 units and faster than any product, and binary powering in one word, the obvious cheaper form, measured up to 194 units off.
+  The twelve public functions that take the power (`futureValue`, `futureValueAnnuity`, `presentValue`, `presentValueAnnuity`,
+  `payment`, `interestPayment`, `npv`, `npvExcel`, `calculateNPVDerivative`, `profitabilityIndex`, `discountedPaybackPeriod`,
+  `mirr`) also carry a `Double` specialization now: they were unspecialized generics, so a `Double` call paid a witness-table
+  call for every operation.
 - **The discrete probabilities in `Double` are as fast as they were before they were made right** (`DoubleDiscrete`). The step
   terms that replaced the exponential of log factorials cost about 9,000 operations a call and ran unspecialized. At a whole
   count the hard factor is a constant, so a table of `k^k e^-k / k!` to 1,024, whole powers in two words and a short exponential

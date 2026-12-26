@@ -67,6 +67,7 @@ public enum AnnuityType: Sendable, Codable {
 /// - If `periods` is 0, returns the future value unchanged.
 /// - If `futureValue` is 0, returns 0.
 /// - Negative rates are allowed (representing deflation or negative interest).
+@_specialize(exported: true, where T == Double)
 public func presentValue<T: Real>(futureValue: T, rate: T, periods: Int) -> T {
 	guard futureValue != T.zero else { return T.zero }
 	guard periods > 0 else { return futureValue }
@@ -173,6 +174,7 @@ public func presentValue<T: Real>(futureValue: T, rate: T, periods: Int) -> T {
 /// - If `periods` is 0, returns 0.
 /// - If `payment` is 0, returns 0.
 /// - For a single period, ordinary annuity discounts once; due annuity doesn't discount.
+@_specialize(exported: true, where T == Double)
 public func presentValueAnnuity<T: Real>(
 	payment: T,
 	rate: T,

@@ -81,6 +81,7 @@ import Numerics
 /// - First cash flow (t=0) is not discounted
 /// - More reliable than IRR for comparing projects
 /// - Consistent with finance textbooks and IRR calculations
+@_specialize(exported: true, where T == Double)
 public func npv<T: Real>(discountRate r: T, cashFlows c: [T]) -> T {
 	var presentValue = T.zero
 	for (period, flow) in c.enumerated() {
@@ -117,6 +118,7 @@ public func calculateNPV<T: Real>(discountRate r: T, cashFlows c: [T]) throws ->
 /// ```
 /// dNPV/dr = -Σ(t × CF_t / (1+r)^(t+1))
 /// ```
+@_specialize(exported: true, where T == Double)
 public func calculateNPVDerivative<T: Real>(discountRate: T, cashFlows: [T]) -> T {
 	var derivative = T.zero
 
@@ -234,6 +236,7 @@ public func npv<T: Real>(rate: T, timeSeries: TimeSeries<T>) -> T {
 /// - Most finance theory uses standard NPV (where t=0 is undiscounted)
 /// - If you have an initial investment at t=0, **do not** include it in the cashFlows
 ///   array; add it separately after calling this function
+@_specialize(exported: true, where T == Double)
 public func npvExcel<T: Real>(rate: T, cashFlows: [T]) -> T {
 	var presentValue = T.zero
 
@@ -297,6 +300,7 @@ public func npvExcel<T: Real>(rate: T, cashFlows: [T]) -> T {
 /// - Capital rationing decisions
 /// - Ranking multiple projects
 /// - Efficiency comparison between investments
+@_specialize(exported: true, where T == Double)
 public func profitabilityIndex<T: Real>(rate: T, cashFlows: [T]) -> T {
 	var pvPositive = T.zero
 	var pvNegative = T.zero
@@ -464,6 +468,7 @@ public func paybackPeriod<T: Real>(cashFlows: [T]) -> Int? {
 /// - Capital budgeting with time value consideration
 /// - Risk-adjusted project evaluation
 /// - Comparing investments with different timing
+@_specialize(exported: true, where T == Double)
 public func discountedPaybackPeriod<T: Real>(rate: T, cashFlows: [T]) -> Int? {
 	var cumulativePV = T.zero
 

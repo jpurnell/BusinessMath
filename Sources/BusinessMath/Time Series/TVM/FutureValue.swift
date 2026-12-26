@@ -41,6 +41,7 @@ import Numerics
 /// - If `periods` is 0, returns the present value unchanged.
 /// - If `presentValue` is 0, returns 0.
 /// - Negative rates are allowed (representing deflation or negative interest).
+@_specialize(exported: true, where T == Double)
 public func futureValue<T: Real>(presentValue: T, rate: T, periods: Int) -> T {
 	guard presentValue != T.zero else { return T.zero }
 	guard periods > 0 else { return presentValue }
@@ -162,6 +163,7 @@ public func futureValue<T: Real>(presentValue: T, rate: T, periods: Int) -> T {
 /// - For a single period:
 ///   - Ordinary annuity: FV = payment (no growth)
 ///   - Due annuity: FV = payment × (1 + rate) (grows for one period)
+@_specialize(exported: true, where T == Double)
 public func futureValueAnnuity<T: Real>(
 	payment: T,
 	rate: T,

@@ -269,6 +269,7 @@ public func irr<T: Real>(
 /// - Comparing projects with different cash flow patterns
 /// - More realistic return estimates than IRR
 /// - Corporate finance and capital budgeting decisions
+@_specialize(exported: true, where T == Double)
 public func mirr<T: Real>(
 	cashFlows: [T],
 	financeRate: T,
