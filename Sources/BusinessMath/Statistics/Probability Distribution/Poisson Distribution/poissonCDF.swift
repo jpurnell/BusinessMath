@@ -19,8 +19,9 @@ import Numerics
 /// - Returns: The cumulative probability `P(X ≤ x)` where `X` is a Poisson random variable.
 ///
 /// - Note: The value is `Q(floor(x) + 1, µ)`, the regularized upper incomplete gamma (``regularizedUpperIncompleteGamma(a:x:)``), which is the
-///   sum of the probabilities from `0` to `floor(x)`. It is `nan` where that function has no answer (an expansion past its budget), and for an
-///   argument so large that the type cannot tell it from the next count.
+///   sum of the probabilities from `0` to `floor(x)`. It is `nan` where that function has no answer (an expansion past its budget). An
+///   argument so large that the type cannot tell it from the next count (2^53 in `Double`) returns `1` where the mean is at most half of it,
+///   which is exact there, and `nan` otherwise.
 ///
 /// - Note: A degenerate Poisson (`µ = 0`) is the point mass at zero, so the CDF is `1` for every `k ≥ 0`. That case is written out rather than
 ///   summed, because the general term evaluates `pow(0, 0)`, which is `NaN` here rather than the `1` the limit requires.
@@ -55,12 +56,20 @@ public func poissonCDF<T: Real>(_ x: T, µ: T) -> T {
 	// (`DiscreteProbabilityFixtureTests`), and a loop of `x` steps to turn the argument into a count, which did not end in any
 	// useful time for an argument in the billions.
 	// In `Double`, at a count up to 128 and a mean up to 100: the terms themselves, summed in two words (``DoubleDiscrete``).
-	if let mean = µ as? Double, let count = floored as? Double, count <= 128,
-	   let fast = DoubleDiscrete.poissonLowerTail(through: Int(count), mean: mean), let value = fast as? T {
+	// `Int(exactly:)` is `nil` for a number that is not a whole one an `Int` holds, so nothing here can stop the process; the
+	// floor of a finite `x >= 0` is whole, and the short evaluation itself refuses a count above 128.
+	if let mean = µ as? Double, let count = floored as? Double, let whole = Int(exactly: count),
+	   let fast = DoubleDiscrete.poissonLowerTail(through: whole, mean: mean), let value = fast as? T {
 		return value
 	}
 	let shape: T = floored + 1
-	// Past the last count the type can tell from its successor there is no `k + 1` to take, and no answer.
-	guard shape > floored else { return T.nan }
+	// Past the last count the type can tell from its successor there is no `k + 1` to take. Where the mean is at most half the
+	// count the answer is one all the same: for `k > µ`, `P(X > k) <= e^-µ (e µ / k)^k` (Chernoff), which at `µ <= k / 2` is at
+	// most `(sqrt(e) / 2)^k = 0.83^k`, and `k` here is at least 2^53 in `Double` and 10^34 in a decimal128. Nearer the mean
+	// than that nothing here can say how close to one it is, and there is no answer.
+	guard shape > floored else {
+		let twice: T = 2 * µ
+		return twice <= floored ? T(1) : T.nan
+	}
 	return regularizedUpperIncompleteGamma(a: shape, x: µ)
 }

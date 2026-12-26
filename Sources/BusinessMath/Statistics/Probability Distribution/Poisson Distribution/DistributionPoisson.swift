@@ -193,7 +193,9 @@ public struct DistributionPoisson<T: Real & Sendable>: DiscreteDistribution, Sen
 	///
 	/// - Parameter lambda: The rate. `init(lambda:)` has already established that it is
 	///   non-negative and no larger than 2^53.
-	/// - Returns: Zero for any rate below about 144, where the whole support is in range.
+	/// - Returns: The first count worth summing from, or 0 if nothing may be skipped: for any rate below about 144, where the
+	///   whole support is in range, and for a rate that is not a number, which `init(lambda:)` does not admit. Zero is the
+	///   answer that skips no mass, so it is the safe one wherever the bound above cannot be formed.
 	@usableFromInline
 	static func firstCountWithRepresentableMass(_ lambda: T) -> Int {
 		let deviations: T = 12 * lambda.squareRoot()
