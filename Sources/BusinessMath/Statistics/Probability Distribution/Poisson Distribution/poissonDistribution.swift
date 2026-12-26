@@ -47,6 +47,7 @@ import Numerics
 ///
 /// Use this function when you need to model the number of times an event happened in a time interval.
 
+@_specialize(exported: true, where T == Double)
 public func poisson<T: Real>(_ x: Int, µ: T) -> T {
 	// Below the support. Not an error: the mass there is zero.
 	guard x >= 0 else { return T(0) }

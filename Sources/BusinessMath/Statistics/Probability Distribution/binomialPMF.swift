@@ -34,6 +34,7 @@ import Numerics
 ///   // Probability of getting exactly 3 heads in 10 coin flips
 ///   ```
 ///
+@_specialize(exported: true, where T == Double)
 public func binomialPMF<T: Real>(n: Int, k: Int, p: T) -> T {
     guard k >= 0, k <= n else { return T(0) }
     // `nan >= 0` and `nan <= 1` are both false, so a contaminated success probability fell

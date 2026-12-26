@@ -33,6 +33,9 @@ enum BenchOp: String, CaseIterable, Sendable {
 	// The non-central t by region: `t >= 0` (terms of one sign), `t < 0 < delta` at ordinary arguments (the alternating series or
 	// the integral, by the series' cancellation), and the deep left tail (the integral)
 	case nonCentralTRight, nonCentralTLeft, nonCentralTDeep
+	// The discrete probabilities: a Poisson at a count of 7 (mean 0.5 to 25) and of 150 (mean 100 to 200), its distribution
+	// function, survival and quantile; the geometric, logarithmic and negative binomial
+	case poissonPMF, poissonPMFLarge, poissonCDF, poissonSurvival, poissonQuantile, geometricPMF, logarithmicCDF, negativeBinomialPMF
 	// Myerson (low -4.15, mode -2.94, high 3.66, probability 0.53, bound -4.42163): construction alone, then construction
 	// and one cdf in the middle (`1 + d` above one half, one word) and near the bound (`1 + d` 2e-5 to 0.015, two words)
 	case myersonInit, myersonCDF, myersonCDFBoundedEnd, myersonPDFBoundedEnd
@@ -52,6 +55,7 @@ enum BenchOp: String, CaseIterable, Sendable {
 			return "solvers and special functions"
 		case .inverseNormal, .nonCentralChi2, .nonCentralT, .hypergeometric, .binomial, .binomialLarge,
 			.nonCentralTRight, .nonCentralTLeft, .nonCentralTDeep,
+			.poissonPMF, .poissonPMFLarge, .poissonCDF, .poissonSurvival, .poissonQuantile, .geometricPMF, .logarithmicCDF, .negativeBinomialPMF,
 			.myersonInit, .myersonCDF, .myersonCDFBoundedEnd, .myersonPDFBoundedEnd:
 			return "distributions"
 		}
@@ -83,6 +87,14 @@ enum BenchOp: String, CaseIterable, Sendable {
 		case .nonCentralTRight: return "nonCentralTCDF, t 0 to 5"
 		case .nonCentralTLeft: return "nonCentralTCDF, t -3 to 0"
 		case .nonCentralTDeep: return "nonCentralTCDF, t -30 to -5"
+		case .poissonPMF: return "poisson(7), mean 0.5 to 25"
+		case .poissonPMFLarge: return "poisson(150), mean 100 to 200"
+		case .poissonCDF: return "poissonCDF(7), mean 0.5 to 25"
+		case .poissonSurvival: return "poissonSurvival(7), mean 0.5 to 25"
+		case .poissonQuantile: return "Poisson.quantile, mean 0.5 to 25"
+		case .geometricPMF: return "Geometric.pmf(12)"
+		case .logarithmicCDF: return "Logarithmic.cdf(12)"
+		case .negativeBinomialPMF: return "NegativeBinomial(5).pmf(8)"
 		case .hypergeometric: return "hypergeometric, N 1000, n 200"
 		case .binomial: return "binomialPMF, n 60, k 25"
 		case .binomialLarge: return "binomialPMF, n 1000, k 480 (unfixed code traps)"
@@ -138,6 +150,10 @@ enum BenchOp: String, CaseIterable, Sendable {
 		case .nonCentralTRight: return [("0", "5"), ("0", "3")]
 		case .nonCentralTLeft: return [("-3", "0"), ("0", "3")]
 		case .nonCentralTDeep: return [("-30", "-5"), ("3", "10")]
+		case .poissonPMF, .poissonCDF, .poissonSurvival: return [("0.5", "25")]
+		case .poissonPMFLarge: return [("100", "200")]
+		case .poissonQuantile: return [("0.5", "25"), ("0.01", "0.99")]
+		case .geometricPMF, .logarithmicCDF, .negativeBinomialPMF: return [("0.05", "0.95")]
 		case .hypergeometric: return [("0", "1")]
 		case .binomial, .binomialLarge: return [("0.3", "0.7")]
 		case .myersonInit, .myersonCDF: return [("-2", "5")]
@@ -284,6 +300,14 @@ func benchEvaluate<T: Real & Sendable>(_ op: BenchOp, _ row: BenchRow<T>) -> T {
 	case .nonCentralT, .nonCentralTRight, .nonCentralTLeft, .nonCentralTDeep:
 		// `a` is the statistic, `b` the non-centrality; twenty degrees of freedom.
 		return Result { try nonCentralTCDF(t: a, df: 20, delta: b) }.value(orElse: T.nan)
+	case .poissonPMF: return poisson(7, µ: a)
+	case .poissonPMFLarge: return poisson(150, µ: a)
+	case .poissonCDF: return poissonCDF(T(7), µ: a)
+	case .poissonSurvival: return Result { try poissonSurvival(k: 7, lambda: a) }.value(orElse: T.nan)
+	case .poissonQuantile: return T(DistributionPoisson<T>(lambda: a)?.quantile(b) ?? -1)
+	case .geometricPMF: return DistributionGeometric<T>(a)?.pmf(12) ?? T.nan
+	case .logarithmicCDF: return DistributionLogarithmic<T>(p: a)?.cdf(12) ?? T.nan
+	case .negativeBinomialPMF: return DistributionNegativeBinomial<T>(successes: 5, p: a)?.pmf(8) ?? T.nan
 	case .hypergeometric:
 		// A fixed population; the drawn number is added as zero times itself so the row varies in nothing the function reads.
 		let probability: T = hypergeometric(total: 1000, r: 300, n: 200, x: 60)

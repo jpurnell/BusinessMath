@@ -19,6 +19,7 @@ import Numerics
 /// units in the last place of `Double` at `(3, 0.4, 8)`, and a relative error of 2.7e-10 at `(150, 2^-9, 100000)`
 /// (`NegativeBinomialPMFTests`).
 @usableFromInline
+@_specialize(where T == Double)
 func negativeBinomialProbability<T: Real>(failures k: Int, successes s: Int, p: T) -> T? {
 	let one: T = 1
 	guard k >= 0, s > 0, p > T.zero, p < one else { return nil }

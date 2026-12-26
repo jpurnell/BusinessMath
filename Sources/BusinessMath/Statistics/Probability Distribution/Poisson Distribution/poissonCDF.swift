@@ -24,6 +24,7 @@ import Numerics
 ///
 /// - Note: A degenerate Poisson (`µ = 0`) is the point mass at zero, so the CDF is `1` for every `k ≥ 0`. That case is written out rather than
 ///   summed, because the general term evaluates `pow(0, 0)`, which is `NaN` here rather than the `1` the limit requires.
+@_specialize(exported: true, where T == Double)
 public func poissonCDF<T: Real>(_ x: T, µ: T) -> T {
 	// The rate guard below already answers `nan` for a rate it cannot read; this is the same
 	// input arriving through the argument, and it used to be answered `T(0)` — a definite

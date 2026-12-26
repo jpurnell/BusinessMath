@@ -79,6 +79,7 @@ import Numerics
 /// - Complexity: That of ``regularizedLowerIncompleteGamma(a:x:)`` at the shape `k`.
 ///
 /// - SeeAlso: ``poissonCDF(_:µ:)``, ``poisson(_:µ:)``
+@_specialize(exported: true, where T == Double)
 public func poissonSurvival<T: Real>(k: Int, lambda: T) throws -> T {
     guard k >= 0 else {
         throw BusinessMathError.invalidInput(

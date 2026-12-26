@@ -34,6 +34,7 @@ import Numerics
 /// the last place of `N ln N`, so about 28 digits in decimal for a population of a hundred thousand, and
 /// 9 to 13 in `Double` for populations of 1e5 to 1e6 (measured in `project/plans/DECIMAL_READINESS.md`).
 
+@_specialize(exported: true, where T == Double)
 public func hypergeometric<T: Real>(total: Int, r: Int, n: Int, x: Int) -> T {
     // Validate inputs
     guard total >= 0, r >= 0, n >= 0, x >= 0 else { return T.zero }

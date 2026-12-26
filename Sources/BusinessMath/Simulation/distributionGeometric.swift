@@ -91,6 +91,7 @@ public func distributionGeometric<T: Real, G: RandomNumberGenerator>(_ p: T, usi
 /// Until 2026-12-25 it was `exp((k - 1) log1p(-p)) p`, whose error is the logarithm's times `k`: 166 units in the last place of
 /// `Double` at `p` = 0.0625 and `k` = 5,000 (`DiscreteProbabilityFixtureTests`).
 @usableFromInline
+@_specialize(where T == Double)
 func geometricProbability<T: Real>(trials k: Int, p: T) -> T {
 	let arithmetic = DoubleWordArithmetic<T>()
 	let failure = DoubleWord<T>.exactDifference(T(1), p)
