@@ -1,0 +1,54 @@
+waited 0s for load1 <= 12 and no build or test process; Sat Dec 26 01:04:54 EST 2026
+== BASE run 1 load before: { 9.86 14.01 25.96 }
+hypergeometric, N 1000, n 200     66289       66851       122032       123642       1.8x      1.8x
+binomialPMF, n 60, k 25           23306       23601       60197        61191        2.6x      2.6x
+binomialPMF, n 1000, k 480 (unfixed code traps) 22153       22432       40252        40668        1.8x      1.8x
+poisson(7), mean 0.5 to 25        78392       79043       166740       167674       2.1x      2.1x
+poisson(150), mean 100 to 200     25956       26114       59366        59917        2.3x      2.3x
+poissonCDF(7), mean 0.5 to 25     4660        4758        214694       215668       46x       45x
+poissonSurvival(7), mean 0.5 to 25 4680        4698        215134       216227       46x       46x
+Poisson.quantile, mean 0.5 to 25  428286      431845      1466100      1472160      3.4x      3.4x
+Geometric.pmf(12)                 2816        2843        3528         3535         1.3x      1.2x
+Logarithmic.cdf(12)               142.9       144.1       46423        47474        325x      329x
+NegativeBinomial(5).pmf(8)        36709       37207       136635       138541       3.7x      3.7x
+   load after: { 8.99 13.54 25.52 }  busy: 
+== HEAD run 1 load before: { 8.99 13.54 25.52 }
+hypergeometric, N 1000, n 200     350.0       352.2       123141       124077       352x      352x
+binomialPMF, n 60, k 25           107.8       108.3       59515        59716        552x      551x
+binomialPMF, n 1000, k 480 (unfixed code traps) 191.0       193.3       40554        40682        212x      210x
+poisson(7), mean 0.5 to 25        52.5        53.7        163342       166706       3110x     3106x
+poisson(150), mean 100 to 200     96.0        96.3        58458        58866        609x      611x
+poissonCDF(7), mean 0.5 to 25     237.7       237.9       209090       211255       880x      888x
+poissonSurvival(7), mean 0.5 to 25 421.2       423.1       211178       212138       501x      501x
+Poisson.quantile, mean 0.5 to 25  3719        3878        1460141      1487211      393x      383x
+Geometric.pmf(12)                 103.2       106.5       3506         3545         34x       33x
+Logarithmic.cdf(12)               141.6       143.7       46307        46963        327x      327x
+NegativeBinomial(5).pmf(8)        215.8       216.8       136095       139100       631x      642x
+   load after: { 11.89 13.94 25.45 }  busy: 
+== BASE run 2 load before: { 11.89 13.94 25.45 }
+hypergeometric, N 1000, n 200     65108       65220       120030       120362       1.8x      1.8x
+binomialPMF, n 60, k 25           22714       22767       57997        58297        2.6x      2.6x
+binomialPMF, n 1000, k 480 (unfixed code traps) 21929       21952       39526        39638        1.8x      1.8x
+poisson(7), mean 0.5 to 25        79867       81763       163867       164391       2.1x      2.0x
+poisson(150), mean 100 to 200     25680       26236       59778        60626        2.3x      2.3x
+poissonCDF(7), mean 0.5 to 25     4750        4833        216028       219665       45x       45x
+poissonSurvival(7), mean 0.5 to 25 4661        4726        221609       228690       48x       48x
+Poisson.quantile, mean 0.5 to 25  430314      438593      1487743      1504538      3.5x      3.4x
+Geometric.pmf(12)                 2827        2886        3565         3590         1.3x      1.2x
+Logarithmic.cdf(12)               155.4       157.1       47674        47960        307x      305x
+NegativeBinomial(5).pmf(8)        37053       37226       140874       141812       3.8x      3.8x
+   load after: { 16.45 14.93 25.54 }  busy: 4595 swift-build 4626 swift-frontend 
+== HEAD run 2 load before: { 16.45 14.93 25.54 }
+hypergeometric, N 1000, n 200     349.9       355.3       125453       125712       359x      354x
+binomialPMF, n 60, k 25           106.4       106.9       60525        60941        569x      570x
+binomialPMF, n 1000, k 480 (unfixed code traps) 197.3       199.2       41075        41427        208x      208x
+poisson(7), mean 0.5 to 25        53.4        54.7        171771       175488       3215x     3209x
+poisson(150), mean 100 to 200     100.7       102.2       61566        63525        611x      622x
+poissonCDF(7), mean 0.5 to 25     248.1       255.2       228517       237684       921x      931x
+poissonSurvival(7), mean 0.5 to 25 440.2       446.6       224441       225402       510x      505x
+Poisson.quantile, mean 0.5 to 25  3879        3921        1504046      1520284      388x      388x
+Geometric.pmf(12)                 108.1       110.8       3626         3664         34x       33x
+Logarithmic.cdf(12)               147.8       151.0       48675        49093        329x      325x
+NegativeBinomial(5).pmf(8)        211.2       218.4       140524       142463       665x      652x
+   load after: { 14.89 14.66 25.26 }  busy: 4595 swift-build 4626 swift-frontend 
+finished Sat Dec 26 01:06:03 EST 2026

@@ -1,0 +1,120 @@
+waited 682s for load1 <= 12 and no build or test process; Sat Dec 26 01:25:28 EST 2026
+== BASE run 1 load before: { 11.90 18.56 23.48 }
+payment, 360 periods              58.2        58.8        3464         3528         59x       60x
+presentValue, 10 periods          32.8        33.1        3601         3619         110x      109x
+npv, 20 cash flows                3503        3544        61418        61769        18x       17x
+incompleteBeta, a, b in 1 to 20   47771       48250       26173        26607        0.5x      0.6x
+incompleteGamma, a in 1 to 50     2534        2541        14890        15051        5.9x      5.9x
+nonCentralChiSquaredCDF, df 10    4694        4836        450344       456917       96x       94x
+hypergeometric, N 1000, n 200     253.5       266.8       9312         9370         37x       35x
+binomialPMF, n 60, k 25           125.2       128.5       10708        10937        86x       85x
+binomialPMF, n 1000, k 480 (unfixed code traps) 237.6       239.0       17687        17793        74x       74x
+nonCentralTCDF, t -3 to 0         8278        8472        1034815      1044967      125x      123x
+powReal12                         9.38        9.62        3820         3850         407x      400x
+powReal120                        9.60        9.72        3917         3980         408x      410x
+powReal360                        9.76        9.89        3998         4071         410x      412x
+powWhole12                        9.50        9.89        3812         3864         401x      391x
+powWhole120                       9.75        9.96        3914         4059         401x      407x
+powWhole360                       9.57        9.60        4015         4038         420x      421x
+incompleteGamma, a = 7, x 0.5 to 25 1385        1390        9004         9128         6.5x      6.6x
+incompleteGamma, a = 7.5, x 0.5 to 25 1728        1755        13696        13846        7.9x      7.9x
+poisson(7), mean 0.5 to 25        72.2        76.7        2585         2632         36x       34x
+poisson(150), mean 100 to 200     75.5        76.2        1685         1715         22x       23x
+poissonCDF(7), mean 0.5 to 25     545.0       551.0       16382        16487        30x       30x
+poissonSurvival(7), mean 0.5 to 25 391.3       397.1       4426         4481         11x       11x
+Poisson.quantile, mean 0.5 to 25  6283        6378        46831        47392        7.5x      7.4x
+Geometric.pmf(12)                 10.1        10.5        2716         2756         268x      263x
+Logarithmic.cdf(12)               97.3        98.1        45788        46947        471x      479x
+NegativeBinomial(5).pmf(8)        110.8       112.5       8677         8871         78x       79x
+   load after: { 15.93 18.78 23.34 }  busy: 
+== HEAD run 1 load before: { 15.93 18.78 23.34 }
+payment, 360 periods              12.7        12.9        3148         3246         249x      252x
+presentValue, 10 periods          10.4        10.4        1447         1450         140x      139x
+npv, 20 cash flows                158.7       167.2       30984        31237        195x      187x
+incompleteBeta, a, b in 1 to 20   6567        6665        349639       352915       53x       53x
+incompleteGamma, a in 1 to 50     5041        5074        260062       261730       52x       52x
+nonCentralChiSquaredCDF, df 10    8280        8498        694630       698517       84x       82x
+hypergeometric, N 1000, n 200     347.0       360.8       122920       123705       354x      343x
+binomialPMF, n 60, k 25           105.1       105.4       59504        59797        566x      567x
+binomialPMF, n 1000, k 480 (unfixed code traps) 189.9       191.2       40484        40696        213x      213x
+nonCentralTCDF, t -3 to 0         18780       18916       2690503      2750789      143x      145x
+powReal12                         8.46        8.47        3748         3796         443x      448x
+powReal120                        8.43        8.48        3925         3944         466x      465x
+powReal360                        8.38        8.51        4000         4023         477x      473x
+powWhole12                        9.37        9.40        3760         3783         401x      402x
+powWhole120                       9.25        9.38        3943         3975         426x      424x
+powWhole360                       9.31        9.23        3983         3996         428x      433x
+powTwoWord12                      10.4        10.5        562.6        567.0        54x       54x
+powTwoWord120                     46.6        46.7        1245         1256         27x       27x
+powTwoWord360                     59.4        59.8        1524         1530         26x       26x
+incompleteGamma, a = 7, x 0.5 to 25 658.6       665.7       218944       221733       332x      333x
+incompleteGamma, a = 7.5, x 0.5 to 25 804.8       811.8       260060       264070       323x      325x
+poisson(7), mean 0.5 to 25        49.2        49.5        169028       170701       3439x     3451x
+poisson(150), mean 100 to 200     97.7        98.1        60076        60951        615x      621x
+poissonCDF(7), mean 0.5 to 25     243.5       247.3       216236       219866       888x      889x
+poissonSurvival(7), mean 0.5 to 25 433.1       439.6       218902       221585       505x      504x
+Poisson.quantile, mean 0.5 to 25  3813        3866        1491365      1498373      391x      388x
+Geometric.pmf(12)                 101.4       109.0       3521         3568         35x       33x
+Logarithmic.cdf(12)               143.4       145.5       47105        47740        329x      328x
+NegativeBinomial(5).pmf(8)        223.3       234.2       140190       142544       628x      609x
+   load after: { 15.84 18.37 22.93 }  busy: 
+== BASE run 2 load before: { 15.84 18.37 22.93 }
+payment, 360 periods              59.7        59.7        3516         3588         59x       60x
+presentValue, 10 periods          33.3        33.4        3613         3688         108x      110x
+npv, 20 cash flows                3420        3446        61495        62402        18x       18x
+incompleteBeta, a, b in 1 to 20   47337       48220       25289        25703        0.5x      0.5x
+incompleteGamma, a in 1 to 50     2554        2611        15232        15457        6.0x      5.9x
+nonCentralChiSquaredCDF, df 10    6548        6985        700617       802039       107x      115x
+hypergeometric, N 1000, n 200     265.7       270.4       9309         9602         35x       36x
+binomialPMF, n 60, k 25           120.6       124.4       10797        10949        89x       88x
+binomialPMF, n 1000, k 480 (unfixed code traps) 233.8       239.5       17524        17795        75x       74x
+nonCentralTCDF, t -3 to 0         8215        8346        1031784      1038262      126x      124x
+powReal12                         9.64        9.65        3785         3828         393x      397x
+powReal120                        9.22        9.34        3915         4062         425x      435x
+powReal360                        9.60        9.85        4049         4070         422x      413x
+powWhole12                        9.62        9.84        3772         3813         392x      388x
+powWhole120                       9.61        9.61        3974         3992         414x      415x
+powWhole360                       9.76        9.87        3975         4030         407x      408x
+incompleteGamma, a = 7, x 0.5 to 25 1374        1397        8965         9235         6.5x      6.6x
+incompleteGamma, a = 7.5, x 0.5 to 25 1743        1750        13748        13812        7.9x      7.9x
+poisson(7), mean 0.5 to 25        74.1        77.7        2604         2659         35x       34x
+poisson(150), mean 100 to 200     74.7        76.1        1708         1729         23x       23x
+poissonCDF(7), mean 0.5 to 25     539.7       543.9       16109        16361        30x       30x
+poissonSurvival(7), mean 0.5 to 25 398.2       402.1       4368         4428         11x       11x
+Poisson.quantile, mean 0.5 to 25  6300        6350        46637        47108        7.4x      7.4x
+Geometric.pmf(12)                 10.4        10.5        2756         2798         265x      267x
+Logarithmic.cdf(12)               98.1        99.3        46440        46909        473x      472x
+NegativeBinomial(5).pmf(8)        112.5       113.8       8841         8882         79x       78x
+   load after: { 15.68 18.14 22.64 }  busy: 
+== HEAD run 2 load before: { 15.68 18.14 22.64 }
+payment, 360 periods              12.4        12.8        3157         3351         254x      262x
+presentValue, 10 periods          10.4        10.6        1469         1472         141x      139x
+npv, 20 cash flows                163.1       164.9       31134        31353        191x      190x
+incompleteBeta, a, b in 1 to 20   6561        6696        349850       355756       53x       53x
+incompleteGamma, a in 1 to 50     4980        5061        262969       266620       53x       53x
+nonCentralChiSquaredCDF, df 10    8467        8633        705028       712898       83x       83x
+hypergeometric, N 1000, n 200     364.9       369.5       128207       130760       351x      354x
+binomialPMF, n 60, k 25           107.0       107.5       60306        60954        563x      567x
+binomialPMF, n 1000, k 480 (unfixed code traps) 191.5       194.5       41232        41450        215x      213x
+nonCentralTCDF, t -3 to 0         18804       19079       2724668      2728253      145x      143x
+powReal12                         8.57        8.64        3848         3857         449x      447x
+powReal120                        8.65        8.71        3961         4018         458x      461x
+powReal360                        9.16        10.1        4052         4106         443x      405x
+powWhole12                        9.29        9.38        3803         3834         409x      409x
+powWhole120                       9.33        9.45        4014         4054         430x      429x
+powWhole360                       9.39        9.59        4008         4057         427x      423x
+powTwoWord12                      10.6        10.6        578.2        580.0        55x       55x
+powTwoWord120                     46.8        47.7        1263         1274         27x       27x
+powTwoWord360                     59.6        60.0        1527         1537         26x       26x
+incompleteGamma, a = 7, x 0.5 to 25 670.3       675.9       224628       231996       335x      343x
+incompleteGamma, a = 7.5, x 0.5 to 25 808.1       822.2       268345       270205       332x      329x
+poisson(7), mean 0.5 to 25        49.3        49.8        168416       170377       3417x     3419x
+poisson(150), mean 100 to 200     97.6        98.8        61138        61312        627x      621x
+poissonCDF(7), mean 0.5 to 25     242.3       245.0       214383       217018       885x      886x
+poissonSurvival(7), mean 0.5 to 25 429.1       431.8       216238       217505       504x      504x
+Poisson.quantile, mean 0.5 to 25  3766        3783        1473069      1479478      391x      391x
+Geometric.pmf(12)                 101.8       107.2       3551         3560         35x       33x
+Logarithmic.cdf(12)               142.0       143.5       46927        47318        330x      330x
+NegativeBinomial(5).pmf(8)        212.8       217.8       137976       139822       648x      642x
+   load after: { 12.52 16.97 21.98 }  busy: 
+finished Sat Dec 26 01:28:24 EST 2026
