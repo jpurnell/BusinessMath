@@ -1,0 +1,104 @@
+Profiles of the Double side of three benchmark rows, head 6cd931b3, release, macOS arm64, sample at 1 ms for 8 s.
+Taken at a load average above 200 (other sessions), so shares only; no time is quoted.
+
+=== nonCentralChiSquaredCDF
+root 385 specialized nonCentralChiSquaredCDF<A>(x:df:lambda:)
+-- inclusive
+ 96.1% poissonMixtureOfChiSquared<A>(halfX:shape:halfLambda:)
+ 46.0% DoubleWordArithmetic.divide(_:_:)
+ 27.3% incompleteGammaOverStepTerm<A>(a:x:arithmetic:iterationLimit:oneWordTail:)
+ 19.2% DoubleWordArithmetic.multiply(_:_:)
+ 16.4% DoubleWordArithmetic.normalized(_:)
+ 13.8% DoubleWordArithmetic.add(_:_:)
+  9.6% DoubleWordArithmetic.shifted(_:by:)
+  3.9% walkGammaStepTerm<A>(shape:argument:arithmetic:)
+  3.6% DoubleDiscrete.gammaStepTerm(shape:argument:)
+  3.4% DoubleDiscrete.poissonTerm(count:mean:)
+  2.1% Double.init(sign:exponent:significand:)
+  1.8% DoubleDiscrete.power(_:_:)
+  1.0% wholeNumberFloor<A>(_:bits:)
+  0.8% DoubleDiscrete.exponential(_:)
+  0.3% Double.significand.getter
+-- self
+ 27.0% DoubleWordArithmetic.divide(_:_:)
+ 19.2% DoubleWordArithmetic.multiply(_:_:)
+ 16.1% DoubleWordArithmetic.normalized(_:)
+  9.9% poissonMixtureOfChiSquared<A>(halfX:shape:halfLambda:)
+  8.8% incompleteGammaOverStepTerm<A>(a:x:arithmetic:iterationLimit:oneWordTail:)
+  7.5% DoubleWordArithmetic.shifted(_:by:)
+  4.7% DoubleWordArithmetic.add(_:_:)
+  2.1% Double.init(sign:exponent:significand:)
+  1.6% DoubleDiscrete.power(_:_:)
+  1.0% wholeNumberFloor<A>(_:bits:)
+  0.8% DoubleDiscrete.exponential(_:)
+  0.5% DoubleDiscrete.poissonTerm(count:mean:)
+
+=== nonCentralTCDF
+root 893 specialized nonCentralTCDF<A>(t:df:delta:)
+-- inclusive
+ 99.9% nonCentralTLeftTail<A>(absoluteT:nu:delta:x:y:)
+ 99.9% nonCentralTLeftTailIntegral<A>(absoluteT:nu:delta:)
+ 82.6% LeftTailOrdinaryIntegrand.quadrature(width:prepared:)
+ 49.6% LeftTailOrdinaryIntegrand.value(at:index:lift:)
+ 21.2% DoubleWordArithmetic.divide(_:_:)
+ 21.1% erfc
+ 19.3% exp
+ 13.2% DoubleWordArithmetic.multiply(_:_:)
+ 12.0% leftTailGammaShape<A>(_:arithmetic:)
+ 12.0% GammaStepTermShape.init(_:arithmetic:)
+ 10.2% stirlingRemainderWord<A>(_:arithmetic:)
+  8.4% LeftTailOrdinaryIntegrand.below(_:gamma:stride:)
+  7.3% DoubleWordArithmetic.exponential(_:)
+  5.4% incompleteGammaStepTermScaled<A>(prepared:argument:arithmetic:)
+  3.5% DoubleWordArithmetic.squareRoot(_:)
+  2.4% LeftTailOrdinaryIntegrand.firstStep(width:)
+  2.0% _ArrayBuffer._consumeAndCreateNew(bufferIsUnique:minimumCapacity:growForAppend:)
+  1.2% wholeNumberFloor<A>(_:bits:)
+-- self
+ 19.3% exp
+ 13.2% DoubleWordArithmetic.multiply(_:_:)
+ 12.4% DoubleWordArithmetic.divide(_:_:)
+ 11.0% erfc
+ 10.5% LeftTailOrdinaryIntegrand.quadrature(width:prepared:)
+  7.3% DoubleWordArithmetic.exponential(_:)
+  6.0% LeftTailOrdinaryIntegrand.below(_:gamma:stride:)
+  4.5% LeftTailOrdinaryIntegrand.value(at:index:lift:)
+  4.1% stirlingRemainderWord<A>(_:arithmetic:)
+  3.5% DoubleWordArithmetic.squareRoot(_:)
+  1.3% LeftTailOrdinaryIntegrand.firstStep(width:)
+  1.2% wholeNumberFloor<A>(_:bits:)
+
+=== regularizedLowerIncompleteGamma
+root 1566 specialized regularizedLowerIncompleteGamma<A>(a:x:)
+-- inclusive
+ 99.8% incompleteGammaParts<A>(a:x:iterationLimit:preparedShape:)
+ 78.9% incompleteGammaOverStepTerm<A>(a:x:arithmetic:iterationLimit:oneWordTail:)
+ 37.9% DoubleWordArithmetic.divide(_:_:)
+ 16.0% DoubleWordArithmetic.multiply(_:_:)
+ 11.2% walkGammaStepTerm<A>(shape:argument:arithmetic:)
+ 10.7% DoubleDiscrete.gammaStepTerm(shape:argument:)
+  4.9% DoubleDiscrete.poissonTerm(count:mean:)
+  4.5% DoubleDiscrete.power(_:_:)
+  1.4% DoubleWordArithmetic.shifted(_:by:)
+  1.3% DoubleDiscrete.exponential(_:)
+  1.0% regularizedLowerIncompleteGamma<A>(a:x:)
+  0.8% DoubleWordArithmetic.normalized(_:)
+  0.6% DoubleWordArithmetic.complement(_:)
+  0.4% Double.init(sign:exponent:significand:)
+  0.2% DoubleWordArithmetic.squareRoot(_:)
+  0.1% incompleteFunctionIterationBudget<A>(shape:)
+  0.1% Double.significand.getter
+  0.1% Double.exponent.getter
+-- self
+ 46.3% incompleteGammaOverStepTerm<A>(a:x:arithmetic:iterationLimit:oneWordTail:)
+ 24.1% DoubleWordArithmetic.divide(_:_:)
+ 16.0% DoubleWordArithmetic.multiply(_:_:)
+  4.3% DoubleDiscrete.power(_:_:)
+  2.2% incompleteGammaParts<A>(a:x:iterationLimit:preparedShape:)
+  2.1% DoubleDiscrete.gammaStepTerm(shape:argument:)
+  1.0% DoubleDiscrete.poissonTerm(count:mean:)
+  1.0% DoubleWordArithmetic.shifted(_:by:)
+  0.9% DoubleDiscrete.exponential(_:)
+  0.8% DoubleWordArithmetic.normalized(_:)
+  0.4% Double.init(sign:exponent:significand:)
+  0.3% walkGammaStepTerm<A>(shape:argument:arithmetic:)
