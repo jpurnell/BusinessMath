@@ -18,6 +18,7 @@ import Numerics
 ///   - y: The scaled argument.
 ///   - x: The argument of the density.
 @usableFromInline
+@_specialize(where T == Double)
 func logGammaDensityLargeShape<T: Real>(shape a: T, scaled y: T, argument x: T) -> T? {
 	let threshold: T = saddlePointShapeThreshold()
 	guard a > threshold, y > T.zero, y.isFinite, x > T.zero, x.isFinite else { return nil }
@@ -42,6 +43,7 @@ func logGammaDensityLargeShape<T: Real>(shape a: T, scaled y: T, argument x: T) 
 ///   - belowThreshold: `true` for a density (the shifted Stirling remainder costs a few hundred operations, too many for the
 ///     incomplete beta's prefactor, which calls this every time) in a wide type: the form is then used from `a - 1` and `b - 1` of 3.
 @usableFromInline
+@_specialize(where T == Double)
 func logBetaDensityLargeShape<T: Real>(a: T, b: T, x: T, complement: T, belowThreshold: Bool = false) -> T? {
 	let threshold: T = saddlePointShapeThreshold()
 	let one: T = 1
@@ -71,6 +73,7 @@ func logBetaDensityLargeShape<T: Real>(a: T, b: T, x: T, complement: T, belowThr
 ///
 /// `S(z) = stirlerr(z)` at `z`; `stirlingRemainder` is exact to `ε` for arguments above the threshold, as both `h` and `h + 1/2` are.
 @usableFromInline
+@_specialize(where T == Double)
 func logGammaHalfStep<T: Real>(_ h: T) -> T? {
 	let threshold: T = saddlePointShapeThreshold()
 	guard h > threshold else { return nil }
@@ -88,6 +91,7 @@ func logGammaHalfStep<T: Real>(_ h: T) -> T? {
 
 /// `stirlerr(a)` for any `a >= 3`: ``stirlingRemainder(_:)`` above ``saddlePointShapeThreshold()``, and the shifted form below it.
 @usableFromInline
+@_specialize(where T == Double)
 func stirlingRemainderAnywhere<T: Real>(_ a: T) -> T {
 	let threshold: T = saddlePointShapeThreshold()
 	guard a > threshold else { return stirlingRemainderShifted(a) }
@@ -106,6 +110,7 @@ func stirlingRemainderAnywhere<T: Real>(_ a: T) -> T {
 /// where `g` is a sum of positive terms (`atanh(u)/u - 1`): no cancellation, though `g` is 1/(12 z²) and a direct `(z + 1/2) ln(1 +
 /// 1/z) - 1` would lose all its digits to one. At most 37 shifts for `a` of 3.
 @usableFromInline
+@_specialize(where T == Double)
 func stirlingRemainderShifted<T: Real>(_ a: T) -> T {
 	let target: T = 40
 	var z: T = a
@@ -209,6 +214,7 @@ func binomialDeviance<T: Real>(a: T, mean: DoubleWord<T>) -> T {
 /// `sqrt(n)` times it where it is far from the mode. Above the saddle-point threshold in any type, and from `a - 1` of 3 in a wide
 /// one when `belowThreshold`; `nil` below that.
 @usableFromInline
+@_specialize(where T == Double)
 func logBetaDensityExact<T: Real>(a: T, b: T, x: T, complement: T?, belowThreshold: Bool) -> T? {
 	let threshold: T = saddlePointShapeThreshold()
 	let floor: T = belowThreshold && threshold > T(100) ? T(3) : threshold
@@ -220,6 +226,7 @@ func logBetaDensityExact<T: Real>(a: T, b: T, x: T, complement: T?, belowThresho
 /// of `d₁ x/(d₁ x + d₂)` held as two words and the Jacobian `d₁ d₂/(d₁ x + d₂)²`; `nil` where the form does not apply (the shapes
 /// as ``logBetaDensityExact(a:b:x:complement:belowThreshold:)``, or a product that overflows).
 @usableFromInline
+@_specialize(where T == Double)
 func logFisherDensityExact<T: Real>(df1: T, df2: T, x: T, belowThreshold: Bool) -> T? {
 	let threshold: T = saddlePointShapeThreshold()
 	let floor: T = belowThreshold && threshold > T(100) ? T(3) : threshold

@@ -12,6 +12,7 @@ import Numerics
 ///   - df2: Denominator degrees of freedom (> 0).
 /// - Returns: Probability P(F ≤ f) in [0, 1].
 /// - Throws: `BusinessMathError.invalidInput` if f < 0 or df1/df2 ≤ 0.
+@_specialize(where T == Double)
 public func fCDF<T: Real>(f: T, df1: Int, df2: Int) throws -> T {
 	guard f >= T.zero else {
 		throw BusinessMathError.invalidInput(

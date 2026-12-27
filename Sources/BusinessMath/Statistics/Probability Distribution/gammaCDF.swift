@@ -31,6 +31,7 @@ import Numerics
 /// ## See Also
 /// - ``gammaQuantile(p:shape:scale:)``
 /// - ``erlangCDF(_:k:beta:)``
+@_specialize(where T == Double)
 public func gammaCDF<T: Real>(_ x: T, shape: T, scale: T) -> T {
 	guard shape > T.zero, scale > T.zero else { return T.nan }
 	// This was one guard answering two questions — `guard x >= T.zero, !x.isNaN else { return
@@ -59,6 +60,7 @@ public func gammaCDF<T: Real>(_ x: T, shape: T, scale: T) -> T {
 /// - Returns: The corresponding value.
 /// - Throws: `BusinessMathError.invalidInput` for a probability outside (0, 1) or a
 ///   non-positive shape.
+@_specialize(where T == Double)
 public func gammaQuantile<T: Real>(p: T, shape: T, scale: T) throws -> T {
 	try scaledInverseGammaQuantile(p: p, shape: shape, scale: scale)
 }
@@ -76,6 +78,7 @@ public func gammaQuantile<T: Real>(p: T, shape: T, scale: T) throws -> T {
 /// - Returns: P(X ≤ x) in `[0, 1]`, or `T.nan` for a non-positive `k` or `beta` or a `nan`
 ///   `x`. Below the support the answer is 0 and at `+infinity` it is 1, inherited from
 ///   ``gammaCDF(_:shape:scale:)`` rather than restated here.
+@_specialize(where T == Double)
 public func erlangCDF<T: Real>(_ x: T, k: Int, beta: T) -> T {
 	guard k > 0 else { return T.nan }
 	return gammaCDF(x, shape: T(k), scale: beta)
@@ -89,6 +92,7 @@ public func erlangCDF<T: Real>(_ x: T, k: Int, beta: T) -> T {
 ///   - beta: The scale. Must be positive.
 /// - Returns: The corresponding value.
 /// - Throws: `BusinessMathError.invalidInput` for invalid input.
+@_specialize(where T == Double)
 public func erlangQuantile<T: Real>(p: T, k: Int, beta: T) throws -> T {
 	guard k > 0 else {
 		throw BusinessMathError.invalidInput(

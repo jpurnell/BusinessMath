@@ -173,6 +173,7 @@ func incompleteGammaParts<T: Real>(
 ///   - inverseScale: The factor that takes `x` to `scaled`.
 /// - Returns: P(a, scaled), or `nan` where ``regularizedLowerIncompleteGamma(a:x:)`` would answer `nan`.
 @usableFromInline
+@_specialize(where T == Double)
 func regularizedLowerIncompleteGamma<T: Real>(a: T, x: T, scaled: T, inverseScale: T) -> T {
 	guard a > T.zero, a.isFinite, x > T.zero, x.isFinite, inverseScale > T.zero, inverseScale.isFinite else {
 		return regularizedLowerIncompleteGamma(a: a, x: scaled)
@@ -355,6 +356,7 @@ func saddlePointShapeThreshold<T: Real>() -> T {
 /// `stirlerr(a) = lnΓ(a + 1) - ((a + 1/2) ln a - a + (1/2) ln 2π)` for `a` above ``saddlePointShapeThreshold()``:
 /// `1/(12a) - 1/(360a³) + 1/(1260a⁵) - 1/(1680a⁷) + 1/(1188a⁹)`.
 @usableFromInline
+@_specialize(where T == Double)
 func stirlingRemainder<T: Real>(_ a: T) -> T {
 	let one: T = 1
 	let squared: T = a * a
@@ -383,6 +385,7 @@ func stirlingRemainder<T: Real>(_ a: T) -> T {
 /// first omitted term is `691/(360360 a^11)`, so `a` above `1.2 (1/ε)^(1/11)` (32 in `Double`, about 1,200 in `RealDecimal128`).
 /// Below that the original expression is returned unchanged, bit for bit.
 @usableFromInline
+@_specialize(where T == Double)
 func logGammaPrefix<T: Real>(a: T, x: T) -> T {
 	logGammaPrefix(a: a, x: x, logGammaOfShape: nil)
 }
@@ -391,6 +394,7 @@ func logGammaPrefix<T: Real>(a: T, x: T) -> T {
 /// whole iteration). Below the saddle-point threshold the supplied number replaces the call in the same expression, so the
 /// result is bit-identical; above it the number is not used.
 @usableFromInline
+@_specialize(where T == Double)
 func logGammaPrefix<T: Real>(a: T, x: T, logGammaOfShape: T?) -> T {
 	let threshold: T = saddlePointShapeThreshold()
 	guard a > threshold, x > T.zero, x.isFinite else {
@@ -411,6 +415,7 @@ func logGammaPrefix<T: Real>(a: T, x: T, logGammaOfShape: T?) -> T {
 
 /// `a ln(a/x) + x - a`, the deviance that `logGammaPrefix(a:x:)` needs, without the cancellation of its three terms near `x = a`.
 @usableFromInline
+@_specialize(where T == Double)
 func binomialDeviance<T: Real>(a: T, x: T) -> T {
 	let sum: T = a + x
 	let difference: T = a - x

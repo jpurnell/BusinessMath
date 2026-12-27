@@ -10,6 +10,7 @@ import Numerics
 ///   - df: Degrees of freedom (> 0).
 /// - Returns: The t value at the given quantile.
 /// - Throws: `BusinessMathError.invalidInput` if p ∉ (0,1) or df ≤ 0.
+@_specialize(where T == Double)
 public func tQuantile<T: Real>(p: T, df: Int) throws -> T {
 	guard p > T.zero && p < T(1) else {
 		throw BusinessMathError.invalidInput(
@@ -42,6 +43,7 @@ public func tQuantile<T: Real>(p: T, df: Int) throws -> T {
 ///   and the quantile is `exp((log ν - log odds)/2)`, the correctly rounded `t`, where `x` itself would be zero and `t`
 ///   infinite.
 @usableFromInline
+@_specialize(where T == Double)
 internal func studentTQuantile<T: Real>(nu: T, p: T) throws -> T {
 	let half: T = T(1) / T(2)
 	let lower: Bool = p < half

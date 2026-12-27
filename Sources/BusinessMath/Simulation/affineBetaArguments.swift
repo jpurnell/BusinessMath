@@ -35,6 +35,7 @@ func affinePositionWords<T: Real>(x: T, min: T, max: T) -> (upper: DoubleWord<T>
 /// `I_u(a, b)` at `u = (x - min)/(max - min)` for a beta of a shape above ``twoWordShapeFloor()``; `nil` below it or where the position
 /// cannot be held as words, and the caller's own arithmetic stands.
 @usableFromInline
+@_specialize(where T == Double)
 func affineBetaDistribution<T: Real>(alpha: T, beta: T, x: T, min: T, max: T) -> T? {
 	guard Swift.max(alpha, beta) > twoWordShapeFloor() else { return nil }
 	guard let words = affinePositionWords(x: x, min: min, max: max) else { return nil }
@@ -45,6 +46,7 @@ func affineBetaDistribution<T: Real>(alpha: T, beta: T, x: T, min: T, max: T) ->
 /// `nil` where ``logBetaDensityExact(a:b:x:complement:belowThreshold:)`` has no form (a shape under the saddle-point threshold in a
 /// narrow type) or the position cannot be held as words.
 @usableFromInline
+@_specialize(where T == Double)
 func affineBetaDensity<T: Real>(alpha: T, beta: T, x: T, min: T, max: T) -> T? {
 	let threshold: T = saddlePointShapeThreshold()
 	let floor: T = threshold > T(100) ? T(3) : threshold

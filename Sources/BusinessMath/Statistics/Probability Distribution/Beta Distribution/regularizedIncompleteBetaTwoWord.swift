@@ -267,6 +267,7 @@ func fisherArgumentWords<T: Real>(scaledArgument f: T, firstDegrees d1: T, secon
 /// complement are two words (``fisherArgumentWords(scaledArgument:firstDegrees:secondDegrees:minimumShape:)`` with one and `β`
 /// degrees of freedom is this map).
 @usableFromInline
+@_specialize(where T == Double)
 func pearson6DistributionByWords<T: Real>(x: T, beta: T, alpha1: T, alpha2: T) -> T? {
 	guard let words = fisherArgumentWords(scaledArgument: x, firstDegrees: T(1), secondDegrees: beta, minimumShape: T.zero) else {
 		return nil

@@ -13,6 +13,7 @@ import Numerics
 ///   - df: Degrees of freedom (> 0).
 /// - Returns: The density f(t | v).
 /// - Throws: ``BusinessMathError/invalidInput(message:value:expectedRange:)`` if `df` <= 0.
+@_specialize(where T == Double)
 public func studentTPDF<T: Real>(t: T, df: Int) throws -> T {
 	guard df > 0 else {
 		throw BusinessMathError.invalidInput(

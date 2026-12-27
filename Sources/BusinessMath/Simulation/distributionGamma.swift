@@ -368,6 +368,7 @@ extension DistributionGamma: ContinuousDistribution {
 	/// The quantile with the range of `T` made explicit: ``QuantileResult/overflow(sign:)`` where the true value is beyond
 	/// the range, ``QuantileResult/underflow`` where it is positive and rounds to zero, a value otherwise.
 	/// See ``ContinuousDistribution/quantileResult(_:)``.
+	@_specialize(where T == Double)
 	public func quantileResult(_ p: T) -> QuantileResult<T> {
 		return QuantileResult.classify(unsaturatedQuantile(p), p: p, lowerBound: T.zero)
 	}

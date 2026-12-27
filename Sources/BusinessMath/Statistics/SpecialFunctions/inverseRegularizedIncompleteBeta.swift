@@ -73,6 +73,7 @@ import Numerics
 ///
 /// ## See Also
 /// - ``regularizedIncompleteBeta(x:a:b:)``
+@_specialize(where T == Double)
 public func inverseRegularizedIncompleteBeta<T: Real>(p: T, a: T, b: T) throws -> T {
 	guard !p.isNaN, p > T.zero, p < T(1) else {
 		throw BusinessMathError.invalidInput(

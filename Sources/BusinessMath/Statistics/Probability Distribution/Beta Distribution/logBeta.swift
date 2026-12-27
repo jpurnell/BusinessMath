@@ -17,6 +17,7 @@ import Numerics
 /// every term of order `small`.
 ///
 /// - Returns: ln(B(a, b))
+@_specialize(where T == Double)
 public func logBeta<T: Real>(_ a: T, _ b: T) -> T {
 	let big: T = Swift.max(a, b)
 	let small: T = Swift.min(a, b)

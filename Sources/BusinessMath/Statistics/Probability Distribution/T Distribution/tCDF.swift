@@ -12,6 +12,7 @@ import Numerics
 ///   - df: Degrees of freedom (> 0).
 /// - Returns: Probability P(T ≤ t) in [0, 1].
 /// - Throws: `BusinessMathError.invalidInput` if df ≤ 0.
+@_specialize(where T == Double)
 public func tCDF<T: Real>(t: T, df: Int) throws -> T {
 	guard df > 0 else {
 		throw BusinessMathError.invalidInput(

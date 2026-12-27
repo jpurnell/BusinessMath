@@ -142,6 +142,7 @@ public struct DistributionBurr12<T: Real & Sendable>: ContinuousDistribution, Se
 
 	/// The quantile as computed, before an underflow is raised from zero to the smallest positive number.
 	@usableFromInline
+	@_specialize(where T == Double)
 	internal func unsaturatedQuantile(_ p: T) -> T {
 		guard !p.isNaN else { return T.nan } // NaN in, NaN out — no probability, so no value. ``ContinuousDistribution/quantile(_:)``
 		guard p > 0 else { return location }
@@ -279,6 +280,7 @@ public struct DistributionDagum<T: Real & Sendable>: ContinuousDistribution, Sen
 
 	/// The quantile as computed, before an underflow is raised from zero to the smallest positive number.
 	@usableFromInline
+	@_specialize(where T == Double)
 	internal func unsaturatedQuantile(_ p: T) -> T {
 		guard !p.isNaN else { return T.nan } // NaN in, NaN out — no probability, so no value. ``ContinuousDistribution/quantile(_:)``
 		guard p > 0 else { return location }

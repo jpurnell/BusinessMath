@@ -186,6 +186,7 @@ public struct DistributionInverseGaussian<T: Real & Sendable>: ContinuousDistrib
 	/// fewer than `1 − cdf` loses in the tail. At or below the mean the survival function is not small, and `1 − cdf`
 	/// is used.
 	@usableFromInline
+	@_specialize(where T == Double)
 	func survival(_ x: T) -> T {
 		guard x > 0 else { return 1 }
 		let root: T = (lambda / x).squareRoot()

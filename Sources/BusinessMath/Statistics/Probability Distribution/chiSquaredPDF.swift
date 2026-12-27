@@ -35,6 +35,7 @@ import Numerics
 /// - Returns: The density at `x`, which is non-negative.
 /// - Throws: `BusinessMathError.invalidInput` if `x < 0`, `df ≤ 0`, or the density is
 ///   unbounded at the point asked for.
+@_specialize(where T == Double)
 public func chiSquaredPDF<T: Real>(x: T, df: Int) throws -> T {
 	guard x >= T.zero else {
 		throw BusinessMathError.invalidInput(

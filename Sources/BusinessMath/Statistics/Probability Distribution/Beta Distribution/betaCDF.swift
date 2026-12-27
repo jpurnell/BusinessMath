@@ -13,6 +13,7 @@ import Numerics
 /// - Returns: Probability P(X <= x) in [0, 1].
 /// - Throws: ``BusinessMathError/invalidInput(message:value:expectedRange:)``
 ///   if `x` is outside [0, 1] or `alpha`/`beta` <= 0.
+@_specialize(where T == Double)
 public func betaCDF<T: Real>(x: T, alpha: T, beta: T) throws -> T {
 	return try regularizedIncompleteBeta(x: x, a: alpha, b: beta)
 }

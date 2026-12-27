@@ -371,6 +371,7 @@ extension DistributionChiSquared: ContinuousDistribution {
 
 	/// The quantile as computed, before an underflow is raised from zero to the smallest positive number.
 	@usableFromInline
+	@_specialize(where T == Double)
 	internal func unsaturatedQuantile(_ p: T) -> T {
 		guard !p.isNaN else { return T.nan } // NaN in, NaN out — no probability, so no value. ``ContinuousDistribution/quantile(_:)``
 		// The two ends of the support are answered here: the root-finder is defined on the open interval and refuses them with a

@@ -86,6 +86,7 @@ import Numerics
 /// ## See Also
 /// - ``regularizedLowerIncompleteGamma(a:x:)``
 /// - ``regularizedUpperIncompleteGamma(a:x:)``
+@_specialize(where T == Double)
 public func inverseRegularizedLowerIncompleteGamma<T: Real>(p: T, a: T) throws -> T {
 	guard !p.isNaN, p > T.zero, p < T(1) else {
 		throw BusinessMathError.invalidInput(
@@ -120,6 +121,7 @@ public func inverseRegularizedLowerIncompleteGamma<T: Real>(p: T, a: T) throws -
 /// ## See Also
 /// - ``inverseRegularizedLowerIncompleteGamma(p:a:)``
 /// - ``regularizedUpperIncompleteGamma(a:x:)``
+@_specialize(where T == Double)
 public func inverseRegularizedUpperIncompleteGamma<T: Real>(q: T, a: T) throws -> T {
 	guard !q.isNaN, q > T.zero, q < T(1) else {
 		throw BusinessMathError.invalidInput(
@@ -142,6 +144,7 @@ public func inverseRegularizedUpperIncompleteGamma<T: Real>(q: T, a: T) throws -
 ///
 /// - Throws: As ``inverseRegularizedLowerIncompleteGamma(p:a:)``.
 @usableFromInline
+@_specialize(where T == Double)
 internal func scaledInverseGammaQuantile<T: Real>(p: T, shape: T, scale: T) throws -> T {
 	try validateGammaInverse(probability: p, shape: shape)
 	let root: GammaRoot<T> = try inverseIncompleteGammaRoot(lower: p, a: shape)
@@ -159,6 +162,7 @@ internal func scaledInverseGammaQuantile<T: Real>(p: T, shape: T, scale: T) thro
 ///
 /// - Throws: As ``inverseRegularizedUpperIncompleteGamma(q:a:)``.
 @usableFromInline
+@_specialize(where T == Double)
 internal func scaledReciprocalInverseUpperGammaQuantile<T: Real>(q: T, shape: T, scale: T) throws -> T {
 	try validateGammaInverse(probability: q, shape: shape)
 	let root: GammaRoot<T> = try inverseIncompleteGammaRoot(upper: q, a: shape)

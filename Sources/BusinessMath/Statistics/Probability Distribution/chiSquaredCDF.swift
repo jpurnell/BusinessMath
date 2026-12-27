@@ -20,6 +20,7 @@ import Numerics
 ///   - df: Degrees of freedom (> 0).
 /// - Returns: Probability P(X ≤ x) in [0, 1].
 /// - Throws: `BusinessMathError.invalidInput` if x < 0 or df ≤ 0.
+@_specialize(where T == Double)
 public func chiSquaredCDF<T: Real>(x: T, df: Int) throws -> T {
 	guard x >= T.zero else {
 		throw BusinessMathError.invalidInput(

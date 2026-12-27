@@ -11,6 +11,7 @@ import Numerics
 ///   - df2: Denominator degrees of freedom (> 0).
 /// - Returns: The f value at the given quantile.
 /// - Throws: `BusinessMathError.invalidInput` if p ∉ (0,1) or df1/df2 ≤ 0.
+@_specialize(where T == Double)
 public func fQuantile<T: Real>(p: T, df1: Int, df2: Int) throws -> T {
 	guard p > T.zero && p < T(1) else {
 		throw BusinessMathError.invalidInput(

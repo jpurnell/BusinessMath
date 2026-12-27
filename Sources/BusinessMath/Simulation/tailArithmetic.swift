@@ -95,6 +95,7 @@ func logOfScaledQuotient<T: Real>(_ numerator: T, _ denominator: T, quotient: T)
 ///   - logArgument: The logarithm of the unrounded argument, which must be below `log(T.leastNormalMagnitude)`.
 /// - Returns: `I_x(a, b)`.
 @usableFromInline
+@_specialize(where T == Double)
 func regularizedIncompleteBetaBelowNormal<T: Real>(a: T, b: T, logArgument: T) -> T {
 	let sum: T = a + b
 	let logLeading: T = a * logArgument
