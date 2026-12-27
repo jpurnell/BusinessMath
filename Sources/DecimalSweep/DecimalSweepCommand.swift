@@ -16,6 +16,7 @@ import Foundation
 /// decimal-sweep arguments <function> <seed> <count>
 /// decimal-sweep draws <seed>
 /// decimal-sweep bench [--quick] [--only name,name]
+/// decimal-sweep double-bits
 /// decimal-sweep ziv <function> <seed> <count> [widen-bits]
 /// decimal-sweep ziv-hash <function> <seed> <count>
 /// decimal-sweep ziv-bench [repetitions]
@@ -51,6 +52,8 @@ enum DecimalSweepCommand {
 			return 2
 		}
 		switch command {
+		case "double-bits":
+			return DoubleBitsSweep.run(output: output)
 		case "sweep":
 			return sweep(Array(arguments.dropFirst()), output: output)
 		case "strata":
