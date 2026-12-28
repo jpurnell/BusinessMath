@@ -218,19 +218,30 @@ struct DoubleWordArithmetic<T: Real> {
 		return fastSum(head.high, low)
 	}
 
+	/// Whether the working type's format is IEEE binary64: radix 2, 53 significant bits, exponents from -1022 to 1023. It is
+	/// the format and not the name that the two-digit divide's bound is derived for, so a type that forwards every operation to
+	/// `Double` qualifies, and `Float` and an 80-bit extended type do not.
+	@inlinable
+	static var hasBinary64Format: Bool {
+		T.radix == 2 && T.ulpOfOne.exponent == -52 && T.greatestFiniteMagnitude.exponent == 1023
+			&& T.leastNormalMagnitude.exponent == -1022
+	}
+
 	/// `x / y` to twice the working precision.
 	///
-	/// In a binary type it is two quotient digits (``divideByTwoDigits(_:_:)``): at most `14u² + 71u³` from exact by the
-	/// derivation there, for 30 operations and two divisions. Until 2026-12-28 every type took the three quotient digits below,
-	/// 100 operations and three divisions, with no bound proved; measured, they are within `2.63 u²` in `Double`, and the two
-	/// digits within `6.85 u²`. Every caller rounds to one word or accumulates at most about a million such steps, so either is
-	/// twenty binary orders under what it needs (the callers are gone through one by one in `DERIVATION.md`).
+	/// In a type whose format is IEEE binary64 (``hasBinary64Format``: `Double`, and a type that forwards to it) it is two
+	/// quotient digits (``divideByTwoDigits(_:_:)``): at most `14u² + 71u³` from exact by the derivation there, for 30
+	/// operations and two divisions. Until 2026-12-28 every type took the three quotient digits below, 100 operations and
+	/// three divisions, with no bound proved; the largest errors observed are `2.63 u²` for them and `7.72 u²` for the two
+	/// digits. Every caller rounds to one word or accumulates at most about thirty million such steps, so either is more than
+	/// fifteen binary orders under what it needs (the callers are gone through one by one in `DERIVATION.md`).
 	///
-	/// In any other radix it is the three quotient digits still: the derivation uses a normalized pair's `|low| <= u |high|` and
-	/// Sterbenz's lemma in their binary forms, and nothing has been proved for a decimal type.
+	/// In any other format it is the three quotient digits still. The derivation is for binary64: it uses a normalized pair's
+	/// `|low| <= u |high|` and Sterbenz's lemma in their binary forms, and its range hypothesis in binary64's exponents.
+	/// Nothing has been proved for a decimal type, a `Float` or an 80-bit extended one.
 	@inlinable
 	func divide(_ x: DoubleWord<T>, _ y: DoubleWord<T>) -> DoubleWord<T> {
-		guard T.radix != 2 else { return divideByTwoDigits(x, y) }
+		guard !Self.hasBinary64Format else { return divideByTwoDigits(x, y) }
 		let first: T = x.high / y.high
 		let firstTimes = multiply(y, first)
 		let remainder1 = subtract(x, firstTimes)
@@ -242,9 +253,16 @@ struct DoubleWordArithmetic<T: Real> {
 		return add(head, third)
 	}
 
-	/// `x / y` by two quotient digits of the working type, for a binary type: at most `14u² + 71u³` from exact, relatively
-	/// (`u = ulpOfOne / 2`; under `14.01 · 2^-106` in `Double`), for normalized two-word `x` and `y` with `y` not zero and every
-	/// number below between `2^-900` and `2^900` in magnitude.
+	/// `x / y` by two quotient digits, for IEEE binary64 arithmetic rounding to nearest: at most `14u² + 71u³` from exact,
+	/// relatively (`u = 2^-53`; under `14.01 · 2^-106`), under exactly these hypotheses: `x` and `y` are normalized two-word
+	/// numbers, `y` is not zero, nothing is a NaN or an infinity, and the leading words `xh` and `yh` and their quotient
+	/// `xh / yh` are each between `2^-900` and `2^900` in magnitude (or `x` is zero, and the result is zero). The second words
+	/// may be anything a normalized pair allows, subnormal and zero included.
+	///
+	/// Outside those hypotheses it gives no signal that it is: a leading word below `2^-900` returns a finite quotient that
+	/// can be wrong from its 17th digit (`(2^-1000, 0) / (3, 0)` is `4.3e9 u²` off), a quotient of `2^997` or more returns
+	/// `(nan, nan)` though the quotient is finite (the splitting of the first digit overflows), and a zero or subnormal divisor
+	/// returns `nan`. The callers keep their operands inside: see `DERIVATION.md`, "Outside the domain".
 	///
 	/// The steps, with `RN` rounding to nearest: `t1 = RN(xh / yh)`; `r = y · t1` as two words (``multiply(_:_:)-(_,T)``);
 	/// `p = xh - rh`; `d = RN(xl - rl)`; `δ = RN(p + d)`; `t2 = RN(δ / yh)`; the result is the exact sum `t1 + t2` renormalized.
@@ -265,9 +283,10 @@ struct DoubleWordArithmetic<T: Real> {
 	///    `|x / y| >= (1 - 2u)|xh / yh|`. So the relative error is at most `14u² + 71u³`.
 	/// 5. `|t2| <= 4u |t1|`, so the last sum is exact and the pair is normalized.
 	///
-	/// Measured on 4.2 million operand pairs against exact rational arithmetic (`TwoWordDivideDumpTests`,
-	/// `check_two_word_divide.py`; `RESULT.txt` in that directory): at worst `6.85 u²`, where three quotient digits are at worst
-	/// `2.63 u²`, and the two never lead with different words.
+	/// The bound is a proof; the measurement is only a check on it. The largest error observed is `7.72 u²`, at a pair an
+	/// independent reviewer's hill-climb found (it is a case of `TwoWordDivideDumpTests`); the largest among 4.3 million drawn
+	/// pairs held to exact rational arithmetic is `6.85 u²`, where three quotient digits' largest is `2.63 u²`
+	/// (`check_two_word_divide.py`; `RESULT.txt` in that directory). Neither figure is a supremum.
 	@inlinable
 	func divideByTwoDigits(_ x: DoubleWord<T>, _ y: DoubleWord<T>) -> DoubleWord<T> {
 		let first: T = x.high / y.high
