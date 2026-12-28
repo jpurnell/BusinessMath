@@ -232,6 +232,42 @@ struct DoubleWordArithmetic<T: Real> {
 		return add(head, third)
 	}
 
+	/// `x / y` by two quotient digits of the working type, for a binary type: at most `14u² + 71u³` from exact, relatively
+	/// (`u = ulpOfOne / 2`; under `14.01 · 2^-106` in `Double`), for normalized two-word `x` and `y` with `y` not zero and every
+	/// number below between `2^-900` and `2^900` in magnitude.
+	///
+	/// The steps, with `RN` rounding to nearest: `t1 = RN(xh / yh)`; `r = y · t1` as two words (``multiply(_:_:)-(_,T)``);
+	/// `p = xh - rh`; `d = RN(xl - rl)`; `δ = RN(p + d)`; `t2 = RN(δ / yh)`; the result is the exact sum `t1 + t2` renormalized.
+	/// This is Algorithm 17 of Joldes, Muller and Popescu (ACM TOMS 44(2), 2017) with their Algorithm 8 for the product, where
+	/// they prove `15u² + 56u³` with their Algorithm 7. The derivation of the bound for these exact steps is
+	/// `Scripts/reference-fixtures/evidence/2026-12-28_two_word_divide/DERIVATION.md`; in outline:
+	///
+	/// 1. Write `x = xh (1 + μ)`, `y = yh (1 + ν)`, `|μ|, |ν| <= u` (a normalized pair has `|low| <= u |high|`), and
+	///    `t1 = (xh / yh)(1 + ε1)`, `|ε1| <= u`. Then the true remainder `ρ = x - y t1 = xh (μ - ν - ε1 - ν ε1)` has
+	///    `|ρ| <= (3u + u²) |xh|`.
+	/// 2. The product: `yh t1 = ch + c1` exactly (Dekker), `c2 = RN(yl t1)`, `c3 = RN(c1 + c2)`, `r = ch + c3` exactly. Its
+	///    error is at most `u² + (2u² + 2u³)` of `|yh t1|`, so `r = y t1 (1 + ε2)` with `|ε2| <= 3u² + 6u³`.
+	/// 3. `rh` is within `4u` of `xh` relatively, so `p = xh - rh` is exact (Sterbenz). `d` rounds a number of magnitude at most
+	///    `(2u + 4u²)|xh|`, an error of at most `(2u² + 4u³)|xh|`; `δ` rounds one of at most `(3u + 6u² + 17u³)|xh|`, an error of
+	///    at most `(3u² + 6u³ + 17u⁴)|xh|`. With the product's `(3u² + 13u³)|xh|`: `δ = ρ + E`, `|E| <= (8u² + 24u³)|xh|`.
+	/// 4. `x / y - (t1 + t2) = ρ / y - (ρ + E)(1 + ε5) / yh`, `|ε5| <= u`, which is `ρ (1/y - 1/yh) - ρ ε5 / yh - E (1 + ε5) / yh`:
+	///    at most `[(3u² + 7u³) + (3u² + u³) + (8u² + 33u³)] |xh / yh| <= (14u² + 42u³)|xh / yh|`, and
+	///    `|x / y| >= (1 - 2u)|xh / yh|`. So the relative error is at most `14u² + 71u³`.
+	/// 5. `|t2| <= 4u |t1|`, so the last sum is exact and the pair is normalized.
+	///
+	/// Measured on 4.2 million operand pairs against exact rational arithmetic (`TwoWordDivideDumpTests`,
+	/// `check_two_word_divide.py`): the figures are in that directory's `RESULT.txt`.
+	@inlinable
+	func divideByTwoDigits(_ x: DoubleWord<T>, _ y: DoubleWord<T>) -> DoubleWord<T> {
+		let first: T = x.high / y.high
+		let product = multiply(y, first)
+		let headGap: T = x.high - product.high
+		let tailGap: T = x.low - product.low
+		let remainder: T = headGap + tailGap
+		let second: T = remainder / y.high
+		return fastSum(first, second)
+	}
+
 	/// `1 / y`.
 	@inlinable
 	func reciprocal(_ y: DoubleWord<T>) -> DoubleWord<T> {
