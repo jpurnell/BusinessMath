@@ -1,0 +1,2987 @@
+gammaP 0.5 0.125 3fd881d788cab1db
+gammaQ 0.5 0.125 3fe3bf143b9aa712
+gammaCDF 0.125 0.5 1.5 3fd881d788cab1db
+gammaP 0.5 0.375 3fe3a1fc9984ffa6
+gammaQ 0.5 0.375 3fd8bc06ccf600b5
+gammaCDF 0.375 0.5 1.5 3fe3a1fc9984ffa6
+gammaP 0.5 0.5 3fe5d897a241a6fa
+gammaQ 0.5 0.5 3fd44ed0bb7cb20b
+gammaCDF 0.5 0.5 1.5 3fe5d897a241a6fa
+gammaP 0.5 0.75 3fe8f0429cac7ecc
+gammaQ 0.5 0.75 3fcc3ef58d4e04cf
+gammaCDF 0.75 0.5 1.5 3fe8f0429cac7ecc
+gammaP 0.5 1.5 3fed55e5a70068e4
+gammaQ 0.5 1.5 3fb550d2c7fcb8e1
+gammaCDF 1.5 0.5 1.5 3fed55e5a70068e4
+inverseGammaP 0.0078125 0.5 3f09222ff82044d3
+inverseGammaQ 0.0078125 0.5 400c4dc82e034536
+gammaQuantile 0.0078125 0.5 1.5 3f12d9a3fa18339e
+inverseGammaP 0.03125 0.5 3f492546187d1563
+inverseGammaQ 0.03125 0.5 40028e84348653d4
+gammaQuantile 0.03125 0.5 1.5 3f52dbf4925dd00a
+inverseGammaP 0.25 0.5 3fa9fdf042a87d5c
+inverseGammaQ 0.25 0.5 3fe52c407f4ff1d6
+gammaQuantile 0.25 0.5 1.5 3fb37e7431fe5e05
+inverseGammaP 0.5 0.5 3fcd1dada8c3b2b9
+inverseGammaQ 0.5 0.5 3fcd1dada8c3b2b9
+gammaQuantile 0.5 0.5 1.5 3fd5d6423e92c60b
+inverseGammaP 0.875 0.5 3ff2d4055ba6f04d
+inverseGammaQ 0.875 0.5 3f89572fab622fd3
+gammaQuantile 0.875 0.5 1.5 3ffc3e08097a6874
+inverseGammaP 0.984375 0.5 400760dc9e9e21df
+inverseGammaQ 0.984375 0.5 3f2922cdea6cc2b0
+gammaQuantile 0.984375 0.5 1.5 401188a576f69967
+logBeta 0.5 0.75 3febf7225122ba1f
+betaI 0.015625 0.5 0.75 3fbabe37e7a6fdf7
+betaCDF 0.015625 0.5 0.75 3fbabe37e7a6fdf7
+betaI 0.2 0.5 0.75 3fd851f11201a2f9
+betaCDF 0.2 0.5 0.75 3fd851f11201a2f9
+betaI 0.5 0.5 0.75 3fe3e0fef8128001
+betaCDF 0.5 0.5 0.75 3fe3e0fef8128001
+betaI 0.8125 0.5 0.75 3feab3bb3cac717d
+betaCDF 0.8125 0.5 0.75 3feab3bb3cac717d
+betaI 0.96875 0.5 0.75 3feeaae88e0c0543
+betaCDF 0.96875 0.5 0.75 3feeaae88e0c0543
+inverseBetaI 0.0078125 0.5 0.75 3f16f7e2d51b0053
+inverseBetaI 0.03125 0.5 0.75 3f56f69911460499
+inverseBetaI 0.25 0.5 0.75 3fb69f5ee4fecfd9
+inverseBetaI 0.5 0.5 0.75 3fd58c7fb921babf
+inverseBetaI 0.875 0.5 0.75 3febcc8c66346c83
+inverseBetaI 0.984375 0.5 0.75 3fefba3f8b1862ab
+logBeta 0.5 4.0 bfb6f0d28ae56b60
+betaI 0.015625 0.5 4.0 3fd13aa760000000
+betaCDF 0.015625 0.5 4.0 3fd13aa760000000
+betaI 0.2 0.5 4.0 3fe9c26ecb9322dd
+betaCDF 0.2 0.5 4.0 3fe9c26ecb9322dd
+betaI 0.5 0.5 4.0 3fef4a1b09bbf0b1
+betaCDF 0.5 0.5 4.0 3fef4a1b09bbf0b1
+betaI 0.8125 0.5 4.0 3feffcfee3a25248
+betaCDF 0.8125 0.5 4.0 3feffcfee3a25248
+betaI 0.96875 0.5 4.0 3fefffff72370cc6
+betaCDF 0.96875 0.5 4.0 3fefffff72370cc6
+inverseBetaI 0.0078125 0.5 4.0 3eeac00499226ffe
+inverseBetaI 0.03125 0.5 4.0 3f2ac2a3d45596f1
+inverseBetaI 0.25 0.5 4.0 3f8b79d04317f7ec
+inverseBetaI 0.5 0.5 4.0 3fae0f57975a4716
+inverseBetaI 0.875 0.5 4.0 3fd12e26617975d2
+inverseBetaI 0.984375 0.5 4.0 3fe13f4914d93483
+logBeta 0.5 22.5 bfef52a3420bbc00
+betaI 0.015625 0.5 22.5 3fe31ec09143e1ec
+betaCDF 0.015625 0.5 22.5 3fe31ec09143e1ec
+betaI 0.2 0.5 22.5 3feff2b2af1d9239
+betaCDF 0.2 0.5 22.5 3feff2b2af1d9239
+betaI 0.5 0.5 22.5 3feffffff129f7b7
+betaCDF 0.5 0.5 22.5 3feffffff129f7b7
+betaI 0.8125 0.5 22.5 3ff0000000000000
+betaCDF 0.8125 0.5 22.5 3ff0000000000000
+betaI 0.96875 0.5 22.5 3ff0000000000000
+betaCDF 0.96875 0.5 22.5 3ff0000000000000
+inverseBetaI 0.0078125 0.5 22.5 3ec21288cfd88046
+inverseBetaI 0.03125 0.5 22.5 3f0214adc3a12477
+inverseBetaI 0.25 0.5 22.5 3f62ab16bd0280f9
+inverseBetaI 0.5 0.5 22.5 3f84d44206708b94
+inverseBetaI 0.875 0.5 22.5 3faa5f4c94a68a93
+inverseBetaI 0.984375 0.5 22.5 3fbf80bee9c3c552
+gammaP 1.0 0.25 3fcc5041854df7d4
+gammaQ 1.0 0.25 3fe8ebef9eac820b
+gammaCDF 0.25 1.0 1.5 3fcc5041854df7d4
+gammaP 1.0 0.75 3fe0e25f8a081941
+gammaQ 1.0 0.75 3fde3b40ebefcd7e
+gammaCDF 0.75 1.0 1.5 3fe0e25f8a081941
+gammaP 1.0 1.0 3fe43a54e4e98864
+gammaQ 1.0 1.0 3fd78b56362cef38
+gammaCDF 1.0 1.0 1.5 3fe43a54e4e98864
+gammaP 1.0 1.5 3fe8dc1e236d28f9
+gammaQ 1.0 1.5 3fcc8f87724b5c1d
+gammaCDF 1.5 1.0 1.5 3fe8dc1e236d28f9
+gammaP 1.0 3.0 3fee6824f33314f5
+gammaQ 1.0 3.0 3fa97db0ccceb0af
+gammaCDF 3.0 1.0 1.5 3fee6824f33314f5
+inverseGammaP 0.0078125 1.0 3f8010157588de71
+inverseGammaQ 0.0078125 1.0 4013687a9f1af2b1
+gammaQuantile 0.0078125 1.0 1.5 3f881820304d4daa
+inverseGammaP 0.03125 1.0 3fa0415d89e74444
+inverseGammaQ 0.03125 1.0 400bb9d3beb8c86b
+gammaQuantile 0.03125 1.0 1.5 3fa8620c4edae666
+inverseGammaP 0.25 1.0 3fd269621134db93
+inverseGammaQ 0.25 1.0 3ff62e42fefa39ef
+gammaQuantile 0.25 1.0 1.5 3fdb9e1319cf495c
+inverseGammaP 0.5 1.0 3fe62e42fefa39ef
+inverseGammaQ 0.5 1.0 3fe62e42fefa39ef
+gammaQuantile 0.5 1.0 1.5 3ff0a2b23f3bab73
+inverseGammaP 0.875 1.0 4000a2b23f3bab74
+inverseGammaQ 0.875 1.0 3fc1178e8227e47c
+gammaQuantile 0.875 1.0 1.5 4008f40b5ed9812e
+inverseGammaP 0.984375 1.0 4010a2b23f3bab73
+inverseGammaQ 0.984375 1.0 3f90205658935848
+gammaQuantile 0.984375 1.0 1.5 4018f40b5ed9812c
+logBeta 1.0 0.75 3fd269621134db92
+betaI 0.015625 1.0 0.75 3f880c142d764f6f
+betaCDF 0.015625 1.0 0.75 3f880c142d764f6f
+betaI 0.2 1.0 0.75 3fc3b9a591845c20
+betaCDF 0.2 1.0 0.75 3fc3b9a591845c20
+betaI 0.5 1.0 0.75 3fd9f203eb9c91d6
+betaCDF 0.5 1.0 0.75 3fd9f203eb9c91d6
+betaI 0.8125 1.0 0.75 3fe6e1c8e6ed8318
+betaCDF 0.8125 1.0 0.75 3fe6e1c8e6ed8318
+betaI 0.96875 1.0 0.75 3fed9f203eb9c91d
+betaCDF 0.96875 1.0 0.75 3fed9f203eb9c91d
+inverseBetaI 0.0078125 1.0 0.75 3f854e35b7d3098b
+inverseBetaI 0.03125 1.0 0.75 3fa538b0516a6c3e
+inverseBetaI 0.25 1.0 0.75 3fd4639c6f958c42
+inverseBetaI 0.5 1.0 0.75 3fe34d00ad6148e2
+inverseBetaI 0.875 1.0 0.75 3fee000000000000
+inverseBetaI 0.984375 1.0 0.75 3fefe00000000000
+logBeta 1.0 4.0 bff62e42fefa39ed
+betaI 0.015625 1.0 4.0 3faf41fe00000000
+betaCDF 0.015625 1.0 4.0 3faf41fe00000000
+betaI 0.2 1.0 4.0 3fe2e48e8a71de6a
+betaCDF 0.2 1.0 4.0 3fe2e48e8a71de6a
+betaI 0.5 1.0 4.0 3fee000000000000
+betaCDF 0.5 1.0 4.0 3fee000000000000
+betaI 0.8125 1.0 4.0 3feff5e000000000
+betaCDF 0.8125 1.0 4.0 3feff5e000000000
+betaI 0.96875 1.0 4.0 3feffffe00000000
+betaCDF 0.96875 1.0 4.0 3feffffe00000000
+inverseBetaI 0.0078125 1.0 4.0 3f600c0e135d0e04
+inverseBetaI 0.03125 1.0 4.0 3f8030e4ed9bb250
+inverseBetaI 0.25 1.0 4.0 3fb1c3e144a86535
+inverseBetaI 0.5 1.0 4.0 3fc45d819a94b14b
+inverseBetaI 0.875 1.0 4.0 3fd9f203eb9c91d6
+inverseBetaI 0.984375 1.0 4.0 3fe4afb0ccc0621a
+logBeta 1.0 22.5 c008e87ab6e53b40
+betaI 0.015625 1.0 22.5 3fd3185df90520b2
+betaCDF 0.015625 1.0 22.5 3fd3185df90520b2
+betaI 0.2 1.0 22.5 3fefc9ef68db9327
+betaCDF 0.2 1.0 22.5 3fefc9ef68db9327
+betaI 0.5 1.0 22.5 3fefffffa57d8666
+betaCDF 0.5 1.0 22.5 3fefffffa57d8666
+betaI 0.8125 1.0 22.5 3ff0000000000000
+betaCDF 0.8125 1.0 22.5 3ff0000000000000
+betaI 0.96875 1.0 22.5 3ff0000000000000
+betaCDF 0.96875 1.0 22.5 3ff0000000000000
+inverseBetaI 0.0078125 1.0 22.5 3f36d7471db92556
+inverseBetaI 0.03125 1.0 22.5 3f571a36742c72ff
+inverseBetaI 0.25 1.0 22.5 3f8a04ce291d5a5c
+inverseBetaI 0.5 1.0 22.5 3f9f109fe66c5e66
+inverseBetaI 0.875 1.0 22.5 3fb6995ae09d5e98
+inverseBetaI 0.984375 1.0 22.5 3fc599ff226f790f
+gammaP 2.5 0.625 3faeb96d1c163894
+gammaQ 2.5 0.625 3fee14692e3e9c77
+gammaCDF 0.625 2.5 1.5 3faeb96d1c163894
+gammaP 2.5 1.875 3fda7ff0d2c1aa9c
+gammaQ 2.5 1.875 3fe2c007969f2ab2
+gammaCDF 1.875 2.5 1.5 3fda7ff0d2c1aa9c
+gammaP 2.5 2.5 3fe2b11c08b99905
+gammaQ 2.5 2.5 3fda9dc7ee8ccdf7
+gammaCDF 2.5 2.5 1.5 3fe2b11c08b99905
+gammaP 2.5 3.75 3fea0c0b29930d39
+gammaQ 2.5 3.75 3fc7cfd359b3cb1a
+gammaCDF 3.75 2.5 1.5 3fea0c0b29930d39
+gammaP 2.5 7.5 3fefab1c9a3154c2
+gammaQ 2.5 7.5 3f8538d973aacf7b
+gammaCDF 7.5 2.5 1.5 3fefab1c9a3154c2
+inverseGammaP 0.0078125 2.5 3fcfe33503d356fd
+inverseGammaQ 0.0078125 2.5 401f5d48a0c2c330
+gammaQuantile 0.0078125 2.5 1.5 3fd7ea67c2de813e
+inverseGammaP 0.03125 2.5 3fdd7165e6499cca
+inverseGammaQ 0.03125 2.5 40188b0e43c1a2c9
+gammaQuantile 0.03125 2.5 1.5 3fe6150c6cb73598
+inverseGammaP 0.25 2.5 3ff565962862682a
+inverseGammaQ 0.25 2.5 400a80b2322da99c
+gammaQuantile 0.25 2.5 1.5 40000c309e49ce20
+inverseGammaP 0.5 2.5 400167e52e2a67a1
+inverseGammaQ 0.5 2.5 400167e52e2a67a1
+gammaQuantile 0.5 2.5 1.5 400a1bd7c53f9b72
+inverseGammaP 0.875 2.5 40113fe13d8715d2
+inverseGammaQ 0.875 2.5 3fecee45712c6775
+gammaQuantile 0.875 2.5 1.5 4019dfd1dc4aa0bb
+inverseGammaP 0.984375 2.5 401bfebe976b8658
+inverseGammaQ 0.984375 2.5 3fd58fdc8faece7a
+gammaQuantile 0.984375 2.5 1.5 4024ff0ef190a4c2
+logBeta 2.5 0.75 bfdca9612c3be4fa
+betaI 0.015625 2.5 0.75 3ef4165d6c39bbd4
+betaCDF 0.015625 2.5 0.75 3ef4165d6c39bbd4
+betaI 0.2 2.5 0.75 3f87d7c77b5723c2
+betaCDF 0.2 2.5 0.75 3f87d7c77b5723c2
+betaI 0.5 2.5 0.75 3fbfc3dd4518f285
+betaCDF 0.5 2.5 0.75 3fbfc3dd4518f285
+betaI 0.8125 2.5 0.75 3fde6544ea4644b6
+betaCDF 0.8125 2.5 0.75 3fde6544ea4644b6
+betaI 0.96875 2.5 0.75 3feb22f04aa866c7
+betaCDF 0.96875 2.5 0.75 3feb22f04aa866c7
+inverseBetaI 0.0078125 2.5 0.75 3fc5e0b8b58b8760
+inverseBetaI 0.03125 2.5 0.75 3fd2d70b8e885bd7
+inverseBetaI 0.25 2.5 0.75 3fe4bfc711d13080
+inverseBetaI 0.5 2.5 0.75 3fea73459695e1fe
+inverseBetaI 0.875 2.5 0.75 3fef3bfaab4cacf4
+inverseBetaI 0.984375 2.5 0.75 3feff3fbb77e8ed2
+logBeta 2.5 4.0 c00cb05f892ce42a
+betaI 0.015625 2.5 4.0 3f3beb7eb8000000
+betaCDF 0.015625 2.5 4.0 3f3beb7eb8000000
+betaI 0.2 2.5 4.0 3fc4f9556eea08d2
+betaCDF 0.2 2.5 4.0 3fc4f9556eea08d2
+betaI 0.5 2.5 4.0 3fe78e34e5b373c0
+betaCDF 0.5 2.5 4.0 3fe78e34e5b373c0
+betaI 0.8125 2.5 4.0 3fefb85e46f91a15
+betaCDF 0.8125 2.5 4.0 3fefb85e46f91a15
+betaI 0.96875 2.5 4.0 3fefffeea01df292
+betaCDF 0.96875 2.5 4.0 3fefffeea01df292
+inverseBetaI 0.0078125 2.5 4.0 3faa6e2207b33096
+inverseBetaI 0.03125 2.5 4.0 3fb7e1fff733ee29
+inverseBetaI 0.25 2.5 4.0 3fcfc7afd090d82b
+inverseBetaI 0.5 2.5 4.0 3fd7d1048b695572
+inverseBetaI 0.875 2.5 4.0 3fe359989793083d
+inverseBetaI 0.984375 2.5 4.0 3fe8fbe1b47cccd9
+logBeta 2.5 22.5 c01e51fd4686b5a8
+betaI 0.015625 2.5 22.5 3f9348ae797d2e4f
+betaCDF 0.015625 2.5 22.5 3f9348ae797d2e4f
+betaI 0.2 2.5 22.5 3fede756123e8cb4
+betaCDF 0.2 2.5 22.5 3fede756123e8cb4
+betaI 0.5 2.5 22.5 3feffff468d3db3e
+betaCDF 0.5 2.5 22.5 3feffff468d3db3e
+betaI 0.8125 2.5 22.5 3fefffffffffffe6
+betaCDF 0.8125 2.5 22.5 3fefffffffffffe6
+betaI 0.96875 2.5 22.5 3ff0000000000000
+betaCDF 0.96875 2.5 22.5 3ff0000000000000
+inverseBetaI 0.0078125 2.5 22.5 3f85d61cd7321584
+inverseBetaI 0.03125 2.5 22.5 3f941260417c6b0b
+inverseBetaI 0.25 2.5 22.5 3faca24f39365176
+inverseBetaI 0.5 2.5 22.5 3fb6e24dd0532894
+inverseBetaI 0.875 2.5 22.5 3fc5affa29df52d1
+inverseBetaI 0.984375 2.5 22.5 3fd0a74628f983a1
+gammaP 4.0 1.0 3f9371a1a32d76b4
+gammaQ 4.0 1.0 3fef6472f2e6944a
+gammaCDF 1.0 4.0 1.5 3f9371a1a32d76b4
+gammaP 4.0 3.0 3fd693c0b33020e4
+gammaQ 4.0 3.0 3fe4b61fa667ef8e
+gammaCDF 3.0 4.0 1.5 3fd693c0b33020e4
+gammaP 4.0 4.0 3fe2210345276aeb
+gammaQ 4.0 4.0 3fdbbdf975b12a2a
+gammaCDF 4.0 4.0 1.5 3fe2210345276aeb
+gammaP 4.0 6.0 3feb2956798e4649
+gammaQ 4.0 6.0 3fc35aa619c6e6dc
+gammaCDF 6.0 4.0 1.5 3feb2956798e4649
+gammaP 4.0 12.0 3fefed39c3f6d327
+gammaQ 4.0 12.0 3f62c63c092cd8db
+gammaCDF 12.0 4.0 1.5 3fefed39c3f6d327
+inverseGammaP 0.0078125 4.0 3fe87d70baca2686
+inverseGammaQ 0.0078125 4.0 4024c29baa97d658
+gammaQuantile 0.0078125 4.0 1.5 3ff25e148c179ce4
+inverseGammaP 0.03125 4.0 3ff2b98c9e4efa62
+inverseGammaQ 0.03125 4.0 4020e46f90e7adc6
+gammaQuantile 0.03125 4.0 1.5 3ffc1652ed767793
+inverseGammaP 0.25 4.0 40044855f697fd51
+inverseGammaQ 0.25 4.0 4014700dc2378dc4
+gammaQuantile 0.25 4.0 1.5 400e6c80f1e3fbfa
+inverseGammaP 0.5 4.0 400d606162c9eb40
+inverseGammaQ 0.5 4.0 400d606162c9eb40
+gammaQuantile 0.5 4.0 1.5 401608490a177070
+inverseGammaP 0.875 4.0 401945aaac405999
+inverseGammaQ 0.875 4.0 3ffe5f433fd0598d
+gammaQuantile 0.875 4.0 1.5 4022f44001304333
+inverseGammaP 0.984375 4.0 4022dc3b44b0ac9d
+inverseGammaQ 0.984375 4.0 3fee232f0e9c6543
+gammaQuantile 0.984375 4.0 1.5 402c4a58e70902ec
+logBeta 4.0 0.75 bfea087228caa8ee
+betaI 0.015625 4.0 0.75 3e621a8e62369343
+betaCDF 0.015625 4.0 0.75 3e621a8e62369343
+betaI 0.2 4.0 0.75 3f4ee4756aad60ab
+betaCDF 0.2 4.0 0.75 3f4ee4756aad60ab
+betaI 0.5 4.0 0.75 3fa48f66a0b3f351
+betaCDF 0.5 4.0 0.75 3fa48f66a0b3f351
+betaI 0.8125 4.0 0.75 3fd4ddea9bfb6093
+betaCDF 0.8125 4.0 0.75 3fd4ddea9bfb6093
+betaI 0.96875 4.0 0.75 3fe920c049fa0702
+betaCDF 0.96875 4.0 0.75 3fe920c049fa0702
+inverseBetaI 0.0078125 4.0 0.75 3fd586ae66eaf1a2
+inverseBetaI 0.03125 4.0 0.75 3fde217d7493f08a
+inverseBetaI 0.25 4.0 0.75 3fe88474af478609
+inverseBetaI 0.5 4.0 0.75 3fec774927e1942b
+inverseBetaI 0.875 4.0 0.75 3fef870d93fb5bb3
+inverseBetaI 0.984375 4.0 0.75 3feff89e4c81db0b
+logBeta 4.0 4.0 c013c43de946885c
+betaI 0.015625 4.0 4.0 3ec0da2d80000000
+betaCDF 0.015625 4.0 4.0 3ec0da2d80000000
+betaI 0.2 4.0 4.0 3fa11276fb09203b
+betaCDF 0.2 4.0 4.0 3fa11276fb09203b
+betaI 0.5 4.0 4.0 3fe0000000000000
+betaCDF 0.5 4.0 4.0 3fe0000000000000
+betaI 0.8125 4.0 4.0 3fef2582f8000000
+betaCDF 0.8125 4.0 4.0 3fef2582f8000000
+betaI 0.96875 4.0 4.0 3fefffbf1d500000
+betaCDF 0.96875 4.0 4.0 3fefffbf1d500000
+inverseBetaI 0.0078125 4.0 4.0 3fc103b26adfff6f
+inverseBetaI 0.03125 4.0 4.0 3fc91f647f94e8e7
+inverseBetaI 0.25 4.0 4.0 3fd83f0d87ac973b
+inverseBetaI 0.5 4.0 4.0 3fdffffffffffffe
+inverseBetaI 0.875 4.0 4.0 3fe66cf5f92b228e
+inverseBetaI 0.984375 4.0 4.0 3fead852a1ef1379
+logBeta 4.0 22.5 c025d50c15ea32f4
+betaI 0.015625 4.0 22.5 3f448b1fa9b2bc96
+betaCDF 0.015625 4.0 22.5 3f448b1fa9b2bc96
+betaI 0.2 4.0 22.5 3fe8f512e961f36b
+betaCDF 0.2 4.0 22.5 3fe8f512e961f36b
+betaI 0.5 4.0 22.5 3fefff84e221231f
+betaCDF 0.5 4.0 22.5 3fefff84e221231f
+betaI 0.8125 4.0 22.5 3feffffffffffde9
+betaCDF 0.8125 4.0 22.5 3feffffffffffde9
+betaI 0.96875 4.0 22.5 3ff0000000000000
+betaCDF 0.96875 4.0 22.5 3ff0000000000000
+inverseBetaI 0.0078125 4.0 22.5 3fa016c4767d5fc8
+inverseBetaI 0.03125 4.0 22.5 3fa8663e3903757a
+inverseBetaI 0.25 4.0 22.5 3fb9b433312b16a6
+inverseBetaI 0.5 4.0 22.5 3fc230ff871a216c
+inverseBetaI 0.875 4.0 22.5 3fcdb089b31eddee
+inverseBetaI 0.984375 4.0 22.5 3fd4d92173a1b91c
+gammaP 7.5 1.875 3f596ecb2a2f45db
+gammaQ 7.5 1.875 3feff3489a6ae85d
+gammaCDF 1.875 7.5 1.5 3f596ecb2a2f45db
+gammaP 7.5 5.625 3fd0fb039247ac36
+gammaQ 7.5 5.625 3fe7827e36dc29e5
+gammaCDF 5.625 7.5 1.5 3fd0fb039247ac36
+gammaP 7.5 7.5 3fe18dfd7e1de337
+gammaQ 7.5 7.5 3fdce40503c43993
+gammaCDF 7.5 7.5 1.5 3fe18dfd7e1de337
+gammaP 7.5 11.25 3fecf2e8426b46e8
+gammaQ 7.5 11.25 3fb868bdeca5c8c3
+gammaCDF 11.25 7.5 1.5 3fecf2e8426b46e8
+gammaP 7.5 22.5 3fefff5f6a5e381f
+gammaQ 7.5 22.5 3f1412b438fc1856
+gammaCDF 22.5 7.5 1.5 3fefff5f6a5e381f
+inverseGammaP 0.0078125 7.5 4003f89716e10cb9
+inverseGammaQ 0.0078125 7.5 402f6124f12c4dab
+gammaQuantile 0.0078125 7.5 1.5 400df4e2a2519316
+inverseGammaP 0.03125 7.5 400a3c8fb4b1c39a
+inverseGammaQ 0.03125 7.5 402ab402aee87794
+gammaQuantile 0.03125 7.5 1.5 4013ad6bc78552b4
+inverseGammaP 0.25 7.5 401612b51065bc90
+inverseGammaQ 0.25 7.5 40223ebdee1717ed
+gammaQuantile 0.25 7.5 1.5 40208e07cc4c4d6c
+inverseGammaP 0.5 7.5 401cad7efe6afea5
+inverseGammaQ 0.5 7.5 401cad7efe6afea5
+gammaQuantile 0.5 7.5 1.5 4025821f3ed03efc
+inverseGammaP 0.875 7.5 402562535bad8da7
+inverseGammaQ 0.875 7.5 401218855f691d8b
+gammaQuantile 0.875 7.5 1.5 403009be84c22a3d
+inverseGammaP 0.984375 7.5 402d19015d7cb6c7
+inverseGammaQ 0.984375 7.5 4006cb95c2aa7afb
+gammaQuantile 0.984375 7.5 1.5 4035d2c1061d8915
+logBeta 7.5 0.75 bff4ba89f7707f20
+betaI 0.015625 7.5 0.75 3d0f47cabbd8088d
+betaCDF 0.015625 7.5 0.75 3d0f47cabbd8088d
+betaI 0.2 7.5 0.75 3ec88dd61a1b2675
+betaCDF 0.2 7.5 0.75 3ec88dd61a1b2675
+betaI 0.5 7.5 0.75 3f69869d63ebedb0
+betaCDF 0.5 7.5 0.75 3f69869d63ebedb0
+betaI 0.8125 7.5 0.75 3fc239a2f7371634
+betaCDF 0.8125 7.5 0.75 3fc239a2f7371634
+betaI 0.96875 7.5 0.75 3fe55eebc9139253
+betaCDF 0.96875 7.5 0.75 3fe55eebc9139253
+inverseBetaI 0.0078125 7.5 0.75 3fe20573b543ac0b
+inverseBetaI 0.03125 7.5 0.75 3fe5853eb2c4a156
+inverseBetaI 0.25 7.5 0.75 3febd0c6d8ab5eaf
+inverseBetaI 0.5 7.5 0.75 3fee16f08d3d1276
+inverseBetaI 0.875 7.5 0.75 3fefc02b96f31c11
+inverseBetaI 0.984375 7.5 0.75 3feffc1e0753e7d8
+logBeta 7.5 4.0 c01bdd0eccd66fc8
+betaI 0.015625 7.5 4.0 3d90f19238800000
+betaCDF 0.015625 7.5 4.0 3d90f19238800000
+betaI 0.2 7.5 4.0 3f3daab73b705319
+betaCDF 0.2 7.5 4.0 3f3daab73b705319
+betaI 0.5 7.5 4.0 3fc1ea4b69c6dca9
+betaCDF 0.5 7.5 4.0 3fc1ea4b69c6dca9
+betaI 0.8125 7.5 4.0 3fec442b83d458a9
+betaCDF 0.8125 7.5 4.0 3fec442b83d458a9
+betaI 0.96875 7.5 4.0 3feffe3e43f569fb
+betaCDF 0.96875 7.5 4.0 3feffe3e43f569fb
+inverseBetaI 0.0078125 7.5 4.0 3fd3a278bd4bff37
+inverseBetaI 0.03125 7.5 4.0 3fd88a95592421b8
+inverseBetaI 0.25 7.5 4.0 3fe1f96316401bf4
+inverseBetaI 0.5 7.5 4.0 3fe5291cadba4d20
+inverseBetaI 0.875 7.5 4.0 3fe9db0954d9b286
+inverseBetaI 0.984375 7.5 4.0 3feccae0f72636aa
+logBeta 7.5 22.5 c030cd7d7b13bdc8
+betaI 0.015625 7.5 22.5 3e6df38aadc56078
+betaCDF 0.015625 7.5 22.5 3e6df38aadc56078
+betaI 0.2 7.5 22.5 3fd1cbc8b62c8b94
+betaCDF 0.2 7.5 22.5 3fd1cbc8b62c8b94
+betaI 0.5 7.5 22.5 3fefedd426b6e5de
+betaCDF 0.5 7.5 22.5 3fefedd426b6e5de
+betaI 0.8125 7.5 22.5 3feffffffffe872c
+betaCDF 0.8125 7.5 22.5 3feffffffffe872c
+betaI 0.96875 7.5 22.5 3ff0000000000000
+betaCDF 0.96875 7.5 22.5 3ff0000000000000
+inverseBetaI 0.0078125 7.5 22.5 3fb7c1613c1e13e7
+inverseBetaI 0.03125 7.5 22.5 3fbec0cf670c7cd3
+inverseBetaI 0.25 7.5 22.5 3fc8d19126e12591
+inverseBetaI 0.5 7.5 22.5 3fcf48197cf0393e
+inverseBetaI 0.875 7.5 22.5 3fd5e308a982d953
+inverseBetaI 0.984375 7.5 22.5 3fdbd22736fd33d7
+gammaP 15.0 3.75 3ee3fcc7758aecb7
+gammaQ 15.0 3.75 3fefffec03388a75
+gammaCDF 3.75 15.0 1.5 3ee3fcc7758aecb7
+gammaP 15.0 11.25 3fc516b7ce4d2485
+gammaQ 15.0 11.25 3feaba520c6cb6df
+gammaCDF 11.25 15.0 1.5 3fc516b7ce4d2485
+gammaP 15.0 15.0 3fe1195d649a614a
+gammaQ 15.0 15.0 3fddcd4536cb3d6d
+gammaCDF 15.0 15.0 1.5 3fe1195d649a614a
+gammaP 15.0 22.5 3feec3c63ed5b2bf
+gammaQ 15.0 22.5 3fa3c39c12a4d417
+gammaCDF 22.5 15.0 1.5 3feec3c63ed5b2bf
+gammaP 15.0 45.0 3fefffffdcbdef4c
+gammaQ 15.0 45.0 3e71a1085a319c37
+gammaCDF 45.0 15.0 1.5 3fefffffdcbdef4c
+inverseGammaP 0.0078125 15.0 401d09c7384196ad
+inverseGammaQ 0.0078125 15.0 4039f2e39b429beb
+gammaQuantile 0.0078125 15.0 1.5 4025c7556a313102
+inverseGammaP 0.03125 15.0 40214dc110a5806c
+inverseGammaQ 0.03125 15.0 4036fcb651ba1dc9
+gammaQuantile 0.03125 15.0 1.5 4029f4a198f840a2
+inverseGammaP 0.25 15.0 40287a447ef50163
+inverseGammaQ 0.25 15.0 4031665df67e7729
+gammaQuantile 0.25 15.0 1.5 40325bb35f37c10a
+inverseGammaP 0.5 15.0 402d560629567c9e
+inverseGammaQ 0.5 15.0 402d560629567c9e
+gammaQuantile 0.5 15.0 1.5 403600849f00dd76
+inverseGammaP 0.875 15.0 4033842c45cc9053
+inverseGammaQ 0.875 15.0 402566212bd44afc
+gammaQuantile 0.875 15.0 1.5 403d464268b2d87c
+inverseGammaP 0.984375 15.0 4038833aa9d42dd3
+inverseGammaQ 0.984375 15.0 401f99764921fd3b
+gammaQuantile 0.984375 15.0 1.5 4042626bff5f225e
+logBeta 15.0 0.75 bffd25098068e1a0
+betaI 0.015625 15.0 0.75 3a3a78acee332f46
+betaCDF 0.015625 15.0 0.75 3a3a78acee332f46
+betaI 0.2 15.0 0.75 3daf470bae702ae6
+betaCDF 0.2 15.0 0.75 3daf470bae702ae6
+betaI 0.5 15.0 0.75 3eeee7f900d965dc
+betaCDF 0.5 15.0 0.75 3eeee7f900d965dc
+betaI 0.8125 15.0 0.75 3f9af5356fce49bf
+betaCDF 0.8125 15.0 0.75 3f9af5356fce49bf
+betaI 0.96875 15.0 0.75 3fdf46f5f92d8f75
+betaCDF 0.96875 15.0 0.75 3fdf46f5f92d8f75
+inverseBetaI 0.0078125 15.0 0.75 3fe810fa57df4bf3
+inverseBetaI 0.03125 15.0 0.75 3fea485591791e87
+inverseBetaI 0.25 15.0 0.75 3fedd9ea9ff27869
+inverseBetaI 0.5 15.0 0.75 3fef09af552474d0
+inverseBetaI 0.875 15.0 0.75 3fefe0485dcca839
+inverseBetaI 0.984375 15.0 0.75 3feffe1301df0ea0
+logBeta 15.0 4.0 c022d32e8de620c4
+betaI 0.015625 15.0 4.0 3ae86552b0000000
+betaCDF 0.015625 15.0 4.0 3ae86552b0000000
+betaI 0.2 15.0 4.0 3e4ed19602359b19
+betaCDF 0.2 15.0 4.0 3e4ed19602359b19
+betaI 0.5 15.0 4.0 3f6ee00000000000
+betaCDF 0.5 15.0 4.0 3f6ee00000000000
+betaI 0.8125 15.0 4.0 3fe1c731678050e4
+betaCDF 0.8125 15.0 4.0 3fe1c731678050e4
+betaI 0.96875 15.0 4.0 3fefef2f8107e4eb
+betaCDF 0.96875 15.0 4.0 3fefef2f8107e4eb
+inverseBetaI 0.0078125 15.0 4.0 3fe0fb6668eb9730
+inverseBetaI 0.03125 15.0 4.0 3fe31e59715c1c4e
+inverseBetaI 0.25 15.0 4.0 3fe771baa781ee82
+inverseBetaI 0.5 15.0 4.0 3fe997a6165cb13e
+inverseBetaI 0.875 15.0 4.0 3fec830f7431410d
+inverseBetaI 0.984375 15.0 4.0 3fee384bcc3dbece
+logBeta 15.0 22.5 c039691b758efda0
+betaI 0.015625 15.0 22.5 3c53a29f3d5d6916
+betaCDF 0.015625 15.0 22.5 3c53a29f3d5d6916
+betaI 0.2 15.0 22.5 3f679c27d8ffdd49
+betaCDF 0.2 15.0 22.5 3f679c27d8ffdd49
+betaI 0.5 15.0 22.5 3fec93cbea432435
+betaCDF 0.5 15.0 22.5 3fec93cbea432435
+betaI 0.8125 15.0 22.5 3feffffff8d055ea
+betaCDF 0.8125 15.0 22.5 3feffffff8d055ea
+betaI 0.96875 15.0 22.5 3ff0000000000000
+betaCDF 0.96875 15.0 22.5 3ff0000000000000
+inverseBetaI 0.0078125 15.0 22.5 3fcc51630e167897
+inverseBetaI 0.03125 15.0 22.5 3fd081a6dd3e644e
+inverseBetaI 0.25 15.0 22.5 3fd613542399d01d
+inverseBetaI 0.5 15.0 22.5 3fd97c2c51f05ed5
+inverseBetaI 0.875 15.0 22.5 3fdf82f1d04cf632
+inverseBetaI 0.984375 15.0 22.5 3fe262936ae5238d
+gammaP 40.25 10.0625 3d65f71e8c2af39e
+gammaQ 40.25 10.0625 3fefffffffffea09
+gammaCDF 10.0625 40.25 1.5 3d65f71e8c2af39e
+gammaP 40.25 30.1875 3fa767df079bc6a2
+gammaQ 40.25 30.1875 3fee89820f864396
+gammaCDF 30.1875 40.25 1.5 3fa767df079bc6a2
+gammaP 40.25 40.25 3fe0abbb832425e7
+gammaQ 40.25 40.25 3fdea888f9b7b431
+gammaCDF 40.25 40.25 1.5 3fe0abbb832425e7
+gammaP 40.25 60.375 3fefeba9e277935a
+gammaQ 40.25 60.375 3f64561d886ca626
+gammaCDF 60.375 40.25 1.5 3fefeba9e277935a
+gammaP 40.25 120.75 3ff0000000000000
+gammaQ 40.25 120.75 3c58e431e0a6f4cc
+gammaCDF 120.75 40.25 1.5 3ff0000000000000
+inverseGammaP 0.0078125 40.25 403a88fe35a40fc1
+inverseGammaQ 0.0078125 40.25 404c97e6996bbb17
+gammaQuantile 0.0078125 40.25 1.5 4043e6bea83b0bd1
+inverseGammaP 0.03125 40.25 403d48695e20cd1d
+inverseGammaQ 0.03125 40.25 404a6e322cb4f6c2
+gammaQuantile 0.03125 40.25 1.5 4045f64f069899d6
+inverseGammaP 0.25 40.25 4041e7896cf40dcf
+inverseGammaQ 0.25 40.25 40462a0c30b48a72
+gammaQuantile 0.25 40.25 1.5 404adb4e236e14b6
+inverseGammaP 0.5 40.25 4043f5658f8bdca0
+inverseGammaQ 0.5 40.25 4043f5658f8bdca0
+gammaQuantile 0.5 40.25 1.5 404df0185751caf0
+inverseGammaP 0.875 40.25 4047d04d5ff800d6
+inverseGammaQ 0.875 40.25 40408b4c40c4bfc9
+gammaQuantile 0.875 40.25 1.5 4051dc3a07fa00a0
+inverseGammaP 0.984375 40.25 404b8d38e6a0b58e
+inverseGammaQ 0.984375 40.25 403bd15bb669724b
+gammaQuantile 0.984375 40.25 1.5 4054a9eaacf8882a
+logBeta 40.25 0.75 c004869bfee771b2
+betaI 0.015625 40.25 0.75 30bd5e46ea1b4057
+betaCDF 0.015625 40.25 0.75 30bd5e46ea1b4057
+betaI 0.2 40.25 0.75 39ffcf073d6bd06b
+betaCDF 0.2 40.25 0.75 39ffcf073d6bd06b
+betaI 0.5 40.25 0.75 3d5490a6ed21daa8
+betaCDF 0.5 40.25 0.75 3d5490a6ed21daa8
+betaI 0.8125 40.25 0.75 3f1d80f30e0886da
+betaCDF 0.8125 40.25 0.75 3f1d80f30e0886da
+betaI 0.96875 40.25 0.75 3fc858ab8088b1c3
+betaCDF 0.96875 40.25 0.75 3fc858ab8088b1c3
+inverseBetaI 0.0078125 40.25 0.75 3feccaa859bbfe2f
+inverseBetaI 0.03125 40.25 0.75 3fedbf6d0aac4e3a
+inverseBetaI 0.25 40.25 0.75 3fef2f942d3c2c6d
+inverseBetaI 0.5 40.25 0.75 3fefa3cceac86f97
+inverseBetaI 0.875 40.25 0.75 3feff43a05ae0065
+inverseBetaI 0.984375 40.25 0.75 3fefff4936838d1c
+logBeta 40.25 4.0 c02a4467a4a67a96
+betaI 0.015625 40.25 4.0 31b0918a912c1251
+betaCDF 0.015625 40.25 4.0 31b0918a912c1251
+betaI 0.2 40.25 4.0 3ae2a204b0c2175c
+betaCDF 0.2 40.25 4.0 3ae2a204b0c2175c
+betaI 0.5 40.25 4.0 3e1634bedbbe1c1c
+betaCDF 0.5 40.25 4.0 3e1634bedbbe1c1c
+betaI 0.8125 40.25 4.0 3f9b950ce6d27b10
+betaCDF 0.8125 40.25 4.0 3f9b950ce6d27b10
+betaI 0.96875 40.25 4.0 3fee8a44fe2e7eda
+betaCDF 0.96875 40.25 4.0 3fee8a44fe2e7eda
+inverseBetaI 0.0078125 40.25 4.0 3fe8f2f5d2ccbffa
+inverseBetaI 0.03125 40.25 4.0 3fea224dfbb1facc
+inverseBetaI 0.25 40.25 4.0 3fec4fb9d1749bc0
+inverseBetaI 0.5 40.25 4.0 3fed4dd9ccdc9ae1
+inverseBetaI 0.875 40.25 4.0 3fee93b25e5711de
+inverseBetaI 0.984375 40.25 4.0 3fef4932642e7702
+logBeta 40.25 22.5 c044ae3e58ede46a
+betaI 0.015625 40.25 22.5 343498917319219e
+betaCDF 0.015625 40.25 22.5 343498917319219e
+betaI 0.2 40.25 22.5 3d11e38287320694
+betaCDF 0.2 40.25 22.5 3d11e38287320694
+betaI 0.5 40.25 22.5 3f87a9647b758462
+betaCDF 0.5 40.25 22.5 3f87a9647b758462
+betaI 0.8125 40.25 22.5 3feff94073e53372
+betaCDF 0.8125 40.25 22.5 3feff94073e53372
+betaI 0.96875 40.25 22.5 3ff0000000000000
+betaCDF 0.96875 40.25 22.5 3ff0000000000000
+inverseBetaI 0.0078125 40.25 22.5 3fdf67886cc3e648
+inverseBetaI 0.03125 40.25 22.5 3fe0d5e7d1875728
+inverseBetaI 0.25 40.25 22.5 3fe33e699259a95a
+inverseBetaI 0.5 40.25 22.5 3fe4930344e90630
+inverseBetaI 0.875 40.25 22.5 3fe6bbc1758551ed
+inverseBetaI 0.984375 40.25 22.5 3fe876760a5703ae
+gammaP 120.0 30.0 38c631e6c4a0d861
+gammaQ 120.0 30.0 3ff0000000000000
+gammaCDF 30.0 120.0 1.5 38c631e6c4a0d861
+gammaP 120.0 90.0 3f57e96b82c2519b
+gammaQ 120.0 90.0 3feff40b4a3e9ed7
+gammaCDF 90.0 120.0 1.5 3f57e96b82c2519b
+gammaP 120.0 120.0 3fe06373615b03a4
+gammaQ 120.0 120.0 3fdf39193d49f8b8
+gammaCDF 120.0 120.0 1.5 3fe06373615b03a4
+gammaP 120.0 180.0 3feffffe45fad4ef
+gammaQ 120.0 180.0 3eaba052b10c6b16
+gammaCDF 180.0 120.0 1.5 3feffffe45fad4ef
+gammaP 120.0 360.0 3ff0000000000000
+gammaQ 120.0 360.0 35d1df12d0c3cf02
+gammaCDF 360.0 120.0 1.5 3ff0000000000000
+inverseGammaP 0.0078125 120.0 4057c8cd634488c7
+inverseGammaQ 0.0078125 120.0 406282ddb54ae1cc
+gammaQuantile 0.0078125 120.0 1.5 4061d69a0a736695
+inverseGammaP 0.03125 120.0 40591bcab537acd3
+inverseGammaQ 0.03125 120.0 4061a6c360022cd5
+gammaQuantile 0.03125 120.0 1.5 4062d4d807e9c19e
+inverseGammaP 0.25 120.0 405c1c38dfda4961
+inverseGammaQ 0.25 120.0 405fcc89b333907a
+gammaQuantile 0.25 120.0 1.5 4065152aa7e3b709
+inverseGammaP 0.5 120.0 405deaad5f306a56
+inverseGammaQ 0.5 120.0 405deaad5f306a56
+gammaQuantile 0.5 120.0 1.5 4066700207644fc0
+inverseGammaP 0.875 120.0 4060962a5735bde8
+inverseGammaQ 0.875 120.0 405ae17727d68435
+gammaQuantile 0.875 120.0 1.5 4068e13f82d09cdc
+inverseGammaP 0.984375 120.0 406219677ee7b9d2
+inverseGammaQ 0.984375 120.0 4058685b1ee11919
+gammaQuantile 0.984375 120.0 1.5 406b261b3e5b96bb
+logBeta 120.0 0.75 c00b17ab4666235d
+betaI 0.015625 120.0 0.75 12cfa8858b3f9345
+betaCDF 0.015625 120.0 0.75 12cfa8858b3f9345
+betaI 0.2 120.0 0.75 2e6583be700d8718
+betaCDF 0.2 120.0 0.75 2e6583be700d8718
+betaI 0.5 120.0 0.75 3852b661a37d0e4f
+betaCDF 0.5 120.0 0.75 3852b661a37d0e4f
+betaI 0.8125 120.0 0.75 3d98a3ff906be63f
+betaCDF 0.8125 120.0 0.75 3d98a3ff906be63f
+betaI 0.96875 120.0 0.75 3f893e230284fcc8
+betaCDF 0.96875 120.0 0.75 3f893e230284fcc8
+inverseBetaI 0.0078125 120.0 0.75 3feee35a05c5bb6c
+inverseBetaI 0.03125 120.0 0.75 3fef3a4c55096d2f
+inverseBetaI 0.25 120.0 0.75 3fefb9a2f0b3ac57
+inverseBetaI 0.5 120.0 0.75 3fefe105a010169c
+inverseBetaI 0.875 120.0 0.75 3feffc0ea8399b00
+inverseBetaI 0.984375 120.0 0.75 3fefffc2d0802b75
+logBeta 120.0 4.0 c0316860e0675cd2
+betaI 0.015625 120.0 4.0 1411a0070bb80000
+betaCDF 0.015625 120.0 4.0 1411a0070bb80000
+betaI 0.2 120.0 4.0 2f989273e3dd10d0
+betaCDF 0.2 120.0 4.0 2f989273e3dd10d0
+betaI 0.5 120.0 4.0 3962efa000000000
+betaCDF 0.5 120.0 4.0 3962efa000000000
+betaI 0.8125 120.0 4.0 3e62078e4a17d910
+betaCDF 0.8125 120.0 4.0 3e62078e4a17d910
+betaI 0.96875 120.0 4.0 3fdd8f16a33ddf97
+betaCDF 0.96875 120.0 4.0 3fdd8f16a33ddf97
+inverseBetaI 0.0078125 120.0 4.0 3fed611cce44d9a1
+inverseBetaI 0.03125 120.0 4.0 3fedd9cf31ec3b85
+inverseBetaI 0.25 120.0 4.0 3feeae9e1014577a
+inverseBetaI 0.5 120.0 4.0 3fef0c1a0c42efea
+inverseBetaI 0.875 120.0 4.0 3fef80ffd8a8b4cb
+inverseBetaI 0.984375 120.0 4.0 3fefc0be2b0cda85
+logBeta 120.0 22.5 c04f59c152b4ba32
+betaI 0.015625 120.0 22.5 1820c3fc9077c4c0
+betaCDF 0.015625 120.0 22.5 1820c3fc9077c4c0
+betaI 0.2 120.0 22.5 3350baf96619e650
+betaCDF 0.2 120.0 22.5 3350baf96619e650
+betaI 0.5 120.0 22.5 3c541e9fa36c3ae0
+betaCDF 0.5 120.0 22.5 3c541e9fa36c3ae0
+betaI 0.8125 120.0 22.5 3fc51397a2bfbcad
+betaCDF 0.8125 120.0 22.5 3fc51397a2bfbcad
+betaI 0.96875 120.0 22.5 3fefffffffd96389
+betaCDF 0.96875 120.0 22.5 3fefffffffd96389
+inverseBetaI 0.0078125 120.0 22.5 3fe85c094411868b
+inverseBetaI 0.03125 120.0 22.5 3fe9032a28eb341b
+inverseBetaI 0.25 120.0 22.5 3fea5177b2068d1a
+inverseBetaI 0.5 120.0 22.5 3feaffa7882a7558
+inverseBetaI 0.875 120.0 22.5 3fec0cc7afcf368c
+inverseBetaI 0.984375 120.0 22.5 3fecd9b19c23e7e0
+chiSquaredCDF 0.25 1.0 3fd881d788cab1db
+chiSquaredPDF 0.25 1.0 3fe6883d022086ad
+tCDF 0.25 1.0 3fe27ece16d7b8e8
+tCDF -0.25 1.0 3fdb0263d2508e31
+studentTPDF 0.25 1.0 3fd32c69d0bde9e6
+fCDF 0.25 1.0 7.0 3fd786a4389d4784
+erlangCDF 0.25 1.0 2.0 3fcc5041854df7d4
+chiSquaredCDF 0.75 1.0 3fe3a1fc9984ffa6
+chiSquaredPDF 0.75 1.0 3fd44345644aecae
+tCDF 0.75 1.0 3fe68dfd7131067c
+tCDF -0.75 1.0 3fd2e4051d9df308
+studentTPDF 0.75 1.0 3fca1371305e714d
+fCDF 0.75 1.0 7.0 3fe2b6ed845fdf13
+erlangCDF 0.75 1.0 2.0 3fe0e25f8a081941
+chiSquaredCDF 1.0 1.0 3fe5d897a241a6fa
+chiSquaredPDF 1.0 1.0 3fcef8e58e331738
+tCDF 1.0 1.0 3fe8000000000000
+tCDF -1.0 1.0 3fd0000000000000
+studentTPDF 1.0 1.0 3fc45f306dc9c883
+fCDF 1.0 1.0 7.0 3fe4c7bf90782545
+erlangCDF 1.0 1.0 2.0 3fe43a54e4e98864
+chiSquaredCDF 1.5 1.0 3fe8f0429cac7ecc
+chiSquaredPDF 1.5 1.0 3fc3b1e44433dde7
+tCDF 1.5 1.0 3fea02ba43910bd7
+tCDF -1.5 1.0 3fc7f516f1bbd0a3
+studentTPDF 1.5 1.0 3fb912b1c2336cef
+fCDF 1.5 1.0 7.0 3fe7abc3970df146
+erlangCDF 1.5 1.0 2.0 3fe8dc1e236d28f9
+chiSquaredCDF 3.0 1.0 3fed55e5a70068e4
+chiSquaredPDF 3.0 1.0 3faa503dcc210e25
+tCDF 3.0 1.0 3fecb90147677cc2
+tCDF -3.0 1.0 3fba37f5c4c419ef
+studentTPDF 3.0 1.0 3fa04c26be3b06cf
+fCDF 3.0 1.0 7.0 3febf0ad8e6766ea
+erlangCDF 3.0 1.0 2.0 3fee6824f33314f5
+tQuantile 0.0078125 1.0 c0445e2455e4aaa7
+fQuantile 0.0078125 1.0 7.0 3f1afcfe79836f49
+erlangQuantile 0.0078125 1.0 2.0 3f9010157588de71
+tQuantile 0.03125 1.0 c0244e6c595afdcc
+fQuantile 0.03125 1.0 7.0 3f5b010fbd8b2a0d
+erlangQuantile 0.03125 1.0 2.0 3fb0415d89e74444
+tQuantile 0.25 1.0 bff0000000000000
+fQuantile 0.25 1.0 7.0 3fbc201fd7f294c4
+erlangQuantile 0.25 1.0 2.0 3fe269621134db93
+tQuantile 0.5 1.0 0000000000000000
+fQuantile 0.5 1.0 7.0 3fe02ee138ccbaa9
+erlangQuantile 0.5 1.0 2.0 3ff62e42fefa39ef
+tQuantile 0.875 1.0 4003504f333f9de6
+fQuantile 0.875 1.0 7.0 4008487efa06c43c
+erlangQuantile 0.875 1.0 2.0 4010a2b23f3bab74
+tQuantile 0.984375 1.0 40345affed201b55
+fQuantile 0.984375 1.0 7.0 4024255e7d018188
+erlangQuantile 0.984375 1.0 2.0 4020a2b23f3bab73
+chiSquaredCDF 0.5 2.0 3fcc5041854df7d4
+chiSquaredPDF 0.5 2.0 3fd8ebef9eac820b
+tCDF 0.25 2.0 3fe2c905a6f4b47a
+tCDF -0.25 2.0 3fda6df4b216970c
+studentTPDF 0.25 2.0 3fd59b52a2911afa
+fCDF 0.25 2.0 7.0 3fcb75c57d378e13
+erlangCDF 0.5 2.0 2.0 3fb7179c2ac4f788
+chiSquaredCDF 1.5 2.0 3fe0e25f8a081941
+chiSquaredPDF 1.5 2.0 3fce3b40ebefcd7e
+tCDF 0.75 2.0 3fe77f102cf6a20c
+tCDF -0.75 2.0 3fd101dfa612bbe7
+studentTPDF 0.75 2.0 3fcf344ba86edcd3
+fCDF 0.75 2.0 7.0 3fdf8fd180f2a3a2
+erlangCDF 1.5 2.0 2.0 3fdc4c96b121ccdb
+chiSquaredCDF 2.0 2.0 3fe43a54e4e98864
+chiSquaredPDF 2.0 2.0 3fc78b56362cef37
+tCDF 1.0 2.0 3fe93cd3a2c8198e
+tCDF -1.0 2.0 3fcb0cb174df99c7
+studentTPDF 1.0 2.0 3fc8a2345cc04426
+fCDF 1.0 2.0 7.0 3fe2b8bd9b509251
+erlangCDF 2.0 2.0 2.0 3fe3020005305ea7
+chiSquaredCDF 3.0 2.0 3fe8dc1e236d28f9
+chiSquaredPDF 3.0 2.0 3fbc8f87724b5c1d
+tCDF 1.5 2.0 3feba4471b4f01aa
+tCDF -1.5 2.0 3fc16ee392c3f956
+studentTPDF 1.5 2.0 3fbd37e9adf3779f
+fCDF 1.5 2.0 7.0 3fe6d11b1600aa8d
+erlangCDF 3.0 2.0 2.0 3fe9a093cccc53d4
+chiSquaredCDF 6.0 2.0 3fee6824f33314f5
+chiSquaredPDF 6.0 2.0 3f997db0ccceb0ae
+tCDF 3.0 2.0 3fee78f8add00e1c
+tCDF -3.0 2.0 3fa8707522ff1e3a
+studentTPDF 3.0 2.0 3f9c11662a4daec1
+fCDF 3.0 2.0 7.0 3fec55819e6eecf6
+erlangCDF 6.0 2.0 2.0 3fef71dbc268752e
+tQuantile 0.0078125 2.0 c01f9faf8f4ac9da
+fQuantile 0.0078125 2.0 7.0 3f8014b1d5ce12ad
+erlangQuantile 0.0078125 2.0 2.0 3fd0b52126afee22
+tQuantile 0.03125 2.0 c00e7ae3470ce12a
+fQuantile 0.03125 2.0 7.0 3fa0544bec52bc81
+erlangQuantile 0.03125 2.0 2.0 3fe182600d53456e
+tQuantile 0.25 2.0 bfea20bd700c2c3e
+fQuantile 0.25 2.0 7.0 3fd330825a57b927
+erlangQuantile 0.25 2.0 2.0 3ffec2cbae3d5a83
+tQuantile 0.5 2.0 0000000000000000
+fQuantile 0.5 2.0 7.0 3fe8878f3af4cbab
+erlangQuantile 0.5 2.0 2.0 400ada825f9762b3
+tQuantile 0.875 2.0 3ff9a8365810363f
+fQuantile 0.875 2.0 7.0 4006b87456e4b2df
+erlangQuantile 0.875 2.0 2.0 401cdb2f27e85564
+tQuantile 0.984375 2.0 401617f5e846d961
+fQuantile 0.984375 2.0 7.0 401ff053e1c51919
+erlangQuantile 0.984375 2.0 2.0 40287d036c98a60b
+chiSquaredCDF 1.0 4.0 3fb7179c2ac4f788
+chiSquaredPDF 1.0 4.0 3fc368b2fc6f960a
+tCDF 0.25 4.0 3fe2f6294ef56942
+tCDF -0.25 4.0 3fda13ad62152d7b
+studentTPDF 0.25 4.0 3fd71669743f75bf
+fCDF 0.25 4.0 7.0 3fb9642137649e71
+erlangCDF 1.0 4.0 2.0 3f9371a1a32d76b4
+chiSquaredCDF 3.0 4.0 3fdc4c96b121ccdb
+chiSquaredPDF 3.0 4.0 3fc56ba595b88517
+tCDF 0.75 4.0 3fe814a56acfe4de
+tCDF -0.75 4.0 3fcfad6a54c06c88
+studentTPDF 0.75 4.0 3fd145bf7f590c3d
+fCDF 0.75 4.0 7.0 3fda595573cf880e
+erlangCDF 3.0 4.0 2.0 3fd693c0b33020e4
+chiSquaredCDF 4.0 4.0 3fe3020005305ea7
+chiSquaredPDF 4.0 4.0 3fc152aaa3bf81cc
+tCDF 1.0 4.0 3fea04806b9cc672
+tCDF -1.0 4.0 3fc7edfe518ce637
+studentTPDF 1.0 4.0 3fcb7a0fc8146976
+fCDF 1.0 4.0 7.0 3fe10c94bc051545
+erlangCDF 4.0 4.0 2.0 3fe2210345276aeb
+chiSquaredCDF 6.0 4.0 3fe9a093cccc53d4
+chiSquaredPDF 6.0 4.0 3fb31e44999b0484
+tCDF 1.5 4.0 3fecac083126e979
+tCDF -1.5 4.0 3fba9fbe76c8b43a
+studentTPDF 1.5 4.0 3fbf75104d551d6b
+fCDF 1.5 4.0 7.0 3fe6697a63497f6f
+erlangCDF 6.0 4.0 2.0 3feb2956798e4649
+chiSquaredCDF 12.0 4.0 3fef71dbc268752e
+chiSquaredPDF 12.0 4.0 3f7e757ae99dbf43
+tCDF 3.0 4.0 3fef5c65cf964e33
+tCDF -3.0 4.0 3f9473460d3639a6
+studentTPDF 3.0 4.0 3f942a8848f9d63f
+fCDF 3.0 4.0 7.0 3fece1b092619719
+erlangCDF 12.0 4.0 2.0 3fefed39c3f6d327
+tQuantile 0.0078125 4.0 c010274b2d2821e4
+fQuantile 0.0078125 4.0 7.0 3fadf843a49e3384
+erlangQuantile 0.0078125 4.0 2.0 3ff87d70baca2686
+tQuantile 0.03125 4.0 c0047f2610428bdf
+fQuantile 0.03125 4.0 7.0 3fbfff28e9302fe1
+erlangQuantile 0.03125 4.0 2.0 4002b98c9e4efa62
+tQuantile 0.25 4.0 bfe7b3ca5f103585
+fQuantile 0.25 4.0 7.0 3fdec8b5c30b53f8
+erlangQuantile 0.25 4.0 2.0 40144855f697fd51
+tQuantile 0.5 4.0 0000000000000000
+fQuantile 0.5 4.0 7.0 3feda35fb605a598
+erlangQuantile 0.5 4.0 2.0 401d606162c9eb40
+tQuantile 0.875 4.0 3ff582a702dbbe06
+fQuantile 0.875 4.0 7.0 40050b405ce73341
+erlangQuantile 0.875 4.0 2.0 402945aaac405999
+tQuantile 0.984375 4.0 400a08b414f9ecf9
+fQuantile 0.984375 4.0 7.0 401a8f42e81b53a0
+erlangQuantile 0.984375 4.0 2.0 4032dc3b44b0ac9d
+chiSquaredCDF 1.25 5.0 3faeb96d1c163894
+chiSquaredPDF 1.25 5.0 3fb97747f8b6745e
+tCDF 0.25 5.0 3fe2ffdc36191f8e
+tCDF -0.25 5.0 3fda004793cdc0e4
+studentTPDF 0.25 5.0 3fd767f509acbc72
+fCDF 0.25 5.0 7.0 3fb2b63aed5b7291
+erlangCDF 1.25 5.0 2.0 3f82afc006bd9aa8
+chiSquaredCDF 3.75 5.0 3fda7ff0d2c1aa9c
+chiSquaredPDF 3.75 5.0 3fc2f4b3583af903
+tCDF 0.75 5.0 3fe835260fe39ed3
+tCDF -0.75 5.0 3fcf2b67c07184b4
+studentTPDF 0.75 5.0 3fd1a509b6064207
+fCDF 0.75 5.0 7.0 3fd8ddc1eaa32693
+erlangCDF 3.75 5.0 2.0 3fd4a30f3d5cba63
+chiSquaredCDF 5.0 5.0 3fe2b11c08b99905
+chiSquaredPDF 5.0 5.0 3fbf3e1cf6f31fd7
+tCDF 1.0 5.0 3fea3042e171c6fc
+tCDF -1.0 5.0 3fc73ef47a38e410
+studentTPDF 1.0 5.0 3fcc1e77b49b7073
+fCDF 1.0 5.0 7.0 3fe0993d82029493
+erlangCDF 5.0 5.0 2.0 3fe1e77aa051319f
+chiSquaredCDF 7.5 5.0 3fea0c0b29930d39
+chiSquaredPDF 7.5 5.0 3fb071c00f497178
+tCDF 1.5 5.0 3fece5c5412c8d75
+tCDF -1.5 5.0 3fb8d1d5f69b945b
+studentTPDF 1.5 5.0 3fbfe05e630a758c
+fCDF 1.5 5.0 7.0 3fe65a3914304494
+erlangCDF 7.5 5.0 2.0 3febc62636c63efb
+chiSquaredCDF 15.0 5.0 3fefab1c9a3154c2
+chiSquaredPDF 15.0 5.0 3f718066f478246c
+tCDF 3.0 5.0 3fef84b6a6aa56d7
+tCDF -3.0 5.0 3f8ed256556a4a29
+studentTPDF 3.0 5.0 3f91b52551a44fca
+fCDF 3.0 5.0 7.0 3fed0c50f0a7f1d7
+erlangCDF 15.0 5.0 2.0 3feff8fb7e407d74
+tQuantile 0.0078125 5.0 c00cc29c73492fc1
+fQuantile 0.0078125 5.0 7.0 3fb5eea208d558a8
+erlangQuantile 0.0078125 5.0 2.0 40033dab470af96e
+tQuantile 0.03125 5.0 c0031bbe7dc7d012
+fQuantile 0.03125 5.0 7.0 3fc4ca4b0ed1e415
+erlangQuantile 0.03125 5.0 2.0 400b9ac6a99081b7
+tQuantile 0.25 5.0 bfe74104c491cd02
+fQuantile 0.25 5.0 7.0 3fe0e659c7434fce
+erlangQuantile 0.25 5.0 2.0 401af2e4c258864a
+tQuantile 0.5 5.0 0000000000000000
+fQuantile 0.5 5.0 7.0 3feeba729d50505d
+erlangQuantile 0.5 5.0 2.0 4022af02bcf8d18f
+tQuantile 0.875 5.0 3ff4d0afeff58dc6
+fQuantile 0.875 5.0 7.0 400495d82e34ee2f
+erlangQuantile 0.875 5.0 2.0 402e657ef58949f4
+tQuantile 0.984375 5.0 4007bd468d8308be
+fQuantile 0.984375 5.0 7.0 40195324e7ad7c3a
+erlangQuantile 0.984375 5.0 2.0 4035e643c6bfa98e
+chiSquaredCDF 3.75 15.0 3f596ecb2a2f45db
+chiSquaredPDF 3.75 15.0 3f63f8f83b79da1a
+tCDF 0.25 15.0 3fe31ab5e483178d
+tCDF -0.25 15.0 3fd9ca9436f9d0e6
+studentTPDF 0.25 15.0 3fd849ffe6456897
+fCDF 0.25 15.0 7.0 3f87b4b91bfbf44a
+erlangCDF 3.75 15.0 2.0 3ee3fcc7758aecb7
+chiSquaredCDF 11.25 15.0 3fd0fb039247ac36
+chiSquaredPDF 11.25 15.0 3fb288ae85ef58b3
+tCDF 0.75 15.0 3fe88ff272ed780b
+tCDF -0.75 15.0 3fcdc036344a1fd4
+studentTPDF 0.75 15.0 3fd2b46b9229730a
+fCDF 0.75 15.0 7.0 3fd34afe8fec49e1
+erlangCDF 11.25 15.0 2.0 3fc516b7ce4d2485
+chiSquaredCDF 15.0 15.0 3fe18dfd7e1de337
+chiSquaredPDF 15.0 15.0 3fb270b415d1209e
+tCDF 1.0 15.0 3feaab55caa3d393
+tCDF -1.0 15.0 3fc552a8d570b1b3
+studentTPDF 1.0 15.0 3fcdf7ccf15db002
+fCDF 1.0 15.0 7.0 3fddf9171609fda0
+erlangCDF 15.0 15.0 2.0 3fe1195d649a614a
+chiSquaredCDF 22.5 15.0 3fecf2e8426b46e8
+chiSquaredPDF 22.5 15.0 3f983334234aa761
+tCDF 1.5 15.0 3fed87b6d32115f3
+tCDF -1.5 15.0 3fb3c24966f7506a
+studentTPDF 1.5 15.0 3fc06adac9dd288e
+fCDF 1.5 15.0 7.0 3fe64e076fc06479
+erlangCDF 22.5 15.0 2.0 3feec3c63ed5b2bf
+chiSquaredCDF 45.0 15.0 3fefff5f6a5e381f
+chiSquaredPDF 45.0 15.0 3efd2c92888cb886
+tCDF 3.0 15.0 3fefdb3f671facfc
+tCDF -3.0 15.0 3f72604c70298222
+studentTPDF 3.0 15.0 3f82b577a245a5da
+fCDF 3.0 15.0 7.0 3feda474d2aacb68
+erlangCDF 45.0 15.0 2.0 3fefffffdcbdef4c
+tQuantile 0.0078125 15.0 c005cea6b7a9fb97
+fQuantile 0.0078125 15.0 7.0 3fcd2edc4d9c0453
+erlangQuantile 0.0078125 15.0 2.0 402d09c7384196ad
+tQuantile 0.03125 15.0 c00019408d6b4422
+fQuantile 0.03125 15.0 7.0 3fd4a590fdf413e4
+erlangQuantile 0.03125 15.0 2.0 40314dc110a5806c
+tQuantile 0.25 15.0 bfe61e49105be4ed
+fQuantile 0.25 15.0 7.0 3fe5bdccd04e8655
+erlangQuantile 0.25 15.0 2.0 40387a447ef50163
+tQuantile 0.5 15.0 0000000000000000
+fQuantile 0.5 15.0 7.0 3ff0de635a0fe03a
+erlangQuantile 0.5 15.0 2.0 403d560629567c9e
+tQuantile 0.875 15.0 3ff325a3a9aa0478
+fQuantile 0.875 15.0 7.0 40030c1a1ed9242e
+erlangQuantile 0.875 15.0 2.0 4043842c45cc9053
+tQuantile 0.984375 15.0 4003023b16331a9a
+fQuantile 0.984375 15.0 7.0 4015a1cb3ddfd4f0
+erlangQuantile 0.984375 15.0 2.0 4048833aa9d42dd3
+chiSquaredCDF 7.5 30.0 3ee3fcc7758aecb7
+chiSquaredPDF 7.5 30.0 3eeec342deabdb44
+tCDF 0.25 30.0 3fe3219f54d8b907
+tCDF -0.25 30.0 3fd9bcc1564e8df2
+studentTPDF 0.25 30.0 3fd88446b6e43c44
+fCDF 0.25 30.0 7.0 3f6b7a1564e27b4a
+erlangCDF 7.5 30.0 2.0 3e00d38c24546f9b
+chiSquaredCDF 22.5 30.0 3fc516b7ce4d2485
+chiSquaredPDF 22.5 30.0 3fa3de34d005ed51
+tCDF 0.75 30.0 3fe8a78a6169f476
+tCDF -0.75 30.0 3fcd61d67a582e29
+studentTPDF 0.75 30.0 3fd2fc4dc61b9c6e
+fCDF 0.75 30.0 7.0 3fd13dea37b81959
+erlangCDF 22.5 30.0 2.0 3fb3224868f138d7
+chiSquaredCDF 30.0 30.0 3fe1195d649a614a
+chiSquaredPDF 30.0 30.0 3faa393ca942f7cc
+tCDF 1.0 30.0 3feacb89317a35e8
+tCDF -1.0 30.0 3fc4d1db3a172861
+studentTPDF 1.0 30.0 3fce7690daf8a3e2
+fCDF 1.0 30.0 7.0 3fdcd62670552234
+erlangCDF 30.0 30.0 2.0 3fe0c6ed2bd0b184
+chiSquaredCDF 45.0 30.0 3feec3c63ed5b2bf
+chiSquaredPDF 45.0 30.0 3f80efb7b0363ade
+tCDF 1.5 30.0 3fedb1e7ec9ecb36
+tCDF -1.5 30.0 3fb270c09b09a653
+studentTPDF 1.5 30.0 3fc081d052f4b18a
+fCDF 1.5 30.0 7.0 3fe657a24d01957c
+erlangCDF 45.0 30.0 2.0 3fefc3e4c71f1869
+chiSquaredCDF 90.0 30.0 3fefffffdcbdef4c
+chiSquaredPDF 90.0 30.0 3e589d39a08e0a82
+tCDF 3.0 30.0 3fefe9ec3689c856
+tCDF -3.0 30.0 3f6613c97637aa78
+studentTPDF 3.0 30.0 3f7bc45cccac0a20
+fCDF 3.0 30.0 7.0 3fedd5ea8801ab78
+erlangCDF 90.0 30.0 2.0 3feffffffffffdc0
+tQuantile 0.0078125 30.0 c004818a4fe1202d
+fQuantile 0.0078125 30.0 7.0 3fd2813b01e4c79b
+erlangQuantile 0.0078125 30.0 2.0 404261b6d50420ef
+tQuantile 0.03125 30.0 bffef4b99ba4bc8f
+fQuantile 0.03125 30.0 7.0 3fd87ee76dc91dfe
+erlangQuantile 0.03125 30.0 2.0 4044a6e89339e9a4
+tQuantile 0.25 30.0 bfe5d92277bf20d4
+fQuantile 0.25 30.0 7.0 3fe7324cdfaf5a03
+erlangQuantile 0.25 30.0 2.0 404a259bc8252b14
+tQuantile 0.5 30.0 0000000000000000
+fQuantile 0.5 30.0 7.0 3ff141a73c4f0b9a
+erlangQuantile 0.5 30.0 2.0 404daad65834327e
+tQuantile 0.875 30.0 3ff2c4dfab8af83e
+fQuantile 0.875 30.0 7.0 400290b152e03113
+erlangQuantile 0.875 30.0 2.0 4052300dc4c17ef8
+tQuantile 0.984375 30.0 40021433b7d453b8
+fQuantile 0.984375 30.0 7.0 401495ec59cad9ff
+erlangQuantile 0.984375 30.0 2.0 40557da11a7bcee7
+chiSquaredCDF 30.0 120.0 3c40814e43fac145
+chiSquaredPDF 30.0 120.0 3c48ef44e38ca876
+tCDF 0.25 120.0 3fe326d9ebdf1c72
+tCDF -0.25 120.0 3fd9b24c2841c71d
+studentTPDF 0.25 120.0 3fd8b0644a0a7899
+fCDF 0.25 120.0 7.0 3f42d5feb89445c9
+erlangCDF 30.0 120.0 2.0 38c631e6c4a0d861
+chiSquaredCDF 90.0 120.0 3f93194875654c56
+chiSquaredPDF 90.0 120.0 3f6d48936cff8d0b
+tCDF 0.75 120.0 3fe8b974bf7cca89
+tCDF -0.75 120.0 3fcd1a2d020cd5dd
+studentTPDF 0.75 120.0 3fd3334c2218b831
+fCDF 0.75 120.0 7.0 3fcec799f86f293d
+erlangCDF 90.0 120.0 2.0 3f57e96b82c2519b
+chiSquaredCDF 120.0 120.0 3fe08ca6930e0ef6
+chiSquaredPDF 120.0 120.0 3f9a5542fd6b6398
+tCDF 1.0 120.0 3feae40ddb021f6d
+tCDF -1.0 120.0 3fc46fc893f7824d
+studentTPDF 1.0 120.0 3fced7f95be236cb
+fCDF 1.0 120.0 7.0 3fdbd34b3d7949f5
+erlangCDF 120.0 120.0 2.0 3fe06373615b03a4
+chiSquaredCDF 180.0 120.0 3feffd55d1cac3a5
+chiSquaredPDF 180.0 120.0 3f0eed0188fcf4ac
+tCDF 1.5 120.0 3fedd1f52144de8d
+tCDF -1.5 120.0 3fb17056f5d90b99
+studentTPDF 1.5 120.0 3fc08ffba5e51fc1
+fCDF 1.5 120.0 7.0 3fe66508cf3d9bbf
+erlangCDF 180.0 120.0 2.0 3feffffe45fad4ef
+chiSquaredCDF 360.0 120.0 3ff0000000000000
+chiSquaredPDF 360.0 120.0 3aa13ef6767c822b
+tCDF 3.0 120.0 3feff28c94582210
+tCDF -3.0 120.0 3f5ae6d74fbbdfd1
+studentTPDF 3.0 120.0 3f7484d3c9ac041a
+fCDF 3.0 120.0 7.0 3fedfed0bdf76c96
+erlangCDF 360.0 120.0 2.0 3ff0000000000000
+tQuantile 0.0078125 120.0 c0039ebacbdfa497
+fQuantile 0.0078125 120.0 7.0 3fd616b48707139f
+erlangQuantile 0.0078125 120.0 2.0 4067c8cd634488c7
+tQuantile 0.03125 120.0 bffe15753a082c55
+fQuantile 0.03125 120.0 7.0 3fdbde2c149098f6
+erlangQuantile 0.03125 120.0 2.0 40691bcab537acd3
+tQuantile 0.25 120.0 bfe5a636a31e3628
+fQuantile 0.25 120.0 7.0 3fe85ff1595f2f76
+erlangQuantile 0.25 120.0 2.0 406c1c38dfda4961
+tQuantile 0.5 120.0 0000000000000000
+fQuantile 0.5 120.0 7.0 3ff18cf7f3f9b560
+erlangQuantile 0.5 120.0 2.0 406deaad5f306a56
+tQuantile 0.875 120.0 3ff27ebffa8587a7
+fQuantile 0.875 120.0 7.0 40022b0d6bafd656
+erlangQuantile 0.875 120.0 2.0 4070962a5735bde8
+tQuantile 0.984375 120.0 40016f8db9516aca
+fQuantile 0.984375 120.0 7.0 4013c194f61def7d
+erlangQuantile 0.984375 120.0 2.0 407219677ee7b9d2
+Gamma.pdf 0.5 0.1875 3fee0afc02d608e7
+Gamma.cdf 0.5 0.1875 3fd881d788cab1db
+Gamma.pdf 0.5 0.5625 3fdb045c85b93b94
+Gamma.cdf 0.5 0.5625 3fe3a1fc9984ffa6
+Gamma.pdf 0.5 0.75 3fd4a5ee5eccba25
+Gamma.cdf 0.5 0.75 3fe5d897a241a6fa
+Gamma.pdf 0.5 1.125 3fca4285b04527df
+Gamma.cdf 0.5 1.125 3fe8f0429cac7ecc
+Gamma.pdf 0.5 2.25 3fb18ad3dd6b5ec5
+Gamma.cdf 0.5 2.25 3fed55e5a70068e4
+Gamma.quantile 0.5 0.0078125 3f12d9a3fa18339e
+Gamma.quantile 0.5 0.03125 3f52dbf4925dd00a
+Gamma.quantile 0.5 0.25 3fb37e7431fe5e05
+Gamma.quantile 0.5 0.5 3fd5d6423e92c60b
+Gamma.quantile 0.5 0.875 3ffc3e08097a6874
+Gamma.quantile 0.5 0.984375 401188a576f69967
+Beta.pdf 0.5 0.75 0.015625 400ad03c2d109e4b
+Beta.cdf 0.5 0.75 0.015625 3fbabe37e7a6fdf7
+Beta.pdf 0.5 0.75 0.2 3fef92daf118b010
+Beta.cdf 0.5 0.75 0.2 3fd851f11201a2f9
+Beta.pdf 0.5 0.75 0.5 3fe6756e15ca6bcd
+Beta.cdf 0.5 0.75 0.5 3fe3e0fef8128001
+Beta.pdf 0.5 0.75 0.8125 3fe6838d92b94bfa
+Beta.cdf 0.5 0.75 0.8125 3feab3bb3cac717d
+Beta.pdf 0.5 0.75 0.96875 3ff0228330a3229a
+Beta.cdf 0.5 0.75 0.96875 3feeaae88e0c0543
+Beta.quantile 0.5 0.75 0.0078125 3f16f7e2d51b0053
+Beta.quantile 0.5 0.75 0.03125 3f56f69911460499
+Beta.quantile 0.5 0.75 0.25 3fb69f5ee4fecfd9
+Beta.quantile 0.5 0.75 0.5 3fd58c7fb921babf
+Beta.quantile 0.5 0.75 0.875 3febcc8c66346c83
+Beta.quantile 0.5 0.75 0.984375 3fefba3f8b1862ab
+Pearson6.pdf 0.5 0.75 0.25 3fe04cca838e3816
+Pearson6.cdf 0.5 0.75 0.25 3fd1fa407dc800f7
+Pearson6.pdf 0.5 0.75 0.75 3fcd4abd63fd5426
+Pearson6.cdf 0.5 0.75 0.75 3fdc9b21dae9da8c
+Pearson6.pdf 0.5 0.75 1.0 3fc6c0d4580baf28
+Pearson6.cdf 0.5 0.75 1.0 3fdfd3f47fc1aba2
+Pearson6.pdf 0.5 0.75 1.5 3fbea4d70eee6bc5
+Pearson6.cdf 0.5 0.75 1.5 3fe23dca1f950405
+Pearson6.pdf 0.5 0.75 3.0 3fabbf7ce3ec4b7e
+Pearson6.cdf 0.5 0.75 3.0 3fe61485e89083d4
+Pearson6.quantile 0.5 0.75 0.0078125 3f26f866bad165d5
+Pearson6.quantile 0.5 0.75 0.03125 3f66fed94688df0a
+Pearson6.quantile 0.5 0.75 0.25 3fc8d0c276d724bd
+Pearson6.quantile 0.5 0.75 0.5 3ff03e60566e176e
+Pearson6.quantile 0.5 0.75 0.875 402a78146bd639b3
+Pearson6.quantile 0.5 0.75 0.984375 406d1c7b4a6e9e20
+Beta.pdf 0.5 4.0 0.015625 4020b143a0000000
+Beta.cdf 0.5 4.0 0.015625 3fd13aa760000000
+Beta.pdf 0.5 4.0 0.2 3ff40900d7398ce7
+Beta.cdf 0.5 4.0 0.2 3fe9c26ecb9322dd
+Beta.pdf 0.5 4.0 0.5 3fc8bfad401b296b
+Beta.cdf 0.5 4.0 0.5 3fef4a1b09bbf0b1
+Beta.pdf 0.5 4.0 0.8125 3f806188925f4965
+Beta.cdf 0.5 4.0 0.8125 3feffcfee3a25248
+Beta.pdf 0.5 4.0 0.96875 3f01c7af3ec7835d
+Beta.cdf 0.5 4.0 0.96875 3fefffff72370cc6
+Beta.quantile 0.5 4.0 0.0078125 3eeac00499226ffe
+Beta.quantile 0.5 4.0 0.03125 3f2ac2a3d45596f1
+Beta.quantile 0.5 4.0 0.25 3f8b79d04317f7ec
+Beta.quantile 0.5 4.0 0.5 3fae0f57975a4716
+Beta.quantile 0.5 4.0 0.875 3fd12e26617975d2
+Beta.quantile 0.5 4.0 0.984375 3fe13f4914d93483
+Pearson6.pdf 0.5 4.0 0.25 3fed223ec485dbfb
+Pearson6.cdf 0.5 4.0 0.25 3fe4e8b4bbc1ba00
+Pearson6.pdf 0.5 4.0 0.75 3fcb45af465d8644
+Pearson6.cdf 0.5 4.0 0.75 3fec1ca5e929fb8b
+Pearson6.pdf 0.5 4.0 1.0 3fbfeeb5a7a3e691
+Pearson6.cdf 0.5 4.0 1.0 3fed6c6935e5a6bb
+Pearson6.pdf 0.5 4.0 1.5 3faa0f1477f5ef0c
+Pearson6.cdf 0.5 4.0 1.5 3feeb893ee38eece
+Pearson6.pdf 0.5 4.0 3.0 3f7d9cc0a0b90626
+Pearson6.cdf 0.5 4.0 3.0 3fefba3c19eacfb8
+Pearson6.quantile 0.5 4.0 0.0078125 3efac01af5bcd170
+Pearson6.quantile 0.5 4.0 0.03125 3f3ac409f5af59c1
+Pearson6.quantile 0.5 4.0 0.25 3f9bd976404d1bef
+Pearson6.quantile 0.5 4.0 0.5 3fbfef5264c71bf5
+Pearson6.quantile 0.5 4.0 0.875 3fe77c07a3eab54f
+Pearson6.quantile 0.5 4.0 0.984375 4002b48e5b3d6da6
+Beta.pdf 0.5 22.5 0.015625 402e59e972600a99
+Beta.cdf 0.5 22.5 0.015625 3fe31ec09143e1ec
+Beta.pdf 0.5 22.5 0.2 3fa922c69dba43e1
+Beta.cdf 0.5 22.5 0.2 3feff2b2af1d9239
+Beta.pdf 0.5 22.5 0.5 3eb54a779707463c
+Beta.cdf 0.5 22.5 0.5 3feffffff129f7b7
+Beta.pdf 0.5 22.5 0.8125 3cc8e8e4bddaea68
+Beta.cdf 0.5 22.5 0.8125 3ff0000000000000
+Beta.pdf 0.5 22.5 0.96875 394e97765efb451b
+Beta.cdf 0.5 22.5 0.96875 3ff0000000000000
+Beta.quantile 0.5 22.5 0.0078125 3ec21288cfd88046
+Beta.quantile 0.5 22.5 0.03125 3f0214adc3a12477
+Beta.quantile 0.5 22.5 0.25 3f62ab16bd0280f9
+Beta.quantile 0.5 22.5 0.5 3f84d44206708b94
+Beta.quantile 0.5 22.5 0.875 3faa5f4c94a68a93
+Beta.quantile 0.5 22.5 0.984375 3fbf80bee9c3c552
+Pearson6.pdf 0.5 22.5 0.25 3fd00b0e819ef407
+Pearson6.cdf 0.5 22.5 0.25 3fef4b68ea0d6b53
+Pearson6.pdf 0.5 22.5 0.75 3f57785c51ddb7dd
+Pearson6.cdf 0.5 22.5 0.75 3feffea2ebeee2e9
+Pearson6.pdf 0.5 22.5 1.0 3f25fa8499112e8f
+Pearson6.cdf 0.5 22.5 1.0 3fefffd2e6ca7f13
+Pearson6.pdf 0.5 22.5 1.5 3ed091f9148bad55
+Pearson6.cdf 0.5 22.5 1.5 3feffffebebff40b
+Pearson6.pdf 0.5 22.5 3.0 3e0a4515b36d56f5
+Pearson6.cdf 0.5 22.5 3.0 3fefffffffe8f7b0
+Pearson6.quantile 0.5 22.5 0.0078125 3ed2128b5d120602
+Pearson6.quantile 0.5 22.5 0.03125 3f1214d6a140e4a6
+Pearson6.quantile 0.5 22.5 0.25 3f72b601278a8f6f
+Pearson6.quantile 0.5 22.5 0.5 3f950b0bf6c29012
+Pearson6.quantile 0.5 22.5 0.875 3fbbcdee90635c60
+Pearson6.quantile 0.5 22.5 0.984375 3fd1f638d8b0a60c
+Pearson5.pdf 0.5 0.25 3f618a98e2c0b4b0
+Pearson5.cdf 0.5 0.25 3f109ad7954afff8
+Pearson5.pdf 0.5 0.75 3fb5d9d5303f0445
+Pearson5.cdf 0.5 0.75 3f956c670c420599
+Pearson5.pdf 0.5 1.0 3fbba4b436e83ad6
+Pearson5.cdf 0.5 1.0 3fa74bcf82c9d860
+Pearson5.pdf 0.5 1.5 3fbd4ecead817078
+Pearson5.cdf 0.5 1.5 3fba3b809e878ec4
+Pearson5.pdf 0.5 3.0 3fb42ea49caf4ea0
+Pearson5.cdf 0.5 3.0 3fcfc5723859c07b
+Pearson5.quantile 0.5 0.0078125 3fe216e44af4a1a6
+Pearson5.quantile 0.5 0.03125 3feb9752b0ff8d6d
+Pearson5.quantile 0.5 0.25 40082e911d254a5d
+Pearson5.quantile 0.5 0.5 402195ba5948dad9
+Pearson5.quantile 0.5 0.875 4064346abe3338a5
+Pearson5.quantile 0.5 0.984375 40c45e85c17221d9
+ChiSquaredReal.pdf 1.0 0.25 3fe6883d022086ad
+ChiSquaredReal.cdf 1.0 0.25 3fd881d788cab1db
+ChiSquaredReal.pdf 1.0 0.75 3fd44345644aecae
+ChiSquaredReal.cdf 1.0 0.75 3fe3a1fc9984ffa6
+ChiSquaredReal.pdf 1.0 1.0 3fcef8e58e331738
+ChiSquaredReal.cdf 1.0 1.0 3fe5d897a241a6fa
+ChiSquaredReal.pdf 1.0 1.5 3fc3b1e44433dde7
+ChiSquaredReal.cdf 1.0 1.5 3fe8f0429cac7ecc
+ChiSquaredReal.pdf 1.0 3.0 3faa503dcc210e25
+ChiSquaredReal.cdf 1.0 3.0 3fed55e5a70068e4
+ChiSquaredReal.quantile 1.0 0.0078125 3f19222ff82044d3
+ChiSquaredReal.quantile 1.0 0.03125 3f592546187d1563
+ChiSquaredReal.quantile 1.0 0.25 3fb9fdf042a87d5c
+ChiSquaredReal.quantile 1.0 0.5 3fdd1dada8c3b2b9
+ChiSquaredReal.quantile 1.0 0.875 4002d4055ba6f04d
+ChiSquaredReal.quantile 1.0 0.984375 401760dc9e9e21df
+StudentT.pdf 1.0 0.25 3fd32c69d0bde9e6
+StudentT.cdf 1.0 0.25 3fe27ece16d7b8e8
+StudentT.pdf 1.0 0.75 3fca1371305e714d
+StudentT.cdf 1.0 0.75 3fe68dfd7131067c
+StudentT.pdf 1.0 1.0 3fc45f306dc9c883
+StudentT.cdf 1.0 1.0 3fe8000000000000
+StudentT.pdf 1.0 1.5 3fb912b1c2336cef
+StudentT.cdf 1.0 1.5 3fea02ba43910bd7
+StudentT.pdf 1.0 3.0 3fa04c26be3b06cf
+StudentT.cdf 1.0 3.0 3fecb90147677cc2
+StudentT.pdf 1.0 -0.25 3fd32c69d0bde9e6
+StudentT.cdf 1.0 -0.25 3fdb0263d2508e31
+StudentT.pdf 1.0 -0.75 3fca1371305e714d
+StudentT.cdf 1.0 -0.75 3fd2e4051d9df308
+StudentT.pdf 1.0 -1.0 3fc45f306dc9c883
+StudentT.cdf 1.0 -1.0 3fd0000000000000
+StudentT.pdf 1.0 -1.5 3fb912b1c2336cef
+StudentT.cdf 1.0 -1.5 3fc7f516f1bbd0a3
+StudentT.pdf 1.0 -3.0 3fa04c26be3b06cf
+StudentT.cdf 1.0 -3.0 3fba37f5c4c419ef
+StudentT.quantile 1.0 0.0078125 c0445e2455e4aaa7
+StudentT.quantile 1.0 0.03125 c0244e6c595afdcc
+StudentT.quantile 1.0 0.25 bff0000000000000
+StudentT.quantile 1.0 0.5 0000000000000000
+StudentT.quantile 1.0 0.875 4003504f333f9de6
+StudentT.quantile 1.0 0.984375 40345affed201b55
+Gamma.pdf 1.0 0.375 3fe09d4a69c856b2
+Gamma.cdf 1.0 0.375 3fcc5041854df7d4
+Gamma.pdf 1.0 1.125 3fd427809d4a88ff
+Gamma.cdf 1.0 1.125 3fe0e25f8a081941
+Gamma.pdf 1.0 1.5 3fcf6472f2e6944a
+Gamma.cdf 1.0 1.5 3fe43a54e4e98864
+Gamma.pdf 1.0 2.25 3fc30a5a4c323d69
+Gamma.cdf 1.0 2.25 3fe8dc1e236d28f9
+Gamma.pdf 1.0 4.5 3fa0fe75dddf2073
+Gamma.cdf 1.0 4.5 3fee6824f33314f5
+Gamma.quantile 1.0 0.0078125 3f881820304d4daa
+Gamma.quantile 1.0 0.03125 3fa8620c4edae666
+Gamma.quantile 1.0 0.25 3fdb9e1319cf495c
+Gamma.quantile 1.0 0.5 3ff0a2b23f3bab73
+Gamma.quantile 1.0 0.875 4008f40b5ed9812e
+Gamma.quantile 1.0 0.984375 4018f40b5ed9812c
+Beta.pdf 1.0 0.75 0.015625 3fe8183cb650e094
+Beta.cdf 1.0 0.75 0.015625 3f880c142d764f6f
+Beta.pdf 1.0 0.75 0.2 3fe9607d31e4fa69
+Beta.cdf 1.0 0.75 0.2 3fc3b9a591845c20
+Beta.pdf 1.0 0.75 0.5 3fec8a7d0f4a92a0
+Beta.cdf 1.0 0.75 0.5 3fd9f203eb9c91d6
+Beta.pdf 1.0 0.75 0.8125 3ff23c6e3224f9d0
+Beta.cdf 1.0 0.75 0.8125 3fe6e1c8e6ed8318
+Beta.pdf 1.0 0.75 0.96875 3ffc8a7d0f4a92a0
+Beta.cdf 1.0 0.75 0.96875 3fed9f203eb9c91d
+Beta.quantile 1.0 0.75 0.0078125 3f854e35b7d3098b
+Beta.quantile 1.0 0.75 0.03125 3fa538b0516a6c3e
+Beta.quantile 1.0 0.75 0.25 3fd4639c6f958c42
+Beta.quantile 1.0 0.75 0.5 3fe34d00ad6148e2
+Beta.quantile 1.0 0.75 0.875 3fee000000000000
+Beta.quantile 1.0 0.75 0.984375 3fefe00000000000
+Pearson6.pdf 1.0 0.75 0.25 3fd38796c0502dde
+Pearson6.cdf 1.0 0.75 0.25 3fb5a4eefc3dd99a
+Pearson6.pdf 1.0 0.75 0.75 3fcb7e09340ded01
+Pearson6.cdf 1.0 0.75 0.75 3fcb31de412245ab
+Pearson6.pdf 1.0 0.75 1.0 3fc79bf577aeaa03
+Pearson6.cdf 1.0 0.75 1.0 3fd0c81510a2abfc
+Pearson6.pdf 1.0 0.75 1.5 3fc206ecb7f24b26
+Pearson6.cdf 1.0 0.75 1.5 3fd5efd7a81ffb54
+Pearson6.pdf 1.0 0.75 3.0 3fb3506def717044
+Pearson6.cdf 1.0 0.75 3.0 3fdfcf48c642ef8c
+Pearson6.quantile 1.0 0.75 0.0078125 3f95878c017cb37f
+Pearson6.quantile 1.0 0.75 0.03125 3fb62399a32b9acf
+Pearson6.quantile 1.0 0.75 0.25 3fedebe684dd1e2b
+Pearson6.quantile 1.0 0.75 0.5 40085145f31ae517
+Pearson6.quantile 1.0 0.75 0.875 403e000000000000
+Pearson6.quantile 1.0 0.75 0.984375 407fe00000000000
+Beta.pdf 1.0 4.0 0.015625 400e85f7fffffffc
+Beta.cdf 1.0 4.0 0.015625 3faf41fe00000000
+Beta.pdf 1.0 4.0 0.2 4000624dd2f1a9fa
+Beta.cdf 1.0 4.0 0.2 3fe2e48e8a71de6a
+Beta.pdf 1.0 4.0 0.5 3fdffffffffffffd
+Beta.cdf 1.0 4.0 0.5 3fee000000000000
+Beta.pdf 1.0 4.0 0.8125 3f9afffffffffffa
+Beta.cdf 1.0 4.0 0.8125 3feff5e000000000
+Beta.pdf 1.0 4.0 0.96875 3f20000000000003
+Beta.cdf 1.0 4.0 0.96875 3feffffe00000000
+Beta.quantile 1.0 4.0 0.0078125 3f600c0e135d0e04
+Beta.quantile 1.0 4.0 0.03125 3f8030e4ed9bb250
+Beta.quantile 1.0 4.0 0.25 3fb1c3e144a86535
+Beta.quantile 1.0 4.0 0.5 3fc45d819a94b14b
+Beta.quantile 1.0 4.0 0.875 3fd9f203eb9c91d6
+Beta.quantile 1.0 4.0 0.984375 3fe4afb0ccc0621a
+Pearson6.pdf 1.0 4.0 0.25 3ff1c1fa5f678882
+Pearson6.cdf 1.0 4.0 0.25 3fd80b8ca9570cd6
+Pearson6.pdf 1.0 4.0 0.75 3fda0b17895e3968
+Pearson6.cdf 1.0 4.0 0.75 3fe70c2fe8c79c44
+Pearson6.pdf 1.0 4.0 1.0 3fd0db20a88f4693
+Pearson6.cdf 1.0 4.0 1.0 3fe9add3c0ca4588
+Pearson6.pdf 1.0 4.0 1.5 3fbf31d2b36647fa
+Pearson6.cdf 1.0 4.0 1.5 3fec968cf460d020
+Pearson6.pdf 1.0 4.0 3.0 3f94f8b588e368eb
+Pearson6.cdf 1.0 4.0 3.0 3fef2e48e8a71de7
+Pearson6.quantile 1.0 4.0 0.0078125 3f70141e3113720d
+Pearson6.quantile 1.0 4.0 0.03125 3f9051ec8534c890
+Pearson6.quantile 1.0 4.0 0.25 3fc31703da7272ab
+Pearson6.quantile 1.0 4.0 0.5 3fd837f0518db8a6
+Pearson6.quantile 1.0 4.0 0.875 3ff5d13f32b5a75b
+Pearson6.quantile 1.0 4.0 0.984375 400d413cccfe7799
+Beta.pdf 1.0 22.5 0.015625 403009954ba2bda6
+Beta.cdf 1.0 22.5 0.015625 3fd3185df90520b2
+Beta.pdf 1.0 22.5 0.2 3fc7c24a6b81d5e0
+Beta.cdf 1.0 22.5 0.2 3fefc9ef68db9327
+Beta.pdf 1.0 22.5 0.5 3edfd1dec022ec7c
+Beta.cdf 1.0 22.5 0.5 3fefffffa57d8666
+Beta.pdf 1.0 22.5 0.8125 3cf7ba7cac5b8162
+Beta.cdf 1.0 22.5 0.8125 3ff0000000000000
+Beta.pdf 1.0 22.5 0.96875 397fd1dec022ec68
+Beta.cdf 1.0 22.5 0.96875 3ff0000000000000
+Beta.quantile 1.0 22.5 0.0078125 3f36d7471db92556
+Beta.quantile 1.0 22.5 0.03125 3f571a36742c72ff
+Beta.quantile 1.0 22.5 0.25 3f8a04ce291d5a5c
+Beta.quantile 1.0 22.5 0.5 3f9f109fe66c5e66
+Beta.quantile 1.0 22.5 0.875 3fb6995ae09d5e98
+Beta.quantile 1.0 22.5 0.984375 3fc599ff226f790f
+Pearson6.pdf 1.0 22.5 0.25 3fe69b100dd00df6
+Pearson6.cdf 1.0 22.5 0.25 3fedbd4b31d1983b
+Pearson6.pdf 1.0 22.5 0.75 3f79e7ea8b02efbc
+Pearson6.cdf 1.0 22.5 0.75 3feff9aadd6c3ddc
+Pearson6.pdf 1.0 22.5 1.0 3f4ad1e7dc969eda
+Pearson6.cdf 1.0 22.5 1.0 3fefff1b22f01d1d
+Pearson6.pdf 1.0 22.5 1.5 3ef6ed7623aa19ad
+Pearson6.cdf 1.0 22.5 1.5 3feffff8ddf20048
+Pearson6.pdf 1.0 22.5 3.0 3e35810fa5a8fa8f
+Pearson6.cdf 1.0 22.5 3.0 3fefffffff6714e6
+Pearson6.quantile 1.0 22.5 0.0078125 3f46d951018b3c35
+Pearson6.quantile 1.0 22.5 0.03125 3f67229059c68351
+Pearson6.quantile 1.0 22.5 0.25 3f9a5a842b0d97fc
+Pearson6.quantile 1.0 22.5 0.5 3fb004b7112dc49d
+Pearson6.quantile 1.0 22.5 0.875 3fc8c98599396a95
+Pearson6.quantile 1.0 22.5 0.984375 3fd9fcb9711ef6f1
+Pearson5.pdf 1.0 0.25 3f85fc21041027af
+Pearson5.cdf 1.0 0.25 3f35fc21041027ad
+Pearson5.pdf 1.0 0.75 3fcf9f68a8346739
+Pearson5.cdf 1.0 0.75 3fb1c9aade9d7a11
+Pearson5.pdf 1.0 1.0 3fd152aaa3bf81cc
+Pearson5.cdf 1.0 1.0 3fc152aaa3bf81cc
+Pearson5.pdf 1.0 1.5 3fcdfdd2b8ada701
+Pearson5.cdf 1.0 1.5 3fd0dec687e1adf1
+Pearson5.pdf 1.0 3.0 3fbd352dc1a7e8a8
+Pearson5.cdf 1.0 3.0 3fe06de9bcee72de
+Pearson5.quantile 1.0 0.0078125 3fda61762a7adeda
+Pearson5.quantile 1.0 0.03125 3fe2776c50ef9bfe
+Pearson5.quantile 1.0 0.25 3ff71547652b82fe
+Pearson5.quantile 1.0 0.5 40071547652b82fe
+Pearson5.quantile 1.0 0.875 402df49bd427731d
+Pearson5.quantile 1.0 0.984375 405fbfd4ff2564af
+ChiSquaredReal.pdf 2.0 0.5 3fd8ebef9eac820b
+ChiSquaredReal.cdf 2.0 0.5 3fcc5041854df7d4
+ChiSquaredReal.pdf 2.0 1.5 3fce3b40ebefcd7e
+ChiSquaredReal.cdf 2.0 1.5 3fe0e25f8a081941
+ChiSquaredReal.pdf 2.0 2.0 3fc78b56362cef37
+ChiSquaredReal.cdf 2.0 2.0 3fe43a54e4e98864
+ChiSquaredReal.pdf 2.0 3.0 3fbc8f87724b5c1d
+ChiSquaredReal.cdf 2.0 3.0 3fe8dc1e236d28f9
+ChiSquaredReal.pdf 2.0 6.0 3f997db0ccceb0ae
+ChiSquaredReal.cdf 2.0 6.0 3fee6824f33314f5
+ChiSquaredReal.quantile 2.0 0.0078125 3f9010157588de71
+ChiSquaredReal.quantile 2.0 0.03125 3fb0415d89e74444
+ChiSquaredReal.quantile 2.0 0.25 3fe269621134db93
+ChiSquaredReal.quantile 2.0 0.5 3ff62e42fefa39ef
+ChiSquaredReal.quantile 2.0 0.875 4010a2b23f3bab74
+ChiSquaredReal.quantile 2.0 0.984375 4020a2b23f3bab73
+StudentT.pdf 2.0 0.25 3fd59b52a2911afa
+StudentT.cdf 2.0 0.25 3fe2c905a6f4b47a
+StudentT.pdf 2.0 0.75 3fcf344ba86edcd3
+StudentT.cdf 2.0 0.75 3fe77f102cf6a20c
+StudentT.pdf 2.0 1.0 3fc8a2345cc04426
+StudentT.cdf 2.0 1.0 3fe93cd3a2c8198e
+StudentT.pdf 2.0 1.5 3fbd37e9adf3779f
+StudentT.cdf 2.0 1.5 3feba4471b4f01aa
+StudentT.pdf 2.0 3.0 3f9c11662a4daec1
+StudentT.cdf 2.0 3.0 3fee78f8add00e1c
+StudentT.pdf 2.0 -0.25 3fd59b52a2911afa
+StudentT.cdf 2.0 -0.25 3fda6df4b216970c
+StudentT.pdf 2.0 -0.75 3fcf344ba86edcd3
+StudentT.cdf 2.0 -0.75 3fd101dfa612bbe7
+StudentT.pdf 2.0 -1.0 3fc8a2345cc04426
+StudentT.cdf 2.0 -1.0 3fcb0cb174df99c7
+StudentT.pdf 2.0 -1.5 3fbd37e9adf3779f
+StudentT.cdf 2.0 -1.5 3fc16ee392c3f956
+StudentT.pdf 2.0 -3.0 3f9c11662a4daec1
+StudentT.cdf 2.0 -3.0 3fa8707522ff1e3a
+StudentT.quantile 2.0 0.0078125 c01f9faf8f4ac9da
+StudentT.quantile 2.0 0.03125 c00e7ae3470ce12a
+StudentT.quantile 2.0 0.25 bfea20bd700c2c3e
+StudentT.quantile 2.0 0.5 0000000000000000
+StudentT.quantile 2.0 0.875 3ff9a8365810363f
+StudentT.quantile 2.0 0.984375 401617f5e846d961
+Gamma.pdf 2.5 0.9375 3fc0fa2ffb244d93
+Gamma.cdf 2.5 0.9375 3faeb96d1c163894
+Gamma.pdf 2.5 2.8125 3fc9464475a3f6ad
+Gamma.cdf 2.5 2.8125 3fda7ff0d2c1aa9c
+Gamma.pdf 2.5 3.75 3fc4d4134f4cbfe4
+Gamma.cdf 2.5 3.75 3fe2b11c08b99905
+Gamma.pdf 2.5 5.625 3fb5ed001461eca5
+Gamma.cdf 2.5 5.625 3fea0c0b29930d39
+Gamma.pdf 2.5 11.25 3f7755de9b4adb40
+Gamma.cdf 2.5 11.25 3fefab1c9a3154c2
+Gamma.quantile 2.5 0.0078125 3fd7ea67c2de813e
+Gamma.quantile 2.5 0.03125 3fe6150c6cb73598
+Gamma.quantile 2.5 0.25 40000c309e49ce20
+Gamma.quantile 2.5 0.5 400a1bd7c53f9b72
+Gamma.quantile 2.5 0.875 4019dfd1dc4aa0bb
+Gamma.quantile 2.5 0.984375 4024ff0ef190a4c2
+Beta.pdf 2.5 0.75 0.015625 3f6923386a3f9471
+Beta.cdf 2.5 0.75 0.015625 3ef4165d6c39bbd4
+Beta.pdf 2.5 0.75 0.2 3fc2f1b690a869a2
+Beta.cdf 2.5 0.75 0.2 3f87d7c77b5723c2
+Beta.pdf 2.5 0.75 0.5 3fe50e17346dc510
+Beta.cdf 2.5 0.75 0.5 3fbfc3dd4518f285
+Beta.pdf 2.5 0.75 0.8125 3ffbde15dcfd1beb
+Beta.cdf 2.5 0.75 0.8125 3fde6544ea4644b6
+Beta.pdf 2.5 0.75 0.96875 400c643ac8fd8f49
+Beta.cdf 2.5 0.75 0.96875 3feb22f04aa866c7
+Beta.quantile 2.5 0.75 0.0078125 3fc5e0b8b58b8760
+Beta.quantile 2.5 0.75 0.03125 3fd2d70b8e885bd7
+Beta.quantile 2.5 0.75 0.25 3fe4bfc711d13080
+Beta.quantile 2.5 0.75 0.5 3fea73459695e1fe
+Beta.quantile 2.5 0.75 0.875 3fef3bfaab4cacf4
+Beta.quantile 2.5 0.75 0.984375 3feff3fbb77e8ed2
+Pearson6.pdf 2.5 0.75 0.25 3f9825e9a673e152
+Pearson6.cdf 2.5 0.75 0.25 3f658bafe9456669
+Pearson6.pdf 2.5 0.75 0.75 3fb0572e697f9151
+Pearson6.cdf 2.5 0.75 0.75 3f9a4e2133dc45f1
+Pearson6.pdf 2.5 0.75 1.0 3fb2f606495f11f7
+Pearson6.cdf 2.5 0.75 1.0 3fa608f07a07b3e9
+Pearson6.pdf 2.5 0.75 1.5 3fb51b556edb1360
+Pearson6.cdf 2.5 0.75 1.5 3fb52a9c3fdd6960
+Pearson6.pdf 2.5 0.75 3.0 3fb2badab372b2f1
+Pearson6.cdf 2.5 0.75 3.0 3fc9e33ea16e6575
+Pearson6.quantile 2.5 0.75 0.0078125 3fda63594ca1cc43
+Pearson6.quantile 2.5 0.75 0.03125 3feab3246e2591d1
+Pearson6.quantile 2.5 0.75 0.25 400d81f1e3323d1c
+Pearson6.quantile 2.5 0.75 0.5 402310715131386a
+Pearson6.quantile 2.5 0.75 0.875 4054654f293d85fa
+Pearson6.quantile 2.5 0.75 0.984375 409545bab441d715
+Beta.pdf 2.5 4.0 0.015625 3fb136cdbd000001
+Beta.cdf 2.5 4.0 0.015625 3f3beb7eb8000000
+Beta.pdf 2.5 4.0 0.2 3ffa7248ca2d3f18
+Beta.cdf 2.5 4.0 0.2 3fc4f9556eea08d2
+Beta.pdf 2.5 4.0 0.5 3ff985aaaa1c02b2
+Beta.cdf 2.5 4.0 0.5 3fe78e34e5b373c0
+Beta.pdf 2.5 4.0 0.8125 3fc64dcc83cbdd57
+Beta.cdf 2.5 4.0 0.8125 3fefb85e46f91a15
+Beta.pdf 2.5 4.0 0.96875 3f513523686012ef
+Beta.cdf 2.5 4.0 0.96875 3fefffeea01df292
+Beta.quantile 2.5 4.0 0.0078125 3faa6e2207b33096
+Beta.quantile 2.5 4.0 0.03125 3fb7e1fff733ee29
+Beta.quantile 2.5 4.0 0.25 3fcfc7afd090d82b
+Beta.quantile 2.5 4.0 0.5 3fd7d1048b695572
+Beta.quantile 2.5 4.0 0.875 3fe359989793083d
+Beta.quantile 2.5 4.0 0.984375 3fe8fbe1b47cccd9
+Pearson6.pdf 2.5 4.0 0.25 3fd7bd16b317bcb6
+Pearson6.cdf 2.5 4.0 0.25 3fa7c8ae3687caf8
+Pearson6.pdf 2.5 4.0 0.75 3fe0bc3730ff3549
+Pearson6.cdf 2.5 4.0 0.75 3fd308d12c8e9d1a
+Pearson6.pdf 2.5 4.0 1.0 3fdd457bd9ab9352
+Pearson6.cdf 2.5 4.0 1.0 3fdaea1cc42766e7
+Pearson6.pdf 2.5 4.0 1.5 3fd3be5d38edec9a
+Pearson6.cdf 2.5 4.0 1.5 3fe38d8b288663ca
+Pearson6.pdf 2.5 4.0 3.0 3fb5fcb56d18bd7b
+Pearson6.cdf 2.5 4.0 3.0 3febd742d19f53b7
+Pearson6.quantile 2.5 4.0 0.0078125 3fbbde6c293862d7
+Pearson6.quantile 2.5 4.0 0.03125 3fca57139847069f
+Pearson6.quantile 2.5 4.0 0.25 3fe523643df7143e
+Pearson6.quantile 2.5 4.0 0.5 3ff2f7565e7b5466
+Pearson6.quantile 2.5 4.0 0.875 400879690b3dc77f
+Pearson6.quantile 2.5 4.0 0.984375 401c7cd19e86f675
+Beta.pdf 2.5 22.5 0.015625 4005d09fca350787
+Beta.cdf 2.5 22.5 0.015625 3f9348ae797d2e4f
+Beta.pdf 2.5 22.5 0.2 3ff71ffe68263e54
+Beta.cdf 2.5 22.5 0.2 3fede756123e8cb4
+Beta.pdf 2.5 22.5 0.5 3f2e9b0be91a74da
+Beta.cdf 2.5 22.5 0.5 3feffff468d3db3e
+Beta.pdf 2.5 22.5 0.8125 3d57a38291eaeea7
+Beta.cdf 2.5 22.5 0.8125 3fefffffffffffe6
+Beta.pdf 2.5 22.5 0.96875 39e4a28e7a45614a
+Beta.cdf 2.5 22.5 0.96875 3ff0000000000000
+Beta.quantile 2.5 22.5 0.0078125 3f85d61cd7321584
+Beta.quantile 2.5 22.5 0.03125 3f941260417c6b0b
+Beta.quantile 2.5 22.5 0.25 3faca24f39365176
+Beta.quantile 2.5 22.5 0.5 3fb6e24dd0532894
+Beta.quantile 2.5 22.5 0.875 3fc5affa29df52d1
+Beta.quantile 2.5 22.5 0.984375 3fd0a74628f983a1
+Pearson6.pdf 2.5 22.5 0.25 400238ce1b1ffef3
+Pearson6.cdf 2.5 22.5 0.25 3fe47357ff79aead
+Pearson6.pdf 2.5 22.5 0.75 3fb413620252cee4
+Pearson6.cdf 2.5 22.5 0.75 3fefa36c3f53a253
+Pearson6.pdf 2.5 22.5 1.0 3f8c15708ab26619
+Pearson6.cdf 2.5 22.5 1.0 3fefef08ddf203ba
+Pearson6.pdf 2.5 22.5 1.5 3f41800afa4525fe
+Pearson6.cdf 2.5 22.5 1.5 3fefff428e0e8ab4
+Pearson6.pdf 2.5 22.5 3.0 3e8b307675ddf740
+Pearson6.cdf 2.5 22.5 3.0 3fefffffe6ca1aef
+Pearson6.quantile 2.5 22.5 0.0078125 3f96125bc2b9cee7
+Pearson6.quantile 2.5 22.5 0.03125 3fa4791bda6790fe
+Pearson6.quantile 2.5 22.5 0.25 3fbe548c57db6667
+Pearson6.quantile 2.5 22.5 0.5 3fc921637a221fc9
+Pearson6.quantile 2.5 22.5 0.875 3fda1c8fd85bd95a
+Pearson6.quantile 2.5 22.5 0.984375 3fe682d03d1db1cc
+Pearson5.pdf 2.5 0.25 3fc7637683ab9b9b
+Pearson5.cdf 2.5 0.25 3f7c08881ab0f4c8
+Pearson5.pdf 2.5 0.75 3fe9e5ba4c24c2b2
+Pearson5.cdf 2.5 0.75 3fd819af2db06f77
+Pearson5.pdf 2.5 1.0 3fe26dcd79f02738
+Pearson5.cdf 2.5 1.0 3fe194d0c2debfd7
+Pearson5.pdf 2.5 1.5 3fd15e1ba93042a6
+Pearson5.cdf 2.5 1.5 3fe809ed240ca182
+Pearson5.pdf 2.5 3.0 3fa7eb6dc32e960f
+Pearson5.cdf 2.5 3.0 3fedce8ee27f054b
+Pearson5.quantile 2.5 0.0078125 3fd05301c43925f7
+Pearson5.quantile 2.5 0.03125 3fd4dc76bf6ba5a7
+Pearson5.quantile 2.5 0.25 3fe3519b130c770c
+Pearson5.quantile 2.5 0.5 3fed6a5886bdfc7f
+Pearson5.quantile 2.5 0.875 4001b28b102a26b4
+Pearson5.quantile 2.5 0.984375 4017beda98fe4331
+ChiSquaredReal.pdf 5.0 1.25 3fb97747f8b6745e
+ChiSquaredReal.cdf 5.0 1.25 3faeb96d1c163894
+ChiSquaredReal.pdf 5.0 3.75 3fc2f4b3583af903
+ChiSquaredReal.cdf 5.0 3.75 3fda7ff0d2c1aa9c
+ChiSquaredReal.pdf 5.0 5.0 3fbf3e1cf6f31fd7
+ChiSquaredReal.cdf 5.0 5.0 3fe2b11c08b99905
+ChiSquaredReal.pdf 5.0 7.5 3fb071c00f497178
+ChiSquaredReal.cdf 5.0 7.5 3fea0c0b29930d39
+ChiSquaredReal.pdf 5.0 15.0 3f718066f478246c
+ChiSquaredReal.cdf 5.0 15.0 3fefab1c9a3154c2
+ChiSquaredReal.quantile 5.0 0.0078125 3fdfe33503d356fd
+ChiSquaredReal.quantile 5.0 0.03125 3fed7165e6499cca
+ChiSquaredReal.quantile 5.0 0.25 400565962862682a
+ChiSquaredReal.quantile 5.0 0.5 401167e52e2a67a1
+ChiSquaredReal.quantile 5.0 0.875 40213fe13d8715d2
+ChiSquaredReal.quantile 5.0 0.984375 402bfebe976b8658
+StudentT.pdf 5.0 0.25 3fd767f509acbc70
+StudentT.cdf 5.0 0.25 3fe2ffdc36191f8e
+StudentT.pdf 5.0 0.75 3fd1a509b6064208
+StudentT.cdf 5.0 0.75 3fe835260fe39ed3
+StudentT.pdf 5.0 1.0 3fcc1e77b49b7073
+StudentT.cdf 5.0 1.0 3fea3042e171c6fc
+StudentT.pdf 5.0 1.5 3fbfe05e630a7588
+StudentT.cdf 5.0 1.5 3fece5c5412c8d75
+StudentT.pdf 5.0 3.0 3f91b52551a44fc1
+StudentT.cdf 5.0 3.0 3fef84b6a6aa56d7
+StudentT.pdf 5.0 -0.25 3fd767f509acbc70
+StudentT.cdf 5.0 -0.25 3fda004793cdc0e4
+StudentT.pdf 5.0 -0.75 3fd1a509b6064208
+StudentT.cdf 5.0 -0.75 3fcf2b67c07184b4
+StudentT.pdf 5.0 -1.0 3fcc1e77b49b7073
+StudentT.cdf 5.0 -1.0 3fc73ef47a38e410
+StudentT.pdf 5.0 -1.5 3fbfe05e630a7588
+StudentT.cdf 5.0 -1.5 3fb8d1d5f69b945b
+StudentT.pdf 5.0 -3.0 3f91b52551a44fc1
+StudentT.cdf 5.0 -3.0 3f8ed256556a4a29
+StudentT.quantile 5.0 0.0078125 c00cc29c73492fc1
+StudentT.quantile 5.0 0.03125 c0031bbe7dc7d012
+StudentT.quantile 5.0 0.25 bfe74104c491cd02
+StudentT.quantile 5.0 0.5 0000000000000000
+StudentT.quantile 5.0 0.875 3ff4d0afeff58dc6
+StudentT.quantile 5.0 0.984375 4007bd468d8308be
+Gamma.pdf 4.0 1.5 3fa4eda1f74462db
+Gamma.cdf 4.0 1.5 3f9371a1a32d76b4
+Gamma.pdf 4.0 4.5 3fc31e44999b0481
+Gamma.cdf 4.0 4.5 3fd693c0b33020e4
+Gamma.pdf 4.0 6.0 3fc0abda6ac8362e
+Gamma.cdf 4.0 6.0 3fe2210345276aeb
+Gamma.pdf 4.0 9.0 3fae757ae99dbf3e
+Gamma.cdf 4.0 9.0 3feb2956798e4649
+Gamma.pdf 4.0 18.0 3f5353f92c72cd5e
+Gamma.cdf 4.0 18.0 3fefed39c3f6d327
+Gamma.quantile 4.0 0.0078125 3ff25e148c179ce4
+Gamma.quantile 4.0 0.03125 3ffc1652ed767793
+Gamma.quantile 4.0 0.25 400e6c80f1e3fbfa
+Gamma.quantile 4.0 0.5 401608490a177070
+Gamma.quantile 4.0 0.875 4022f44001304333
+Gamma.quantile 4.0 0.984375 402c4a58e70902ec
+Beta.pdf 4.0 0.75 0.015625 3ee21e39a717d0e9
+Beta.cdf 4.0 0.75 0.015625 3e621a8e62369343
+Beta.pdf 4.0 0.75 0.2 3f938a4beb89e9c7
+Beta.cdf 4.0 0.75 0.2 3f4ee4756aad60ab
+Beta.pdf 4.0 0.75 0.5 3fd5762309ff9341
+Beta.cdf 4.0 0.75 0.5 3fa48f66a0b3f351
+Beta.pdf 4.0 0.75 0.8125 3ffd6bada586eaa4
+Beta.cdf 4.0 0.75 0.8125 3fd4ddea9bfb6093
+Beta.pdf 4.0 0.75 0.96875 401382fd6f110921
+Beta.cdf 4.0 0.75 0.96875 3fe920c049fa0702
+Beta.quantile 4.0 0.75 0.0078125 3fd586ae66eaf1a2
+Beta.quantile 4.0 0.75 0.03125 3fde217d7493f08a
+Beta.quantile 4.0 0.75 0.25 3fe88474af478609
+Beta.quantile 4.0 0.75 0.5 3fec774927e1942b
+Beta.quantile 4.0 0.75 0.875 3fef870d93fb5bb3
+Beta.quantile 4.0 0.75 0.984375 3feff89e4c81db0b
+Pearson6.pdf 4.0 0.75 0.25 3f54a0c5dba24bdb
+Pearson6.cdf 4.0 0.75 0.25 3f1710ab4442cb26
+Pearson6.pdf 4.0 0.75 0.75 3f8ad6cf54eeead3
+Pearson6.cdf 4.0 0.75 0.75 3f6b31f5a844dc1f
+Pearson6.pdf 4.0 0.75 1.0 3f950a660553f525
+Pearson6.cdf 4.0 0.75 1.0 3f7ed7d32b269db1
+Pearson6.pdf 4.0 0.75 1.5 3fa112a3c7adcb69
+Pearson6.cdf 4.0 0.75 1.5 3f95acb1988c61a0
+Pearson6.pdf 4.0 0.75 3.0 3fa918ab01d8ade0
+Pearson6.cdf 4.0 0.75 3.0 3fb62542ac189348
+Pearson6.quantile 4.0 0.75 0.0078125 3ff037c4b41a71d1
+Pearson6.quantile 4.0 0.75 0.03125 3ffc77cbdcaecd51
+Pearson6.quantile 4.0 0.75 0.25 401a367597866bef
+Pearson6.quantile 4.0 0.75 0.5 40301c0dcf64cf8d
+Pearson6.quantile 4.0 0.75 0.875 4060aedbdbec44f9
+Pearson6.quantile 4.0 0.75 0.984375 40a1531e6e16ee1d
+Beta.pdf 4.0 4.0 0.015625 3f40b143a0000002
+Beta.cdf 4.0 4.0 0.015625 3ec0da2d80000000
+Beta.pdf 4.0 4.0 0.2 3fe2599ed7c6fbca
+Beta.cdf 4.0 4.0 0.2 3fa11276fb09203b
+Beta.pdf 4.0 4.0 0.5 40017ffffffffff7
+Beta.cdf 4.0 4.0 0.5 3fe0000000000000
+Beta.pdf 4.0 4.0 0.8125 3fdfae04ffffffee
+Beta.cdf 4.0 4.0 0.8125 3fef2582f8000000
+Beta.pdf 4.0 4.0 0.96875 3f6fd1f9ffffffed
+Beta.cdf 4.0 4.0 0.96875 3fefffbf1d500000
+Beta.quantile 4.0 4.0 0.0078125 3fc103b26adfff6f
+Beta.quantile 4.0 4.0 0.03125 3fc91f647f94e8e7
+Beta.quantile 4.0 4.0 0.25 3fd83f0d87ac973b
+Beta.quantile 4.0 4.0 0.5 3fdffffffffffffe
+Beta.quantile 4.0 4.0 0.875 3fe66cf5f92b228e
+Beta.quantile 4.0 4.0 0.984375 3fead852a1ef1379
+Pearson6.pdf 4.0 4.0 0.25 3fab4837f80fc99d
+Pearson6.cdf 4.0 4.0 0.25 3f708bc410b8a74a
+Pearson6.pdf 4.0 4.0 0.75 3fd27d95cec7089a
+Pearson6.cdf 4.0 4.0 0.75 3fb7ec7f2ff52de2
+Pearson6.pdf 4.0 4.0 1.0 3fd5d9af136464eb
+Pearson6.cdf 4.0 4.0 1.0 3fc62e96887c8c00
+Pearson6.pdf 4.0 4.0 1.5 3fd57c7078f429b5
+Pearson6.cdf 4.0 4.0 1.5 3fd6339bb7c81809
+Pearson6.pdf 4.0 4.0 3.0 3fc3d16e1c3d4d59
+Pearson6.cdf 4.0 4.0 3.0 3fe6ba0620ab7132
+Pearson6.quantile 4.0 4.0 0.0078125 3fd39f70709092eb
+Pearson6.quantile 4.0 4.0 0.03125 3fdf41efdb243ba0
+Pearson6.quantile 4.0 4.0 0.25 3ff384685e269150
+Pearson6.quantile 4.0 4.0 0.5 4000000000000002
+Pearson6.quantile 4.0 4.0 0.875 4012bcf0a2ee63e9
+Pearson6.quantile 4.0 4.0 0.984375 4024d48f7990f882
+Beta.pdf 4.0 22.5 0.015625 3fc329532e947b0b
+Beta.cdf 4.0 22.5 0.015625 3f448b1fa9b2bc96
+Beta.pdf 4.0 22.5 0.2 400d117e1b427925
+Beta.cdf 4.0 22.5 0.2 3fe8f512e961f36b
+Beta.pdf 4.0 22.5 0.5 3f630251310a1cef
+Beta.cdf 4.0 22.5 0.5 3fefff84e221231f
+Beta.pdf 4.0 22.5 0.8125 3d9e69ca0379bb1c
+Beta.cdf 4.0 22.5 0.8125 3feffffffffffde9
+Beta.pdf 4.0 22.5 0.96875 3a3148354cb38f95
+Beta.cdf 4.0 22.5 0.96875 3ff0000000000000
+Beta.quantile 4.0 22.5 0.0078125 3fa016c4767d5fc8
+Beta.quantile 4.0 22.5 0.03125 3fa8663e3903757a
+Beta.quantile 4.0 22.5 0.25 3fb9b433312b16a6
+Beta.quantile 4.0 22.5 0.5 3fc230ff871a216c
+Beta.quantile 4.0 22.5 0.875 3fcdb089b31eddee
+Beta.quantile 4.0 22.5 0.984375 3fd4d92173a1b91c
+Pearson6.pdf 4.0 22.5 0.25 4002f82a8ed6cfdc
+Pearson6.cdf 4.0 22.5 0.25 3fd4078213b28401
+Pearson6.pdf 4.0 22.5 0.75 3fd4179af8de02ca
+Pearson6.cdf 4.0 22.5 0.75 3fee40eea6807115
+Pearson6.pdf 4.0 22.5 1.0 3fb2fd3d324c4a84
+Pearson6.cdf 4.0 22.5 1.0 3fef96a6a8a71150
+Pearson6.pdf 4.0 22.5 1.5 3f7140389cac676f
+Pearson6.cdf 4.0 22.5 1.5 3feff99d6afdef07
+Pearson6.pdf 4.0 22.5 3.0 3ec632e25fb09f7d
+Pearson6.cdf 4.0 22.5 3.0 3feffffea7ea0d5e
+Pearson6.quantile 4.0 22.5 0.0078125 3fb09c64b4290f7f
+Pearson6.quantile 4.0 22.5 0.03125 3fb99ecd9c6387cf
+Pearson6.quantile 4.0 22.5 0.25 3fcc92a1ced69692
+Pearson6.quantile 4.0 22.5 0.5 3fd5347f78de5fb5
+Pearson6.quantile 4.0 22.5 0.875 3fe353f1dd1cf194
+Pearson6.quantile 4.0 22.5 0.984375 3feeebaf9dc71661
+Pearson5.pdf 4.0 0.25 3fed502c056adf8b
+Pearson5.cdf 4.0 0.25 3fa5b2d896029c7e
+Pearson5.pdf 4.0 0.75 3fe8fc5f557ebd02
+Pearson5.cdf 4.0 0.75 3fe715edf5764195
+Pearson5.pdf 4.0 1.0 3fd718e384ff57b8
+Pearson5.cdf 4.0 1.0 3feb6d8e2def382d
+Pearson5.pdf 4.0 1.5 3fb7b26d9b6670fb
+Pearson5.cdf 4.0 1.5 3fee831e6137c73d
+Pearson5.pdf 4.0 3.0 3f7713e4f1818212
+Pearson5.cdf 4.0 3.0 3fefd833aa3ff4c5
+Pearson5.quantile 4.0 0.0078125 3fc8a99f7fe94e7f
+Pearson5.quantile 4.0 0.03125 3fce4f432a8028d9
+Pearson5.quantile 4.0 0.25 3fd90d3e34918a39
+Pearson5.quantile 4.0 0.5 3fe16dccc136938e
+Pearson5.quantile 4.0 0.875 3ff0db89695f76b1
+Pearson5.quantile 4.0 0.984375 4000fd246b5060c1
+ChiSquaredReal.pdf 8.0 2.0 3f9f6472f2e69446
+ChiSquaredReal.cdf 8.0 2.0 3f9371a1a32d76b4
+ChiSquaredReal.pdf 8.0 6.0 3fbcad66e66886c8
+ChiSquaredReal.cdf 8.0 6.0 3fd693c0b33020e4
+ChiSquaredReal.pdf 8.0 8.0 3fb901c7a02c5140
+ChiSquaredReal.cdf 8.0 8.0 3fe2210345276aeb
+ChiSquaredReal.pdf 8.0 12.0 3fa6d81c2f364f75
+ChiSquaredReal.cdf 8.0 12.0 3feb2956798e4649
+ChiSquaredReal.pdf 8.0 24.0 3f4cfdf5c2ac341d
+ChiSquaredReal.cdf 8.0 24.0 3fefed39c3f6d327
+ChiSquaredReal.quantile 8.0 0.0078125 3ff87d70baca2686
+ChiSquaredReal.quantile 8.0 0.03125 4002b98c9e4efa62
+ChiSquaredReal.quantile 8.0 0.25 40144855f697fd51
+ChiSquaredReal.quantile 8.0 0.5 401d606162c9eb40
+ChiSquaredReal.quantile 8.0 0.875 402945aaac405999
+ChiSquaredReal.quantile 8.0 0.984375 4032dc3b44b0ac9d
+StudentT.pdf 8.0 0.25 3fd7e5a4c8fd8ad2
+StudentT.cdf 8.0 0.25 3fe30ecc09b75d54
+StudentT.pdf 8.0 0.75 3fd23a8b25fd516e
+StudentT.cdf 8.0 0.75 3fe8678045e5a16e
+StudentT.pdf 8.0 1.0 3fcd223ec485dbf8
+StudentT.cdf 8.0 1.0 3fea745a5de0dd01
+StudentT.pdf 8.0 1.5 3fc03a09f2941889
+StudentT.cdf 8.0 1.5 3fed3f7979e431fa
+StudentT.pdf 8.0 3.0 3f8aa4ae868bfe6b
+StudentT.cdf 8.0 3.0 3fefba130b769c55
+StudentT.pdf 8.0 -0.25 3fd7e5a4c8fd8ad2
+StudentT.cdf 8.0 -0.25 3fd9e267ec914558
+StudentT.pdf 8.0 -0.75 3fd23a8b25fd516e
+StudentT.cdf 8.0 -0.75 3fce61fee8697a49
+StudentT.pdf 8.0 -1.0 3fcd223ec485dbf8
+StudentT.cdf 8.0 -1.0 3fc62e96887c8bfd
+StudentT.pdf 8.0 -1.5 3fc03a09f2941889
+StudentT.cdf 8.0 -1.5 3fb6043430de7033
+StudentT.pdf 8.0 -3.0 3f8aa4ae868bfe6b
+StudentT.cdf 8.0 -3.0 3f817b3d2258eadc
+StudentT.quantile 8.0 0.0078125 c0087736d2189d69
+StudentT.quantile 8.0 0.03125 c0014dc07708b64e
+StudentT.quantile 8.0 0.25 bfe69ab818f489a4
+StudentT.quantile 8.0 0.5 0000000000000000
+StudentT.quantile 8.0 0.875 3ff3d857f5eb1744
+StudentT.quantile 8.0 0.984375 4004dc38b261ede8
+Gamma.pdf 7.5 2.8125 3f6aa14af9f7cd77
+Gamma.cdf 7.5 2.8125 3f596ecb2a2f45db
+Gamma.pdf 7.5 8.4375 3fb8b63e07e9cb89
+Gamma.cdf 7.5 8.4375 3fd0fb039247ac36
+Gamma.pdf 7.5 11.25 3fb89645726c2b86
+Gamma.cdf 7.5 11.25 3fe18dfd7e1de337
+Gamma.pdf 7.5 16.875 3fa02222c231c4f9
+Gamma.cdf 7.5 16.875 3fecf2e8426b46e8
+Gamma.pdf 7.5 33.75 3f03730c5b087b1c
+Gamma.cdf 7.5 33.75 3fefff5f6a5e381f
+Gamma.quantile 7.5 0.0078125 400df4e2a2519316
+Gamma.quantile 7.5 0.03125 4013ad6bc78552b4
+Gamma.quantile 7.5 0.25 40208e07cc4c4d6c
+Gamma.quantile 7.5 0.5 4025821f3ed03efc
+Gamma.quantile 7.5 0.875 403009be84c22a3d
+Gamma.quantile 7.5 0.984375 4035d2c1061d8915
+Beta.pdf 7.5 0.75 0.015625 3d9d56cdd820c085
+Beta.cdf 7.5 0.75 0.015625 3d0f47cabbd8088d
+Beta.pdf 7.5 0.75 0.2 3f1cfb0fd0995fe9
+Beta.cdf 7.5 0.75 0.2 3ec88dd61a1b2675
+Beta.pdf 7.5 0.75 0.5 3fa892fdbffac879
+Beta.cdf 7.5 0.75 0.5 3f69869d63ebedb0
+Beta.pdf 7.5 0.75 0.8125 3ff708b02828c822
+Beta.cdf 7.5 0.75 0.8125 3fc239a2f7371634
+Beta.pdf 7.5 0.75 0.96875 401c45dc5e2152d1
+Beta.cdf 7.5 0.75 0.96875 3fe55eebc9139253
+Beta.quantile 7.5 0.75 0.0078125 3fe20573b543ac0b
+Beta.quantile 7.5 0.75 0.03125 3fe5853eb2c4a156
+Beta.quantile 7.5 0.75 0.25 3febd0c6d8ab5eaf
+Beta.quantile 7.5 0.75 0.5 3fee16f08d3d1276
+Beta.quantile 7.5 0.75 0.875 3fefc02b96f31c11
+Beta.quantile 7.5 0.75 0.984375 3feffc1e0753e7d8
+Pearson6.pdf 7.5 0.75 0.25 3eaf47cd008a5e5c
+Pearson6.cdf 7.5 0.75 0.25 3e62b34c99a89290
+Pearson6.pdf 7.5 0.75 0.75 3f2d777e403bc5bc
+Pearson6.cdf 7.5 0.75 0.75 3f0009412f7a2289
+Pearson6.pdf 7.5 0.75 1.0 3f47506908e7b20d
+Pearson6.cdf 7.5 0.75 1.0 3f2264b237b776e6
+Pearson6.pdf 7.5 0.75 1.5 3f66cb898be8089e
+Pearson6.cdf 7.5 0.75 1.5 3f4f44f2e6159592
+Pearson6.pdf 7.5 0.75 3.0 3f8b32a6c9fc9960
+Pearson6.cdf 7.5 0.75 3.0 3f8a2e2cfd093080
+Pearson6.quantile 7.5 0.75 0.0078125 4004a08ca0f715e4
+Pearson6.quantile 7.5 0.75 0.03125 40106db9ee11f881
+Pearson6.quantile 7.5 0.75 0.25 402a96de3a2f6d05
+Pearson6.quantile 7.5 0.75 0.5 403f80401d1e9bef
+Pearson6.quantile 7.5 0.75 0.875 406fd5da5bce814a
+Pearson6.quantile 7.5 0.75 0.984375 40b079be45581ec2
+Beta.pdf 7.5 4.0 0.015625 3e1f977c7c50003f
+Beta.cdf 7.5 4.0 0.015625 3d90f19238800000
+Beta.pdf 7.5 4.0 0.2 3f8fcedad7985c0a
+Beta.cdf 7.5 4.0 0.2 3f3daab73b705319
+Beta.pdf 7.5 4.0 0.5 3ff76b61b1e9b40c
+Beta.cdf 7.5 4.0 0.5 3fc1ea4b69c6dca9
+Beta.pdf 7.5 4.0 0.8125 3ffcfcea78949193
+Beta.cdf 7.5 4.0 0.8125 3fec442b83d458a9
+Beta.pdf 7.5 4.0 0.96875 3f9af1c228c09246
+Beta.cdf 7.5 4.0 0.96875 3feffe3e43f569fb
+Beta.quantile 7.5 4.0 0.0078125 3fd3a278bd4bff37
+Beta.quantile 7.5 4.0 0.03125 3fd88a95592421b8
+Beta.quantile 7.5 4.0 0.25 3fe1f96316401bf4
+Beta.quantile 7.5 4.0 0.5 3fe5291cadba4d20
+Beta.quantile 7.5 4.0 0.875 3fe9db0954d9b286
+Beta.quantile 7.5 4.0 0.984375 3feccae0f72636aa
+Pearson6.pdf 7.5 4.0 0.25 3f282d08829f5f9a
+Pearson6.cdf 7.5 4.0 0.25 3ede533840783835
+Pearson6.pdf 7.5 4.0 0.75 3f97b9fd1c6a96d5
+Pearson6.cdf 7.5 4.0 0.75 3f6dd5fed77dc8e7
+Pearson6.pdf 7.5 4.0 1.0 3fac4bfb38e638fc
+Pearson6.cdf 7.5 4.0 1.0 3f8b12a4393efec5
+Pearson6.pdf 7.5 4.0 1.5 3fc0c3a1b09d0043
+Pearson6.cdf 7.5 4.0 1.5 3faebbc5131418ad
+Pearson6.pdf 7.5 4.0 3.0 3fc91a0fb3b3acb1
+Pearson6.cdf 7.5 4.0 3.0 3fd597f28f609781
+Pearson6.quantile 7.5 4.0 0.0078125 3fec5306284a713d
+Pearson6.quantile 7.5 4.0 0.03125 3ff3e7053562e349
+Pearson6.quantile 7.5 4.0 0.25 4004810afbe63c83
+Pearson6.quantile 7.5 4.0 0.5 400f3c2ce4b0526c
+Pearson6.quantile 7.5 4.0 0.875 4020d4feecb9b364
+Pearson6.quantile 7.5 4.0 0.984375 4031f40539ecc192
+Beta.pdf 7.5 22.5 0.015625 3efaf57403575a86
+Beta.cdf 7.5 22.5 0.015625 3e6df38aadc56078
+Beta.pdf 7.5 22.5 0.2 4012ba8c948b8e35
+Beta.cdf 7.5 22.5 0.2 3fd1cbc8b62c8b94
+Beta.pdf 7.5 22.5 0.5 3fb2e941e7ab9f07
+Beta.cdf 7.5 22.5 0.5 3fefedd426b6e5de
+Beta.pdf 7.5 22.5 0.8125 3e14b01cc7be39eb
+Beta.cdf 7.5 22.5 0.8125 3feffffffffe872c
+Beta.pdf 7.5 22.5 0.96875 3ab5c1ecbb03b6fc
+Beta.cdf 7.5 22.5 0.96875 3ff0000000000000
+Beta.quantile 7.5 22.5 0.0078125 3fb7c1613c1e13e7
+Beta.quantile 7.5 22.5 0.03125 3fbec0cf670c7cd3
+Beta.quantile 7.5 22.5 0.25 3fc8d19126e12591
+Beta.quantile 7.5 22.5 0.5 3fcf48197cf0393e
+Beta.quantile 7.5 22.5 0.875 3fd5e308a982d953
+Beta.quantile 7.5 22.5 0.984375 3fdbd22736fd33d7
+Pearson6.pdf 7.5 22.5 0.25 3fd8fe0c3c7f0de9
+Pearson6.cdf 7.5 22.5 0.25 3f956265df818d95
+Pearson6.pdf 7.5 22.5 0.75 3ff32a7bdd1fa886
+Pearson6.cdf 7.5 22.5 0.75 3fe4610aaf11df92
+Pearson6.pdf 7.5 22.5 1.0 3fe247fe8e93bc44
+Pearson6.cdf 7.5 22.5 1.0 3feb53c3924cccce
+Pearson6.pdf 7.5 22.5 1.5 3fb40301608c78ac
+Pearson6.cdf 7.5 22.5 1.5 3fef698cf7c32c6b
+Pearson6.pdf 7.5 22.5 3.0 3f24e6f35d62d235
+Pearson6.cdf 7.5 22.5 3.0 3fefffa5a9888eb4
+Pearson6.quantile 7.5 22.5 0.0078125 3fca2f6b991bfb69
+Pearson6.quantile 7.5 22.5 0.03125 3fd179d8a17ac906
+Pearson6.quantile 7.5 22.5 0.25 3fdec9d0baaa68a5
+Pearson6.quantile 7.5 22.5 0.5 3fe4b314956a3d6b
+Pearson6.quantile 7.5 22.5 0.875 3ff0a1822190b606
+Pearson6.quantile 7.5 22.5 0.984375 3ff89b77034253d6
+Pearson5.pdf 7.5 0.25 40110394f629481c
+Pearson5.cdf 7.5 0.25 3fd87388cfe2627f
+Pearson5.pdf 7.5 0.75 3fb3d8ceaea4d15f
+Pearson5.cdf 7.5 0.75 3fefa5229fbdf4d2
+Pearson5.pdf 7.5 1.0 3f8acfef24acb263
+Pearson5.cdf 7.5 1.0 3fefed76dde44f42
+Pearson5.pdf 7.5 1.5 3f4a9eb469cafc4b
+Pearson5.cdf 7.5 1.5 3feffe6d3d0ad026
+Pearson5.pdf 7.5 3.0 3ed254cbdb94e518
+Pearson5.cdf 7.5 3.0 3feffffc06507bce
+Pearson5.quantile 7.5 0.0078125 3fc050ffa00b0695
+Pearson5.quantile 7.5 0.03125 3fc32c7b4d58b0d8
+Pearson5.quantile 7.5 0.25 3fcc0ff63fb06755
+Pearson5.quantile 7.5 0.5 3fd1da8454d4bf73
+Pearson5.quantile 7.5 0.875 3fdc4b3bd1ed9315
+Pearson5.quantile 7.5 0.984375 3fe675f806c4db9a
+ChiSquaredReal.pdf 15.0 3.75 3f63f8f83b79da1a
+ChiSquaredReal.cdf 15.0 3.75 3f596ecb2a2f45db
+ChiSquaredReal.pdf 15.0 11.25 3fb288ae85ef58b3
+ChiSquaredReal.cdf 15.0 11.25 3fd0fb039247ac36
+ChiSquaredReal.pdf 15.0 15.0 3fb270b415d1209e
+ChiSquaredReal.cdf 15.0 15.0 3fe18dfd7e1de337
+ChiSquaredReal.pdf 15.0 22.5 3f983334234aa761
+ChiSquaredReal.cdf 15.0 22.5 3fecf2e8426b46e8
+ChiSquaredReal.pdf 15.0 45.0 3efd2c92888cb886
+ChiSquaredReal.cdf 15.0 45.0 3fefff5f6a5e381f
+ChiSquaredReal.quantile 15.0 0.0078125 4013f89716e10cb9
+ChiSquaredReal.quantile 15.0 0.03125 401a3c8fb4b1c39a
+ChiSquaredReal.quantile 15.0 0.25 402612b51065bc90
+ChiSquaredReal.quantile 15.0 0.5 402cad7efe6afea5
+ChiSquaredReal.quantile 15.0 0.875 403562535bad8da7
+ChiSquaredReal.quantile 15.0 0.984375 403d19015d7cb6c7
+StudentT.pdf 15.0 0.25 3fd849ffe6456896
+StudentT.cdf 15.0 0.25 3fe31ab5e483178d
+StudentT.pdf 15.0 0.75 3fd2b46b9229730e
+StudentT.cdf 15.0 0.75 3fe88ff272ed780b
+StudentT.pdf 15.0 1.0 3fcdf7ccf15db002
+StudentT.cdf 15.0 1.0 3feaab55caa3d393
+StudentT.pdf 15.0 1.5 3fc06adac9dd288c
+StudentT.cdf 15.0 1.5 3fed87b6d32115f3
+StudentT.pdf 15.0 3.0 3f82b577a245a5df
+StudentT.cdf 15.0 3.0 3fefdb3f671facfc
+StudentT.pdf 15.0 -0.25 3fd849ffe6456896
+StudentT.cdf 15.0 -0.25 3fd9ca9436f9d0e6
+StudentT.pdf 15.0 -0.75 3fd2b46b9229730e
+StudentT.cdf 15.0 -0.75 3fcdc036344a1fd4
+StudentT.pdf 15.0 -1.0 3fcdf7ccf15db002
+StudentT.cdf 15.0 -1.0 3fc552a8d570b1b3
+StudentT.pdf 15.0 -1.5 3fc06adac9dd288c
+StudentT.cdf 15.0 -1.5 3fb3c24966f7506a
+StudentT.pdf 15.0 -3.0 3f82b577a245a5df
+StudentT.cdf 15.0 -3.0 3f72604c70298222
+StudentT.quantile 15.0 0.0078125 c005cea6b7a9fb97
+StudentT.quantile 15.0 0.03125 c00019408d6b4422
+StudentT.quantile 15.0 0.25 bfe61e49105be4ed
+StudentT.quantile 15.0 0.5 0000000000000000
+StudentT.quantile 15.0 0.875 3ff325a3a9aa0478
+StudentT.quantile 15.0 0.984375 4003023b16331a9a
+Gamma.pdf 15.0 5.625 3ef4822c9472923c
+Gamma.cdf 15.0 5.625 3ee3fcc7758aecb7
+Gamma.pdf 15.0 16.875 3faa7d9bc007e715
+Gamma.cdf 15.0 16.875 3fc516b7ce4d2485
+Gamma.pdf 15.0 22.5 3fb17b7dc62ca50f
+Gamma.cdf 15.0 22.5 3fe1195d649a614a
+Gamma.pdf 15.0 33.75 3f8694f4eaf2f927
+Gamma.cdf 15.0 33.75 3feec3c63ed5b2bf
+Gamma.pdf 15.0 67.5 3e6068d115b406fd
+Gamma.cdf 15.0 67.5 3fefffffdcbdef4c
+Gamma.quantile 15.0 0.0078125 4025c7556a313102
+Gamma.quantile 15.0 0.03125 4029f4a198f840a2
+Gamma.quantile 15.0 0.25 40325bb35f37c10a
+Gamma.quantile 15.0 0.5 403600849f00dd76
+Gamma.quantile 15.0 0.875 403d464268b2d87c
+Gamma.quantile 15.0 0.984375 4042626bff5f225e
+Beta.pdf 15.0 0.75 0.015625 3ad8d2b5203688f7
+Beta.cdf 15.0 0.75 0.015625 3a3a78acee332f46
+Beta.pdf 15.0 0.75 0.2 3e1265b28ff4c185
+Beta.cdf 15.0 0.75 0.2 3daf470bae702ae6
+Beta.pdf 15.0 0.75 0.5 3f3d675e7ab47eac
+Beta.cdf 15.0 0.75 0.5 3eeee7f900d965dc
+Beta.pdf 15.0 0.75 0.8125 3fe06cdeac7723f4
+Beta.cdf 15.0 0.75 0.8125 3f9af5356fce49bf
+Beta.pdf 15.0 0.75 0.96875 4022da38a3507361
+Beta.cdf 15.0 0.75 0.96875 3fdf46f5f92d8f75
+Beta.quantile 15.0 0.75 0.0078125 3fe810fa57df4bf3
+Beta.quantile 15.0 0.75 0.03125 3fea485591791e87
+Beta.quantile 15.0 0.75 0.25 3fedd9ea9ff27869
+Beta.quantile 15.0 0.75 0.5 3fef09af552474d0
+Beta.quantile 15.0 0.75 0.875 3fefe0485dcca839
+Beta.quantile 15.0 0.75 0.984375 3feffe1301df0ea0
+Pearson6.pdf 15.0 0.75 0.25 3d3ef1cae937d700
+Pearson6.cdf 15.0 0.75 0.25 3ce287e0515bc77e
+Pearson6.pdf 15.0 0.75 0.75 3e57f0aa1af8efb6
+Pearson6.cdf 15.0 0.75 0.75 3e1a2f12288165d3
+Pearson6.pdf 15.0 0.75 1.0 3e955452b69133b0
+Pearson6.cdf 15.0 0.75 1.0 3e60ef50542d7626
+Pearson6.pdf 15.0 0.75 1.5 3ee12abfaf6d6909
+Pearson6.cdf 15.0 0.75 1.5 3eb7c43114dfa3f1
+Pearson6.pdf 15.0 0.75 3.0 3f3fef32091db8bf
+Pearson6.cdf 15.0 0.75 3.0 3f2f4189de21712c
+Pearson6.quantile 15.0 0.75 0.0078125 4018447ab3cf6f87
+Pearson6.quantile 15.0 0.75 0.03125 4022633b65562ef4
+Pearson6.quantile 15.0 0.75 0.25 403bc8d98791d75a
+Pearson6.quantile 15.0 0.75 0.5 4050210d158b3377
+Pearson6.quantile 15.0 0.75 0.875 40801481749c3029
+Pearson6.quantile 15.0 0.75 0.984375 40c09cebcc4c7573
+Beta.pdf 15.0 4.0 0.015625 3b86cd9586000038
+Beta.cdf 15.0 4.0 0.015625 3ae86552b0000000
+Beta.pdf 15.0 4.0 0.2 3eb139ecbcc06a53
+Beta.cdf 15.0 4.0 0.2 3e4ed19602359b19
+Beta.pdf 15.0 4.0 0.5 3fb7e8000000000a
+Beta.cdf 15.0 4.0 0.5 3f6ee00000000000
+Beta.pdf 15.0 4.0 0.8125 4011a28735180cf9
+Beta.cdf 15.0 4.0 0.8125 3fe1c731678050e4
+Beta.pdf 15.0 4.0 0.96875 3fcea7c146298beb
+Beta.cdf 15.0 4.0 0.96875 3fefef2f8107e4eb
+Beta.quantile 15.0 4.0 0.0078125 3fe0fb6668eb9730
+Beta.quantile 15.0 4.0 0.03125 3fe31e59715c1c4e
+Beta.quantile 15.0 4.0 0.25 3fe771baa781ee82
+Beta.quantile 15.0 4.0 0.5 3fe997a6165cb13e
+Beta.quantile 15.0 4.0 0.875 3fec830f7431410d
+Beta.quantile 15.0 4.0 0.984375 3fee384bcc3dbece
+Pearson6.pdf 15.0 4.0 0.25 3de467483843b041
+Pearson6.cdf 15.0 4.0 0.25 3d891104c9f9e186
+Pearson6.pdf 15.0 4.0 0.75 3ef071f54c9011f6
+Pearson6.cdf 15.0 4.0 0.75 3eb36b3b89e77e39
+Pearson6.pdf 15.0 4.0 1.0 3f2615e42a55ec70
+Pearson6.cdf 15.0 4.0 1.0 3ef36cca97cee5e8
+Pearson6.pdf 15.0 4.0 1.5 3f658aa05a0cc42d
+Pearson6.cdf 15.0 4.0 1.5 3f4164fa7a8c9983
+Pearson6.pdf 15.0 4.0 3.0 3fa924ee2bebea62
+Pearson6.cdf 15.0 4.0 3.0 3fa0c8b5ce243d8e
+Pearson6.quantile 15.0 4.0 0.0078125 400217adaaec64d4
+Pearson6.quantile 15.0 4.0 0.03125 4007bf40fa33d5fe
+Pearson6.quantile 15.0 4.0 0.25 4015ebe1bbc5dcc5
+Pearson6.quantile 15.0 4.0 0.5 401ff3d1c2726960
+Pearson6.quantile 15.0 4.0 0.875 4030592fbf232314
+Pearson6.quantile 15.0 4.0 0.984375 4040fa0173a3eeea
+Beta.pdf 15.0 22.5 0.015625 3cf2042aec7b2ad1
+Beta.cdf 15.0 22.5 0.015625 3c53a29f3d5d6916
+Beta.pdf 15.0 22.5 0.2 3fc2c8241ffb0ae7
+Beta.cdf 15.0 22.5 0.2 3f679c27d8ffdd49
+Beta.pdf 15.0 22.5 0.5 4001df7dba0d6544
+Beta.cdf 15.0 22.5 0.5 3fec93cbea432435
+Beta.pdf 15.0 22.5 0.8125 3eb74e0d2da6dae9
+Beta.cdf 15.0 22.5 0.8125 3feffffff8d055ea
+Beta.pdf 15.0 22.5 0.96875 3b76eb36185588ef
+Beta.cdf 15.0 22.5 0.96875 3ff0000000000000
+Beta.quantile 15.0 22.5 0.0078125 3fcc51630e167897
+Beta.quantile 15.0 22.5 0.03125 3fd081a6dd3e644e
+Beta.quantile 15.0 22.5 0.25 3fd613542399d01d
+Beta.quantile 15.0 22.5 0.5 3fd97c2c51f05ed5
+Beta.quantile 15.0 22.5 0.875 3fdf82f1d04cf632
+Beta.quantile 15.0 22.5 0.984375 3fe262936ae5238d
+Pearson6.pdf 15.0 22.5 0.25 3f2387584980f7ae
+Pearson6.cdf 15.0 22.5 0.25 3ecc0e29b1f05304
+Pearson6.pdf 15.0 22.5 0.75 3fd8993944521604
+Pearson6.cdf 15.0 22.5 0.75 3fa959421b8d8dc8
+Pearson6.pdf 15.0 22.5 1.0 3fea6bcb64cfffa9
+Pearson6.cdf 15.0 22.5 1.0 3fca2f2d0197dc9f
+Pearson6.pdf 15.0 22.5 1.5 3fe7cedb083b2c11
+Pearson6.cdf 15.0 22.5 1.5 3fe4ac0dbfe5b040
+Pearson6.pdf 15.0 22.5 3.0 3f93629b42675adb
+Pearson6.cdf 15.0 22.5 3.0 3fefc8f0f38d2f00
+Pearson6.quantile 15.0 22.5 0.0078125 3fe22e67a1f0cfd7
+Pearson6.quantile 15.0 22.5 0.03125 3fe63e4887d6c43e
+Pearson6.quantile 15.0 22.5 0.25 3ff0d9875088f2a5
+Pearson6.quantile 15.0 22.5 0.5 3ff52c95abd898f6
+Pearson6.quantile 15.0 22.5 0.875 3fff09a65bf91526
+Pearson6.quantile 15.0 22.5 0.984375 40059b12a2690211
+Pearson5.pdf 15.0 0.25 3fe154730be3764c
+Pearson5.cdf 15.0 0.25 3fef72a177d3a08c
+Pearson5.pdf 15.0 0.75 3ec5dbef35c38063
+Pearson5.cdf 15.0 0.75 3fefffffac3fc762
+Pearson5.pdf 15.0 1.0 3e6b4f5f6dcc1ee4
+Pearson5.cdf 15.0 1.0 3feffffffdebf130
+Pearson5.pdf 15.0 1.5 3de4bb4778770446
+Pearson5.cdf 15.0 1.5 3feffffffffdbd4d
+Pearson5.pdf 15.0 3.0 3cf430958bc54fca
+Pearson5.cdf 15.0 3.0 3feffffffffffff8
+Pearson5.quantile 15.0 0.0078125 3fb3bb2e36fbaecc
+Pearson5.quantile 15.0 0.03125 3fb645f76f74dd2c
+Pearson5.quantile 15.0 0.25 3fbd6cede6805d5e
+Pearson5.quantile 15.0 0.5 3fc173f3e16abc7d
+Pearson5.quantile 15.0 0.875 3fc7ed29838ce1df
+Pearson5.quantile 15.0 0.984375 3fd033eb38a34654
+ChiSquaredReal.pdf 30.0 7.5 3eeec342deabdb44
+ChiSquaredReal.cdf 30.0 7.5 3ee3fcc7758aecb7
+ChiSquaredReal.pdf 30.0 22.5 3fa3de34d005ed51
+ChiSquaredReal.cdf 30.0 22.5 3fc516b7ce4d2485
+ChiSquaredReal.pdf 30.0 30.0 3faa393ca942f7cc
+ChiSquaredReal.cdf 30.0 30.0 3fe1195d649a614a
+ChiSquaredReal.pdf 30.0 45.0 3f80efb7b0363ade
+ChiSquaredReal.cdf 30.0 45.0 3feec3c63ed5b2bf
+ChiSquaredReal.pdf 30.0 90.0 3e589d39a08e0a82
+ChiSquaredReal.cdf 30.0 90.0 3fefffffdcbdef4c
+ChiSquaredReal.quantile 30.0 0.0078125 402d09c7384196ad
+ChiSquaredReal.quantile 30.0 0.03125 40314dc110a5806c
+ChiSquaredReal.quantile 30.0 0.25 40387a447ef50163
+ChiSquaredReal.quantile 30.0 0.5 403d560629567c9e
+ChiSquaredReal.quantile 30.0 0.875 4043842c45cc9053
+ChiSquaredReal.quantile 30.0 0.984375 4048833aa9d42dd3
+StudentT.pdf 30.0 0.25 3fd88446b6e43c4f
+StudentT.cdf 30.0 0.25 3fe3219f54d8b8fc
+StudentT.pdf 30.0 0.75 3fd2fc4dc61b9c71
+StudentT.cdf 30.0 0.75 3fe8a78a6169f476
+StudentT.pdf 30.0 1.0 3fce7690daf8a3ee
+StudentT.cdf 30.0 1.0 3feacb89317a35e7
+StudentT.pdf 30.0 1.5 3fc081d052f4b188
+StudentT.cdf 30.0 1.5 3fedb1e7ec9ecb36
+StudentT.pdf 30.0 3.0 3f7bc45cccac0a20
+StudentT.cdf 30.0 3.0 3fefe9ec3689c856
+StudentT.pdf 30.0 -0.25 3fd88446b6e43c4f
+StudentT.cdf 30.0 -0.25 3fd9bcc1564e8e09
+StudentT.pdf 30.0 -0.75 3fd2fc4dc61b9c71
+StudentT.cdf 30.0 -0.75 3fcd61d67a582e28
+StudentT.pdf 30.0 -1.0 3fce7690daf8a3ee
+StudentT.cdf 30.0 -1.0 3fc4d1db3a172865
+StudentT.pdf 30.0 -1.5 3fc081d052f4b188
+StudentT.cdf 30.0 -1.5 3fb270c09b09a652
+StudentT.pdf 30.0 -3.0 3f7bc45cccac0a20
+StudentT.cdf 30.0 -3.0 3f6613c97637aa7e
+StudentT.quantile 30.0 0.0078125 c004818a4fe1202d
+StudentT.quantile 30.0 0.03125 bffef4b99ba4bc8f
+StudentT.quantile 30.0 0.25 bfe5d92277bf20d4
+StudentT.quantile 30.0 0.5 0000000000000000
+StudentT.quantile 30.0 0.875 3ff2c4dfab8af83e
+StudentT.quantile 30.0 0.984375 40021433b7d453b8
+Gamma.pdf 40.25 15.09375 3d763211afa32086
+Gamma.cdf 40.25 15.09375 3d65f71e8c2af39e
+Gamma.pdf 40.25 45.28125 3f891141de1fbbf5
+Gamma.cdf 40.25 45.28125 3fa767df079bc6a2
+Gamma.pdf 40.25 60.375 3fa56b5bcd3c648e
+Gamma.cdf 40.25 60.375 3fe0abbb832425e7
+Gamma.pdf 40.25 90.5625 3f445788a3237aa6
+Gamma.cdf 40.25 90.5625 3fefeba9e277935a
+Gamma.pdf 40.25 181.125 3c468743b5e391b6
+Gamma.cdf 40.25 181.125 3ff0000000000000
+Gamma.quantile 40.25 0.0078125 4043e6bea83b0bd1
+Gamma.quantile 40.25 0.03125 4045f64f069899d6
+Gamma.quantile 40.25 0.25 404adb4e236e14b6
+Gamma.quantile 40.25 0.5 404df0185751caf0
+Gamma.quantile 40.25 0.875 4051dc3a07fa00a0
+Gamma.quantile 40.25 0.984375 4054a9eaacf8882a
+Beta.pdf 40.25 0.75 0.015625 317278befff3514d
+Beta.cdf 40.25 0.75 0.015625 30bd5e46ea1b4057
+Beta.pdf 40.25 0.75 0.2 3a790b2507c74ad1
+Beta.cdf 40.25 0.75 0.2 39ffcf073d6bd06b
+Beta.pdf 40.25 0.75 0.5 3dba052df4104144
+Beta.cdf 40.25 0.75 0.5 3d5490a6ed21daa8
+Beta.pdf 40.25 0.75 0.8125 3f7762d8604820f0
+Beta.cdf 40.25 0.75 0.8125 3f1d80f30e0886da
+Beta.pdf 40.25 0.75 0.96875 4021ccade7d23596
+Beta.cdf 40.25 0.75 0.96875 3fc858ab8088b1c3
+Beta.quantile 40.25 0.75 0.0078125 3feccaa859bbfe2f
+Beta.quantile 40.25 0.75 0.03125 3fedbf6d0aac4e3a
+Beta.quantile 40.25 0.75 0.25 3fef2f942d3c2c6d
+Beta.quantile 40.25 0.75 0.5 3fefa3cceac86f97
+Beta.quantile 40.25 0.75 0.875 3feff43a05ae0065
+Beta.quantile 40.25 0.75 0.984375 3fefff4936838d1c
+Pearson6.pdf 40.25 0.75 0.25 384fa93a203efced
+Pearson6.cdf 40.25 0.75 0.25 37dc4bec80c1e1a0
+Pearson6.pdf 40.25 0.75 0.75 3b7409a58a82a514
+Pearson6.cdf 40.25 0.75 0.75 3b206437fd6cc05a
+Pearson6.pdf 40.25 0.75 1.0 3c2621f071ff7849
+Pearson6.cdf 40.25 0.75 1.0 3bda50b7615d6c5d
+Pearson6.pdf 40.25 0.75 1.5 3d03d518ffc621ed
+Pearson6.cdf 40.25 0.75 1.5 3cc49a4645ca1838
+Pearson6.pdf 40.25 0.75 3.0 3e260b29a114f50c
+Pearson6.cdf 40.25 0.75 3.0 3e00496c93df0ab1
+Pearson6.quantile 40.25 0.75 0.0078125 4031f2a521c05872
+Pearson6.quantile 40.25 0.75 0.03125 403a6a871e16c7e6
+Pearson6.quantile 40.25 0.75 0.25 4053270b141282f2
+Pearson6.quantile 40.25 0.75 0.5 4065f672f4581bc6
+Pearson6.quantile 40.25 0.75 0.875 4095b6783a6c5447
+Pearson6.quantile 40.25 0.75 0.984375 40d668194a703ad2
+Beta.pdf 40.25 4.0 0.015625 3264d0e845f670ab
+Beta.cdf 40.25 4.0 0.015625 31b0918a912c1251
+Beta.pdf 40.25 4.0 0.2 3b5cc43f294256b0
+Beta.cdf 40.25 4.0 0.2 3ae2a204b0c2175c
+Beta.pdf 40.25 4.0 0.5 3e79f3c29334fe3a
+Beta.cdf 40.25 4.0 0.5 3e1634bedbbe1c1c
+Beta.pdf 40.25 4.0 0.8125 3feecd31e343a622
+Beta.cdf 40.25 4.0 0.8125 3f9b950ce6d27b10
+Beta.pdf 40.25 4.0 0.96875 4011c0c366b4e3fa
+Beta.cdf 40.25 4.0 0.96875 3fee8a44fe2e7eda
+Beta.quantile 40.25 4.0 0.0078125 3fe8f2f5d2ccbffa
+Beta.quantile 40.25 4.0 0.03125 3fea224dfbb1facc
+Beta.quantile 40.25 4.0 0.25 3fec4fb9d1749bc0
+Beta.quantile 40.25 4.0 0.5 3fed4dd9ccdc9ae1
+Beta.quantile 40.25 4.0 0.875 3fee93b25e5711de
+Beta.quantile 40.25 4.0 0.984375 3fef4932642e7702
+Pearson6.pdf 40.25 4.0 0.25 39399c0342a9e70c
+Pearson6.cdf 40.25 4.0 0.25 38c71d62df1fd1f7
+Pearson6.pdf 40.25 4.0 0.75 3c50e2b0599662ef
+Pearson6.cdf 40.25 4.0 0.75 3bfc74e8f05d5474
+Pearson6.pdf 40.25 4.0 1.0 3cfc1d11707a9464
+Pearson6.cdf 40.25 4.0 1.0 3cb1633514d41c9e
+Pearson6.pdf 40.25 4.0 1.5 3dce876ab654e012
+Pearson6.cdf 40.25 4.0 1.5 3d90d40ea07dc574
+Pearson6.pdf 40.25 4.0 3.0 3ed54ac500eab4ec
+Pearson6.cdf 40.25 4.0 3.0 3eb1ba72e65e43b6
+Pearson6.quantile 40.25 4.0 0.0078125 401c4ea6dd05ff50
+Pearson6.quantile 40.25 4.0 0.03125 4021d21775cf6fed
+Pearson6.quantile 40.25 4.0 0.25 402eb3a849fb39b4
+Pearson6.quantile 40.25 4.0 0.5 4035bd631d6998f9
+Pearson6.quantile 40.25 4.0 0.875 40457c9c5b432e61
+Pearson6.quantile 40.25 4.0 0.984375 4055e817eb938ce9
+Beta.pdf 40.25 22.5 0.015625 34e9b1110d0415e1
+Beta.cdf 40.25 22.5 0.015625 343498917319219e
+Beta.pdf 40.25 22.5 0.2 3d887f6dc48a80c7
+Beta.cdf 40.25 22.5 0.2 3d11e38287320694
+Beta.pdf 40.25 22.5 0.5 3fde4f4bffd67015
+Beta.cdf 40.25 22.5 0.5 3f87a9647b758462
+Beta.pdf 40.25 22.5 0.8125 3fafcb271be884dc
+Beta.cdf 40.25 22.5 0.8125 3feff94073e53372
+Beta.pdf 40.25 22.5 0.96875 3cd4bbdce7331d35
+Beta.cdf 40.25 22.5 0.96875 3ff0000000000000
+Beta.quantile 40.25 22.5 0.0078125 3fdf67886cc3e648
+Beta.quantile 40.25 22.5 0.03125 3fe0d5e7d1875728
+Beta.quantile 40.25 22.5 0.25 3fe33e699259a95a
+Beta.quantile 40.25 22.5 0.5 3fe4930344e90630
+Beta.quantile 40.25 22.5 0.875 3fe6bbc1758551ed
+Beta.quantile 40.25 22.5 0.984375 3fe876760a5703ae
+Pearson6.pdf 40.25 22.5 0.25 3b932530a5da4520
+Pearson6.cdf 40.25 22.5 0.25 3b224fa0bff0a1f1
+Pearson6.pdf 40.25 22.5 0.75 3e53ba4d9f9a67a2
+Pearson6.cdf 40.25 22.5 0.75 3e0406a1d93fa492
+Pearson6.pdf 40.25 22.5 1.0 3eda44f9b83d5dbc
+Pearson6.cdf 40.25 22.5 1.0 3e95045bb43ebec0
+Pearson6.pdf 40.25 22.5 1.5 3f6a5ab40be8d5af
+Pearson6.cdf 40.25 22.5 1.5 3f3608002808e1d7
+Pearson6.pdf 40.25 22.5 3.0 3fd9a4a41aca7625
+Pearson6.cdf 40.25 22.5 3.0 3fcf1d96b414599c
+Pearson6.quantile 40.25 22.5 0.0078125 3ffed4a331018b91
+Pearson6.quantile 40.25 22.5 0.03125 4001c3623aad1b33
+Pearson6.quantile 40.25 22.5 0.25 40082328b5ad6c80
+Pearson6.quantile 40.25 22.5 0.5 400ccfa698b747bc
+Pearson6.quantile 40.25 22.5 0.875 4013a04c0149fcc8
+Pearson6.quantile 40.25 22.5 0.984375 4019f6ef72039f82
+Pearson5.pdf 40.25 0.25 3d307f88271a2e7f
+Pearson5.cdf 40.25 0.25 3feffffffffffffc
+Pearson5.pdf 40.25 0.75 399484ec2f4848bf
+Pearson5.cdf 40.25 0.75 3ff0000000000000
+Pearson5.pdf 40.25 1.0 38926263411f3c9f
+Pearson5.cdf 40.25 1.0 3ff0000000000000
+Pearson5.pdf 40.25 1.5 37205d5027ac507e
+Pearson5.cdf 40.25 1.5 3ff0000000000000
+Pearson5.pdf 40.25 3.0 349acd6f73761feb
+Pearson5.cdf 40.25 3.0 3ff0000000000000
+Pearson5.quantile 40.25 0.0078125 3fa1e8003d294d9f
+Pearson5.quantile 40.25 0.03125 3fa35f20c481306d
+Pearson5.quantile 40.25 0.25 3fa719aaece8e9d1
+Pearson5.quantile 40.25 0.5 3fa9a7334aedb494
+Pearson5.quantile 40.25 0.875 3faef291350aa45e
+Pearson5.quantile 40.25 0.984375 3fb267cd61c52a68
+ChiSquaredReal.pdf 80.5 20.125 3d70a58d43ba5869
+ChiSquaredReal.cdf 80.5 20.125 3d65f71e8c2af39e
+ChiSquaredReal.pdf 80.5 60.375 3f82ccf16697ccf8
+ChiSquaredReal.cdf 80.5 60.375 3fa767df079bc6a2
+ChiSquaredReal.pdf 80.5 80.5 3fa01084d9ed4b6b
+ChiSquaredReal.cdf 80.5 80.5 3fe0abbb832425e7
+ChiSquaredReal.pdf 80.5 120.75 3f3e834cf4b537fa
+ChiSquaredReal.cdf 80.5 120.75 3fefeba9e277935a
+ChiSquaredReal.pdf 80.5 241.5 3c40e572c86aad4e
+ChiSquaredReal.cdf 80.5 241.5 3ff0000000000000
+ChiSquaredReal.quantile 80.5 0.0078125 404a88fe35a40fc1
+ChiSquaredReal.quantile 80.5 0.03125 404d48695e20cd1d
+ChiSquaredReal.quantile 80.5 0.25 4051e7896cf40dcf
+ChiSquaredReal.quantile 80.5 0.5 4053f5658f8bdca0
+ChiSquaredReal.quantile 80.5 0.875 4057d04d5ff800d6
+ChiSquaredReal.quantile 80.5 0.984375 405b8d38e6a0b58e
+StudentT.pdf 80.5 0.25 3fd8a9273ea3ef3c
+StudentT.cdf 80.5 0.25 3fe325fe5737326c
+StudentT.pdf 80.5 0.75 3fd32a3d28df10f6
+StudentT.cdf 80.5 0.75 3fe8b6835c54a5f8
+StudentT.pdf 80.5 1.0 3fcec7e721c3b34f
+StudentT.cdf 80.5 1.0 3feae005c4140aac
+StudentT.pdf 80.5 1.5 3fc08dddf1f67d74
+StudentT.cdf 80.5 1.5 3fedccb12fff6bb2
+StudentT.pdf 80.5 3.0 3f75b1587f6a44d8
+StudentT.cdf 80.5 3.0 3feff1491806ef91
+StudentT.pdf 80.5 -0.25 3fd8a9273ea3ef3c
+StudentT.cdf 80.5 -0.25 3fd9b40351919b27
+StudentT.pdf 80.5 -0.75 3fd32a3d28df10f6
+StudentT.cdf 80.5 -0.75 3fcd25f28ead6822
+StudentT.pdf 80.5 -1.0 3fcec7e721c3b34f
+StudentT.cdf 80.5 -1.0 3fc47fe8efafd551
+StudentT.pdf 80.5 -1.5 3fc08dddf1f67d74
+StudentT.cdf 80.5 -1.5 3fb19a768004a271
+StudentT.pdf 80.5 -3.0 3f75b1587f6a44d8
+StudentT.cdf 80.5 -3.0 3f5d6dcff220de80
+StudentT.quantile 80.5 0.0078125 c003c290e17a7a59
+StudentT.quantile 80.5 0.03125 bffe3921af7a8ecc
+StudentT.quantile 80.5 0.25 bfe5ae7c97dbcb2c
+StudentT.quantile 80.5 0.5 0000000000000000
+StudentT.quantile 80.5 0.875 3ff28a141a56c1af
+StudentT.quantile 80.5 0.984375 400189b7196d3bf4
+Gamma.pdf 120.0 45.0 38d64691532b60f6
+Gamma.cdf 120.0 45.0 38c631e6c4a0d861
+Gamma.pdf 120.0 135.0 3f370ae748492260
+Gamma.cdf 120.0 135.0 3f57e96b82c2519b
+Gamma.pdf 120.0 180.0 3f98d8233b184ae0
+Gamma.cdf 120.0 180.0 3fe06373615b03a4
+Gamma.pdf 120.0 270.0 3e89b31cf4859333
+Gamma.cdf 120.0 270.0 3feffffe45fad4ef
+Gamma.pdf 120.0 540.0 35bff7e263cdd62f
+Gamma.cdf 120.0 540.0 3ff0000000000000
+Gamma.quantile 120.0 0.0078125 4061d69a0a736695
+Gamma.quantile 120.0 0.03125 4062d4d807e9c19e
+Gamma.quantile 120.0 0.25 4065152aa7e3b709
+Gamma.quantile 120.0 0.5 4066700207644fc0
+Gamma.quantile 120.0 0.875 4068e13f82d09cdc
+Gamma.quantile 120.0 0.984375 406b261b3e5b96bb
+Beta.pdf 120.0 0.75 0.015625 139dae3cfaab878b
+Beta.cdf 120.0 0.75 0.015625 12cfa8858b3f9345
+Beta.pdf 120.0 0.75 0.2 2ef939b6e78db790
+Beta.cdf 120.0 0.75 0.2 2e6583be700d8718
+Beta.pdf 120.0 0.75 0.5 38d1942fd8e3446a
+Beta.cdf 120.0 0.75 0.5 3852b661a37d0e4f
+Beta.pdf 120.0 0.75 0.8125 3e0cad7aa6611778
+Beta.cdf 120.0 0.75 0.8125 3d98a3ff906be63f
+Beta.pdf 120.0 0.75 0.96875 3ff9b9bdca948fce
+Beta.cdf 120.0 0.75 0.96875 3f893e230284fcc8
+Beta.quantile 120.0 0.75 0.0078125 3feee35a05c5bb6c
+Beta.quantile 120.0 0.75 0.03125 3fef3a4c55096d2f
+Beta.quantile 120.0 0.75 0.25 3fefb9a2f0b3ac57
+Beta.quantile 120.0 0.75 0.5 3fefe105a010169c
+Beta.quantile 120.0 0.75 0.875 3feffc0ea8399b00
+Beta.quantile 120.0 0.75 0.984375 3fefffc2d0802b75
+Pearson6.pdf 120.0 0.75 0.25 2894a3ac1d2600b2
+Pearson6.cdf 120.0 0.75 0.25 2808c2c578caf4f7
+Pearson6.pdf 120.0 0.75 0.75 32303900812ec1ac
+Pearson6.cdf 120.0 0.75 0.75 31c1d4c6b4107789
+Pearson6.pdf 120.0 0.75 1.0 34530c3818b475a1
+Pearson6.cdf 120.0 0.75 1.0 33ee71ee80e5f586
+Pearson6.pdf 120.0 0.75 1.5 37001758d6bfe8fc
+Pearson6.cdf 120.0 0.75 1.5 36a67e378c676063
+Pearson6.pdf 120.0 0.75 3.0 3a8d503c373831e6
+Pearson6.cdf 120.0 0.75 3.0 3a4d39538737ba7a
+Pearson6.quantile 120.0 0.75 0.0078125 404bc784c0f0c187
+Pearson6.quantile 120.0 0.75 0.03125 405437d35607c502
+Pearson6.quantile 120.0 0.75 0.25 406cdb22639e17ce
+Pearson6.quantile 120.0 0.75 0.5 40807720cf903bed
+Pearson6.quantile 120.0 0.75 0.875 40b0397ad9e7000b
+Pearson6.quantile 120.0 0.75 0.984375 40f0bc4922f8e609
+Beta.pdf 120.0 4.0 0.015625 14e0845c7f28d1a3
+Beta.cdf 120.0 4.0 0.015625 1411a0070bb80000
+Beta.pdf 120.0 4.0 0.2 302c9e074bfebdf9
+Beta.cdf 120.0 4.0 0.2 2f989273e3dd10d0
+Beta.pdf 120.0 4.0 0.5 39e150ecc00000ef
+Beta.cdf 120.0 4.0 0.5 3962efa000000000
+Beta.pdf 120.0 4.0 0.8125 3ed2a6e8603ae005
+Beta.cdf 120.0 4.0 0.8125 3e62078e4a17d910
+Beta.pdf 120.0 4.0 0.96875 4039574eb8e107ef
+Beta.cdf 120.0 4.0 0.96875 3fdd8f16a33ddf97
+Beta.quantile 120.0 4.0 0.0078125 3fed611cce44d9a1
+Beta.quantile 120.0 4.0 0.03125 3fedd9cf31ec3b85
+Beta.quantile 120.0 4.0 0.25 3feeae9e1014577a
+Beta.quantile 120.0 4.0 0.5 3fef0c1a0c42efea
+Beta.quantile 120.0 4.0 0.875 3fef80ffd8a8b4cb
+Beta.quantile 120.0 4.0 0.984375 3fefc0be2b0cda85
+Pearson6.pdf 120.0 4.0 0.25 29d07cec70232857
+Pearson6.cdf 120.0 4.0 0.25 2943d8d69131f0ab
+Pearson6.pdf 120.0 4.0 0.75 335b00d3a4a7a9e0
+Pearson6.cdf 120.0 4.0 0.75 32edfb3ea607c421
+Pearson6.pdf 120.0 4.0 1.0 3577e55bbfbe1042
+Pearson6.cdf 120.0 4.0 1.0 35135b0dd51bcbbc
+Pearson6.pdf 120.0 4.0 1.5 381876b4b8c8b765
+Pearson6.cdf 120.0 4.0 1.5 37c1726bd6b24862
+Pearson6.pdf 120.0 4.0 3.0 3b8bf6c65dd27aa6
+Pearson6.cdf 120.0 4.0 3.0 3b4d07a30c830e40
+Pearson6.quantile 120.0 4.0 0.0078125 40366bdfc09bdd01
+Pearson6.quantile 120.0 4.0 0.03125 403bc75d646d8d64
+Pearson6.quantile 120.0 4.0 0.25 404747f250449f4c
+Pearson6.quantile 120.0 4.0 0.5 40504b3c45497099
+Pearson6.quantile 120.0 4.0 0.875 405fc0770465c422
+Pearson6.quantile 120.0 4.0 0.984375 40701019afd38850
+Beta.pdf 120.0 22.5 0.015625 18ef58c7f80ffd1d
+Beta.cdf 120.0 22.5 0.015625 1820c3fc9077c4c0
+Beta.pdf 120.0 22.5 0.2 33e2bcb6ba7236db
+Beta.cdf 120.0 22.5 0.2 3350baf96619e650
+Beta.pdf 120.0 22.5 0.5 3ccf18f78fba3b17
+Beta.cdf 120.0 22.5 0.5 3c541e9fa36c3ae0
+Beta.pdf 120.0 22.5 0.8125 401d9ac55fa9e596
+Beta.cdf 120.0 22.5 0.8125 3fc51397a2bfbcad
+Beta.pdf 120.0 22.5 0.96875 3e86c130244f1613
+Beta.cdf 120.0 22.5 0.96875 3fefffffffd96389
+Beta.quantile 120.0 22.5 0.0078125 3fe85c094411868b
+Beta.quantile 120.0 22.5 0.03125 3fe9032a28eb341b
+Beta.quantile 120.0 22.5 0.25 3fea5177b2068d1a
+Beta.quantile 120.0 22.5 0.5 3feaffa7882a7558
+Beta.quantile 120.0 22.5 0.875 3fec0cc7afcf368c
+Beta.quantile 120.0 22.5 0.984375 3fecd9b19c23e7e0
+Pearson6.pdf 120.0 22.5 0.25 2db2f42c4864483f
+Pearson6.cdf 120.0 22.5 0.25 2d2742b405f24d83
+Pearson6.pdf 120.0 22.5 0.75 36e8417e5ce055d3
+Pearson6.cdf 120.0 22.5 0.75 367c940e0d94a666
+Pearson6.pdf 120.0 22.5 1.0 38e12ac4dd433950
+Pearson6.cdf 120.0 22.5 1.0 387e2152473ea82d
+Pearson6.pdf 120.0 22.5 1.5 3b403c9a4f0d74d0
+Pearson6.cdf 120.0 22.5 1.5 3aea318bd8bc51be
+Pearson6.pdf 120.0 22.5 3.0 3e19e4b54ecec388
+Pearson6.cdf 120.0 22.5 3.0 3de1884299cec58b
+Pearson6.quantile 120.0 22.5 0.0078125 40198177af1a322c
+Pearson6.quantile 120.0 22.5 0.03125 401ca2d94d8606f1
+Pearson6.quantile 120.0 22.5 0.25 4022873837e721da
+Pearson6.quantile 120.0 22.5 0.5 402597d4c3fcb515
+Pearson6.quantile 120.0 22.5 0.875 402c678847d3a241
+Pearson6.quantile 120.0 22.5 0.984375 403251dff609422e
+Pearson5.pdf 120.0 0.25 2cfd7ae66feb7bc3
+Pearson5.cdf 120.0 0.25 3ff0000000000000
+Pearson5.pdf 120.0 0.75 217bc5bb5b05149b
+Pearson5.cdf 120.0 0.75 3ff0000000000000
+Pearson5.pdf 120.0 1.0 1e673a8e68fcbd5b
+Pearson5.cdf 120.0 1.0 3ff0000000000000
+Pearson5.pdf 120.0 1.5 1a0a56fd8904ef27
+Pearson5.cdf 120.0 1.5 3ff0000000000000
+Pearson5.pdf 120.0 3.0 1289a6c6a433b305
+Pearson5.cdf 120.0 3.0 3ff0000000000000
+Pearson5.quantile 120.0 0.0078125 3f8ba8b0215e872a
+Pearson5.quantile 120.0 0.03125 3f8d01942acc06be
+Pearson5.quantile 120.0 0.25 3f9019e4cac32f55
+Pearson5.quantile 120.0 0.5 3f911d3b10b6ee39
+Pearson5.quantile 120.0 0.875 3f930c0f1eec4282
+Pearson5.quantile 120.0 0.984375 3f94fa1f299833a2
+ChiSquaredReal.pdf 240.0 60.0 38d0b4ecfe60889c
+ChiSquaredReal.cdf 240.0 60.0 38c631e6c4a0d861
+ChiSquaredReal.pdf 240.0 180.0 3f31482d7636d9c8
+ChiSquaredReal.cdf 240.0 180.0 3f57e96b82c2519b
+ChiSquaredReal.pdf 240.0 240.0 3f92a21a6c523828
+ChiSquaredReal.cdf 240.0 240.0 3fe06373615b03a4
+ChiSquaredReal.pdf 240.0 360.0 3e834655b7642e62
+ChiSquaredReal.cdf 240.0 360.0 3feffffe45fad4ef
+ChiSquaredReal.pdf 240.0 720.0 35b7f9e9cada607a
+ChiSquaredReal.cdf 240.0 720.0 3ff0000000000000
+ChiSquaredReal.quantile 240.0 0.0078125 4067c8cd634488c7
+ChiSquaredReal.quantile 240.0 0.03125 40691bcab537acd3
+ChiSquaredReal.quantile 240.0 0.25 406c1c38dfda4961
+ChiSquaredReal.quantile 240.0 0.5 406deaad5f306a56
+ChiSquaredReal.quantile 240.0 0.875 4070962a5735bde8
+ChiSquaredReal.quantile 240.0 0.984375 407219677ee7b9d2
+StudentT.pdf 240.0 0.25 3fd8b7c6d04a9dad
+StudentT.cdf 240.0 0.25 3fe327b9ebb2b6ca
+StudentT.pdf 240.0 0.75 3fd33c8db6779877
+StudentT.cdf 240.0 0.75 3fe8bc75b9d6b505
+StudentT.pdf 240.0 1.0 3fcee868249a4713
+StudentT.cdf 240.0 1.0 3feae82bbb90ea12
+StudentT.pdf 240.0 1.5 3fc0920d7d2bdd85
+StudentT.cdf 240.0 1.5 3fedd754fb2ca056
+StudentT.pdf 240.0 3.0 3f7354b2837fe790
+StudentT.cdf 240.0 3.0 3feff3c6b342a4b2
+StudentT.pdf 240.0 -0.25 3fd8b7c6d04a9dad
+StudentT.cdf 240.0 -0.25 3fd9b08c289a926b
+StudentT.pdf 240.0 -0.75 3fd33c8db6779877
+StudentT.cdf 240.0 -0.75 3fcd0e2918a52bed
+StudentT.pdf 240.0 -1.0 3fcee868249a4713
+StudentT.cdf 240.0 -1.0 3fc45f5111bc57ba
+StudentT.pdf 240.0 -1.5 3fc0920d7d2bdd85
+StudentT.cdf 240.0 -1.5 3fb14558269afd50
+StudentT.pdf 240.0 -3.0 3f7354b2837fe790
+StudentT.cdf 240.0 -3.0 3f5872997ab69ced
+StudentT.quantile 240.0 0.0078125 c0037ab3c0df1047
+StudentT.quantile 240.0 0.03125 bffdf17034392e6f
+StudentT.quantile 240.0 0.25 bfe59dce30f44cac
+StudentT.quantile 240.0 0.5 0000000000000000
+StudentT.quantile 240.0 0.875 3ff27343264ea037
+StudentT.quantile 240.0 0.984375 40015531f2369d79
+ChiSquared.pdf 1.0 0.25 3fe6883d022086ad
+ChiSquared.cdf 1.0 0.25 3fd881d788cab1db
+ChiSquared.pdf 1.0 0.75 3fd44345644aecae
+ChiSquared.cdf 1.0 0.75 3fe3a1fc9984ffa6
+ChiSquared.pdf 1.0 1.0 3fcef8e58e331738
+ChiSquared.cdf 1.0 1.0 3fe5d897a241a6fa
+ChiSquared.pdf 1.0 1.5 3fc3b1e44433dde7
+ChiSquared.cdf 1.0 1.5 3fe8f0429cac7ecc
+ChiSquared.pdf 1.0 3.0 3faa503dcc210e25
+ChiSquared.cdf 1.0 3.0 3fed55e5a70068e4
+ChiSquared.quantile 1.0 0.0078125 3f19222ff82044d3
+ChiSquared.quantile 1.0 0.03125 3f592546187d1563
+ChiSquared.quantile 1.0 0.25 3fb9fdf042a87d5c
+ChiSquared.quantile 1.0 0.5 3fdd1dada8c3b2b9
+ChiSquared.quantile 1.0 0.875 4002d4055ba6f04d
+ChiSquared.quantile 1.0 0.984375 401760dc9e9e21df
+Erlang.pdf 1.0 0.5 3fd8ebef9eac820b
+Erlang.cdf 1.0 0.5 3fcc5041854df7d4
+Erlang.pdf 1.0 1.5 3fce3b40ebefcd7e
+Erlang.cdf 1.0 1.5 3fe0e25f8a081941
+Erlang.pdf 1.0 2.0 3fc78b56362cef37
+Erlang.cdf 1.0 2.0 3fe43a54e4e98864
+Erlang.pdf 1.0 3.0 3fbc8f87724b5c1d
+Erlang.cdf 1.0 3.0 3fe8dc1e236d28f9
+Erlang.pdf 1.0 6.0 3f997db0ccceb0ae
+Erlang.cdf 1.0 6.0 3fee6824f33314f5
+Erlang.quantile 1.0 0.0078125 3f9010157588de71
+Erlang.quantile 1.0 0.03125 3fb0415d89e74444
+Erlang.quantile 1.0 0.25 3fe269621134db93
+Erlang.quantile 1.0 0.5 3ff62e42fefa39ef
+Erlang.quantile 1.0 0.875 4010a2b23f3bab74
+Erlang.quantile 1.0 0.984375 4020a2b23f3bab73
+T.pdf 1.0 0.25 3fd32c69d0bde9e6
+T.cdf 1.0 -0.25 3fdb0263d2508e31
+F.pdf 1.0 0.25 3fe569a5ef505689
+F.cdf 1.0 0.25 3fd786a4389d4784
+T.pdf 1.0 0.75 3fca1371305e714d
+T.cdf 1.0 -0.75 3fd2e4051d9df308
+F.pdf 1.0 0.75 3fd2ef96a58b3dd5
+F.cdf 1.0 0.75 3fe2b6ed845fdf13
+T.pdf 1.0 1.0 3fc45f306dc9c883
+T.cdf 1.0 -1.0 3fd0000000000000
+F.pdf 1.0 1.0 3fcce2ea710e24cb
+F.cdf 1.0 1.0 3fe4c7bf90782545
+T.pdf 1.0 1.5 3fb912b1c2336cef
+T.cdf 1.0 -1.5 3fc7f516f1bbd0a3
+F.pdf 1.0 1.5 3fc281bf2f368450
+F.cdf 1.0 1.5 3fe7abc3970df146
+T.pdf 1.0 3.0 3fa04c26be3b06cf
+T.cdf 1.0 -3.0 3fba37f5c4c419ef
+F.pdf 1.0 3.0 3fab5313e5edcded
+F.cdf 1.0 3.0 3febf0ad8e6766ea
+T.quantile 1.0 0.0078125 c0445e2455e4aaa7
+F.quantile 1.0 0.0078125 3f1afcfe79836f49
+T.quantile 1.0 0.03125 c0244e6c595afdcc
+F.quantile 1.0 0.03125 3f5b010fbd8b2a0d
+T.quantile 1.0 0.25 bff0000000000000
+F.quantile 1.0 0.25 3fbc201fd7f294c4
+T.quantile 1.0 0.5 0000000000000000
+F.quantile 1.0 0.5 3fe02ee138ccbaa9
+T.quantile 1.0 0.875 4003504f333f9de6
+F.quantile 1.0 0.875 4008487efa06c43c
+T.quantile 1.0 0.984375 40345affed201b55
+F.quantile 1.0 0.984375 4024255e7d018188
+ChiSquared.pdf 2.0 0.5 3fd8ebef9eac820b
+ChiSquared.cdf 2.0 0.5 3fcc5041854df7d4
+ChiSquared.pdf 2.0 1.5 3fce3b40ebefcd7e
+ChiSquared.cdf 2.0 1.5 3fe0e25f8a081941
+ChiSquared.pdf 2.0 2.0 3fc78b56362cef37
+ChiSquared.cdf 2.0 2.0 3fe43a54e4e98864
+ChiSquared.pdf 2.0 3.0 3fbc8f87724b5c1d
+ChiSquared.cdf 2.0 3.0 3fe8dc1e236d28f9
+ChiSquared.pdf 2.0 6.0 3f997db0ccceb0ae
+ChiSquared.cdf 2.0 6.0 3fee6824f33314f5
+ChiSquared.quantile 2.0 0.0078125 3f9010157588de71
+ChiSquared.quantile 2.0 0.03125 3fb0415d89e74444
+ChiSquared.quantile 2.0 0.25 3fe269621134db93
+ChiSquared.quantile 2.0 0.5 3ff62e42fefa39ef
+ChiSquared.quantile 2.0 0.875 4010a2b23f3bab74
+ChiSquared.quantile 2.0 0.984375 4020a2b23f3bab73
+Erlang.pdf 2.0 1.0 3fc368b2fc6f960a
+Erlang.cdf 2.0 1.0 3fb7179c2ac4f788
+Erlang.pdf 2.0 3.0 3fc56ba595b88517
+Erlang.cdf 2.0 3.0 3fdc4c96b121ccdb
+Erlang.pdf 2.0 4.0 3fc152aaa3bf81cc
+Erlang.cdf 2.0 4.0 3fe3020005305ea7
+Erlang.pdf 2.0 6.0 3fb31e44999b0484
+Erlang.cdf 2.0 6.0 3fe9a093cccc53d4
+Erlang.pdf 2.0 12.0 3f7e757ae99dbf43
+Erlang.cdf 2.0 12.0 3fef71dbc268752e
+Erlang.quantile 2.0 0.0078125 3fd0b52126afee22
+Erlang.quantile 2.0 0.03125 3fe182600d53456e
+Erlang.quantile 2.0 0.25 3ffec2cbae3d5a83
+Erlang.quantile 2.0 0.5 400ada825f9762b3
+Erlang.quantile 2.0 0.875 401cdb2f27e85564
+Erlang.quantile 2.0 0.984375 40287d036c98a60b
+T.pdf 2.0 0.25 3fd59b52a2911afa
+T.cdf 2.0 -0.25 3fda6df4b216970c
+F.pdf 2.0 0.25 3fe775962f952bac
+F.cdf 2.0 0.25 3fcb75c57d378e13
+T.pdf 2.0 0.75 3fcf344ba86edcd3
+T.cdf 2.0 -0.75 3fd101dfa612bbe7
+F.pdf 2.0 0.75 3fdab6bce11a0fd1
+F.cdf 2.0 0.75 3fdf8fd180f2a3a2
+T.pdf 2.0 1.0 3fc8a2345cc04426
+T.cdf 2.0 -1.0 3fcb0cb174df99c7
+F.pdf 2.0 1.0 3fd4a7bc9c9f1c63
+F.cdf 2.0 1.0 3fe2b8bd9b509251
+T.pdf 2.0 1.5 3fbd37e9adf3779f
+T.cdf 2.0 -1.5 3fc16ee392c3f956
+F.pdf 2.0 1.5 3fc9b680f597bc04
+F.cdf 2.0 1.5 3fe6d11b1600aa8d
+T.pdf 2.0 3.0 3f9c11662a4daec1
+T.cdf 2.0 -3.0 3fa8707522ff1e3a
+F.pdf 2.0 3.0 3faf957be61cf2cf
+F.cdf 2.0 3.0 3fec55819e6eecf6
+T.quantile 2.0 0.0078125 c01f9faf8f4ac9da
+F.quantile 2.0 0.0078125 3f8014b1d5ce12ad
+T.quantile 2.0 0.03125 c00e7ae3470ce12a
+F.quantile 2.0 0.03125 3fa0544bec52bc81
+T.quantile 2.0 0.25 bfea20bd700c2c3e
+F.quantile 2.0 0.25 3fd330825a57b927
+T.quantile 2.0 0.5 0000000000000000
+F.quantile 2.0 0.5 3fe8878f3af4cbab
+T.quantile 2.0 0.875 3ff9a8365810363f
+F.quantile 2.0 0.875 4006b87456e4b2df
+T.quantile 2.0 0.984375 401617f5e846d961
+F.quantile 2.0 0.984375 401ff053e1c51919
+ChiSquared.pdf 4.0 1.0 3fc368b2fc6f960a
+ChiSquared.cdf 4.0 1.0 3fb7179c2ac4f788
+ChiSquared.pdf 4.0 3.0 3fc56ba595b88517
+ChiSquared.cdf 4.0 3.0 3fdc4c96b121ccdb
+ChiSquared.pdf 4.0 4.0 3fc152aaa3bf81cc
+ChiSquared.cdf 4.0 4.0 3fe3020005305ea7
+ChiSquared.pdf 4.0 6.0 3fb31e44999b0484
+ChiSquared.cdf 4.0 6.0 3fe9a093cccc53d4
+ChiSquared.pdf 4.0 12.0 3f7e757ae99dbf43
+ChiSquared.cdf 4.0 12.0 3fef71dbc268752e
+ChiSquared.quantile 4.0 0.0078125 3fd0b52126afee22
+ChiSquared.quantile 4.0 0.03125 3fe182600d53456e
+ChiSquared.quantile 4.0 0.25 3ffec2cbae3d5a83
+ChiSquared.quantile 4.0 0.5 400ada825f9762b3
+ChiSquared.quantile 4.0 0.875 401cdb2f27e85564
+ChiSquared.quantile 4.0 0.984375 40287d036c98a60b
+Erlang.pdf 4.0 2.0 3f9f6472f2e69446
+Erlang.cdf 4.0 2.0 3f9371a1a32d76b4
+Erlang.pdf 4.0 6.0 3fbcad66e66886c8
+Erlang.cdf 4.0 6.0 3fd693c0b33020e4
+Erlang.pdf 4.0 8.0 3fb901c7a02c5140
+Erlang.cdf 4.0 8.0 3fe2210345276aeb
+Erlang.pdf 4.0 12.0 3fa6d81c2f364f75
+Erlang.cdf 4.0 12.0 3feb2956798e4649
+Erlang.pdf 4.0 24.0 3f4cfdf5c2ac3424
+Erlang.cdf 4.0 24.0 3fefed39c3f6d327
+Erlang.quantile 4.0 0.0078125 3ff87d70baca2686
+Erlang.quantile 4.0 0.03125 4002b98c9e4efa62
+Erlang.quantile 4.0 0.25 40144855f697fd51
+Erlang.quantile 4.0 0.5 401d606162c9eb40
+Erlang.quantile 4.0 0.875 402945aaac405999
+Erlang.quantile 4.0 0.984375 4032dc3b44b0ac9d
+T.pdf 4.0 0.25 3fd71669743f75bf
+T.cdf 4.0 -0.25 3fda13ad62152d7b
+F.pdf 4.0 0.25 3fe3bd57976eb110
+F.cdf 4.0 0.25 3fb9642137649e71
+T.pdf 4.0 0.75 3fd145bf7f590c3d
+T.cdf 4.0 -0.75 3fcfad6a54c06c88
+F.pdf 4.0 0.75 3fe15b30a5c66bb5
+F.cdf 4.0 0.75 3fda595573cf880e
+T.pdf 4.0 1.0 3fcb7a0fc8146976
+T.cdf 4.0 -1.0 3fc7edfe518ce637
+F.pdf 4.0 1.0 3fdb669d7d851cfa
+F.cdf 4.0 1.0 3fe10c94bc051545
+T.pdf 4.0 1.5 3fbf75104d551d6b
+T.cdf 4.0 -1.5 3fba9fbe76c8b43a
+F.pdf 4.0 1.5 3fd0663b68b66a60
+F.cdf 4.0 1.5 3fe6697a63497f6f
+T.pdf 4.0 3.0 3f942a8848f9d63f
+T.cdf 4.0 -3.0 3f9473460d3639a6
+F.pdf 4.0 3.0 3fb045d0d714a319
+F.cdf 4.0 3.0 3fece1b092619719
+T.quantile 4.0 0.0078125 c010274b2d2821e4
+F.quantile 4.0 0.0078125 3fadf843a49e3384
+T.quantile 4.0 0.03125 c0047f2610428bdf
+F.quantile 4.0 0.03125 3fbfff28e9302fe1
+T.quantile 4.0 0.25 bfe7b3ca5f103585
+F.quantile 4.0 0.25 3fdec8b5c30b53f8
+T.quantile 4.0 0.5 0000000000000000
+F.quantile 4.0 0.5 3feda35fb605a598
+T.quantile 4.0 0.875 3ff582a702dbbe06
+F.quantile 4.0 0.875 40050b405ce73341
+T.quantile 4.0 0.984375 400a08b414f9ecf9
+F.quantile 4.0 0.984375 401a8f42e81b53a0
+ChiSquared.pdf 5.0 1.25 3fb97747f8b6745e
+ChiSquared.cdf 5.0 1.25 3faeb96d1c163894
+ChiSquared.pdf 5.0 3.75 3fc2f4b3583af903
+ChiSquared.cdf 5.0 3.75 3fda7ff0d2c1aa9c
+ChiSquared.pdf 5.0 5.0 3fbf3e1cf6f31fd7
+ChiSquared.cdf 5.0 5.0 3fe2b11c08b99905
+ChiSquared.pdf 5.0 7.5 3fb071c00f497178
+ChiSquared.cdf 5.0 7.5 3fea0c0b29930d39
+ChiSquared.pdf 5.0 15.0 3f718066f478246c
+ChiSquared.cdf 5.0 15.0 3fefab1c9a3154c2
+ChiSquared.quantile 5.0 0.0078125 3fdfe33503d356fd
+ChiSquared.quantile 5.0 0.03125 3fed7165e6499cca
+ChiSquared.quantile 5.0 0.25 400565962862682a
+ChiSquared.quantile 5.0 0.5 401167e52e2a67a1
+ChiSquared.quantile 5.0 0.875 40213fe13d8715d2
+ChiSquared.quantile 5.0 0.984375 402bfebe976b8658
+Erlang.pdf 5.0 2.5 3f8dd820bf1eebbc
+Erlang.cdf 5.0 2.5 3f82afc006bd9aa8
+Erlang.pdf 5.0 7.5 3fb8cdca97f407a2
+Erlang.cdf 5.0 7.5 3fd4a30f3d5cba63
+Erlang.pdf 5.0 10.0 3fb675b6fb5582f3
+Erlang.cdf 5.0 10.0 3fe1e77aa051319f
+Erlang.pdf 5.0 15.0 3fa2aaa6221dd669
+Erlang.cdf 5.0 15.0 3febc62636c63efb
+Erlang.pdf 5.0 30.0 3f3524db1cd3f682
+Erlang.cdf 5.0 30.0 3feff8fb7e407d74
+Erlang.quantile 5.0 0.0078125 40033dab470af96e
+Erlang.quantile 5.0 0.03125 400b9ac6a99081b7
+Erlang.quantile 5.0 0.25 401af2e4c258864a
+Erlang.quantile 5.0 0.5 4022af02bcf8d18f
+Erlang.quantile 5.0 0.875 402e657ef58949f4
+Erlang.quantile 5.0 0.984375 4035e643c6bfa98e
+T.pdf 5.0 0.25 3fd767f509acbc70
+T.cdf 5.0 -0.25 3fda004793cdc0e4
+F.pdf 5.0 0.25 3fe17b3552e63533
+F.cdf 5.0 0.25 3fb2b63aed5b7291
+T.pdf 5.0 0.75 3fd1a509b6064208
+T.cdf 5.0 -0.75 3fcf2b67c07184b4
+F.pdf 5.0 0.75 3fe28ed06c9eacd8
+F.cdf 5.0 0.75 3fd8ddc1eaa32693
+T.pdf 5.0 1.0 3fcc1e77b49b7073
+T.cdf 5.0 -1.0 3fc73ef47a38e410
+F.pdf 5.0 1.0 3fdd88d462469145
+F.cdf 5.0 1.0 3fe0993d82029493
+T.pdf 5.0 1.5 3fbfe05e630a7588
+T.cdf 5.0 -1.5 3fb8d1d5f69b945b
+F.pdf 5.0 1.5 3fd16e93ec7a2265
+F.cdf 5.0 1.5 3fe65a3914304494
+T.pdf 5.0 3.0 3f91b52551a44fc1
+T.cdf 5.0 -3.0 3f8ed256556a4a29
+F.pdf 5.0 3.0 3fb02ab032b74558
+F.cdf 5.0 3.0 3fed0c50f0a7f1d7
+T.quantile 5.0 0.0078125 c00cc29c73492fc1
+F.quantile 5.0 0.0078125 3fb5eea208d558a8
+T.quantile 5.0 0.03125 c0031bbe7dc7d012
+F.quantile 5.0 0.03125 3fc4ca4b0ed1e415
+T.quantile 5.0 0.25 bfe74104c491cd02
+F.quantile 5.0 0.25 3fe0e659c7434fce
+T.quantile 5.0 0.5 0000000000000000
+F.quantile 5.0 0.5 3feeba729d50505d
+T.quantile 5.0 0.875 3ff4d0afeff58dc6
+F.quantile 5.0 0.875 400495d82e34ee2f
+T.quantile 5.0 0.984375 4007bd468d8308be
+F.quantile 5.0 0.984375 40195324e7ad7c3a
+ChiSquared.pdf 15.0 3.75 3f63f8f83b79da1a
+ChiSquared.cdf 15.0 3.75 3f596ecb2a2f45db
+ChiSquared.pdf 15.0 11.25 3fb288ae85ef58b3
+ChiSquared.cdf 15.0 11.25 3fd0fb039247ac36
+ChiSquared.pdf 15.0 15.0 3fb270b415d1209e
+ChiSquared.cdf 15.0 15.0 3fe18dfd7e1de337
+ChiSquared.pdf 15.0 22.5 3f983334234aa761
+ChiSquared.cdf 15.0 22.5 3fecf2e8426b46e8
+ChiSquared.pdf 15.0 45.0 3efd2c92888cb886
+ChiSquared.cdf 15.0 45.0 3fefff5f6a5e381f
+ChiSquared.quantile 15.0 0.0078125 4013f89716e10cb9
+ChiSquared.quantile 15.0 0.03125 401a3c8fb4b1c39a
+ChiSquared.quantile 15.0 0.25 402612b51065bc90
+ChiSquared.quantile 15.0 0.5 402cad7efe6afea5
+ChiSquared.quantile 15.0 0.875 403562535bad8da7
+ChiSquared.quantile 15.0 0.984375 403d19015d7cb6c7
+Erlang.pdf 15.0 7.5 3eeec342deabdb44
+Erlang.cdf 15.0 7.5 3ee3fcc7758aecb7
+Erlang.pdf 15.0 22.5 3fa3de34d005ed51
+Erlang.cdf 15.0 22.5 3fc516b7ce4d2485
+Erlang.pdf 15.0 30.0 3faa393ca942f7cc
+Erlang.cdf 15.0 30.0 3fe1195d649a614a
+Erlang.pdf 15.0 45.0 3f80efb7b0363ade
+Erlang.cdf 15.0 45.0 3feec3c63ed5b2bf
+Erlang.pdf 15.0 90.0 3e589d39a08e0a82
+Erlang.cdf 15.0 90.0 3fefffffdcbdef4c
+Erlang.quantile 15.0 0.0078125 402d09c7384196ad
+Erlang.quantile 15.0 0.03125 40314dc110a5806c
+Erlang.quantile 15.0 0.25 40387a447ef50163
+Erlang.quantile 15.0 0.5 403d560629567c9e
+Erlang.quantile 15.0 0.875 4043842c45cc9053
+Erlang.quantile 15.0 0.984375 4048833aa9d42dd3
+T.pdf 15.0 0.25 3fd849ffe6456896
+T.cdf 15.0 -0.25 3fd9ca9436f9d0e6
+F.pdf 15.0 0.25 3fc8b647f07294e9
+F.cdf 15.0 0.25 3f87b4b91bfbf44a
+T.pdf 15.0 0.75 3fd2b46b9229730e
+T.cdf 15.0 -0.75 3fcdc036344a1fd4
+F.pdf 15.0 0.75 3fe71b51bf0a5ffb
+F.cdf 15.0 0.75 3fd34afe8fec49e1
+T.pdf 15.0 1.0 3fcdf7ccf15db002
+T.cdf 15.0 -1.0 3fc552a8d570b1b3
+F.pdf 15.0 1.0 3fe330b86d6884e9
+F.cdf 15.0 1.0 3fddf9171609fda0
+T.pdf 15.0 1.5 3fc06adac9dd288c
+T.cdf 15.0 -1.5 3fb3c24966f7506a
+F.pdf 15.0 1.5 3fd53f6b5ac0a6a3
+F.cdf 15.0 1.5 3fe64e076fc06479
+T.pdf 15.0 3.0 3f82b577a245a5df
+T.cdf 15.0 -3.0 3f72604c70298222
+F.pdf 15.0 3.0 3fae231fae5b2334
+F.cdf 15.0 3.0 3feda474d2aacb68
+T.quantile 15.0 0.0078125 c005cea6b7a9fb97
+F.quantile 15.0 0.0078125 3fcd2edc4d9c0453
+T.quantile 15.0 0.03125 c00019408d6b4422
+F.quantile 15.0 0.03125 3fd4a590fdf413e4
+T.quantile 15.0 0.25 bfe61e49105be4ed
+F.quantile 15.0 0.25 3fe5bdccd04e8655
+T.quantile 15.0 0.5 0000000000000000
+F.quantile 15.0 0.5 3ff0de635a0fe03a
+T.quantile 15.0 0.875 3ff325a3a9aa0478
+F.quantile 15.0 0.875 40030c1a1ed9242e
+T.quantile 15.0 0.984375 4003023b16331a9a
+F.quantile 15.0 0.984375 4015a1cb3ddfd4f0
+ChiSquared.pdf 30.0 7.5 3eeec342deabdb44
+ChiSquared.cdf 30.0 7.5 3ee3fcc7758aecb7
+ChiSquared.pdf 30.0 22.5 3fa3de34d005ed51
+ChiSquared.cdf 30.0 22.5 3fc516b7ce4d2485
+ChiSquared.pdf 30.0 30.0 3faa393ca942f7cc
+ChiSquared.cdf 30.0 30.0 3fe1195d649a614a
+ChiSquared.pdf 30.0 45.0 3f80efb7b0363ade
+ChiSquared.cdf 30.0 45.0 3feec3c63ed5b2bf
+ChiSquared.pdf 30.0 90.0 3e589d39a08e0a82
+ChiSquared.cdf 30.0 90.0 3fefffffdcbdef4c
+ChiSquared.quantile 30.0 0.0078125 402d09c7384196ad
+ChiSquared.quantile 30.0 0.03125 40314dc110a5806c
+ChiSquared.quantile 30.0 0.25 40387a447ef50163
+ChiSquared.quantile 30.0 0.5 403d560629567c9e
+ChiSquared.quantile 30.0 0.875 4043842c45cc9053
+ChiSquared.quantile 30.0 0.984375 4048833aa9d42dd3
+Erlang.pdf 30.0 15.0 3e0996b8433f61f0
+Erlang.cdf 30.0 15.0 3e00d38c24546f9b
+Erlang.pdf 30.0 45.0 3f9002a04028ea89
+Erlang.cdf 30.0 45.0 3fb3224868f138d7
+Erlang.pdf 30.0 60.0 3fa2982d23c18481
+Erlang.cdf 30.0 60.0 3fe0c6ed2bd0b184
+Erlang.pdf 30.0 90.0 3f5744a72c19699a
+Erlang.cdf 30.0 90.0 3fefc3e4c71f1869
+Erlang.pdf 30.0 180.0 3d1892b83edcd565
+Erlang.cdf 30.0 180.0 3feffffffffffdc0
+Erlang.quantile 30.0 0.0078125 404261b6d50420ef
+Erlang.quantile 30.0 0.03125 4044a6e89339e9a4
+Erlang.quantile 30.0 0.25 404a259bc8252b14
+Erlang.quantile 30.0 0.5 404daad65834327e
+Erlang.quantile 30.0 0.875 4052300dc4c17ef8
+Erlang.quantile 30.0 0.984375 40557da11a7bcee7
+T.pdf 30.0 0.25 3fd88446b6e43c4f
+T.cdf 30.0 -0.25 3fd9bcc1564e8df2
+F.pdf 30.0 0.25 3fb502f6c462b81d
+F.cdf 30.0 0.25 3f6b7a1564e27b4a
+T.pdf 30.0 0.75 3fd2fc4dc61b9c71
+T.cdf 30.0 -0.75 3fcd61d67a582e29
+F.pdf 30.0 0.75 3fe8b2c3877c20b3
+F.cdf 30.0 0.75 3fd13dea37b81959
+T.pdf 30.0 1.0 3fce7690daf8a3ee
+T.cdf 30.0 -1.0 3fc4d1db3a172861
+F.pdf 30.0 1.0 3fe4fa9f7f13d1e1
+F.cdf 30.0 1.0 3fdcd62670552234
+T.pdf 30.0 1.5 3fc081d052f4b188
+T.cdf 30.0 -1.5 3fb270c09b09a653
+F.pdf 30.0 1.5 3fd694fdd2aa8781
+F.cdf 30.0 1.5 3fe657a24d01957c
+T.pdf 30.0 3.0 3f7bc45cccac0a20
+T.cdf 30.0 -3.0 3f6613c97637aa78
+F.pdf 30.0 3.0 3facfa2c9b2ef15c
+F.cdf 30.0 3.0 3fedd5ea8801ab78
+T.quantile 30.0 0.0078125 c004818a4fe1202d
+F.quantile 30.0 0.0078125 3fd2813b01e4c79b
+T.quantile 30.0 0.03125 bffef4b99ba4bc8f
+F.quantile 30.0 0.03125 3fd87ee76dc91dfe
+T.quantile 30.0 0.25 bfe5d92277bf20d4
+F.quantile 30.0 0.25 3fe7324cdfaf5a03
+T.quantile 30.0 0.5 0000000000000000
+F.quantile 30.0 0.5 3ff141a73c4f0b9a
+T.quantile 30.0 0.875 3ff2c4dfab8af83e
+F.quantile 30.0 0.875 400290b152e03113
+T.quantile 30.0 0.984375 40021433b7d453b8
+F.quantile 30.0 0.984375 401495ec59cad9ff
+ChiSquared.pdf 120.0 30.0 3c48ef44e38ca7e0
+ChiSquared.cdf 120.0 30.0 3c40814e43fac145
+ChiSquared.pdf 120.0 90.0 3f6d48936cff8c62
+ChiSquared.cdf 120.0 90.0 3f93194875654c56
+ChiSquared.pdf 120.0 120.0 3f9a5542fd6b6401
+ChiSquared.cdf 120.0 120.0 3fe08ca6930e0ef6
+ChiSquared.pdf 120.0 180.0 3f0eed0188fcf411
+ChiSquared.cdf 120.0 180.0 3feffd55d1cac3a5
+ChiSquared.pdf 120.0 360.0 3aa13ef6767c81e6
+ChiSquared.cdf 120.0 360.0 3ff0000000000000
+ChiSquared.quantile 120.0 0.0078125 405572a74d2122c4
+ChiSquared.quantile 120.0 0.03125 40573566dafcfdfb
+ChiSquared.quantile 120.0 0.25 405b4e0efa1457bb
+ChiSquared.quantile 120.0 0.5 405dd5602fd7e92c
+ChiSquared.quantile 120.0 0.875 40613fad2799e0ce
+ChiSquared.quantile 120.0 0.984375 40637822714be9ff
+Erlang.pdf 120.0 60.0 38d0b4ecfe60889c
+Erlang.cdf 120.0 60.0 38c631e6c4a0d861
+Erlang.pdf 120.0 180.0 3f31482d7636d9c8
+Erlang.cdf 120.0 180.0 3f57e96b82c2519b
+Erlang.pdf 120.0 240.0 3f92a21a6c523828
+Erlang.cdf 120.0 240.0 3fe06373615b03a4
+Erlang.pdf 120.0 360.0 3e834655b7642e62
+Erlang.cdf 120.0 360.0 3feffffe45fad4ef
+Erlang.pdf 120.0 720.0 35b7f9e9cada607a
+Erlang.cdf 120.0 720.0 3ff0000000000000
+Erlang.quantile 120.0 0.0078125 4067c8cd634488c7
+Erlang.quantile 120.0 0.03125 40691bcab537acd3
+Erlang.quantile 120.0 0.25 406c1c38dfda4961
+Erlang.quantile 120.0 0.5 406deaad5f306a56
+Erlang.quantile 120.0 0.875 4070962a5735bde8
+Erlang.quantile 120.0 0.984375 407219677ee7b9d2
+T.pdf 120.0 0.25 3fd8b0644a0a77ca
+T.cdf 120.0 -0.25 3fd9b24c2841c71d
+F.pdf 120.0 0.25 3f9660252775a2b7
+F.cdf 120.0 0.25 3f42d5feb89445c9
+T.pdf 120.0 0.75 3fd3334c2218b78c
+T.cdf 120.0 -0.75 3fcd1a2d020cd5dd
+F.pdf 120.0 0.75 3fea095776b8b124
+F.cdf 120.0 0.75 3fcec799f86f293d
+T.pdf 120.0 1.0 3fced7f95be235c9
+T.cdf 120.0 -1.0 3fc46fc893f7824d
+F.pdf 120.0 1.0 3fe6ab529c80efb3
+F.cdf 120.0 1.0 3fdbd34b3d7949f5
+T.pdf 120.0 1.5 3fc08ffba5e51f4b
+T.cdf 120.0 -1.5 3fb17056f5d90b99
+F.pdf 120.0 1.5 3fd7bcf1c7545200
+F.cdf 120.0 1.5 3fe66508cf3d9bbf
+T.pdf 120.0 3.0 3f7484d3c9ac0366
+T.cdf 120.0 -3.0 3f5ae6d74fbbdfd1
+F.pdf 120.0 3.0 3fabdbae6f5c26b5
+F.cdf 120.0 3.0 3fedfed0bdf76c96
+T.quantile 120.0 0.0078125 c0039ebacbdfa497
+F.quantile 120.0 0.0078125 3fd616b48707139f
+T.quantile 120.0 0.03125 bffe15753a082c55
+F.quantile 120.0 0.03125 3fdbde2c149098f6
+T.quantile 120.0 0.25 bfe5a636a31e3628
+F.quantile 120.0 0.25 3fe85ff1595f2f76
+T.quantile 120.0 0.5 0000000000000000
+F.quantile 120.0 0.5 3ff18cf7f3f9b560
+T.quantile 120.0 0.875 3ff27ebffa8587a7
+F.quantile 120.0 0.875 40022b0d6bafd656
+T.quantile 120.0 0.984375 40016f8db9516aca
+F.quantile 120.0 0.984375 4013c194f61def7d
+Poisson.pmf 0.5 0.0 3fe368b2fc6f960a
+Poisson.cdf 0.5 0.0 3fe368b2fc6f960a
+poissonSurvival 0.5 0.0 3ff0000000000000
+Poisson.pmf 0.5 1.0 3fd368b2fc6f960a
+Poisson.cdf 0.5 1.0 3fed1d0c7aa7610f
+poissonSurvival 0.5 1.0 3fd92e9a0720d3ec
+Poisson.pmf 0.5 2.0 3fb368b2fc6f960a
+Poisson.cdf 0.5 2.0 3fef8a22da3553d0
+poissonSurvival 0.5 2.0 3fb7179c2ac4f788
+Poisson.pmf 0.5 5.0 3f24b3f21e54e44f
+Poisson.cdf 0.5 5.0 3fefffe24b41d6a3
+poissonSurvival 0.5 5.0 3f268f3e00eab868
+Poisson.pmf 0.5 12.0 3d55c0fabb2baa53
+Poisson.cdf 0.5 12.0 3fefffffffffff91
+poissonSurvival 0.5 12.0 3d569f1575f27ce6
+Poisson.pmf 0.5 30.0 3747bedc39829cc3
+Poisson.cdf 0.5 30.0 3ff0000000000000
+poissonSurvival 0.5 30.0 37482276400665a5
+Poisson.pmf 0.5 80.0 2235e242953e6012
+Poisson.cdf 0.5 80.0 3ff0000000000000
+poissonSurvival 0.5 80.0 2236050dd883f59e
+Poisson.quantile 0.5 0.0078125 0000000000000000
+Poisson.quantile 0.5 0.03125 0000000000000000
+Poisson.quantile 0.5 0.25 0000000000000000
+Poisson.quantile 0.5 0.5 0000000000000000
+Poisson.quantile 0.5 0.875 3ff0000000000000
+Poisson.quantile 0.5 0.984375 4000000000000000
+Poisson.pmf 3.5 0.0 3f9eec1018e4ff66
+Poisson.cdf 3.5 0.0 3f9eec1018e4ff66
+poissonSurvival 3.5 0.0 3ff0000000000000
+Poisson.pmf 3.5 1.0 3fbb0e8e15c85f79
+Poisson.cdf 3.5 1.0 3fc164c90e00cfa9
+poissonSurvival 3.5 1.0 3fef089f7f38d805
+Poisson.pmf 3.5 2.0 3fc7acbc530f538a
+Poisson.cdf 3.5 2.0 3fd488c2b088119a
+poissonSurvival 3.5 2.0 3feba6cdbc7fcc16
+Poisson.pmf 3.5 5.0 3fc0eae692d1e2a1
+Poisson.cdf 3.5 5.0 3feb7191fa64e325
+poissonSurvival 3.5 5.0 3fd1924f549f2b07
+Poisson.pmf 3.5 12.0 3f2bec3bf49773fe
+Poisson.cdf 3.5 12.0 3fefff60b43b04a9
+poissonSurvival 3.5 12.0 3f32f07c22267129
+Poisson.pmf 3.5 30.0 3c460a9cea22201f
+Poisson.cdf 3.5 30.0 3ff0000000000000
+poissonSurvival 3.5 30.0 3c48d598caafe488
+Poisson.pmf 3.5 80.0 2ffa3605c2ed902d
+Poisson.cdf 3.5 80.0 3ff0000000000000
+poissonSurvival 3.5 80.0 2ffb64e1b9a79052
+Poisson.quantile 3.5 0.0078125 0000000000000000
+Poisson.quantile 3.5 0.03125 3ff0000000000000
+Poisson.quantile 3.5 0.25 4000000000000000
+Poisson.quantile 3.5 0.5 4008000000000000
+Poisson.quantile 3.5 0.875 4018000000000000
+Poisson.quantile 3.5 0.984375 4020000000000000
+Poisson.pmf 20.25 0.0 3e1b93de1e27ca3b
+Poisson.cdf 20.25 0.0 3e1b93de1e27ca3b
+poissonSurvival 20.25 0.0 3ff0000000000000
+Poisson.pmf 20.25 1.0 3e6173928f152df9
+Poisson.cdf 20.25 1.0 3e62503180066c4b
+poissonSurvival 20.25 1.0 3fefffffff23610f
+Poisson.pmf 20.25 2.0 3e9616457d16ce2f
+Poisson.cdf 20.25 2.0 3e98604bad179bb9
+poissonSurvival 20.25 2.0 3fefffffedafce80
+Poisson.pmf 20.25 5.0 3f07e182291c14c2
+Poisson.cdf 20.25 5.0 3f0f21f187ac0675
+poissonSurvival 20.25 5.0 3fefffe2fe4285c0
+Poisson.pmf 20.25 12.0 3f9050c3d016dae6
+Poisson.cdf 20.25 12.0 3fa1d3f15c005f7a
+poissonSurvival 20.25 12.0 3fef654708c0b0e0
+Poisson.pmf 20.25 30.0 3f83515ab3013659
+Poisson.cdf 20.25 30.0 3fef7f6db32e15cc
+poissonSurvival 20.25 30.0 3f99baf6f3bde1aa
+Poisson.pmf 20.25 80.0 3b21b5fe2fa719f8
+Poisson.cdf 20.25 80.0 3ff0000000000000
+poissonSurvival 20.25 80.0 3b27954aa89377a4
+Poisson.quantile 20.25 0.0078125 4024000000000000
+Poisson.quantile 20.25 0.03125 4028000000000000
+Poisson.quantile 20.25 0.25 4031000000000000
+Poisson.quantile 20.25 0.5 4034000000000000
+Poisson.quantile 20.25 0.875 4039000000000000
+Poisson.quantile 20.25 0.984375 403f000000000000
+Poisson.pmf 64.0 0.0 3a2969d47321e4cc
+Poisson.cdf 64.0 0.0 3a2969d47321e4cc
+poissonSurvival 64.0 0.0 3ff0000000000000
+Poisson.pmf 64.0 1.0 3a8969d47321e4cc
+Poisson.cdf 64.0 1.0 3a89cf7bc4ee6c5f
+poissonSurvival 64.0 1.0 3ff0000000000000
+Poisson.pmf 64.0 2.0 3ad969d47321e4cc
+Poisson.cdf 64.0 2.0 3ada38505149582f
+poissonSurvival 64.0 2.0 3ff0000000000000
+Poisson.pmf 64.0 5.0 3b9b1b8d479b9eb7
+Poisson.cdf 64.0 5.0 3b9d5d3a46d25e39
+poissonSurvival 64.0 5.0 3ff0000000000000
+Poisson.pmf 64.0 12.0 3cdc7bd08460c368
+Poisson.cdf 64.0 12.0 3ce1744fd2384727
+poissonSurvival 64.0 12.0 3feffffffffffffd
+Poisson.pmf 64.0 30.0 3eaf176efb258392
+Poisson.cdf 64.0 30.0 3ebc96cc4167986c
+poissonSurvival 64.0 30.0 3feffffe5e9d6785
+Poisson.pmf 64.0 80.0 3f7ca764181f40f1
+Poisson.cdf 64.0 80.0 3fef46a385a424cf
+poissonSurvival 64.0 80.0 3f9e55685183366b
+Poisson.quantile 64.0 0.0078125 4047000000000000
+Poisson.quantile 64.0 0.03125 4049000000000000
+Poisson.quantile 64.0 0.25 404d800000000000
+Poisson.quantile 64.0 0.5 4050000000000000
+Poisson.quantile 64.0 0.875 4052400000000000
+Poisson.quantile 64.0 0.984375 4054800000000000
+Poisson.pmf 250.5 0.0 29585576b701d2b1
+Poisson.cdf 250.5 0.0 29585576b701d2b1
+poissonSurvival 250.5 0.0 3ff0000000000000
+Poisson.pmf 250.5 1.0 29d7cfa0aa1348ab
+Poisson.cdf 250.5 1.0 29d7e7f620ca4a7d
+poissonSurvival 250.5 1.0 3ff0000000000000
+Poisson.pmf 250.5 2.0 2a474caab66bde9b
+Poisson.cdf 250.5 2.0 2a477c7aa2ad7330
+poissonSurvival 250.5 2.0 3ff0000000000000
+Poisson.pmf 250.5 5.0 2b6748fccb71bf23
+Poisson.cdf 250.5 5.0 2b67c1e461500ebc
+poissonSurvival 250.5 5.0 3ff0000000000000
+Poisson.pmf 250.5 12.0 2d85042de797c747
+Poisson.cdf 250.5 12.0 2d8611b2da73a000
+poissonSurvival 250.5 12.0 3ff0000000000000
+Poisson.pmf 250.5 30.0 318f08fc0ff6f0e9
+Poisson.cdf 250.5 30.0 31919e367616b82d
+poissonSurvival 250.5 30.0 3ff0000000000000
+Poisson.pmf 250.5 80.0 38834fb413641743
+Poisson.cdf 250.5 80.0 388c4bba7e56e239
+poissonSurvival 250.5 80.0 3ff0000000000000
+Poisson.quantile 250.5 0.0078125 406aa00000000000
+Poisson.quantile 250.5 0.03125 406ba00000000000
+Poisson.quantile 250.5 0.25 406e000000000000
+Poisson.quantile 250.5 0.5 406f400000000000
+Poisson.quantile 250.5 0.875 4070d00000000000
+Poisson.quantile 250.5 0.984375 4071d00000000000
+# 2986 lines
