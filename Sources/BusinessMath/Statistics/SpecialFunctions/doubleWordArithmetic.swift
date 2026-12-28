@@ -242,6 +242,14 @@ struct DoubleWordArithmetic<T: Real> {
 	@inlinable
 	func divide(_ x: DoubleWord<T>, _ y: DoubleWord<T>) -> DoubleWord<T> {
 		guard !Self.hasBinary64Format else { return divideByTwoDigits(x, y) }
+		return divideByThreeDigits(x, y)
+	}
+
+	/// `x / y` by three quotient digits of the working type: a first quotient and two corrections, each from the remainder
+	/// formed in two words. What every type took until 2026-12-28 and every format but binary64 still takes; no bound is proved
+	/// for it (measured in `Double`, the largest error observed is `2.63 u²`).
+	@inlinable
+	func divideByThreeDigits(_ x: DoubleWord<T>, _ y: DoubleWord<T>) -> DoubleWord<T> {
 		let first: T = x.high / y.high
 		let firstTimes = multiply(y, first)
 		let remainder1 = subtract(x, firstTimes)

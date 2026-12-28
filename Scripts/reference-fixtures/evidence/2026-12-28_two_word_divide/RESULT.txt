@@ -1,9 +1,14 @@
-Taken 2026-12-28 after DERIVATION.md was committed (aab12bca), on arm64 macOS, debug test build:
-  TWO_WORD_DIVIDE_DUMP=<dir> swift test --filter TwoWordDivideDumpTests   (seed 20261228, 4,200,000 pairs)
+Largest errors OBSERVED, not bounds. The bound is the derivation's (DERIVATION.md): 14u^2 + 71u^3.
+Taken 2026-12-28 on arm64 macOS, debug test build, at the commit that carries this file:
+  TWO_WORD_DIVIDE_DUMP=<dir> swift test --filter TwoWordDivideDumpTests   (seed 20261228; 4,300,000 drawn pairs and 1 found by search)
   python3 Scripts/reference-fixtures/check_two_word_divide.py <dir>/two_word_divide.tsv
-sha256 of the operand file: 0bbe15ca20633af4494a966e95db57687d77292320e37be4626215eed4aa617c
+sha256 of the operand file: 6568eb701ff5dc2b8942dbe5065e6559ff85c018b27823ab64160ee2b4a94346
+The first seven categories (4,200,000 pairs) are the ones the first measurement read, at commit d7860211, with the same
+figures. 'tinylow' (second words subnormal or zero) and 'found' (the reviewer's hill-climb pair, the largest error known)
+were added after the review. Largest observed among drawn pairs: 6.85 u^2; at the found pair: 7.72 u^2
+(exactly 4870633683884939579142793143028 / 630686023288018816267986903719 of 2^-106).
 
-4200000 operand pairs; relative error in units of u^2 = 2^-106; derived bound for two digits 14.000000
+4300001 operand pairs; relative error in units of u^2 = 2^-106; derived bound for two digits 14.000000
 category       pairs  three digits, worst   two digits, worst
 random       1500000               2.5456              6.8499
 cancel       1000000               2.5890              5.9848
@@ -12,7 +17,9 @@ powers        500000               0.9341              2.1337
 extreme       300000               2.6273              6.1379
 lowzero       200000               2.1913              4.6388
 halves        200000               2.2545              6.2397
-all          4200000               2.6273              6.8499
+tinylow       100000               0.4971              0.4971
+found              1               2.4475              7.7228
+all          4300001               2.6273              7.7228
 leading words differ between the two quotients at 0 pairs
 worst two-digit case, random: random	b912858d4a606f9e	35aa58f76a31cbfc	39f075b510dd71d6	369dce4b631980f0	bf120119807a2c0c	3ba78dd301307a0e	bf120119807a2c0c	3ba78dd301307a18
 worst two-digit case, cancel: cancel	c041abd76231ccfe	bce3112a72933cea	375119e1724b53ab	b3ffc31470416580	c8e0889009fdec1a	c3bdf089b0e46c82	c8e0889009fdec1a	c3bdf08900000000
@@ -21,4 +28,6 @@ worst two-digit case, powers: powers	d0108eb8dcb33f92	ccbe5a6655f2c874	b30000000
 worst two-digit case, extreme: extreme	c3b217d4fa873b5e	c05c5bd74d27c4ce	f290a1168af1f900	6f36de9404da01c2	1111689047c1a9a6	d90274b1e19af35	1111689047c1a9a6	d90274b1e19af20
 worst two-digit case, lowzero: lowzero	b1275d5f0413b214	0	4c428013e28b61b6	48efb665362bc3ac	a4d434fe2f9955f7	21144f00f0fbefb7	a4d434fe2f9955f7	21144f00f0fbf100
 worst two-digit case, halves: halves	30014197d43bc03a	acb0000000000000	37b030802ce9bfc8	3460000000000000	38410de584a2562e	b4eb83b7cae01b69	38410de584a2562e	b4eb83b7cae01b70
+worst two-digit case, tinylow: tinylow	dffdaa27a1795dff	0	680d890b303c1cb3	0	b7e011efe4bfc604	3485ab43b4eeab90	b7e011efe4bfc604	3485ab43b4eeab90
+worst two-digit case, found: found	3ff2a839dea4a967	3c8ef480e5e29bb4	3ff0674d9bc6a03e	bc9d6af85eabc743	3ff232bb0560a399	3c8c456cfc88fb5c	3ff232bb0560a399	3c8c456cfc88fb50
 exit 0

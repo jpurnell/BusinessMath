@@ -55,7 +55,7 @@ struct TwoWordDivideDumpTests {
 	static func hex(_ value: Double) -> String { String(value.bitPattern, radix: 16) }
 
 	static func line(_ category: String, _ x: Word, _ y: Word) -> String {
-		let three = arithmetic.divide(x, y)
+		let three = arithmetic.divideByThreeDigits(x, y)
 		let two = arithmetic.divideByTwoDigits(x, y)
 		return "\(category)\t\(hex(x.high))\t\(hex(x.low))\t\(hex(y.high))\t\(hex(y.low))\t\(hex(three.high))\t\(hex(three.low))\t\(hex(two.high))\t\(hex(two.low))"
 	}
@@ -118,6 +118,30 @@ struct TwoWordDivideDumpTests {
 				if index % 3 != 1 { y = Word(high: y.high, low: 0) }
 				if index % 3 != 0 { x = Word(high: x.high, low: 0) }
 				emit(line(category, x, y))
+			case "tinylow":
+				// Second words that are subnormal or zero, under leading words out to 2^±890: what a normalized pair allows and
+				// the derivation's range hypothesis does not exclude.
+				func tiny(_ generator: inout DeterministicRNG) -> Double {
+					let bits: UInt64 = generator.next()
+					switch bits % 5 {
+					case 0: return 0
+					case 1: return Double.leastNonzeroMagnitude
+					case 2: return -Double.leastNonzeroMagnitude
+					case 3: return Double(sign: .plus, exponent: -1060, significand: 1 + Double(bits >> 12) * 0x1p-52)
+					default: return -Double(sign: .plus, exponent: -1040, significand: 1 + Double(bits >> 12) * 0x1p-52)
+					}
+				}
+				let ex = exponent(&generator, within: 890)
+				var ey = exponent(&generator, within: 890)
+				if ex - ey > 890 { ey = ex - 890 }
+				if ex - ey < -890 { ey = ex + 890 }
+				let xh: Double = leading(&generator, exponent: ex)
+				let yh: Double = leading(&generator, exponent: ey)
+				emit(line(category, Word(high: xh, low: tiny(&generator)), Word(high: yh, low: tiny(&generator))))
+			case "found":
+				// Pairs found by search, not drawn, written once each whatever `count` is.
+				guard index < found.count else { continue }
+				emit(line(category, found[index].0, found[index].1))
 			default:
 				// "halves": a second word of exactly half a unit, the largest a normalized pair can carry (the leading word even).
 				func half(_ generator: inout DeterministicRNG) -> Word {
@@ -131,9 +155,17 @@ struct TwoWordDivideDumpTests {
 		}
 	}
 
+	/// Pairs found by search. The first is the largest error known for the two-digit divide, `7.72 u²`: an independent reviewer's
+	/// hill-climb found it on 2026-12-28, after 4.2 million drawn pairs had shown no more than `6.85 u²`.
+	static let found: [(Word, Word)] = [
+		(Word(high: 0x1.2a839dea4a967p+0, low: 0x1.ef480e5e29bb4p-55), Word(high: 0x1.0674d9bc6a03ep+0, low: -0x1.d6af85eabc743p-54))
+	]
+
+	/// The categories in the order written. `tinylow` and `found` were added after the first measurement and come last, so the
+	/// first 4.2 million lines are the ones that measurement read.
 	static let plan: [(String, Int)] = [
 		("random", 1_500_000), ("cancel", 1_000_000), ("ones", 500_000), ("powers", 500_000), ("extreme", 300_000),
-		("lowzero", 200_000), ("halves", 200_000)
+		("lowzero", 200_000), ("halves", 200_000), ("tinylow", 100_000), ("found", found.count)
 	]
 
 	@Test("The operands and both quotients are written", .enabled(if: directory != nil, "needs TWO_WORD_DIVIDE_DUMP"))
@@ -157,7 +189,7 @@ struct TwoWordDivideDumpTests {
 		}
 		handle.write(Data((buffer.joined(separator: "\n") + "\n").utf8))
 		try handle.close()
-		#expect(written == 4_200_000, "\(written) cases")
+		#expect(written == 4_300_001, "\(written) cases")
 	}
 
 	/// Kept in every run: a handful of the same cases, so the two functions are exercised where no directory is named.
@@ -166,15 +198,64 @@ struct TwoWordDivideDumpTests {
 		var generator = DeterministicRNG(seed: Self.seed)
 		var lines = 0
 		var differing = 0
-		for (category, _) in Self.plan {
-			Self.cases(category, count: 200, &generator) { text in
+		for (category, count) in Self.plan {
+			Self.cases(category, count: Swift.min(count, 200), &generator) { text in
 				let fields = text.split(separator: "\t")
 				lines += 1
 				if fields.count == 9, fields[5] != fields[7] { differing += 1 }
 			}
 		}
-		#expect(lines == 1400)
+		#expect(lines == 1601)
 		// A quotient within a few 2^-106 of a midpoint between two Doubles may lead with either; nothing else may differ.
 		#expect(differing <= 2, "\(differing) of \(lines) lead with different words")
+	}
+
+	/// The largest error known, held to the words a bit-faithful reimplementation in another language gives
+	/// (`evidence/2026-12-28_two_word_divide/reviewer/dwdiv.py`): the quotient is `7.7228 u²` from exact, by exact rational
+	/// arithmetic (4870633683884939579142793143028 / 630686023288018816267986903719 of `2^-106`).
+	@Test("The pair with the largest error known divides to the words the independent reimplementation gives")
+	func largestKnownError() throws {
+		let pair = try #require(Self.found.first)
+		let quotient = Self.arithmetic.divideByTwoDigits(pair.0, pair.1)
+		#expect(quotient.high.bitPattern == 0x3ff232bb0560a399, "leading word \(quotient.high)")
+		#expect(quotient.low.bitPattern == 0x3c8c456cfc88fb50, "second word \(quotient.low)")
+		// What `divide` takes in `Double` is this function.
+		let dispatched = Self.arithmetic.divide(pair.0, pair.1)
+		#expect(dispatched.high.bitPattern == quotient.high.bitPattern && dispatched.low.bitPattern == quotient.low.bitPattern)
+	}
+
+	@Test("Only the binary64 format takes two quotient digits")
+	func whichTypesTakeIt() {
+		#expect(DoubleWordArithmetic<Double>.hasBinary64Format)
+		#expect(DoubleWordArithmetic<NotBinary>.hasBinary64Format)
+		#expect(!DoubleWordArithmetic<Float>.hasBinary64Format)
+	}
+
+	/// What the divide returns where its hypotheses do not hold, so that the table in `DERIVATION.md` is a tested one. None of
+	/// these is reached by a caller: each keeps its operands inside (the same document says who, and where).
+	@Test("Outside its hypotheses the two-digit divide returns nan or an inaccurate finite number, and never stops the process")
+	func outsideTheDomain() {
+		let a = Self.arithmetic
+		let three = Word(high: 3, low: 0)
+		let zero = Word(high: 0, low: 0)
+		let one = Word(high: 1, low: 0)
+		#expect(a.divideByTwoDigits(one, zero).high.isNaN)
+		#expect(a.divideByTwoDigits(zero, zero).high.isNaN)
+		let zeroOverThree = a.divideByTwoDigits(zero, three)
+		#expect(zeroOverThree.high.bitPattern == (0.0).bitPattern && zeroOverThree.low.isZero)
+		// A finite quotient of 2^1000: the first digit cannot be split.
+		let huge = a.divideByTwoDigits(Word(high: 0x1p1000, low: 0), one)
+		#expect(huge.high.isNaN && huge.low.isNaN)
+		// 2^990 is past the hypothesis and still exact here.
+		let large = a.divideByTwoDigits(Word(high: 0x1.8p990, low: 0), one)
+		#expect(large.high.bitPattern == (0x1.8p990).bitPattern && large.low.isZero)
+		// A leading word of 2^-1000: finite, and its second word is not the quotient's.
+		let small = a.divideByTwoDigits(Word(high: 0x1p-1000, low: 0), three)
+		#expect(small.high.bitPattern == (0x1p-1000 / 3).bitPattern)
+		#expect(small.high.isFinite && small.low.isFinite)
+		#expect(abs(small.low) < 0x1p-1053, "second word \(small.low)")
+		// A subnormal divisor.
+		#expect(a.divideByTwoDigits(one, Word(high: 5e-320, low: 0)).high.isNaN)
+		#expect(a.divideByTwoDigits(one, Word(high: Double.infinity, low: 0)).high.isNaN)
 	}
 }
