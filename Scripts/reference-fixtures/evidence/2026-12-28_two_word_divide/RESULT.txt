@@ -1,0 +1,24 @@
+Taken 2026-12-28 after DERIVATION.md was committed (aab12bca), on arm64 macOS, debug test build:
+  TWO_WORD_DIVIDE_DUMP=<dir> swift test --filter TwoWordDivideDumpTests   (seed 20261228, 4,200,000 pairs)
+  python3 Scripts/reference-fixtures/check_two_word_divide.py <dir>/two_word_divide.tsv
+sha256 of the operand file: 0bbe15ca20633af4494a966e95db57687d77292320e37be4626215eed4aa617c
+
+4200000 operand pairs; relative error in units of u^2 = 2^-106; derived bound for two digits 14.000000
+category       pairs  three digits, worst   two digits, worst
+random       1500000               2.5456              6.8499
+cancel       1000000               2.5890              5.9848
+ones          500000               1.7368              6.0318
+powers        500000               0.9341              2.1337
+extreme       300000               2.6273              6.1379
+lowzero       200000               2.1913              4.6388
+halves        200000               2.2545              6.2397
+all          4200000               2.6273              6.8499
+leading words differ between the two quotients at 0 pairs
+worst two-digit case, random: random	b912858d4a606f9e	35aa58f76a31cbfc	39f075b510dd71d6	369dce4b631980f0	bf120119807a2c0c	3ba78dd301307a0e	bf120119807a2c0c	3ba78dd301307a18
+worst two-digit case, cancel: cancel	c041abd76231ccfe	bce3112a72933cea	375119e1724b53ab	b3ffc31470416580	c8e0889009fdec1a	c3bdf089b0e46c82	c8e0889009fdec1a	c3bdf08900000000
+worst two-digit case, ones: ones	3ff0000000000001	bc918a8e8f547ed6	3fefffffffffffff	3c8e8db095f377c2	3ff0000000000001	bc4a2cdb49c756e2	3ff0000000000001	bc4a2cdb49c75780
+worst two-digit case, powers: powers	d0108eb8dcb33f92	ccbe5a6655f2c874	b300000000000000	2f9f331ec14ef834	5d008eb8dcb33f93	d9a180e333ccde1e	5d008eb8dcb33f93	d9a180e333ccde20
+worst two-digit case, extreme: extreme	c3b217d4fa873b5e	c05c5bd74d27c4ce	f290a1168af1f900	6f36de9404da01c2	1111689047c1a9a6	d90274b1e19af35	1111689047c1a9a6	d90274b1e19af20
+worst two-digit case, lowzero: lowzero	b1275d5f0413b214	0	4c428013e28b61b6	48efb665362bc3ac	a4d434fe2f9955f7	21144f00f0fbefb7	a4d434fe2f9955f7	21144f00f0fbf100
+worst two-digit case, halves: halves	30014197d43bc03a	acb0000000000000	37b030802ce9bfc8	3460000000000000	38410de584a2562e	b4eb83b7cae01b69	38410de584a2562e	b4eb83b7cae01b70
+exit 0

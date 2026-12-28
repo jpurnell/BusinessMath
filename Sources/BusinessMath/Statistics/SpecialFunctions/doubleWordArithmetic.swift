@@ -218,9 +218,19 @@ struct DoubleWordArithmetic<T: Real> {
 		return fastSum(head.high, low)
 	}
 
-	/// `x / y`, to about twice the working precision, by three quotient digits of the working type.
+	/// `x / y` to twice the working precision.
+	///
+	/// In a binary type it is two quotient digits (``divideByTwoDigits(_:_:)``): at most `14u² + 71u³` from exact by the
+	/// derivation there, for 30 operations and two divisions. Until 2026-12-28 every type took the three quotient digits below,
+	/// 100 operations and three divisions, with no bound proved; measured, they are within `2.63 u²` in `Double`, and the two
+	/// digits within `6.85 u²`. Every caller rounds to one word or accumulates at most about a million such steps, so either is
+	/// twenty binary orders under what it needs (the callers are gone through one by one in `DERIVATION.md`).
+	///
+	/// In any other radix it is the three quotient digits still: the derivation uses a normalized pair's `|low| <= u |high|` and
+	/// Sterbenz's lemma in their binary forms, and nothing has been proved for a decimal type.
 	@inlinable
 	func divide(_ x: DoubleWord<T>, _ y: DoubleWord<T>) -> DoubleWord<T> {
+		guard T.radix != 2 else { return divideByTwoDigits(x, y) }
 		let first: T = x.high / y.high
 		let firstTimes = multiply(y, first)
 		let remainder1 = subtract(x, firstTimes)
@@ -256,7 +266,8 @@ struct DoubleWordArithmetic<T: Real> {
 	/// 5. `|t2| <= 4u |t1|`, so the last sum is exact and the pair is normalized.
 	///
 	/// Measured on 4.2 million operand pairs against exact rational arithmetic (`TwoWordDivideDumpTests`,
-	/// `check_two_word_divide.py`): the figures are in that directory's `RESULT.txt`.
+	/// `check_two_word_divide.py`; `RESULT.txt` in that directory): at worst `6.85 u²`, where three quotient digits are at worst
+	/// `2.63 u²`, and the two never lead with different words.
 	@inlinable
 	func divideByTwoDigits(_ x: DoubleWord<T>, _ y: DoubleWord<T>) -> DoubleWord<T> {
 		let first: T = x.high / y.high
