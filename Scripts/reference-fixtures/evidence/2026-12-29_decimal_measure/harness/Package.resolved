@@ -1,0 +1,60 @@
+{
+  "originHash" : "d0c5bc4d41487afac1e72128e95d1845c5da500a92394aa3ad397893f249ad10",
+  "pins" : [
+    {
+      "identity" : "decimalannex",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/xwu/DecimalAnnex.git",
+      "state" : {
+        "revision" : "7e3eff5bfc2aeed0d8eeeb92bf4636a31d50c4bf",
+        "version" : "0.4.2"
+      }
+    },
+    {
+      "identity" : "swift-asn1",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/apple/swift-asn1.git",
+      "state" : {
+        "revision" : "298eca20ac3bff311aea140d21ee221f1cc04460",
+        "version" : "1.8.1"
+      }
+    },
+    {
+      "identity" : "swift-collections",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/apple/swift-collections.git",
+      "state" : {
+        "revision" : "c423e344e9d88520855da70b8e51c38624895e8b",
+        "version" : "1.7.8"
+      }
+    },
+    {
+      "identity" : "swift-crypto",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/apple/swift-crypto.git",
+      "state" : {
+        "revision" : "df01f95c89b1e93435419ed15ffd51c9d98293db",
+        "version" : "5.4.0"
+      }
+    },
+    {
+      "identity" : "swift-numerics",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/apple/swift-numerics",
+      "state" : {
+        "revision" : "0c0290ff6b24942dadb83a929ffaaa1481df04a2",
+        "version" : "1.1.1"
+      }
+    },
+    {
+      "identity" : "swiftdeterminism",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/jpurnell/SwiftDeterminism.git",
+      "state" : {
+        "revision" : "7b151bee515c9fbeafb622087eafc124d1d74a98",
+        "version" : "1.4.0"
+      }
+    }
+  ],
+  "version" : 3
+}

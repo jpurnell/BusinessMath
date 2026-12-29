@@ -1,0 +1,20 @@
+kind check label 1 waited 0s threshold load1<=2; 2026-12-29T10:43:46-05:00
+plain /home/jpurnell/decimal-speed-20261229/build-plain/release/DecimalBench sha256 32d983dd2f132223
+testable /home/jpurnell/decimal-speed-20261229/build-testable/release/DecimalInternals sha256 7c8b36a1f577b475
+loadavg before: 1.83 2.80 1.55 2/1097 2169271
+    PID %CPU COMMAND
+1669232  1.0 localsearch-3
+2169178  1.0 sshd-session
+1668889  0.4 gnome-shell
+   8357  0.4 redis-server
+   9069  0.3 App
+busy: 
+exit 0 2026-12-29T10:43:46-05:00
+loadavg after: 1.85 2.78 1.55 2/1097 2169281
+    PID %CPU COMMAND
+1669232  1.0 localsearch-3
+2169178  0.8 sshd-session
+1668889  0.4 gnome-shell
+   8357  0.4 redis-server
+   9069  0.3 App
+busy: 
