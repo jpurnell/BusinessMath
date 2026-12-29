@@ -1,0 +1,3 @@
+✔ Test "The grids hold what they claim: 2,000 main draws, shapes spanning both sides of the large-shape floors" passed after 0.012 seconds.
+✔ Test "RealDecimal128: the folded bit patterns of the inverses are those recorded before the change" passed after 998.540 seconds.
+✔ Test run with 4 tests in 1 suite passed after 998.541 seconds.
