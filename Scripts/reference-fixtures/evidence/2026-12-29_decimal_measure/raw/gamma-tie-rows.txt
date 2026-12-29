@@ -1,0 +1,8 @@
+mpmath 1.4.1 at 110 digits; x0 = 1.461632144968362341262659542325721328468; K = 3000
+decade 1e-20: 1 candidates, 1 kept
+decade 1e-19: 2 candidates, 2 kept
+decade 1e-18: 28 candidates, 28 kept
+decade 1e-17: 283 candidates, 250 kept
+decade 1e-16: 2752 candidates, 250 kept
+decade 1e-15: 8934 candidates, 250 kept
+781 rows appended to 11848 existing cases

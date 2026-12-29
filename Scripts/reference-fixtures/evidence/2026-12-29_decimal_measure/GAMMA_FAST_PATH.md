@@ -247,3 +247,39 @@ Two failures:
    In the full suite on d2b8a6b1 it took 1,438.8 s. So the test runs close to its time limit whenever the suite is
    loaded, and the gamma path does not change its time. I have not lengthened the limit. That is a decision for the
    owner.
+
+## 7. Near ties in the suite (after the review, 2026-12-29)
+
+**Why.** The review found that the gamma rows of `decimalFastPath.json` held no near tie. As a result an error of
+`2^-160` in `L` passed every gamma rounding test: the review's mutant `mutConstSmall` changed 19,721 adversarial
+near-tie results and no random one.
+
+**What was added.** `scripts/gamma_tie_rows.py` (computes, draws nothing) builds near ties beside the minimum of `Γ`:
+
+- It targets `Γ(x0 + d) ≈ (k + ½)·10^-34` for 3,000 values of `k` on each side of the minimum.
+- It takes both 34-digit grid neighbours of each solution.
+- It keeps up to 250 per decade of distance from the tie.
+
+The result is 781 rows (`raw/gamma-tie-rows.txt`):
+
+| distance from the tie (last places) | rows |
+|---|---|
+| 1e-20 | 1 |
+| 1e-19 | 2 |
+| 1e-18 | 28 |
+| 1e-17 | 250 |
+| 1e-16 | 250 |
+| 1e-15 | 250 |
+
+Each row carries mpmath's correctly rounded value at 110 digits. The rows are appended to `decimalFastPath.json`,
+insertion-only: `git diff` has 3,905 added lines and none removed.
+
+**Shown to fail.** Tree s6m is s6 with `halfLogTwoPi` lowered by `2^-160` (`raw/test-s6m-mutation.diff`).
+
+- The committed tests fail on s6m (`raw/test-s6m.log`, exit 1):
+  - `correctlyRounded`: 382 fast and 382 public results wrong;
+  - `DecimalFastPathBoundTests`: estimates beyond their declared bound.
+- The mutant moves logGamma's own rows as well. **The gamma rows alone are enough to catch it:** DecimalDiff on the 781
+  tie arguments finds 370 public gamma results changed under the mutant (`raw/gamma-ties-mutant-diff.txt`). The clean
+  tree returns the fixture's correctly rounded values, so each of those 370 is a failing gamma row.
+- On the clean tree s6, 43 tests in 7 suites pass (`raw/test-s6.log`).

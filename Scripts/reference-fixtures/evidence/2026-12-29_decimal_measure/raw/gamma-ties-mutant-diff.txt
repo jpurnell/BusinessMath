@@ -1,0 +1,1 @@
+gamma near-tie rows: 781; public result differs under the mutant (halfLogTwoPi - 2^-160): 370; including the +-1,2 ulp neighbours: 1248 of 3905

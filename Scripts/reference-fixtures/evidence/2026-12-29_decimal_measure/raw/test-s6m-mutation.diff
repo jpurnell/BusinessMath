@@ -1,0 +1,4 @@
+17c17
+< 	static let halfLogTwoPi: Float192 = Float192(negative: false, exponent: 0, high: 0xeb3f8e4325f5a534, middle: 0x94bc900144192023, low: 0xcfb08f8d13458b4e)
+---
+> 	static let halfLogTwoPi: Float192 = Float192(negative: false, exponent: 0, high: 0xeb3f8e4325f5a534, middle: 0x94bc900144192023, low: 0xcfb08f8c13458b4e)
