@@ -390,3 +390,9 @@ results, all of them the encoding pair of section 5a (`raw/diff-s2-summary.txt`,
 | atan | 50,677 | 451 | 112x | about 38 and 1 or 2 reciprocals | (not counted) |
 
 The README's estimate for a sound sin was 237 to 379 ns. The measured 472 ns is 1.2 to 2x above it.
+
+**Full suite** (tree s3, `swift test`, debug, Starscream; `raw/suite-s3-extract.txt`, `raw/suite-s3.exit` = 1). 10,296 tests
+in 1,040 suites ran in 1,472 s. There were 3 issues, 2 of them known issues. The one failure is `BondPricingTests`
+"Long maturity bond (30 years)": `duration > 15.0` failed with duration 14.9988. That failure predates this work. It
+fails the same way on trees A, C, D and E (`agent-work/starscream-bench/results/linux/rerun-bond-*.log`, 2026-12-28),
+because `macaulayDuration` defaults `asOf` to `Date()`. It does not touch the decimal trigonometric functions.

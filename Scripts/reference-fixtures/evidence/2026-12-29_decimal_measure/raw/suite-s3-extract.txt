@@ -1,0 +1,13 @@
+1
+start 2026-12-29T12:01:16-05:00 load 7.49 9.01 7.51
+✘ Test "Long maturity bond (30 years)" recorded an issue at BondPricingTests.swift:496:9: Expectation failed: duration > 15.0
+✘ Test "Long maturity bond (30 years)" failed after 336.368 seconds with 1 issue.
+✘ Suite "Bond Pricing Tests" failed after 414.745 seconds with 1 issue.
+✘ Test run with 10296 tests in 1040 suites failed after 1472.275 seconds with 3 issues (including 2 known issues).
+end 2026-12-29T12:25:53-05:00
+✘ Test "Long maturity bond (30 years)" recorded an issue at BondPricingTests.swift:496:9: Expectation failed: duration > 15.0
+↳ duration > 15.0 → false
+↳   duration → 14.996085977894426
+✔ Test "A solve is reproducible in its node count" passed after 156.765 seconds.
+✔ Test "Weibull distribution with small scale parameter" passed after 156.753 seconds.
+-rw-rw-r-- 1 jpurnell jpurnell 3723842 Dec 29 12:25 suite-s3.log
