@@ -139,3 +139,83 @@ So inside the domain the fast path should answer about 90% of calls.
 2. The error-to-bound ratio against mpmath (`check_fast_path.py --only gamma`). It must be below 1, and below 0.5.
 3. The gamma rows of the two fixtures, the touched suites, and the full suite at the end of step 4 (not run for this
    step, as instructed).
+
+## 6. Results (tree s5 against tree s4 = `df14b483`'s library; Starscream, 2026-12-29)
+
+**Bit identity** (`raw/diff-s5-summary.txt`). Every job is SAME: 2,447,325 evaluations in all.
+
+| class | evaluations |
+|---|---|
+| `moderate` | 1,000,000 |
+| `all` | 1,000,000 (includes the negative and the huge arguments) |
+| `short` | 200,000 |
+| `tiny` | 200,000 |
+| `inputs/gamma_hard_arguments.txt` | 9,465 arguments, 47,325 with neighbours |
+
+The constructed list contains the whole numbers 1–2200, the half-integers, the shift edges at 48 and 80, powers of
+ten, the overflow edge, and 1,800 negative arguments beside the poles at `10^-3` to `10^-30`, together with
+`−n − 1/2`. The run with the false bound, 2^-176, was also identical (`raw/diff-s5-bound176-summary.txt`). That is the
+point of §3's correction.
+
+**Required ratio gate** (`raw/checkfp-s5-gamma.txt`, 100,000 draws, seed 20261221, exit 0):
+
+- The largest error over the declared bound is **0.0877**, at x = 2124.63.
+- No wrong fast result and no wrong public result.
+- 2,168 estimates are out of range: they are at the overflow edge.
+
+The first run, with the false 2^-176, failed at 1.40 (`raw/checkfp-s5-gamma-bound176-FALSE.txt`).
+
+**Ziv differential** (`raw/ziv-s5-gamma-summary.txt`):
+
+| run | estimated | decided | mismatched |
+|---|---|---|---|
+| 300,041 arguments | 197,017 | 190,445 | 0 |
+| widened by 40 bits | | | 0 |
+
+**Encoding rule.** Of the 190,445 decided results, 19,701 (**10.3%**) have a coefficient ending in 0. `value`
+declines these to `Wide` (`raw/gamma-encoding-rule-share.txt`).
+
+**Fixtures.** `decimalFastPath.json` gains 1,150 gamma rows and `decimalFastPathBounds.json` 200, both insertion-only.
+The nine earlier functions' rows, the ties and the metadata are identical, in order. The bound fixture's largest
+gamma ratio is 0.086.
+
+**Tests.**
+
+- Tree s5, filter `GammaFastPath|DecimalFastPath|Float192TrigConstantFacts|Float192ConstantFacts|RealDecimal128Function|ZivRounding`:
+  43 tests in 7 suites pass (`raw/test-s5.log`).
+- Tree s5m (`raw/test-s5m-mutations.diff`) applies two mutations: the from-48 bound raised from 172 to 186 bits, an
+  unproved tightening, and the encoding rule removed. On s5m, 6 issues fail (`raw/test-s5m.log`):
+  - the declared-bound pin, three times;
+  - `DecimalFastPathBoundTests`: estimates beyond their declared bound, and the gamma count;
+  - the encoding test: decided coefficients ending in 0.
+
+**Speed** (ns per call, minimum, alternated; load1 1.08–1.29; checksums unchanged; `raw/time-s4-gcmp-*`,
+`raw/time-s5-*`):
+
+| function | before | after | speed-up |
+|---|---|---|---|
+| gamma (5 arguments, 0.75 to 33.75) | 127,190 | 2,294 | 55x |
+| logGamma, exp, sin | | | unchanged |
+
+**Operations per call** (counted from the code, not instrumented): `logGamma`'s Float192 path, 178.5 on average
+(`raw/icount-1.csv`), plus the reduction (2) and the exponential (about 30), so **about 211 Float192 operations**.
+The `Wide` path counted 496 `Wide` operations. A call the encoding rule declines pays both.
+
+**What the speed-up is in general.** The five bench arguments were all decided. Over arguments in general, the
+encoding rule sends about 10% to `Wide`, so the mean is about `0.9 × 2.3 + 0.1 × 129 ≈ 15 µs`: about 8.5x, not 55x
+(ESTIMATE, from the measured share and the two measured costs). A narrower rule would recover most of that 10%: for
+example, decline only where the coefficient without its trailing zeros is a power of 2 or of 5, which section 4's
+reading of `Wide` suggests is the only way a short reference result can arise. It is left as a proposal, because it
+rests on that reading and would need its own review.
+
+**Full suite** (tree s5, debug, Starscream; `raw/suite-s5-extract.txt`, exit 1): 10,306 tests in 1,042 suites, 1,279 s.
+Two failures:
+
+1. `BondPricingTests` "Long maturity bond". This predates this work: `asOf` defaults to `Date()` (TRIG_FAST_PATH.md
+   §10).
+2. `HoistedConstantBitIdentityTests` "RealDecimal128: the folded bit patterns of the inverses". This was a **time
+   limit** (1,200 s), not a bit difference. Run alone, it passes on s5 in 1,002.7 s, with the recorded bits matching
+   (`raw/test-s5-hoisted-extract.txt`). On the tree before gamma (s4) it takes 998.5 s alone (`raw/test-s4-hoisted-extract.txt`).
+   In the full suite on d2b8a6b1 it took 1,438.8 s. So the test runs close to its time limit whenever the suite is
+   loaded, and the gamma path does not change its time. I have not lengthened the limit. That is a decision for the
+   owner.

@@ -1,0 +1,8 @@
+155c155
+< 		case .relative(bits: 186): bits = 172
+---
+> 		case .relative(bits: 186): bits = 186
+235c235
+< 		if function == .gamma, result.significandBitPattern % 10 == 0 { return nil }
+---
+> 		// mutation: the gamma encoding rule removed

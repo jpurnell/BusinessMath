@@ -1,0 +1,12 @@
+exp          200 cases, largest error over bound 0.2290
+log          200 cases, largest error over bound 0.3295
+logGamma     200 cases, largest error over bound 0.1957
+erf          200 cases, largest error over bound 0.0532
+erfc         200 cases, largest error over bound 0.0251
+sin          200 cases, largest error over bound 0.2794
+cos          200 cases, largest error over bound 0.1068
+tan          200 cases, largest error over bound 0.1175
+atan         200 cases, largest error over bound 0.2734
+gamma        200 cases, largest error over bound 0.0861
+1072 near ties, 746 within 2^-65 of a last place of the tie
+wrote 2000 cases and 1072 ties to /home/jpurnell/decimal-speed-20261229/s5/BusinessMath/Tests/BusinessMathTests/Fixtures/decimalFastPathBounds.json

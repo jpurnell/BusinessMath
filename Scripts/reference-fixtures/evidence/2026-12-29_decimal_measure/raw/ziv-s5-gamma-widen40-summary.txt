@@ -1,0 +1,25 @@
+# region structured points: arguments 41 estimated 26 decided 24 range 2 undecided 0
+# region 0 <= x < 1: arguments 4348 estimated 4348 decided 4348 range 0 undecided 0
+# region 1 <= x < 80: arguments 4348 estimated 4348 decided 4348 range 0 undecided 0
+# region -1 <= x < 0: arguments 4348 estimated 0 decided 0 range 0 undecided 0
+# region -80 <= x < 0: arguments 4348 estimated 0 decided 0 range 0 undecided 0
+# region -2200 <= x < -80: arguments 4348 estimated 0 decided 0 range 0 undecided 0
+# region |x| down to 1e-6143: arguments 4348 estimated 81 decided 81 range 0 undecided 0
+# region beside a negative integer, 1e-33 to 9e-2: arguments 4348 estimated 0 decided 0 range 0 undecided 0
+# region beside 1: arguments 4348 estimated 4348 decided 4348 range 0 undecided 0
+# region beside 2: arguments 4348 estimated 4348 decided 4348 range 0 undecided 0
+# region -3 <= x < 3: arguments 4348 estimated 3227 decided 3227 range 0 undecided 0
+# region 3 <= x < 200: arguments 4348 estimated 4348 decided 4348 range 0 undecided 0
+# region either side of 80: arguments 4348 estimated 4348 decided 4348 range 0 undecided 0
+# region beside 80, either sign: arguments 4348 estimated 2147 decided 2147 range 0 undecided 0
+# region integers 1 to 220: arguments 4348 estimated 393 decided 393 range 0 undecided 0
+# region half-integers: arguments 4348 estimated 4348 decided 4348 range 0 undecided 0
+# region 80 <= x < 2124.6, toward overflow: arguments 4348 estimated 4348 decided 4348 range 0 undecided 0
+# region 2124.4 <= x < 2124.7, at the overflow edge: arguments 4348 estimated 4348 decided 2185 range 2163 undecided 0
+# region -5100 <= x < -2100, toward underflow: arguments 4348 estimated 0 decided 0 range 0 undecided 0
+# region 0 < x < 48, the shifted range: arguments 4348 estimated 4348 decided 4348 range 0 undecided 0
+# region 48 <= x < 2200: arguments 4347 estimated 4234 decided 4211 range 23 undecided 0
+# region 0.9 <= x < 2.1: arguments 4347 estimated 4347 decided 4347 range 0 undecided 0
+# region 1e-120 <= x < 1, by scale: arguments 4347 estimated 4226 decided 4226 range 0 undecided 0
+# region short decimals: arguments 4347 estimated 3470 decided 3469 range 1 undecided 0
+# gamma arguments 100041 estimated 65631 decided 63442 mismatched 0 changed 0 undecided-probability 9.337259547531816e-07

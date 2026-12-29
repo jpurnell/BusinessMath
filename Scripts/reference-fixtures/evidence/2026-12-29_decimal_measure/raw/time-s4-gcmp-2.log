@@ -1,0 +1,30 @@
+kind time label s4-gcmp-2 waited 0s threshold load1<=2; 2026-12-29T13:45:39-05:00
+plain /home/jpurnell/decimal-speed-20261229/build-s4-DecimalBench/release/DecimalBench sha256 ea7f2cb397fad7bb
+testable /home/jpurnell/decimal-speed-20261229/build-testable/release/DecimalInternals sha256 105853d7cebcbfc0
+gparts /home/jpurnell/decimal-speed-20261229/build-testable-bm/release/GammaParts sha256 455a9ade417a9d46
+loadavg before: 1.23 1.66 2.57 2/1075 2285660
+    PID %CPU COMMAND
+1669232  2.6 localsearch-3
+2285516  0.9 localsearch-ext
+1668889  0.4 gnome-shell
+   8357  0.4 redis-server
+   9069  0.3 App
+busy: 
+decimal-bench time: run s4-gcmp-2, build release (optimized), target 20.0 ms per batch, 7 batches per type, alternated
+load at start: 1.23 1.66 2.57
+identity: Double 1.230 / 1.235 ns, decimal 1.323 / 1.327 ns, ratio 1.1x  (load 1.2 -> 1.2)
+exp: Double 7.014 / 7.027 ns, decimal 299.611 / 300.263 ns, ratio 42.7x  (load 1.2 -> 1.2)
+sin: Double 8.308 / 8.325 ns, decimal 495.561 / 498.204 ns, ratio 59.6x  (load 1.2 -> 1.2)
+logGamma: Double 22.970 / 23.249 ns, decimal 1548.103 / 1552.697 ns, ratio 67.4x  (load 1.2 -> 1.2)
+gamma: Double 49.438 / 49.696 ns, decimal 133037.303 / 133496.555 ns, ratio 2691.0x  (load 1.2 -> 1.2)
+load at end: 1.23 1.66 2.57
+timed-batch sink: 6951304274084075265
+exit 0 2026-12-29T13:45:41-05:00
+loadavg after: 1.23 1.66 2.57 3/1075 2285670
+    PID %CPU COMMAND
+1669232  2.6 localsearch-3
+2285516  0.6 localsearch-ext
+1668889  0.4 gnome-shell
+   8357  0.4 redis-server
+   9069  0.3 App
+busy: 

@@ -1,0 +1,405 @@
+/home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/swift-test: /lib/x86_64-linux-gnu/libxml2.so.2: no version information available (required by /home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/../lib/swift/linux/libFoundationXML.so)
+/home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/swift-test: /lib/x86_64-linux-gnu/libxml2.so.2: no version information available (required by /home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/../lib/swift/linux/libFoundationXML.so)
+/home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/swift-test: /lib/x86_64-linux-gnu/libxml2.so.2: no version information available (required by /home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/../lib/swift/linux/libFoundationXML.so)
+/home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/swift-test: /lib/x86_64-linux-gnu/libxml2.so.2: no version information available (required by /home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/../lib/swift/linux/libFoundationXML.so)
+/home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/swift-test: /lib/x86_64-linux-gnu/libxml2.so.2: no version information available (required by /home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/../lib/swift/linux/libFoundationXML.so)
+/home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/swift-test: /lib/x86_64-linux-gnu/libxml2.so.2: no version information available (required by /home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/../lib/swift/linux/libFoundationXML.so)
+/home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/swift-test: /lib/x86_64-linux-gnu/libxml2.so.2: no version information available (required by /home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/../lib/swift/linux/libFoundationXML.so)
+/home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/swift-test: /lib/x86_64-linux-gnu/libxml2.so.2: no version information available (required by /home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/../lib/swift/linux/libFoundationXML.so)
+/home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/swift-test: /lib/x86_64-linux-gnu/libxml2.so.2: no version information available (required by /home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/../lib/swift/linux/libFoundationXML.so)
+/home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/swift-test: /lib/x86_64-linux-gnu/libxml2.so.2: no version information available (required by /home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/../lib/swift/linux/libFoundationXML.so)
+Fetching https://github.com/swiftlang/swift-docc-symbolkit from cache
+Fetching https://github.com/apple/swift-crypto.git from cache
+Fetching https://github.com/apple/swift-numerics from cache
+Fetching https://github.com/xwu/DecimalAnnex.git from cache
+Fetching https://github.com/swiftlang/swift-docc-plugin from cache
+Fetching https://github.com/swiftlang/swift-syntax.git from cache
+Fetching https://github.com/jpurnell/SwiftDeterminism.git from cache
+Fetching https://github.com/apple/swift-asn1.git from cache
+Fetching https://github.com/apple/swift-collections.git from cache
+Fetched https://github.com/xwu/DecimalAnnex.git from cache (0.02s)
+Fetched https://github.com/jpurnell/SwiftDeterminism.git from cache (0.02s)
+Fetched https://github.com/swiftlang/swift-docc-plugin from cache (0.04s)
+Fetched https://github.com/apple/swift-numerics from cache (0.05s)
+Fetched https://github.com/swiftlang/swift-docc-symbolkit from cache (0.06s)
+Fetched https://github.com/swiftlang/swift-syntax.git from cache (0.09s)
+Fetched https://github.com/apple/swift-asn1.git from cache (0.08s)
+Fetched https://github.com/apple/swift-crypto.git from cache (0.13s)
+Fetched https://github.com/apple/swift-collections.git from cache (0.19s)
+Creating working copy for https://github.com/apple/swift-numerics
+Creating working copy for https://github.com/jpurnell/SwiftDeterminism.git
+Creating working copy for https://github.com/swiftlang/swift-docc-symbolkit
+Creating working copy for https://github.com/apple/swift-collections.git
+Creating working copy for https://github.com/swiftlang/swift-syntax.git
+Creating working copy for https://github.com/swiftlang/swift-docc-plugin
+Creating working copy for https://github.com/apple/swift-asn1.git
+Creating working copy for https://github.com/xwu/DecimalAnnex.git
+Creating working copy for https://github.com/apple/swift-crypto.git
+Working copy of https://github.com/jpurnell/SwiftDeterminism.git resolved at 1.4.0
+Working copy of https://github.com/apple/swift-numerics resolved at 1.1.1
+Working copy of https://github.com/xwu/DecimalAnnex.git resolved at 0.4.2
+Working copy of https://github.com/swiftlang/swift-docc-symbolkit resolved at 1.0.0
+Working copy of https://github.com/swiftlang/swift-docc-plugin resolved at 1.5.0
+Working copy of https://github.com/apple/swift-asn1.git resolved at 1.8.1
+Working copy of https://github.com/apple/swift-collections.git resolved at 1.7.8
+Working copy of https://github.com/swiftlang/swift-syntax.git resolved at 600.0.1
+Working copy of https://github.com/apple/swift-crypto.git resolved at 5.4.0
+warning: 'businessmath': dependency 'swift-syntax' is not used by any target
+warning: 'businessmath': dependency 'swift-syntax' is not used by any target
+Building for debugging...
+[Computing dependencies]
+[Constructing description]
+[Pre-planning 1 / 1004]
+[Planning deferred tasks]
+[Constructing 1922 / 2449]
+[11 / 731]
+[186 / 736] CCryptoBoringSSL
+[190 / 736] CCryptoBoringSSL
+[198 / 793] CCryptoBoringSSL
+[199 / 793] CXKCP
+[206 / 793] CCryptoBoringSSL
+[208 / 793] CCryptoBoringSSL
+[211 / 793] CCryptoBoringSSL
+[213 / 793] CCryptoBoringSSL
+[223 / 793] CCryptoBoringSSL
+[226 / 793] CCryptoBoringSSL
+[227 / 793] CCryptoBoringSSL
+[230 / 793] CCryptoBoringSSL
+[232 / 793] CryptoBoringWrapper
+[246 / 793] CCryptoBoringSSL
+[249 / 793] CCryptoBoringSSL
+[249 / 793] DecimalCore
+[257 / 793] CCryptoBoringSSL
+[263 / 793] CCryptoBoringSSL
+[271 / 793] CCryptoBoringSSL
+[273 / 793] CCryptoBoringSSL
+[276 / 793] CCryptoBoringSSL
+[278 / 793] CCryptoBoringSSL
+[281 / 793] CCryptoBoringSSL
+[286 / 793] CCryptoBoringSSL
+[288 / 793] CCryptoBoringSSL
+[291 / 793] CCryptoBoringSSL
+[293 / 793] CCryptoBoringSSL
+[295 / 793] CCryptoBoringSSL
+[297 / 793] CCryptoBoringSSL
+[302 / 793] CCryptoBoringSSL
+[303 / 793] CCryptoBoringSSL
+[305 / 793] CCryptoBoringSSL
+[309 / 793] CCryptoBoringSSL
+[313 / 793] CCryptoBoringSSL
+[316 / 793] CCryptoBoringSSL
+[319 / 793] CCryptoBoringSSL
+[329 / 793] CCryptoBoringSSL
+[351 / 793] CCryptoBoringSSL
+[356 / 793] CCryptoBoringSSL
+[359 / 793] CCryptoBoringSSL
+[365 / 793] CCryptoBoringSSL
+[367 / 793] CCryptoBoringSSL
+[369 / 793] CCryptoBoringSSL
+[373 / 793] CCryptoBoringSSL
+[377 / 793] CCryptoBoringSSL
+[381 / 793] CCryptoBoringSSL
+[386 / 793] CCryptoBoringSSL
+[388 / 793] CCryptoBoringSSL
+[393 / 793] CCryptoBoringSSL
+[395 / 793] CCryptoBoringSSL
+[397 / 793] CCryptoBoringSSL
+[404 / 793] CCryptoBoringSSL
+[419 / 793] CCryptoBoringSSL
+[423 / 793] CCryptoBoringSSL
+[425 / 793] CCryptoBoringSSL
+[429 / 793] CCryptoBoringSSL
+[437 / 793] CCryptoBoringSSL
+[449 / 793] CCryptoBoringSSL
+[455 / 793] CCryptoBoringSSL
+[459 / 793] CCryptoBoringSSL
+[462 / 793] CCryptoBoringSSL
+[467 / 793] CCryptoBoringSSL
+[470 / 793] CCryptoBoringSSL
+[471 / 793] CCryptoBoringSSL
+[474 / 793] CCryptoBoringSSL
+[479 / 793] CCryptoBoringSSL
+[482 / 793] CCryptoBoringSSL
+[484 / 793] CCryptoBoringSSL
+[485 / 793] CCryptoBoringSSL
+[487 / 793] CCryptoBoringSSL
+[490 / 793] CCryptoBoringSSL
+[494 / 793] CCryptoBoringSSL
+[500 / 793] CCryptoBoringSSL
+[502 / 793] CCryptoBoringSSL
+[503 / 793] CCryptoBoringSSL
+[512 / 793] CCryptoBoringSSL
+[518 / 793] CCryptoBoringSSL
+[530 / 793] CCryptoBoringSSL
+[538 / 793] CCryptoBoringSSL
+[540 / 793] CCryptoBoringSSL
+[545 / 793] CCryptoBoringSSL
+[554 / 793] CCryptoBoringSSL
+[567 / 793] CCryptoBoringSSL
+[578 / 793] CCryptoBoringSSL
+[580 / 793] CCryptoBoringSSL
+[582 / 793] CCryptoBoringSSL
+[584 / 793] CCryptoBoringSSL
+[589 / 793] CCryptoBoringSSL
+[593 / 793] CCryptoBoringSSL
+[597 / 793] SwiftDeterminism
+[598 / 793] SwiftDeterminism
+[599 / 793] CCryptoBoringSSL
+[601 / 793] RealModule
+[604 / 793] RealModule
+[607 / 793] RealModule
+[612 / 793] InternalCollectionsUtilities
+[614 / 793] _RopeModule
+[615 / 794] _RopeModule
+[619 / 794] InternalCollectionsUtilities
+[623 / 794] InternalCollectionsUtilities
+[627 / 794] DecimalCore
+[629 / 795] DecimalCore
+[637 / 795] DecimalCore
+[639 / 796] SwiftDeterminism
+[644 / 796] CryptoBoringWrapper
+[647 / 796] Crypto
+[650 / 796] BusinessMath_BusinessMathTests
+[652 / 797]
+[658 / 810] _RopeModule
+[661 / 810] _RopeModule
+[662 / 811] _RopeModule
+[663 / 811] _RopeModule
+[664 / 812] _RopeModule
+[667 / 812] CryptoBoringWrapper
+[675 / 817] SpanPreview
+[679 / 829] SpanPreview
+[688 / 855] Crypto
+[694 / 869] SpanPreview
+[697 / 869] HeapModule
+[703 / 869] OrderedCollections
+[706 / 869] OrderedCollections
+[708 / 869] OrderedCollections
+[710 / 869] HeapModule
+[717 / 869] HeapModule
+[721 / 869] HeapModule
+[727 / 870] HeapModule
+[730 / 870] HeapModule
+[733 / 872] _RopeModule
+[735 / 872] HashTreeCollections
+[736 / 872] _RopeModule
+[749 / 872] Crypto
+[753 / 872] Crypto
+[756 / 872] Crypto-product
+[759 / 872] Crypto
+[761 / 872] Crypto
+[762 / 872] HashTreeCollections
+[764 / 872] HashTreeCollections
+[770 / 886] BitCollections
+[771 / 886] BitCollections
+[774 / 899] ComplexModule
+[778 / 900] ComplexModule
+[785 / 900] HashTreeCollections
+[789 / 900] ComplexModule
+[793 / 900] BitCollections
+[797 / 901] ComplexModule
+[802 / 901] Crypto
+[804 / 901] BitCollections
+[809 / 901]
+[813 / 905]
+[829 / 907] BitCollections
+[838 / 920] DequeModule
+[841 / 920] DequeModule
+[843 / 921] ComplexModule
+[848 / 921] OrderedCollections
+[854 / 935] BusinessMathDecimal
+[857 / 935] BusinessMathDecimal
+[859 / 935] BusinessMathDecimal
+[862 / 935] BusinessMathDecimal
+[862 / 935] BitCollections
+[864 / 935] BusinessMathDecimal
+[872 / 936] BusinessMathDecimal
+[873 / 937] DequeModule
+[893 / 942] Collections
+[893 / 942] BusinessMath
+[906 / 973] BusinessMath
+[907 / 973] BusinessMath
+[908 / 973] BusinessMath
+[910 / 973] BusinessMath
+[911 / 973] BusinessMath
+[912 / 973] BusinessMath
+[913 / 973] BusinessMath
+[914 / 973] BusinessMath
+[916 / 973] BusinessMath
+[917 / 973] BusinessMath
+[918 / 973] BusinessMath
+[919 / 973] BusinessMath
+[920 / 973] BusinessMath
+[921 / 973] BusinessMath
+[923 / 973] BusinessMath
+[924 / 973] BusinessMath
+[933 / 977] BusinessMathDSL
+[944 / 1028] BusinessMathDSL
+[947 / 1028] decimal-sweep-product
+[953 / 1029] decimal-sweep-product
+[956 / 1029] decimal-sweep-product
+[961 / 1029] TestSupport
+[975 / 1029] TestSupport
+[979 / 1029] TestSupport
+[982 / 1029] TestSupport
+[987 / 1029] DecimalSweep
+[991 / 1029] BusinessMathDSL
+[995 / 1030] TestSupport
+[998 / 1030] BusinessMathDSL
+[1001 / 1031] TestSupport
+[1007 / 1032] BusinessMath
+[1008 / 1032] DecimalSweep
+[1013 / 1034] BusinessMathTests-product
+[1025 / 1070] BusinessMathTests-product
+[1027 / 1070] BusinessMathTests-product
+[1028 / 1070] BusinessMathTests-product
+[1029 / 1070] BusinessMathTests-product
+[1030 / 1070] BusinessMathTests-product
+[1031 / 1070] BusinessMathTests-product
+[1032 / 1070] BusinessMathTests-product
+[1033 / 1070] BusinessMathTests-product
+[1034 / 1070] BusinessMathTests-product
+[1035 / 1070] BusinessMathTests-product
+[1036 / 1070] BusinessMathTests-product
+[1037 / 1070] BusinessMathTests-product
+[1038 / 1070] BusinessMathTests-product
+[1039 / 1070] BusinessMathTests-product
+[1040 / 1070] BusinessMathTests-product
+macro expansion #expect:1:67: [1;33mwarning: [1;39m'5e-320' underflows and loses precision during conversion to 'Double'[0;0m
+`- /home/jpurnell/decimal-speed-20261229/s5m/BusinessMath/Tests/BusinessMathTests/Support/TwoWordDivideDumpTests.swift:258:75: [1;39mnote: [1;39mexpanded code originates here[0;0m
+[0;36m256 |[0;0m 		#expect(abs(small.low) < 0x1p-1053, "second word \(small.low)")
+[0;36m257 |[0;0m 		// A subnormal divisor.
+[0;36m258 |[0;0m 		[4;39m#expect(a.divideByTwoDigits(one, Word(high: 5e-320, low: 0)).high.isNaN)[0;0m
+    [0;36m|[0;0m   `- [1;39mnote: [1;39min expansion of macro 'expect' here[0;0m
+[0;36m    +--- [0;0mmacro expansion #expect [0;36m---------------------------------------[0;0m
+[0;36m    |[0;0m[0;36m1 |[0;0m Testing.__checkPropertyAccess(a.divideByTwoDigits(one, Word(high: 5e-320, low: 0)).high.self,getting: { $0.isNaN },expression: .__fromPropertyAccess(.__fromSyntaxNode("a.divideByTwoDigits(one, Word(high: 5e-320, low: 0)).high"),.__fromSyntaxNode("isNaN")),comments: [.__line("// A subnormal divisor.")],isRequired: false,sourceLocation: Testing.SourceLocation.__here()).__expected()
+[0;36m    |[0;0m  [0;36m|[0;0m                                                                   `- [1;33mwarning: [1;39m'5e-320' underflows and loses precision during conversion to 'Double'[0;0m
+[0;36m    +----------------------------[0;0m[0;36m---------------------------------------[0;0m
+[0;36m259 |[0;0m 		#expect(a.divideByTwoDigits(one, Word(high: Double.infinity, low: 0)).high.isNaN)
+[0;36m260 |[0;0m 	}
+[1041 / 1070] BusinessMathTests-product
+[1042 / 1070] BusinessMathTests-product
+[1043 / 1070] BusinessMathTests-product
+[1044 / 1070] BusinessMathTests-product
+[1045 / 1070] BusinessMathTests-product
+[1046 / 1070] BusinessMathTests-product
+[1047 / 1070] BusinessMathTests-product
+[1048 / 1070] BusinessMathTests-product
+[1049 / 1070] BusinessMathTests-product
+[1049 / 1070] BusinessMath
+[1049 / 1070]
+[1052 / 1070] DecimalSweep
+[1053 / 1070] BusinessMathDSL
+[1054 / 1070] BusinessMath-product
+[1054 / 1070]
+[1055 / 1070] BusinessMathDSL-product
+[1055 / 1070] BusinessMathTests-product
+[1055 / 1070] decimal-sweep-product
+[1055 / 1070] BusinessMathTests-product
+[1055 / 1071] BusinessMathTests-product
+[1062 / 1071] BusinessMathTests-product
+[1063 / 1071] BusinessMathTests-product
+[1064 / 1071] BusinessMathTests-test-runner
+[1065 / 1072] BusinessMathTests-test-runner
+[1067 / 1074] BusinessMathTests-test-runner
+[1071 / 1075] BusinessMathTests-test-runner
+[1075 / 1075] BusinessMathTests-test-runner
+Build complete! (303.89 secs)
+◇ Test run started.
+↳ Testing Library Version: 6.4.3 (ba0861fb203553c)
+↳ Target Platform: x86_64-unknown-linux-gnu
+◇ Suite "RealDecimal128 fast paths against mpmath" started.
+◇ Suite "RealDecimal128 fast paths: every estimate within its declared bound" started.
+◇ Suite "Gamma fast path: domain, declared bounds, encoding and bit identity" started.
+◇ Test "The exact cases are exact, and the special values are the function's own" started.
+◇ Test "A tiny argument of exp gives one, on either side" started.
+◇ Test "Results whose rounding is settled far below the 34th digit are right, and the ties come from the reference path" started.
+◇ Test "log(4e-324), half a thousandth of a last place from a tie, is the correctly rounded value" started.
+◇ Test "Every raw estimate is within the bound it declares, by mpmath" started.
+◇ Test "No decided gamma has a coefficient ending in zero, and every public result is the reference's, bit for bit" started.
+◇ Test "Every fast result and every public result is mpmath's correctly rounded value" started.
+◇ Test "Near ties of exp and log are right, and the fast path declines the ones no 192-bit estimate can settle" started.
+◇ Test "With every bound weakened, what is still decided is still right, and the rest falls back" started.
+◇ Test "logGamma beside 1 and 2, where the fast path declines and the reference relies on an absolute 1e-97" started.
+◇ Test "The fast path declines what it may not estimate" started.
+◇ Test "The declared bound is 2^-177 below 48 and 2^-172 from 48, as derived" started.
+◇ Test "The fast path is tried only where gammaPositive answers" started.
+✔ Test "The fast path declines what it may not estimate" passed after 0.001 seconds.
+✔ Test "A tiny argument of exp gives one, on either side" passed after 0.001 seconds.
+✔ Test "The exact cases are exact, and the special values are the function's own" passed after 0.001 seconds.
+✔ Test "The fast path is tried only where gammaPositive answers" passed after 0.002 seconds.
+✔ Test "Results whose rounding is settled far below the 34th digit are right, and the ties come from the reference path" passed after 0.003 seconds.
+✘ Test "The declared bound is 2^-177 below 48 and 2^-172 from 48, as derived" recorded an issue at GammaFastPathTests.swift:40:4: Expectation failed: estimate.bound == .relative(bits: bits)
+↳ 48.1 declares .relative(bits: 186)
+↳ estimate.bound == .relative(bits: bits) → false
+↳   estimate.bound → .relative(bits: 186)
+↳     relative → (bits: 186)
+↳       bits → 186
+↳   .relative(bits: bits) → .relative(bits: 172)
+↳     relative → (bits: 172)
+↳       bits → 172
+✘ Test "The declared bound is 2^-177 below 48 and 2^-172 from 48, as derived" recorded an issue at GammaFastPathTests.swift:40:4: Expectation failed: estimate.bound == .relative(bits: bits)
+↳ 100.5 declares .relative(bits: 186)
+↳ estimate.bound == .relative(bits: bits) → false
+↳   estimate.bound → .relative(bits: 186)
+↳     relative → (bits: 186)
+↳       bits → 186
+↳   .relative(bits: bits) → .relative(bits: 172)
+↳     relative → (bits: 172)
+↳       bits → 172
+✘ Test "The declared bound is 2^-177 below 48 and 2^-172 from 48, as derived" recorded an issue at GammaFastPathTests.swift:40:4: Expectation failed: estimate.bound == .relative(bits: bits)
+↳ 2124.5 declares .relative(bits: 186)
+↳ estimate.bound == .relative(bits: bits) → false
+↳   estimate.bound → .relative(bits: 186)
+↳     relative → (bits: 186)
+↳       bits → 186
+↳   .relative(bits: bits) → .relative(bits: 172)
+↳     relative → (bits: 172)
+↳       bits → 172
+✘ Test "The declared bound is 2^-177 below 48 and 2^-172 from 48, as derived" failed after 0.005 seconds with 3 issues.
+✔ Test "log(4e-324), half a thousandth of a last place from a tie, is the correctly rounded value" passed after 0.024 seconds.
+✔ Test "logGamma beside 1 and 2, where the fast path declines and the reference relies on an absolute 1e-97" passed after 0.051 seconds.
+✔ Test "Near ties of exp and log are right, and the fast path declines the ones no 192-bit estimate can settle" passed after 0.147 seconds.
+✘ Test "Every raw estimate is within the bound it declares, by mpmath" recorded an issue at DecimalFastPathBoundTests.swift:130:3: Expectation failed: failures.isEmpty
+↳ 156 estimates fail their bound: ["gamma(2124.437594588080860917129462750225): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2124.480444285433754774489176043719): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2124.608693047176615212373780214579): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2124.435612057922711036508648930119): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2063.875857063042698836164863313099): declares relative(bits: 186), the fixture recorded relative(bits: 172)"]
+↳ failures.isEmpty → false
+↳   failures → ["gamma(2124.437594588080860917129462750225): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2124.480444285433754774489176043719): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2124.608693047176615212373780214579): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2124.435612057922711036508648930119): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2063.875857063042698836164863313099): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2102.646515895754036520713519028276): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2111.167925318588531996941473893113): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2124.421123768438840021323428929472): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(1645.440771886955555938947974199705): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2100.664340739262969067990985221953): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2124.529258079545779714418903454013): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2124.406959109918657693187905083060): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2050.085789074402210931833126228035): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2124.601495412078739238404278534469): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2124.670178162951440163645971380911): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2124.529730854015469370094659627792): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2124.600259025575867730297838969451): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2124.570170891559613181023574044101): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2124.532135117222460601879617629428): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2124.500060213971483551712485245788): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2124.666610851036401585850383890170): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2050.439280302103689145671542829276): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2124.421475871698967991708339665909): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2124.504774228283179800307980901861): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2124.427998050971264908729212456797): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2124.623365792814393540864388304862): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2124.681002018786037873879455498618): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2124.450916287531616925993854143570): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2124.512293950589808098490311165661): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2104.391732253789209291513780038702): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2124.637826292914787008970495758556): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2124.582136331728630424435429477882): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2076.876542284350954807529182806628): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2124.413540209716941407120715737064): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2124.586877477807545727499192145395): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2124.422550614164563036925620606348): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2124.431282158620953941744401451594): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2124.652127766563705666386726990303): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2124.611973748381577364979268642572): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2124.428294534763076161771059121331): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2124.476814454017157692087318387683): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2124.666877792432501804128143292975): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2124.409970620255259340995795890341): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2124.530992972998801961493265319645): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2124.565027989131244292427550441060): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2124.652753958485652744534886828757): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2124.624486826840244866391978017348): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2014.596498562076962772902923209412): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2124.662876123766273534972145429790): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2124.509438161245459827053459420963): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2124.584969647698091223132651605931): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2124.457255443679890865420461070807): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2124.589857954453084368247566175906): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2124.501774142274405334301179486036): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2124.406792701942386781347649812971): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2079.591068870833181236572293825281): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2124.672852188081706337652199395109): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(1637.833931521535475633018517867785): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2124.446825287881378742913172640565): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2124.490765674987652864453496052082): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2124.688743203603135486912539213683): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2124.442680674389805709554845356871): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2124.485872818764988029563873579152): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2124.486489782810610603428121369753): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2124.589247846148671030931057533721): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2124.602466930690571269581268001733): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2124.539925197847440094205166803764): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2132.772706108054598550134610981148): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(1934.836134312063647699446218212052): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2124.545778048363969216304952787644): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2124.453843381244740551325018577349): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2124.678538641929746975722560732692): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2124.506884072616375581361235008772): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(1880.634300369362616134833620945610): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2124.640709017799421507912940793359): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2124.624653937350454304861275005264): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2124.412410854071381347020394822922): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2124.511537171566417109873124150899): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2124.526822942350718374960509737399): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2124.495527861127128558347368143943): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2041.166315530822098665670232239267): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2124.482172599097622640811118231382): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2124.678604163527995218938111216914): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2124.585930553391291828589857095535): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2092.729060282357049841160360952733): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2124.403346269452639313577962996279): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2124.677483852076427454678367038933): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(1910.029897760300736718287683099213): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2112.6): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2124.505743721485183978317842106133): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2124.467598441939595270851629706433): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2124.651849340738995465026151438356): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2124.605112702254605673982523574330): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(1647.128678943874063254455455425538): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2124.535025151756634801530976233034): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2124.467247038878598328672321745985): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2124.614507903440604920076995304828): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(1582.239468471833101087169021511263): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(1904.564805980824014056269458198088): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2124.432865644387532249046144094920): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(1980.890746964508764755101844941150): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2124.420398157727673025180348971315): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2124.473025216770396079339546177229): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2124.405094799251348456501817939199): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2124.425692538030246196962316226087): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2124.545269163846588123710518856097): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2065.513021420898701904316671548201): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2124.653355834349251598678165978614): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2124.652813473153688974202319557046): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2124.636123303537600039498283271816): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2124.465255323696687713989577743889): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2124.487498175569720909025870651483): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2124.523745392046582678606687970612): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2124.699026781077412203382755788061): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2124.400012497564873830271511924492): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2124.608615882934428495602208528198): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2124.623931799222000146414272686480): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2124.444114516558710772361001531145): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2124.647486387894147707440353144192): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2016.794547698075115502426662548236): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2124.630984272319242127501384556493): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2124.494491809648326922461644380431): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(1651.415896086038378989236628836470): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2124.520515412828910928734975970102): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2124.464494230376082539208775830748): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2124.655348187334741911138754055811): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(2124.680256039228233813089648517203): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(1034.103392052180906039689009521433): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(647.9208507719833228735791416004303): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(804.8323733403172309631001256527186): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(867.8763549913055734265904136970307): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(1413.864464850783516871021193217851): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(750.9086731263056062674174513442327): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(6.0e+2): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(233.5): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(142.7604423602242761396875979839438): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(160.2869566392500145176258871836077): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(397.5): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(372.5): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(208.5): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(79.96315614734243514466073677547508): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(120.0320475870700990823896722690833): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(79.95803840970163754639997737059158): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(79.92590926886983004766209452183079): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(80.00365609938509685712325271332104): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(79.3089040): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(80.01195614035816760587199695551441): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(80.02155521759750395101675303644194): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(79.92551137818403815070503249220855): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(79.98217013988971264502582066562099): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(196.5): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(71.2896): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(68.25272345680950426240696425561158): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(61.86259992235872278916075779445659): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(52.08616136956898305115383538254225): declares relative(bits: 186), the fixture recorded relative(bits: 172)", "gamma(48.30114540466914369069570297745887): declares relative(bits: 186), the fixture recorded relative(bits: 172)"]
+↳   isEmpty → false
+✘ Test "Every raw estimate is within the bound it declares, by mpmath" recorded an issue at DecimalFastPathBoundTests.swift:134:4: Expectation failed: count >= 190
+↳ gamma: only 44 estimates were checked against their bound
+↳ count >= 190 → false
+↳   count → 44
+✘ Test "Every raw estimate is within the bound it declares, by mpmath" failed after 0.157 seconds with 2 issues.
+✘ Suite "RealDecimal128 fast paths: every estimate within its declared bound" failed after 0.158 seconds with 2 issues.
+↳ /// The one thing the fast paths' correctness rests on, checked directly: every raw estimate lies within
+↳ /// the error bound it declares.
+↳ ///
+↳ /// `DecimalFastPathTests` compares rounded results, and a rounded result cannot show a false bound: a bound
+↳ /// that is wrong by a factor of 100,000 still rounds correctly unless the exact value happens to lie within
+↳ /// the violation of a tie, about one argument in 2^50. An independent review showed exactly that (a bound
+↳ /// overstated by 9 bits, and one bit of `ln 10` flipped at `2^-170`, each passed every rounding test). So
+↳ /// this suite compares the estimate itself with mpmath's value, and it was run against those two mutations
+↳ /// and against one in each other function's constants before it was trusted: each turns it red
+↳ /// (`DECIMAL_READINESS.md`, "Review of the fast paths").
+↳ ///
+↳ /// `Fixtures/decimalFastPathBounds.json` is written by `Scripts/reference-fixtures/check_fast_path.py
+↳ /// --bound-fixture` from mpmath 1.4.1: per function the 120 arguments of 12,000 seeded draws whose estimate
+↳ /// came closest to its bound and 80 spread through the rest, each with the exact value as a 192-bit
+↳ /// significand and the bound the estimate claimed; and near ties of `exp` and `log` built by formula, whose
+↳ /// distance from the tie runs from 1e-33 to 1e-14 of a last place.
+✔ Test "With every bound weakened, what is still decided is still right, and the rest falls back" passed after 0.553 seconds.
+✘ Test "No decided gamma has a coefficient ending in zero, and every public result is the reference's, bit for bit" recorded an issue at GammaFastPathTests.swift:65:3: Expectation failed: shortCoefficients.isEmpty
+↳ decided results with a coefficient ending in zero: ["100.5", "0.001", "1e-100", "10.25", "79.5"]
+↳ shortCoefficients.isEmpty → false
+↳   shortCoefficients → ["100.5", "0.001", "1e-100", "10.25", "79.5", "56.78901234567890123456789012345678", "999.9999999999999999999999999999999", "0.7992", "1.3986", "2.1978", "2.997", "4.3956", "5.2947", "5.4945", "6.3936", "7.6923", "8.8911", "9.0909", "9.5904", "9.8901", "10.689300000000001", "11.5884", "11.7882", "11.988", "12.187800000000001", "13.3866", "14.1858", "14.5854", "16.8831", "17.6823", "19.0809", "19.5804", "19.6803", "20.3796", "20.979", "22.5774", "23.7762", "24.375600000000002", "25.1748", "27.6723", "28.871100000000002", "29.0709", "31.1688", "31.668300000000002", "33.4665", "35.5644", "36.2637", "36.3636", "37.0629", "39.3606", "39.4605", "39.5604", "40.6593", "41.658300000000004", "43.156800000000004", "46.8531", "48.8511", "49.2507", "50.7492", "51.1488", "52.0479", "52.2477", "52.5474", "52.847100000000005", "54.1458", "54.2457", "56.3436", "57.0429", "57.1428", "58.5414", "58.841100000000004", "65.3", "128.89999999999998", "139.5", "144.8", "197.79999999999998", "250.79999999999998", "261.4", "330.3", "378.0", "494.59999999999997", "510.5", "521.0999999999999", "542.3", "568.8", "590.0", "706.6", "711.9", "738.4", "812.6", "828.5", "870.9", "918.6", "923.9", "966.3", "1061.6999999999998", "1125.3", "1141.2", "1204.8", "1279.0", "1395.6", "1427.3999999999999", "1432.7", "1475.1", "1512.2", "1522.8", "1538.7", "1665.8999999999999", "1729.5", "1968.0", "2100.5"]
+↳   isEmpty → false
+✘ Test "No decided gamma has a coefficient ending in zero, and every public result is the reference's, bit for bit" failed after 1.511 seconds with 1 issue.
+✘ Suite "Gamma fast path: domain, declared bounds, encoding and bit identity" failed after 1.512 seconds with 4 issues.
+↳ /// The gamma function's fast path (`DecimalFastPath.gammaEstimate`; derivation in
+↳ /// `Scripts/reference-fixtures/evidence/2026-12-29_decimal_measure/GAMMA_FAST_PATH.md`): where it is tried, the bounds it
+↳ /// declares, the encoding rule, and that its results are the reference's, bit for bit.
+✔ Test "Every fast result and every public result is mpmath's correctly rounded value" passed after 5.091 seconds.
+✔ Suite "RealDecimal128 fast paths against mpmath" passed after 5.091 seconds.
+✘ Test run with 13 tests in 3 suites failed after 5.091 seconds with 6 issues.
+Note: Some test targets reported failures:
+  - BusinessMathTests (Swift Testing)

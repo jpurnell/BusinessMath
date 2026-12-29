@@ -66,7 +66,9 @@ struct DecimalFastPathTests {
 	/// 773 (921 by the estimate's rounding alone); sin (at most 916), tan (833) and atan (1,024) take about nine tenths.
 	static let decidedFloor: [String: Int] = [
 		"exp": 1_100, "log": 1_100, "logGamma": 670, "erf": 720, "erfc": 590,
-		"sin": 820, "cos": 690, "tan": 750, "atan": 920
+		"sin": 820, "cos": 690, "tan": 750, "atan": 920,
+		// gamma, 2026-12-29: 791 decided by rounding, less about a tenth that the encoding rule leaves to the reference.
+		"gamma": 620
 	]
 
 	@Test("Every fast result and every public result is mpmath's correctly rounded value", .timeLimit(testHangGuard))

@@ -1,0 +1,11 @@
+start 2026-12-29T13:57:33-05:00 load 6.48 8.71 6.27
+✘ Test "Long maturity bond (30 years)" recorded an issue at BondPricingTests.swift:496:9: Expectation failed: duration > 15.0
+✘ Test "Long maturity bond (30 years)" failed after 279.476 seconds with 1 issue.
+✘ Suite "Bond Pricing Tests" failed after 373.122 seconds with 1 issue.
+✘ Test "RealDecimal128: the folded bit patterns of the inverses are those recorded before the change" recorded an issue at HoistedConstantBitIdentityTests.swift:218:3: Time limit was exceeded: 1200.000 seconds
+✘ Test "RealDecimal128: the folded bit patterns of the inverses are those recorded before the change" failed after 1278.726 seconds with 1 issue.
+✘ Suite "Option H: hoisting the loop-invariant logGamma is bit-identical" failed after 1278.754 seconds with 1 issue.
+✘ Test run with 10306 tests in 1042 suites failed after 1278.756 seconds with 4 issues (including 2 known issues).
+end 2026-12-29T14:19:00-05:00
+◇ Test "RealDecimal128: the folded bit patterns of the inverses are those recorded before the change" started.
+✔ Test "RealDecimal128: the folded bit patterns of the inverses are those recorded before the change" passed after 1438.786 seconds.
