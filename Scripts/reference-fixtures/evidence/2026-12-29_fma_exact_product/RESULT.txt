@@ -1,0 +1,15 @@
+Taken on arm64 macOS (Apple silicon), debug test build, after DERIVATION.md was committed (16f89c45) and before exactProduct was changed:
+  EXACT_PRODUCT_COMPARISON=1 swift test --filter ExactProductComparisonTests     (seed 20261229)
+Both words of exactProductBySplitting and exactProductByFusedMultiplyAdd compared by bit pattern.
+
+inside the guard: 17689762 pairs, 0 disagreements []
+outside: a nan operand: 79 pairs, same two words (or both nan) at 79
+outside: a zero operand: 258 pairs, same two words (or both nan) at 242
+outside: an infinite operand: 152 pairs, same two words (or both nan) at 152
+outside: an operand between 2^960 and 2^996 (splitting still exact): 1724157 pairs, same two words (or both nan) at 1724157
+outside: exponents sum below -970 (the error is not representable): 1620023 pairs, same two words (or both nan) at 1000994
+outside: product above 2^960 (still exact): 393546 pairs, same two words (or both nan) at 393546
+outside: product below 2^-960, exponents sum -970 or more (still exact): 324590 pairs, same two words (or both nan) at 324590
+outside: the product overflows: 507394 pairs, same two words (or both nan) at 0
+outside: the product underflows to zero: 518393 pairs, same two words (or both nan) at 258864
+outside: the splitting overflows (an operand of 2^996 or more), product finite: 294080 pairs, same two words (or both nan) at 46978

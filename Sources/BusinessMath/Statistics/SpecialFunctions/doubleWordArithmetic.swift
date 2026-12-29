@@ -139,6 +139,14 @@ struct DoubleWordArithmetic<T: Real> {
 	/// In a binary type by Dekker's product. In any other the second word is one fused multiply-add, `x y - round(x y)`
 	/// exactly (IEEE 754's `fusedMultiplyAdd`): the same word Dekker's product gives, for a seventh of the multiplications
 	/// (``exactProductBySplitting(_:_:)`` is that product, and `NonCentralWalkHelperTests` holds the two equal).
+	///
+	/// **On arm64, in the binary64 format,** it is the fused form too wherever ``fusedProductIsSafe(_:_:product:)`` holds, and
+	/// Dekker's everywhere else. There the fused multiply-add is one instruction of the processor's base set, and inside that
+	/// guard the two forms are the same two words by proof and by comparison of 17.7 million pairs
+	/// (`Scripts/reference-fixtures/evidence/2026-12-29_fma_exact_product/`), so this function returns what it returned before
+	/// for every pair of `Double`s: 2 operations and four comparisons where it took 17. On every other platform the binary
+	/// path is Dekker's product alone, as it was: the fused operation is not asked of a C library, whose `fma` would then be
+	/// deciding the result.
 	@inlinable @inline(__always)
 	func exactProduct(_ x: T, _ y: T) -> DoubleWord<T> {
 		guard T.radix == 2 else {
@@ -146,7 +154,43 @@ struct DoubleWordArithmetic<T: Real> {
 			let negated: T = -product
 			return DoubleWord(high: product, low: negated.addingProduct(x, y))
 		}
+		#if arch(arm64)
+		if Self.hasBinary64Format {
+			let product: T = x * y
+			if fusedProductIsSafe(x, y, product: product) {
+				let negated: T = -product
+				return DoubleWord(high: product, low: negated.addingProduct(x, y))
+			}
+		}
+		#endif
 		return exactProductBySplitting(x, y)
+	}
+
+	/// `x * y` as a word with no rounding lost, by one fused multiply-add: `p = RN(x y)` and `RN(x y - p)`.
+	///
+	/// In binary64 it is the same two words as ``exactProductBySplitting(_:_:)`` wherever ``fusedProductIsSafe(_:_:product:)``
+	/// holds, and not everywhere else (a splitting that overflows gives `nan` where this gives the true error; below the
+	/// underflow condition neither is exact and they differ). The derivation, the table of what each returns outside the common
+	/// domain, and the comparison of the two on millions of pairs are in
+	/// `Scripts/reference-fixtures/evidence/2026-12-29_fma_exact_product/`.
+	@inlinable @inline(__always)
+	func exactProductByFusedMultiplyAdd(_ x: T, _ y: T) -> DoubleWord<T> {
+		let product: T = x * y
+		let negated: T = -product
+		return DoubleWord(high: product, low: negated.addingProduct(x, y))
+	}
+
+	/// Whether the fused and the split exact products of `x` and `y` are certain to be the same two words, in binary64:
+	/// `2^-960 <= |x y| <= 2^960` for the rounded product, and both operands at most `2^960` in magnitude. That implies both are
+	/// finite and not zero, that the splitting does not overflow (it needs operands below `2^996`), that the product does not,
+	/// and that `e(x) + e(y) > -963`, inside the `-970` at which the error of a product stops being representable. A NaN fails
+	/// every comparison.
+	@inlinable @inline(__always)
+	func fusedProductIsSafe(_ x: T, _ y: T, product: T) -> Bool {
+		let limit: T = T(sign: .plus, exponent: 960, significand: 1)
+		let floor: T = T(sign: .plus, exponent: -960, significand: 1)
+		let size: T = abs(product)
+		return size >= floor && size <= limit && abs(x) <= limit && abs(y) <= limit
 	}
 
 	/// `x * y` as a word with no rounding lost, by Dekker's product with Veltkamp's splitting.

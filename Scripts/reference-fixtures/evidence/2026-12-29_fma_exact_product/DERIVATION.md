@@ -65,23 +65,27 @@ ed., Theorem 4.8): in radix 2 with precision `p`, splitting at `s = ceil(p/2) = 
 `C x` and `C y`, below `2^996 (2^27 + 1) < 2^1024`, and the partial products are at most `|x y|` in sum. (D1) is the same
 condition as for the fused form, for the same reason: the smallest partial product, `xl yl`, is a multiple of `g`.
 
-So on (D1)–(D3) the two forms agree in both words, bit for bit. Signs of zero: `d = 0` can occur (an exactly representable
-product). The fused form returns `RN(x y - p)` with `x y = p` exactly, which is `+0` under round-to-nearest. Dekker's last
-additions also sum to an exact zero of terms that are not all `-0`... this is **not** derived here; whether the two zeros
-have the same sign in every case is left to the guard below (which does not exclude it) and to the bitwise comparison, which
-includes exactly representable products in every category. If the comparison shows a signed-zero disagreement inside the
-guard, the guard must exclude `d = 0` or the change is not made.
+So on (D1)–(D3) the two forms agree in both words, bit for bit, wherever `x y - p` is not zero.
+
+*Where the error is exactly zero* (the product is a `Double`), the sign of the zero has to agree too. The fused form returns
+`RN(x y - p)` with `x y = p`, an exact zero from operands that are not both zeros of one sign, which is `+0` in
+round-to-nearest. In Dekker's form, `t1 = RN(RN(xh yh) - p)`: if it is zero it is a difference of equal nonzero numbers, `+0`.
+Each later step adds a term to a running value; an exact-zero sum in round-to-nearest is `-0` only if both addends are `-0`,
+and the running value is never `-0` (it starts as `+0` or nonzero, and a sum that is exactly zero with a `+0` or two
+cancelling nonzero addends is `+0`). So `e = +0` whenever it is zero, in both forms. (With a zero *operand* this argument
+fails, because `p` is itself a zero and `t1` can be `-0`; zero operands are outside (D1)–(D3) and outside the guard, and the
+comparison finds 16 of 258 such pairs differing in the second word's sign.)
 
 ## Outside the common domain: what each returns
 
 | Input | Dekker's form | Fused form | Same? |
 |---|---|---|---|
-| `x` or `y` a NaN | `(nan, nan)` | `(nan, nan)` | payloads not derived |
-| an infinity times a nonzero finite | `(±inf, nan)`: `RN(C·inf)` is inf, `g = inf - inf = nan` | `(±inf, nan)`: `inf - inf` inside the fused operation... `fma(inf, y, -inf)` is `nan` | both words nan-or-inf; not derived further |
-| `x = ±0` or `y = ±0`, the other finite | `(±0, e)` with `e` a zero whose sign comes from five additions | `(±0, ±0)` | **signs of the second word not derived** |
-| `|x| >= 2^996` or so, product finite ((D3) fails) | `(p, nan)`: `C x` overflows, `s - g` is `inf - inf` | `(p, x y - p)` exactly | **differ** |
-| product overflows ((D2) fails) | `(±inf, nan)` | `(±inf, ∓inf)` or `nan` | may differ |
-| `e(x) + e(y) < -970` ((D1) fails), product not zero | `e` is a sum of partial products some of which were rounded to the subnormal grid or to zero: not `x y - p` in general | `e = RN(x y - p)`, the true error rounded once to the subnormal grid | **may differ**; neither is exact in general |
+| `x` or `y` a NaN | `(nan, nan)` | `(nan, nan)` | yes, up to payload (measured: all 79 pairs) |
+| an infinity times a nonzero finite | `(±inf, nan)`: `RN(C · inf)` is infinite and `s - g` is `inf - inf` | `(±inf, nan)`: the fused operation is `inf - inf` | yes, up to the NaN's payload (measured: all 152 pairs) |
+| `x = ±0` or `y = ±0`, the other finite | `(±0, e)` with `e` a zero whose sign comes from five additions | `(±0, ±0)` | **the second word's sign differs** at some sign combinations (measured: 16 of 258 pairs) |
+| `|x| >= 2^1024 / (2^27 + 1)`, just under `2^997`, product finite ((D3) fails) | `(p, nan)`: `C x` overflows, `s - g` is `inf - inf` | `(p, x y - p)` exactly | **differ** (measured: 247,102 of 294,080 pairs with an operand of `2^996` or more; the rest are below the true threshold) |
+| product overflows ((D2) fails) | `(±inf, nan)` | `(±inf, ∓inf)` | **differ** (measured: all 507,394 pairs) |
+| `e(x) + e(y) < -970` ((D1) fails), product not zero | `e` is a sum of partial products some of which were rounded to the subnormal grid or to zero: not `x y - p` in general | `e = RN(x y - p)`, the true error rounded once to the subnormal grid | **differ often** (measured: 619,029 of 1,620,023 pairs; and 259,529 of 518,393 where the product itself rounds to zero) |
 
 So the two forms are **not** the same function. They are the same on (D1)–(D3), and the library must not let the fused form
 answer anywhere else, because the rule is that no result at any input the code can reach may differ from today's.
@@ -130,3 +134,10 @@ patterns after the change as before it: inside the guard by the theorem above, o
 
 Any format but binary64 (the decimal type already takes a fused product, in its own radix, and is not touched; `Float` and
 80-bit types keep Dekker's form); any platform but arm64; directed rounding modes.
+
+## What the comparison showed (added after it was run; `RESULT.txt`)
+
+- **Inside the guard: 17,689,762 pairs, no disagreement in either word.**
+- Outside the guard but inside (D1)–(D3) (an operand between `2^960` and `2^996`; a product above `2^960`; a product below
+  `2^-960` with exponents summing to `-970` or more): 2,442,293 pairs, no disagreement, as the claim says.
+- Outside (D1)–(D3): the classes of the table, with the counts now in it. These are what the guard sends to Dekker's form.
