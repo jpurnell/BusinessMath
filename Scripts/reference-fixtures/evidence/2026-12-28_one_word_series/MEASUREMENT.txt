@@ -1,0 +1,3 @@
+SERIES_PROBE=1 swift test --filter OneWordSeriesMeasurementTests   (debug, arm64 macOS, 2026-12-28, at the commit that carries this file)
+SERIESP cases 48008 mixed!=two 18 zivFallback 1188 rowFallback 0 of 8
+SERIESP one-word: worst 12.0 units, mean 1.3942051324779203, within one unit 30250, accepted by a one-unit enclosure 0
