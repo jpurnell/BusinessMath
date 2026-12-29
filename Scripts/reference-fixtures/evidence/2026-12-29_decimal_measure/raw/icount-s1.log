@@ -1,0 +1,21 @@
+kind icount label s1 waited 45s threshold load1<=2; 2026-12-29T11:15:20-05:00
+plain /home/jpurnell/decimal-speed-20261229/build-plain/release/DecimalBench sha256 ca06848f1d1c1704
+testable /home/jpurnell/decimal-speed-20261229/build-s1-DecimalInternals-testable/release/DecimalInternals sha256 0734b2904feb5469
+gparts /home/jpurnell/decimal-speed-20261229/build-testable-bm/release/GammaParts sha256 455a9ade417a9d46
+loadavg before: 1.95 4.24 2.62 1/1085 2183222
+    PID %CPU COMMAND
+1669232  1.1 localsearch-3
+1668889  0.4 gnome-shell
+   8357  0.4 redis-server
+   9069  0.3 App
+2177564  0.2 z_wr_iss
+busy: 
+exit 0 2026-12-29T11:15:20-05:00
+loadavg after: 1.95 4.24 2.62 2/1087 2183234
+    PID %CPU COMMAND
+2183232  200 localsearch-ext
+1669232  1.1 localsearch-3
+1668889  0.4 gnome-shell
+   8357  0.4 redis-server
+   9069  0.3 App
+busy: 

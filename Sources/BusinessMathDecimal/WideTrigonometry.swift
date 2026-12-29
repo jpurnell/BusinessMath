@@ -128,6 +128,14 @@ extension DecimalMath {
 	/// The most reduction attempts, each carrying 128 digits more than the last.
 	static let reductionAttempts: Int = 5
 
+	/// All ``WideTrigConstants/digitCount`` stored digits of 2/π after the point, as one whole number, read once.
+	///
+	/// A reduction needs the leading `places` digits as a whole number. That is this number divided by
+	/// `10^(digitCount − places)` and rounded down, which ``Natural/shiftedRight(digits:)`` forms exactly, so it is the
+	/// same value, in the same trimmed limbs, as reading the `places`-digit prefix of the text. Until 2026-12-29 the prefix
+	/// was read from the text on every call, which cost more than a quarter of a reduction.
+	static let twoOverPiDigits: Natural = Natural(digits: Substring(WideTrigConstants.twoOverPi))
+
 	/// A reduction of `|x|` modulo π/2: `|x| = (4m + quadrant)·π/2 + remainder`, `|remainder| ≤ π/4`.
 	struct HalfPiReduction {
 		var quadrant: Int
@@ -156,7 +164,7 @@ extension DecimalMath {
 			let guardDigits: Int = reductionGuard + 128 * attempt
 			let places: Int = top + guardDigits
 			guard places <= WideTrigConstants.digitCount else { return nil }
-			let constant: Natural = Natural(digits: WideTrigConstants.twoOverPi.prefix(places))
+			let constant: Natural = twoOverPiDigits.shiftedRight(digits: WideTrigConstants.digitCount - places)
 			let product: Natural = a.magnitude.multiplied(by: constant)
 			// The product is `integer + fraction × 10^-shift`, shift digits of fraction.
 			let shift: Int = places - a.exponent
@@ -177,18 +185,64 @@ extension DecimalMath {
 		return nil
 	}
 
-	/// The sine and cosine of a finite non-zero `x`, each to about 100 digits.
-	static func sineAndCosine(_ x: Decimal128) -> (sine: Wide, cosine: Wide)? {
+	/// A finite non-zero `x` reduced: its sign, the quadrant, and the signed remainder in `[−π/4, π/4]`.
+	///
+	/// Below one half no reduction is done: the quadrant is 0 and the remainder is `|x|`.
+	static func reducedArgument(_ x: Decimal128) -> (negative: Bool, quadrant: Int, remainder: Wide)? {
 		guard let wide = Wide(x), !wide.isZero else { return nil }
 		let magnitude: Wide = wide.absolute
 		let half: Wide = Wide(5, exponent: -1)
-		var quadrant: Int = 0
-		var remainder: Wide = magnitude
 		if Wide.compare(magnitude, half) >= 0 {
 			guard let reduction = reduceModuloHalfPi(magnitude) else { return nil }
-			quadrant = reduction.quadrant
-			remainder = reduction.remainder
+			return (wide.negative, reduction.quadrant, reduction.remainder)
 		}
+		return (wide.negative, 0, magnitude)
+	}
+
+	/// The sine of a finite non-zero `x` to about 100 digits.
+	///
+	/// Only the series the quadrant selects is summed: quadrants 0 and 2 take the sine of the remainder, 1 and 3 its
+	/// cosine. Until 2026-12-29 both were summed (``sineAndCosine(_:)``) and one was discarded; each series is a function
+	/// of the remainder alone, so the one kept is the same value either way.
+	static func sineWide(_ x: Decimal128) -> Wide? {
+		guard let parts = reducedArgument(x) else { return nil }
+		let size: Wide = parts.remainder.absolute
+		var value: Wide
+		switch parts.quadrant {
+		case 1:
+			value = Wide.cosineTaylor(size)
+		case 3:
+			value = Wide.cosineTaylor(size).negated
+		default:
+			let series: Wide = sineTaylor(size)
+			let sine: Wide = parts.remainder.negative ? series.negated : series
+			value = parts.quadrant == 2 ? sine.negated : sine
+		}
+		return parts.negative ? value.negated : value
+	}
+
+	/// The cosine of a finite non-zero `x` to about 100 digits, summing only the series the quadrant selects
+	/// (as ``sineWide(_:)`` does): quadrants 0 and 2 take the cosine of the remainder, 1 and 3 its sine.
+	static func cosineWide(_ x: Decimal128) -> Wide? {
+		guard let parts = reducedArgument(x) else { return nil }
+		let size: Wide = parts.remainder.absolute
+		switch parts.quadrant {
+		case 0:
+			return Wide.cosineTaylor(size)
+		case 2:
+			return Wide.cosineTaylor(size).negated
+		default:
+			let series: Wide = sineTaylor(size)
+			let sine: Wide = parts.remainder.negative ? series.negated : series
+			return parts.quadrant == 1 ? sine.negated : sine
+		}
+	}
+
+	/// The sine and cosine of a finite non-zero `x`, each to about 100 digits.
+	static func sineAndCosine(_ x: Decimal128) -> (sine: Wide, cosine: Wide)? {
+		guard let parts = reducedArgument(x) else { return nil }
+		let quadrant: Int = parts.quadrant
+		let remainder: Wide = parts.remainder
 		let size: Wide = remainder.absolute
 		let sineValue: Wide = sineTaylor(size)
 		let cosineValue: Wide = Wide.cosineTaylor(size)
@@ -208,23 +262,23 @@ extension DecimalMath {
 		default:
 			break
 		}
-		return (wide.negative ? sinValue.negated : sinValue, cosValue)
+		return (parts.negative ? sinValue.negated : sinValue, cosValue)
 	}
 
 	/// The sine, correctly rounded.
 	static func sin(_ x: Decimal128) -> Decimal128 {
 		if x.isNaN || x.isInfinite { return Decimal128.nan }
 		if x.isZero { return x }
-		guard let parts = sineAndCosine(x) else { return Decimal128.nan }
-		return parts.sine.decimal128()
+		guard let sine = sineWide(x) else { return Decimal128.nan }
+		return sine.decimal128()
 	}
 
 	/// The cosine, correctly rounded.
 	static func cos(_ x: Decimal128) -> Decimal128 {
 		if x.isNaN || x.isInfinite { return Decimal128.nan }
 		if x.isZero { return 1 }
-		guard let parts = sineAndCosine(x) else { return Decimal128.nan }
-		return parts.cosine.decimal128()
+		guard let cosine = cosineWide(x) else { return Decimal128.nan }
+		return cosine.decimal128()
 	}
 
 	/// The tangent, correctly rounded, from one reduction: the quotient of the sine and cosine is

@@ -7,11 +7,13 @@
 #          icount    testable build, DecimalInternals count (untimed; internal operation counts)
 #          gcount    testable BusinessMath build, GammaParts count (untimed; parts of P(a, x) and payment)
 #          gtime     testable BusinessMath build, GammaParts time
+# Environment: PLAIN and TESTABLE override the binaries; ONLY=row,row restricts a time run.
 # Load and the top processes are written before and after; the exit code goes to a file. Nothing is piped.
 kind=$1; label=$2; maxload=2; maxwait=7200
 d=$HOME/decimal-speed-20261229; r=$d/results/raw
-plain=$d/build-plain/release/DecimalBench; testable=$d/build-testable/release/DecimalInternals
+plain=${PLAIN:-$d/build-plain/release/DecimalBench}; testable=${TESTABLE:-$d/build-testable/release/DecimalInternals}
 gparts=$d/build-testable-bm/release/GammaParts
+only=${ONLY:+--only $ONLY}
 log=$r/$kind-$label.log; out=$r/$kind-$label.csv
 busy() { ps -eo pid=,comm= | awk '$2=="swift-build"||$2=="swift-test"||$2=="swift-frontend"||$2=="xctest"||$2=="swiftpm-testing"||$2=="swift-driver"||$2=="swiftpm-testing-helper"||$2=="quality-gate"||$2=="swift-run" {print $1, $2}'; }
 load1() { cut -d" " -f1 /proc/loadavg; }
@@ -29,7 +31,7 @@ done
   echo "loadavg before: $(cat /proc/loadavg)"
   ps -eo pid,pcpu,comm --sort=-pcpu | head -6; echo "busy: $(busy | tr "\n" " ")"; } >> $log
 case $kind in
-  time) $plain time --out $out --run $label --reps 7 --target-ms 20 >> $log 2>&1; c=$? ;;
+  time) $plain time --out $out --run $label --reps 7 --target-ms 20 $only >> $log 2>&1; c=$? ;;
   count) $plain count > $out 2>> $log; c=$? ;;
   check) $plain check > $out 2>> $log; c=$? ;;
   itime) $testable time > $out 2>> $log; c=$? ;;

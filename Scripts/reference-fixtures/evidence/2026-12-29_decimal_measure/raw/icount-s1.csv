@@ -1,0 +1,87 @@
+function,argument,path,wideAdd,wideMul,wideDivSmall,wideRecip,wideSqrt,wideToDecimal,wideFromDecimal,wideReduction,f192Mul,f192Add,f192MulSmall,f192DivSmall,f192Recip,fixed191MulAdd,fixed38Mul,fixed38Div,fixed38DivSmall,d128Op,detail,copy_matches_library
+sin,-3.25,Wide,46,49,47,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,"sine terms 23; cosine terms 24; reduction attempts 1",yes
+sin,-1.5,Wide,43,46,44,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,"sine terms 22; cosine terms 22; reduction attempts 1",yes
+sin,-0.375,Wide,58,61,59,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,"sine terms 29; cosine terms 30; reduction attempts 0",yes
+sin,0.0625,Wide,43,46,44,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,"sine terms 22; cosine terms 22; reduction attempts 0",yes
+sin,0.5,Wide,61,64,62,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,"sine terms 31; cosine terms 31; reduction attempts 1",yes
+sin,1.25,Wide,56,59,57,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,"sine terms 28; cosine terms 29; reduction attempts 1",yes
+sin,2.75,Wide,58,61,59,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,"sine terms 29; cosine terms 30; reduction attempts 1",yes
+sin,6.5,Wide,52,55,53,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,"sine terms 26; cosine terms 27; reduction attempts 1",yes
+cos,-3.25,Wide,46,49,47,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,"sine terms 23; cosine terms 24; reduction attempts 1",yes
+cos,-1.5,Wide,43,46,44,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,"sine terms 22; cosine terms 22; reduction attempts 1",yes
+cos,-0.375,Wide,58,61,59,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,"sine terms 29; cosine terms 30; reduction attempts 0",yes
+cos,0.0625,Wide,43,46,44,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,"sine terms 22; cosine terms 22; reduction attempts 0",yes
+cos,0.5,Wide,61,64,62,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,"sine terms 31; cosine terms 31; reduction attempts 1",yes
+cos,1.25,Wide,56,59,57,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,"sine terms 28; cosine terms 29; reduction attempts 1",yes
+cos,2.75,Wide,58,61,59,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,"sine terms 29; cosine terms 30; reduction attempts 1",yes
+cos,6.5,Wide,52,55,53,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,"sine terms 26; cosine terms 27; reduction attempts 1",yes
+tan,-3.25,Wide,46,50,47,1,0,1,1,1,0,0,0,0,0,0,0,0,0,0,"sine terms 23; cosine terms 24; reduction attempts 1",yes
+tan,-1.5,Wide,43,47,44,1,0,1,1,1,0,0,0,0,0,0,0,0,0,0,"sine terms 22; cosine terms 22; reduction attempts 1",yes
+tan,-0.375,Wide,58,62,59,1,0,1,1,0,0,0,0,0,0,0,0,0,0,0,"sine terms 29; cosine terms 30; reduction attempts 0",yes
+tan,0.0625,Wide,43,47,44,1,0,1,1,0,0,0,0,0,0,0,0,0,0,0,"sine terms 22; cosine terms 22; reduction attempts 0",yes
+tan,0.5,Wide,61,65,62,1,0,1,1,1,0,0,0,0,0,0,0,0,0,0,"sine terms 31; cosine terms 31; reduction attempts 1",yes
+tan,1.25,Wide,56,60,57,1,0,1,1,1,0,0,0,0,0,0,0,0,0,0,"sine terms 28; cosine terms 29; reduction attempts 1",yes
+tan,2.75,Wide,58,62,59,1,0,1,1,1,0,0,0,0,0,0,0,0,0,0,"sine terms 29; cosine terms 30; reduction attempts 1",yes
+tan,6.5,Wide,52,56,53,1,0,1,1,1,0,0,0,0,0,0,0,0,0,0,"sine terms 26; cosine terms 27; reduction attempts 1",yes
+sin.oneSeries,-3.25,Wide,23,24,23,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,"sine terms 23; reduction attempts 1",yes
+sin.oneSeries,-1.5,Wide,22,23,22,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,"cosine terms 22; reduction attempts 1",yes
+sin.oneSeries,-0.375,Wide,29,30,29,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,"sine terms 29; reduction attempts 0",yes
+sin.oneSeries,0.0625,Wide,22,23,22,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,"sine terms 22; reduction attempts 0",yes
+sin.oneSeries,0.5,Wide,31,32,31,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,"sine terms 31; reduction attempts 1",yes
+sin.oneSeries,1.25,Wide,29,30,29,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,"cosine terms 29; reduction attempts 1",yes
+sin.oneSeries,2.75,Wide,29,30,29,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,"sine terms 29; reduction attempts 1",yes
+sin.oneSeries,6.5,Wide,26,27,26,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,"sine terms 26; reduction attempts 1",yes
+cos.oneSeries,-3.25,Wide,24,25,24,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,"cosine terms 24; reduction attempts 1",yes
+cos.oneSeries,-1.5,Wide,22,23,22,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,"sine terms 22; reduction attempts 1",yes
+cos.oneSeries,-0.375,Wide,30,31,30,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,"cosine terms 30; reduction attempts 0",yes
+cos.oneSeries,0.0625,Wide,22,23,22,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,"cosine terms 22; reduction attempts 0",yes
+cos.oneSeries,0.5,Wide,31,32,31,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,"cosine terms 31; reduction attempts 1",yes
+cos.oneSeries,1.25,Wide,28,29,28,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,"sine terms 28; reduction attempts 1",yes
+cos.oneSeries,2.75,Wide,30,31,30,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,"cosine terms 30; reduction attempts 1",yes
+cos.oneSeries,6.5,Wide,27,28,27,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,"cosine terms 27; reduction attempts 1",yes
+exp,-4.5,Float192,0,0,0,0,0,0,0,0,7,1,1,0,0,20,0,0,0,0,"fast path decided; Fixed191 series of 21 coefficients",yes
+exp,-1.25,Float192,0,0,0,0,0,0,0,0,7,2,2,0,0,20,0,0,0,0,"fast path decided; Fixed191 series of 21 coefficients",yes
+exp,-0.375,Float192,0,0,0,0,0,0,0,0,7,1,1,0,0,20,0,0,0,0,"fast path decided; Fixed191 series of 21 coefficients",yes
+exp,0.0625,Float192,0,0,0,0,0,0,0,0,7,0,0,0,0,20,0,0,0,0,"fast path decided; Fixed191 series of 21 coefficients",yes
+exp,0.5,Float192,0,0,0,0,0,0,0,0,7,1,1,0,0,20,0,0,0,0,"fast path decided; Fixed191 series of 21 coefficients",yes
+exp,1.75,Float192,0,0,0,0,0,0,0,0,7,2,2,0,0,20,0,0,0,0,"fast path decided; Fixed191 series of 21 coefficients",yes
+exp,3.125,Float192,0,0,0,0,0,0,0,0,7,2,2,0,0,20,0,0,0,0,"fast path decided; Fixed191 series of 21 coefficients",yes
+exp,6.5,Float192,0,0,0,0,0,0,0,0,7,2,2,0,0,20,0,0,0,0,"fast path decided; Fixed191 series of 21 coefficients",yes
+log,0.0078125,Float192,0,0,0,0,0,0,0,0,2,4,3,0,0,25,0,0,0,0,"fast path decided; table of 128 + Fixed191 series of 26 coefficients",yes
+log,0.3125,Float192,0,0,0,0,0,0,0,0,2,4,3,0,0,25,0,0,0,0,"fast path decided; table of 128 + Fixed191 series of 26 coefficients",yes
+log,0.875,Float192,0,0,0,0,0,0,0,0,2,3,2,0,0,25,0,0,0,0,"fast path decided; table of 128 + Fixed191 series of 26 coefficients",yes
+log,1.0625,Float192,0,0,0,0,0,0,0,0,2,2,1,0,0,25,0,0,0,0,"fast path decided; table of 128 + Fixed191 series of 26 coefficients",yes
+log,2.5,Float192,0,0,0,0,0,0,0,0,2,3,2,0,0,25,0,0,0,0,"fast path decided; table of 128 + Fixed191 series of 26 coefficients",yes
+log,17.75,Float192,0,0,0,0,0,0,0,0,2,3,2,0,0,25,0,0,0,0,"fast path decided; table of 128 + Fixed191 series of 26 coefficients",yes
+log,1000.5,Float192,0,0,0,0,0,0,0,0,2,3,2,0,0,25,0,0,0,0,"fast path decided; table of 128 + Fixed191 series of 26 coefficients",yes
+log,123456.25,Float192,0,0,0,0,0,0,0,0,2,3,2,0,0,25,0,0,0,0,"fast path decided; table of 128 + Fixed191 series of 26 coefficients",yes
+erf,-2.25,Float192,0,0,0,0,0,0,0,0,87,77,1,76,0,20,0,0,0,0,"series terms 76",yes
+erf,-0.875,Float192,0,0,0,0,0,0,0,0,55,45,1,44,0,20,0,0,0,0,"series terms 44",yes
+erf,-0.125,Float192,0,0,0,0,0,0,0,0,33,22,0,22,0,20,0,0,0,0,"series terms 22",yes
+erf,0.0625,Float192,0,0,0,0,0,0,0,0,30,19,0,19,0,20,0,0,0,0,"series terms 19",yes
+erf,0.5,Float192,0,0,0,0,0,0,0,0,46,35,0,35,0,20,0,0,0,0,"series terms 35",yes
+erf,1.25,Float192,0,0,0,0,0,0,0,0,64,54,1,53,0,20,0,0,0,0,"series terms 53",yes
+erf,2.75,Float192,0,0,0,0,0,0,0,0,99,89,1,88,0,20,0,0,0,0,"series terms 88",yes
+erf,4.5,Float192,0,0,0,0,0,0,0,0,143,133,1,132,0,20,0,0,0,0,"series terms 132",yes
+gamma,0.75,Wide,207,235,72,4,0,1,1,0,0,0,0,0,0,0,0,0,0,0,"shift factors 81; Stirling coefficients 40; Wide.exp series terms per call [23, 23, 26] (2 inside ln's Halley steps, 1 for e^logGamma)",yes
+gamma,2.5,Wide,204,232,71,4,0,1,1,0,0,0,0,0,0,0,0,0,0,0,"shift factors 79; Stirling coefficients 40; Wide.exp series terms per call [23, 23, 25] (2 inside ln's Halley steps, 1 for e^logGamma)",yes
+gamma,7.25,Wide,200,228,72,4,0,1,1,0,0,0,0,0,0,0,0,0,0,0,"shift factors 74; Stirling coefficients 40; Wide.exp series terms per call [23, 23, 26] (2 inside ln's Halley steps, 1 for e^logGamma)",yes
+gamma,15.5,Wide,191,219,71,4,0,1,1,0,0,0,0,0,0,0,0,0,0,0,"shift factors 66; Stirling coefficients 40; Wide.exp series terms per call [23, 23, 25] (2 inside ln's Halley steps, 1 for e^logGamma)",yes
+gamma,33.75,Wide,174,202,72,4,0,1,1,0,0,0,0,0,0,0,0,0,0,0,"shift factors 48; Stirling coefficients 40; Wide.exp series terms per call [23, 23, 26] (2 inside ln's Halley steps, 1 for e^logGamma)",yes
+logGamma,0.75,Float192,0,0,0,0,0,0,0,0,79,85,4,0,1,50,0,0,0,0,"shift factors 49; Stirling coefficients 26",yes
+logGamma,2.5,Float192,0,0,0,0,0,0,0,0,77,83,4,0,1,50,0,0,0,0,"shift factors 47; Stirling coefficients 26",yes
+logGamma,7.25,Float192,0,0,0,0,0,0,0,0,72,78,4,0,1,50,0,0,0,0,"shift factors 42; Stirling coefficients 26",yes
+logGamma,15.5,Float192,0,0,0,0,0,0,0,0,64,70,4,0,1,50,0,0,0,0,"shift factors 34; Stirling coefficients 26",yes
+logGamma,33.75,Float192,0,0,0,0,0,0,0,0,46,52,4,0,1,50,0,0,0,0,"shift factors 16; Stirling coefficients 26",yes
+logGamma,120.5,Float192,0,0,0,0,0,0,0,0,30,32,2,0,1,25,0,0,0,0,"shift factors 0; Stirling coefficients 26",yes
+pow,1.03125^12.5,Fixed38,0,0,0,0,0,0,0,0,0,0,0,0,0,0,43,2,41,20,"log kernel + exp series",yes
+pow,0.875^-3.25,Fixed38,0,0,0,0,0,0,0,0,0,0,0,0,0,0,50,2,48,20,"log kernel + exp series",yes
+pow,10.5^2.75,Fixed38,0,0,0,0,0,0,0,0,0,0,0,0,0,0,45,3,43,20,"log kernel + exp series",yes
+pow,7.25^0.125,Fixed38,0,0,0,0,0,0,0,0,0,0,0,0,0,0,54,2,52,20,"log kernel + exp series",yes
+pow,3.5^-0.75,Fixed38,0,0,0,0,0,0,0,0,0,0,0,0,0,0,102,3,100,20,"log kernel + exp series",yes
+pow,1.005^360.5,Fixed38,0,0,0,0,0,0,0,0,0,0,0,0,0,0,41,3,39,20,"log kernel + exp series",yes
+powInt,1.0625^360,Decimal128 squaring, inexact, then Fixed38,0,0,0,0,0,0,0,0,0,0,0,0,0,0,53,2,51,32,"squarings 8, multiplies 4",yes
+powInt,1.00390625^120,Decimal128 squaring, inexact, then Fixed38,0,0,0,0,0,0,0,0,0,0,0,0,0,0,40,2,38,30,"squarings 6, multiplies 4",yes
+powInt,1.03125^60,Decimal128 squaring, inexact, then Fixed38,0,0,0,0,0,0,0,0,0,0,0,0,0,0,44,3,42,29,"squarings 5, multiplies 4",yes
+powInt,0.875^-12,Decimal128 squaring, inexact, then Fixed38,0,0,0,0,0,0,0,0,0,0,0,0,0,0,53,3,51,26,"squarings 3, multiplies 2",yes
+powInt,1.005^360,Decimal128 squaring, inexact, then Fixed38,0,0,0,0,0,0,0,0,0,0,0,0,0,0,41,3,39,32,"squarings 8, multiplies 4",yes

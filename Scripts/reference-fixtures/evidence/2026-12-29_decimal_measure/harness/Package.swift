@@ -17,7 +17,8 @@ let package = Package(
 	dependencies: [
 		.package(path: tree),
 		.package(url: "https://github.com/apple/swift-numerics", from: "1.0.0"),
-		.package(url: "https://github.com/xwu/DecimalAnnex.git", .upToNextMinor(from: "0.4.2"), traits: [])
+		.package(url: "https://github.com/xwu/DecimalAnnex.git", .upToNextMinor(from: "0.4.2"), traits: []),
+		.package(url: "https://github.com/jpurnell/SwiftDeterminism.git", from: "1.4.0")
 	],
 	targets: [
 		.executableTarget(
@@ -47,6 +48,15 @@ let package = Package(
 				.product(name: "BusinessMathDecimal", package: "BusinessMath"),
 				.product(name: "Numerics", package: "swift-numerics"),
 				.product(name: "DecimalCore", package: "DecimalAnnex")
+			]
+		),
+		// 2026-12-29: the bit-identity check; public API only, built against the tree before and after a change.
+		.executableTarget(
+			name: "DecimalDiff",
+			dependencies: [
+				.product(name: "BusinessMathDecimal", package: "BusinessMath"),
+				.product(name: "DecimalCore", package: "DecimalAnnex"),
+				.product(name: "SwiftDeterminism", package: "SwiftDeterminism")
 			]
 		)
 	]

@@ -1,0 +1,32 @@
+kind time label old-s1cmp-1 waited 0s threshold load1<=2; 2026-12-29T11:15:20-05:00
+plain /home/jpurnell/decimal-speed-20261229/build-plain/release/DecimalBench sha256 ca06848f1d1c1704
+testable /home/jpurnell/decimal-speed-20261229/build-testable/release/DecimalInternals sha256 105853d7cebcbfc0
+gparts /home/jpurnell/decimal-speed-20261229/build-testable-bm/release/GammaParts sha256 455a9ade417a9d46
+loadavg before: 1.95 4.24 2.62 2/1091 2183264
+    PID %CPU COMMAND
+2183265  100 ps
+2183232  8.6 localsearch-ext
+1669232  1.1 localsearch-3
+1668889  0.4 gnome-shell
+   8357  0.4 redis-server
+busy: 
+decimal-bench time: run old-s1cmp-1, build release (optimized), target 20.0 ms per batch, 7 batches per type, alternated
+load at start: 1.95 4.24 2.62
+identity: Double 1.175 / 1.178 ns, decimal 1.263 / 1.273 ns, ratio 1.1x  (load 2.0 -> 2.0)
+exp: Double 6.160 / 6.170 ns, decimal 282.551 / 283.864 ns, ratio 45.9x  (load 2.0 -> 2.0)
+sin: Double 7.765 / 7.904 ns, decimal 43059.029 / 44369.202 ns, ratio 5545.1x  (load 2.0 -> 2.0)
+cos: Double 7.654 / 7.683 ns, decimal 42998.366 / 43108.879 ns, ratio 5618.0x  (load 2.0 -> 2.0)
+tan: Double 8.631 / 8.716 ns, decimal 46153.445 / 46191.905 ns, ratio 5347.7x  (load 2.0 -> 2.0)
+atan: Double 7.596 / 7.599 ns, decimal 50050.395 / 50128.067 ns, ratio 6588.6x  (load 2.0 -> 2.0)
+gamma: Double 45.754 / 46.293 ns, decimal 122212.394 / 122858.252 ns, ratio 2671.1x  (load 2.0 -> 2.0)
+load at end: 1.96 4.20 2.62
+timed-batch sink: 11014811973549198724
+exit 0 2026-12-29T11:15:23-05:00
+loadavg after: 1.96 4.20 2.62 2/1095 2183286
+    PID %CPU COMMAND
+1669232  1.1 localsearch-3
+2183232  0.7 localsearch-ext
+1668889  0.4 gnome-shell
+   8357  0.4 redis-server
+   9069  0.3 App
+busy: 

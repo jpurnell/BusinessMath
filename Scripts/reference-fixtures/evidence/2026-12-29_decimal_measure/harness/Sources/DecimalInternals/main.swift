@@ -502,6 +502,51 @@ func runCount() -> Int32 {
 			countLine(name, s, "Wide", "sine terms \(parts.sineTerms); cosine terms \(parts.cosineTerms); reduction attempts \(parts.reductionAttempts)", ok ? "yes" : "NO")
 		}
 	}
+	// sin and cos as the library computes them from 2026-12-29 (step 1): one series, the one the quadrant selects
+	// (WideTrigonometry.swift sineWide/cosineWide). Checked against the library's public functions of the tree built.
+	for (name, which) in [("sin.oneSeries", 0), ("cos.oneSeries", 1)] {
+		for s in signed {
+			ITally.reset()
+			let x = dec(s)
+			ITally.bump(.wideFromDecimal)
+			guard let wide = Wide(x) else { continue }
+			let magnitude: Wide = wide.absolute
+			var quadrant = 0
+			var remainder: Wide = magnitude
+			var attempts = 0
+			if cCompare(magnitude, Wide(5, exponent: -1)) >= 0 {
+				ITally.bump(.wideReduction)
+				guard let reduction = DecimalMath.reduceModuloHalfPi(magnitude) else { continue }
+				quadrant = reduction.quadrant
+				remainder = reduction.remainder
+				attempts = reduction.attempts
+			}
+			let size: Wide = remainder.absolute
+			let useSine: Bool = (quadrant % 2 == 0) == (which == 0)
+			var value: Wide
+			var terms: Int
+			if useSine {
+				let (v, n) = sineTaylorC(size)
+				value = remainder.negative ? v.negated : v
+				terms = n
+			} else {
+				let (v, n) = cosineTaylorC(size)
+				value = v
+				terms = n
+			}
+			if which == 0 {
+				if quadrant >= 2 { value = value.negated }
+				if wide.negative { value = value.negated }
+			} else if quadrant == 1 || quadrant == 2 {
+				value = value.negated
+			}
+			ITally.bump(.wideToDecimal)
+			let result = value.decimal128()
+			let publicValue: RealDecimal128 = which == 0 ? RealDecimal128.sin(RealDecimal128(raw: x)) : RealDecimal128.cos(RealDecimal128(raw: x))
+			countLine(name, s, "Wide", "\(useSine ? "sine" : "cosine") terms \(terms); reduction attempts \(attempts)",
+					  result.bitPattern == publicValue.raw.bitPattern ? "yes" : "NO")
+		}
+	}
 	// exp: the fast path (Float192) where it decides the rounding, else Wide.
 	for s in ["-4.5", "-1.25", "-0.375", "0.0625", "0.5", "1.75", "3.125", "6.5"] {
 		ITally.reset()
