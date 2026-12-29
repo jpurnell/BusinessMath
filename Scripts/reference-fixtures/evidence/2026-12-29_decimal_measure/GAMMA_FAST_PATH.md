@@ -25,7 +25,7 @@ and the same `isBelow`), so it is never used anywhere else, whoever calls it. It
 in any of these cases:
 
 - `ZivRounding.float(x)` fails: a decimal exponent outside ±150.
-- `Float192Math.logGamma` returns `nil`: `x̂` outside `[2^-400, 2^96)` (`Float192Functions.swift:189-213`), or its
+- `Float192Math.logGamma` returns `nil`: `x̂` outside `[2^-401, 2^96)` (`Float192Functions.swift:189-213`; the guard `x.exponent >= -400` admits `x̂ ≥ 2^-401`, which its doc comment gives as `2^-400`, corrected 2026-12-29), or its
   internal series and logarithm decline.
 - `logGamma` returns any bound other than the two it is documented to return: absolute `2^-178` below 48, and
   relative `2^-186` from 48 (`2^-186 = 32u` relative to `|L|`). **This is a code check: an unexpected bound makes the fast path decline.**
@@ -64,19 +64,37 @@ The value is `v = e^(R̂)·(1 + η)` with `|η| ≤ 167.2u`, so `v·10^p / Γ(x)
 
 where the last two terms of second order are below `10^-50` here.
 
-**Below 48** (`Δ_L = 2^-178 = 8192u`). `x̂ ≥ 2^-400`, so `|L| ≤ 400·ln 2 + 0.6 < 278` (`log Γ(x) < −ln x` near zero, and
+**Below 48** (`Δ_L = 2^-178 = 8192u`). `x̂ ≥ 2^-401`, so `|L| ≤ 401·ln 2 + 0.6 < 279` (`log Γ(x) < −ln x` near zero, and
 `log Γ(48) = ln 47! < 137`):
 
-    D ≤ 8192u + 1.5001u·280.01 + 2.0001u ≤ 8614.1u,    total ≤ 8614.1u + 167.2u + (tiny) < 8782u < 16384u = 2^-177.
+    D ≤ 8192u + 1.5001u·281.01 + 2.0001u ≤ 8615.6u,    total ≤ 8615.6u + 167.2u + (tiny) < 8783u < 16384u = 2^-177.
 
 Declared: `.relative(bits: 177)`.
 
-**From 48** (`Δ_L ≤ 2^-186·|L|`). The branch admits only `wide.isBelow(2200)`, a comparison of `Wide.approximation` (a
-`Double`) with 2200. So `x < 2200·(1 + 2^-50)`, and `|L| ≤ log Γ(2200·(1 + 2^-50)) < 14,734`: mpmath gives
-14,728.7387 for `log Γ(2200)`.
+**From 48** (`Δ_L ≤ 2^-186·|L| = 32u·|L|`).
 
-    Δ_L ≤ 2^-186·14,734 = 32u·14,734 = 471,488u,   D ≤ 471,488u + 1.5001u·14,736.01 + 2.0001u ≤ 493,597u,
-    total ≤ 493,597u + 167.2u + (tiny) < 493,765u < 524,288u = 2^19·u = 2^-172.
+*First argument, which uses only the code's own guard.* `gammaEstimate` returns `nil` unless `|p| ≤ 6200`. `p` is
+the nearest whole number to `L̂·0.4342944819032518`, computed in `Double`. That product is within a few units of
+`2^-52` of `L̂/ln 10`, and `|L̂/ln 10| < 6200.5·(1 + 2^-50)`. So `|L̂| < 6200.51·ln 10 < 14,277.2`, and
+`|L| ≤ |L̂|·(1 + 2^-185) < 14,277.2`:
+
+    Δ_L ≤ 32u·14,277.2 = 456,870.4u,   D ≤ 456,870.4u + 1.5001u·14,279.21 + 2.0001u ≤ 478,293u,
+    total ≤ 478,293u + 167.2u + (tiny) < 478,461u < 524,288u = 2^19·u = 2^-172      (0.913 of the bound).
+
+*Second argument, through the branch predicate.* The branch admits only `wide.isBelow(2200)`, a comparison of
+`Wide.approximation` (a `Double`) with 2200. So `x < 2200·(1 + 2^-50)`, and `|L| ≤ log Γ(2200·(1 + 2^-50)) < 14,734`;
+mpmath gives 14,728.7387 for `log Γ(2200)`. Then:
+
+    Δ_L ≤ 32u·14,734 = 471,488u,   D ≤ 471,488u + 1.5001u·14,736.01 + 2.0001u ≤ 493,597u,
+    total < 493,765u < 2^-172      (0.942 of the bound).
+
+The first argument does not depend on the `Double` inside `isBelow`, and it is the one the bound rests on.
+
+**The margin is thin,** 6 to 9% (0.913 to 0.942 of the declared bound), and **`2^-172` is the tightest power of two
+that holds.** `2^-173 = 262,144u` is below either total, and `Bound.relative` takes only whole powers of two. The
+observed errors are far below the declared bound: the largest ratio measured is 0.088 (section 6). That is no excuse
+for spending the margin. Any change to `logGamma`'s bound, to the guard on `p`, or to the reduction must re-derive
+this paragraph.
 
 **Correction, recorded and not erased.** The first version of this section had `Δ_L ≤ 14,734/32·u = 460.5u`. That
 reads `2^-186` as `u/32` when it is `32u`, so it declared `2^-176`, an unproved bound. Bit identity passed with it on
@@ -186,7 +204,14 @@ gamma ratio is 0.086.
 - Tree s5m (`raw/test-s5m-mutations.diff`) applies two mutations: the from-48 bound raised from 172 to 186 bits, an
   unproved tightening, and the encoding rule removed. On s5m, 6 issues fail (`raw/test-s5m.log`):
   - the declared-bound pin, three times;
-  - `DecimalFastPathBoundTests`: estimates beyond their declared bound, and the gamma count;
+  - `DecimalFastPathBoundTests`, on its **declaration pin**, not on the numeric check. The independent review read the
+    log: 156 rows say "declares relative(bits: 186), the fixture recorded relative(bits: 172)", and the gamma count,
+    44 < 190, follows from those rows being counted as failures. The earlier text here, "estimates beyond their
+    declared bound", was wrong and is corrected.
+  - **The numeric check is shown to work separately.** In the review's tTight176 run, the bound fixture was
+    re-recorded with a declared 2^-176 (the unproved bound of §3's correction). 101 of the 156 rows then fail as
+    "beyond the declared bound". So the fixture catches an over-tight bound by the error itself, not only by the
+    pinned declaration.
   - the encoding test: decided coefficients ending in 0.
 
 **Speed** (ns per call, minimum, alternated; load1 1.08–1.29; checksums unchanged; `raw/time-s4-gcmp-*`,
@@ -203,10 +228,13 @@ The `Wide` path counted 496 `Wide` operations. A call the encoding rule declines
 
 **What the speed-up is in general.** The five bench arguments were all decided. Over arguments in general, the
 encoding rule sends about 10% to `Wide`, so the mean is about `0.9 × 2.3 + 0.1 × 129 ≈ 15 µs`: about 8.5x, not 55x
-(ESTIMATE, from the measured share and the two measured costs). A narrower rule would recover most of that 10%: for
-example, decline only where the coefficient without its trailing zeros is a power of 2 or of 5, which section 4's
-reading of `Wide` suggests is the only way a short reference result can arise. It is left as a proposal, because it
-rests on that reading and would need its own review.
+(ESTIMATE, from the measured share and the two measured costs). **Not adopted** (owner, 2026-12-29, on the review's
+advice): a narrower rule that would recover most of that 10%. It would decline only where the coefficient without
+its trailing zeros is a power of 2 or of 5, which section 4's
+reading of `Wide` suggests is the only way a short reference result can arise. It is left as a proposal only. The
+review found it sound for today's `Wide` and for nothing more: it rests on properties of `Wide.exp` and
+`Wide.reciprocal` (exact powers of ten, exact terminating reciprocals) that no test pins, so any change to `Wide`,
+step 4 included, could break it without a failing test.
 
 **Full suite** (tree s5, debug, Starscream; `raw/suite-s5-extract.txt`, exit 1): 10,306 tests in 1,042 suites, 1,279 s.
 Two failures:

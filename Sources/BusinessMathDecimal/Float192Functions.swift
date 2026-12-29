@@ -186,7 +186,7 @@ enum Float192Math {
 		return x.high >= 0xC000_0000_0000_0000
 	}
 
-	/// `log Γ(x)` for a positive `x̂` within `2u` (relative) of the argument `x`, `2^-400 ≤ x < 2^96`, and
+	/// `log Γ(x)` for a positive `x̂` within `2u` (relative) of the argument `x`, `2^-401 ≤ x̂ < 2^96`, and
 	/// what is proved about it. `nil` outside that range.
 	///
 	/// **Where this always falls back.** Within about `1e-17` of 1 or of 2 the result is below `6e-18` in
@@ -202,7 +202,7 @@ enum Float192Math {
 	/// 1. *The product.* Its first factor is `x̂` (`2u`); each other factor `x̂ + j` is within `2u` of
 	///    `x + j` and is rounded (`u`): `3u`. There are `n − 1` multiplications (`u` each). In all
 	///    `(4n − 2)u ≤ 194u`, relative. Its logarithm is off by that, plus the logarithm's own
-	///    `(3 + 2.5|k_p|)u`; the product lies between `2^-400·48! > 2^-198` and `49!/0.8856 < 2^209`, so
+	///    `(3 + 2.5|k_p|)u`; the product lies between `2^-401·48! > 2^-199` and `49!/0.8856 < 2^209`, so
 	///    `|k_p| ≤ 210` and this is at most `528u`.
 	/// 2. *Stirling at `y < 50`* (`y` is within `3u`): `50·(11.61·3.912 + 9.1)u < 2726u`.
 	/// 3. *The difference* rounds: `u·|log Γ(x)| ≤ 280u` on this range.
