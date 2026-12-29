@@ -52,6 +52,7 @@ struct DecimalFastPathTests {
 		case .cos: return RealDecimal128.cos(x)
 		case .tan: return RealDecimal128.tan(x)
 		case .atan: return RealDecimal128.atan(x)
+		case .gamma: return RealDecimal128.gamma(x)
 		}
 	}
 

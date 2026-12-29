@@ -86,6 +86,7 @@ FUNCTIONS = {
     "cos": mpmath.cos,
     "tan": mpmath.tan,
     "atan": mpmath.atan,
+    "gamma": mpmath.gamma,
 }
 
 LARGEST = (mpf(10) ** 34 - 1) * mpf(10) ** 6111
@@ -109,6 +110,8 @@ def exact(name, argument):
         if name == "log" and x <= 0:
             return None
         if name == "logGamma" and x <= 0:
+            return None
+        if name == "gamma" and x <= 0 and x == mpmath.floor(x):
             return None
         if name in ("sin", "cos", "tan") and x != 0 and abs(x) > 1:
             # A large argument needs its magnitude's digits again to be reduced: at 120 digits mpmath's sin(1e6144) is

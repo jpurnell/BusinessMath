@@ -238,7 +238,23 @@ extension DecimalMath {
 	}
 
 	/// The gamma function.
-	static func gamma(_ x: Decimal128) -> Decimal128 {
+	static func gamma(_ x: Decimal128) -> Decimal128 { gamma(x, fastPath: true) }
+
+	/// The gamma function from ``Wide`` alone: what ``gamma(_:)`` returned before its fast path, and what it returns
+	/// wherever the fast path's bound does not decide.
+	static func gammaReference(_ x: Decimal128) -> Decimal128 { gamma(x, fastPath: false) }
+
+	/// Whether `x` takes the branch of ``gamma(_:)`` that ``gammaPositive(_:)`` answers: positive, below the ceiling,
+	/// and not a whole number below 200. The predicates are the branch's own, so the fast path is tried exactly there.
+	static func gammaTakesShiftedPath(_ x: Decimal128) -> Bool {
+		guard x.isFinite, !x.isZero, x.sign == .plus, let wide = Wide(x) else { return false }
+		if !wide.isBelow(gammaCeiling) { return false }
+		if isWhole(x), wide.isBelow(200) { return false }
+		return true
+	}
+
+	/// The gamma function; `fastPath` decides whether ``DecimalFastPath`` is consulted in the shifted branch.
+	static func gamma(_ x: Decimal128, fastPath: Bool) -> Decimal128 {
 		if x.isNaN { return x }
 		if x.isInfinite { return x.sign == .minus ? Decimal128.nan : x }
 		if x.isZero { return x.sign == .minus ? -Decimal128.infinity : Decimal128.infinity }
@@ -252,6 +268,7 @@ extension DecimalMath {
 				for factor in 2..<Swift.max(n, 2) { factorial = factorial * Wide(factor) }
 				return factorial.decimal128()
 			}
+			if fastPath, let fast = DecimalFastPath.value(.gamma, x) { return fast }
 			guard let value = gammaPositive(wide) else { return Decimal128.nan }
 			return value.decimal128()
 		}

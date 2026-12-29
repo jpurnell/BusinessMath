@@ -109,6 +109,16 @@ enum ZivDifferential {
 				"0.015625", "0.0234375", "0.9921875", "1.0078125", "127", "128", "129", "1e-100", "1e-116", "1e-117", "1e-150",
 				"1e-6000", "1e20", "1e100", "1e116", "1e117", "1e150", "1e6144", "3", "-3", "0.1", "10", "1e-20", "1e-40"
 			]
+		case .gamma:
+			// The whole numbers the exact branch takes and its edge, 1 and 2, the shift's edge at 48, tiny and large
+			// arguments, the overflow edge and the ceiling, and negative ones (the reflection, which has no fast path).
+			return [
+				"1", "2", "3", "0.5", "1.5", "2.5", "199", "200", "200.5", "201", "48", "47.99999999999999999999999999999999",
+				"48.00000000000000000000000000000001", "1.000000000000000000000000000000001", "0.9999999999999999999999999999999999",
+				"2.000000000000000000000000000000001", "1.999999999999999999999999999999999", "1.461632144968362341262659542325721",
+				"1e-30", "1e-100", "1e-120", "1e-121", "1e-150", "1e-6000", "100.5", "170.5", "1000.5", "2124.5", "2124.6", "2125",
+				"2199.9", "2200", "2200.1", "1e4", "-0.5", "-1.5", "-2.5", "0.1", "3.5", "10.25", "33.75"
+			]
 		}
 	}
 
@@ -173,6 +183,14 @@ enum ZivDifferential {
 				SweepStratum(label: "1e-150 <= |x| < 1e150, by scale") { [$0.scientific(-150, 149, sign: .either)] },
 				SweepStratum(label: "short decimals") { [$0.scientific(-3, 3, sign: .either, significantDigits: nil)] }
 			]
+		case .gamma:
+			dense = [
+				SweepStratum(label: "0 < x < 48, the shifted range") { [$0.uniform("0", "48")] },
+				SweepStratum(label: "48 <= x < 2200") { [$0.uniform("48", "2200")] },
+				SweepStratum(label: "0.9 <= x < 2.1") { [$0.uniform("0.9", "2.1")] },
+				SweepStratum(label: "1e-120 <= x < 1, by scale") { [$0.scientific(-120, -1, sign: .positive)] },
+				SweepStratum(label: "short decimals") { [$0.scientific(-3, 3, sign: .positive, significantDigits: nil)] }
+			]
 		}
 		return whole + dense
 	}
@@ -226,6 +244,7 @@ enum ZivDifferential {
 		case .cos: return RealDecimal128.cos(x)
 		case .tan: return RealDecimal128.tan(x)
 		case .atan: return RealDecimal128.atan(x)
+		case .gamma: return RealDecimal128.gamma(x)
 		}
 	}
 

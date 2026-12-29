@@ -33,6 +33,9 @@ package enum DecimalFastPath {
 		case tan
 		/// The inverse tangent.
 		case atan
+		/// The gamma function, positive arguments below 2,200 that are not whole numbers below 200 (added 2026-12-29;
+		/// `exp(logΓ)` from ``Float192Math``).
+		case gamma
 	}
 
 	/// A computed value, the power of ten taken out of it, and what is proved about its error.
@@ -135,6 +138,31 @@ package enum DecimalFastPath {
 		return Estimate(value: result.value, bound: result.bound, decimalShift: 0)
 	}
 
+	/// `Γ(x)` as `e^(log Γ(x))`, with a decimal shift taken out, for the arguments
+	/// ``DecimalMath/gammaTakesShiftedPath(_:)`` admits; `nil` elsewhere or wherever a component declines.
+	///
+	/// `L̂` is ``Float192Math/logGamma(_:)`` at `x̂` with its own proved bound (absolute `2^-178` below 48, relative
+	/// `2^-186` from 48). With `p = round(L̂/ln 10)` (a `Double`; any nearby whole number serves) and
+	/// `R = L̂ − p·ln 10` in ``Float192``, the value is ``Float192Math/exponential(_:)`` of `R`, times `10^p` exactly.
+	/// Bound: relative `2^-177` below 48, `2^-176` from 48 (GAMMA_FAST_PATH.md). Any other bound from `logGamma`
+	/// returns `nil`.
+	static func gammaEstimate(_ x: Decimal128) -> Estimate? {
+		guard DecimalMath.gammaTakesShiftedPath(x), let argument = ZivRounding.float(x),
+			  let logarithm = Float192Math.logGamma(argument) else { return nil }
+		let bits: Int
+		switch logarithm.bound {
+		case .absolute(exponent: -178): bits = 177
+		case .relative(bits: 186): bits = 176
+		default: return nil
+		}
+		let power: Double = (logarithm.value.approximation * Float192Math.inverseLn10).rounded()
+		guard let p = Int(exactly: power), p.magnitude <= 6_200 else { return nil }
+		var reduced: Float192 = logarithm.value
+		if p != 0 { reduced = logarithm.value.subtracting(Float192Math.signedMultiple(Float192Constants.ln10, p)) }
+		guard reduced.isZero || reduced.exponent <= 1, let value = Float192Math.exponential(reduced) else { return nil }
+		return Estimate(value: value, bound: .relative(bits: bits), decimalShift: p)
+	}
+
 	/// `erf(x)` for `0 < |x| < 6`: relative `2^-179` (``Float192Math/errorFunction(_:)``; the function is odd).
 	static func errorFunctionEstimate(_ x: Decimal128) -> Estimate? {
 		guard let argument = ZivRounding.float(x),
@@ -170,6 +198,7 @@ package enum DecimalFastPath {
 		case .cos: return cosineEstimate(x)
 		case .tan: return tangentEstimate(x)
 		case .atan: return arctangentEstimate(x)
+		case .gamma: return gammaEstimate(x)
 		}
 	}
 
@@ -213,6 +242,7 @@ package enum DecimalFastPath {
 		case .cos: return DecimalMath.cosReference(x)
 		case .tan: return DecimalMath.tanReference(x)
 		case .atan: return DecimalMath.atanReference(x)
+		case .gamma: return DecimalMath.gammaReference(x)
 		}
 	}
 
@@ -222,7 +252,7 @@ package enum DecimalFastPath {
 		switch function {
 		case .exp: return DecimalMath.exp(x)
 		case .log: return DecimalMath.log(x)
-		case .logGamma, .erf, .erfc, .sin, .cos, .tan, .atan: return reference(function, x)
+		case .logGamma, .erf, .erfc, .sin, .cos, .tan, .atan, .gamma: return reference(function, x)
 		}
 	}
 }
