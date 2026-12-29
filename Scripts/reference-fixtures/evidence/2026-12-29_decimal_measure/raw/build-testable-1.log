@@ -1,0 +1,48 @@
+start 2026-12-29T10:40:21-05:00 load 3.38 2.13 1.00
+Swift version 6.4.3 (swift-6.4.3-RELEASE)
+Target: x86_64-unknown-linux-gnu
+/home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/swift-build: /lib/x86_64-linux-gnu/libxml2.so.2: no version information available (required by /home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/../lib/swift/linux/libFoundationXML.so)
+/home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/swift-build: /lib/x86_64-linux-gnu/libxml2.so.2: no version information available (required by /home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/../lib/swift/linux/libFoundationXML.so)
+/home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/swift-build: /lib/x86_64-linux-gnu/libxml2.so.2: no version information available (required by /home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/../lib/swift/linux/libFoundationXML.so)
+/home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/swift-build: /lib/x86_64-linux-gnu/libxml2.so.2: no version information available (required by /home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/../lib/swift/linux/libFoundationXML.so)
+/home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/swift-build: /lib/x86_64-linux-gnu/libxml2.so.2: no version information available (required by /home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/../lib/swift/linux/libFoundationXML.so)
+/home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/swift-build: /lib/x86_64-linux-gnu/libxml2.so.2: no version information available (required by /home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/../lib/swift/linux/libFoundationXML.so)
+/home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/swift-build: /lib/x86_64-linux-gnu/libxml2.so.2: no version information available (required by /home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/../lib/swift/linux/libFoundationXML.so)
+/home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/swift-build: /lib/x86_64-linux-gnu/libxml2.so.2: no version information available (required by /home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/../lib/swift/linux/libFoundationXML.so)
+/home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/swift-build: /lib/x86_64-linux-gnu/libxml2.so.2: no version information available (required by /home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/../lib/swift/linux/libFoundationXML.so)
+/home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/swift-build: /lib/x86_64-linux-gnu/libxml2.so.2: no version information available (required by /home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/../lib/swift/linux/libFoundationXML.so)
+Fetching https://github.com/xwu/DecimalAnnex.git from cache
+Fetching https://github.com/apple/swift-asn1.git from cache
+Fetching https://github.com/apple/swift-collections.git from cache
+Fetching https://github.com/apple/swift-crypto.git from cache
+Fetching https://github.com/jpurnell/SwiftDeterminism.git from cache
+Fetching https://github.com/apple/swift-numerics from cache
+Fetched https://github.com/xwu/DecimalAnnex.git from cache (0.01s)
+Fetched https://github.com/jpurnell/SwiftDeterminism.git from cache (0.01s)
+Fetched https://github.com/apple/swift-numerics from cache (0.03s)
+Fetched https://github.com/apple/swift-asn1.git from cache (0.05s)
+Fetched https://github.com/apple/swift-crypto.git from cache (0.08s)
+Fetched https://github.com/apple/swift-collections.git from cache (0.11s)
+Creating working copy for https://github.com/xwu/DecimalAnnex.git
+Creating working copy for https://github.com/apple/swift-collections.git
+Creating working copy for https://github.com/apple/swift-asn1.git
+Creating working copy for https://github.com/jpurnell/SwiftDeterminism.git
+Creating working copy for https://github.com/apple/swift-crypto.git
+Creating working copy for https://github.com/apple/swift-numerics
+Working copy of https://github.com/apple/swift-numerics resolved at 1.1.1
+Working copy of https://github.com/xwu/DecimalAnnex.git resolved at 0.4.2
+Working copy of https://github.com/jpurnell/SwiftDeterminism.git resolved at 1.4.0
+Working copy of https://github.com/apple/swift-asn1.git resolved at 1.8.1
+Working copy of https://github.com/apple/swift-collections.git resolved at 1.7.8
+Working copy of https://github.com/apple/swift-crypto.git resolved at 5.4.0
+Building for production...
+[Constructing description]
+[Planning deferred tasks]
+[55 / 87] RealModule
+[63 / 89] ComplexModule
+[76 / 91] DecimalCore
+[84 / 93] BusinessMathDecimal
+[92 / 95] DecimalInternals-product
+[95 / 95] DecimalInternals-product
+Build complete! (16.26 secs)
+end 2026-12-29T10:40:39-05:00 load 3.06 2.14 1.03

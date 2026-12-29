@@ -763,6 +763,22 @@ func runTime(_ args: [String]) -> Int32 {
 		return hash(x)
 	}
 	fCarry.pointee = fThird
+	report("float192.divSmall", 64) {
+		// Divide by 2n + 1 as the erf series does (Float192Functions.swift:278), alternately by 7 and 9; the value
+		// shrinks, but a Float192's exponent is an Int and its three words are what the division costs.
+		var x = fCarry.pointee
+		for _ in 0..<32 { x = x.divided(bySmall: 7); x = x.divided(bySmall: 9) }
+		fCarry.pointee = x
+		return hash(x)
+	}
+	fCarry.pointee = fThird
+	report("float192.mulSmall", 64) {
+		var x = fCarry.pointee
+		for _ in 0..<32 { x = x.multiplied(bySmall: 7); x = x.multiplied(bySmall: 9) }
+		fCarry.pointee = x
+		return hash(x)
+	}
+	fCarry.pointee = fThird
 	report("float192.reciprocal", 8) {
 		var x = fCarry.pointee
 		for _ in 0..<8 { x = x.reciprocal() }
@@ -790,6 +806,14 @@ func runTime(_ args: [String]) -> Int32 {
 	report("fixed38.div", 64) {
 		var x = uCarry.pointee
 		for _ in 0..<32 { x = Fixed38.divide(x, bFixed) ?? 1; x = Fixed38.divide(x, cFixed) ?? 1 }
+		uCarry.pointee = x
+		return UInt64(truncatingIfNeeded: x)
+	}
+	uCarry.pointee = aFixed
+	report("fixed38.divSmall", 64) {
+		// The series' division by a whole number (Fixed38.swift exponential: product / UInt128(n)).
+		var x = uCarry.pointee
+		for i in 0..<64 { x = x / UInt128(3 + (i & 7)) &+ aFixed }
 		uCarry.pointee = x
 		return UInt64(truncatingIfNeeded: x)
 	}

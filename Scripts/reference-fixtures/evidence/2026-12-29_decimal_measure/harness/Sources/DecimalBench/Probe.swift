@@ -185,6 +185,13 @@ func genericWordDiv<T: Real>(_ start: ProbeWord<T>, _ up: ProbeWord<T>, _ down: 
 }
 
 @_semantics("optimize.sil.specialize.generic.never") @inline(never)
+func genericFMA<T: Real>(_ start: T, _ b: T, _ up: T, _ minusUp: T, _ pairs: Int) -> T {
+	var x = start
+	for _ in 0..<pairs { x = x.addingProduct(b, up); x = x.addingProduct(b, minusUp) }
+	return x
+}
+
+@_semantics("optimize.sil.specialize.generic.never") @inline(never)
 func genericSqrtAdd<T: Real>(_ start: T, _ addend: T, _ count: Int) -> T {
 	var x = start
 	for _ in 0..<count { x = T.sqrt(x + addend) }
@@ -203,6 +210,16 @@ func probeRows<T: BenchReal>(_: T.Type) -> [Row<T>] {
 	let fullB: T = one / seven
 	let pairs = chain / 2
 
+	let fullUp: T = one + fullB
+	let minusUp: T = -fullUp
+	let g5 = Carry(fullA)
+	rows.append(Row(id: "fma.full.generic", category: cat, name: "x.addingProduct(b, c) through unspecialized generic code",
+					inputs: "as fma.full", divisor: chain, note: "64 dependent operations per call",
+					points: [{
+						let x = genericFMA(g5.x, fullB, fullUp, minusUp, pairs)
+						g5.x = x
+						return x
+					}]))
 	let g4 = Carry(fullA)
 	rows.append(Row(id: "sqrtadd.full.generic", category: cat, name: "x = sqrt(x + 1/3) through unspecialized generic code",
 					inputs: "as sqrtadd.full", divisor: chain, note: "64 dependent operations per call; sqrt alone is this less addsub.full.generic",

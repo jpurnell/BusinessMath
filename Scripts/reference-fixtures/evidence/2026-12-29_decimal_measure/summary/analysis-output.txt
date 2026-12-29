@@ -1,0 +1,192 @@
+identity: Double 1.189 ns, decimal 1.276 ns
+sqrt alone (inferred: sqrt+add less add): decimal spec 32.58 generic 33.83; Double spec 4.08 generic 4.49
+exp fast path fixed costs (exp less series and squarings): 120.7 ns; sound sin ESTIMATES A 237.3 ns, B 379.1 ns
+unit costs (ns): {'wideAdd': 60.06, 'wideMul': 296.56, 'wideDivSmall': 248.3, 'wideRecip': 2928.84, 'wideSqrt': 4240.44, 'wideToDecimal': 149.78, 'wideFromDecimal': 58.42, 'wideReduction': 2234.48, 'f192Mul': 5.59, 'f192Add': 8.94, 'f192MulSmall': 4.07, 'f192DivSmall': 19.97, 'f192Recip': 72.47, 'fixed191MulAdd': 6.25, 'fixed38Mul': 15.2, 'fixed38Div': 15.29, 'fixed38DivSmall': 7.48}
+sin {'wideAdd': 52.1, 'wideMul': 55.1, 'wideDivSmall': 53.1, 'wideToDecimal': 1.0, 'wideFromDecimal': 1.0, 'wideReduction': 0.8} reconstructed 34553 ns untimed: {}
+cos {'wideAdd': 52.1, 'wideMul': 55.1, 'wideDivSmall': 53.1, 'wideToDecimal': 1.0, 'wideFromDecimal': 1.0, 'wideReduction': 0.8} reconstructed 34553 ns untimed: {}
+tan {'wideAdd': 52.1, 'wideMul': 56.1, 'wideDivSmall': 53.1, 'wideRecip': 1.0, 'wideToDecimal': 1.0, 'wideFromDecimal': 1.0, 'wideReduction': 0.8} reconstructed 37779 ns untimed: {}
+exp {'f192Mul': 7.0, 'f192Add': 1.4, 'f192MulSmall': 1.4, 'fixed191MulAdd': 20.0} reconstructed 182 ns untimed: {}
+log {'f192Mul': 2.0, 'f192Add': 3.1, 'f192MulSmall': 2.1, 'fixed191MulAdd': 25.0} reconstructed 204 ns untimed: {}
+erf {'f192Mul': 69.6, 'f192Add': 59.2, 'f192MulSmall': 0.6, 'f192DivSmall': 58.6, 'fixed191MulAdd': 20.0} reconstructed 2218 ns untimed: {}
+gamma {'wideAdd': 195.2, 'wideMul': 223.2, 'wideDivSmall': 71.6, 'wideRecip': 4.0, 'wideToDecimal': 1.0, 'wideFromDecimal': 1.0} reconstructed 107616 ns untimed: {}
+logGamma {'f192Mul': 61.3, 'f192Add': 66.7, 'f192MulSmall': 3.7, 'f192Recip': 1.0, 'fixed191MulAdd': 45.8} reconstructed 1313 ns untimed: {}
+pow.real {'fixed38Mul': 58.8, 'fixed38Div': 2.4, 'fixed38DivSmall': 56.8, 'd128Op': 20.0} reconstructed 1355 ns untimed: {'d128Op': 20.0}
+powInt {'fixed38Mul': 47.5, 'fixed38Div': 2.5, 'fixed38DivSmall': 45.5, 'd128Op': 29.2} reconstructed 1101 ns untimed: {'d128Op': 29.25}
+
+== primitives
+operation,row_specialized,row_generic,double_spec_ns,double_generic_ns,decimal_spec_ns,decimal_generic_ns,decimal_over_double_spec,decimal_over_double_generic,generic_over_spec_double,generic_over_spec_decimal,load1_range
+add/sub (alternating),addsub.full,addsub.full.generic,0.625,5.398,5.515,10.666,8.83,1.98,8.64,1.93,1.12-1.28
+multiply,mul.full,mul.full.generic,0.625,5.377,16.660,23.442,26.65,4.36,8.60,1.41,1.12-1.28
+divide,div.full,div.full.generic,2.657,5.943,29.505,35.888,11.11,6.04,2.24,1.22,1.12-1.28
+fused multiply-add,fma.full,fma.full.generic,1.733,6.427,52.539,55.062,30.31,8.57,3.71,1.05,1.12-1.28
+sqrt + add,sqrtadd.full,sqrtadd.full.generic,4.709,9.889,38.094,44.496,8.09,4.50,2.10,1.17,1.12-1.28
+compare (throughput),compare,compare.generic,0.101,4.898,2.454,6.425,24.27,1.31,48.46,2.62,1.12-1.28
+fromInt (throughput; generic row adds one add),fromInt,fromInt.generic,0.195,9.438,0.183,15.501,0.94,1.64,48.47,84.66,1.12-1.28
+two-word add/sub,dw.addsub,dw.addsub.generic,6.950,98.040,114.399,189.384,16.46,1.93,14.11,1.66,1.13-1.18
+two-word multiply,dw.mul,dw.mul.generic,6.245,106.373,129.174,163.484,20.69,1.54,17.03,1.27,1.13-1.18
+two-word divide,dw.div,dw.div.generic,14.740,200.315,601.996,886.592,40.84,4.43,13.59,1.47,1.13-1.18
+
+
+== functions
+function,row,double_min_ns,double_med_ns,decimal_min_ns,decimal_med_ns,ratio_min,decimal_lib_primitives_per_call,decimal_lib_function_calls,double_lib_primitives_per_call,double_lib_function_calls,decimal_internal_ops_per_call,decimal_ns_per_counted_op,internal_reconstructed_ns,reconstructed_over_measured,untimed_internal_kinds,load1_range
+sin,sin,7.96,8.06,44312.4,44890.4,5563.4,0.0,1.0,0.0,1.0,163.1,271.6,34553,0.78,,1.15-1.25
+cos,cos,7.90,7.99,44859.4,45300.8,5676.3,0.0,1.0,0.0,1.0,163.1,275.0,34553,0.77,,1.15-1.25
+tan,tan,8.96,9.09,47795.7,48232.4,5335.5,0.0,1.0,0.0,1.0,165.1,289.4,37779,0.79,,1.15-1.25
+exp,exp,6.28,6.85,286.2,290.2,45.6,0.0,1.0,0.0,1.0,29.8,9.6,182,0.64,,1.15-1.28
+log,log,5.42,6.59,290.0,294.8,53.5,0.0,1.0,0.0,1.0,32.2,9.0,204,0.71,,1.15-1.28
+pow (real y),pow.real,9.25,9.34,1978.1,1998.3,213.9,0.0,1.0,0.0,1.0,138.0,14.3,1355,0.69,d128Op=20.0,1.13-1.18
+pow (whole y as T),pow.wholeReal,9.29,9.36,1914.7,1951.9,206.2,0.0,1.0,0.0,1.0,,,,,,1.13-1.18
+pow (Int n),powInt,10.80,10.88,1895.8,1935.1,175.5,0.0,1.0,0.0,1.0,124.8,15.2,1101,0.58,d128Op=29.2,1.13-1.17
+sqrt,sqrt (single calls),3.21,3.88,21.2,21.5,6.6,1.0,0.0,1.0,0.0,,19.9,,,,1.18-1.25
+gamma,gamma,46.54,47.39,126062.9,128236.7,2708.5,0.0,1.0,0.0,1.0,496.0,254.2,107616,0.85,,1.18-1.23
+logGamma,logGamma,21.62,21.79,1491.9,1519.4,69.0,0.0,1.0,0.0,1.0,178.5,8.4,1313,0.88,,1.18-1.23
+erf,erf,24.35,24.76,2661.0,2672.5,109.3,0.0,1.0,0.0,1.0,208.1,12.8,2218,0.83,,1.18-1.25
+normalCDF,normalCDF,31.51,31.73,3187.8,3259.1,101.2,9.0,1.0,9.0,1.0,,,,,,1.18-1.25
+"P(2.5, 1.667)",gammaP.a2.5x1.667,280.06,281.92,173096.4,175041.0,618.1,12293.0,0.0,10927.0,0.0,,14.1,,,,1.13-1.18
+P series rows,gammaP.series,408.61,410.38,159955.2,162592.4,391.5,11099.0,0.0,9840.8,0.0,,14.4,,,,1.18-1.23
+incomplete beta,betaI,2222.91,2231.82,184591.6,186684.5,83.0,13811.6,6.0,9895.0,6.0,,,,,,1.16-1.23
+"payment(.005, 360)",payment.r005n360,13.52,13.60,2463.7,2489.6,182.2,127.0,0.0,11.0,1.0,,19.4,,,,1.13-1.18
+npv (20 flows),npv,166.48,170.35,22384.3,22824.8,134.5,1070.0,0.0,100.0,20.0,,20.9,,,,1.15-1.20
+irr,irr,13723.27,13954.68,150201.0,152825.9,10.9,5904.0,0.0,611.2,95.8,,25.4,,,,1.15-1.20
+amortizationSchedule360,amortizationSchedule360,68533.62,75131.26,4440737.4,4506135.8,64.8,222006.0,0.0,22274.0,1796.0,,20.0,,,,1.14-1.20
+interestPayment,interestPayment,16.67,16.84,3496.4,3512.5,209.8,174.0,0.0,16.3,1.3,,20.1,,,,1.14-1.20
+cumulativeInterest,cumulativeInterest,16218.79,17940.70,619224.4,620811.3,38.2,30818.0,0.0,3184.7,254.7,,20.1,,,,1.14-1.20
+bondPrice,bondPrice,6320.58,6516.12,36250.4,36749.6,5.7,106.0,21.0,106.0,21.0,,,,,,1.14-1.20
+
+
+== decomposition
+table,factor,value,kind,basis
+sin (A table),TOTAL decimal / Double (identity subtracted),6539.416,measured,44311 / 6.78 ns
+sin (A table),dispatch (generic call / direct call),1.004,measured on exp (no generic sin row),exp.generic / exp
+sin (A table),floor: sound decimal sin / Double sin,35.022,ESTIMATE,sound sin 237 ns
+sin (A table),op-count excess: counted internal ops / sound ops,8.156,ESTIMATE (numerator measured),163.1 / 20
+sin (A table),per-op excess: ns per counted Wide op / ns per sound op,17.852,ESTIMATE (numerator measured),211.8 / 11.9 ns
+sin (A table),uncounted Wide bookkeeping: measured / reconstructed,1.282,measured,44311 / 34553 ns
+sin (A table),"residual (dispatch measured on exp, not in the sin row)",1.000,derived,should be 1
+sin (B no table),TOTAL decimal / Double (identity subtracted),6539.416,measured,44311 / 6.78 ns
+sin (B no table),dispatch (generic call / direct call),1.004,measured on exp (no generic sin row),exp.generic / exp
+sin (B no table),floor: sound decimal sin / Double sin,55.944,ESTIMATE,sound sin 379 ns
+sin (B no table),op-count excess: counted internal ops / sound ops,4.293,ESTIMATE (numerator measured),163.1 / 38
+sin (B no table),per-op excess: ns per counted Wide op / ns per sound op,21.234,ESTIMATE (numerator measured),211.8 / 10.0 ns
+sin (B no table),uncounted Wide bookkeeping: measured / reconstructed,1.282,measured,44311 / 34553 ns
+sin (B no table),"residual (dispatch measured on exp, not in the sin row)",1.000,derived,should be 1
+payment,TOTAL decimal / Double (identity subtracted),199.706,measured,2462 / 12.33 ns
+payment,dispatch: op list at generic decimal cost / at specialized decimal cost,1.402,measured unit costs x counted ops,2377 / 1695 ns
+payment,residual: measured / op list at generic cost (uncounted work),1.036,measured,2462 / 2377 ns
+payment,type floor: op list at specialized decimal cost / same list at Double cost,18.487,measured unit costs x counted ops,1695 / 91.7 ns
+payment,work: decimal op list at Double cost / Double's own time,7.438,measured,91.7 / 12.33 ns; = op-count excess x design below
+payment,  of which op-count excess: counted ops / sound ops,1.085,ESTIMATE (numerator measured),127 / 117; 12 two-word multiplies of 9 ops (dw.mul count) and 9 one-word ops (README)
+payment,  of which design: sound decimal work / Double's work,6.852,ESTIMATE (derived),two-word arithmetic and the algorithm Double takes
+payment,"measured: DoubleWordArithmetic<T>() per call, ns",86.100,measured (testable build),GammaParts
+payment,"measured: wholePowerInTwoWords(1.005, 360), ns",2221.200,measured (testable build),GammaParts
+payment,"measured: payment(), testable build, ns",2335.900,measured (testable build),GammaParts
+gammaP,TOTAL decimal / Double (identity subtracted),620.711,measured,173095 / 278.87 ns
+gammaP,dispatch: op list at generic decimal cost / at specialized decimal cost,1.573,measured unit costs x counted ops,176271 / 112064 ns
+gammaP,residual: measured / op list at generic cost (uncounted work),0.982,measured,173095 / 176271 ns
+gammaP,type floor: op list at specialized decimal cost / same list at Double cost,12.405,measured unit costs x counted ops,112064 / 9033.6 ns
+gammaP,work: decimal op list at Double cost / Double's own time,32.394,measured,9033.6 / 278.87 ns; = op-count excess x design below
+gammaP,  of which op-count excess: counted ops / sound ops,3.093,ESTIMATE (numerator measured),"12293 / 3975; series and term as measured, shape term by shift-to-20 + 18 Stirling terms (~825 ops), setup 122 (README)"
+gammaP,  of which design: sound decimal work / Double's work,10.475,ESTIMATE (derived),two-word arithmetic and the algorithm Double takes
+gammaP,"measured part time gammaP.series, ns",15806.000,measured (testable build),GammaParts
+gammaP,"measured part time gammaP.shape, ns",119307.900,measured (testable build),GammaParts
+gammaP,"measured part time gammaP.stirling, ns",99613.700,measured (testable build),GammaParts
+gammaP,"measured part time gammaP.term, ns",29382.700,measured (testable build),GammaParts
+gammaP,"measured part time gammaP.whole, ns",168283.100,measured (testable build),GammaParts
+
+
+== reproducibility
+row,decimal_min_runs1to3,decimal_min_runs4to6,ratio,double_min_runs1to3,double_min_runs4to6,ratio
+identity,1.3,1.3,1.015,1.12,1.19,1.064
+addsub.short,243.4,249.0,1.023,40.95,41.18,1.006
+addsub.full,342.7,354.2,1.033,40.96,41.17,1.005
+mul.short,1081.4,1099.1,1.016,40.92,41.14,1.005
+mul.full,1034.2,1067.5,1.032,40.95,41.19,1.006
+div.short,297.0,305.9,1.030,171.23,172.09,1.005
+div.full,1876.8,1889.6,1.007,170.94,171.22,1.002
+fma.full,3230.1,3363.8,1.041,112.01,112.13,1.001
+sqrtadd.full,2405.9,2439.3,1.014,300.88,302.56,1.006
+compare,154.7,158.3,1.023,8.85,7.66,0.865
+fromInt,12.6,13.0,1.028,13.33,13.65,1.024
+fromDouble,2207.8,2268.5,1.027,8.23,7.33,0.890
+addsub.full.generic,662.5,683.9,1.032,339.52,346.64,1.021
+mul.full.generic,1460.8,1501.6,1.028,340.31,345.35,1.015
+div.full.generic,2273.7,2298.1,1.011,376.82,381.55,1.013
+compare.generic,401.6,412.5,1.027,307.35,314.69,1.024
+fromInt.generic,974.1,993.3,1.020,594.47,605.20,1.018
+exp.generic,278.8,287.3,1.030,7.09,7.32,1.032
+exp,279.2,286.2,1.025,5.88,6.28,1.068
+log,289.2,290.0,1.003,5.04,5.42,1.075
+expMinusOne,5655.0,5759.6,1.019,5.04,5.40,1.071
+log(onePlus:),809.9,817.8,1.010,5.61,6.01,1.072
+sin,44595.2,44312.4,0.994,7.78,7.96,1.023
+cos,44664.1,44859.4,1.004,7.82,7.90,1.010
+tan,47470.6,47795.7,1.007,8.98,8.96,0.997
+atan,51568.9,51894.3,1.006,7.64,7.80,1.020
+sinh,905.9,912.3,1.007,10.42,10.90,1.046
+cosh,903.6,908.0,1.005,7.13,7.45,1.045
+tanh,1092.7,1106.3,1.012,9.30,9.53,1.025
+sqrt (single calls),21.0,21.2,1.009,3.15,3.21,1.020
+pow,1736.4,1729.8,0.996,8.99,9.24,1.029
+erf,2634.9,2661.0,1.010,23.95,24.35,1.016
+erfc,2638.7,2670.0,1.012,47.90,48.46,1.012
+normalCDF,3142.8,3187.8,1.014,30.83,31.51,1.022
+inverseNormalCDF,8414.4,8540.6,1.015,79.41,80.44,1.013
+logGamma,1477.5,1491.9,1.010,21.25,21.62,1.018
+gamma,126334.5,126062.9,0.998,46.43,46.54,1.002
+gammaP.series,160448.5,159955.2,0.997,407.77,408.61,1.002
+gammaP.fraction,327720.7,327064.9,0.998,649.75,655.25,1.008
+gammaQ,248139.9,248577.0,1.002,529.41,529.86,1.001
+betaI,183065.4,184591.6,1.008,2221.80,2222.91,1.001
+inverseGammaP,1357906.1,1347627.3,0.992,8608.70,8606.66,1.000
+inverseBetaI,1609854.5,1614723.1,1.003,15924.32,15975.68,1.003
+Normal(0;1).pdf,360.9,366.4,1.015,6.95,7.76,1.116
+Normal(0;1).cdf,2288.8,2310.1,1.009,27.21,27.76,1.020
+Normal(0;1).quantile,7757.9,7861.6,1.013,76.82,77.47,1.008
+StudentT.pdf,5772.8,5832.3,1.010,62.35,63.04,1.011
+StudentT.cdf,218523.1,220118.4,1.007,2759.01,2769.15,1.004
+StudentT.quantile,1964361.7,1956128.7,0.996,21545.44,21602.84,1.003
+ChiSquared.pdf,2638.7,2669.3,1.012,26.91,26.88,0.999
+ChiSquared.cdf,213693.7,208836.2,0.977,372.52,372.96,1.001
+ChiSquared.quantile,608392.0,598934.3,0.984,6029.84,6039.36,1.002
+Gamma(2.5;1.5).pdf,3609.1,3643.6,1.010,38.51,38.81,1.008
+Gamma(2.5;1.5).cdf,375978.4,373066.0,0.992,680.23,680.40,1.000
+Gamma(2.5;1.5).quantile,1853708.7,1839960.3,0.993,8808.06,8804.13,1.000
+Beta(2.5;4).pdf,7212.5,7264.0,1.007,108.46,108.84,1.004
+Beta(2.5;4).cdf,187400.4,187293.3,0.999,2261.66,2252.49,0.996
+Beta(2.5;4).quantile,1581365.0,1563521.1,0.989,15975.34,15976.85,1.000
+Poisson.pmf,114185.9,112664.9,0.987,167.19,165.87,0.992
+Poisson.cdf,171505.2,169870.8,0.990,365.35,366.65,1.004
+Poisson.quantile,1046894.5,1044999.3,0.998,2647.49,2648.86,1.001
+binomialPMF,56238.7,55623.9,0.989,96.09,96.09,1.000
+nonCentralChiSquaredCDF,578159.3,580639.5,1.004,3131.67,3136.53,1.002
+nonCentralTCDF.right,1011035.7,1002009.3,0.991,7104.26,7086.58,0.998
+nonCentralTCDF.left,2104954.0,2079572.3,0.988,12370.40,12371.75,1.000
+nonCentralTCDF.leftSmallDelta,1711354.6,1699112.5,0.993,5611.96,5617.54,1.001
+npv,22322.0,22384.3,1.003,166.74,166.48,0.998
+irr,151615.3,150201.0,0.991,13632.57,13723.27,1.007
+xnpv,51848.9,51992.2,1.003,37795.56,37458.71,0.991
+xirr,619976.7,621744.5,1.003,353325.81,356780.88,1.010
+bondPrice,36651.6,36250.4,0.989,6336.84,6320.58,0.997
+Bond.yieldToMaturity,1803297.6,1811335.1,1.004,1044133.65,1042194.55,0.998
+payment,2479.2,2474.0,0.998,13.54,13.48,0.995
+periodicRate,220303.4,216688.1,0.984,11038.01,10185.03,0.923
+interestPayment,3484.4,3496.4,1.003,16.70,16.67,0.998
+cumulativeInterest,617901.9,619224.4,1.002,17434.79,16218.79,0.930
+amortizationSchedule360,4476604.4,4440737.4,0.992,68869.73,68533.62,0.995
+sum10k,39504.3,39442.4,0.998,6093.90,6089.01,0.999
+mean10k,877219.9,847523.5,0.966,736772.14,733358.93,0.995
+variance10k,1601502.7,1590314.8,0.993,1283925.44,1292401.88,1.007
+stdDev10k,1619155.0,1576273.9,0.974,1283971.36,1299952.31,1.012
+sqrtadd.full.generic,2861.2,2849.0,0.996,636.21,634.09,0.997
+dw.addsub,7353.6,7322.8,0.996,446.06,446.01,1.000
+dw.mul,8269.5,8268.4,1.000,401.27,400.85,0.999
+dw.div,38642.9,38529.0,0.997,944.19,944.55,1.000
+dw.addsub.generic,12412.0,12121.8,0.977,6234.70,6275.73,1.007
+dw.mul.generic,10465.3,10464.2,1.000,6884.38,6809.08,0.989
+dw.div.generic,57444.1,56743.2,0.988,12956.05,12821.35,0.990
+payment.r005n360,2470.5,2463.7,0.997,13.59,13.52,0.995
+gammaP.a2.5x1.667,176042.1,173096.4,0.983,280.21,280.06,0.999
+pow.real,1987.8,1978.1,0.995,9.28,9.25,0.996
+pow.wholeReal,1938.4,1914.7,0.988,9.34,9.29,0.995
+powInt,1918.0,1895.8,0.988,10.85,10.80,0.996
+

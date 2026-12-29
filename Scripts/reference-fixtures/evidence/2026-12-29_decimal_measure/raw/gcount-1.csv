@@ -1,0 +1,17 @@
+part,type,add,sub,mul,div,fma,sqrt,compare,fromInt,literal,other,exp,expm1,log,log1p,pow,powInt,root,trig,hyperbolic,erf,gamma,otherFunction,primitives,function_calls
+gammaP.arith,Counted<RealDecimal128>,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+gammaP.series,Counted<RealDecimal128>,362,466,132,59,12,1,60,59,4,0,0,0,0,0,0,0,0,0,0,0,0,0,1155,0
+gammaP.shape,Counted<RealDecimal128>,2723,3127,970,723,247,1,582,640,130,0,0,0,0,0,0,0,0,0,0,0,0,0,9143,0
+gammaP.stirling,Counted<RealDecimal128>,2328,2579,849,661,188,0,497,560,120,0,0,0,0,0,0,0,0,0,0,0,0,0,7782,0
+gammaP.term,Counted<RealDecimal128>,554,750,182,82,85,1,114,90,15,0,0,0,0,0,0,0,0,0,0,0,0,0,1873,0
+gammaP.whole,Counted<RealDecimal128>,3677,4393,1293,869,347,3,765,790,156,0,0,0,0,0,0,0,0,0,0,0,0,0,12293,0
+payment.power,Counted<RealDecimal128>,36,24,36,1,12,0,2,3,3,0,0,0,0,0,0,0,0,0,0,0,0,0,117,0
+payment.whole,Counted<RealDecimal128>,37,26,39,2,12,0,3,5,3,0,0,0,0,0,0,0,0,0,0,0,0,0,127,0
+# gammaP.arith: counted answer identical to plain: true
+# gammaP.series: counted answer identical to plain: true
+# gammaP.shape: counted answer identical to plain: true
+# gammaP.stirling: counted answer identical to plain: true
+# gammaP.term: counted answer identical to plain: true
+# gammaP.whole: counted answer identical to plain: true
+# payment.power: counted answer identical to plain: true
+# payment.whole: counted answer identical to plain: true

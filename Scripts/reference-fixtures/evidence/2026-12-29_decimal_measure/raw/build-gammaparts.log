@@ -1,0 +1,190 @@
+start 2026-12-29T10:48:21-05:00 load 0.16 1.31 1.25
+Swift version 6.4.3 (swift-6.4.3-RELEASE)
+Target: x86_64-unknown-linux-gnu
+/home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/swift-build: /lib/x86_64-linux-gnu/libxml2.so.2: no version information available (required by /home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/../lib/swift/linux/libFoundationXML.so)
+/home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/swift-build: /lib/x86_64-linux-gnu/libxml2.so.2: no version information available (required by /home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/../lib/swift/linux/libFoundationXML.so)
+/home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/swift-build: /lib/x86_64-linux-gnu/libxml2.so.2: no version information available (required by /home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/../lib/swift/linux/libFoundationXML.so)
+/home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/swift-build: /lib/x86_64-linux-gnu/libxml2.so.2: no version information available (required by /home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/../lib/swift/linux/libFoundationXML.so)
+/home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/swift-build: /lib/x86_64-linux-gnu/libxml2.so.2: no version information available (required by /home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/../lib/swift/linux/libFoundationXML.so)
+/home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/swift-build: /lib/x86_64-linux-gnu/libxml2.so.2: no version information available (required by /home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/../lib/swift/linux/libFoundationXML.so)
+/home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/swift-build: /lib/x86_64-linux-gnu/libxml2.so.2: no version information available (required by /home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/../lib/swift/linux/libFoundationXML.so)
+/home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/swift-build: /lib/x86_64-linux-gnu/libxml2.so.2: no version information available (required by /home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/../lib/swift/linux/libFoundationXML.so)
+/home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/swift-build: /lib/x86_64-linux-gnu/libxml2.so.2: no version information available (required by /home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/../lib/swift/linux/libFoundationXML.so)
+/home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/swift-build: /lib/x86_64-linux-gnu/libxml2.so.2: no version information available (required by /home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/../lib/swift/linux/libFoundationXML.so)
+Fetching https://github.com/xwu/DecimalAnnex.git from cache
+Fetching https://github.com/apple/swift-numerics from cache
+Fetching https://github.com/apple/swift-asn1.git from cache
+Fetching https://github.com/jpurnell/SwiftDeterminism.git from cache
+Fetching https://github.com/apple/swift-collections.git from cache
+Fetching https://github.com/apple/swift-crypto.git from cache
+Fetched https://github.com/xwu/DecimalAnnex.git from cache (0.23s)
+Fetched https://github.com/apple/swift-asn1.git from cache (0.26s)
+Fetched https://github.com/apple/swift-collections.git from cache (0.31s)
+Fetched https://github.com/jpurnell/SwiftDeterminism.git from cache (0.51s)
+Fetched https://github.com/apple/swift-numerics from cache (0.52s)
+Fetched https://github.com/apple/swift-crypto.git from cache (0.40s)
+Computing version for https://github.com/xwu/DecimalAnnex.git
+Computed https://github.com/xwu/DecimalAnnex.git at 0.4.2 (0.87s)
+Computing version for https://github.com/apple/swift-numerics
+Computed https://github.com/apple/swift-numerics at 1.1.1 (0.28s)
+Computed https://github.com/xwu/DecimalAnnex.git at 0.4.2 (0.00s)
+Computing version for https://github.com/apple/swift-crypto.git
+Computed https://github.com/apple/swift-crypto.git at 5.4.0 (0.39s)
+Computing version for https://github.com/jpurnell/SwiftDeterminism.git
+Computed https://github.com/jpurnell/SwiftDeterminism.git at 1.4.0 (0.24s)
+Computing version for https://github.com/apple/swift-collections.git
+Computed https://github.com/apple/swift-collections.git at 1.7.8 (0.37s)
+Computed https://github.com/apple/swift-numerics at 1.1.1 (0.00s)
+Computing version for https://github.com/apple/swift-asn1.git
+Computed https://github.com/apple/swift-asn1.git at 1.8.1 (0.28s)
+Creating working copy for https://github.com/xwu/DecimalAnnex.git
+Working copy of https://github.com/xwu/DecimalAnnex.git resolved at 0.4.2
+Creating working copy for https://github.com/apple/swift-crypto.git
+Working copy of https://github.com/apple/swift-crypto.git resolved at 5.4.0
+Creating working copy for https://github.com/apple/swift-collections.git
+Working copy of https://github.com/apple/swift-collections.git resolved at 1.7.8
+Creating working copy for https://github.com/jpurnell/SwiftDeterminism.git
+Working copy of https://github.com/jpurnell/SwiftDeterminism.git resolved at 1.4.0
+Creating working copy for https://github.com/apple/swift-numerics
+Working copy of https://github.com/apple/swift-numerics resolved at 1.1.1
+Creating working copy for https://github.com/apple/swift-asn1.git
+Working copy of https://github.com/apple/swift-asn1.git resolved at 1.8.1
+Building for production...
+[Computing dependencies]
+[Pre-planning 1 / 743]
+[Planning deferred tasks]
+[Starting]
+[6 / 638]
+[152 / 643] _NumericsShims
+[164 / 648] CCryptoBoringSSL
+[166 / 648] InternalCollectionsUtilities
+[170 / 648] CCryptoBoringSSL
+[172 / 648] CCryptoBoringSSL
+[176 / 648] CCryptoBoringSSL
+[180 / 648] CCryptoBoringSSL
+[181 / 648] CCryptoBoringSSL
+[185 / 648] RealModule
+[191 / 648] CCryptoBoringSSL
+[192 / 648] CCryptoBoringSSL
+[195 / 648] CCryptoBoringSSL
+[196 / 648] CCryptoBoringSSL
+[198 / 648] CCryptoBoringSSL
+[199 / 648] CCryptoBoringSSL
+[201 / 648] CCryptoBoringSSL
+[213 / 648] CCryptoBoringSSL
+[217 / 648] CCryptoBoringSSL
+[224 / 648] CCryptoBoringSSL
+[225 / 648] CCryptoBoringSSL
+[227 / 648] CCryptoBoringSSL
+[228 / 648] CCryptoBoringSSL
+[231 / 648] CCryptoBoringSSL
+[232 / 648] CCryptoBoringSSL
+[234 / 648] CCryptoBoringSSL
+[237 / 648] CryptoBoringWrapper
+[242 / 648] CCryptoBoringSSL
+[244 / 648] CCryptoBoringSSL
+[245 / 648] CCryptoBoringSSL
+[248 / 648] CCryptoBoringSSL
+[250 / 648] CCryptoBoringSSL
+[254 / 648] CCryptoBoringSSL
+[258 / 648] CCryptoBoringSSL
+[260 / 648] CCryptoBoringSSL
+[261 / 648] CCryptoBoringSSL
+[264 / 648] CCryptoBoringSSL
+[267 / 648] CCryptoBoringSSL
+[269 / 648] CCryptoBoringSSL
+[272 / 648] CCryptoBoringSSL
+[272 / 648] CXKCP
+[276 / 648] CCryptoBoringSSL
+[279 / 648] CCryptoBoringSSL
+[292 / 648] CCryptoBoringSSL
+[301 / 648] CCryptoBoringSSL
+[312 / 648] CCryptoBoringSSL
+[316 / 648] CCryptoBoringSSL
+[317 / 648] CCryptoBoringSSL
+[322 / 648] CCryptoBoringSSL
+[325 / 648] CCryptoBoringSSL
+[326 / 648] CCryptoBoringSSL
+[331 / 648] CCryptoBoringSSL
+[335 / 648] CCryptoBoringSSL
+[336 / 648] CCryptoBoringSSL
+[338 / 648] CCryptoBoringSSL
+[341 / 648] CCryptoBoringSSL
+[343 / 648] CCryptoBoringSSL
+[346 / 648] CCryptoBoringSSL
+[348 / 648] CCryptoBoringSSL
+[351 / 648] CCryptoBoringSSL
+[352 / 648] CCryptoBoringSSL
+[354 / 648] CCryptoBoringSSL
+[355 / 648] CCryptoBoringSSL
+[359 / 648] CCryptoBoringSSL
+[366 / 648] CCryptoBoringSSL
+[378 / 648] CCryptoBoringSSL
+[383 / 648] CCryptoBoringSSL
+[384 / 648] CCryptoBoringSSL
+[386 / 648] CCryptoBoringSSL
+[389 / 648] CCryptoBoringSSL
+[394 / 648] CCryptoBoringSSL
+[407 / 648] DecimalCore
+[417 / 648] CCryptoBoringSSL
+[421 / 648] CCryptoBoringSSL
+[422 / 648] CCryptoBoringSSL
+[427 / 648] CCryptoBoringSSL
+[430 / 648] CCryptoBoringSSL
+[433 / 648] CCryptoBoringSSL
+[436 / 648] CCryptoBoringSSL
+[441 / 648] CCryptoBoringSSL
+[444 / 648] CCryptoBoringSSL
+[445 / 648] CCryptoBoringSSL
+[446 / 648] CCryptoBoringSSL
+[448 / 648] CCryptoBoringSSL
+[452 / 648] CCryptoBoringSSL
+[454 / 648] CCryptoBoringSSL
+[459 / 648] CCryptoBoringSSL
+[462 / 648] CCryptoBoringSSL
+[465 / 648] CCryptoBoringSSL
+[469 / 648] CCryptoBoringSSL
+[473 / 648] CCryptoBoringSSL
+[479 / 648] CCryptoBoringSSL
+[484 / 648] CCryptoBoringSSL
+[491 / 648] CCryptoBoringSSL
+[493 / 648] CCryptoBoringSSL
+[495 / 648] CCryptoBoringSSL
+[502 / 648] CCryptoBoringSSL
+[504 / 648] CCryptoBoringSSL
+[505 / 648] CCryptoBoringSSL
+[509 / 648] CCryptoBoringSSL
+[516 / 648] CCryptoBoringSSL
+[523 / 648] CCryptoBoringSSL
+[533 / 648] CCryptoBoringSSL
+[540 / 648] CCryptoBoringSSL
+[542 / 648] CCryptoBoringSSL
+[543 / 648] CCryptoBoringSSL
+[546 / 648] CCryptoBoringSSL
+[549 / 648] CCryptoBoringSSL
+[557 / 649] _RopeModule
+[565 / 651] SpanPreview
+[578 / 656]
+[588 / 662] CCryptoBoringSSL
+[594 / 665]
+[596 / 666] CCryptoBoringSSL
+[596 / 666] HeapModule
+[610 / 668] Numerics
+[617 / 670] BitCollections
+[622 / 670] BitCollections
+[622 / 670] DequeModule
+[627 / 670] OrderedCollections
+[632 / 670] OrderedCollections
+[632 / 670] HashTreeCollections
+[637 / 670] BusinessMathDecimal
+[642 / 670] Crypto
+[646 / 670] CCryptoBoringSSL
+[647 / 670] _RopeModule
+[662 / 673] _RopeModule
+[665 / 674] Crypto
+[665 / 674] BusinessMath
+[673 / 676] BusinessMath
+[673 / 676] GammaParts-product
+[676 / 676] GammaParts-product
+Build complete! (132.70 secs)
+end 2026-12-29T10:50:40-05:00 load 3.70 2.57 1.75

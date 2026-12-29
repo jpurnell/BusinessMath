@@ -1,0 +1,37 @@
+table,factor,value,kind,basis
+sin (A table),TOTAL decimal / Double (identity subtracted),6539.416,measured,44311 / 6.78 ns
+sin (A table),dispatch (generic call / direct call),1.004,measured on exp (no generic sin row),exp.generic / exp
+sin (A table),floor: sound decimal sin / Double sin,35.022,ESTIMATE,sound sin 237 ns
+sin (A table),op-count excess: counted internal ops / sound ops,8.156,ESTIMATE (numerator measured),163.1 / 20
+sin (A table),per-op excess: ns per counted Wide op / ns per sound op,17.852,ESTIMATE (numerator measured),211.8 / 11.9 ns
+sin (A table),uncounted Wide bookkeeping: measured / reconstructed,1.282,measured,44311 / 34553 ns
+sin (A table),"residual (dispatch measured on exp, not in the sin row)",1.000,derived,should be 1
+sin (B no table),TOTAL decimal / Double (identity subtracted),6539.416,measured,44311 / 6.78 ns
+sin (B no table),dispatch (generic call / direct call),1.004,measured on exp (no generic sin row),exp.generic / exp
+sin (B no table),floor: sound decimal sin / Double sin,55.944,ESTIMATE,sound sin 379 ns
+sin (B no table),op-count excess: counted internal ops / sound ops,4.293,ESTIMATE (numerator measured),163.1 / 38
+sin (B no table),per-op excess: ns per counted Wide op / ns per sound op,21.234,ESTIMATE (numerator measured),211.8 / 10.0 ns
+sin (B no table),uncounted Wide bookkeeping: measured / reconstructed,1.282,measured,44311 / 34553 ns
+sin (B no table),"residual (dispatch measured on exp, not in the sin row)",1.000,derived,should be 1
+payment,TOTAL decimal / Double (identity subtracted),199.706,measured,2462 / 12.33 ns
+payment,dispatch: op list at generic decimal cost / at specialized decimal cost,1.402,measured unit costs x counted ops,2377 / 1695 ns
+payment,residual: measured / op list at generic cost (uncounted work),1.036,measured,2462 / 2377 ns
+payment,type floor: op list at specialized decimal cost / same list at Double cost,18.487,measured unit costs x counted ops,1695 / 91.7 ns
+payment,work: decimal op list at Double cost / Double's own time,7.438,measured,91.7 / 12.33 ns; = op-count excess x design below
+payment,  of which op-count excess: counted ops / sound ops,1.085,ESTIMATE (numerator measured),127 / 117; 12 two-word multiplies of 9 ops (dw.mul count) and 9 one-word ops (README)
+payment,  of which design: sound decimal work / Double's work,6.852,ESTIMATE (derived),two-word arithmetic and the algorithm Double takes
+payment,"measured: DoubleWordArithmetic<T>() per call, ns",86.100,measured (testable build),GammaParts
+payment,"measured: wholePowerInTwoWords(1.005, 360), ns",2221.200,measured (testable build),GammaParts
+payment,"measured: payment(), testable build, ns",2335.900,measured (testable build),GammaParts
+gammaP,TOTAL decimal / Double (identity subtracted),620.711,measured,173095 / 278.87 ns
+gammaP,dispatch: op list at generic decimal cost / at specialized decimal cost,1.573,measured unit costs x counted ops,176271 / 112064 ns
+gammaP,residual: measured / op list at generic cost (uncounted work),0.982,measured,173095 / 176271 ns
+gammaP,type floor: op list at specialized decimal cost / same list at Double cost,12.405,measured unit costs x counted ops,112064 / 9033.6 ns
+gammaP,work: decimal op list at Double cost / Double's own time,32.394,measured,9033.6 / 278.87 ns; = op-count excess x design below
+gammaP,  of which op-count excess: counted ops / sound ops,3.093,ESTIMATE (numerator measured),"12293 / 3975; series and term as measured, shape term by shift-to-20 + 18 Stirling terms (~825 ops), setup 122 (README)"
+gammaP,  of which design: sound decimal work / Double's work,10.475,ESTIMATE (derived),two-word arithmetic and the algorithm Double takes
+gammaP,"measured part time gammaP.series, ns",15806.000,measured (testable build),GammaParts
+gammaP,"measured part time gammaP.shape, ns",119307.900,measured (testable build),GammaParts
+gammaP,"measured part time gammaP.stirling, ns",99613.700,measured (testable build),GammaParts
+gammaP,"measured part time gammaP.term, ns",29382.700,measured (testable build),GammaParts
+gammaP,"measured part time gammaP.whole, ns",168283.100,measured (testable build),GammaParts

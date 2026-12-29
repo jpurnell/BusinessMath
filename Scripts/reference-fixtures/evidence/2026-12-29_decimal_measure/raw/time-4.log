@@ -1,0 +1,119 @@
+kind time label 4 waited 0s threshold load1<=2; 2026-12-29T10:53:02-05:00
+plain /home/jpurnell/decimal-speed-20261229/build-plain/release/DecimalBench sha256 ca06848f1d1c1704
+testable /home/jpurnell/decimal-speed-20261229/build-testable/release/DecimalInternals sha256 105853d7cebcbfc0
+gparts /home/jpurnell/decimal-speed-20261229/build-testable-bm/release/GammaParts sha256 455a9ade417a9d46
+loadavg before: 1.12 1.80 1.57 4/1095 2174244
+    PID %CPU COMMAND
+1669232  1.1 localsearch-3
+2173953  0.5 localsearch-ext
+1668889  0.4 gnome-shell
+   8357  0.4 redis-server
+   9069  0.3 App
+busy: 
+decimal-bench time: run 4, build release (optimized), target 20.0 ms per batch, 7 batches per type, alternated
+load at start: 1.12 1.80 1.57
+identity: Double 1.236 / 1.240 ns, decimal 1.329 / 1.338 ns, ratio 1.1x  (load 1.1 -> 1.1)
+addsub.short: Double 41.245 / 41.313 ns, decimal 250.949 / 251.267 ns, ratio 6.1x  (load 1.1 -> 1.1)
+addsub.full: Double 41.301 / 41.408 ns, decimal 357.623 / 358.007 ns, ratio 8.7x  (load 1.1 -> 1.1)
+mul.short: Double 41.273 / 41.937 ns, decimal 1114.542 / 1117.835 ns, ratio 27.0x  (load 1.1 -> 1.1)
+mul.full: Double 41.246 / 41.366 ns, decimal 1075.637 / 1079.641 ns, ratio 26.1x  (load 1.1 -> 1.1)
+div.short: Double 172.095 / 172.251 ns, decimal 309.521 / 309.780 ns, ratio 1.8x  (load 1.1 -> 1.1)
+div.full: Double 171.661 / 176.135 ns, decimal 1905.792 / 1952.109 ns, ratio 11.1x  (load 1.1 -> 1.1)
+fma.full: Double 112.586 / 112.824 ns, decimal 3377.818 / 3386.853 ns, ratio 30.0x  (load 1.1 -> 1.1)
+sqrtadd.full: Double 302.931 / 303.288 ns, decimal 2446.949 / 2453.147 ns, ratio 8.1x  (load 1.1 -> 1.1)
+compare: Double 7.714 / 7.746 ns, decimal 160.493 / 161.498 ns, ratio 20.8x  (load 1.1 -> 1.1)
+fromInt: Double 13.767 / 13.790 ns, decimal 13.104 / 13.133 ns, ratio 1.0x  (load 1.1 -> 1.2)
+fromDouble: Double 7.424 / 7.464 ns, decimal 2290.458 / 2291.405 ns, ratio 308.5x  (load 1.2 -> 1.2)
+addsub.full.generic: Double 349.908 / 351.783 ns, decimal 686.472 / 689.991 ns, ratio 2.0x  (load 1.2 -> 1.2)
+mul.full.generic: Double 348.788 / 351.818 ns, decimal 1514.273 / 1515.098 ns, ratio 4.3x  (load 1.2 -> 1.2)
+div.full.generic: Double 383.328 / 383.656 ns, decimal 2319.613 / 2321.219 ns, ratio 6.1x  (load 1.2 -> 1.2)
+compare.generic: Double 317.941 / 320.132 ns, decimal 415.498 / 419.470 ns, ratio 1.3x  (load 1.2 -> 1.2)
+fromInt.generic: Double 609.094 / 610.045 ns, decimal 1001.242 / 1003.081 ns, ratio 1.6x  (load 1.2 -> 1.2)
+exp.generic: Double 7.363 / 7.365 ns, decimal 289.672 / 289.964 ns, ratio 39.3x  (load 1.2 -> 1.2)
+exp: Double 6.275 / 6.286 ns, decimal 288.966 / 290.446 ns, ratio 46.1x  (load 1.2 -> 1.2)
+log: Double 5.418 / 5.426 ns, decimal 294.303 / 294.842 ns, ratio 54.3x  (load 1.2 -> 1.2)
+expMinusOne: Double 5.397 / 5.411 ns, decimal 5829.386 / 5848.451 ns, ratio 1080.1x  (load 1.2 -> 1.2)
+log(onePlus:): Double 6.070 / 6.084 ns, decimal 821.850 / 828.757 ns, ratio 135.4x  (load 1.2 -> 1.2)
+sin: Double 8.048 / 8.063 ns, decimal 46422.107 / 46487.502 ns, ratio 5768.2x  (load 1.2 -> 1.2)
+cos: Double 7.966 / 7.986 ns, decimal 46029.543 / 46502.878 ns, ratio 5778.3x  (load 1.2 -> 1.2)
+tan: Double 8.958 / 9.086 ns, decimal 49730.990 / 50157.130 ns, ratio 5551.7x  (load 1.2 -> 1.2)
+atan: Double 7.886 / 7.894 ns, decimal 53297.460 / 53643.080 ns, ratio 6758.2x  (load 1.2 -> 1.2)
+sinh: Double 10.901 / 10.937 ns, decimal 928.097 / 928.411 ns, ratio 85.1x  (load 1.2 -> 1.2)
+cosh: Double 7.520 / 7.539 ns, decimal 916.758 / 917.858 ns, ratio 121.9x  (load 1.2 -> 1.2)
+tanh: Double 9.664 / 9.683 ns, decimal 1118.793 / 1120.036 ns, ratio 115.8x  (load 1.2 -> 1.2)
+sqrt (single calls): Double 3.875 / 3.879 ns, decimal 21.487 / 21.539 ns, ratio 5.5x  (load 1.2 -> 1.2)
+pow: Double 9.243 / 9.320 ns, decimal 1754.331 / 1759.245 ns, ratio 189.8x  (load 1.2 -> 1.2)
+erf: Double 24.757 / 24.788 ns, decimal 2675.220 / 2679.676 ns, ratio 108.1x  (load 1.2 -> 1.2)
+erfc: Double 49.314 / 49.421 ns, decimal 2716.779 / 2718.283 ns, ratio 55.1x  (load 1.2 -> 1.2)
+normalCDF: Double 31.512 / 31.650 ns, decimal 3215.466 / 3259.070 ns, ratio 102.0x  (load 1.2 -> 1.2)
+inverseNormalCDF: Double 81.336 / 81.350 ns, decimal 8680.831 / 8690.075 ns, ratio 106.7x  (load 1.2 -> 1.2)
+logGamma: Double 21.813 / 21.838 ns, decimal 1530.426 / 1533.747 ns, ratio 70.2x  (load 1.2 -> 1.2)
+gamma: Double 47.432 / 47.555 ns, decimal 132485.413 / 133124.007 ns, ratio 2793.2x  (load 1.2 -> 1.2)
+gammaP.series: Double 409.740 / 410.772 ns, decimal 162087.570 / 162911.773 ns, ratio 395.6x  (load 1.2 -> 1.2)
+gammaP.fraction: Double 661.549 / 662.429 ns, decimal 332449.183 / 334378.633 ns, ratio 502.5x  (load 1.2 -> 1.2)
+gammaQ: Double 535.062 / 547.367 ns, decimal 253135.000 / 253953.663 ns, ratio 473.1x  (load 1.2 -> 1.2)
+betaI: Double 2232.340 / 2237.373 ns, decimal 186113.864 / 186684.482 ns, ratio 83.4x  (load 1.2 -> 1.2)
+inverseGammaP: Double 8625.832 / 8639.061 ns, decimal 1372346.944 / 1374380.222 ns, ratio 159.1x  (load 1.2 -> 1.2)
+inverseBetaI: Double 16050.189 / 16396.324 ns, decimal 1639317.944 / 1645278.611 ns, ratio 102.1x  (load 1.2 -> 1.2)
+Normal(0;1).pdf: Double 7.806 / 7.811 ns, decimal 369.701 / 370.022 ns, ratio 47.4x  (load 1.2 -> 1.2)
+Normal(0;1).cdf: Double 28.082 / 28.120 ns, decimal 2359.481 / 2365.174 ns, ratio 84.0x  (load 1.2 -> 1.2)
+Normal(0;1).quantile: Double 78.385 / 78.805 ns, decimal 7963.557 / 8023.805 ns, ratio 101.6x  (load 1.2 -> 1.2)
+StudentT.pdf: Double 64.048 / 64.121 ns, decimal 5900.354 / 5908.051 ns, ratio 92.1x  (load 1.2 -> 1.2)
+StudentT.cdf: Double 2780.338 / 2786.590 ns, decimal 223024.920 / 224313.230 ns, ratio 80.2x  (load 1.2 -> 1.2)
+StudentT.quantile: Double 21750.729 / 21983.058 ns, decimal 1986488.000 / 1988511.833 ns, ratio 91.3x  (load 1.2 -> 1.2)
+ChiSquared.pdf: Double 30.634 / 30.817 ns, decimal 2696.892 / 2700.408 ns, ratio 88.0x  (load 1.2 -> 1.2)
+ChiSquared.cdf: Double 375.439 / 376.105 ns, decimal 211720.406 / 213015.646 ns, ratio 563.9x  (load 1.2 -> 1.2)
+ChiSquared.quantile: Double 6059.367 / 6073.566 ns, decimal 610280.528 / 613385.250 ns, ratio 100.7x  (load 1.2 -> 1.2)
+Gamma(2.5;1.5).pdf: Double 39.558 / 39.631 ns, decimal 3703.039 / 3707.734 ns, ratio 93.6x  (load 1.2 -> 1.2)
+Gamma(2.5;1.5).cdf: Double 684.387 / 686.856 ns, decimal 383292.800 / 385365.964 ns, ratio 560.1x  (load 1.2 -> 1.2)
+Gamma(2.5;1.5).quantile: Double 8851.111 / 8860.346 ns, decimal 1876416.083 / 1879774.917 ns, ratio 212.0x  (load 1.2 -> 1.2)
+Beta(2.5;4).pdf: Double 111.333 / 111.595 ns, decimal 7378.064 / 7386.461 ns, ratio 66.3x  (load 1.2 -> 1.1)
+Beta(2.5;4).cdf: Double 2271.982 / 2279.263 ns, decimal 190651.476 / 191216.724 ns, ratio 83.9x  (load 1.1 -> 1.1)
+Beta(2.5;4).quantile: Double 16069.314 / 16186.355 ns, decimal 1591103.278 / 1604122.056 ns, ratio 99.0x  (load 1.1 -> 1.1)
+Poisson.pmf: Double 171.289 / 171.604 ns, decimal 114922.920 / 115284.392 ns, ratio 670.9x  (load 1.1 -> 1.1)
+Poisson.cdf: Double 368.004 / 374.939 ns, decimal 173363.958 / 174282.183 ns, ratio 471.1x  (load 1.1 -> 1.1)
+Poisson.quantile: Double 2664.512 / 2668.575 ns, decimal 1063267.667 / 1067186.667 ns, ratio 399.0x  (load 1.1 -> 1.1)
+binomialPMF: Double 97.599 / 97.796 ns, decimal 56907.043 / 56963.511 ns, ratio 583.1x  (load 1.1 -> 1.1)
+nonCentralChiSquaredCDF: Double 3189.093 / 3223.684 ns, decimal 585873.472 / 586394.694 ns, ratio 183.7x  (load 1.1 -> 1.1)
+nonCentralTCDF.right: Double 7174.526 / 7182.407 ns, decimal 1020818.000 / 1021815.900 ns, ratio 142.3x  (load 1.1 -> 1.1)
+nonCentralTCDF.left: Double 12503.224 / 12518.372 ns, decimal 2134455.917 / 2135988.000 ns, ratio 170.7x  (load 1.1 -> 1.1)
+nonCentralTCDF.leftSmallDelta: Double 5672.602 / 5690.014 ns, decimal 1729402.500 / 1736606.000 ns, ratio 304.9x  (load 1.1 -> 1.1)
+npv: Double 170.241 / 170.354 ns, decimal 23012.676 / 23071.901 ns, ratio 135.2x  (load 1.1 -> 1.1)
+irr: Double 13723.274 / 13745.507 ns, decimal 155373.125 / 155765.109 ns, ratio 11.3x  (load 1.1 -> 1.1)
+xnpv: Double 39615.354 / 39662.844 ns, decimal 52955.747 / 53047.828 ns, ratio 1.3x  (load 1.1 -> 1.1)
+xirr: Double 368256.053 / 368906.404 ns, decimal 633794.970 / 635188.485 ns, ratio 1.7x  (load 1.1 -> 1.1)
+bondPrice: Double 6507.298 / 6536.120 ns, decimal 37334.631 / 37422.780 ns, ratio 5.7x  (load 1.1 -> 1.1)
+Bond.yieldToMaturity: Double 1075754.400 / 1079557.000 ns, decimal 1839147.167 / 1840713.417 ns, ratio 1.7x  (load 1.1 -> 1.1)
+payment: Double 13.765 / 13.795 ns, decimal 2504.560 / 2507.102 ns, ratio 182.0x  (load 1.1 -> 1.1)
+periodicRate: Double 10185.027 / 11182.776 ns, decimal 221786.598 / 223454.293 ns, ratio 21.8x  (load 1.1 -> 1.1)
+interestPayment: Double 16.981 / 17.037 ns, decimal 3509.758 / 3512.463 ns, ratio 206.7x  (load 1.1 -> 1.1)
+cumulativeInterest: Double 16218.789 / 16321.162 ns, decimal 622550.909 / 623420.091 ns, ratio 38.4x  (load 1.1 -> 1.1)
+amortizationSchedule360: Double 70654.810 / 70815.541 ns, decimal 4511708.200 / 4516152.600 ns, ratio 63.9x  (load 1.1 -> 1.1)
+sum10k: Double 6120.460 / 6125.958 ns, decimal 40219.428 / 40388.257 ns, ratio 6.6x  (load 1.1 -> 1.1)
+mean10k: Double 744931.556 / 751436.333 ns, decimal 889466.000 / 893572.318 ns, ratio 1.2x  (load 1.1 -> 1.1)
+variance10k: Double 1296900.467 / 1325737.133 ns, decimal 1605549.538 / 1653745.154 ns, ratio 1.2x  (load 1.1 -> 1.1)
+stdDev10k: Double 1302148.875 / 1318862.750 ns, decimal 1612239.692 / 1620763.385 ns, ratio 1.2x  (load 1.1 -> 1.1)
+fma.full.generic: Double 421.180 / 422.464 ns, decimal 3558.446 / 3568.641 ns, ratio 8.4x  (load 1.1 -> 1.1)
+sqrtadd.full.generic: Double 646.328 / 649.939 ns, decimal 3030.747 / 3038.700 ns, ratio 4.7x  (load 1.1 -> 1.1)
+dw.addsub: Double 448.169 / 448.459 ns, decimal 7476.821 / 7485.218 ns, ratio 16.7x  (load 1.1 -> 1.1)
+dw.mul: Double 403.044 / 403.973 ns, decimal 8408.056 / 8435.485 ns, ratio 20.9x  (load 1.1 -> 1.1)
+dw.div: Double 948.075 / 982.397 ns, decimal 39418.698 / 39572.542 ns, ratio 41.6x  (load 1.1 -> 1.1)
+dw.addsub.generic: Double 6543.294 / 7235.941 ns, decimal 12326.890 / 12349.274 ns, ratio 1.9x  (load 1.1 -> 1.1)
+dw.mul.generic: Double 7579.137 / 7583.850 ns, decimal 10588.838 / 10631.658 ns, ratio 1.4x  (load 1.1 -> 1.1)
+dw.div.generic: Double 14015.261 / 14033.166 ns, decimal 58042.113 / 58137.410 ns, ratio 4.1x  (load 1.1 -> 1.1)
+payment.r005n360: Double 13.810 / 13.843 ns, decimal 2497.760 / 2502.684 ns, ratio 180.9x  (load 1.1 -> 1.1)
+gammaP.a2.5x1.667: Double 283.645 / 284.378 ns, decimal 176307.552 / 176536.086 ns, ratio 621.6x  (load 1.1 -> 1.1)
+pow.real: Double 9.390 / 9.459 ns, decimal 2035.037 / 2038.790 ns, ratio 216.7x  (load 1.1 -> 1.1)
+pow.wholeReal: Double 9.486 / 9.491 ns, decimal 1958.005 / 1961.158 ns, ratio 206.4x  (load 1.1 -> 1.1)
+powInt: Double 10.988 / 11.036 ns, decimal 1939.972 / 1942.225 ns, ratio 176.6x  (load 1.1 -> 1.1)
+load at end: 1.13 1.73 1.55
+timed-batch sink: 8816417258939289854
+exit 0 2026-12-29T10:53:34-05:00
+loadavg after: 1.13 1.73 1.55 1/1076 2174295
+    PID %CPU COMMAND
+1669232  1.1 localsearch-3
+1668889  0.4 gnome-shell
+   8357  0.4 redis-server
+   9069  0.3 App
+2155741  0.1 kworker/0:1-mm_percpu_wq
+busy: 

@@ -1,0 +1,11 @@
+operation,row_specialized,row_generic,double_spec_ns,double_generic_ns,decimal_spec_ns,decimal_generic_ns,decimal_over_double_spec,decimal_over_double_generic,generic_over_spec_double,generic_over_spec_decimal,load1_range
+add/sub (alternating),addsub.full,addsub.full.generic,0.625,5.398,5.515,10.666,8.83,1.98,8.64,1.93,1.12-1.28
+multiply,mul.full,mul.full.generic,0.625,5.377,16.660,23.442,26.65,4.36,8.60,1.41,1.12-1.28
+divide,div.full,div.full.generic,2.657,5.943,29.505,35.888,11.11,6.04,2.24,1.22,1.12-1.28
+fused multiply-add,fma.full,fma.full.generic,1.733,6.427,52.539,55.062,30.31,8.57,3.71,1.05,1.12-1.28
+sqrt + add,sqrtadd.full,sqrtadd.full.generic,4.709,9.889,38.094,44.496,8.09,4.50,2.10,1.17,1.12-1.28
+compare (throughput),compare,compare.generic,0.101,4.898,2.454,6.425,24.27,1.31,48.46,2.62,1.12-1.28
+fromInt (throughput; generic row adds one add),fromInt,fromInt.generic,0.195,9.438,0.183,15.501,0.94,1.64,48.47,84.66,1.12-1.28
+two-word add/sub,dw.addsub,dw.addsub.generic,6.950,98.040,114.399,189.384,16.46,1.93,14.11,1.66,1.13-1.18
+two-word multiply,dw.mul,dw.mul.generic,6.245,106.373,129.174,163.484,20.69,1.54,17.03,1.27,1.13-1.18
+two-word divide,dw.div,dw.div.generic,14.740,200.315,601.996,886.592,40.84,4.43,13.59,1.47,1.13-1.18

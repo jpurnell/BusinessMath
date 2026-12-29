@@ -37,6 +37,17 @@ let package = Package(
 				.product(name: "BusinessMathDecimal", package: "BusinessMath"),
 				.product(name: "DecimalCore", package: "DecimalAnnex")
 			]
+		),
+		// 2026-12-29: splits P(a, x) and payment into their internal parts through `@testable import BusinessMath`.
+		// swift build -c release -Xswiftc -enable-testing --product GammaParts
+		.executableTarget(
+			name: "GammaParts",
+			dependencies: [
+				.product(name: "BusinessMath", package: "BusinessMath"),
+				.product(name: "BusinessMathDecimal", package: "BusinessMath"),
+				.product(name: "Numerics", package: "swift-numerics"),
+				.product(name: "DecimalCore", package: "DecimalAnnex")
+			]
 		)
 	]
 )

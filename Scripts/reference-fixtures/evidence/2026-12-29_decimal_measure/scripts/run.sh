@@ -5,10 +5,13 @@
 #          check     plain build, decimal-bench check (untimed; counted == plain bit for bit, both types' answers)
 #          itime     testable build, DecimalInternals time (internal per-operation costs)
 #          icount    testable build, DecimalInternals count (untimed; internal operation counts)
+#          gcount    testable BusinessMath build, GammaParts count (untimed; parts of P(a, x) and payment)
+#          gtime     testable BusinessMath build, GammaParts time
 # Load and the top processes are written before and after; the exit code goes to a file. Nothing is piped.
 kind=$1; label=$2; maxload=2; maxwait=7200
 d=$HOME/decimal-speed-20261229; r=$d/results/raw
 plain=$d/build-plain/release/DecimalBench; testable=$d/build-testable/release/DecimalInternals
+gparts=$d/build-testable-bm/release/GammaParts
 log=$r/$kind-$label.log; out=$r/$kind-$label.csv
 busy() { ps -eo pid=,comm= | awk '$2=="swift-build"||$2=="swift-test"||$2=="swift-frontend"||$2=="xctest"||$2=="swiftpm-testing"||$2=="swift-driver"||$2=="swiftpm-testing-helper"||$2=="quality-gate"||$2=="swift-run" {print $1, $2}'; }
 load1() { cut -d" " -f1 /proc/loadavg; }
@@ -22,6 +25,7 @@ done
 { echo "kind $kind label $label waited $(( $(date +%s) - start ))s threshold load1<=$maxload; $(date -Is)"
   echo "plain $plain sha256 $(sha256sum $plain | cut -c1-16)"
   echo "testable $testable sha256 $(sha256sum $testable | cut -c1-16)"
+  [ -f $gparts ] && echo "gparts $gparts sha256 $(sha256sum $gparts | cut -c1-16)"
   echo "loadavg before: $(cat /proc/loadavg)"
   ps -eo pid,pcpu,comm --sort=-pcpu | head -6; echo "busy: $(busy | tr "\n" " ")"; } >> $log
 case $kind in
@@ -30,6 +34,8 @@ case $kind in
   check) $plain check > $out 2>> $log; c=$? ;;
   itime) $testable time > $out 2>> $log; c=$? ;;
   icount) $testable count > $out 2>> $log; c=$? ;;
+  gcount) $gparts count > $out 2>> $log; c=$? ;;
+  gtime) $gparts time > $out 2>> $log; c=$? ;;
   *) echo "unknown kind $kind" >> $log; c=2 ;;
 esac
 { echo "exit $c $(date -Is)"; echo "loadavg after: $(cat /proc/loadavg)"
