@@ -129,7 +129,7 @@ struct DecimalFastPathBoundTests {
 		}
 		#expect(failures.isEmpty, "\(failures.count) estimates fail their bound: \(failures.prefix(5))")
 		// Every function, not one: 200 cases each when the fixture was written.
-		for name in ["erf", "erfc", "exp", "log", "logGamma"] {
+		for name in ["erf", "erfc", "exp", "log", "logGamma", "sin", "cos", "tan", "atan"] {
 			let count: Int = checked[name, default: 0]
 			#expect(count >= 190, "\(name): only \(count) estimates were checked against their bound")
 			// The largest error measured is 0.39 of a bound (log, beside one). An estimate past half its

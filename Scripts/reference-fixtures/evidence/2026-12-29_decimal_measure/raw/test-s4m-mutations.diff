@@ -1,0 +1,20 @@
+23c23
+< 	static let halfPi: Float192 = Float192(negative: false, exponent: 1, high: 0xc90fdaa22168c234, middle: 0xc4c6628b80dc1cd1, low: 0x29024e088a67cc74)
+---
+> 	static let halfPi: Float192 = Float192(negative: false, exponent: 1, high: 0xc90fdaa22168c234, middle: 0xc4c6628b80dc1cd1, low: 0x29024e088a67cc75)
+577c577
+< 		Float192(negative: true, exponent: -12, high: 0xd00d00d00d00d00d, middle: 0x00d00d00d00d00d0, low: 0x0d00d00d00d00d01),
+---
+> 		Float192(negative: true, exponent: -12, high: 0xd00d00d00d00d00d, middle: 0x00d00d00d00d00d0, low: 0x0d00d00d00d00d02),
+611c611
+< 		Float192(negative: true, exponent: -69, high: 0x8671cb6dbfc294a2, middle: 0x86485bf99c763abb, low: 0xd43a59459c0fbc29),
+---
+> 		Float192(negative: true, exponent: -69, high: 0x8671cb6dbfc294a2, middle: 0x86485bf99c763abb, low: 0xd43a59459c0fbc2a),
+659c659
+< 		Float192(negative: false, exponent: -1, high: 0xed63382b0dda7b45, middle: 0x6fe445ecbc3a8d03, low: 0x6e141587261cdf01),
+---
+> 		Float192(negative: false, exponent: -1, high: 0xed63382b0dda7b45, middle: 0x6fe445ecbc3a8d03, low: 0x6e141587261cdf02),
+698c698
+< 		Float192(negative: false, exponent: -2, high: 0xcccccccccccccccc, middle: 0xcccccccccccccccc, low: 0xcccccccccccccccd),
+---
+> 		Float192(negative: false, exponent: -2, high: 0xcccccccccccccccc, middle: 0xcccccccccccccccc, low: 0xccccccccccccccce),

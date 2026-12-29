@@ -59,7 +59,14 @@ struct DecimalFastPathTests {
 	/// it decided when the fixture was written (exp 1,204, log 1,229, logGamma 743, erf 800, erfc 654).
 	/// The rest of a function's cases lie outside the fast path's range or are the deliberately hard
 	/// ones, and the reference path answers them.
-	static let decidedFloor: [String: Int] = ["exp": 1_100, "log": 1_100, "logGamma": 670, "erf": 720, "erfc": 590]
+	///
+	/// The trigonometric functions were added on 2026-12-29 with the same rule, counted by
+	/// ``DecimalFastPath/value(_:_:)``, which leaves a sine or cosine that rounds to ±1 to the reference: cos decided
+	/// 773 (921 by the estimate's rounding alone); sin (at most 916), tan (833) and atan (1,024) take about nine tenths.
+	static let decidedFloor: [String: Int] = [
+		"exp": 1_100, "log": 1_100, "logGamma": 670, "erf": 720, "erfc": 590,
+		"sin": 820, "cos": 690, "tan": 750, "atan": 920
+	]
 
 	@Test("Every fast result and every public result is mpmath's correctly rounded value", .timeLimit(testHangGuard))
 	@available(anyAppleOS 26.0, *)

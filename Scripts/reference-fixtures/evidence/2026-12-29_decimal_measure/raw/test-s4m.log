@@ -1,0 +1,429 @@
+/home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/swift-test: /lib/x86_64-linux-gnu/libxml2.so.2: no version information available (required by /home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/../lib/swift/linux/libFoundationXML.so)
+/home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/swift-test: /lib/x86_64-linux-gnu/libxml2.so.2: no version information available (required by /home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/../lib/swift/linux/libFoundationXML.so)
+/home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/swift-test: /lib/x86_64-linux-gnu/libxml2.so.2: no version information available (required by /home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/../lib/swift/linux/libFoundationXML.so)
+/home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/swift-test: /lib/x86_64-linux-gnu/libxml2.so.2: no version information available (required by /home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/../lib/swift/linux/libFoundationXML.so)
+/home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/swift-test: /lib/x86_64-linux-gnu/libxml2.so.2: no version information available (required by /home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/../lib/swift/linux/libFoundationXML.so)
+/home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/swift-test: /lib/x86_64-linux-gnu/libxml2.so.2: no version information available (required by /home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/../lib/swift/linux/libFoundationXML.so)
+/home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/swift-test: /lib/x86_64-linux-gnu/libxml2.so.2: no version information available (required by /home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/../lib/swift/linux/libFoundationXML.so)
+/home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/swift-test: /lib/x86_64-linux-gnu/libxml2.so.2: no version information available (required by /home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/../lib/swift/linux/libFoundationXML.so)
+/home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/swift-test: /lib/x86_64-linux-gnu/libxml2.so.2: no version information available (required by /home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/../lib/swift/linux/libFoundationXML.so)
+/home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/swift-test: /lib/x86_64-linux-gnu/libxml2.so.2: no version information available (required by /home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/../lib/swift/linux/libFoundationXML.so)
+Fetching https://github.com/apple/swift-crypto.git from cache
+Fetching https://github.com/apple/swift-numerics from cache
+Fetching https://github.com/swiftlang/swift-docc-plugin from cache
+Fetching https://github.com/apple/swift-collections.git from cache
+Fetching https://github.com/jpurnell/SwiftDeterminism.git from cache
+Fetching https://github.com/swiftlang/swift-syntax.git from cache
+Fetching https://github.com/xwu/DecimalAnnex.git from cache
+Fetched https://github.com/jpurnell/SwiftDeterminism.git from cache (0.22s)
+Fetched https://github.com/xwu/DecimalAnnex.git from cache (0.24s)
+Fetched https://github.com/apple/swift-numerics from cache (0.33s)
+Fetched https://github.com/apple/swift-crypto.git from cache (0.38s)
+Fetched https://github.com/swiftlang/swift-docc-plugin from cache (0.57s)
+Fetched https://github.com/swiftlang/swift-syntax.git from cache (0.63s)
+Fetched https://github.com/apple/swift-collections.git from cache (0.68s)
+Computing version for https://github.com/xwu/DecimalAnnex.git
+Computed https://github.com/xwu/DecimalAnnex.git at 0.4.2 (0.96s)
+Computing version for https://github.com/jpurnell/SwiftDeterminism.git
+Computed https://github.com/jpurnell/SwiftDeterminism.git at 1.4.0 (0.24s)
+Computing version for https://github.com/apple/swift-numerics
+Computed https://github.com/apple/swift-numerics at 1.1.1 (0.24s)
+Computing version for https://github.com/swiftlang/swift-syntax.git
+Computed https://github.com/swiftlang/swift-syntax.git at 600.0.1 (0.42s)
+Computing version for https://github.com/apple/swift-crypto.git
+Computed https://github.com/apple/swift-crypto.git at 5.4.0 (0.37s)
+Fetching https://github.com/apple/swift-asn1.git from cache
+Fetched https://github.com/apple/swift-asn1.git from cache (0.26s)
+Computing version for https://github.com/swiftlang/swift-docc-plugin
+Computed https://github.com/swiftlang/swift-docc-plugin at 1.5.0 (0.57s)
+Fetching https://github.com/swiftlang/swift-docc-symbolkit from cache
+Fetched https://github.com/swiftlang/swift-docc-symbolkit from cache (0.31s)
+Computing version for https://github.com/swiftlang/swift-docc-symbolkit
+Computed https://github.com/swiftlang/swift-docc-symbolkit at 1.0.0 (0.65s)
+Computing version for https://github.com/apple/swift-asn1.git
+Computed https://github.com/apple/swift-asn1.git at 1.8.1 (0.25s)
+Computing version for https://github.com/apple/swift-collections.git
+Computed https://github.com/apple/swift-collections.git at 1.7.8 (0.35s)
+Creating working copy for https://github.com/xwu/DecimalAnnex.git
+Working copy of https://github.com/xwu/DecimalAnnex.git resolved at 0.4.2
+Creating working copy for https://github.com/swiftlang/swift-docc-plugin
+Working copy of https://github.com/swiftlang/swift-docc-plugin resolved at 1.5.0
+Creating working copy for https://github.com/apple/swift-asn1.git
+Working copy of https://github.com/apple/swift-asn1.git resolved at 1.8.1
+Creating working copy for https://github.com/swiftlang/swift-docc-symbolkit
+Working copy of https://github.com/swiftlang/swift-docc-symbolkit resolved at 1.0.0
+Creating working copy for https://github.com/apple/swift-crypto.git
+Working copy of https://github.com/apple/swift-crypto.git resolved at 5.4.0
+Creating working copy for https://github.com/apple/swift-collections.git
+Working copy of https://github.com/apple/swift-collections.git resolved at 1.7.8
+Creating working copy for https://github.com/apple/swift-numerics
+Working copy of https://github.com/apple/swift-numerics resolved at 1.1.1
+Creating working copy for https://github.com/jpurnell/SwiftDeterminism.git
+Working copy of https://github.com/jpurnell/SwiftDeterminism.git resolved at 1.4.0
+Creating working copy for https://github.com/swiftlang/swift-syntax.git
+Working copy of https://github.com/swiftlang/swift-syntax.git resolved at 600.0.1
+warning: 'businessmath': dependency 'swift-syntax' is not used by any target
+warning: 'businessmath': dependency 'swift-syntax' is not used by any target
+Building for debugging...
+[Computing dependencies]
+[Constructing description]
+[Pre-planning 1 / 1004]
+[Planning deferred tasks]
+[Starting]
+[176 / 733]
+[188 / 736]
+[200 / 793] InternalCollectionsUtilities
+[200 / 793] RealModule
+[202 / 793] RealModule
+[213 / 793] CCryptoBoringSSL
+[215 / 793] CCryptoBoringSSL
+[227 / 793] CryptoBoringWrapper
+[228 / 793] CCryptoBoringSSL
+[236 / 793] CCryptoBoringSSL
+[236 / 793] RealModule
+[239 / 793] CCryptoBoringSSL
+[242 / 793] CCryptoBoringSSL
+[245 / 793] CCryptoBoringSSL
+[251 / 793] CCryptoBoringSSL
+[253 / 793] CCryptoBoringSSL
+[255 / 793] CCryptoBoringSSL
+[257 / 793] CCryptoBoringSSL
+[260 / 793] CCryptoBoringSSL
+[266 / 793] CCryptoBoringSSL
+[267 / 793] CCryptoBoringSSL
+[270 / 793] CCryptoBoringSSL
+[274 / 793] CCryptoBoringSSL
+[281 / 793] CCryptoBoringSSL
+[285 / 793] CCryptoBoringSSL
+[287 / 793] CCryptoBoringSSL
+[288 / 793] CCryptoBoringSSL
+[289 / 793] CCryptoBoringSSL
+[293 / 793] CCryptoBoringSSL
+[296 / 793] CCryptoBoringSSL
+[299 / 793] CCryptoBoringSSL
+[300 / 793] CCryptoBoringSSL
+[302 / 793] CCryptoBoringSSL
+[305 / 793] CCryptoBoringSSL
+[308 / 793] CCryptoBoringSSL
+[312 / 793] CCryptoBoringSSL
+[315 / 793] CCryptoBoringSSL
+[319 / 793] CCryptoBoringSSL
+[321 / 793] CCryptoBoringSSL
+[324 / 793] CCryptoBoringSSL
+[325 / 793] CCryptoBoringSSL
+[328 / 793] CCryptoBoringSSL
+[336 / 793] CCryptoBoringSSL
+[356 / 793] CCryptoBoringSSL
+[368 / 793] CCryptoBoringSSL
+[370 / 793] CCryptoBoringSSL
+[376 / 793] CCryptoBoringSSL
+[380 / 793] CCryptoBoringSSL
+[381 / 793] CCryptoBoringSSL
+[384 / 793] CCryptoBoringSSL
+[386 / 793] CCryptoBoringSSL
+[388 / 793] CCryptoBoringSSL
+[390 / 793] CCryptoBoringSSL
+[394 / 793] CCryptoBoringSSL
+[399 / 793] CCryptoBoringSSL
+[401 / 793] CCryptoBoringSSL
+[402 / 793] CCryptoBoringSSL
+[409 / 793] CCryptoBoringSSL
+[416 / 793] CCryptoBoringSSL
+[425 / 793] CCryptoBoringSSL
+[428 / 793] CCryptoBoringSSL
+[432 / 793] CCryptoBoringSSL
+[437 / 793] CCryptoBoringSSL
+[440 / 793] CCryptoBoringSSL
+[442 / 793] CCryptoBoringSSL
+[451 / 793] CCryptoBoringSSL
+[465 / 793] CCryptoBoringSSL
+[470 / 793] CCryptoBoringSSL
+[471 / 793] CCryptoBoringSSL
+[474 / 793] CCryptoBoringSSL
+[477 / 793] CCryptoBoringSSL
+[481 / 793] CCryptoBoringSSL
+[483 / 793] CCryptoBoringSSL
+[485 / 793] CCryptoBoringSSL
+[486 / 793] CCryptoBoringSSL
+[490 / 793] CCryptoBoringSSL
+[492 / 793] CCryptoBoringSSL
+[494 / 793] CCryptoBoringSSL
+[496 / 793] CCryptoBoringSSL
+[498 / 793] CCryptoBoringSSL
+[502 / 793] CCryptoBoringSSL
+[503 / 793] CCryptoBoringSSL
+[504 / 793] CCryptoBoringSSL
+[508 / 793] CCryptoBoringSSL
+[512 / 793] CCryptoBoringSSL
+[514 / 793] CCryptoBoringSSL
+[518 / 793] CCryptoBoringSSL
+[523 / 793] CCryptoBoringSSL
+[531 / 793] CCryptoBoringSSL
+[539 / 793] CCryptoBoringSSL
+[542 / 793] CCryptoBoringSSL
+[546 / 793] CCryptoBoringSSL
+[549 / 793] CCryptoBoringSSL
+[552 / 793] CCryptoBoringSSL
+[556 / 793] CCryptoBoringSSL
+[557 / 793] CCryptoBoringSSL
+[566 / 793] CCryptoBoringSSL
+[579 / 793] CCryptoBoringSSL
+[590 / 793] CCryptoBoringSSL
+[591 / 793] CCryptoBoringSSL
+[594 / 793] CCryptoBoringSSL
+[597 / 793] CCryptoBoringSSL
+[598 / 793] CCryptoBoringSSL
+[601 / 793] CCryptoBoringSSL
+[608 / 793] SwiftDeterminism
+[609 / 793] SwiftDeterminism
+[611 / 793] RealModule
+[614 / 793] RealModule
+[615 / 793] RealModule
+[618 / 793] RealModule
+[622 / 793] InternalCollectionsUtilities
+[625 / 793] InternalCollectionsUtilities
+[629 / 794] _RopeModule
+[633 / 794] InternalCollectionsUtilities
+[634 / 794] InternalCollectionsUtilities
+[635 / 794] HeapModule
+[644 / 795] DecimalCore-product
+[649 / 796] DecimalCore
+[655 / 800] OrderedCollections
+[658 / 812] SpanPreview
+[675 / 839] _RopeModule
+[680 / 840] _RopeModule
+[682 / 840] HeapModule
+[684 / 841] HeapModule
+[689 / 841] _RopeModule
+[693 / 841] SpanPreview
+[696 / 841] OrderedCollections
+[699 / 841] OrderedCollections
+[703 / 841] OrderedCollections
+[707 / 841] OrderedCollections
+[716 / 841] DequeModule
+[721 / 841] SwiftDeterminism
+[723 / 841] InternalCollectionsUtilities
+[737 / 848] OrderedCollections
+[743 / 860] ComplexModule
+[749 / 874] BitCollections
+[753 / 913] OrderedCollections
+[762 / 913] ComplexModule
+[763 / 913] OrderedCollections
+[764 / 913] ComplexModule
+[769 / 913] HashTreeCollections
+[773 / 913] HashTreeCollections
+[774 / 913] BitCollections
+[779 / 913] DequeModule
+[782 / 913] DequeModule
+[783 / 913] DequeModule
+[786 / 913] DequeModule
+[788 / 914] HashTreeCollections
+[789 / 914] DequeModule
+[791 / 914] Crypto
+[800 / 914] Crypto
+[801 / 914] Crypto-product
+[802 / 914] Crypto-product
+[803 / 914] Crypto-product
+[817 / 914] HashTreeCollections
+[818 / 914] HashTreeCollections
+[820 / 914] ComplexModule
+[822 / 914] Numerics
+[824 / 915] ComplexModule
+[826 / 915] ComplexModule
+[828 / 915] BitCollections
+[830 / 915] BitCollections
+[835 / 915]
+[839 / 916] DequeModule
+[841 / 917] HashTreeCollections
+[850 / 921]
+[860 / 937] Collections
+[864 / 938] Collections
+[874 / 938] Collections
+[877 / 939] Collections-product
+[880 / 940] BitCollections
+[881 / 940] BusinessMathDecimal
+[884 / 941] Crypto
+[890 / 942] BusinessMathDecimal
+[893 / 942] BusinessMath
+[906 / 973] BusinessMath
+[908 / 973] BusinessMath
+[909 / 973] BusinessMath
+[910 / 973] BusinessMath
+[911 / 973] BusinessMath
+[912 / 973] BusinessMath
+[914 / 973] BusinessMath
+[916 / 973] BusinessMath
+[917 / 973] BusinessMath
+[918 / 973] BusinessMath
+[919 / 973] BusinessMath
+[920 / 973] BusinessMath
+[921 / 973] BusinessMath
+[922 / 973] BusinessMath
+[924 / 973] BusinessMath
+[943 / 1028] decimal-sweep-product
+[944 / 1028] TestSupport
+[955 / 1028] decimal-sweep-product
+[957 / 1028] decimal-sweep-product
+[960 / 1028] decimal-sweep-product
+[966 / 1028] TestSupport
+[974 / 1028] decimal-sweep-product
+[977 / 1028] TestSupport
+[979 / 1028] TestSupport
+[985 / 1028] DecimalSweep
+[987 / 1028] DecimalSweep
+[993 / 1028] DecimalSweep
+[995 / 1029] TestSupport
+[997 / 1029] DecimalSweep
+[998 / 1029] TestSupport
+[1003 / 1030] decimal-sweep-product
+[1006 / 1031] BusinessMathDSL
+[1008 / 1032] DecimalSweep
+[1010 / 1033] BusinessMath
+[1012 / 1034] BusinessMathTests-product
+[1025 / 1070] BusinessMathTests-product
+[1026 / 1070] BusinessMathTests-product
+[1027 / 1070] BusinessMathTests-product
+[1028 / 1070] BusinessMathTests-product
+[1029 / 1070] BusinessMathTests-product
+[1030 / 1070] BusinessMathTests-product
+[1031 / 1070] BusinessMathTests-product
+[1032 / 1070] BusinessMathTests-product
+[1033 / 1070] BusinessMathTests-product
+[1034 / 1070] BusinessMathTests-product
+[1035 / 1070] BusinessMathTests-product
+[1036 / 1070] BusinessMathTests-product
+[1037 / 1070] BusinessMathTests-product
+macro expansion #expect:1:67: [1;33mwarning: [1;39m'5e-320' underflows and loses precision during conversion to 'Double'[0;0m
+`- /home/jpurnell/decimal-speed-20261229/s4m/BusinessMath/Tests/BusinessMathTests/Support/TwoWordDivideDumpTests.swift:258:75: [1;39mnote: [1;39mexpanded code originates here[0;0m
+[0;36m256 |[0;0m 		#expect(abs(small.low) < 0x1p-1053, "second word \(small.low)")
+[0;36m257 |[0;0m 		// A subnormal divisor.
+[0;36m258 |[0;0m 		[4;39m#expect(a.divideByTwoDigits(one, Word(high: 5e-320, low: 0)).high.isNaN)[0;0m
+    [0;36m|[0;0m   `- [1;39mnote: [1;39min expansion of macro 'expect' here[0;0m
+[0;36m    +--- [0;0mmacro expansion #expect [0;36m---------------------------------------[0;0m
+[0;36m    |[0;0m[0;36m1 |[0;0m Testing.__checkPropertyAccess(a.divideByTwoDigits(one, Word(high: 5e-320, low: 0)).high.self,getting: { $0.isNaN },expression: .__fromPropertyAccess(.__fromSyntaxNode("a.divideByTwoDigits(one, Word(high: 5e-320, low: 0)).high"),.__fromSyntaxNode("isNaN")),comments: [.__line("// A subnormal divisor.")],isRequired: false,sourceLocation: Testing.SourceLocation.__here()).__expected()
+[0;36m    |[0;0m  [0;36m|[0;0m                                                                   `- [1;33mwarning: [1;39m'5e-320' underflows and loses precision during conversion to 'Double'[0;0m
+[0;36m    +----------------------------[0;0m[0;36m---------------------------------------[0;0m
+[0;36m259 |[0;0m 		#expect(a.divideByTwoDigits(one, Word(high: Double.infinity, low: 0)).high.isNaN)
+[0;36m260 |[0;0m 	}
+[1038 / 1070] BusinessMathTests-product
+[1039 / 1070] BusinessMathTests-product
+[1040 / 1070] BusinessMathTests-product
+[1041 / 1070] BusinessMathTests-product
+[1042 / 1070] BusinessMathTests-product
+[1043 / 1070] BusinessMathTests-product
+[1044 / 1070] BusinessMathTests-product
+[1045 / 1070] BusinessMathTests-product
+[1046 / 1070] BusinessMathTests-product
+[1047 / 1070] BusinessMathTests-product
+[1048 / 1070] BusinessMathTests-product
+[1049 / 1070] BusinessMathTests-product
+[1049 / 1070]
+[1051 / 1070] TestSupport
+[1052 / 1070] TestSupport
+[1053 / 1070] BusinessMathDSL
+[1054 / 1070] BusinessMath-product
+[1055 / 1070]
+[1055 / 1070] decimal-sweep-product
+[1055 / 1070] BusinessMathTests-product
+[1055 / 1071] BusinessMathTests-product
+[1061 / 1071] BusinessMathTests-product
+[1062 / 1071] BusinessMathTests-product
+[1063 / 1071] BusinessMathTests-product
+[1064 / 1071] BusinessMathTests-test-runner
+[1065 / 1072] BusinessMathTests-test-runner
+[1067 / 1074] BusinessMathTests-test-runner
+[1075 / 1075] BusinessMathTests-test-runner
+Build complete! (337.87 secs)
+◇ Test run started.
+↳ Testing Library Version: 6.4.3 (ba0861fb203553c)
+↳ Target Platform: x86_64-unknown-linux-gnu
+◇ Suite "Float192 constants: the trigonometric fast path's table facts" started.
+◇ Test "Each atan(i/64), i = 0…64, is the nearest 192-bit value to the Wide inverse tangent" started.
+◇ Test "Each check rejects a table with one unit changed" started.
+◇ Test "The cosine coefficients are (−1)^j/(2j)! to the nearest, j = 0…22, and the first omitted term at |r| = 0.8 is below 2^-206" started.
+◇ Test "The sine coefficients are (−1)^j/(2j + 1)! to the nearest, j = 0…21, and the first omitted term at |r| = 0.8 is below 2^-200" started.
+◇ Test "π/2 is the nearest 192-bit value" started.
+◇ Test "The Horner and slope figures the derivation quotes hold for the committed tables" started.
+◇ Test "The inverse tangent's coefficients are (−1)^j/(2j + 1) to the nearest, j = 0…14, and the first omitted term at |z| = 2^-7 is below 2^-213" started.
+✔ Test "The Horner and slope figures the derivation quotes hold for the committed tables" passed after 0.001 seconds.
+✘ Test "The sine coefficients are (−1)^j/(2j + 1)! to the nearest, j = 0…21, and the first omitted term at |r| = 0.8 is below 2^-200" recorded an issue at Float192TrigConstantFactsTests.swift:139:3: Expectation failed: Self.wrongAlternating(table) { Self.factorial(2 * $0 + 1) } == 0
+↳ Self.wrongAlternating(table) { Self.factorial(2 * $0 + 1) } == 0 → false
+↳   Self.wrongAlternating(table) { Self.factorial(2 * $0 + 1) } → 1
+✘ Test "The cosine coefficients are (−1)^j/(2j)! to the nearest, j = 0…22, and the first omitted term at |r| = 0.8 is below 2^-206" recorded an issue at Float192TrigConstantFactsTests.swift:159:3: Expectation failed: Self.wrongAlternating(table) { Self.factorial(2 * $0) } == 0
+↳ Self.wrongAlternating(table) { Self.factorial(2 * $0) } == 0 → false
+↳   Self.wrongAlternating(table) { Self.factorial(2 * $0) } → 1
+✘ Test "π/2 is the nearest 192-bit value" recorded an issue at Float192TrigConstantFactsTests.swift:131:3: Expectation failed: Self.halfPiIsNearest(Float192Constants.halfPi)
+↳ Self.halfPiIsNearest(Float192Constants.halfPi) → false
+↳   Self → Float192TrigConstantFactsTests
+↳   Float192Constants.halfPi → Float192(negative: false, exponent: 1, high: 14488038916154245684, middle: 14179128828124470481, low: 2955010104097229941)
+↳     negative → false
+↳     exponent → 1
+↳     high → 14488038916154245684
+↳     middle → 14179128828124470481
+↳     low → 2955010104097229941
+✘ Test "The inverse tangent's coefficients are (−1)^j/(2j + 1) to the nearest, j = 0…14, and the first omitted term at |z| = 2^-7 is below 2^-213" recorded an issue at Float192TrigConstantFactsTests.swift:173:3: Expectation failed: Self.wrongAlternating(table) { Natural(UInt64(2 * $0 + 1)) } == 0
+↳ Self.wrongAlternating(table) { Natural(UInt64(2 * $0 + 1)) } == 0 → false
+↳   Self.wrongAlternating(table) { Natural(UInt64(2 * $0 + 1)) } → 1
+✘ Test "Each check rejects a table with one unit changed" recorded an issue at Float192TrigConstantFactsTests.swift:219:4: Expectation failed: Self.wrongAlternating(Self.nudged(Float192Constants.sineSeries, at: index)) { Self.factorial(2 * $0 + 1) } == 1
+↳ a sine table with entry 0 one unit off passed
+↳ Self.wrongAlternating(Self.nudged(Float192Constants.sineSeries, at: index)) { Self.factorial(2 * $0 + 1) } == 1 → false
+↳   Self.wrongAlternating(Self.nudged(Float192Constants.sineSeries, at: index)) { Self.factorial(2 * $0 + 1) } → 2
+✘ Test "π/2 is the nearest 192-bit value" failed after 0.002 seconds with 1 issue.
+✘ Test "The inverse tangent's coefficients are (−1)^j/(2j + 1) to the nearest, j = 0…14, and the first omitted term at |z| = 2^-7 is below 2^-213" failed after 0.002 seconds with 1 issue.
+✘ Test "The cosine coefficients are (−1)^j/(2j)! to the nearest, j = 0…22, and the first omitted term at |r| = 0.8 is below 2^-206" failed after 0.002 seconds with 1 issue.
+✘ Test "The sine coefficients are (−1)^j/(2j + 1)! to the nearest, j = 0…21, and the first omitted term at |r| = 0.8 is below 2^-200" failed after 0.002 seconds with 1 issue.
+✘ Test "Each check rejects a table with one unit changed" recorded an issue at Float192TrigConstantFactsTests.swift:219:4: Expectation failed: Self.wrongAlternating(Self.nudged(Float192Constants.sineSeries, at: index)) { Self.factorial(2 * $0 + 1) } == 1
+↳ a sine table with entry 21 one unit off passed
+↳ Self.wrongAlternating(Self.nudged(Float192Constants.sineSeries, at: index)) { Self.factorial(2 * $0 + 1) } == 1 → false
+↳   Self.wrongAlternating(Self.nudged(Float192Constants.sineSeries, at: index)) { Self.factorial(2 * $0 + 1) } → 2
+✘ Test "Each check rejects a table with one unit changed" recorded an issue at Float192TrigConstantFactsTests.swift:223:4: Expectation failed: Self.wrongAlternating(Self.nudged(Float192Constants.cosineSeries, at: index)) { Self.factorial(2 * $0) } == 1
+↳ a cosine table with entry 1 one unit off passed
+↳ Self.wrongAlternating(Self.nudged(Float192Constants.cosineSeries, at: index)) { Self.factorial(2 * $0) } == 1 → false
+↳   Self.wrongAlternating(Self.nudged(Float192Constants.cosineSeries, at: index)) { Self.factorial(2 * $0) } → 2
+✘ Test "Each check rejects a table with one unit changed" recorded an issue at Float192TrigConstantFactsTests.swift:223:4: Expectation failed: Self.wrongAlternating(Self.nudged(Float192Constants.cosineSeries, at: index)) { Self.factorial(2 * $0) } == 1
+↳ a cosine table with entry 22 one unit off passed
+↳ Self.wrongAlternating(Self.nudged(Float192Constants.cosineSeries, at: index)) { Self.factorial(2 * $0) } == 1 → false
+↳   Self.wrongAlternating(Self.nudged(Float192Constants.cosineSeries, at: index)) { Self.factorial(2 * $0) } → 2
+✘ Test "Each check rejects a table with one unit changed" recorded an issue at Float192TrigConstantFactsTests.swift:227:4: Expectation failed: Self.wrongAlternating(Self.nudged(Float192Constants.arctangentSeries, at: index)) { Natural(UInt64(2 * $0 + 1)) } == 1
+↳ an inverse tangent series with entry 14 one unit off passed
+↳ Self.wrongAlternating(Self.nudged(Float192Constants.arctangentSeries, at: index)) { Natural(UInt64(2 * $0 + 1)) } == 1 → false
+↳   Self.wrongAlternating(Self.nudged(Float192Constants.arctangentSeries, at: index)) { Natural(UInt64(2 * $0 + 1)) } → 2
+✘ Test "Each atan(i/64), i = 0…64, is the nearest 192-bit value to the Wide inverse tangent" recorded an issue at Float192TrigConstantFactsTests.swift:184:3: Expectation failed: Self.wrongArctangentTable(Float192Constants.arctangentTable) == 0
+↳ Self.wrongArctangentTable(Float192Constants.arctangentTable) == 0 → false
+↳   Self.wrongArctangentTable(Float192Constants.arctangentTable) → 1
+✘ Test "Each atan(i/64), i = 0…64, is the nearest 192-bit value to the Wide inverse tangent" failed after 0.045 seconds with 1 issue.
+✘ Test "Each check rejects a table with one unit changed" recorded an issue at Float192TrigConstantFactsTests.swift:231:4: Expectation failed: Self.wrongArctangentTable(Self.nudged(Float192Constants.arctangentTable, at: index)) == 1
+↳ an atan table with entry 1 one unit off passed
+↳ Self.wrongArctangentTable(Self.nudged(Float192Constants.arctangentTable, at: index)) == 1 → false
+↳   Self.wrongArctangentTable(Self.nudged(Float192Constants.arctangentTable, at: index)) → 2
+✘ Test "Each check rejects a table with one unit changed" recorded an issue at Float192TrigConstantFactsTests.swift:231:4: Expectation failed: Self.wrongArctangentTable(Self.nudged(Float192Constants.arctangentTable, at: index)) == 1
+↳ an atan table with entry 64 one unit off passed
+↳ Self.wrongArctangentTable(Self.nudged(Float192Constants.arctangentTable, at: index)) == 1 → false
+↳   Self.wrongArctangentTable(Self.nudged(Float192Constants.arctangentTable, at: index)) → 2
+✘ Test "Each check rejects a table with one unit changed" recorded an issue at Float192TrigConstantFactsTests.swift:237:3: Expectation failed: Self.wrongAlternating(flipped) { Self.factorial(2 * $0 + 1) } == 1
+↳ Self.wrongAlternating(flipped) { Self.factorial(2 * $0 + 1) } == 1 → false
+↳   Self.wrongAlternating(flipped) { Self.factorial(2 * $0 + 1) } → 2
+✘ Test "Each check rejects a table with one unit changed" recorded an issue at Float192TrigConstantFactsTests.swift:241:3: Expectation failed: Self.wrongAlternating(inflated) { Self.factorial(2 * $0) } == 1
+↳ Self.wrongAlternating(inflated) { Self.factorial(2 * $0) } == 1 → false
+↳   Self.wrongAlternating(inflated) { Self.factorial(2 * $0) } → 2
+✘ Test "Each check rejects a table with one unit changed" failed after 0.136 seconds with 9 issues.
+✘ Suite "Float192 constants: the trigonometric fast path's table facts" failed after 0.136 seconds with 14 issues.
+↳ /// The facts about the trigonometric fast path's constants that its derivation quotes
+↳ /// (`Scripts/reference-fixtures/evidence/2026-12-29_decimal_measure/TRIG_FAST_PATH.md`), re-derived from the committed
+↳ /// tables, as ``Float192ConstantFactsTests`` does for the exponential, the logarithm and Stirling's series.
+↳ ///
+↳ /// `generate_float192_constants.py --check` asserts the same facts with mpmath when the tables are generated; that does
+↳ /// not run where the tests run. Here:
+↳ ///
+↳ /// - every rational coefficient is checked to be the nearest 192-bit significand to its exact value, in whole numbers
+↳ ///   (`Natural`);
+↳ /// - `π/2` is checked against the 111-digit π of ``WideConstants``, and each `atan(i/64)` against the ``Wide``
+↳ ///   inverse tangent, with the reference's own error allowed for;
+↳ /// - the truncation facts are inequalities between whole numbers;
+↳ /// - the Horner figures are recomputed from the tables by the derivation's recurrence.
+↳ ///
+↳ /// Each check is a function of the table it is given, and the last test hands each one a copy with a single unit
+↳ /// changed, so the checks are shown to be able to fail.
+✘ Test run with 7 tests in 1 suite failed after 0.137 seconds with 14 issues.
+Note: Some test targets reported failures:
+  - BusinessMathTests (Swift Testing)

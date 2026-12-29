@@ -40,8 +40,11 @@ cosine Horner: 2.71664u absolute, |C'| <= 0.555066
 at |r| = 0.8: sin(r)/r >= 0.89669511, cos(r) >= 0.69670671
 ```
 
-Second-order terms (products of two errors, at most about `2^-370`) are absorbed into the last digit of each stated
-constant. The constants are rounded up, never down.
+Second-order terms (products of two errors) are absorbed into the last digit of each stated constant, which is
+rounded up, never down. Everywhere except in section 6 every error involved is at most a few hundred `u`, so a
+product of two is at most about `2^-370`. **The exception is tan after reduction (section 6),** where a factor's
+relative error may be as large as `2^-10`, by the guard there. Its second-order term is therefore not negligible,
+and section 6 carries it explicitly.
 
 ## 1. Domain, and what happens outside it
 
@@ -130,7 +133,7 @@ ones differ by second-order terms.
                      ≤ 3.2400u·|sin x̂| + 2u·x
          and x/sin x ≤ 1/0.89669 = 1.11521 on (0, 0.8], so 2u·x ≤ 2.2305u·sin x.
          Total ≤ (3.2400 + 2.2305 + 10^-50)u·|sin x| < 5.48u·|sin x| < 2^-188·|sin x|.
-    cos: |cos x̂ − cos x| ≤ |x̂ − x|·sin(0.8001) ≤ 2u·0.8001·0.71741 = 1.1480u, which is 1.6478u relative (cos x ≥ 0.6967);
+    cos: |cos x̂ − cos x| ≤ |x̂ − x|·sin(0.8001) ≤ 2u·0.8001·0.717426 = 1.1480u (sin 0.8001 = 0.717426), which is 1.6478u relative (cos x ≥ 0.6967);
          Total ≤ (4.4093 + 1.6478)u·|cos x| < 6.06u·|cos x| < 2^-188·|cos x|.
 
 Declared: `.relative(bits: 188)`, which is `2^-188 = 8u`.
@@ -138,7 +141,7 @@ Declared: `.relative(bits: 188)`, which is `2^-188 = 8u`.
 **Reduced (`k ≥ 1`).** Let `g` be the signed sine or cosine that section 2's table selects. Then:
 
     |v − f| ≤ |v − g(r̂)| + |g(r̂) − g(r)|
-            ≤ max(3.2400u·0.71741, 3.0719u) + E_red          (|sin r̂| < sin 0.8 = 0.71736)
+            ≤ max(3.2400u·0.71736, 3.0719u) + E_red          (|sin r̂| < sin 0.8 = 0.71736)
             ≤ 3.0719u + 3.5001u·x + 2.0003u
             = u·(3.5001·x + 5.0722).
 
@@ -213,15 +216,42 @@ exponents of `ŝ` and `ĉ`, so `|ŝ| ≥ 2^(es−1)`, and let `m = min(es, ec)`.
 
     |sin r| ≥ |ŝ| − A ≥ 2^(es−1)·(1 − 2^-10), so rel(ŝ) ≤ A/|sin r| ≤ 2^(e'−187−es)·1.001 ≤ 2^(e'−187−m)·1.001,
 
-and the same for `ĉ`. The quotient is then within
+and the same for `ĉ`.
 
-    rel ≤ 2·2^(e'−187−m)·1.001 + 9u + (second order) = 2^(e'−186−m)·1.001 + 2^-187.83.
+**The second-order term, explicitly.** By the guard, each of `ε_s = rel(ŝ)` and `ε_c = rel(ĉ)` is at most
+`2^(m−11)/(2^(es−1)(1 − 2^-10)) ≤ 2^-10·1.001`, far from negligible. Write the computed quotient as
+`(1 + ε_s)(1 + ε_r)(1 − δ)/(1 + ε_c)` times the exact one, with `|ε_r| ≤ 8u` (the reciprocal) and `0 ≤ δ < u` (the
+product). Its relative error is at most
 
-`|ŝ| < 0.8` gives `es ≤ 0`, so `m ≤ 0`, and `e' ≥ 1`. So `2^(e'−186−m) ≥ 2^-185`, and the second term is at most
-`2^-2.83` times the first. The total is below `2^(e'−186−m)·1.143 < 2^-(185 + m − e')`. Declared:
-`.relative(bits: 185 + m − e')`. Below 70 bits, `ZivRounding` rejects it outright.
+    (ε_s + ε_c + 9u + ε_s·9u)/(1 − ε_c) ≤ (ε_s + ε_c)·1.0011 + 9.02u.
+
+That is the first-order sum, times `1/(1 − 2^-10·1.001) ≤ 1.0011`. The cross term `ε_s·ε_c` does not appear,
+because `(1 + ε_s)/(1 + ε_c) − 1 = (ε_s − ε_c)/(1 + ε_c)`. With `ε_s + ε_c ≤ 2·2^(e'−187−m)·1.001 =
+2^(e'−186−m)·1.001`:
+
+    rel ≤ 2^(e'−186−m)·1.001·1.0011 + 9.02u ≤ 2^(e'−186−m)·(1.0021 + 0.1415) = 2^(e'−186−m)·1.144.
+
+The `9.02u` term is at most `2^-2.83` of the first, because `|ŝ| < 0.8` gives `es ≤ 0`, so `m ≤ 0` and
+`2^(e'−186−m) ≥ 2^-185`.
+
+The declared bound is `2^-(185 + m − e') = 2·2^(e'−186−m)`, so the slack is `1.144` against `2`.
+Declared: `.relative(bits: 185 + m − e')`. Below 70 bits, `ZivRounding` rejects it outright.
 
 ## 7. The checks run on this derivation (in the evidence directory)
+
+**The error-to-bound ratio against an exact oracle is a required gate, not supporting evidence.** This holds for this
+path and for every later fast path (steps 3–6). The independent review of 2026-12-29 showed why. A mutation that
+tightened the unreduced bound from 188 to 200 bits, an unproved claim, still passed bit identity everywhere: an
+over-tight bound only goes wrong when an estimate falls in the gap, which no sample of millions reaches. Only
+comparing each raw estimate with the exact value, as a fraction of its declared bound, caught it.
+
+Three things must therefore hold before a fast path ships:
+
+- `check_fast_path.py` reports a largest ratio below 1 (it fails otherwise), and below 0.5, or the derivation is read
+  again;
+- the committed bound fixture (`decimalFastPathBounds.json`) carries the function, so `DecimalFastPathBoundTests`
+  re-checks the ratio and the declared bound in the suite;
+- bit identity holds.
 
 The empirical checks are a check on the derivation, not a substitute for it:
 
@@ -396,3 +426,27 @@ in 1,040 suites ran in 1,472 s. There were 3 issues, 2 of them known issues. The
 "Long maturity bond (30 years)": `duration > 15.0` failed with duration 14.99609 (14.99883 on 2026-12-28: the value drifts with the date). That failure predates this work. It
 fails the same way on trees A, C, D and E (`agent-work/starscream-bench/results/linux/rerun-bond-*.log`, 2026-12-28),
 because `macaulayDuration` defaults `asOf` to `Date()`. It does not touch the decimal trigonometric functions.
+
+## 11. In the suite since the review (2026-12-29)
+
+**The table facts.** `Float192TrigConstantFactsTests` checks, without Python:
+
+- Each rational coefficient (`sineSeries`, `cosineSeries`, `arctangentSeries`) is the nearest 192-bit value,
+  checked in whole numbers, with the alternating sign.
+- `halfPi` is nearest against the 111-digit π of `WideConstants`.
+- Each `atan(i/64)` is nearest against the `Wide` inverse tangent, with that reference's error allowed.
+- The truncation facts hold as whole-number inequalities, and one term fewer would not do.
+- The Horner and slope figures, and `reducedArgumentLimit ≤ 0.8`, hold.
+- Every check rejects a copy of its table with one unit changed (`checksCanFail`).
+
+**Shown to fail.** Tree s4m is the same tree with one unit added to `halfPi`, `sineSeries[3]`, `cosineSeries[11]`,
+`arctangentSeries[2]` and `arctangentTable[32]` (`raw/test-s4m-mutations.diff`). On s4m, all five table tests fail,
+as does `checksCanFail`, whose one-unit copies then differ in two entries (`raw/test-s4m.log`). The Horner-figure
+test still passes on s4m. That is expected: it bounds the error model, which a one-unit change does not move, and
+the nearest-value tests are what pin each unit. On the clean tree all of them pass (`raw/test-s4b.log`: 41 tests in
+6 suites).
+
+**The fixtures.** `decimalFastPath.json` and `decimalFastPathBounds.json` were regenerated with
+`check_fast_path.py --fixture` and `--bound-fixture`, adding 4,941 and 800 rows for sin, cos, tan and atan. The rows
+of the five older functions, the ties, and the metadata are identical, in order (`raw/fixture-gen.txt`). So
+`DecimalFastPathBoundTests` now holds every estimate of the four within its declared bound, and none past half of it.
