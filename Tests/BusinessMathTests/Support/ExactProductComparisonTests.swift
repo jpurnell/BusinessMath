@@ -10,7 +10,9 @@ import TestSupport
 /// The derivation (`Scripts/reference-fixtures/evidence/2026-12-29_fma_exact_product/DERIVATION.md`) says the two are the same
 /// two words wherever `fusedProductIsSafe` holds, and names the classes outside it where they are not. This holds the first to
 /// zero disagreements and counts the second. Every operand is drawn from `DeterministicRNG` at a fixed seed or is one of a fixed
-/// list. The fused form is the hardware instruction on arm64 and nothing else is asked of it, so the comparison runs there only.
+/// list. The fused form is the hardware instruction on arm64 and nothing else is asked of it; it is not even declared on any
+/// other architecture, so this whole suite is compiled on arm64 only.
+#if arch(arm64)
 @Suite("Exact product: fused multiply-add against Dekker's splitting, bit for bit", .timeLimit(testHangGuard))
 struct ExactProductComparisonTests {
 	static let seed: UInt64 = 20261229
@@ -142,7 +144,6 @@ struct ExactProductComparisonTests {
 		return tally
 	}
 
-	#if arch(arm64)
 	@Test("Inside the guard the two products are the same two words at every pair of a sample")
 	func sampleAgrees() {
 		let tally = Self.run(scale: 1)
@@ -185,5 +186,5 @@ struct ExactProductComparisonTests {
 		#expect(a.fusedProductIsSafe(0x1p960, 1, product: 0x1p960))
 		#expect(!a.fusedProductIsSafe(0x1.0000000000001p960, 1, product: 0x1.0000000000001p960))
 	}
-	#endif
 }
+#endif

@@ -1,0 +1,7 @@
+generated 4000000 inside guard 3771446
+per category inside [285141, 285284, 285570, 285630, 140779, 204225, 285696, 285696, 285696, 285696, 285696, 284945, 285696, 285696]
+bitwise disagreements (p,e) 0 []
+dekker e != exact xy-p (x1) / fused not exact (x1e6): 0
+math.fma vs Fraction-rounded mismatch: 0
+zero second words: 810738 of which -0 in Dekker: 0
+outside-guard probes 359944 accepted by guard (must be 0): 0

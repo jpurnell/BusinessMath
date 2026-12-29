@@ -55,8 +55,11 @@ Then both forms return `e = x y - p` exactly, hence the same two words.
 *The fused form.* Write `x = X 2^(e(x)-52)`, `y = Y 2^(e(y)-52)` with integers `|X|, |Y| < 2^53` (true of subnormals too, with
 `e` replaced by `emin`, which only makes the grid finer than needed). Then `x y` is an integer multiple of `g = 2^(e(x)+e(y)-104)`.
 So is `p`: it is `x y` rounded to a grid at least as coarse (`ulp(p) >= 2^(e(x)+e(y)-52) >= g` when `p` is normal, and under
-(D1) `p` is normal, since `|x y| >= 2^(e(x)+e(y)) >= 2^-970`). So `d = x y - p` is an integer multiple of `g`, and
-`|d| <= ulp(p) / 2 <= 2^(e(x)+e(y)+1-53) = 2^52 g`. A multiple of `g` of magnitude at most `2^52 g` is a `Double` whenever
+(D1) `p` is normal, since `|x y| >= 2^(e(x)+e(y)) >= 2^-970`). So `d = x y - p` is an integer multiple of `g`. For its size take the binade of `x y`, not of `p` *(review: the first version
+bounded `|d|` by `ulp(p) / 2`, which is twice too small a claim when `p` rounds up to the next power of two)*: with
+`E = e(x) + e(y)`, `2^E <= |x y| < 2^(E+2)`, so `x y` lies in the binade of exponent `E` or `E + 1`, where `Double`s are
+`2^(E-52)` or `2^(E-51)` apart, and rounding to nearest moves it by at most half that spacing, whichever `Double` it lands
+on (a power of two at the top of the binade included): `|d| <= 2^(E-52) = 2^52 g`. A multiple of `g` of magnitude at most `2^52 g` is a `Double` whenever
 `g >= 2^-1074`, which is (D1). So the fused multiply-add, which rounds `d` once, returns `d`.
 
 *Dekker's form.* This is the classical theorem (Dekker 1971; Muller et al., *Handbook of Floating-Point Arithmetic*, 2nd
@@ -129,6 +132,25 @@ patterns after the change as before it: inside the guard by the theorem above, o
    splitting). Any disagreement means the derivation is wrong, and the change stops.
 2. Outside the guard: counted by class (split overflow, product overflow, underflow below (D1), zeros with each sign, an
    infinity, a NaN), with whether they agree, for the record. These are what the guard exists to send to Dekker's form.
+
+## Assumptions the claim rests on that are not arithmetic *(review)*
+
+- **`addingProduct` is fused.** The guard is taken for any type whose *format* is binary64 (`hasBinary64Format`), and the
+  second word is that type's `(-p).addingProduct(x, y)`. `FloatingPoint` requires `addingProduct` to be the fused operation,
+  rounded once. A conforming type whose `addingProduct` were instead `self + a * b`, rounded twice, would get a wrong second
+  word here on arm64 and nothing would say so. The two types in this repository that have the format qualify: `Double`,
+  whose `addingProduct` is the `fmadd` instruction on arm64, and the tests' `NotBinary`, which forwards to
+  `Double.addProduct` (`Tests/BusinessMathTests/Support/NotBinary.swift:80`). The check is on the format, not on the name
+  `Double`, for the reason given for the two-digit divide (a forwarding type is compared with `Double` bit for bit); I found
+  no cheap test that would fail safe for a type that breaks the protocol's contract.
+- **No library call.** On arm64 `Double.addingProduct` compiles to the instruction: the release binary of `decimal-sweep`
+  imports no `fma` symbol and the reviewer found one `fnmul` and one `fmadd` at `-O`. Off arm64 the fused form is not
+  compiled at all: `exactProductByFusedMultiplyAdd` and the branch that calls it are inside `#if arch(arm64)`, so no path
+  on another architecture can reach `addingProduct` for a binary type through this file, whatever a later caller does.
+- **Evidence is macOS arm64 only.** `#if arch(arm64)` also selects Linux on arm64. The instruction is the same base AArch64
+  `fmadd` and the argument above does not mention the operating system, but no comparison, sweep or test has been run on
+  Linux arm64 (CI's Linux is x86-64, where this change compiles to nothing). That is a gap in the evidence, not in the
+  derivation.
 
 ## Not covered
 

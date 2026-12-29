@@ -13,3 +13,6 @@ outside: product below 2^-960, exponents sum -970 or more (still exact): 324590 
 outside: the product overflows: 507394 pairs, same two words (or both nan) at 0
 outside: the product underflows to zero: 518393 pairs, same two words (or both nan) at 258864
 outside: the splitting overflows (an operand of 2^996 or more), product finite: 294080 pairs, same two words (or both nan) at 46978
+
+Evidence gap: everything above is macOS on arm64. The same #if arch(arm64) selects Linux on arm64, where nothing has been run.
+On x86-64 (CI's Linux) the fused form is not compiled and exactProduct is Dekker's product, as before.

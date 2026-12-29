@@ -147,6 +147,11 @@ struct DoubleWordArithmetic<T: Real> {
 	/// for every pair of `Double`s: 2 operations and four comparisons where it took 17. On every other platform the binary
 	/// path is Dekker's product alone, as it was: the fused operation is not asked of a C library, whose `fma` would then be
 	/// deciding the result.
+	///
+	/// - Important: The arm64 path assumes what `FloatingPoint` requires, that `T.addingProduct` is the fused operation, rounded
+	///   once. It is taken for any type whose format is binary64 (``hasBinary64Format``), not only `Double`; a type of that
+	///   format whose `addingProduct` rounded twice would get a wrong second word here, silently. `Double` and the tests'
+	///   forwarding type satisfy it.
 	@inlinable @inline(__always)
 	func exactProduct(_ x: T, _ y: T) -> DoubleWord<T> {
 		guard T.radix == 2 else {
@@ -157,10 +162,7 @@ struct DoubleWordArithmetic<T: Real> {
 		#if arch(arm64)
 		if Self.hasBinary64Format {
 			let product: T = x * y
-			if fusedProductIsSafe(x, y, product: product) {
-				let negated: T = -product
-				return DoubleWord(high: product, low: negated.addingProduct(x, y))
-			}
+			if fusedProductIsSafe(x, y, product: product) { return exactProductByFusedMultiplyAdd(x, y) }
 		}
 		#endif
 		return exactProductBySplitting(x, y)
@@ -173,12 +175,18 @@ struct DoubleWordArithmetic<T: Real> {
 	/// underflow condition neither is exact and they differ). The derivation, the table of what each returns outside the common
 	/// domain, and the comparison of the two on millions of pairs are in
 	/// `Scripts/reference-fixtures/evidence/2026-12-29_fma_exact_product/`.
+	///
+	/// Declared on arm64 only, on purpose. There `Double.addingProduct` is one instruction of the base set. On another
+	/// architecture it can compile to a call of the C library's `fma`, and no result of this library may be decided by a
+	/// library call; with the declaration absent, no code off arm64 can reach it, now or later.
+	#if arch(arm64)
 	@inlinable @inline(__always)
 	func exactProductByFusedMultiplyAdd(_ x: T, _ y: T) -> DoubleWord<T> {
 		let product: T = x * y
 		let negated: T = -product
 		return DoubleWord(high: product, low: negated.addingProduct(x, y))
 	}
+	#endif
 
 	/// Whether the fused and the split exact products of `x` and `y` are certain to be the same two words, in binary64:
 	/// `2^-960 <= |x y| <= 2^960` for the rounded product, and both operands at most `2^960` in magnitude. That implies both are
