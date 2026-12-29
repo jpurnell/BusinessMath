@@ -81,6 +81,11 @@ FUNCTIONS = {
     "logGamma": lambda x: mpmath.loggamma(x),
     "erf": mpmath.erf,
     "erfc": mpmath.erfc,
+    # 2026-12-29: the trigonometric fast path (Float192Trigonometry.swift); mpmath reduces large arguments itself.
+    "sin": mpmath.sin,
+    "cos": mpmath.cos,
+    "tan": mpmath.tan,
+    "atan": mpmath.atan,
 }
 
 LARGEST = (mpf(10) ** 34 - 1) * mpf(10) ** 6111
@@ -105,7 +110,13 @@ def exact(name, argument):
             return None
         if name == "logGamma" and x <= 0:
             return None
-        value = FUNCTIONS[name](x)
+        if name in ("sin", "cos", "tan") and x != 0 and abs(x) > 1:
+            # A large argument needs its magnitude's digits again to be reduced: at 120 digits mpmath's sin(1e6144) is
+            # wrong in the first digit (checked 2026-12-29 against 400 and 7,000 digits).
+            with mp.workdps(int(mpmath.log10(abs(x))) + 160):
+                value = +FUNCTIONS[name](mpf(argument))
+        else:
+            value = FUNCTIONS[name](x)
     except (ValueError, ZeroDivisionError):
         return None
     if isinstance(value, mpmath.mpc):

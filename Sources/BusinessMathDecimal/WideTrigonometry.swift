@@ -265,25 +265,51 @@ extension DecimalMath {
 		return (parts.negative ? sinValue.negated : sinValue, cosValue)
 	}
 
-	/// The sine, correctly rounded.
+	/// The sine, correctly rounded: from the ``Float192`` fast path where its bound proves the rounding
+	/// (``DecimalFastPath``), otherwise from ``sinReference(_:)``. Both give the correctly rounded value, so the result
+	/// is the reference's in every case the fast path decides.
 	static func sin(_ x: Decimal128) -> Decimal128 {
+		if x.isNaN || x.isInfinite { return Decimal128.nan }
+		if x.isZero { return x }
+		if let fast = DecimalFastPath.value(.sin, x) { return fast }
+		return sinReference(x)
+	}
+
+	/// The sine from ``Wide`` alone, rounded once.
+	static func sinReference(_ x: Decimal128) -> Decimal128 {
 		if x.isNaN || x.isInfinite { return Decimal128.nan }
 		if x.isZero { return x }
 		guard let sine = sineWide(x) else { return Decimal128.nan }
 		return sine.decimal128()
 	}
 
-	/// The cosine, correctly rounded.
+	/// The cosine, correctly rounded: the fast path where it decides, otherwise ``cosReference(_:)``.
 	static func cos(_ x: Decimal128) -> Decimal128 {
+		if x.isNaN || x.isInfinite { return Decimal128.nan }
+		if x.isZero { return 1 }
+		if let fast = DecimalFastPath.value(.cos, x) { return fast }
+		return cosReference(x)
+	}
+
+	/// The cosine from ``Wide`` alone, rounded once.
+	static func cosReference(_ x: Decimal128) -> Decimal128 {
 		if x.isNaN || x.isInfinite { return Decimal128.nan }
 		if x.isZero { return 1 }
 		guard let cosine = cosineWide(x) else { return Decimal128.nan }
 		return cosine.decimal128()
 	}
 
-	/// The tangent, correctly rounded, from one reduction: the quotient of the sine and cosine is
-	/// formed in 100 digits and rounded once.
+	/// The tangent, correctly rounded: the fast path where it decides, otherwise ``tanReference(_:)``.
 	static func tan(_ x: Decimal128) -> Decimal128 {
+		if x.isNaN || x.isInfinite { return Decimal128.nan }
+		if x.isZero { return x }
+		if let fast = DecimalFastPath.value(.tan, x) { return fast }
+		return tanReference(x)
+	}
+
+	/// The tangent from ``Wide`` alone, from one reduction: the quotient of the sine and cosine is formed in 100 digits
+	/// and rounded once.
+	static func tanReference(_ x: Decimal128) -> Decimal128 {
 		if x.isNaN || x.isInfinite { return Decimal128.nan }
 		if x.isZero { return x }
 		guard let parts = sineAndCosine(x), !parts.cosine.isZero else { return Decimal128.nan }
@@ -305,8 +331,18 @@ extension DecimalMath {
 		(negative ? halfPi.negated : halfPi).decimal128()
 	}
 
-	/// The inverse tangent, correctly rounded.
+	/// The inverse tangent, correctly rounded: the ``Float192`` fast path where its bound proves the rounding, otherwise
+	/// ``atanReference(_:)``.
 	static func atan(_ x: Decimal128) -> Decimal128 {
+		if x.isNaN { return x }
+		if x.isZero { return x }
+		if x.isInfinite { return signedHalfPi(x.sign == .minus) }
+		if let fast = DecimalFastPath.value(.atan, x) { return fast }
+		return atanReference(x)
+	}
+
+	/// The inverse tangent from ``Wide`` alone, rounded once.
+	static func atanReference(_ x: Decimal128) -> Decimal128 {
 		if x.isNaN { return x }
 		if x.isZero { return x }
 		if x.isInfinite { return signedHalfPi(x.sign == .minus) }

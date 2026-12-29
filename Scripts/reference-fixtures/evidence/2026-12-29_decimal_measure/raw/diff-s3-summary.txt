@@ -1,0 +1,20 @@
+SAME draw_sin_moderate_20261229_1000000 exit 0/0 lines 1000000 | sin moderate seed 20261229 count 1000000 digest 5615125e30b8121d | sin moderate seed 20261229 count 1000000 digest 5615125e30b8121d
+SAME draw_sin_all_20261229_1000000 exit 0/0 lines 1000000 | sin all seed 20261229 count 1000000 digest 1f71b8682c95364e | sin all seed 20261229 count 1000000 digest 1f71b8682c95364e
+SAME draw_sin_short_20261229_200000 exit 0/0 lines 200000 | sin short seed 20261229 count 200000 digest c61728e72c8c4517 | sin short seed 20261229 count 200000 digest c61728e72c8c4517
+SAME draw_sin_tiny_20261229_200000 exit 0/0 lines 200000 | sin tiny seed 20261229 count 200000 digest 66616b55032a5b39 | sin tiny seed 20261229 count 200000 digest 66616b55032a5b39
+SAME file_sin_hard-sin.txt exit 0/0 lines 382455 | sin file /home/jpurnell/decimal-speed-20261229/results/hard-sin.txt lines 382455 digest 1079bcd36b1afe99 | sin file /home/jpurnell/decimal-speed-20261229/results/hard-sin.txt lines 382455 digest 1079bcd36b1afe99
+SAME draw_cos_moderate_20261229_1000000 exit 0/0 lines 1000000 | cos moderate seed 20261229 count 1000000 digest 487c529994adab16 | cos moderate seed 20261229 count 1000000 digest 487c529994adab16
+SAME draw_cos_all_20261229_1000000 exit 0/0 lines 1000000 | cos all seed 20261229 count 1000000 digest d888c45f02222d0a | cos all seed 20261229 count 1000000 digest d888c45f02222d0a
+SAME draw_cos_short_20261229_200000 exit 0/0 lines 200000 | cos short seed 20261229 count 200000 digest b8742b1241144ffd | cos short seed 20261229 count 200000 digest b8742b1241144ffd
+SAME draw_cos_tiny_20261229_200000 exit 0/0 lines 200000 | cos tiny seed 20261229 count 200000 digest 3d976d9dd373048c | cos tiny seed 20261229 count 200000 digest 3d976d9dd373048c
+SAME file_cos_hard-cos.txt exit 0/0 lines 382455 | cos file /home/jpurnell/decimal-speed-20261229/results/hard-cos.txt lines 382455 digest b01eac9eed26c3bb | cos file /home/jpurnell/decimal-speed-20261229/results/hard-cos.txt lines 382455 digest b01eac9eed26c3bb
+SAME draw_tan_moderate_20261229_1000000 exit 0/0 lines 1000000 | tan moderate seed 20261229 count 1000000 digest ef68974cdb4a5551 | tan moderate seed 20261229 count 1000000 digest ef68974cdb4a5551
+SAME draw_tan_all_20261229_1000000 exit 0/0 lines 1000000 | tan all seed 20261229 count 1000000 digest 8d91fda39da43ad9 | tan all seed 20261229 count 1000000 digest 8d91fda39da43ad9
+SAME draw_tan_short_20261229_200000 exit 0/0 lines 200000 | tan short seed 20261229 count 200000 digest 930acb4e55565dcd | tan short seed 20261229 count 200000 digest 930acb4e55565dcd
+SAME draw_tan_tiny_20261229_200000 exit 0/0 lines 200000 | tan tiny seed 20261229 count 200000 digest 7c45c744a6e0721f | tan tiny seed 20261229 count 200000 digest 7c45c744a6e0721f
+SAME file_tan_hard-tan.txt exit 0/0 lines 382455 | tan file /home/jpurnell/decimal-speed-20261229/results/hard-tan.txt lines 382455 digest 98f3bca00e80c5a0 | tan file /home/jpurnell/decimal-speed-20261229/results/hard-tan.txt lines 382455 digest 98f3bca00e80c5a0
+SAME draw_atan_moderate_20261229_1000000 exit 0/0 lines 1000000 | atan moderate seed 20261229 count 1000000 digest 5938a32c8d689af8 | atan moderate seed 20261229 count 1000000 digest 5938a32c8d689af8
+SAME draw_atan_all_20261229_1000000 exit 0/0 lines 1000000 | atan all seed 20261229 count 1000000 digest 6890b1fe4486676d | atan all seed 20261229 count 1000000 digest 6890b1fe4486676d
+SAME draw_atan_short_20261229_200000 exit 0/0 lines 200000 | atan short seed 20261229 count 200000 digest c54f334ac001c46f | atan short seed 20261229 count 200000 digest c54f334ac001c46f
+SAME draw_atan_tiny_20261229_200000 exit 0/0 lines 200000 | atan tiny seed 20261229 count 200000 digest d90f0b20fb8f9c81 | atan tiny seed 20261229 count 200000 digest d90f0b20fb8f9c81
+SAME file_atan_hard-atan.txt exit 0/0 lines 386850 | atan file /home/jpurnell/decimal-speed-20261229/results/hard-atan.txt lines 386850 digest 7038cb7fc6a0bfad | atan file /home/jpurnell/decimal-speed-20261229/results/hard-atan.txt lines 386850 digest 7038cb7fc6a0bfad

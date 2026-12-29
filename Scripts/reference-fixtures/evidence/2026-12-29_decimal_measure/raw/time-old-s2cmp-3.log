@@ -1,0 +1,30 @@
+kind time label old-s2cmp-3 waited 0s threshold load1<=2; 2026-12-29T11:34:27-05:00
+plain /home/jpurnell/decimal-speed-20261229/build-plain/release/DecimalBench sha256 ca06848f1d1c1704
+testable /home/jpurnell/decimal-speed-20261229/build-testable/release/DecimalInternals sha256 105853d7cebcbfc0
+gparts /home/jpurnell/decimal-speed-20261229/build-testable-bm/release/GammaParts sha256 455a9ade417a9d46
+loadavg before: 1.91 4.32 5.02 2/1085 2201042
+    PID %CPU COMMAND
+2200977  2.7 sshd-session
+1669232  1.5 localsearch-3
+2200889  0.6 localsearch-ext
+1668889  0.4 gnome-shell
+   8357  0.4 redis-server
+busy: 
+decimal-bench time: run old-s2cmp-3, build release (optimized), target 20.0 ms per batch, 7 batches per type, alternated
+load at start: 1.91 4.32 5.02
+identity: Double 1.192 / 1.193 ns, decimal 1.279 / 1.286 ns, ratio 1.1x  (load 1.9 -> 1.9)
+exp: Double 6.305 / 6.308 ns, decimal 292.434 / 293.119 ns, ratio 46.4x  (load 1.9 -> 1.9)
+sin: Double 8.151 / 8.347 ns, decimal 46444.514 / 46799.155 ns, ratio 5697.9x  (load 1.9 -> 1.9)
+cos: Double 8.499 / 8.685 ns, decimal 48434.194 / 49147.778 ns, ratio 5698.9x  (load 1.9 -> 1.9)
+tan: Double 9.874 / 10.063 ns, decimal 50960.372 / 51027.659 ns, ratio 5161.0x  (load 1.9 -> 1.9)
+load at end: 1.91 4.32 5.02
+timed-batch sink: 1027237662544256236
+exit 0 2026-12-29T11:34:29-05:00
+loadavg after: 1.91 4.32 5.02 5/1146 2201263
+    PID %CPU COMMAND
+2201261  111 ld
+2201115 30.7 swift-test
+2201244 12.0 swiftc
+2201095  5.4 swift
+1669232  1.5 localsearch-3
+busy: 2201115 swift-test 

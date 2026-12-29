@@ -148,6 +148,10 @@ struct DecimalFastPathBoundTests {
 		case .logGamma: return RealDecimal128.logGamma(x)
 		case .erf: return RealDecimal128.erf(x)
 		case .erfc: return RealDecimal128.erfc(x)
+		case .sin: return RealDecimal128.sin(x)
+		case .cos: return RealDecimal128.cos(x)
+		case .tan: return RealDecimal128.tan(x)
+		case .atan: return RealDecimal128.atan(x)
 		}
 	}
 

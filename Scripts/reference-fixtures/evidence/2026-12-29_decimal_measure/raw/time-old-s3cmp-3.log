@@ -1,0 +1,31 @@
+kind time label old-s3cmp-3 waited 0s threshold load1<=2; 2026-12-29T11:55:00-05:00
+plain /home/jpurnell/decimal-speed-20261229/build-plain/release/DecimalBench sha256 ca06848f1d1c1704
+testable /home/jpurnell/decimal-speed-20261229/build-testable/release/DecimalInternals sha256 105853d7cebcbfc0
+gparts /home/jpurnell/decimal-speed-20261229/build-testable-bm/release/GammaParts sha256 455a9ade417a9d46
+loadavg before: 1.28 3.73 5.46 2/1081 2218853
+    PID %CPU COMMAND
+1669232  1.8 localsearch-3
+2218665  0.5 localsearch-ext
+1668889  0.4 gnome-shell
+   8357  0.4 redis-server
+   9069  0.3 App
+busy: 
+decimal-bench time: run old-s3cmp-3, build release (optimized), target 20.0 ms per batch, 7 batches per type, alternated
+load at start: 1.28 3.73 5.46
+identity: Double 1.251 / 1.252 ns, decimal 1.341 / 1.355 ns, ratio 1.1x  (load 1.3 -> 1.3)
+exp: Double 7.129 / 7.141 ns, decimal 302.041 / 303.393 ns, ratio 42.4x  (load 1.3 -> 1.3)
+sin: Double 8.461 / 8.812 ns, decimal 47092.394 / 49373.470 ns, ratio 5565.6x  (load 1.3 -> 1.3)
+cos: Double 7.801 / 7.854 ns, decimal 44027.662 / 44129.743 ns, ratio 5643.7x  (load 1.3 -> 1.4)
+tan: Double 8.744 / 8.872 ns, decimal 47073.005 / 47231.389 ns, ratio 5383.7x  (load 1.4 -> 1.4)
+atan: Double 7.721 / 7.760 ns, decimal 51098.413 / 51227.633 ns, ratio 6618.1x  (load 1.4 -> 1.4)
+load at end: 1.41 3.72 5.45
+timed-batch sink: 17407575184858069654
+exit 0 2026-12-29T11:55:03-05:00
+loadavg after: 1.41 3.72 5.45 2/1071 2218910
+    PID %CPU COMMAND
+1669232  1.8 localsearch-3
+1668889  0.4 gnome-shell
+   8357  0.4 redis-server
+   9069  0.3 App
+   1562  0.1 napi/phy0-0
+busy: 

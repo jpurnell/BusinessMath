@@ -19,6 +19,9 @@ enum Float192Constants {
 	/// 2/√π.
 	static let twoOverSqrtPi: Float192 = Float192(negative: false, exponent: 1, high: 0x906eba8214db688d, middle: 0x71d48a7f6bfec344, low: 0x1409a0ebac3e7517)
 
+	/// π/2, the trigonometric fast path's reduction constant.
+	static let halfPi: Float192 = Float192(negative: false, exponent: 1, high: 0xc90fdaa22168c234, middle: 0xc4c6628b80dc1cd1, low: 0x29024e088a67cc74)
+
 	/// The exponent of the first entry of ``powersOfTen``: the table runs from `10^-150` to `10^150`.
 	static let lowestPowerOfTen: Int = -150
 
@@ -564,5 +567,146 @@ enum Float192Constants {
 		Float192(negative: true, exponent: 66, high: 0xb9e094058ad89016, middle: 0xb4f92ff986cdeea2, low: 0x09d8d881ad457156),
 		Float192(negative: false, exponent: 72, high: 0xa5f7eef9e71ac7c8, middle: 0x0326ab4cc8bf3f7c, low: 0x478f4715b08640e9),
 		Float192(negative: true, exponent: 78, high: 0xa0ef80e57954084c, middle: 0xda64925c6c86491a, low: 0x694deef08cb9cebd)
+	]
+
+	/// `(−1)^j / (2j + 1)!` for `j` from 0 to 21: `sin r = r · Σ a_j t^j` with `t = r²`.
+	static let sineSeries: [Float192] = [
+		Float192(negative: false, exponent: 1, high: 0x8000000000000000, middle: 0x0000000000000000, low: 0x0000000000000000),
+		Float192(negative: true, exponent: -2, high: 0xaaaaaaaaaaaaaaaa, middle: 0xaaaaaaaaaaaaaaaa, low: 0xaaaaaaaaaaaaaaab),
+		Float192(negative: false, exponent: -6, high: 0x8888888888888888, middle: 0x8888888888888888, low: 0x8888888888888889),
+		Float192(negative: true, exponent: -12, high: 0xd00d00d00d00d00d, middle: 0x00d00d00d00d00d0, low: 0x0d00d00d00d00d01),
+		Float192(negative: false, exponent: -18, high: 0xb8ef1d2ab6399c7d, middle: 0x560e4472800b8ef1, low: 0xd2ab6399c7d560e4),
+		Float192(negative: true, exponent: -25, high: 0xd7322b3faa271c7f, middle: 0x3a3f25c1bee38f10, low: 0x15b9788db55562c8),
+		Float192(negative: false, exponent: -32, high: 0xb092309d43684be5, middle: 0x1c198e91d7b4269d, low: 0x9babdfa238e39942),
+		Float192(negative: true, exponent: -40, high: 0xd73f9f399dc0f88e, middle: 0xc32b58774657f48f, low: 0x5eaf6383ed943c0c),
+		Float192(negative: false, exponent: -48, high: 0xca963b81856a5359, middle: 0x3028cbbb8d7ff53b, low: 0xa468d621d08b83cf),
+		Float192(negative: true, exponent: -56, high: 0x97a4da340a0ab926, middle: 0x50f61dbdcb3a5abf, low: 0x5ba0d03143c6bf7c),
+		Float192(negative: false, exponent: -65, high: 0xb8dc77b6e7ab8c5f, middle: 0x78a37e77372290c2, low: 0x43d03abfb695a2b9),
+		Float192(negative: true, exponent: -74, high: 0xbb0da098b1c0cecb, middle: 0xdc3826ebfb13cc26, low: 0xb7f82329322c272e),
+		Float192(negative: false, exponent: -83, high: 0x9f9e66e8b2fd46a7, middle: 0x22520cbbb7885c49, low: 0xfff94a60980a5ee0),
+		Float192(negative: true, exponent: -93, high: 0xe8d58e16e6751905, middle: 0x4d0c78aea13b9a50, low: 0x3a4f316a9f0e65ed),
+		Float192(negative: false, exponent: -102, high: 0x92cfcc5a1ac56bd5, middle: 0xf1873bb378948eb3, low: 0x37aec824f693cc40),
+		Float192(negative: true, exponent: -112, high: 0xa1a6973c1fade217, middle: 0x0f7237d35fe1c89d, low: 0xb1796db749db7122),
+		Float192(negative: false, exponent: -122, high: 0x9cc092a6e86a8da9, middle: 0xc166ffd4ba113ea8, low: 0x6e092492b439a402),
+		Float192(negative: true, exponent: -132, high: 0x86e2ce38b6c8f941, middle: 0x9e3fad3f0311d9d7, low: 0xed1981ffbecba15a),
+		Float192(negative: false, exponent: -143, high: 0xcf6468e4a742d7a6, middle: 0x3c58ae1ec4e979fe, low: 0x5954939a2182e419),
+		Float192(negative: true, exponent: -153, high: 0x8f4ca24d25d66f00, middle: 0x8223b575a61d5979, low: 0x81178ba4e24bee1a),
+		Float192(negative: false, exponent: -164, high: 0xb2f30e1ce812063f, middle: 0x12e7e8d8d96e5442, low: 0xd0a9443d0b9c02a0),
+		Float192(negative: true, exponent: -175, high: 0xcaeda292bf28916e, middle: 0x5d72b6f79b901b83, low: 0x0cf0b5b5c64a49da)
+	]
+
+	/// `(−1)^j / (2j)!` for `j` from 0 to 22: `cos r = Σ a_j t^j` with `t = r²`.
+	static let cosineSeries: [Float192] = [
+		Float192(negative: false, exponent: 1, high: 0x8000000000000000, middle: 0x0000000000000000, low: 0x0000000000000000),
+		Float192(negative: true, exponent: 0, high: 0x8000000000000000, middle: 0x0000000000000000, low: 0x0000000000000000),
+		Float192(negative: false, exponent: -4, high: 0xaaaaaaaaaaaaaaaa, middle: 0xaaaaaaaaaaaaaaaa, low: 0xaaaaaaaaaaaaaaab),
+		Float192(negative: true, exponent: -9, high: 0xb60b60b60b60b60b, middle: 0x60b60b60b60b60b6, low: 0x0b60b60b60b60b61),
+		Float192(negative: false, exponent: -15, high: 0xd00d00d00d00d00d, middle: 0x00d00d00d00d00d0, low: 0x0d00d00d00d00d01),
+		Float192(negative: true, exponent: -21, high: 0x93f27dbbc4fae397, middle: 0x780b69f5333c725b, low: 0x0eef82e16caab3ea),
+		Float192(negative: false, exponent: -28, high: 0x8f76c77fc6c4bdaa, middle: 0x26d4c3d67f425f60, low: 0x0e7ba5b3ce38ec86),
+		Float192(negative: true, exponent: -36, high: 0xc9cba54603e4e905, middle: 0xd6f8a2efd1f27546, low: 0x68c46d4baebaf84b),
+		Float192(negative: false, exponent: -44, high: 0xd73f9f399dc0f88e, middle: 0xc32b58774657f48f, low: 0x5eaf6383ed943c0c),
+		Float192(negative: true, exponent: -52, high: 0xb413c31dcbecbbdd, middle: 0x8024435161554bc3, low: 0x3ccef73a807c0363),
+		Float192(negative: false, exponent: -61, high: 0xf2a15d201011283d, middle: 0x4e5695fc785d5dfe, low: 0xf9014d1b9fa46593),
+		Float192(negative: true, exponent: -69, high: 0x8671cb6dbfc294a2, middle: 0x86485bf99c763abb, low: 0xd43a59459c0fbc29),
+		Float192(negative: false, exponent: -79, high: 0xf96780cb97abbe65, middle: 0x25a033e54ec51033, low: 0x9ff58436ed90343e),
+		Float192(negative: true, exponent: -88, high: 0xc4742fe35272cd1c, middle: 0x790285d3580a4a33, low: 0xb132d1b1f6342600),
+		Float192(negative: false, exponent: -97, high: 0x850c5131a842e9b9, middle: 0xe2e28e1aa546a152, low: 0x6a7665617f75f11a),
+		Float192(negative: true, exponent: -107, high: 0x9c9962823eb07306, middle: 0x56f6a614c4e2ba58, low: 0xc3eda2498f8c9599),
+		Float192(negative: false, exponent: -117, high: 0xa1a6973c1fade217, middle: 0x0f7237d35fe1c89d, low: 0xb1796db749db7122),
+		Float192(negative: true, exponent: -127, high: 0x9388118e07ebd09f, middle: 0xc515a57ceb5b8644, low: 0x2b53e62fb8aeb87b),
+		Float192(negative: false, exponent: -138, high: 0xefcc194861654958, middle: 0x35c6895393adf50e, low: 0x1749caaa36bf57bd),
+		Float192(negative: true, exponent: -148, high: 0xaea565ce061d5748, middle: 0x9e9b85276273c50c, low: 0x1554b230f3cc8a30),
+		Float192(negative: false, exponent: -159, high: 0xe5476a1509571800, middle: 0xd0392255d6955bf5, low: 0x9b58df6e36dfe35d),
+		Float192(negative: true, exponent: -169, high: 0x8857a93a986f41b6, middle: 0x26c912ee5c84d27c, low: 0x0cb1ba162139e99f),
+		Float192(negative: false, exponent: -180, high: 0x93958d81ff63527e, middle: 0xcf993f3fb6f47119, low: 0x7dc6559b78f035b6)
+	]
+
+	/// `atan(i/64)` for `i` from 0 to 64: the inverse tangent's table.
+	static let arctangentTable: [Float192] = [
+		Float192(negative: false, exponent: 0, high: 0x0000000000000000, middle: 0x0000000000000000, low: 0x0000000000000000),
+		Float192(negative: false, exponent: -6, high: 0xfffaaadddb94d5bb, middle: 0xe78c564015f76048, low: 0x20ef65c10deef460),
+		Float192(negative: false, exponent: -5, high: 0xffeaaddd4bb12542, middle: 0x779d776dda8c6213, low: 0x806d0294c0db8816),
+		Float192(negative: false, exponent: -4, high: 0xbfdc0c2186d14fcf, middle: 0x220e10d61df56ec7, low: 0x1dddd64f807f208a),
+		Float192(negative: false, exponent: -4, high: 0xffaaddb967ef4e36, middle: 0xcb2792dc0e2e0d51, low: 0x319c12cf59d4b2dc),
+		Float192(negative: false, exponent: -3, high: 0x9facf873e2aceb58, middle: 0x99c50bbf08e6cdf6, low: 0x4f5987da5f9bc867),
+		Float192(negative: false, exponent: -3, high: 0xbf70c13017887460, middle: 0x93567e784cf83676, low: 0x7e0a847982ae0dc3),
+		Float192(negative: false, exponent: -3, high: 0xdf1cf5f3783e1bef, middle: 0x71e5340b30e5d9ee, low: 0x90d7e50e91a213ee),
+		Float192(negative: false, exponent: -3, high: 0xfeadd4d5617b6e32, middle: 0xc897989f3e888ef7, low: 0x8b3957d95d9ad923),
+		Float192(negative: false, exponent: -2, high: 0x8f0fd7d821b93725, middle: 0xbd37592983a0af99, low: 0xe2a15ac29fc00c8e),
+		Float192(negative: false, exponent: -2, high: 0x9eb77746331362c3, middle: 0x47619d250360fe85, low: 0x7752f4f8badd28dc),
+		Float192(negative: false, exponent: -2, high: 0xae4c08f1f6134efa, middle: 0xb54d3fef0c2de994, low: 0x2d3e6dd51b06b4cc),
+		Float192(negative: false, exponent: -2, high: 0xbdcbda5e72d81134, middle: 0x7b0b4f881c9c7487, low: 0x93ad00d6838a2b2b),
+		Float192(negative: false, exponent: -2, high: 0xcd35474b643130e7, middle: 0xb00f3da1a46eeb3a, low: 0xabf1264c1bc2761c),
+		Float192(negative: false, exponent: -2, high: 0xdc86ba9493051022, middle: 0xf621a5c1cb552f02, low: 0x8645128d3a4b1255),
+		Float192(negative: false, exponent: -2, high: 0xebbeaef902b9b38c, middle: 0x91a2a68b2fbd78e7, low: 0xb12cec2a032ff006),
+		Float192(negative: false, exponent: -2, high: 0xfadbafc96406eb15, middle: 0x6dc79ef5f7a217e5, low: 0xaa7fa90388b3836b),
+		Float192(negative: false, exponent: -1, high: 0x84ee2cbec31b12c5, middle: 0xc8e721970cabd3a2, low: 0xae250aa0b6fd05b1),
+		Float192(negative: false, exponent: -1, high: 0x8c5fad185f8bc130, middle: 0xca4748b1bf88298d, low: 0x0fd2e29bc1a4fbd0),
+		Float192(negative: false, exponent: -1, high: 0x93c1b902bf7a2df1, middle: 0x064592406fe1447a, low: 0x447c219f20d6322c),
+		Float192(negative: false, exponent: -1, high: 0x9b13b9b83f5e5e69, middle: 0xc5abb498d27af328, low: 0x08a48f850b2f5600),
+		Float192(negative: false, exponent: -1, high: 0xa25521b615784d45, middle: 0x4378754988b8d9e3, low: 0x4e8278a4345d860c),
+		Float192(negative: false, exponent: -1, high: 0xa9856cca8e6a4eda, middle: 0x99b7f77bf7d9e8c1, low: 0x212c39d31ef4d7d4),
+		Float192(negative: false, exponent: -1, high: 0xb0a420184e7f0cb1, middle: 0xb51d51dc200a0fc2, low: 0xb4085cde97ad6d70),
+		Float192(negative: false, exponent: -1, high: 0xb7b0ca0f26f78473, middle: 0x8aa32122dcfe4483, low: 0x3d843977ae5455cc),
+		Float192(negative: false, exponent: -1, high: 0xbeab025b1d9fbad3, middle: 0x910b856493411026, low: 0x25c13c1d5e5df740),
+		Float192(negative: false, exponent: -1, high: 0xc59269ca50d92b6d, middle: 0xa1746e91f50a28dd, low: 0xc4b7c9e50d3aa1f7),
+		Float192(negative: false, exponent: -1, high: 0xcc66aa2a6b58c33c, middle: 0xd9311fa14ed9b7c3, low: 0x927a005488219614),
+		Float192(negative: false, exponent: -1, high: 0xd327761e611fe5b6, middle: 0x427c95e9001e7136, low: 0x6e0040dd2161a73c),
+		Float192(negative: false, exponent: -1, high: 0xd9d488ed32e3635c, middle: 0x30f6394a0806345d, low: 0x55481118bfb7044d),
+		Float192(negative: false, exponent: -1, high: 0xe06da64a764f7c67, middle: 0xc631ed96798cb803, low: 0xb614bf2f5f3eb824),
+		Float192(negative: false, exponent: -1, high: 0xe6f29a19609a84ba, middle: 0x60b77ce1ca6dc2c8, low: 0x64b24e873cf283b4),
+		Float192(negative: false, exponent: -1, high: 0xed63382b0dda7b45, middle: 0x6fe445ecbc3a8d03, low: 0x6e141587261cdf01),
+		Float192(negative: false, exponent: -1, high: 0xf3bf5bf8bad1a21c, middle: 0xa7b837e686adf3fa, low: 0x2f20a0b8805d8e48),
+		Float192(negative: false, exponent: -1, high: 0xfa06e85aa0a0be5c, middle: 0x66d23c7d5dc8ecc2, low: 0x100c92df8b8b5583),
+		Float192(negative: false, exponent: 0, high: 0x801ce39e0d205c99, middle: 0xa6d6c6c54d938596, low: 0x692486326fe2e1cc),
+		Float192(negative: false, exponent: 0, high: 0x832bf4a6d9867e2a, middle: 0x4b6a09cb61a515c0, low: 0xf1155cd8774ddfbc),
+		Float192(negative: false, exponent: 0, high: 0x8630a2dada1ed065, middle: 0xd3e84ed5013ca37d, low: 0x92a950da94553291),
+		Float192(negative: false, exponent: 0, high: 0x892aecdfde9547b5, middle: 0x094478fc472b4afb, low: 0x8fbe7b9fb9ddf67f),
+		Float192(negative: false, exponent: 0, high: 0x8c1ad445f3e09b8c, middle: 0x439d801860205920, low: 0xf8e244490311ce07),
+		Float192(negative: false, exponent: 0, high: 0x8f005d5ef7f59f9b, middle: 0x5c835e1665c43747, low: 0x918a67e0652b375d),
+		Float192(negative: false, exponent: 0, high: 0x91db8f1664f350e2, middle: 0x10e4f9c1126e021f, low: 0xd995e8d1fc353437),
+		Float192(negative: false, exponent: 0, high: 0x94ac72c9847186f6, middle: 0x18c4f393f78a32f8, low: 0xf38ae0f47a945eda),
+		Float192(negative: false, exponent: 0, high: 0x97731420365e538b, middle: 0xabd3fe19f1aeb6b2, low: 0x9798db274070578e),
+		Float192(negative: false, exponent: 0, high: 0x9a2f80e671bdda20, middle: 0x4226f8e2204ff3bc, low: 0xdae46f0617489d5c),
+		Float192(negative: false, exponent: 0, high: 0x9ce1c8e6a0b8cdb9, middle: 0xf799c4e8174cf11c, low: 0x5a2ac6a3b26e793f),
+		Float192(negative: false, exponent: 0, high: 0x9f89fdc4f4b7a1ec, middle: 0xf8b492644f0701df, low: 0x9d743d1bc801acaa),
+		Float192(negative: false, exponent: 0, high: 0xa22832dbcadaae08, middle: 0x92fe9c08637af0e5, low: 0xd084146d4fd55be4),
+		Float192(negative: false, exponent: 0, high: 0xa4bc7d1934f70924, middle: 0x19a87f2a457dac9e, low: 0xe3f08689eeb2b9e7),
+		Float192(negative: false, exponent: 0, high: 0xa746f2ddb7602294, middle: 0x67b7d66f2d74e019, low: 0x21b81774d87a36a5),
+		Float192(negative: false, exponent: 0, high: 0xa9c7abdc4830f5c8, middle: 0x916a84b5be7933f5, low: 0xf9971655e427bf1c),
+		Float192(negative: false, exponent: 0, high: 0xac3ec0fb997dd6a1, middle: 0xa36273a56afa8ef4, low: 0x183db5406c42068d),
+		Float192(negative: false, exponent: 0, high: 0xaeac4c38b4d8c080, middle: 0x14725e2f3e52070a, low: 0x03742b4643effe26),
+		Float192(negative: false, exponent: 0, high: 0xb110688aebdc6f6a, middle: 0x43d65788b9f6a7b5, low: 0x09e2828d4df9e1c7),
+		Float192(negative: false, exponent: 0, high: 0xb36b31c91f043691, middle: 0x590141744462f939, low: 0xe469ff280783f6fe),
+		Float192(negative: false, exponent: 0, high: 0xb5bcc49059ecc4af, middle: 0xf8f3cee75e3907d5, low: 0x75216f47b3891e08),
+		Float192(negative: false, exponent: 0, high: 0xb8053e2bc2319e73, middle: 0xcb2da55210a4443d, low: 0x3d7aecc114c79a81),
+		Float192(negative: false, exponent: 0, high: 0xba44bc7dd470782f, middle: 0x654c2cb10942e386, low: 0x23228454d454a343),
+		Float192(negative: false, exponent: 0, high: 0xbc7b5deae98af280, middle: 0xd4113006e80fb290, low: 0x13fab81f5ba4ab8a),
+		Float192(negative: false, exponent: 0, high: 0xbea94144fd049aac, middle: 0x1043c5e755282e7d, low: 0x01438341f13d5c3a),
+		Float192(negative: false, exponent: 0, high: 0xc0ce85b8ac526640, middle: 0x89dd62c46e92fa24, low: 0xd58ee867aef436f6),
+		Float192(negative: false, exponent: 0, high: 0xc2eb4abb661628b5, middle: 0xb373fe45c61bb9fa, low: 0xe970ec0e0e4baa67),
+		Float192(negative: false, exponent: 0, high: 0xc4ffaffabf8fbd54, middle: 0x8cb43d10bc9e0221, low: 0x4da621b60039834f),
+		Float192(negative: false, exponent: 0, high: 0xc70bd54ce602ee13, middle: 0xe7d54fbd09f2be38, low: 0x0e9c986eaf9b702b),
+		Float192(negative: false, exponent: 0, high: 0xc90fdaa22168c234, middle: 0xc4c6628b80dc1cd1, low: 0x29024e088a67cc74)
+	]
+
+	/// `(−1)^j / (2j + 1)` for `j` from 0 to 14: `atan z = z · Σ a_j t^j` with `t = z²`.
+	static let arctangentSeries: [Float192] = [
+		Float192(negative: false, exponent: 1, high: 0x8000000000000000, middle: 0x0000000000000000, low: 0x0000000000000000),
+		Float192(negative: true, exponent: -1, high: 0xaaaaaaaaaaaaaaaa, middle: 0xaaaaaaaaaaaaaaaa, low: 0xaaaaaaaaaaaaaaab),
+		Float192(negative: false, exponent: -2, high: 0xcccccccccccccccc, middle: 0xcccccccccccccccc, low: 0xcccccccccccccccd),
+		Float192(negative: true, exponent: -2, high: 0x9249249249249249, middle: 0x2492492492492492, low: 0x4924924924924925),
+		Float192(negative: false, exponent: -3, high: 0xe38e38e38e38e38e, middle: 0x38e38e38e38e38e3, low: 0x8e38e38e38e38e39),
+		Float192(negative: true, exponent: -3, high: 0xba2e8ba2e8ba2e8b, middle: 0xa2e8ba2e8ba2e8ba, low: 0x2e8ba2e8ba2e8ba3),
+		Float192(negative: false, exponent: -3, high: 0x9d89d89d89d89d89, middle: 0xd89d89d89d89d89d, low: 0x89d89d89d89d89d9),
+		Float192(negative: true, exponent: -3, high: 0x8888888888888888, middle: 0x8888888888888888, low: 0x8888888888888889),
+		Float192(negative: false, exponent: -4, high: 0xf0f0f0f0f0f0f0f0, middle: 0xf0f0f0f0f0f0f0f0, low: 0xf0f0f0f0f0f0f0f1),
+		Float192(negative: true, exponent: -4, high: 0xd79435e50d79435e, middle: 0x50d79435e50d7943, low: 0x5e50d79435e50d79),
+		Float192(negative: false, exponent: -4, high: 0xc30c30c30c30c30c, middle: 0x30c30c30c30c30c3, low: 0x0c30c30c30c30c31),
+		Float192(negative: true, exponent: -4, high: 0xb21642c8590b2164, middle: 0x2c8590b21642c859, low: 0x0b21642c8590b216),
+		Float192(negative: false, exponent: -4, high: 0xa3d70a3d70a3d70a, middle: 0x3d70a3d70a3d70a3, low: 0xd70a3d70a3d70a3d),
+		Float192(negative: true, exponent: -4, high: 0x97b425ed097b425e, middle: 0xd097b425ed097b42, low: 0x5ed097b425ed097b),
+		Float192(negative: false, exponent: -4, high: 0x8d3dcb08d3dcb08d, middle: 0x3dcb08d3dcb08d3d, low: 0xcb08d3dcb08d3dcb)
 	]
 }

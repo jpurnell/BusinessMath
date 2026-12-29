@@ -25,6 +25,14 @@ package enum DecimalFastPath {
 		case erf
 		/// The complementary error function, below 6 in magnitude.
 		case erfc
+		/// The sine, below 2^40 in magnitude (added 2026-12-29; `Float192Trigonometry.swift`).
+		case sin
+		/// The cosine, below 2^40 in magnitude.
+		case cos
+		/// The tangent, below 2^40 in magnitude.
+		case tan
+		/// The inverse tangent.
+		case atan
 	}
 
 	/// A computed value, the power of ten taken out of it, and what is proved about its error.
@@ -158,6 +166,10 @@ package enum DecimalFastPath {
 		case .logGamma: return logGammaEstimate(x)
 		case .erf: return errorFunctionEstimate(x)
 		case .erfc: return complementaryErrorFunctionEstimate(x)
+		case .sin: return sineEstimate(x)
+		case .cos: return cosineEstimate(x)
+		case .tan: return tangentEstimate(x)
+		case .atan: return arctangentEstimate(x)
 		}
 	}
 
@@ -177,7 +189,16 @@ package enum DecimalFastPath {
 	/// path has to answer.
 	package static func value(_ function: Function, _ x: Decimal128) -> Decimal128? {
 		guard let estimate = estimate(function, x) else { return nil }
-		return ZivRounding.round(estimate.value, bound: estimate.bound, decimalShift: estimate.decimalShift)
+		guard let result = ZivRounding.round(estimate.value, bound: estimate.bound, decimalShift: estimate.decimalShift) else {
+			return nil
+		}
+		// A sine or cosine that rounds to ±1 is left to the reference path. Where the reference's cosine series stops
+		// before its first term (the argument, or the reduced one, below about 1e-51), its sum is the exact Wide one, and
+		// it returns 1 with exponent 0, not the 34-digit 1.000…000 that every decided result carries: the same value in a
+		// different encoding. Declining every ±1 covers that case, since a series that stops there rounds to ±1, and costs
+		// only arguments within about 1e-17 of where sine or cosine is ±1 (TRIG_FAST_PATH.md, section 5).
+		if function == .sin || function == .cos, result.magnitude == 1 { return nil }
+		return result
 	}
 
 	/// The reference path: the function with no fast path, computed in ``Wide``, 100 digits, and rounded once.
@@ -188,6 +209,10 @@ package enum DecimalFastPath {
 		case .logGamma: return DecimalMath.logGamma(x)
 		case .erf: return DecimalMath.erf(x)
 		case .erfc: return DecimalMath.erfc(x)
+		case .sin: return DecimalMath.sinReference(x)
+		case .cos: return DecimalMath.cosReference(x)
+		case .tan: return DecimalMath.tanReference(x)
+		case .atan: return DecimalMath.atanReference(x)
 		}
 	}
 
@@ -197,7 +222,7 @@ package enum DecimalFastPath {
 		switch function {
 		case .exp: return DecimalMath.exp(x)
 		case .log: return DecimalMath.log(x)
-		case .logGamma, .erf, .erfc: return reference(function, x)
+		case .logGamma, .erf, .erfc, .sin, .cos, .tan, .atan: return reference(function, x)
 		}
 	}
 }

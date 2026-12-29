@@ -1,0 +1,18 @@
+# region structured points: arguments 37 estimated 30 decided 25 range 2 undecided 3
+# region |x| < 1e-20, down to 1e-6170: arguments 18750 estimated 335 decided 335 range 0 undecided 0
+# region |x| < 0.5: arguments 18750 estimated 18750 decided 18750 range 0 undecided 0
+# region 0.5 <= |x| < 10: arguments 18750 estimated 18750 decided 18750 range 0 undecided 0
+# region 10 <= |x| < 1e6: arguments 18750 estimated 18750 decided 18750 range 0 undecided 0
+# region 1e6 <= |x| < 1e300: arguments 18750 estimated 363 decided 363 range 0 undecided 0
+# region 1e300 <= |x| up to 9.99e6144: arguments 18750 estimated 0 decided 0 range 0 undecided 0
+# region short decimals: arguments 18750 estimated 18750 decided 18750 range 0 undecided 0
+# region beside 0.5, where the reduction starts: arguments 18750 estimated 18750 decided 18750 range 0 undecided 0
+# region beside an odd multiple of pi/4: arguments 18750 estimated 18750 decided 18750 range 0 undecided 0
+# region beside a multiple of pi/2, k up to 1000: arguments 18750 estimated 18750 decided 9320 range 0 undecided 9430
+# region beside a multiple of pi/2, k up to 1e8: arguments 18750 estimated 18750 decided 9332 range 0 undecided 9418
+# region |x| < 8: arguments 18750 estimated 18750 decided 18750 range 0 undecided 0
+# region |x| < 0.8, unreduced: arguments 18750 estimated 18750 decided 18750 range 0 undecided 0
+# region 1e-150 <= |x| < 1e12, by scale: arguments 18750 estimated 14958 decided 14951 range 7 undecided 0
+# region 1e6 <= |x| < 1.1e12, the large end: arguments 18750 estimated 18740 decided 18740 range 0 undecided 0
+# region short decimals: arguments 18750 estimated 18750 decided 18750 range 0 undecided 0
+# sin arguments 300037 estimated 240676 decided 221816 mismatched 0 changed 0 undecided-probability 0.0783252173194578

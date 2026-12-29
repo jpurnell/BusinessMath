@@ -43,6 +43,18 @@ LOG_DEGREE = 25
 LOG_TABLE_BITS = 7
 LOG_SCALE_BITS = 16
 
+SINE_DEGREE = 21
+COSINE_DEGREE = 22
+TRIG_REDUCED_LIMIT = mpf("0.8")
+"""sin r = r * sum_{j=0}^{21} (-t)^j/(2j+1)!, cos r = sum_{j=0}^{22} (-t)^j/(2j)!, t = r^2, for |r| < 0.8 (added
+2026-12-29; derivation in Scripts/reference-fixtures/evidence/2026-12-29_decimal_measure/TRIG_FAST_PATH.md)."""
+
+ARCTAN_TABLE_STEPS = 64
+ARCTAN_DEGREE = 14
+ARCTAN_REDUCED_LIMIT = mpf(2) ** -7
+"""atan w = atan(i/64) + atan(z), z = (w - i/64)/(1 + w i/64), |z| < 2^-7; atan z = z * sum_{j=0}^{14} (-z^2)^j/(2j+1)
+(added 2026-12-29; derivation in Scripts/reference-fixtures/evidence/2026-12-29_decimal_measure/TRIG_FAST_PATH.md)."""
+
 STIRLING_TERMS = 26
 STIRLING_FLOOR = 48
 """Stirling's series is used at y >= 48 with 26 terms; `--check` prints the first omitted term there."""
@@ -131,6 +143,57 @@ def check():
     print(f"Stirling: largest ratio of successive coefficients is {mpmath.nstr(largest, 6)} "
           f"(below y^2/32 = {STIRLING_FLOOR ** 2 // 32})")
     assert largest < STIRLING_FLOOR ** 2 / 32
+    # The trigonometric fast path (2026-12-29): truncation at |r| < 0.8 and the Horner bounds the derivation quotes.
+    t = TRIG_REDUCED_LIMIT ** 2
+    sine = [(-1) ** j / mpmath.factorial(2 * j + 1) for j in range(SINE_DEGREE + 1)]
+    cosine = [(-1) ** j / mpmath.factorial(2 * j) for j in range(COSINE_DEGREE + 1)]
+    sine_omitted = t ** (SINE_DEGREE + 1) / mpmath.factorial(2 * SINE_DEGREE + 3)
+    cosine_omitted = t ** (COSINE_DEGREE + 1) / mpmath.factorial(2 * COSINE_DEGREE + 2)
+    print(f"sine series: first omitted term at |r| = 0.8 is 2^{mpmath.nstr(mpmath.log(sine_omitted, 2), 8)}")
+    print(f"cosine series: first omitted term at |r| = 0.8 is 2^{mpmath.nstr(mpmath.log(cosine_omitted, 2), 8)}")
+    # Alternating series with decreasing terms: the tail is below the first omitted term.
+    assert sine_omitted < mpf(2) ** -200, "the derivation quotes 2^-200"
+    assert cosine_omitted < mpf(2) ** -206, "the derivation quotes 2^-206"
+
+    def horner_bound(a):
+        """Upper bound, in units of u, of the Horner error at |t| <= 0.64 by E_k <= t E_{k+1} + (|P_{k+1}| t +
+        |a_k|/2 + |P_k|), with |P_k| bounded by sum_{j>=k} |a_j| t^(j-k)."""
+        n = len(a) - 1
+        bound = [mpf(0)] * (n + 2)
+        for k in range(n, -1, -1):
+            bound[k] = abs(a[k]) + bound[k + 1] * t
+        error = mpf(0)
+        for k in range(n, -1, -1):
+            error = t * error + bound[k + 1] * t + abs(a[k]) / 2 + bound[k]
+        derivative = sum(j * abs(a[j]) * t ** (j - 1) for j in range(1, n + 1))
+        return error, derivative, bound[0]
+
+    sine_error, sine_slope, _ = horner_bound(sine)
+    cosine_error, cosine_slope, _ = horner_bound(cosine)
+    print(f"sine Horner: {mpmath.nstr(sine_error, 6)}u absolute, |S'| <= {mpmath.nstr(sine_slope, 6)}")
+    print(f"cosine Horner: {mpmath.nstr(cosine_error, 6)}u absolute, |C'| <= {mpmath.nstr(cosine_slope, 6)}")
+    assert sine_error <= mpf("1.90") and sine_slope <= mpf("0.178"), "the derivation quotes 1.90u and 0.178"
+    assert cosine_error <= mpf("2.72") and cosine_slope <= mpf("0.556"), "the derivation quotes 2.72u and 0.556"
+    s_min = mpmath.sin(TRIG_REDUCED_LIMIT) / TRIG_REDUCED_LIMIT
+    c_min = mpmath.cos(TRIG_REDUCED_LIMIT)
+    print(f"at |r| = 0.8: sin(r)/r >= {mpmath.nstr(s_min, 8)}, cos(r) >= {mpmath.nstr(c_min, 8)}")
+    assert s_min >= mpf("0.8966") and c_min >= mpf("0.6967")
+    # The inverse tangent's fast path (2026-12-29).
+    t = ARCTAN_REDUCED_LIMIT ** 2
+    arctan = [mpf((-1) ** j) / (2 * j + 1) for j in range(ARCTAN_DEGREE + 1)]
+    arctan_omitted = t ** (ARCTAN_DEGREE + 1) / (2 * ARCTAN_DEGREE + 3)
+    print(f"arctangent series: first omitted term at |z| = 2^-7 is 2^{mpmath.nstr(mpmath.log(arctan_omitted, 2), 8)}")
+    assert arctan_omitted < mpf(2) ** -213, "the derivation quotes 2^-213"
+    n = len(arctan) - 1
+    bound = [mpf(0)] * (n + 2)
+    for k in range(n, -1, -1):
+        bound[k] = abs(arctan[k]) + bound[k + 1] * t
+    error = mpf(0)
+    for k in range(n, -1, -1):
+        error = t * error + bound[k + 1] * t + abs(arctan[k]) / 2 + bound[k]
+    slope = sum(j * abs(arctan[j]) * t ** (j - 1) for j in range(1, n + 1))
+    print(f"arctangent Horner: {mpmath.nstr(error, 6)}u absolute, |A'| <= {mpmath.nstr(slope, 6)}")
+    assert error <= mpf("1.501") and slope <= mpf("0.3334"), "the derivation quotes 1.501u and 0.3334"
     for power in range(0, 58):
         assert limbs(mpf(10) ** power)[2] * (1 << 0) and mpf(10) ** power < mpf(2) ** BITS
     print("powers of ten: 10^0 to 10^57 are below 2^192, so their entries are exact")
@@ -157,6 +220,9 @@ enum Float192Constants {{
 
 	/// 2/√π.
 	static let twoOverSqrtPi: Float192 = {literal(2 / mpmath.sqrt(mp.pi))}
+
+	/// π/2, the trigonometric fast path's reduction constant.
+	static let halfPi: Float192 = {literal(mp.pi / 2)}
 
 	/// The exponent of the first entry of ``powersOfTen``: the table runs from `10^-{POWER_RANGE}` to `10^{POWER_RANGE}`.
 	static let lowestPowerOfTen: Int = -{POWER_RANGE}
@@ -205,6 +271,34 @@ enum Float192Constants {{
     for k in range(1, STIRLING_TERMS + 1):
         comma = "," if k < STIRLING_TERMS else ""
         print(f"\t\t{literal(stirling_coefficient(k))}{comma}")
+    print(f"""	]
+
+	/// `(−1)^j / (2j + 1)!` for `j` from 0 to {SINE_DEGREE}: `sin r = r · Σ a_j t^j` with `t = r²`.
+	static let sineSeries: [Float192] = [""")
+    for j in range(SINE_DEGREE + 1):
+        comma = "," if j < SINE_DEGREE else ""
+        print(f"\t\t{literal((-1) ** j / mpmath.factorial(2 * j + 1))}{comma}")
+    print(f"""	]
+
+	/// `(−1)^j / (2j)!` for `j` from 0 to {COSINE_DEGREE}: `cos r = Σ a_j t^j` with `t = r²`.
+	static let cosineSeries: [Float192] = [""")
+    for j in range(COSINE_DEGREE + 1):
+        comma = "," if j < COSINE_DEGREE else ""
+        print(f"\t\t{literal((-1) ** j / mpmath.factorial(2 * j))}{comma}")
+    print(f"""	]
+
+	/// `atan(i/{ARCTAN_TABLE_STEPS})` for `i` from 0 to {ARCTAN_TABLE_STEPS}: the inverse tangent's table.
+	static let arctangentTable: [Float192] = [""")
+    for i in range(ARCTAN_TABLE_STEPS + 1):
+        comma = "," if i < ARCTAN_TABLE_STEPS else ""
+        print(f"\t\t{literal(mpmath.atan(mpf(i) / ARCTAN_TABLE_STEPS))}{comma}")
+    print(f"""	]
+
+	/// `(−1)^j / (2j + 1)` for `j` from 0 to {ARCTAN_DEGREE}: `atan z = z · Σ a_j t^j` with `t = z²`.
+	static let arctangentSeries: [Float192] = [""")
+    for j in range(ARCTAN_DEGREE + 1):
+        comma = "," if j < ARCTAN_DEGREE else ""
+        print(f"\t\t{literal(mpf((-1) ** j) / (2 * j + 1))}{comma}")
     print("\t]")
     print("}")
 

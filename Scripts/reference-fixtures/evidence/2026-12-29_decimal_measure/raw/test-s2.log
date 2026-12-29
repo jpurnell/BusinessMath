@@ -1,0 +1,461 @@
+start 2026-12-29T11:35:46-05:00 load 1.77 3.92 4.84
+/home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/swift-test: /lib/x86_64-linux-gnu/libxml2.so.2: no version information available (required by /home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/../lib/swift/linux/libFoundationXML.so)
+/home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/swift-test: /lib/x86_64-linux-gnu/libxml2.so.2: no version information available (required by /home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/../lib/swift/linux/libFoundationXML.so)
+/home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/swift-test: /lib/x86_64-linux-gnu/libxml2.so.2: no version information available (required by /home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/../lib/swift/linux/libFoundationXML.so)
+/home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/swift-test: /lib/x86_64-linux-gnu/libxml2.so.2: no version information available (required by /home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/../lib/swift/linux/libFoundationXML.so)
+/home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/swift-test: /lib/x86_64-linux-gnu/libxml2.so.2: no version information available (required by /home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/../lib/swift/linux/libFoundationXML.so)
+/home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/swift-test: /lib/x86_64-linux-gnu/libxml2.so.2: no version information available (required by /home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/../lib/swift/linux/libFoundationXML.so)
+/home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/swift-test: /lib/x86_64-linux-gnu/libxml2.so.2: no version information available (required by /home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/../lib/swift/linux/libFoundationXML.so)
+/home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/swift-test: /lib/x86_64-linux-gnu/libxml2.so.2: no version information available (required by /home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/../lib/swift/linux/libFoundationXML.so)
+/home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/swift-test: /lib/x86_64-linux-gnu/libxml2.so.2: no version information available (required by /home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/../lib/swift/linux/libFoundationXML.so)
+/home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/swift-test: /lib/x86_64-linux-gnu/libxml2.so.2: no version information available (required by /home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/../lib/swift/linux/libFoundationXML.so)
+Fetching https://github.com/apple/swift-crypto.git from cache
+Fetching https://github.com/swiftlang/swift-docc-plugin from cache
+Fetching https://github.com/xwu/DecimalAnnex.git from cache
+Fetching https://github.com/apple/swift-asn1.git from cache
+Fetching https://github.com/apple/swift-collections.git from cache
+Fetching https://github.com/jpurnell/SwiftDeterminism.git from cache
+Fetching https://github.com/swiftlang/swift-syntax.git from cache
+Fetching https://github.com/swiftlang/swift-docc-symbolkit from cache
+Fetching https://github.com/apple/swift-numerics from cache
+Fetched https://github.com/xwu/DecimalAnnex.git from cache (0.02s)
+Fetched https://github.com/jpurnell/SwiftDeterminism.git from cache (0.02s)
+Fetched https://github.com/swiftlang/swift-docc-plugin from cache (0.03s)
+Fetched https://github.com/apple/swift-numerics from cache (0.04s)
+Fetched https://github.com/swiftlang/swift-docc-symbolkit from cache (0.05s)
+Fetched https://github.com/swiftlang/swift-syntax.git from cache (0.07s)
+Fetched https://github.com/apple/swift-asn1.git from cache (0.08s)
+Fetched https://github.com/apple/swift-crypto.git from cache (0.12s)
+Fetched https://github.com/apple/swift-collections.git from cache (0.20s)
+Creating working copy for https://github.com/apple/swift-asn1.git
+Creating working copy for https://github.com/swiftlang/swift-docc-plugin
+Creating working copy for https://github.com/xwu/DecimalAnnex.git
+Creating working copy for https://github.com/apple/swift-crypto.git
+Creating working copy for https://github.com/jpurnell/SwiftDeterminism.git
+Creating working copy for https://github.com/swiftlang/swift-syntax.git
+Working copy of https://github.com/xwu/DecimalAnnex.git resolved at 0.4.2
+Working copy of https://github.com/jpurnell/SwiftDeterminism.git resolved at 1.4.0
+Working copy of https://github.com/swiftlang/swift-docc-plugin resolved at 1.5.0
+Creating working copy for https://github.com/apple/swift-numerics
+Creating working copy for https://github.com/swiftlang/swift-docc-symbolkit
+Creating working copy for https://github.com/apple/swift-collections.git
+Working copy of https://github.com/apple/swift-numerics resolved at 1.1.1
+Working copy of https://github.com/swiftlang/swift-docc-symbolkit resolved at 1.0.0
+Working copy of https://github.com/swiftlang/swift-syntax.git resolved at 600.0.1
+Working copy of https://github.com/apple/swift-collections.git resolved at 1.7.8
+Working copy of https://github.com/apple/swift-asn1.git resolved at 1.8.1
+Working copy of https://github.com/apple/swift-crypto.git resolved at 5.4.0
+warning: 'businessmath': dependency 'swift-syntax' is not used by any target
+warning: 'businessmath': dependency 'swift-syntax' is not used by any target
+Building for debugging...
+[Computing dependencies]
+[Constructing description]
+[Pre-planning 1 / 1004]
+[Planning deferred tasks]
+[Writing build description]
+[6 / 731]
+[186 / 736]
+[199 / 781] InternalCollectionsUtilities
+[199 / 793] CXKCP
+[201 / 793] RealModule
+[201 / 793] CCryptoBoringSSL
+[203 / 793] DecimalCore
+[208 / 793] CCryptoBoringSSL
+[212 / 793] CCryptoBoringSSL
+[218 / 793] CCryptoBoringSSL
+[220 / 793] CCryptoBoringSSL
+[227 / 793] CCryptoBoringSSL
+[230 / 793] InternalCollectionsUtilities
+[235 / 793] CCryptoBoringSSL
+[237 / 793] CCryptoBoringSSL
+[238 / 793] SwiftDeterminism
+[247 / 793] CCryptoBoringSSL
+[250 / 793] CryptoBoringWrapper
+[256 / 793] CCryptoBoringSSL
+[259 / 793] CCryptoBoringSSL
+[265 / 793] CCryptoBoringSSL
+[268 / 793] CCryptoBoringSSL
+[272 / 793] CCryptoBoringSSL
+[273 / 793] CCryptoBoringSSL
+[275 / 793] CCryptoBoringSSL
+[278 / 793] DecimalCore
+[287 / 793] CCryptoBoringSSL
+[288 / 793] CCryptoBoringSSL
+[291 / 793] CCryptoBoringSSL
+[292 / 793] CCryptoBoringSSL
+[293 / 793] CCryptoBoringSSL
+[296 / 793] CCryptoBoringSSL
+[301 / 793] CCryptoBoringSSL
+[307 / 793] CCryptoBoringSSL
+[310 / 793] CCryptoBoringSSL
+[311 / 793] CCryptoBoringSSL
+[316 / 793] CCryptoBoringSSL
+[319 / 793] CCryptoBoringSSL
+[320 / 793] CCryptoBoringSSL
+[324 / 793] CCryptoBoringSSL
+[333 / 793] CCryptoBoringSSL
+[348 / 793] CCryptoBoringSSL
+[360 / 793] CCryptoBoringSSL
+[361 / 793] CCryptoBoringSSL
+[368 / 793] CCryptoBoringSSL
+[372 / 793] CCryptoBoringSSL
+[376 / 793] CCryptoBoringSSL
+[377 / 793] CCryptoBoringSSL
+[380 / 793] CCryptoBoringSSL
+[381 / 793] CCryptoBoringSSL
+[383 / 793] CCryptoBoringSSL
+[386 / 793] CCryptoBoringSSL
+[389 / 793] CCryptoBoringSSL
+[391 / 793] CCryptoBoringSSL
+[395 / 793] CCryptoBoringSSL
+[398 / 793] CCryptoBoringSSL
+[399 / 793] CCryptoBoringSSL
+[402 / 793] CCryptoBoringSSL
+[412 / 793] CCryptoBoringSSL
+[422 / 793] CCryptoBoringSSL
+[427 / 793] CCryptoBoringSSL
+[429 / 793] CCryptoBoringSSL
+[432 / 793] CCryptoBoringSSL
+[435 / 793] CCryptoBoringSSL
+[444 / 793] CCryptoBoringSSL
+[456 / 793] CCryptoBoringSSL
+[460 / 793] CCryptoBoringSSL
+[463 / 793] CCryptoBoringSSL
+[469 / 793] CCryptoBoringSSL
+[474 / 793] CCryptoBoringSSL
+[477 / 793] CCryptoBoringSSL
+[483 / 793] CCryptoBoringSSL
+[485 / 793] CCryptoBoringSSL
+[487 / 793] CCryptoBoringSSL
+[488 / 793] CCryptoBoringSSL
+[493 / 793] CCryptoBoringSSL
+[495 / 793] CCryptoBoringSSL
+[500 / 793] CCryptoBoringSSL
+[503 / 793] CCryptoBoringSSL
+[506 / 793] CCryptoBoringSSL
+[511 / 793] CCryptoBoringSSL
+[514 / 793] CCryptoBoringSSL
+[522 / 793] CCryptoBoringSSL
+[528 / 793] CCryptoBoringSSL
+[535 / 793] CCryptoBoringSSL
+[540 / 793] CCryptoBoringSSL
+[545 / 793] CCryptoBoringSSL
+[547 / 793] CCryptoBoringSSL
+[549 / 793] CCryptoBoringSSL
+[552 / 793] CCryptoBoringSSL
+[563 / 793] CCryptoBoringSSL
+[572 / 793] CCryptoBoringSSL
+[580 / 793] CCryptoBoringSSL
+[583 / 793] CCryptoBoringSSL
+[586 / 793] CCryptoBoringSSL
+[587 / 793] CCryptoBoringSSL
+[591 / 793] CCryptoBoringSSL
+[596 / 793] SwiftDeterminism
+[599 / 793] SwiftDeterminism-product
+[602 / 793] SwiftDeterminism
+[603 / 793] RealModule
+[604 / 793] RealModule
+[606 / 793] RealModule
+[608 / 793] RealModule
+[610 / 793] RealModule
+[613 / 793] RealModule
+[615 / 793] InternalCollectionsUtilities
+[619 / 794] InternalCollectionsUtilities
+[623 / 794] InternalCollectionsUtilities
+[626 / 794] InternalCollectionsUtilities
+[628 / 794] HeapModule
+[634 / 795] DecimalCore-product
+[641 / 796] SwiftDeterminism
+[643 / 796] SwiftDeterminism
+[644 / 796] DecimalCore
+[646 / 796] CryptoBoringWrapper
+[647 / 796] CryptoBoringWrapper
+[650 / 796] Crypto
+[652 / 797]
+[656 / 802] SwiftDeterminism
+[663 / 815] SpanPreview
+[672 / 815] _RopeModule
+[673 / 815] _RopeModule
+[674 / 816] _RopeModule
+[676 / 816] _RopeModule
+[677 / 817] _RopeModule
+[680 / 817]
+[687 / 831] SwiftDeterminism
+[691 / 843] SwiftDeterminism
+[696 / 856] HashTreeCollections
+[705 / 882] OrderedCollections
+[707 / 882] OrderedCollections
+[709 / 882] ComplexModule
+[721 / 883] OrderedCollections
+[722 / 883] OrderedCollections
+[725 / 883] OrderedCollections
+[727 / 884] OrderedCollections
+[731 / 884] HashTreeCollections
+[735 / 884] HashTreeCollections
+[739 / 884] HashTreeCollections
+[742 / 885] HashTreeCollections
+[746 / 885] OrderedCollections
+[755 / 885] Crypto
+[762 / 885] Crypto
+[763 / 885] Crypto
+[764 / 885] Crypto-product
+[766 / 885] Crypto-product
+[767 / 885] HashTreeCollections
+[770 / 885] HashTreeCollections
+[774 / 885] HashTreeCollections
+[775 / 885] HashTreeCollections
+[777 / 886] HashTreeCollections
+[781 / 886] ComplexModule
+[783 / 886] Numerics
+[787 / 886] ComplexModule
+[788 / 886] CCryptoBoringSSL
+[790 / 888] CCryptoBoringSSL
+[799 / 891] HeapModule
+[808 / 918] ComplexModule
+[812 / 919] Numerics
+[819 / 919] Numerics
+[819 / 919] Numerics-product
+[822 / 920] Numerics-product
+[826 / 920] DequeModule
+[834 / 920] CXKCPShims
+[841 / 920] ComplexModule
+[843 / 920] ComplexModule
+[847 / 921] BusinessMathDecimal
+[853 / 934] BusinessMathDecimal
+[856 / 934] BusinessMathDecimal
+[858 / 934] BusinessMathDecimal
+[859 / 934] BusinessMathDecimal
+[860 / 934] BusinessMathDecimal
+[864 / 935] BusinessMathDecimal
+[864 / 935] Crypto
+[864 / 935] DequeModule
+[869 / 936] BusinessMathDecimal
+[873 / 937] DequeModule
+[892 / 942] Collections
+[893 / 942] BusinessMath
+[906 / 973] BusinessMath
+[907 / 973] BusinessMath
+[908 / 973] BusinessMath
+[909 / 973] BusinessMath
+[910 / 973] BusinessMath
+[911 / 973] BusinessMath
+[912 / 973] BusinessMath
+[913 / 973] BusinessMath
+[915 / 973] BusinessMath
+[916 / 973] BusinessMath
+[917 / 973] BusinessMath
+[918 / 973] BusinessMath
+[919 / 973] BusinessMath
+[920 / 973] BusinessMath
+[921 / 973] BusinessMath
+[922 / 973] BusinessMath
+[923 / 973] BusinessMath
+[924 / 973] BusinessMath
+[933 / 977] decimal-sweep-product
+[943 / 1028] BusinessMathDSL
+[944 / 1028] decimal-sweep-product
+[948 / 1028] DecimalSweep
+[961 / 1028] decimal-sweep-product
+[968 / 1028] TestSupport
+[969 / 1028] TestSupport
+[973 / 1028] TestSupport
+[977 / 1028] DecimalSweep
+[981 / 1028] DecimalSweep
+[985 / 1028] DecimalSweep
+[986 / 1029] TestSupport
+[988 / 1029] DecimalSweep
+[990 / 1029] BusinessMathDSL
+[991 / 1029] BusinessMathDSL
+[993 / 1030] TestSupport
+[996 / 1030] DecimalSweep
+[999 / 1030] BusinessMathDSL
+[1005 / 1030] BusinessMathDSL
+[1006 / 1031] BusinessMathDSL
+[1006 / 1031] DecimalSweep
+[1008 / 1032] BusinessMathDSL
+[1010 / 1033] BusinessMathTests-product
+[1022 / 1069] BusinessMathTests-product
+[1023 / 1070] BusinessMathTests-product
+[1024 / 1070] BusinessMathTests-product
+[1025 / 1070] BusinessMathTests-product
+[1026 / 1070] BusinessMathTests-product
+[1027 / 1070] BusinessMathTests-product
+[1028 / 1070] BusinessMathTests-product
+[1029 / 1070] BusinessMathTests-product
+[1030 / 1070] BusinessMathTests-product
+[1031 / 1070] BusinessMathTests-product
+[1032 / 1070] BusinessMathTests-product
+[1033 / 1070] BusinessMathTests-product
+[1034 / 1070] BusinessMathTests-product
+macro expansion #expect:1:67: [1;33mwarning: [1;39m'5e-320' underflows and loses precision during conversion to 'Double'[0;0m
+`- /home/jpurnell/decimal-speed-20261229/s2/BusinessMath/Tests/BusinessMathTests/Support/TwoWordDivideDumpTests.swift:258:75: [1;39mnote: [1;39mexpanded code originates here[0;0m
+[0;36m256 |[0;0m 		#expect(abs(small.low) < 0x1p-1053, "second word \(small.low)")
+[0;36m257 |[0;0m 		// A subnormal divisor.
+[0;36m258 |[0;0m 		[4;39m#expect(a.divideByTwoDigits(one, Word(high: 5e-320, low: 0)).high.isNaN)[0;0m
+    [0;36m|[0;0m   `- [1;39mnote: [1;39min expansion of macro 'expect' here[0;0m
+[0;36m    +--- [0;0mmacro expansion #expect [0;36m---------------------------------------[0;0m
+[0;36m    |[0;0m[0;36m1 |[0;0m Testing.__checkPropertyAccess(a.divideByTwoDigits(one, Word(high: 5e-320, low: 0)).high.self,getting: { $0.isNaN },expression: .__fromPropertyAccess(.__fromSyntaxNode("a.divideByTwoDigits(one, Word(high: 5e-320, low: 0)).high"),.__fromSyntaxNode("isNaN")),comments: [.__line("// A subnormal divisor.")],isRequired: false,sourceLocation: Testing.SourceLocation.__here()).__expected()
+[0;36m    |[0;0m  [0;36m|[0;0m                                                                   `- [1;33mwarning: [1;39m'5e-320' underflows and loses precision during conversion to 'Double'[0;0m
+[0;36m    +----------------------------[0;0m[0;36m---------------------------------------[0;0m
+[0;36m259 |[0;0m 		#expect(a.divideByTwoDigits(one, Word(high: Double.infinity, low: 0)).high.isNaN)
+[0;36m260 |[0;0m 	}
+[1035 / 1070] BusinessMathTests-product
+[1036 / 1070] BusinessMathTests-product
+[1037 / 1070] BusinessMathTests-product
+[1038 / 1070] BusinessMathTests-product
+[1039 / 1070] BusinessMathTests-product
+[1040 / 1070] BusinessMathTests-product
+[1041 / 1070] BusinessMathTests-product
+[1042 / 1070] BusinessMathTests-product
+[1043 / 1070] BusinessMathTests-product
+[1044 / 1070] BusinessMathTests-product
+[1045 / 1070] BusinessMathTests-product
+[1046 / 1070] BusinessMathTests-product
+[1047 / 1070] BusinessMath
+[1048 / 1070] BusinessMath
+[1048 / 1070] BusinessMathTests-product
+[1049 / 1070] BusinessMath
+[1052 / 1070] DecimalSweep
+[1054 / 1070] BusinessMath-product
+[1055 / 1070] BusinessMathDSL-product
+[1055 / 1070] BusinessMathTests-product
+[1059 / 1070] BusinessMathTests-product
+[1060 / 1071] BusinessMathTests-product
+[1062 / 1071] BusinessMathTests-product
+[1063 / 1071] BusinessMathTests-product
+[1064 / 1071] BusinessMathTests-test-runner
+[1065 / 1072] BusinessMathTests-test-runner
+[1067 / 1074] BusinessMathTests-test-runner
+[1075 / 1075] BusinessMathTests-test-runner
+Build complete! (346.90 secs)
+◇ Test run started.
+↳ Testing Library Version: 6.4.3 (ba0861fb203553c)
+↳ Target Platform: x86_64-unknown-linux-gnu
+◇ Suite "RealDecimal128 trigonometry" started.
+◇ Suite "RealDecimal128 fast paths: every estimate within its declared bound" started.
+◇ Suite "Float192 arithmetic contracts" started.
+◇ Suite "Float192 constants: the table facts the derivations quote" started.
+◇ Suite "RealDecimal128 fast paths against mpmath" started.
+◇ Suite "RealDecimal128 functions computed in decimal" started.
+◇ Suite "Ziv rounding of a Float192 to 34 digits" started.
+◇ Test "Values known to 34 digits from mpmath" started.
+◇ Test "Every raw estimate is within the bound it declares, by mpmath" started.
+◇ Test "NaN, infinities and arguments outside the domain" started.
+◇ Test "A tiny argument keeps every digit" started.
+◇ Test "asin and acos keep their digits next to one" started.
+◇ Test "An argument next to a multiple of pi/2 keeps its digits where the reduction cancels them" started.
+◇ Test "Arguments of every size reduce correctly, up to the largest the type holds" started.
+◇ Test "atan2 follows IEEE 754 and C99 for every signed zero and infinity" started.
+◇ Test "Every interval of the logarithm's table reduces its mantissa to within 2^-8 of one" started.
+◇ Test "atan2 does not form y/x, so an extreme ratio neither overflows nor underflows on the way" started.
+◇ Test "The fixture holds arguments that make the reduction retry with more digits, and none needs more than three attempts" started.
+◇ Test "Fixed-point sums are exact, and refuse to leave the range" started.
+◇ Test "A quotient by a whole number is the exact quotient rounded toward zero" started.
+◇ Test "Near ties of exp and log are right, and the fast path declines the ones no 192-bit estimate can settle" started.
+◇ Test "A fixed-point product is the exact product rounded down to a unit" started.
+◇ Test "A series refuses an argument that is not small, and an empty table" started.
+◇ Test "log(4e-324), half a thousandth of a last place from a tie, is the correctly rounded value" started.
+◇ Test "A product is the exact product rounded toward zero" started.
+◇ Test "The stored digits of 2/pi are enough for the largest argument and a fifth attempt" started.
+◇ Test "A sum or difference is exact, then rounded toward zero, however much cancels" started.
+◇ Test "The Double approximation of a small whole number is that number" started.
+◇ Test "Whole numbers convert exactly" started.
+◇ Test "A reciprocal is within 2^-188 of the exact one" started.
+◇ Test "A product with a whole number is exact, then rounded toward zero" started.
+◇ Test "logGamma beside 1 and 2, where the fast path declines and the reference relies on an absolute 1e-97" started.
+◇ Test "sin, cos and tan of zero, and the inverses at their exact points" started.
+◇ Test "The exponential's coefficients are 1/k! to the nearest unit, and the omitted terms are below 2^-212" started.
+◇ Test "Powers of ten up to 10^57 are exact, and every tabulated 10^-n times 10^n is within 2^-190 of one" started.
+◇ Test "Stirling's coefficients alternate and grow by under 63 a step in the table, and the first omitted term at 48 is below 2^-212" started.
+◇ Test "The fast path declines what it may not estimate" started.
+◇ Test "The logarithm's coefficients are 1/(j + 1) to the nearest unit, and the omitted terms are below 2^-210" started.
+◇ Test "A tiny argument of exp gives one, on either side" started.
+◇ Test "With every bound weakened, what is still decided is still right, and the rest falls back" started.
+◇ Test "Values that need scaling round as mpmath rounds them" started.
+◇ Test "Results whose rounding is settled far below the 34th digit are right, and the ties come from the reference path" started.
+◇ Test "Every fast result and every public result is mpmath's correctly rounded value" started.
+◇ Test "An exact tie is never decided; an exactly representable value is, except at the bottom of a decade" started.
+◇ Test "The exact cases are exact, and the special values are the function's own" started.
+◇ Test "The undecided window is exactly as wide as the bound makes it" started.
+◇ Test "A result the type cannot hold with 34 digits is left to the reference path" started.
+◇ Test "A fraction clear of one half rounds to the nearer whole coefficient" started.
+◇ Test "A whole number converts exactly, and a fraction to within 2u" started.
+◇ Test "A bound too weak to decide anything is refused, and says so" started.
+◇ Test "Results past Double's range keep their digits" started.
+◇ Test "The top of a decade rounds into the next one" started.
+◇ Test "The ceilings are tight: each function reaches its own somewhere in the fixture" started.
+◇ Test "erf, erfc, gamma and logGamma follow IEEE 754 and C99 at the special values" started.
+◇ Test "Every function is within its measured ceiling of the correctly rounded value" started.
+◇ Test "Euler's number is correct to all 34 digits" started.
+◇ Test "The largest and smallest values pass through log and exp without overflow" started.
+◇ Test "Out-of-range and undefined arguments follow IEEE 754" started.
+◇ Test "erf, erfc, gamma and logGamma are exact where the answer is a short decimal" started.
+◇ Test "A tiny argument keeps its digits where forming 1 + x would lose them" started.
+◇ Test "erf of a tiny argument is 2x/√π to every digit" started.
+◇ Test "Results that are exactly representable come out exact" started.
+◇ Test "atan2 puts each quadrant in its own range" started.
+✔ Test "NaN, infinities and arguments outside the domain" passed after 0.001 seconds.
+✔ Test "Fixed-point sums are exact, and refuse to leave the range" passed after 0.001 seconds.
+✔ Test "Every interval of the logarithm's table reduces its mantissa to within 2^-8 of one" passed after 0.002 seconds.
+✔ Test "A series refuses an argument that is not small, and an empty table" passed after 0.005 seconds.
+✔ Test "The stored digits of 2/pi are enough for the largest argument and a fifth attempt" passed after 0.007 seconds.
+✔ Test "The Double approximation of a small whole number is that number" passed after 0.007 seconds.
+✔ Test "atan2 does not form y/x, so an extreme ratio neither overflows nor underflows on the way" passed after 0.008 seconds.
+✔ Test "An argument next to a multiple of pi/2 keeps its digits where the reduction cancels them" passed after 0.054 seconds.
+✔ Test "sin, cos and tan of zero, and the inverses at their exact points" passed after 0.065 seconds.
+✔ Test "atan2 follows IEEE 754 and C99 for every signed zero and infinity" passed after 0.066 seconds.
+✔ Test "A tiny argument keeps every digit" passed after 0.066 seconds.
+✔ Test "asin and acos keep their digits next to one" passed after 0.066 seconds.
+✔ Test "The exponential's coefficients are 1/k! to the nearest unit, and the omitted terms are below 2^-212" passed after 0.065 seconds.
+✔ Test "Powers of ten up to 10^57 are exact, and every tabulated 10^-n times 10^n is within 2^-190 of one" passed after 0.065 seconds.
+✔ Test "The fast path declines what it may not estimate" passed after 0.065 seconds.
+✔ Test "Stirling's coefficients alternate and grow by under 63 a step in the table, and the first omitted term at 48 is below 2^-212" passed after 0.065 seconds.
+✔ Test "The logarithm's coefficients are 1/(j + 1) to the nearest unit, and the omitted terms are below 2^-210" passed after 0.065 seconds.
+✔ Test "Whole numbers convert exactly" passed after 0.067 seconds.
+✔ Test "A tiny argument of exp gives one, on either side" passed after 0.065 seconds.
+✔ Test "Arguments of every size reduce correctly, up to the largest the type holds" passed after 0.279 seconds.
+✔ Test "Values that need scaling round as mpmath rounds them" passed after 0.278 seconds.
+✔ Test "An exact tie is never decided; an exactly representable value is, except at the bottom of a decade" passed after 0.300 seconds.
+✔ Test "Values known to 34 digits from mpmath" passed after 0.302 seconds.
+✔ Test "The undecided window is exactly as wide as the bound makes it" passed after 0.300 seconds.
+✔ Test "The exact cases are exact, and the special values are the function's own" passed after 0.301 seconds.
+✔ Test "A result the type cannot hold with 34 digits is left to the reference path" passed after 0.301 seconds.
+✔ Test "A fraction clear of one half rounds to the nearer whole coefficient" passed after 0.301 seconds.
+✔ Test "A bound too weak to decide anything is refused, and says so" passed after 0.301 seconds.
+✔ Test "Results whose rounding is settled far below the 34th digit are right, and the ties come from the reference path" passed after 0.301 seconds.
+✔ Test "The top of a decade rounds into the next one" passed after 0.301 seconds.
+✔ Test "Results past Double's range keep their digits" passed after 0.301 seconds.
+✔ Test "log(4e-324), half a thousandth of a last place from a tie, is the correctly rounded value" passed after 0.302 seconds.
+✔ Test "erf, erfc, gamma and logGamma follow IEEE 754 and C99 at the special values" passed after 0.301 seconds.
+✔ Test "Euler's number is correct to all 34 digits" passed after 0.301 seconds.
+✔ Test "The largest and smallest values pass through log and exp without overflow" passed after 0.301 seconds.
+✔ Test "Out-of-range and undefined arguments follow IEEE 754" passed after 0.301 seconds.
+✔ Test "logGamma beside 1 and 2, where the fast path declines and the reference relies on an absolute 1e-97" passed after 0.302 seconds.
+✔ Test "The fixture holds arguments that make the reduction retry with more digits, and none needs more than three attempts" passed after 0.303 seconds.
+✔ Test "A tiny argument keeps its digits where forming 1 + x would lose them" passed after 0.301 seconds.
+✔ Test "erf of a tiny argument is 2x/√π to every digit" passed after 0.301 seconds.
+✔ Test "erf, erfc, gamma and logGamma are exact where the answer is a short decimal" passed after 0.301 seconds.
+✔ Test "Results that are exactly representable come out exact" passed after 0.301 seconds.
+✔ Test "atan2 puts each quadrant in its own range" passed after 0.301 seconds.
+✔ Test "A whole number converts exactly, and a fraction to within 2u" passed after 0.301 seconds.
+✔ Suite "RealDecimal128 trigonometry" passed after 0.303 seconds.
+✔ Suite "Float192 constants: the table facts the derivations quote" passed after 0.304 seconds.
+✔ Suite "Ziv rounding of a Float192 to 34 digits" passed after 0.311 seconds.
+✔ Test "Near ties of exp and log are right, and the fast path declines the ones no 192-bit estimate can settle" passed after 0.310 seconds.
+✔ Test "A reciprocal is within 2^-188 of the exact one" passed after 0.370 seconds.
+✔ Test "Every raw estimate is within the bound it declares, by mpmath" passed after 0.403 seconds.
+✔ Suite "RealDecimal128 fast paths: every estimate within its declared bound" passed after 0.403 seconds.
+✔ Test "A fixed-point product is the exact product rounded down to a unit" passed after 0.449 seconds.
+✔ Test "With every bound weakened, what is still decided is still right, and the rest falls back" passed after 0.709 seconds.
+✔ Test "A product is the exact product rounded toward zero" passed after 1.100 seconds.
+✔ Test "A sum or difference is exact, then rounded toward zero, however much cancels" passed after 1.215 seconds.
+✔ Test "A product with a whole number is exact, then rounded toward zero" passed after 1.823 seconds.
+✔ Test "A quotient by a whole number is the exact quotient rounded toward zero" passed after 2.020 seconds.
+✔ Suite "Float192 arithmetic contracts" passed after 2.021 seconds.
+✔ Test "Every function is within its measured ceiling of the correctly rounded value" passed after 2.988 seconds.
+✔ Test "The ceilings are tight: each function reaches its own somewhere in the fixture" passed after 3.221 seconds.
+✔ Suite "RealDecimal128 functions computed in decimal" passed after 3.223 seconds.
+✔ Test "Every fast result and every public result is mpmath's correctly rounded value" passed after 5.086 seconds.
+✔ Suite "RealDecimal128 fast paths against mpmath" passed after 5.088 seconds.
+✔ Test run with 56 tests in 7 suites passed after 5.088 seconds.
+end 2026-12-29T11:41:43-05:00

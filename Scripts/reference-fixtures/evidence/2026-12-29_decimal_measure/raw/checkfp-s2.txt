@@ -1,0 +1,89 @@
+mpmath 1.4.1 at 120 digits, seed 20261221, 100000 draws per function
+function   arguments estimated  decided  range  undecided  predicted     bound fast wrong public wrong previous wrong
+sin           100037     80235    74039      4     0.0772     0.0772    0.3278          0         9194           9194
+  largest error over bound at 4.833425468306632723723943968220396e-7; 100000 results compared; 0 decided results differ from the reference
+    structured points: arguments 37 estimated 30 decided 25 range 2 undecided 3
+    |x| < 1e-20, down to 1e-6170: arguments 6250 estimated 102 decided 102 range 0 undecided 0
+    |x| < 0.5: arguments 6250 estimated 6250 decided 6250 range 0 undecided 0
+    0.5 <= |x| < 10: arguments 6250 estimated 6250 decided 6250 range 0 undecided 0
+    10 <= |x| < 1e6: arguments 6250 estimated 6250 decided 6250 range 0 undecided 0
+    1e6 <= |x| < 1e300: arguments 6250 estimated 140 decided 140 range 0 undecided 0
+    1e300 <= |x| up to 9.99e6144: arguments 6250 estimated 0 decided 0 range 0 undecided 0
+    short decimals: arguments 6250 estimated 6250 decided 6250 range 0 undecided 0
+    beside 0.5, where the reduction starts: arguments 6250 estimated 6250 decided 6250 range 0 undecided 0
+    beside an odd multiple of pi/4: arguments 6250 estimated 6250 decided 6250 range 0 undecided 0
+    beside a multiple of pi/2, k up to 1000: arguments 6250 estimated 6250 decided 3141 range 0 undecided 3109
+    beside a multiple of pi/2, k up to 1e8: arguments 6250 estimated 6250 decided 3170 range 0 undecided 3080
+    |x| < 8: arguments 6250 estimated 6250 decided 6250 range 0 undecided 0
+    |x| < 0.8, unreduced: arguments 6250 estimated 6250 decided 6250 range 0 undecided 0
+    1e-150 <= |x| < 1e12, by scale: arguments 6250 estimated 4964 decided 4962 range 2 undecided 0
+    1e6 <= |x| < 1.1e12, the large end: arguments 6250 estimated 6249 decided 6249 range 0 undecided 0
+    short decimals: arguments 6250 estimated 6250 decided 6250 range 0 undecided 0
+  public wrong at 1.000000000000000000000000000000000e+6144: 0.9168078385445297016578219657016703
+  public wrong at -5.425156405731503418612644942014559e+2970: 0.4468806156723427811154414855422739
+  public wrong at -6.612806243210570118164128959990622e+241: -0.8241944549255224444546307635260794
+  public wrong at 6.115295735387144057183104227024966e+953: 0.1620331000772946922742288024424747
+  public wrong at -3.896044092885782577243908439897220e+226: 0.9462646887049165574039827515755123
+  public wrong at -5.768602845764606674006141229508492e+2516: -0.4838548200323613649733058829314812
+  public wrong at 6.685998549133787101636474025884373e+220: 0.2343880184810412325042601011777414
+  public wrong at 2.548483518162081972515766334860154e+5804: -0.1705103298994047336854116009888159
+  public wrong at 1.496531486662364780991014458150168e+228: 0.1197946703382333160432657968497486
+  public wrong at 6.542425069102340979898554618181037e+5646: -0.9831252059071749377234259759680222
+cos           100037     80225    73972      0     0.0779     0.0779     0.165          0         9311           9311
+  largest error over bound at 0.780336; 100037 results compared; 2600 decided results differ from the reference
+    structured points: arguments 37 estimated 30 decided 27 range 0 undecided 3
+    |x| < 1e-20, down to 1e-6170: arguments 6250 estimated 112 decided 112 range 0 undecided 0
+    |x| < 0.5: arguments 6250 estimated 6250 decided 6250 range 0 undecided 0
+    0.5 <= |x| < 10: arguments 6250 estimated 6250 decided 6250 range 0 undecided 0
+    10 <= |x| < 1e6: arguments 6250 estimated 6250 decided 6250 range 0 undecided 0
+    1e6 <= |x| < 1e300: arguments 6250 estimated 128 decided 128 range 0 undecided 0
+    1e300 <= |x| up to 9.99e6144: arguments 6250 estimated 0 decided 0 range 0 undecided 0
+    short decimals: arguments 6250 estimated 6250 decided 6250 range 0 undecided 0
+    beside 0.5, where the reduction starts: arguments 6250 estimated 6250 decided 6250 range 0 undecided 0
+    beside an odd multiple of pi/4: arguments 6250 estimated 6250 decided 6250 range 0 undecided 0
+    beside a multiple of pi/2, k up to 1000: arguments 6250 estimated 6250 decided 3122 range 0 undecided 3128
+    beside a multiple of pi/2, k up to 1e8: arguments 6250 estimated 6250 decided 3128 range 0 undecided 3122
+    |x| < 8: arguments 6250 estimated 6250 decided 6250 range 0 undecided 0
+    |x| < 0.8, unreduced: arguments 6250 estimated 6250 decided 6250 range 0 undecided 0
+    1e-150 <= |x| < 1e12, by scale: arguments 6250 estimated 4958 decided 4958 range 0 undecided 0
+    1e6 <= |x| < 1.1e12, the large end: arguments 6250 estimated 6247 decided 6247 range 0 undecided 0
+    short decimals: arguments 6250 estimated 6250 decided 6250 range 0 undecided 0
+  public wrong at 1.000000000000000000000000000000000e+6144: 0.3993286706252226496850307517433643
+  public wrong at -2.938580224553824111930477208406060e+179: -0.8962295056551840058116240770013948
+  public wrong at 7.283041639802935802948537924350222e+5333: -0.3921809704244040289184809593852786
+  public wrong at -5.339992278988365091929047320596514e+232: -0.01697046063498423855143108607503966
+  public wrong at -8.958647364019556560795742606250352e+1583: 0.3830770084481594860400971072470032
+  public wrong at 1.508196467716200530110535745634737e+264: 0.5619127099422726031644263362479507
+  public wrong at -9.414858291664689884232873859353321e+1037: -0.7290471219505434742993716385305505
+  public wrong at 9.317257881271317315956394741777238e+5300: 0.6635101855551367691681148231931318
+  public wrong at -9.250358676666902726324729394240805e+1111: -0.8029711617052283694644230669160152
+  public wrong at 8.167653906636660102669060907609815e+2790: -0.5415530846696187147034005583013398
+tan           100037     80177    67664      7      0.156      0.156    0.1359          0         9240           9240
+  largest error over bound at -0.50332665; 100004 results compared; 0 decided results differ from the reference
+    structured points: arguments 37 estimated 30 decided 22 range 2 undecided 6
+    |x| < 1e-20, down to 1e-6170: arguments 6250 estimated 104 decided 104 range 0 undecided 0
+    |x| < 0.5: arguments 6250 estimated 6250 decided 6250 range 0 undecided 0
+    0.5 <= |x| < 10: arguments 6250 estimated 6250 decided 6250 range 0 undecided 0
+    10 <= |x| < 1e6: arguments 6250 estimated 6250 decided 6250 range 0 undecided 0
+    1e6 <= |x| < 1e300: arguments 6250 estimated 129 decided 129 range 0 undecided 0
+    1e300 <= |x| up to 9.99e6144: arguments 6250 estimated 0 decided 0 range 0 undecided 0
+    short decimals: arguments 6250 estimated 6250 decided 6250 range 0 undecided 0
+    beside 0.5, where the reduction starts: arguments 6250 estimated 6250 decided 6250 range 0 undecided 0
+    beside an odd multiple of pi/4: arguments 6250 estimated 6250 decided 6250 range 0 undecided 0
+    beside a multiple of pi/2, k up to 1000: arguments 6250 estimated 6250 decided 0 range 0 undecided 6250
+    beside a multiple of pi/2, k up to 1e8: arguments 6250 estimated 6250 decided 0 range 0 undecided 6250
+    |x| < 8: arguments 6250 estimated 6250 decided 6250 range 0 undecided 0
+    |x| < 0.8, unreduced: arguments 6250 estimated 6250 decided 6250 range 0 undecided 0
+    1e-150 <= |x| < 1e12, by scale: arguments 6250 estimated 4917 decided 4912 range 5 undecided 0
+    1e6 <= |x| < 1.1e12, the large end: arguments 6250 estimated 6247 decided 6247 range 0 undecided 0
+    short decimals: arguments 6250 estimated 6250 decided 6250 range 0 undecided 0
+  public wrong at 1.000000000000000000000000000000000e+6144: 2.295872813512483383308592971482313
+  public wrong at -7.366329826346441739495381370479587e+243: -1.882731874594116582157196646199353
+  public wrong at -4.213005150361089575852914477873671e+3368: 1.892044543947485076599789840100483
+  public wrong at -8.121135945937679093542219006847532e+222: -1.892115394834133829347555982673652
+  public wrong at -2.804706138510720197994036588416912e+2018: 0.2487425105250886600421112253315888
+  public wrong at -1.941895398792542760031976602535998e+1421: 0.7352467888828500887027488755178236
+  public wrong at -7.411301483359061738381655101936664e+2857: -1.489116291072406219805762667949719
+  public wrong at -5.606197987138269399005938000401184e+295: -2.101486926925545839252404249709320
+  public wrong at -6.486185703261250396693848252973932e+2522: -0.01016925533841511455593329981550229
+  public wrong at -5.048624731544770738489990486636315e+213: 0.3340508215708561395832908365020142

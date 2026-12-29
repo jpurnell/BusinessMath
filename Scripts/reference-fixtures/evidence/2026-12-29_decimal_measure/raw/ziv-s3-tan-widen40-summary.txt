@@ -1,0 +1,18 @@
+# region structured points: arguments 37 estimated 30 decided 17 range 2 undecided 11
+# region |x| < 1e-20, down to 1e-6170: arguments 6250 estimated 119 decided 119 range 0 undecided 0
+# region |x| < 0.5: arguments 6250 estimated 6250 decided 6250 range 0 undecided 0
+# region 0.5 <= |x| < 10: arguments 6250 estimated 6250 decided 6250 range 0 undecided 0
+# region 10 <= |x| < 1e6: arguments 6250 estimated 6250 decided 6249 range 0 undecided 1
+# region 1e6 <= |x| < 1e300: arguments 6250 estimated 120 decided 46 range 0 undecided 74
+# region 1e300 <= |x| up to 9.99e6144: arguments 6250 estimated 0 decided 0 range 0 undecided 0
+# region short decimals: arguments 6250 estimated 6250 decided 6250 range 0 undecided 0
+# region beside 0.5, where the reduction starts: arguments 6250 estimated 6250 decided 6250 range 0 undecided 0
+# region beside an odd multiple of pi/4: arguments 6250 estimated 6250 decided 6250 range 0 undecided 0
+# region beside a multiple of pi/2, k up to 1000: arguments 6250 estimated 6250 decided 0 range 0 undecided 6250
+# region beside a multiple of pi/2, k up to 1e8: arguments 6250 estimated 6250 decided 0 range 0 undecided 6250
+# region |x| < 8: arguments 6250 estimated 6250 decided 6250 range 0 undecided 0
+# region |x| < 0.8, unreduced: arguments 6250 estimated 6250 decided 6250 range 0 undecided 0
+# region 1e-150 <= |x| < 1e12, by scale: arguments 6250 estimated 4990 decided 4851 range 5 undecided 134
+# region 1e6 <= |x| < 1.1e12, the large end: arguments 6250 estimated 6247 decided 4 range 0 undecided 6243
+# region short decimals: arguments 6250 estimated 6250 decided 6250 range 0 undecided 0
+# tan arguments 100037 estimated 80256 decided 61286 mismatched 0 changed 0 undecided-probability 0.23627441227688323

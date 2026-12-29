@@ -1,0 +1,31 @@
+kind time label s3-2 waited 0s threshold load1<=2; 2026-12-29T11:54:58-05:00
+plain /home/jpurnell/decimal-speed-20261229/build-s3-DecimalBench/release/DecimalBench sha256 993f0fa030705f27
+testable /home/jpurnell/decimal-speed-20261229/build-testable/release/DecimalInternals sha256 105853d7cebcbfc0
+gparts /home/jpurnell/decimal-speed-20261229/build-testable-bm/release/GammaParts sha256 455a9ade417a9d46
+loadavg before: 1.28 3.73 5.46 2/1082 2218817
+    PID %CPU COMMAND
+1669232  1.8 localsearch-3
+2218665  0.7 localsearch-ext
+1668889  0.4 gnome-shell
+   8357  0.4 redis-server
+   9069  0.3 App
+busy: 
+decimal-bench time: run s3-2, build release (optimized), target 20.0 ms per batch, 7 batches per type, alternated
+load at start: 1.28 3.73 5.46
+identity: Double 1.253 / 1.258 ns, decimal 1.347 / 1.360 ns, ratio 1.1x  (load 1.3 -> 1.3)
+exp: Double 6.539 / 6.554 ns, decimal 303.124 / 304.031 ns, ratio 46.4x  (load 1.3 -> 1.3)
+sin: Double 8.428 / 8.452 ns, decimal 509.485 / 511.118 ns, ratio 60.5x  (load 1.3 -> 1.3)
+cos: Double 7.824 / 8.384 ns, decimal 462.659 / 494.546 ns, ratio 59.1x  (load 1.3 -> 1.3)
+tan: Double 8.972 / 9.079 ns, decimal 948.723 / 951.211 ns, ratio 105.7x  (load 1.3 -> 1.3)
+atan: Double 7.713 / 7.726 ns, decimal 451.426 / 452.239 ns, ratio 58.5x  (load 1.3 -> 1.3)
+load at end: 1.28 3.73 5.46
+timed-batch sink: 4339024903467431406
+exit 0 2026-12-29T11:55:00-05:00
+loadavg after: 1.28 3.73 5.46 3/1081 2218827
+    PID %CPU COMMAND
+2218828  100 ps
+1669232  1.8 localsearch-3
+2218665  0.5 localsearch-ext
+1668889  0.4 gnome-shell
+   8357  0.4 redis-server
+busy: 

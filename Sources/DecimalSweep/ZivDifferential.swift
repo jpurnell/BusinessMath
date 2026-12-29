@@ -92,6 +92,23 @@ enum ZivDifferential {
 				"5.999999999999999999999999999999999", "-5.999999999999999999999999999999999", "5.9", "5", "4", "3", "2",
 				"0.1", "0.4769362762044698733814183536431305", "10", "30", "119.2", "120", "-10", "2.5", "5.5", "1e-10"
 			]
+		case .sin, .cos, .tan:
+			// Zero, tiny and huge arguments, the reduction's thresholds, near multiples of pi/2 and the ends of the domain.
+			return [
+				"0", "-0", "1", "-1", "0.5", "-0.5", "0.7853981633974483096156608458198757", "0.8", "0.7999999999999999999999999999999999",
+				"1.570796326794896619231321691639751", "1.570796326794896619231321691639752", "3.141592653589793238462643383279503",
+				"3.141592653589793238462643383279502", "4.712388980384689857694051507091454", "6.283185307179586476925286766559006",
+				"355", "-355", "103993", "104348", "1e-100", "1e-116", "1e-117", "1e-150", "1e-6000", "1e-20", "1e11", "1e12",
+				"1099511627775", "1099511627776", "1099511627777", "1e20", "1e6144", "2.5", "-2.5", "10", "100", "1000"
+			]
+		case .atan:
+			// Zero, tiny and huge arguments, one and its neighbours, the table's points and its midpoints.
+			return [
+				"0", "-0", "1", "-1", "0.9999999999999999999999999999999999", "1.000000000000000000000000000000001", "0.5", "2",
+				"0.0078125", "0.0078124999999999999999999999999999", "0.0078125000000000000000000000000001", "0.00390625",
+				"0.015625", "0.0234375", "0.9921875", "1.0078125", "127", "128", "129", "1e-100", "1e-116", "1e-117", "1e-150",
+				"1e-6000", "1e20", "1e100", "1e116", "1e117", "1e150", "1e6144", "3", "-3", "0.1", "10", "1e-20", "1e-40"
+			]
 		}
 	}
 
@@ -140,6 +157,21 @@ enum ZivDifferential {
 				SweepStratum(label: "0 <= x < 3") { [$0.uniform("0", "3")] },
 				SweepStratum(label: "3 <= x < 6, where the difference cancels") { [$0.uniform("3", "6")] },
 				SweepStratum(label: "short decimals") { [$0.scientific(-3, 0, sign: .either, significantDigits: nil)] }
+			]
+		case .sin, .cos, .tan:
+			dense = [
+				SweepStratum(label: "|x| < 8") { [$0.uniform("0", "8", sign: .either)] },
+				SweepStratum(label: "|x| < 0.8, unreduced") { [$0.uniform("0", "0.8", sign: .either)] },
+				SweepStratum(label: "1e-150 <= |x| < 1e12, by scale") { [$0.scientific(-150, 11, sign: .either)] },
+				SweepStratum(label: "1e6 <= |x| < 1.1e12, the large end") { [$0.uniform("1000000", "1100000000000", sign: .either)] },
+				SweepStratum(label: "short decimals") { [$0.scientific(-3, 3, sign: .either, significantDigits: nil)] }
+			]
+		case .atan:
+			dense = [
+				SweepStratum(label: "|x| < 1") { [$0.uniform("0", "1", sign: .either)] },
+				SweepStratum(label: "1 <= |x| < 8") { [$0.uniform("1", "8", sign: .either)] },
+				SweepStratum(label: "1e-150 <= |x| < 1e150, by scale") { [$0.scientific(-150, 149, sign: .either)] },
+				SweepStratum(label: "short decimals") { [$0.scientific(-3, 3, sign: .either, significantDigits: nil)] }
 			]
 		}
 		return whole + dense
@@ -190,6 +222,10 @@ enum ZivDifferential {
 		case .logGamma: return RealDecimal128.logGamma(x)
 		case .erf: return RealDecimal128.erf(x)
 		case .erfc: return RealDecimal128.erfc(x)
+		case .sin: return RealDecimal128.sin(x)
+		case .cos: return RealDecimal128.cos(x)
+		case .tan: return RealDecimal128.tan(x)
+		case .atan: return RealDecimal128.atan(x)
 		}
 	}
 

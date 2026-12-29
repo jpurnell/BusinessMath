@@ -1,0 +1,14 @@
+# region structured points: arguments 36 estimated 32 decided 30 range 2 undecided 0
+# region |x| < 1e-20, down to 1e-6170: arguments 8334 estimated 134 decided 134 range 0 undecided 0
+# region |x| < 1: arguments 8334 estimated 8334 decided 8334 range 0 undecided 0
+# region 1 <= |x| < 100: arguments 8334 estimated 8334 decided 8334 range 0 undecided 0
+# region 100 <= |x| < 1e30: arguments 8334 estimated 8334 decided 8334 range 0 undecided 0
+# region 1e30 <= |x| up to 9.99e6144: arguments 8333 estimated 208 decided 208 range 0 undecided 0
+# region short decimals: arguments 8333 estimated 8333 decided 8333 range 0 undecided 0
+# region beside 1, where the reciprocal is taken: arguments 8333 estimated 8333 decided 8333 range 0 undecided 0
+# region beside 0.05 and 0.1, where the halving changes: arguments 8333 estimated 8333 decided 8333 range 0 undecided 0
+# region |x| < 1: arguments 8333 estimated 8333 decided 8333 range 0 undecided 0
+# region 1 <= |x| < 8: arguments 8333 estimated 8333 decided 8333 range 0 undecided 0
+# region 1e-150 <= |x| < 1e150, by scale: arguments 8333 estimated 7397 decided 7396 range 1 undecided 0
+# region short decimals: arguments 8333 estimated 8333 decided 8333 range 0 undecided 0
+# atan arguments 100036 estimated 82771 decided 82768 mismatched 0 changed 0 undecided-probability 8.004312873052854e-10
