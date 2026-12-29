@@ -1,0 +1,5 @@
+SAME draw_gamma_moderate_20261229_1000000 exit 0/0 lines 1000000 | gamma moderate seed 20261229 count 1000000 digest c97858873e45e2fb | gamma moderate seed 20261229 count 1000000 digest c97858873e45e2fb
+SAME draw_gamma_all_20261229_1000000 exit 0/0 lines 1000000 | gamma all seed 20261229 count 1000000 digest 606912c1ed9dfcdc | gamma all seed 20261229 count 1000000 digest 606912c1ed9dfcdc
+SAME draw_gamma_short_20261229_200000 exit 0/0 lines 200000 | gamma short seed 20261229 count 200000 digest 6e5e46caa5014113 | gamma short seed 20261229 count 200000 digest 6e5e46caa5014113
+SAME draw_gamma_tiny_20261229_200000 exit 0/0 lines 200000 | gamma tiny seed 20261229 count 200000 digest 9c89cd1f42c07892 | gamma tiny seed 20261229 count 200000 digest 9c89cd1f42c07892
+SAME file_gamma_hard-gamma.txt exit 0/0 lines 47325 | gamma file /home/jpurnell/decimal-speed-20261229/results/hard-gamma.txt lines 47325 digest aeed8818df81184a | gamma file /home/jpurnell/decimal-speed-20261229/results/hard-gamma.txt lines 47325 digest aeed8818df81184a

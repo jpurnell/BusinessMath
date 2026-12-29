@@ -28,7 +28,7 @@ in any of these cases:
 - `Float192Math.logGamma` returns `nil`: `x̂` outside `[2^-400, 2^96)` (`Float192Functions.swift:189-213`), or its
   internal series and logarithm decline.
 - `logGamma` returns any bound other than the two it is documented to return: absolute `2^-178` below 48, and
-  relative `2^-186` from 48. **This is a code check: an unexpected bound makes the fast path decline.**
+  relative `2^-186` from 48 (`2^-186 = 32u` relative to `|L|`). **This is a code check: an unexpected bound makes the fast path decline.**
 - The decimal shift `p` exceeds 6,200 in magnitude, which happens only where `Γ` overflows anyway.
 - The reduced argument `R̂` fails `|R̂| < 2`, or `Float192Math.exponential` returns `nil`.
 - `ZivRounding` does not decide.
@@ -75,36 +75,67 @@ Declared: `.relative(bits: 177)`.
 `Double`) with 2200. So `x < 2200·(1 + 2^-50)`, and `|L| ≤ log Γ(2200·(1 + 2^-50)) < 14,734`: mpmath gives
 14,728.7387 for `log Γ(2200)`.
 
-    Δ_L ≤ 14,734/32·u = 460.5u,   D ≤ 460.5u + 1.5001u·14,736.01 + 2.0001u ≤ 22,568u,
-    total ≤ 22,568u + 167.2u < 22,736u < 32,768u = 2^-176.
+    Δ_L ≤ 2^-186·14,734 = 32u·14,734 = 471,488u,   D ≤ 471,488u + 1.5001u·14,736.01 + 2.0001u ≤ 493,597u,
+    total ≤ 493,597u + 167.2u + (tiny) < 493,765u < 524,288u = 2^19·u = 2^-172.
 
-Declared: `.relative(bits: 176)`.
+**Correction, recorded and not erased.** The first version of this section had `Δ_L ≤ 14,734/32·u = 460.5u`. That
+reads `2^-186` as `u/32` when it is `32u`, so it declared `2^-176`, an unproved bound. Bit identity passed with it on
+2.45M arguments, and the decided results were all correct. **The required ratio gate caught it:** `check_fast_path.py
+--only gamma` reported `BOUND FALSE`, with a largest error of 1.40 times the declared bound, at
+`x = 2124.6267…` (`raw/checkfp-s5-gamma-bound176-FALSE.txt`). The observed error, about 45,900u, is inside the
+corrected bound. This is the failure the review predicted: an over-tight bound that a sample of results does not
+expose.
 
-**Both bounds are well inside what Ziv's test needs.** `γ ≥ 176` gives an undecided share near the minimum,
+Declared: `.relative(bits: 172)`.
+
+**Both bounds are well inside what Ziv's test needs.** `γ ≥ 172` gives an undecided share near the minimum,
 `3/2^64` (ESTIMATE). The test rejects arguments near 1 and 2 only when `Γ` itself is near a rounding boundary.
 `logGamma` alone always declines there, because its result is tiny against an absolute bound. Its exponential does
 not: an absolute `2^-178` in `L` is a relative `2^-178` in `Γ`.
 
 ## 4. Ties, exact values and encoding
 
-- **Ties.** `ZivRounding.decide` never accepts an exact tie, so no assumption about `Γ` is needed. (The
-  transcendence of `Γ` at a general rational is not known.)
-- **An exactly representable value.** Γ at a non-whole `x`, or at a whole number of 200 or more (whose `(x−1)!`
-  has over 300 significant digits and a nonzero last digit, so it can be neither representable nor a tie), would be
-  accepted with its 34-digit coefficient. `Wide`'s 100-digit approximation rounds to the same 34-digit coefficient:
-  the `Wide` value has at least 34 digits, so `decimal128()` returns a 34-digit coefficient.
-- **Encoding.** On this branch the `Wide` result is always `value.decimal128()` of a value computed through
-  `Wide.exp` and products, never an exact short number. So a decided result has the same encoding as the reference's.
-  The exact short numbers are the factorials below 200, which never reach the fast path.
-- **Overflow.** Near `x ≈ 2124.55`, where `Γ` passes the largest Decimal128, `decide` refuses an exponent above the
-  highest (`ZivRounding.swift:212`). Then `Wide` returns its infinity or its largest value as before.
+- **Ties.** `ZivRounding.decide` never accepts an exact tie, so no assumption about `Γ` is needed. (The transcendence of
+  `Γ` at a general rational is not known.)
+- **Exactly representable values.** An exactly representable value is accepted, and its encoding is settled by the
+  rule below.
+- **Overflow.** Near `x ≈ 2124.55`, where `Γ` passes the largest Decimal128, `decide` refuses any exponent above the
+  highest (`ZivRounding.swift:212`). `Wide` then returns infinity, or its largest value, as before.
+
+**Encoding: the rule, and why it is complete.** A decided result always has a 34-digit coefficient `c` in
+`[10^33, 10^34)`. A Decimal128 value in the normal range whose 34-digit coefficient ends in a nonzero digit has **only
+one encoding**. Every other member of its cohort would need the coefficient `c/10^j` (not a whole number) or
+`c·10^j` (more than 34 digits). So wherever `c mod 10 ≠ 0`, the reference's result, when it is the same value, is
+the same bits. This holds whatever `Wide` computed.
+
+Where `c mod 10 = 0`, a reference value with fewer than 34 digits would round to the shorter member of the cohort,
+the encoding difference seen in TRIG_FAST_PATH.md §5a. Reading `Wide` closely suggests that this needs a coincidence
+of 100-digit numbers on this branch: `Wide.exp` returning an exact power of ten, and the product of the shift having
+a terminating reciprocal. **That reading is not used.** `DecimalFastPath.value` declines every gamma result with
+`c mod 10 = 0`, and the reference answers it. The rule is complete by the uniqueness above and depends on nothing in
+`Wide`. Its cost is the share of results whose last digit is 0, about one in ten (measured in section 6). A narrower
+rule could recover that share, but it would rest on the `Wide` reading and would need its own review, so it is
+recorded as a proposal, not used.
+
+The trigonometric ±1 rule is a special case of this argument: `1.000…0` has `c mod 10 = 0`.
+
+## 4a. Expected fallback rate (ESTIMATE)
+
+- **Outside the domain.** Negative, non-positive, whole below 200, beyond the ceiling, outside the table or outside
+  `logGamma`'s range: all of these fall back by construction.
+- **The encoding rule.** Inside the domain it declines about 10%.
+- **Ziv's test.** With `γ ≥ 172` it declines about `2^(h+1)/2^64` with `h = 177 − γ ≤ 5`, so below `2^-58`.
+- **`logGamma`'s own fallback.** Its series and logarithm decline essentially never in its range
+  (`Float192Functions.swift:189-213`).
+
+So inside the domain the fast path should answer about 90% of calls.
 
 ## 5. Checks (each a gate; results in section 6)
 
 1. Bit identity against the previous tree (`d2b8a6b1`'s successor without gamma, tree s4), on fresh arguments: the
    DecimalDiff classes `moderate`, `all`, `short` and `tiny` for `gamma`, and a gamma-specific constructed list
    (`inputs/gamma_hard_arguments.txt`). The list covers whole numbers from 1 to 2200, half-integers, values beside
-   1, 2 and 48 at ±1 to ±2 ulp, powers of ten and the overflow edge.
+   1, 2, 48 and 80 at ±1 to ±2 ulp, powers of ten, the overflow edge, and negative arguments beside the poles.
 2. The error-to-bound ratio against mpmath (`check_fast_path.py --only gamma`). It must be below 1, and below 0.5.
 3. The gamma rows of the two fixtures, the touched suites, and the full suite at the end of step 4 (not run for this
    step, as instructed).

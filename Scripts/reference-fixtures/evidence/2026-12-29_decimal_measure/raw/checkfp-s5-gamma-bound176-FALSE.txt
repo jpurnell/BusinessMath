@@ -1,0 +1,38 @@
+mpmath 1.4.1 at 120 digits, seed 20261221, 100000 draws per function
+function   arguments estimated  decided  range  undecided  predicted     bound fast wrong public wrong previous wrong
+gamma         100041     65699    63531   2168          0   1.71e-19     1.403          0            0              0
+  largest error over bound at 2124.626710571651180679687876491615; 92478 results compared; 0 decided results differ from the reference
+    structured points: arguments 41 estimated 26 decided 24 range 2 undecided 0
+    0 <= x < 1: arguments 4348 estimated 4348 decided 4348 range 0 undecided 0
+    1 <= x < 80: arguments 4348 estimated 4348 decided 4348 range 0 undecided 0
+    -1 <= x < 0: arguments 4348 estimated 0 decided 0 range 0 undecided 0
+    -80 <= x < 0: arguments 4348 estimated 0 decided 0 range 0 undecided 0
+    -2200 <= x < -80: arguments 4348 estimated 0 decided 0 range 0 undecided 0
+    |x| down to 1e-6143: arguments 4348 estimated 78 decided 78 range 0 undecided 0
+    beside a negative integer, 1e-33 to 9e-2: arguments 4348 estimated 0 decided 0 range 0 undecided 0
+    beside 1: arguments 4348 estimated 4348 decided 4348 range 0 undecided 0
+    beside 2: arguments 4348 estimated 4348 decided 4348 range 0 undecided 0
+    -3 <= x < 3: arguments 4348 estimated 3266 decided 3266 range 0 undecided 0
+    3 <= x < 200: arguments 4348 estimated 4348 decided 4348 range 0 undecided 0
+    either side of 80: arguments 4348 estimated 4348 decided 4348 range 0 undecided 0
+    beside 80, either sign: arguments 4348 estimated 2201 decided 2201 range 0 undecided 0
+    integers 1 to 220: arguments 4348 estimated 422 decided 422 range 0 undecided 0
+    half-integers: arguments 4348 estimated 4348 decided 4348 range 0 undecided 0
+    80 <= x < 2124.6, toward overflow: arguments 4348 estimated 4348 decided 4348 range 0 undecided 0
+    2124.4 <= x < 2124.7, at the overflow edge: arguments 4348 estimated 4348 decided 2211 range 2137 undecided 0
+    -5100 <= x < -2100, toward underflow: arguments 4348 estimated 0 decided 0 range 0 undecided 0
+    0 < x < 48, the shifted range: arguments 4348 estimated 4348 decided 4348 range 0 undecided 0
+    48 <= x < 2200: arguments 4347 estimated 4223 decided 4195 range 28 undecided 0
+    0.9 <= x < 2.1: arguments 4347 estimated 4347 decided 4347 range 0 undecided 0
+    1e-120 <= x < 1, by scale: arguments 4347 estimated 4236 decided 4236 range 0 undecided 0
+    short decimals: arguments 4347 estimated 3420 decided 3419 range 1 undecided 0
+  BOUND FALSE at 2124.582136331728630424435429477882: 1.09978
+  BOUND FALSE at 1934.836134312063647699446218212052: 1.03294
+  BOUND FALSE at 2124.535025151756634801530976233034: 1.01088
+  BOUND FALSE at 2063.875857063042698836164863313099: 1.20959
+  BOUND FALSE at 1880.634300369362616134833620945610: 1.0264
+  BOUND FALSE at 2124.526822942350718374960509737399: 1.02376
+  BOUND FALSE at 2124.490765674987652864453496052082: 1.04926
+  BOUND FALSE at 2124.678604163527995218938111216914: 1.02065
+  BOUND FALSE at 2124.677483852076427454678367038933: 1.01714
+  BOUND FALSE at 2132.772706108054598550134610981148: 1.03469

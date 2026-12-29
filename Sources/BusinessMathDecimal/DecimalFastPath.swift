@@ -144,7 +144,7 @@ package enum DecimalFastPath {
 	/// `L̂` is ``Float192Math/logGamma(_:)`` at `x̂` with its own proved bound (absolute `2^-178` below 48, relative
 	/// `2^-186` from 48). With `p = round(L̂/ln 10)` (a `Double`; any nearby whole number serves) and
 	/// `R = L̂ − p·ln 10` in ``Float192``, the value is ``Float192Math/exponential(_:)`` of `R`, times `10^p` exactly.
-	/// Bound: relative `2^-177` below 48, `2^-176` from 48 (GAMMA_FAST_PATH.md). Any other bound from `logGamma`
+	/// Bound: relative `2^-177` below 48, `2^-172` from 48 (GAMMA_FAST_PATH.md). Any other bound from `logGamma`
 	/// returns `nil`.
 	static func gammaEstimate(_ x: Decimal128) -> Estimate? {
 		guard DecimalMath.gammaTakesShiftedPath(x), let argument = ZivRounding.float(x),
@@ -152,7 +152,7 @@ package enum DecimalFastPath {
 		let bits: Int
 		switch logarithm.bound {
 		case .absolute(exponent: -178): bits = 177
-		case .relative(bits: 186): bits = 176
+		case .relative(bits: 186): bits = 172
 		default: return nil
 		}
 		let power: Double = (logarithm.value.approximation * Float192Math.inverseLn10).rounded()
@@ -227,6 +227,12 @@ package enum DecimalFastPath {
 		// different encoding. Declining every ±1 covers that case, since a series that stops there rounds to ±1, and costs
 		// only arguments within about 1e-17 of where sine or cosine is ±1 (TRIG_FAST_PATH.md, section 5).
 		if function == .sin || function == .cos, result.magnitude == 1 { return nil }
+		// A gamma whose 34-digit coefficient ends in a zero is left to the reference path. That value has a shorter
+		// encoding too, and a ``Wide`` result with fewer than 34 digits rounds to that shorter one. Every encoding the
+		// reference can return for a value that has a 34-digit coefficient ending in a nonzero digit is that coefficient,
+		// so declining these is complete whatever the reference computes (GAMMA_FAST_PATH.md, section 4). It costs about one
+		// argument in ten.
+		if function == .gamma, result.significandBitPattern % 10 == 0 { return nil }
 		return result
 	}
 
