@@ -1,0 +1,4 @@
+627c627
+< 			let current: UInt64 = remainder * Natural.base + UInt64(scratch[index])
+---
+> 			let current: UInt64 = UInt64(scratch[index])

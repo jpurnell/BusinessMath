@@ -1,0 +1,21 @@
+kind itime label rm-s6-1 waited 150s threshold load1<=2; 2026-12-30T16:16:00-05:00
+plain /home/jpurnell/decimal-speed-20261229/build-plain/release/DecimalBench sha256 ca06848f1d1c1704
+testable /home/jpurnell/decimal-speed-20261229/build-s6-DecimalInternals-testable/release/DecimalInternals sha256 1c297e2aa665db7e
+gparts /home/jpurnell/decimal-speed-20261229/build-testable-bm/release/GammaParts sha256 455a9ade417a9d46
+loadavg before: 1.57 4.74 3.42 1/1067 2600371
+    PID %CPU COMMAND
+1669232  2.0 localsearch-3
+2570804  0.7 z_wr_iss
+2570369  0.6 z_wr_iss
+1668889  0.5 gnome-shell
+2587203  0.4 z_wr_iss
+busy: 
+exit 0 2026-12-30T16:16:06-05:00
+loadavg after: 1.52 4.68 3.40 1/1090 2600460
+    PID %CPU COMMAND
+2600461  100 ps
+1669232  2.0 localsearch-3
+2570804  0.7 z_wr_iss
+2570369  0.6 z_wr_iss
+1668889  0.5 gnome-shell
+busy: 

@@ -185,3 +185,69 @@ were within 1% after family 1. This is attributed to code layout and machine sta
   - the reduction's `Natural` work, about 700 ns;
   - the conversions, about 60 and 150 ns.
 - Family 3 would take `divided(bySmall:)`, which dominates the Taylor series. It is not started, as instructed.
+
+## Stage A (2026-12-30): family 3, the same-exponent shortcut, and the re-measurement
+
+### Were the "5–8% slowdowns" real?
+
+**No.** `divided(bySmall:)`, `fromDecimal128` and `toDecimal128` were unchanged by families 1 and 2. They were
+re-measured six times, alternating 2d4c4792 (s6) with families 1 and 2 (s8), three runs each, at load1 1.52–1.70
+(`raw/itime-rm-*`):
+
+| operation | s6 runs (ns) | s8 runs (ns) | minimum against minimum |
+|---|---|---|---|
+| `divided(bySmall:)` | 240.2, 239.5, 261.3 | 248.0, 249.2, 242.6 | 1.3% |
+| `fromDecimal128` | 57.9, 57.0, 64.6 | 62.7, 61.5, 59.0 | 3.5% |
+| `toDecimal128` | 145.2, 147.3, 178.0 | 155.6, 154.4, 145.4 | 0.1% |
+
+The run-to-run spread within one binary is up to 13–23%, larger than any of these gaps. So the earlier 5–8% was
+run-to-run variation, not a change in the code's speed. The `wide.addsub` gap, 10% (54.4 against 60.4), stood out from
+that spread, and the shortcut below removes it.
+
+### Family 3: `divided(bySmall:)`, and the same-exponent add
+
+**What changed.**
+
+- `dividedFused`: the lift to 110 digits (through `alignedInto`), the division from the top limb, and the rounding,
+  all in stack scratch, with one allocation. A lifted magnitude over 40 limbs takes the old code.
+- In `+`, operands at the same exponent take the old code, which allocates once for them.
+
+**Speed** (ns; minimum of two alternated runs against s6, load1 1.61–1.83). Files: `raw/itime-s6-s9-*`,
+`raw/itime-s9-*`, and `raw/itime-rm-s8-*` for families 1 and 2.
+
+| | 2d4c4792 | families 1–2 | families 1–3 | total | step 3 |
+|---|---|---|---|---|---|
+| `divided(bySmall:)` | 241.0 | 242.6 | 130.9 | 1.84x | 1.85x |
+| `wide.addsub` (same exponent) | 55.6 | 60.4 | 57.8 | 0.96x, within the spread | 1.04x |
+| sine and cosine Taylor at π/4 | 25,642 | 16,899 | 11,508 | 2.23x | 1.47x |
+| `squareRoot` | 4,190 | 2,380 | 2,091 | 2.00x | 1.14x |
+
+`reciprocal` uses no small division: 1.99x in total, and its step-3 change is within the spread.
+
+**The `Wide` references against 2d4c4792** (8 arguments):
+
+| reference | speed-up |
+|---|---|
+| sin | 2.15x |
+| cos | 2.17x |
+| tan | 2.21x |
+| atan | 2.04x |
+| exp | 2.07x |
+| log | 2.06x |
+| logGamma | 1.99x |
+| gamma | 2.05x |
+| erf | 1.96x |
+| erfc | 1.96x |
+
+**The conversions were not rewritten.** `fromDecimal128` (59 ns) and `toDecimal128` (149 ns) run once per call, so
+they are about 1% of a reference that costs 10–25 µs. The gain does not justify it.
+
+### Checks (tree s9)
+
+- **Bit identity** (`raw/refs-s9-summary.txt`). 7.6 million results on 400,000 fresh arguments, against 2d4c4792:
+  all SAME, 8 of 8.
+- **Differential tests** (`raw/test-s9-widediff.log`). 5,000,000 drawn pairs each for small division (14 fixed
+  divisors from 1 to 2^32 − 1, and drawn ones), add, subtract (the gap list now includes 0) and multiply. All pass.
+- **Targeted suites** (`raw/test-s9.log`). 58 tests in 9 suites pass.
+- **Mutant** (`raw/test-s9-m-mutation.diff`, the carried remainder dropped from the fused division). The division
+  test fails (`raw/test-s9-m.log`).

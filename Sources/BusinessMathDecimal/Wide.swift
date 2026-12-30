@@ -370,7 +370,9 @@ struct Wide: Sendable {
 		if a.topExponent - b.topExponent > Wide.precision + 2 { return a.rounded() }
 		if b.topExponent - a.topExponent > Wide.precision + 2 { return b.rounded() }
 		let low: Int = Swift.min(a.exponent, b.exponent)
-		if let fused = summedFused(a, b, low: low) { return fused }
+		// Two operands at the same exponent need no alignment, and the code below then allocates once; the fused path
+		// would only zero its scratch for nothing (measured 2026-12-29: 55.5 against 65.7 ns).
+		if a.exponent != b.exponent, let fused = summedFused(a, b, low: low) { return fused }
 		let first: Natural = a.magnitude.shiftedLeft(digits: a.exponent - low)
 		let second: Natural = b.magnitude.shiftedLeft(digits: b.exponent - low)
 		if a.negative == b.negative {
@@ -596,14 +598,70 @@ struct Wide: Sendable {
 	}
 
 	/// The quotient by a whole number from 1 to 2^32 − 1.
+	///
+	/// From 2026-12-30 the lift, the division and the rounding are done in stack scratch (``dividedFused(_:lift:)``) when
+	/// the lifted magnitude fits ``fusedSumLimbs`` limbs, with one allocation for the result; otherwise the code below,
+	/// unchanged. Both compute the same integers.
 	func divided(bySmall divisor: UInt32) -> Wide {
 		guard divisor != 0, !isZero else { return self }
 		// Enough digits that dividing keeps a full precision.
 		let have: Int = magnitude.digitCount
 		let lift: Int = Swift.max(0, Wide.precision + 10 - have)
+		if let fused = dividedFused(divisor, lift: lift) { return fused }
 		let lifted: Natural = magnitude.shiftedLeft(digits: lift)
 		let quotient: Natural = lifted.divided(bySmall: divisor).quotient
 		return Wide(negative: negative, magnitude: quotient, exponent: exponent - lift).rounded()
+	}
+
+	/// `self / divisor` as ``divided(bySmall:)`` forms it, in stack scratch: the magnitude times `10^lift` as
+	/// ``Natural/shiftedLeft(digits:)`` forms it (``alignedInto(_:_:shift:)``), divided from the top limb down as
+	/// ``Natural/divided(bySmall:)`` divides (each step's dividend is below `divisor·10^9 < 2^64`), trimmed, then rounded
+	/// as ``rounded()`` rounds. `nil` if the lifted magnitude does not fit, where the caller takes the general path.
+	func dividedFused(_ divisor: UInt32, lift: Int) -> Wide? {
+		var scratch: InlineArray<40, UInt32> = InlineArray(repeating: 0)
+		guard let length = Wide.alignedInto(&scratch, magnitude.limbs, shift: lift), length > 0 else { return nil }
+		let wideDivisor: UInt64 = UInt64(divisor)
+		var remainder: UInt64 = 0
+		var index: Int = length - 1
+		while index >= 0 {
+			let current: UInt64 = remainder * Natural.base + UInt64(scratch[index])
+			scratch[index] = UInt32(truncatingIfNeeded: current / wideDivisor)
+			remainder = current % wideDivisor
+			index -= 1
+		}
+		var count: Int = length
+		while count > 0, scratch[count - 1] == 0 { count -= 1 }
+		guard count > 0 else { return Wide.zero }
+		var topDigits: Int = 0
+		var top: UInt32 = scratch[count - 1]
+		while top > 0 {
+			topDigits += 1
+			top /= 10
+		}
+		let quotientDigits: Int = topDigits + 9 * (count - 1)
+		var resultExponent: Int = exponent - lift
+		var start: Int = 0
+		if quotientDigits > Wide.precision {
+			let drop: Int = quotientDigits - Wide.precision
+			start = drop / 9
+			let rest: Int = drop % 9
+			resultExponent += drop
+			if rest != 0 {
+				let power: UInt64 = UInt64(Natural.smallPowers[rest])
+				var carried: UInt64 = 0
+				var position: Int = count - 1
+				while position >= start {
+					let current: UInt64 = carried * Natural.base + UInt64(scratch[position])
+					scratch[position] = UInt32(truncatingIfNeeded: current / power)
+					carried = current % power
+					position -= 1
+				}
+			}
+		}
+		var limbs: [UInt32] = []
+		limbs.reserveCapacity(count - start)
+		for position in start..<count { limbs.append(scratch[position]) }
+		return Wide(negative: negative, magnitude: Natural(limbs: limbs), exponent: resultExponent)
 	}
 
 	/// The reciprocal, by Newton's iteration `y ← y(2 − xy)` from a 15-digit start.

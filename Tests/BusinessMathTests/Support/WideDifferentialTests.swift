@@ -121,7 +121,7 @@ struct WideDifferentialTests {
 			for b in list {
 				check(a, b)
 				check(a, b.negated)
-				for gap in [-105, -104, -103, -102, -101, -100, -99, 99, 100, 101, 102, 103, 104, 105] {
+				for gap in [-105, -104, -103, -102, -101, -100, -99, 0, 99, 100, 101, 102, 103, 104, 105] {
 					check(a, wide(b.magnitude.limbs, negative: b.negative, exponent: a.exponent + gap))
 				}
 			}
@@ -145,6 +145,33 @@ struct WideDifferentialTests {
 		let differences = Self.compareSums(label: "subtract", { $0 - $1 }, { $0 - $1 })
 		#expect(differences.mismatches.isEmpty, "\(differences.mismatches)")
 		#expect(sums.pairs > 1_000 && differences.pairs > 1_000)
+	}
+
+	@Test("Division by a small whole number equals the old division, sign, limbs and exponent", .timeLimit(.minutes(30)))
+	@available(anyAppleOS 26.0, *)
+	func smallDivision() {
+		let divisors: [UInt32] = [1, 2, 3, 5, 7, 9, 10, 11, 1_000, 999_999_999, 1_000_000_000, 1_000_000_007, 2_147_483_647,
+								  4_294_967_295]
+		var mismatches: [String] = []
+		var checked: Int = 0
+		func check(_ a: Wide, _ d: UInt32) {
+			checked += 1
+			if !Self.same(a.divided(bySmall: d), Self.legacy(a).divided(bySmall: d)), mismatches.count < 5 {
+				mismatches.append("\(a.magnitude.limbs)e\(a.exponent) / \(d)")
+			}
+		}
+		for a in Self.edges() { for d in divisors { check(a, d) } }
+		var g: Xoshiro256StarStar = DeterministicContext.fixed(seed: 20_261_230).makeGenerator(for: "wide-diff:divide")
+		for _ in 0..<Self.drawnPairs {
+			let a: Wide = Self.drawn(&g)
+			let d: UInt32 = g.uniform(below: 4) == 0 ? divisors[Int(g.uniform(below: UInt64(divisors.count)))]
+				: UInt32(1 + g.uniform(below: UInt64(UInt32.max)))
+			check(a, d)
+		}
+		// Magnitudes longer than the scratch holds after the lift (40 limbs) take the general path; one is checked here.
+		check(Self.wide([UInt32](repeating: 999_999_999, count: 45), exponent: -400), 7)
+		#expect(mismatches.isEmpty, "\(mismatches)")
+		#expect(checked > 1_000)
 	}
 
 	@Test("Multiplication equals the old multiplication, sign, limbs and exponent", .timeLimit(.minutes(30)))
