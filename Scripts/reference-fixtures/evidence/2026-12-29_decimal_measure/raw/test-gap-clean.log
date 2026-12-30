@@ -1,0 +1,33 @@
+warning: 'businessmath': dependency 'swift-syntax' is not used by any target
+warning: 'businessmath': dependency 'swift-syntax' is not used by any target
+Building for debugging...
+[Computing dependencies]
+[Using on-disk description]
+[1 / 6] BusinessMathTests-product
+[3 / 8] BusinessMathTests-product
+[3 / 9] BusinessMathTests-product
+[5 / 9] BusinessMathTests-product
+[5 / 10] BusinessMath_BusinessMathTests
+[5 / 10] Crypto
+[6 / 10] BusinessMathTests-product
+[7 / 10] BusinessMathTests-product
+[8 / 14] BusinessMathTests-product
+[12 / 14] BusinessMathTests-test-runner
+[13 / 15] BusinessMathTests-test-runner
+[15 / 17] BusinessMathTests-test-runner
+[18 / 18] BusinessMathTests-test-runner
+Build complete! (84.22 secs)
+◇ Test run started.
+↳ Testing Library Version: 6.4.3 (ba0861fb203553c)
+↳ Target Platform: x86_64-unknown-linux-gnu
+◇ Suite "Wide: the rewritten operations against the old ones, bit for bit" started.
+◇ Test "The sum's 40-limb seam is reached on both sides, by the seam pairs" started.
+◇ Test "Division by a small whole number equals the old division, sign, limbs and exponent" started.
+◇ Test "Addition and subtraction equal the old ones, sign, limbs and exponent" started.
+◇ Test "Multiplication equals the old multiplication, sign, limbs and exponent" started.
+✔ Test "The sum's 40-limb seam is reached on both sides, by the seam pairs" passed after 0.003 seconds.
+✔ Test "Division by a small whole number equals the old division, sign, limbs and exponent" passed after 0.914 seconds.
+✔ Test "Multiplication equals the old multiplication, sign, limbs and exponent" passed after 1.439 seconds.
+✔ Test "Addition and subtraction equal the old ones, sign, limbs and exponent" passed after 2.645 seconds.
+✔ Suite "Wide: the rewritten operations against the old ones, bit for bit" passed after 2.645 seconds.
+✔ Test run with 4 tests in 1 suite passed after 2.645 seconds.

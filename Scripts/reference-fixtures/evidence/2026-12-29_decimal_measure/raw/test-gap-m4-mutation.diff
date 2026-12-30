@@ -1,0 +1,4 @@
+413c413
+< 		guard whole + limbs.count + 1 <= fusedSumLimbs else { return nil }
+---
+> 		guard whole + limbs.count <= fusedSumLimbs else { return nil }

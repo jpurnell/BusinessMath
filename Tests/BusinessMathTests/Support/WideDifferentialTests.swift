@@ -127,6 +127,7 @@ struct WideDifferentialTests {
 			}
 			check(a, a.negated)
 		}
+		for (a, b) in seamPairs() { check(a, b) }
 		var g: Xoshiro256StarStar = DeterministicContext.fixed(seed: 20_261_229).makeGenerator(for: "wide-diff:" + label)
 		for _ in 0..<drawnPairs {
 			let a: Wide = drawn(&g)
@@ -135,6 +136,68 @@ struct WideDifferentialTests {
 			check(a, wide(b.magnitude.limbs, negative: b.negative, exponent: a.exponent + gap))
 		}
 		return (mismatches, pairs)
+	}
+
+	/// The aligned length of an operand at the fused sum's capacity check: `shift / 9 + limbs + 1`, which the fused path
+	/// admits up to ``Wide/fusedSumLimbs`` (40).
+	@available(anyAppleOS 26.0, *)
+	static func alignedLength(_ w: Wide, low: Int) -> Int { (w.exponent - low) / 9 + w.magnitude.limbs.count + 1 }
+
+	/// Pairs at the fused sum's 40-limb seam (added 2026-12-30 after review): operands of 25 to 41 limbs with all-nines
+	/// tops (so the scaled operand carries into a new limb), aligned so that `shift / 9 + limbs + 1` runs from 37 to 43,
+	/// with either operand the shifted one, both signs; and the review's other classes: operands a unit apart in the last
+	/// limb, operands sharing their top k limbs (partial cancellation), exact self-cancellation, and a negative zero.
+	@available(anyAppleOS 26.0, *)
+	static func seamPairs() -> [(Wide, Wide)] {
+		let nines: UInt32 = 999_999_999
+		var pairs: [(Wide, Wide)] = []
+		for limbs in 25...41 {
+			for shift in [0, 1, 8, 9, 10, 36, 45, 89, 90, 98, 99, 100, 101, 102] {
+				let length: Int = shift / 9 + limbs + 1
+				guard length >= 37, length <= 43 else { continue }
+				var top: [UInt32] = [UInt32](repeating: 123_456_789, count: limbs)
+				for index in (limbs - 3)..<limbs { top[index] = nines }
+				let plain: [UInt32] = (0..<limbs).map { UInt32((Int($0) * 7_919 + 1) % 1_000_000_000) }
+				let exponent: Int = -9 * limbs
+				let shifted: Wide = wide(top, exponent: exponent + shift)
+				let other: Wide = wide(Array(plain.dropLast()) + [nines], exponent: exponent)
+				for (a, b) in [(shifted, other), (other, shifted)] {
+					pairs += [(a, b), (a, b.negated), (a.negated, b), (b, a.negated)]
+				}
+			}
+		}
+		// A unit apart, sharing the top k limbs, exact self-cancellation, and a negative zero.
+		for limbs in [12, 13, 30, 39, 40] {
+			let digits: [UInt32] = (0..<limbs).map { UInt32((Int($0) * 104_729 + 3) % 1_000_000_000) }
+			let a: Wide = wide(Array(digits.dropLast()) + [nines], exponent: -100)
+			var nextLimbs: [UInt32] = a.magnitude.limbs
+			nextLimbs[0] = nextLimbs[0] == nines ? 0 : nextLimbs[0] + 1
+			pairs.append((a, wide(nextLimbs, negative: true, exponent: -100)))
+			for shared in [1, 2, limbs / 2, limbs - 1] {
+				var partner: [UInt32] = a.magnitude.limbs
+				for index in 0..<(limbs - shared) { partner[index] = UInt32((Int(index) * 31 + 17) % 1_000_000_000) }
+				pairs.append((a, wide(partner, negative: true, exponent: -100)))
+				pairs.append((a, wide(partner, negative: true, exponent: -101)))
+			}
+			pairs.append((a, a.negated))
+			pairs.append((a, Wide(negative: true, magnitude: Natural(), exponent: 5)))
+		}
+		return pairs
+	}
+
+	@Test("The sum's 40-limb seam is reached on both sides, by the seam pairs")
+	@available(anyAppleOS 26.0, *)
+	func sumSeamIsReached() {
+		var fused: Int = 0
+		var fallback: Int = 0
+		for (a, b) in Self.seamPairs() where !a.isZero && !b.isZero && a.exponent != b.exponent {
+			let low: Int = Swift.min(a.exponent, b.exponent)
+			let longest: Int = Swift.max(Self.alignedLength(a, low: low), Self.alignedLength(b, low: low))
+			if longest == 39 || longest == 40 { fused += 1 }
+			if longest == 41 || longest == 42 { fallback += 1 }
+		}
+		#expect(fused >= 40, "pairs at aligned length 39 or 40: \(fused)")
+		#expect(fallback >= 40, "pairs at aligned length 41 or 42: \(fallback)")
 	}
 
 	@Test("Addition and subtraction equal the old ones, sign, limbs and exponent", .timeLimit(.minutes(30)))
@@ -168,7 +231,15 @@ struct WideDifferentialTests {
 				: UInt32(1 + g.uniform(below: UInt64(UInt32.max)))
 			check(a, d)
 		}
-		// Magnitudes longer than the scratch holds after the lift (40 limbs) take the general path; one is checked here.
+		// The division's seam: a magnitude over 110 digits is not lifted, and fits the scratch at 39 limbs (39 + 1 = 40)
+		// but not at 40 or 41; all-nines tops, and a few divisors each.
+		for limbs in 37...42 {
+			let magnitude: [UInt32] = (0..<limbs).map { $0 >= limbs - 2 ? 999_999_999 : UInt32((Int($0) * 7_919 + 5) % 1_000_000_000) }
+			for d in [UInt32(3), 7, 999_999_999, 4_294_967_295] {
+				check(Self.wide(magnitude, exponent: -400), d)
+				check(Self.wide(magnitude, negative: true, exponent: 12), d)
+			}
+		}
 		check(Self.wide([UInt32](repeating: 999_999_999, count: 45), exponent: -400), 7)
 		#expect(mismatches.isEmpty, "\(mismatches)")
 		#expect(checked > 1_000)

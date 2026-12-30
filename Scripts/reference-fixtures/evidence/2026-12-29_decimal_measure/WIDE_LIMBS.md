@@ -48,8 +48,15 @@ plain comparison of limb counts, decided before any arithmetic.
 no zero top limb. Two `Natural` values are equal as integers if and only if their limb arrays are equal. So it is
 enough to show that each fused operation computes **the same integers**:
 
-- **`*`.** The magnitude is `P = x·y`, exactly. The fused code uses the old schoolbook loop verbatim, with the same
-  carry propagation, into a scratch of `UInt64` limbs, each below `10^9` at the end. Then `rounded()` gives
+- **`*`.** The magnitude is `P = x·y`, exactly. *(Corrected 2026-12-30: the committed code is not the old loop.)* The
+  committed fused code forms `P` column by column (Comba). Limb `k` is `Σ x[i]·y[k−i]` plus the carry, reduced once,
+  into a scratch of `UInt64` limbs, each below `10^9` at the end. Any exact algorithm gives the same integer, so this
+  is the same `P` as the old row-by-row loop. The old loop, verbatim in scratch, was variant (a) of family 1, measured
+  and not committed.
+  - Overflow: the capacity of 36 limbs together keeps the shorter operand at 18 limbs or fewer, so a column is
+    below `1.8000001e19 < 2^64`. The capacity is conservative. An all-nines column of 19 terms is
+    `18,999,999,962,000,000,019`, which exceeds `2^64` only when `n + m ≥ 38`, so 37 would be provably safe too. The
+    capacity is left at 36. Then `rounded()` gives
   `⌊P / 10^drop⌋` with `drop = digits(P) − 100` when `digits(P) > 100`: the whole limbs dropped, and a division of
   the rest by `10^(drop mod 9)`, high limb first. The fused code does the same floor division in place. The exponent
   is `a.exponent + b.exponent + drop`, and `Wide(negative:magnitude:exponent:)` normalises the sign of zero, as
@@ -71,7 +78,9 @@ These are arguments that the integers are equal. The **checks** are separate:
    - operands of different lengths;
    - exact powers of ten;
    - operands with few digits (the short-coefficient cases);
-   - exponent gaps of 100 to 104, either side of the early return.
+   - exponent gaps of ±99 to ±105 and 0, either side of the early return at 102;
+   - since 2026-12-30, operands at the 40-limb seam of the fused sum (aligned length 37 to 43, so 39 and 40 fused, 41
+     and 42 fallback), and of the fused division (37 to 42 limbs), with all-nines tops.
 3. **Mutants.** For each family, a copy of the tree with a single fault in the fused code shows that the test fails.
 4. **The functions.** Every function that depends on `Wide` is compared bit for bit with `2d4c4792`: the references
    of the ten fast paths, and the public functions on drawn and constructed arguments.
@@ -258,3 +267,31 @@ they are about 1% of a reference that costs 10–25 µs. The gain does not justi
 - The inverses bit-identity test passed, in 1,349 s.
 
 Stage A is complete.
+
+
+## Review gap fixes (2026-12-30)
+
+**The seam was never tested.** The independent review found that `WideDifferentialTests` never reached the fused
+sum's 40-limb seam or its fallback. The edge operands had at most 24 limbs and gaps of at most 105; the drawn ones
+had at most 20 limbs and gaps of ±130, so the aligned length stopped near 36. The review's mutant **M4** (the
+alignment cap without its `+ 1`) passed the test, and traps at run time.
+
+**What was added.**
+
+- `seamPairs`: operands of 25 to 41 limbs with all-nines tops, aligned so that the operand's aligned length (shift
+  divided by 9, plus limbs, plus 1) runs from 37 to 43. Either operand is the shifted one, and both signs are used.
+- The review's other classes:
+  - operands a unit apart;
+  - operands that share their top k limbs, at the same exponent and one apart;
+  - exact self-cancellation;
+  - a negative zero.
+- A new test, `sumSeamIsReached`, which checks that 40 or more pairs sit at aligned length 39–40 and 40 or more at
+  41–42.
+- The division test gains magnitudes of 37 to 42 limbs that are not lifted, with all-nines tops.
+
+**Shown to fail.** M4 makes the committed test fail: with M4 the add test crashes with `Fatal error: Index out of bounds` in `alignedInto` under `summedFused`, exit 1. The clean tree passes all four tests, exit 0. See `raw/test-gap-m4-extract.txt`, `raw/test-gap-m4-mutation.diff` and
+`raw/test-gap-clean.log`.
+
+**Timing hygiene, from now on.** Every before/after table reports three or more alternated runs and the spread within
+one build. The review measured the baseline `wide.addsub` itself at 55.5 and at 69.4 ns, so a single claim under
+about 15% on a micro-operation is noise.

@@ -1,0 +1,12 @@
+◇ Test run started.
+◇ Suite "Wide: the rewritten operations against the old ones, bit for bit" started.
+◇ Test "The sum's 40-limb seam is reached on both sides, by the seam pairs" started.
+◇ Test "Multiplication equals the old multiplication, sign, limbs and exponent" started.
+◇ Test "Addition and subtraction equal the old ones, sign, limbs and exponent" started.
+◇ Test "Division by a small whole number equals the old division, sign, limbs and exponent" started.
+✔ Test "The sum's 40-limb seam is reached on both sides, by the seam pairs" passed after 0.001 seconds.
+Swift/InlineArray.swift:492: Fatal error: Index out of bounds
+ 3 [ra]             0x00007ce9dda1271a static Wide.alignedInto(_:_:shift:) + 2105 in BusinessMathTests.so at /home/jpurnell/decimal-speed-20261229/s9-m/BusinessMath/Sources/BusinessMathDecimal/Wide.swift:429:16
+ 4 [ra]             0x00007ce9dda0f128 static Wide.summedFused(_:_:low:) + 1175 in BusinessMathTests.so at /home/jpurnell/decimal-speed-20261229/s9-m/BusinessMath/Sources/BusinessMathDecimal/Wide.swift:445:26
+ 1 [ra] [system]    0x00007ce9dda122ed static Wide.alignedInto(_:_:shift:) + 1036 in BusinessMathTests.so at /home/jpurnell/decimal-speed-20261229/s9-m/BusinessMath/Sources/BusinessMathDecimal/Wide.swift
+Note: Some test targets reported failures:
