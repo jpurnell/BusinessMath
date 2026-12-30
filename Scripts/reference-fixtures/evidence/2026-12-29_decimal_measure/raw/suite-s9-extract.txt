@@ -1,0 +1,8 @@
+start 2026-12-30T16:33:31-05:00 load 1.53 5.59 5.91
+◇ Test "RealDecimal128: the folded bit patterns of the inverses are those recorded before the change" started.
+✘ Test "Long maturity bond (30 years)" recorded an issue at BondPricingTests.swift:496:9: Expectation failed: duration > 15.0
+✘ Test "Long maturity bond (30 years)" failed after 239.187 seconds with 1 issue.
+✘ Suite "Bond Pricing Tests" failed after 331.776 seconds with 1 issue.
+✔ Test "RealDecimal128: the folded bit patterns of the inverses are those recorded before the change" passed after 1349.212 seconds.
+✘ Test run with 10309 tests in 1043 suites failed after 1366.766 seconds with 3 issues (including 2 known issues).
+end 2026-12-30T16:56:25-05:00

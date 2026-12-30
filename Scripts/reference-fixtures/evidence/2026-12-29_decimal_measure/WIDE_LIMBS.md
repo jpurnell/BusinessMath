@@ -251,3 +251,10 @@ they are about 1% of a reference that costs 10–25 µs. The gain does not justi
 - **Targeted suites** (`raw/test-s9.log`). 58 tests in 9 suites pass.
 - **Mutant** (`raw/test-s9-m-mutation.diff`, the carried remainder dropped from the fused division). The division
   test fails (`raw/test-s9-m.log`).
+
+**Full suite on s9** (`raw/suite-s9-extract.txt`, exit 1): 10,309 tests in 1,043 suites, 1,367 s.
+
+- The one failure is the BondPricing long-maturity test. It predates this work.
+- The inverses bit-identity test passed, in 1,349 s.
+
+Stage A is complete.
