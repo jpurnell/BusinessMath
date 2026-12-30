@@ -171,3 +171,17 @@ were within 1% after family 1. This is attributed to code layout and machine sta
 - **Targeted suites** (`raw/test-s8.log`). 57 tests in 9 suites pass.
 - **Mutant** (`raw/test-s8-m-mutation.diff`, the borrow dropped from the fused subtraction). Both the sum test and
   the difference test fail (`raw/test-s8-m.log`).
+
+**Full suite on s8** (`raw/suite-s8-extract.txt`, exit 1): 10,308 tests in 1,043 suites, 1,325 s.
+
+- The one failure is the BondPricing long-maturity test. It predates this work: `asOf` defaults to `Date()`.
+- The inverses bit-identity test passed, in 1,325 s.
+
+**Where step 4 stands.**
+
+- Families 1 and 2 are done. The `Wide` references are 1.51–1.78x faster, not the 5–20x of the design ESTIMATE.
+- The remaining per-operation costs are:
+  - `divided(bySmall:)`, about 250 ns: three allocations, and the 110-digit lift;
+  - the reduction's `Natural` work, about 700 ns;
+  - the conversions, about 60 and 150 ns.
+- Family 3 would take `divided(bySmall:)`, which dominates the Taylor series. It is not started, as instructed.
