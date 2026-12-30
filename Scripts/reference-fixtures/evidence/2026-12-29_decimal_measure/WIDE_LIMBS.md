@@ -130,3 +130,44 @@ unchanged. That has not been explained: it may be code layout. It is family 2's 
 - **Targeted suites** (`raw/test-s7b.log`). 57 tests in 9 suites pass.
 - **Mutant** (`raw/test-s7b-m-mutation.diff`, the rounding threshold `> precision` changed to `> precision + 1`).
   The multiplication test fails (`raw/test-s7b-m.log`). The first variant's run is kept, under the `s7` names.
+
+## Family 2: `Wide +` and `−` (results)
+
+**What changed.** The aligned sum or difference of two operands is fused in stack scratch: `alignedInto` and
+`summedFused`. The early returns are kept as they were (a zero operand, or an exponent gap beyond 102 digits), and an
+aligned operand longer than 40 limbs takes the old code.
+
+**Speed** (ns, minimum of two alternated runs against 2d4c4792, load1 1.5–1.7). Data: `raw/itime-s6-s8-*`,
+`raw/itime-s8-*`, and `raw/itime-s7b-*` for family 1 alone.
+
+| | 2d4c4792 | family 1 | families 1 and 2 | total | family 2's step |
+|---|---|---|---|---|---|
+| `wide.mul` | 288.5 | 141.9 | 148.6 | 1.94x | 0.95x |
+| `wide.reciprocal` | 2,853 | 1,863 | 1,481 | 1.93x | 1.26x |
+| `wide.squareRoot` | 4,233 | 2,873 | 2,552 | 1.66x | 1.13x |
+| sine Taylor at π/4 | 26,330 | 21,429 | 17,106 | 1.54x | 1.25x |
+| reference sin / cos / tan | | | | 1.51x / 1.52x / 1.52x | |
+| reference exp / log | | | | 1.62x / 1.66x | |
+| reference logGamma / gamma | | | | 1.75x / 1.78x | |
+| reference erf / erfc / atan | | | | 1.51x / 1.54x / 1.65x | |
+
+**One regression, measured and explained.** The `wide.addsub` microbenchmark is *slower*: 55.5 → 65.7 ns, 0.84x. It
+adds 1/7 to a value near 1/3, two 100-digit operands at the same exponent. For that case the old code allocated once
+(`shiftedLeft(0)` returns its operand, and the sum needs no rounding), and the fused path zeroes about 480 bytes of
+scratch. In the functions, where terms come at different exponents and the sum needs rounding, the fused path wins,
+as the reference timings show. A same-exponent shortcut into the old code would remove the regression. It is not
+done in this round.
+
+Some unchanged operations read 5–8% slower in this run: `divided(bySmall:)`, `fromDecimal128`, `toDecimal128`. They
+were within 1% after family 1. This is attributed to code layout and machine state, and not investigated.
+
+**Checks** (tree s8):
+
+- **Bit identity** (`raw/refs-s8-summary.txt`). The same 400,000 arguments as family 1, 7.6 million results: SAME,
+  8 of 8.
+- **Differential test** (`raw/test-s8-widediff.log`). 5,000,000 drawn pairs each for addition and subtraction, with
+  second exponents at gaps of −130 to 130, and every edge pair at gaps of ±99 to ±105 and with its negation, plus
+  multiplication. All pass.
+- **Targeted suites** (`raw/test-s8.log`). 57 tests in 9 suites pass.
+- **Mutant** (`raw/test-s8-m-mutation.diff`, the borrow dropped from the fused subtraction). Both the sum test and
+  the difference test fail (`raw/test-s8-m.log`).

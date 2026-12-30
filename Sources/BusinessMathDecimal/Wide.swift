@@ -360,6 +360,9 @@ struct Wide: Sendable {
 	// MARK: Arithmetic
 
 	/// The sum.
+	///
+	/// From 2026-12-29 an aligned sum whose operands fit fusedSumLimbs limbs is formed and rounded in stack scratch
+	/// (summedFused(_:_:low:)); larger ones take the code below, unchanged, which computes the same integers.
 	static func + (a: Wide, b: Wide) -> Wide {
 		if a.isZero { return b }
 		if b.isZero { return a }
@@ -367,6 +370,7 @@ struct Wide: Sendable {
 		if a.topExponent - b.topExponent > Wide.precision + 2 { return a.rounded() }
 		if b.topExponent - a.topExponent > Wide.precision + 2 { return b.rounded() }
 		let low: Int = Swift.min(a.exponent, b.exponent)
+		if let fused = summedFused(a, b, low: low) { return fused }
 		let first: Natural = a.magnitude.shiftedLeft(digits: a.exponent - low)
 		let second: Natural = b.magnitude.shiftedLeft(digits: b.exponent - low)
 		if a.negative == b.negative {
@@ -393,6 +397,132 @@ struct Wide: Sendable {
 		if let fused = multipliedFused(a, b) { return fused }
 		return Wide(negative: a.negative != b.negative, magnitude: a.magnitude.multiplied(by: b.magnitude),
 					exponent: a.exponent + b.exponent).rounded()
+	}
+
+	/// The most limbs an aligned operand of a fused sum may have.
+	static let fusedSumLimbs: Int = 40
+
+	/// A magnitude times `10^shift`, written into `out` from limb 0, as ``Natural/shiftedLeft(digits:)`` forms it: the
+	/// limbs multiplied by `10^(shift mod 9)` with the carry, behind `shift / 9` zero limbs. Returns the length, trimmed,
+	/// or `nil` if it would not fit.
+	static func alignedInto(_ out: inout InlineArray<40, UInt32>, _ limbs: [UInt32], shift: Int) -> Int? {
+		let whole: Int = shift / 9
+		let rest: Int = shift % 9
+		guard whole + limbs.count + 1 <= fusedSumLimbs else { return nil }
+		for index in 0..<whole { out[index] = 0 }
+		if rest == 0 {
+			for (index, limb) in limbs.enumerated() { out[whole + index] = limb }
+			return whole + limbs.count
+		}
+		let factor: UInt64 = UInt64(Natural.smallPowers[rest])
+		var carry: UInt64 = 0
+		var length: Int = whole
+		for limb in limbs {
+			let current: UInt64 = UInt64(limb) * factor + carry
+			out[length] = UInt32(truncatingIfNeeded: current % Natural.base)
+			carry = current / Natural.base
+			length += 1
+		}
+		while carry > 0 {
+			out[length] = UInt32(truncatingIfNeeded: carry % Natural.base)
+			carry /= Natural.base
+			length += 1
+		}
+		while length > 0, out[length - 1] == 0 { length -= 1 }
+		return length
+	}
+
+	/// `a + b`, both nonzero and within the early returns' reach, aligned to `low`, summed or subtracted, and rounded as
+	/// ``rounded()`` rounds, in stack scratch; `nil` if an aligned operand would not fit, where the caller takes the general
+	/// path. Each step is the integer function of the general path: ``Natural/shiftedLeft(digits:)``,
+	/// ``Natural/adding(_:)``, ``Natural/compare(_:_:)``, ``Natural/subtracting(_:)`` and the floor division of
+	/// ``Natural/shiftedRight(digits:)``.
+	static func summedFused(_ a: Wide, _ b: Wide, low: Int) -> Wide? {
+		var first: InlineArray<40, UInt32> = InlineArray(repeating: 0)
+		var second: InlineArray<40, UInt32> = InlineArray(repeating: 0)
+		guard let firstCount = alignedInto(&first, a.magnitude.limbs, shift: a.exponent - low),
+			  let secondCount = alignedInto(&second, b.magnitude.limbs, shift: b.exponent - low),
+			  firstCount > 0, secondCount > 0 else { return nil }
+		var result: InlineArray<41, UInt32> = InlineArray(repeating: 0)
+		var count: Int
+		let negative: Bool
+		if a.negative == b.negative {
+			negative = a.negative
+			let longer: Int = Swift.max(firstCount, secondCount)
+			var carry: UInt64 = 0
+			for index in 0..<longer {
+				let left: UInt64 = index < firstCount ? UInt64(first[index]) : 0
+				let right: UInt64 = index < secondCount ? UInt64(second[index]) : 0
+				let total: UInt64 = left + right + carry
+				result[index] = UInt32(truncatingIfNeeded: total % Natural.base)
+				carry = total / Natural.base
+			}
+			count = longer
+			if carry > 0 {
+				result[count] = UInt32(truncatingIfNeeded: carry)
+				count += 1
+			}
+		} else {
+			// Natural.compare: the longer is larger; equal lengths compare from the top limb down.
+			var order: Int = firstCount == secondCount ? 0 : (firstCount < secondCount ? -1 : 1)
+			if order == 0 {
+				var index: Int = firstCount - 1
+				while index >= 0, order == 0 {
+					if first[index] != second[index] { order = first[index] < second[index] ? -1 : 1 }
+					index -= 1
+				}
+			}
+			if order == 0 { return Wide.zero }
+			negative = order > 0 ? a.negative : b.negative
+			let largerCount: Int = order > 0 ? firstCount : secondCount
+			let smallerCount: Int = order > 0 ? secondCount : firstCount
+			var borrow: Int64 = 0
+			for index in 0..<largerCount {
+				let left: UInt32 = order > 0 ? first[index] : second[index]
+				let right: UInt32 = index < smallerCount ? (order > 0 ? second[index] : first[index]) : 0
+				var difference: Int64 = Int64(left) - Int64(right) - borrow
+				if difference < 0 {
+					difference += Int64(Natural.base)
+					borrow = 1
+				} else {
+					borrow = 0
+				}
+				result[index] = UInt32(truncatingIfNeeded: difference)
+			}
+			count = largerCount
+		}
+		while count > 0, result[count - 1] == 0 { count -= 1 }
+		guard count > 0 else { return Wide.zero }
+		var topDigits: Int = 0
+		var top: UInt32 = result[count - 1]
+		while top > 0 {
+			topDigits += 1
+			top /= 10
+		}
+		let sumDigits: Int = topDigits + 9 * (count - 1)
+		var exponent: Int = low
+		var start: Int = 0
+		if sumDigits > Wide.precision {
+			let drop: Int = sumDigits - Wide.precision
+			start = drop / 9
+			let rest: Int = drop % 9
+			exponent += drop
+			if rest != 0 {
+				let divisor: UInt64 = UInt64(Natural.smallPowers[rest])
+				var remainder: UInt64 = 0
+				var index: Int = count - 1
+				while index >= start {
+					let current: UInt64 = remainder * Natural.base + UInt64(result[index])
+					result[index] = UInt32(truncatingIfNeeded: current / divisor)
+					remainder = current % divisor
+					index -= 1
+				}
+			}
+		}
+		var limbs: [UInt32] = []
+		limbs.reserveCapacity(count - start)
+		for index in start..<count { limbs.append(result[index]) }
+		return Wide(negative: negative, magnitude: Natural(limbs: limbs), exponent: exponent)
 	}
 
 	/// The most limbs the two magnitudes of a fused product may have together.

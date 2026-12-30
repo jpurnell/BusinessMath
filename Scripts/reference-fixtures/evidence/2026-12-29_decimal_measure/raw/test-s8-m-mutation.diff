@@ -1,0 +1,4 @@
+483c483
+< 				var difference: Int64 = Int64(left) - Int64(right) - borrow
+---
+> 				var difference: Int64 = Int64(left) - Int64(right)

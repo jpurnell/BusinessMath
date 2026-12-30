@@ -1,0 +1,333 @@
+/home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/swift-test: /lib/x86_64-linux-gnu/libxml2.so.2: no version information available (required by /home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/../lib/swift/linux/libFoundationXML.so)
+/home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/swift-test: /lib/x86_64-linux-gnu/libxml2.so.2: no version information available (required by /home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/../lib/swift/linux/libFoundationXML.so)
+/home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/swift-test: /lib/x86_64-linux-gnu/libxml2.so.2: no version information available (required by /home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/../lib/swift/linux/libFoundationXML.so)
+/home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/swift-test: /lib/x86_64-linux-gnu/libxml2.so.2: no version information available (required by /home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/../lib/swift/linux/libFoundationXML.so)
+/home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/swift-test: /lib/x86_64-linux-gnu/libxml2.so.2: no version information available (required by /home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/../lib/swift/linux/libFoundationXML.so)
+/home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/swift-test: /lib/x86_64-linux-gnu/libxml2.so.2: no version information available (required by /home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/../lib/swift/linux/libFoundationXML.so)
+/home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/swift-test: /lib/x86_64-linux-gnu/libxml2.so.2: no version information available (required by /home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/../lib/swift/linux/libFoundationXML.so)
+/home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/swift-test: /lib/x86_64-linux-gnu/libxml2.so.2: no version information available (required by /home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/../lib/swift/linux/libFoundationXML.so)
+/home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/swift-test: /lib/x86_64-linux-gnu/libxml2.so.2: no version information available (required by /home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/../lib/swift/linux/libFoundationXML.so)
+/home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/swift-test: /lib/x86_64-linux-gnu/libxml2.so.2: no version information available (required by /home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/../lib/swift/linux/libFoundationXML.so)
+Fetching https://github.com/xwu/DecimalAnnex.git from cache
+Fetching https://github.com/apple/swift-numerics from cache
+Fetching https://github.com/jpurnell/SwiftDeterminism.git from cache
+Fetching https://github.com/apple/swift-collections.git from cache
+Fetching https://github.com/apple/swift-crypto.git from cache
+Fetching https://github.com/swiftlang/swift-docc-plugin from cache
+Fetching https://github.com/swiftlang/swift-syntax.git from cache
+Fetched https://github.com/apple/swift-crypto.git from cache (0.34s)
+Fetched https://github.com/xwu/DecimalAnnex.git from cache (0.35s)
+Fetched https://github.com/jpurnell/SwiftDeterminism.git from cache (0.35s)
+Fetched https://github.com/apple/swift-numerics from cache (0.36s)
+Fetched https://github.com/apple/swift-collections.git from cache (0.47s)
+Fetched https://github.com/swiftlang/swift-docc-plugin from cache (0.48s)
+Fetched https://github.com/swiftlang/swift-syntax.git from cache (0.53s)
+Computing version for https://github.com/xwu/DecimalAnnex.git
+Computed https://github.com/xwu/DecimalAnnex.git at 0.4.2 (0.82s)
+Computing version for https://github.com/jpurnell/SwiftDeterminism.git
+Computed https://github.com/jpurnell/SwiftDeterminism.git at 1.4.0 (0.28s)
+Computing version for https://github.com/apple/swift-numerics
+Computed https://github.com/apple/swift-numerics at 1.1.1 (0.28s)
+Computing version for https://github.com/swiftlang/swift-syntax.git
+Computed https://github.com/swiftlang/swift-syntax.git at 600.0.1 (0.47s)
+Computing version for https://github.com/apple/swift-crypto.git
+Computed https://github.com/apple/swift-crypto.git at 5.4.0 (0.38s)
+Fetching https://github.com/apple/swift-asn1.git from cache
+Fetched https://github.com/apple/swift-asn1.git from cache (0.27s)
+Computing version for https://github.com/swiftlang/swift-docc-plugin
+Computed https://github.com/swiftlang/swift-docc-plugin at 1.5.0 (0.61s)
+Fetching https://github.com/swiftlang/swift-docc-symbolkit from cache
+Fetched https://github.com/swiftlang/swift-docc-symbolkit from cache (0.31s)
+Computing version for https://github.com/swiftlang/swift-docc-symbolkit
+Computed https://github.com/swiftlang/swift-docc-symbolkit at 1.0.0 (0.66s)
+Computing version for https://github.com/apple/swift-asn1.git
+Computed https://github.com/apple/swift-asn1.git at 1.8.1 (0.26s)
+Computing version for https://github.com/apple/swift-collections.git
+Computed https://github.com/apple/swift-collections.git at 1.7.8 (0.34s)
+Creating working copy for https://github.com/xwu/DecimalAnnex.git
+Working copy of https://github.com/xwu/DecimalAnnex.git resolved at 0.4.2
+Creating working copy for https://github.com/apple/swift-asn1.git
+Working copy of https://github.com/apple/swift-asn1.git resolved at 1.8.1
+Creating working copy for https://github.com/apple/swift-crypto.git
+Working copy of https://github.com/apple/swift-crypto.git resolved at 5.4.0
+Creating working copy for https://github.com/apple/swift-numerics
+Working copy of https://github.com/apple/swift-numerics resolved at 1.1.1
+Creating working copy for https://github.com/swiftlang/swift-syntax.git
+Working copy of https://github.com/swiftlang/swift-syntax.git resolved at 600.0.1
+Creating working copy for https://github.com/swiftlang/swift-docc-symbolkit
+Working copy of https://github.com/swiftlang/swift-docc-symbolkit resolved at 1.0.0
+Creating working copy for https://github.com/apple/swift-collections.git
+Working copy of https://github.com/apple/swift-collections.git resolved at 1.7.8
+Creating working copy for https://github.com/swiftlang/swift-docc-plugin
+Working copy of https://github.com/swiftlang/swift-docc-plugin resolved at 1.5.0
+Creating working copy for https://github.com/jpurnell/SwiftDeterminism.git
+Working copy of https://github.com/jpurnell/SwiftDeterminism.git resolved at 1.4.0
+warning: 'businessmath': dependency 'swift-syntax' is not used by any target
+warning: 'businessmath': dependency 'swift-syntax' is not used by any target
+Building for debugging...
+[Computing dependencies]
+[Provisioning 2 / 40]
+[Pre-planning 1 / 1004]
+[Planning deferred tasks]
+[Starting]
+[187 / 736] SwiftDeterminism_SwiftDeterminism
+[200 / 793] RealModule
+[201 / 793] InternalCollectionsUtilities
+[212 / 793] SwiftDeterminism
+[215 / 793] DecimalCore
+[232 / 793] CCryptoBoringSSL
+[235 / 793] CCryptoBoringSSL
+[237 / 793] DecimalCore
+[242 / 793] CCryptoBoringSSL
+[246 / 793] CCryptoBoringSSL
+[252 / 793] CCryptoBoringSSL
+[256 / 793] CCryptoBoringSSL
+[259 / 793] CCryptoBoringSSL
+[264 / 793] CCryptoBoringSSL
+[267 / 793] CCryptoBoringSSL
+[269 / 793] CCryptoBoringSSL
+[277 / 793] CCryptoBoringSSL
+[282 / 793] CCryptoBoringSSL
+[285 / 793] CCryptoBoringSSL
+[287 / 793] CCryptoBoringSSL
+[289 / 793] CCryptoBoringSSL
+[290 / 793] CCryptoBoringSSL
+[293 / 793] CCryptoBoringSSL
+[296 / 793] CCryptoBoringSSL
+[297 / 793] CCryptoBoringSSL
+[300 / 793] CCryptoBoringSSL
+[302 / 793] CCryptoBoringSSL
+[305 / 793] CCryptoBoringSSL
+[306 / 793] CCryptoBoringSSL
+[310 / 793] CCryptoBoringSSL
+[313 / 793] CCryptoBoringSSL
+[315 / 793] CCryptoBoringSSL
+[319 / 793] CCryptoBoringSSL
+[321 / 793] CCryptoBoringSSL
+[323 / 793] CCryptoBoringSSL
+[327 / 793] CCryptoBoringSSL
+[330 / 793] CCryptoBoringSSL
+[343 / 793] CCryptoBoringSSL
+[361 / 793] CCryptoBoringSSL
+[368 / 793] CCryptoBoringSSL
+[369 / 793] CCryptoBoringSSL
+[371 / 793] CCryptoBoringSSL
+[376 / 793] CCryptoBoringSSL
+[379 / 793] CCryptoBoringSSL
+[381 / 793] CCryptoBoringSSL
+[384 / 793] CCryptoBoringSSL
+[387 / 793] CCryptoBoringSSL
+[388 / 793] CCryptoBoringSSL
+[389 / 793] CCryptoBoringSSL
+[393 / 793] CCryptoBoringSSL
+[395 / 793] CCryptoBoringSSL
+[400 / 793] CCryptoBoringSSL
+[404 / 793] CCryptoBoringSSL
+[406 / 793] CCryptoBoringSSL
+[410 / 793] CCryptoBoringSSL
+[420 / 793] CCryptoBoringSSL
+[430 / 793] CCryptoBoringSSL
+[434 / 793] CCryptoBoringSSL
+[437 / 793] CCryptoBoringSSL
+[440 / 793] CCryptoBoringSSL
+[445 / 793] CCryptoBoringSSL
+[452 / 793] CCryptoBoringSSL
+[465 / 793] CCryptoBoringSSL
+[471 / 793] CCryptoBoringSSL
+[474 / 793] CCryptoBoringSSL
+[480 / 793] CCryptoBoringSSL
+[482 / 793] CCryptoBoringSSL
+[484 / 793] CCryptoBoringSSL
+[486 / 793] CCryptoBoringSSL
+[491 / 793] CCryptoBoringSSL
+[494 / 793] CCryptoBoringSSL
+[496 / 793] CCryptoBoringSSL
+[497 / 793] CCryptoBoringSSL
+[499 / 793] CCryptoBoringSSL
+[503 / 793] CCryptoBoringSSL
+[504 / 793] CCryptoBoringSSL
+[510 / 793] CCryptoBoringSSL
+[513 / 793] CCryptoBoringSSL
+[516 / 793] CCryptoBoringSSL
+[524 / 793] CCryptoBoringSSL
+[535 / 793] CCryptoBoringSSL
+[542 / 793] CCryptoBoringSSL
+[543 / 793] CCryptoBoringSSL
+[552 / 793] CCryptoBoringSSL
+[553 / 793] CCryptoBoringSSL
+[556 / 793] CCryptoBoringSSL
+[558 / 793] CCryptoBoringSSL
+[565 / 793] CCryptoBoringSSL
+[579 / 793] CCryptoBoringSSL
+[591 / 793] CCryptoBoringSSL
+[592 / 793] CCryptoBoringSSL
+[593 / 793] CCryptoBoringSSL
+[597 / 793] CCryptoBoringSSL
+[600 / 793] CCryptoBoringSSL
+[605 / 793] SwiftDeterminism-product
+[610 / 793] SwiftDeterminism
+[614 / 793] SwiftDeterminism
+[619 / 793] RealModule
+[622 / 793] RealModule
+[624 / 793] InternalCollectionsUtilities
+[626 / 794] InternalCollectionsUtilities
+[631 / 794] InternalCollectionsUtilities
+[635 / 794] InternalCollectionsUtilities
+[638 / 794] InternalCollectionsUtilities
+[641 / 795] InternalCollectionsUtilities
+[649 / 795] Crypto
+[651 / 796] _RopeModule
+[657 / 810] _RopeModule
+[660 / 810] _RopeModule
+[661 / 810] _RopeModule
+[662 / 811] _RopeModule
+[664 / 811] _RopeModule
+[666 / 811] SwiftDeterminism
+[673 / 816] SwiftDeterminism
+[682 / 819] SpanPreview
+[688 / 828] _RopeModule
+[691 / 841] OrderedCollections
+[694 / 841] OrderedCollections
+[697 / 841] HeapModule
+[702 / 841] OrderedCollections
+[703 / 841] OrderedCollections
+[708 / 841] _RopeModule
+[715 / 841] _RopeModule
+[721 / 845]
+[725 / 857] DecimalCore
+[731 / 858] HeapModule
+[736 / 898] Crypto
+[752 / 898] HashTreeCollections
+[753 / 899] HashTreeCollections
+[754 / 899] HashTreeCollections
+[757 / 899] HashTreeCollections
+[770 / 899] OrderedCollections
+[773 / 899] Crypto
+[776 / 899] Crypto
+[777 / 899] Crypto
+[778 / 899] Crypto
+[780 / 899] Crypto
+[783 / 899] Crypto
+[786 / 900] Crypto
+[788 / 900] ComplexModule
+[790 / 901] Crypto-product
+[801 / 901] BitCollections
+[803 / 901] BitCollections
+[806 / 901] BitCollections
+[813 / 902] SpanPreview
+[817 / 916] SwiftDeterminism-product
+[820 / 916] BitCollections
+[825 / 916] DequeModule
+[827 / 916] DequeModule
+[830 / 917] CCryptoBoringSSL
+[838 / 918]
+[847 / 922] Numerics
+[856 / 935] Numerics
+[858 / 935] BusinessMathDecimal
+[862 / 935] BusinessMathDecimal
+[862 / 935] CCryptoBoringSSL
+[864 / 935] Crypto
+[864 / 935] BusinessMathDecimal
+[869 / 935] BusinessMathDecimal
+[873 / 936] BusinessMathDecimal-product
+[873 / 936] DequeModule
+[873 / 937] DequeModule
+[893 / 942] Collections
+[893 / 942] BusinessMath
+[906 / 973] BusinessMath
+[907 / 973] BusinessMath
+[909 / 973] BusinessMath
+[910 / 973] BusinessMath
+[911 / 973] BusinessMath
+[912 / 973] BusinessMath
+[914 / 973] BusinessMath
+[915 / 973] BusinessMath
+[916 / 973] BusinessMath
+[917 / 973] BusinessMath
+[918 / 973] BusinessMath
+[919 / 973] BusinessMath
+[920 / 973] BusinessMath
+[921 / 973] BusinessMath
+[923 / 973] BusinessMath
+[924 / 973] BusinessMath
+[943 / 1028] decimal-sweep-product
+[945 / 1028] decimal-sweep-product
+[949 / 1028] DecimalSweep
+[952 / 1028] TestSupport
+[953 / 1028] TestSupport
+[969 / 1028] decimal-sweep-product
+[971 / 1028] DecimalSweep
+[974 / 1028] TestSupport
+[977 / 1028] TestSupport
+[982 / 1028] TestSupport
+[985 / 1028] DecimalSweep
+[994 / 1029] TestSupport
+[997 / 1029] TestSupport
+[1002 / 1029] BusinessMathDSL
+[1003 / 1030] BusinessMathDSL
+[1006 / 1031]
+[1006 / 1031] BusinessMathDSL
+[1010 / 1033] BusinessMath
+[1013 / 1034] BusinessMath
+[1013 / 1034] BusinessMathTests-product
+[1024 / 1070] BusinessMath
+[1026 / 1070] BusinessMathTests-product
+[1027 / 1070] BusinessMathTests-product
+[1028 / 1070] BusinessMathTests-product
+[1029 / 1070] BusinessMathTests-product
+[1030 / 1070] BusinessMathTests-product
+[1031 / 1070] BusinessMathTests-product
+[1032 / 1070] BusinessMathTests-product
+[1033 / 1070] BusinessMathTests-product
+[1035 / 1070] BusinessMathTests-product
+[1036 / 1070] BusinessMathTests-product
+[1037 / 1070] BusinessMathTests-product
+[1038 / 1070] BusinessMathTests-product
+[1039 / 1070] BusinessMathTests-product
+[1040 / 1070] BusinessMathTests-product
+[1041 / 1070] BusinessMathTests-product
+[1042 / 1070] BusinessMathTests-product
+[1043 / 1070] BusinessMathTests-product
+[1044 / 1070] BusinessMathTests-product
+[1045 / 1070] BusinessMathTests-product
+[1046 / 1070] BusinessMathTests-product
+[1047 / 1070] BusinessMathTests-product
+[1048 / 1070] BusinessMathTests-product
+[1049 / 1070] BusinessMathTests-product
+[1049 / 1070] BusinessMath
+[1050 / 1070] TestSupport
+[1052 / 1070] DecimalSweep
+[1054 / 1070] decimal-sweep-product
+[1055 / 1070]
+[1055 / 1070] BusinessMathTests-product
+macro expansion #expect:1:67: [1;33mwarning: [1;39m'5e-320' underflows and loses precision during conversion to 'Double'[0;0m
+`- /home/jpurnell/decimal-speed-20261229/s8/BusinessMath/Tests/BusinessMathTests/Support/TwoWordDivideDumpTests.swift:258:75: [1;39mnote: [1;39mexpanded code originates here[0;0m
+[0;36m256 |[0;0m 		#expect(abs(small.low) < 0x1p-1053, "second word \(small.low)")
+[0;36m257 |[0;0m 		// A subnormal divisor.
+[0;36m258 |[0;0m 		[4;39m#expect(a.divideByTwoDigits(one, Word(high: 5e-320, low: 0)).high.isNaN)[0;0m
+    [0;36m|[0;0m   `- [1;39mnote: [1;39min expansion of macro 'expect' here[0;0m
+[0;36m    +--- [0;0mmacro expansion #expect [0;36m---------------------------------------[0;0m
+[0;36m    |[0;0m[0;36m1 |[0;0m Testing.__checkPropertyAccess(a.divideByTwoDigits(one, Word(high: 5e-320, low: 0)).high.self,getting: { $0.isNaN },expression: .__fromPropertyAccess(.__fromSyntaxNode("a.divideByTwoDigits(one, Word(high: 5e-320, low: 0)).high"),.__fromSyntaxNode("isNaN")),comments: [.__line("// A subnormal divisor.")],isRequired: false,sourceLocation: Testing.SourceLocation.__here()).__expected()
+[0;36m    |[0;0m  [0;36m|[0;0m                                                                   `- [1;33mwarning: [1;39m'5e-320' underflows and loses precision during conversion to 'Double'[0;0m
+[0;36m    +----------------------------[0;0m[0;36m---------------------------------------[0;0m
+[0;36m259 |[0;0m 		#expect(a.divideByTwoDigits(one, Word(high: Double.infinity, low: 0)).high.isNaN)
+[0;36m260 |[0;0m 	}
+[1055 / 1071] BusinessMathTests-product
+[1062 / 1071] BusinessMathTests-product
+[1063 / 1071] BusinessMathTests-product
+[1064 / 1071] BusinessMathTests-test-runner
+[1065 / 1072] BusinessMathTests-test-runner
+[1067 / 1074] BusinessMathTests-test-runner
+[1071 / 1075] BusinessMathTests-test-runner
+[1075 / 1075] BusinessMathTests-test-runner
+Build complete! (302.92 secs)
+◇ Test run started.
+↳ Testing Library Version: 6.4.3 (ba0861fb203553c)
+↳ Target Platform: x86_64-unknown-linux-gnu
+◇ Suite "Wide: the rewritten operations against the old ones, bit for bit" started.
+◇ Test "Addition and subtraction equal the old ones, sign, limbs and exponent" started.
+◇ Test "Multiplication equals the old multiplication, sign, limbs and exponent" started.
+✔ Test "Multiplication equals the old multiplication, sign, limbs and exponent" passed after 34.080 seconds.
+✔ Test "Addition and subtraction equal the old ones, sign, limbs and exponent" passed after 59.180 seconds.
+✔ Suite "Wide: the rewritten operations against the old ones, bit for bit" passed after 59.180 seconds.
+✔ Test run with 2 tests in 1 suite passed after 59.180 seconds.
