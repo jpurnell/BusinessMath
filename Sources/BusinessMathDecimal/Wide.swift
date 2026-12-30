@@ -384,9 +384,85 @@ struct Wide: Sendable {
 	static func - (a: Wide, b: Wide) -> Wide { a + b.negated }
 
 	/// The product.
+	///
+	/// From 2026-12-29 the product of two magnitudes of at most ``fusedLimbs`` limbs together is formed and rounded in a
+	/// fixed-size scratch on the stack (``multipliedFused(_:_:)``), with one array allocation for the result instead of
+	/// four. Larger operands take the code below, unchanged. Both compute the same integers, so the result is the same
+	/// value in the same limbs (`WIDE_LIMBS.md` in the 2026-12-29 evidence).
 	static func * (a: Wide, b: Wide) -> Wide {
-		Wide(negative: a.negative != b.negative, magnitude: a.magnitude.multiplied(by: b.magnitude),
-			 exponent: a.exponent + b.exponent).rounded()
+		if let fused = multipliedFused(a, b) { return fused }
+		return Wide(negative: a.negative != b.negative, magnitude: a.magnitude.multiplied(by: b.magnitude),
+					exponent: a.exponent + b.exponent).rounded()
+	}
+
+	/// The most limbs the two magnitudes of a fused product may have together.
+	static let fusedLimbs: Int = 36
+
+	/// `a × b` rounded as ``rounded()`` rounds, computed in a stack scratch; `nil` when either magnitude is zero or the two
+	/// together exceed ``fusedLimbs`` limbs, where the caller takes the general path.
+	///
+	/// The product is exact (column by column, with one reduction per column) and the rounding is the floor division by
+	/// `10^drop` of ``Natural/shiftedRight(digits:)``, so both give the same integers as before.
+	static func multipliedFused(_ a: Wide, _ b: Wide) -> Wide? {
+		let x: [UInt32] = a.magnitude.limbs
+		let y: [UInt32] = b.magnitude.limbs
+		guard !x.isEmpty, !y.isEmpty, x.count + y.count <= fusedLimbs else { return nil }
+		// Column by column (Comba): limb k of the product is the sum of x[i]·y[k − i], plus the carry, reduced once. Each
+		// product is below (10^9 − 1)², the shorter operand has at most 18 limbs (the two have at most 36), and the
+		// carry stays below 18·10^9, so a column is at most 18·(10^9 − 1)² + 18·10^9 < 1.8000001e19 < 2^64: no column
+		// overflows, and an overflow would trap rather than wrap. The product is exact, the same integer as the
+		// row-by-row loop of Natural.multiplied(by:).
+		var out: InlineArray<36, UInt64> = InlineArray(repeating: 0)
+		let n: Int = x.count
+		let m: Int = y.count
+		var carry: UInt64 = 0
+		for k in 0..<(n + m - 1) {
+			var column: UInt64 = carry
+			let first: Int = Swift.max(0, k - (m - 1))
+			let last: Int = Swift.min(k, n - 1)
+			var i: Int = first
+			while i <= last {
+				column += UInt64(x[i]) * UInt64(y[k - i])
+				i += 1
+			}
+			out[k] = column % Natural.base
+			carry = column / Natural.base
+		}
+		out[n + m - 1] = carry
+		// The old code truncates each limb to 32 bits and trims the zero limbs at the top; the limbs are below 10^9.
+		var count: Int = x.count + y.count
+		while count > 0, UInt32(truncatingIfNeeded: out[count - 1]) == 0 { count -= 1 }
+		guard count > 0 else { return nil }
+		var topDigits: Int = 0
+		var top: UInt32 = UInt32(truncatingIfNeeded: out[count - 1])
+		while top > 0 {
+			topDigits += 1
+			top /= 10
+		}
+		let digits: Int = topDigits + 9 * (count - 1)
+		var exponent: Int = a.exponent + b.exponent
+		var low: Int = 0
+		if digits > Wide.precision {
+			let drop: Int = digits - Wide.precision
+			low = drop / 9
+			let rest: Int = drop % 9
+			exponent += drop
+			if rest != 0 {
+				let divisor: UInt64 = UInt64(Natural.smallPowers[rest])
+				var remainder: UInt64 = 0
+				var index: Int = count - 1
+				while index >= low {
+					let current: UInt64 = remainder * Natural.base + UInt64(UInt32(truncatingIfNeeded: out[index]))
+					out[index] = current / divisor
+					remainder = current % divisor
+					index -= 1
+				}
+			}
+		}
+		var limbs: [UInt32] = []
+		limbs.reserveCapacity(count - low)
+		for index in low..<count { limbs.append(UInt32(truncatingIfNeeded: out[index])) }
+		return Wide(negative: a.negative != b.negative, magnitude: Natural(limbs: limbs), exponent: exponent)
 	}
 
 	/// The quotient by a whole number from 1 to 2^32 − 1.

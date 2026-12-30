@@ -1,0 +1,4 @@
+434c434
+< 		if digits > Wide.precision {
+---
+> 		if digits > Wide.precision + 1 {

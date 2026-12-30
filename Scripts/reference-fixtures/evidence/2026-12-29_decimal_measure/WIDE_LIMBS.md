@@ -85,3 +85,48 @@ These are arguments that the integers are equal. The **checks** are separate:
    `Natural`'s storage.
 
 This round stops after families 1 and 2, as instructed.
+
+## Family 1: `Wide *` (results)
+
+**Two variants were measured.** Both are differentially identical. Times are ns per operation, the minimum of two
+alternated runs against the 2d4c4792 build, load1 1.6–1.9:
+
+| variant | `wide.mul` before | after | speed-up |
+|---|---|---|---|
+| (a) the old row-by-row loop, verbatim, in stack scratch | 287 | 204 | 1.41x |
+| (b) column by column (Comba), one reduction per column instead of one per partial product | 289 | 142 | 2.04x |
+
+Data: (a) `raw/itime-s6-s7-*`, `raw/itime-s7-*`; (b) `raw/itime-s6-s7b-*`, `raw/itime-s7b-*`.
+
+**(b) is the one committed.** Its column sum is proved not to overflow `UInt64`: the shorter operand has at most 18
+limbs, each product is below `(10^9 − 1)²`, and the carry is below `18·10^9`, so a column is below `1.8000001e19 <
+2^64`. A Swift overflow would trap, not wrap.
+
+**What the measurements say about the estimate.** Variant (a) shows that the allocations were only about 80 of the
+287 ns. Most of the cost was the two divisions by 10^9 in every partial product, and (b) removes that. The design's
+5–20x ESTIMATE does not hold for multiplication alone: the measured gain is 2.04x per multiply.
+
+**Effect downstream** (ns per call for 8 arguments; the multiply alone changed):
+
+| | speed-up |
+|---|---|
+| `reciprocal` | 1.54x |
+| `squareRoot` | 1.45x |
+| the `Wide` references of the ten fast-path functions | 1.25x (sin) to 1.40x (gamma) |
+| the Taylor series of sine and cosine | 1.21x |
+
+The Taylor series are dominated by `divided(bySmall:)`, which is unchanged at 245 ns. The public functions are
+unchanged, because their fast paths answer. `wide.addsub` reads 0.88–0.91x in both runs although its code is
+unchanged. That has not been explained: it may be code layout. It is family 2's subject.
+
+**Checks** (tree s7b, Starscream):
+
+- **Bit identity** (`raw/refs-s7b-summary.txt`). The references of all ten fast-path functions and 9 other `Wide`
+  functions (expm1, asin, acos, atan2, exp2, pow, sinPi, gamma, logGamma) are compared with 2d4c4792 on 400,000
+  drawn arguments, in four classes: moderate, the whole range, short and tiny. That is 7.6 million results: all
+  SAME, on 8 of 8 seeds.
+- **Differential test** (`raw/test-s7b-widediff.log`). Multiplication over 5,000,000 drawn pairs and every edge pair
+  passes. So does the addition and subtraction test, against the unchanged code.
+- **Targeted suites** (`raw/test-s7b.log`). 57 tests in 9 suites pass.
+- **Mutant** (`raw/test-s7b-m-mutation.diff`, the rounding threshold `> precision` changed to `> precision + 1`).
+  The multiplication test fails (`raw/test-s7b-m.log`). The first variant's run is kept, under the `s7` names.

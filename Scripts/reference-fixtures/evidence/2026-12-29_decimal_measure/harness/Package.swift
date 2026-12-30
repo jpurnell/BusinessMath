@@ -36,7 +36,8 @@ let package = Package(
 			name: "DecimalInternals",
 			dependencies: [
 				.product(name: "BusinessMathDecimal", package: "BusinessMath"),
-				.product(name: "DecimalCore", package: "DecimalAnnex")
+				.product(name: "DecimalCore", package: "DecimalAnnex"),
+				.product(name: "SwiftDeterminism", package: "SwiftDeterminism")
 			]
 		),
 		// 2026-12-29: splits P(a, x) and payment into their internal parts through `@testable import BusinessMath`.

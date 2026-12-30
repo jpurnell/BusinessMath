@@ -22,6 +22,7 @@
 @testable import BusinessMathDecimal
 import DecimalCore
 import Foundation
+import SwiftDeterminism
 #if canImport(Glibc)
 import Glibc
 #endif
@@ -881,7 +882,66 @@ func runTime(_ args: [String]) -> Int32 {
 		for a in gammaArgs { h &+= UInt64(truncatingIfNeeded: RealDecimal128.gamma(a).raw.bitPattern) }
 		return h
 	}
+	// The Wide reference paths (step 4): what every fallback costs.
+	let refArgs: [Decimal128] = opaqueValue(["0.75", "2.5", "7.25", "15.5", "33.75", "-2.5", "1.25", "6.5"].map { dec($0) })
+	for function in DecimalFastPath.Function.allCases {
+		report("reference.\(function.rawValue)(8 args)", 8) {
+			var h: UInt64 = 0
+			for a in refArgs { h &+= UInt64(truncatingIfNeeded: DecimalFastPath.reference(function, a).bitPattern) }
+			return h
+		}
+	}
 	print("# sink \(sink)")
+	return 0
+}
+
+// MARK: - Reference mode (step 4): every Wide-dependent result, for a bit-identity comparison between two trees
+
+/// `refs <seed> <count> <out>`: for each drawn argument, the reference (``Wide``) value of every fast-path function
+/// and the public value of the functions that only ``Wide`` computes, as hex bit patterns, one line per argument. Built
+/// against two trees, the outputs are compared with `cmp`.
+func runReferences(_ args: [String]) -> Int32 {
+	guard args.count == 3, let seed = UInt64(args[0]), let count = Int(args[1]) else { return 2 }
+	var g: Xoshiro256StarStar = DeterministicContext.fixed(seed: seed).makeGenerator(for: "wide-refs")
+	func coefficient(_ digits: Int) -> UInt128 {
+		var value: UInt128 = UInt128(1 + g.uniform(below: 9))
+		for _ in 1..<max(digits, 1) { value = value * 10 + UInt128(g.uniform(below: 10)) }
+		return value
+	}
+	func draw() -> Decimal128 {
+		let negative: Bool = g.uniform(below: 2) == 1
+		let kind: UInt64 = g.uniform(below: 4)
+		let digits: Int = kind == 2 ? 1 + Int(g.uniform(below: 6)) : 34
+		let exponent: Int
+		switch kind {
+		case 0: exponent = Int(g.uniform(below: 7)) - 36          // 1e-3 to 1e4
+		case 1: exponent = Int(g.uniform(below: 12288)) - 6176    // the whole range
+		case 2: exponent = Int(g.uniform(below: 15)) - 8          // short numerals
+		default: exponent = Int(g.uniform(below: 37)) - 73        // tiny
+		}
+		return Decimal128(sign: negative ? .minus : .plus, exponentBitPattern: UInt(exponent + 6176),
+						  significandBitPattern: coefficient(digits))
+	}
+	func hex(_ d: Decimal128) -> String { String(d.bitPattern, radix: 16) }
+	var lines: [String] = []
+	lines.reserveCapacity(count)
+	for _ in 0..<count {
+		let x: Decimal128 = draw()
+		let y: Decimal128 = draw()
+		var fields: [String] = [hex(x), hex(y)]
+		for function in DecimalFastPath.Function.allCases { fields.append(hex(DecimalFastPath.reference(function, x))) }
+		let a = RealDecimal128(raw: x)
+		let b = RealDecimal128(raw: y)
+		fields += [hex(RealDecimal128.expMinusOne(a).raw), hex(RealDecimal128.asin(a).raw), hex(RealDecimal128.acos(a).raw),
+				   hex(RealDecimal128.atan2(y: a, x: b).raw), hex(RealDecimal128.exp2(a).raw), hex(RealDecimal128.pow(a, b).raw),
+				   hex(DecimalMath.sinPi(x)), hex(RealDecimal128.gamma(a).raw), hex(RealDecimal128.logGamma(a).raw)]
+		lines.append(fields.joined(separator: " "))
+	}
+	let text: String = lines.joined(separator: "\n") + "\n"
+	guard FileManager.default.createFile(atPath: args[2], contents: Data(text.utf8)) else { return 1 }
+	var digest: UInt64 = 0xcbf2_9ce4_8422_2325
+	for byte in text.utf8 { digest = (digest ^ UInt64(byte)) &* 0x0000_0100_0000_01B3 }
+	print("refs seed \(seed) count \(count) functions \(DecimalFastPath.Function.allCases.count)+9 digest \(String(digest, radix: 16))")
 	return 0
 }
 
@@ -894,6 +954,7 @@ exit(2)
 switch mode {
 case "count": exit(runCount())
 case "time": exit(runTime(arguments))
+case "refs": exit(runReferences(arguments))
 default:
 	print("usage: DecimalInternals count | time [--only name,name]")
 	exit(2)

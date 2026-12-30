@@ -1,0 +1,21 @@
+kind itime label s7b-2 waited 0s threshold load1<=2; 2026-12-29T23:32:32-05:00
+plain /home/jpurnell/decimal-speed-20261229/build-plain/release/DecimalBench sha256 ca06848f1d1c1704
+testable /home/jpurnell/decimal-speed-20261229/build-s7b-DecimalInternals-testable/release/DecimalInternals sha256 514eb56cb6e1adcd
+gparts /home/jpurnell/decimal-speed-20261229/build-testable-bm/release/GammaParts sha256 455a9ade417a9d46
+loadavg before: 1.67 6.72 7.09 2/1071 2433615
+    PID %CPU COMMAND
+2433588  9.5 localsearch-ext
+1669232  2.4 localsearch-3
+2433495  0.9 sleep
+1668889  0.4 gnome-shell
+   8357  0.4 redis-server
+busy: 
+exit 0 2026-12-29T23:32:37-05:00
+loadavg after: 1.61 6.63 7.06 2/1075 2433674
+    PID %CPU COMMAND
+1669232  2.4 localsearch-3
+2433495  0.6 sleep
+2433588  0.5 localsearch-ext
+1668889  0.4 gnome-shell
+   8357  0.4 redis-server
+busy: 

@@ -1,0 +1,150 @@
+/home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/swift-test: /lib/x86_64-linux-gnu/libxml2.so.2: no version information available (required by /home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/../lib/swift/linux/libFoundationXML.so)
+/home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/swift-test: /lib/x86_64-linux-gnu/libxml2.so.2: no version information available (required by /home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/../lib/swift/linux/libFoundationXML.so)
+/home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/swift-test: /lib/x86_64-linux-gnu/libxml2.so.2: no version information available (required by /home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/../lib/swift/linux/libFoundationXML.so)
+/home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/swift-test: /lib/x86_64-linux-gnu/libxml2.so.2: no version information available (required by /home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/../lib/swift/linux/libFoundationXML.so)
+/home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/swift-test: /lib/x86_64-linux-gnu/libxml2.so.2: no version information available (required by /home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/../lib/swift/linux/libFoundationXML.so)
+/home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/swift-test: /lib/x86_64-linux-gnu/libxml2.so.2: no version information available (required by /home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/../lib/swift/linux/libFoundationXML.so)
+/home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/swift-test: /lib/x86_64-linux-gnu/libxml2.so.2: no version information available (required by /home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/../lib/swift/linux/libFoundationXML.so)
+/home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/swift-test: /lib/x86_64-linux-gnu/libxml2.so.2: no version information available (required by /home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/../lib/swift/linux/libFoundationXML.so)
+/home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/swift-test: /lib/x86_64-linux-gnu/libxml2.so.2: no version information available (required by /home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/../lib/swift/linux/libFoundationXML.so)
+/home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/swift-test: /lib/x86_64-linux-gnu/libxml2.so.2: no version information available (required by /home/jpurnell/.local/share/swiftly/toolchains/6.4.3/usr/bin/../lib/swift/linux/libFoundationXML.so)
+warning: 'businessmath': dependency 'swift-syntax' is not used by any target
+warning: 'businessmath': dependency 'swift-syntax' is not used by any target
+Building for debugging...
+[Computing dependencies]
+[Using on-disk description]
+Build complete! (1.97 secs)
+◇ Test run started.
+↳ Testing Library Version: 6.4.3 (ba0861fb203553c)
+↳ Target Platform: x86_64-unknown-linux-gnu
+◇ Suite "Float192 constants: the table facts the derivations quote" started.
+◇ Suite "RealDecimal128 fast paths: every estimate within its declared bound" started.
+◇ Suite "Wide: the rewritten operations against the old ones, bit for bit" started.
+◇ Suite "Gamma fast path: domain, declared bounds, encoding and bit identity" started.
+◇ Suite "RealDecimal128 functions computed in decimal" started.
+◇ Suite "RealDecimal128 fast paths against mpmath" started.
+◇ Test "Stirling's coefficients alternate and grow by under 63 a step in the table, and the first omitted term at 48 is below 2^-212" started.
+◇ Test "The exponential's coefficients are 1/k! to the nearest unit, and the omitted terms are below 2^-212" started.
+◇ Test "The logarithm's coefficients are 1/(j + 1) to the nearest unit, and the omitted terms are below 2^-210" started.
+◇ Test "log(4e-324), half a thousandth of a last place from a tie, is the correctly rounded value" started.
+◇ Test "logGamma beside 1 and 2, where the fast path declines and the reference relies on an absolute 1e-97" started.
+◇ Test "Powers of ten up to 10^57 are exact, and every tabulated 10^-n times 10^n is within 2^-190 of one" started.
+◇ Test "erf, erfc, gamma and logGamma are exact where the answer is a short decimal" started.
+◇ Test "Multiplication equals the old multiplication, sign, limbs and exponent" started.
+◇ Test "Every raw estimate is within the bound it declares, by mpmath" started.
+◇ Test "erf of a tiny argument is 2x/√π to every digit" started.
+◇ Test "Out-of-range and undefined arguments follow IEEE 754" started.
+◇ Test "Results past Double's range keep their digits" started.
+◇ Test "Near ties of exp and log are right, and the fast path declines the ones no 192-bit estimate can settle" started.
+◇ Test "The largest and smallest values pass through log and exp without overflow" started.
+◇ Test "The ceilings are tight: each function reaches its own somewhere in the fixture" started.
+◇ Test "A tiny argument keeps its digits where forming 1 + x would lose them" started.
+◇ Test "A tiny argument of exp gives one, on either side" started.
+◇ Test "Euler's number is correct to all 34 digits" started.
+◇ Suite "Ziv rounding of a Float192 to 34 digits" started.
+◇ Test "With every bound weakened, what is still decided is still right, and the rest falls back" started.
+◇ Test "The exact cases are exact, and the special values are the function's own" started.
+◇ Test "erf, erfc, gamma and logGamma follow IEEE 754 and C99 at the special values" started.
+◇ Test "Every fast result and every public result is mpmath's correctly rounded value" started.
+◇ Suite "Float192 constants: the trigonometric fast path's table facts" started.
+◇ Test "Results whose rounding is settled far below the 34th digit are right, and the ties come from the reference path" started.
+◇ Test "No decided gamma has a coefficient ending in zero, and every public result is the reference's, bit for bit" started.
+◇ Suite "RealDecimal128 trigonometry" started.
+◇ Test "Every function is within its measured ceiling of the correctly rounded value" started.
+◇ Test "The fast path declines what it may not estimate" started.
+◇ Test "Results that are exactly representable come out exact" started.
+◇ Test "The fast path is tried only where gammaPositive answers" started.
+◇ Test "The declared bound is 2^-177 below 48 and 2^-172 from 48, as derived" started.
+✔ Test "Stirling's coefficients alternate and grow by under 63 a step in the table, and the first omitted term at 48 is below 2^-212" passed after 0.001 seconds.
+✔ Test "The largest and smallest values pass through log and exp without overflow" passed after 0.003 seconds.
+✔ Test "erf of a tiny argument is 2x/√π to every digit" passed after 0.003 seconds.
+✔ Test "Powers of ten up to 10^57 are exact, and every tabulated 10^-n times 10^n is within 2^-190 of one" passed after 0.003 seconds.
+◇ Test "A result the type cannot hold with 34 digits is left to the reference path" started.
+◇ Test "The top of a decade rounds into the next one" started.
+◇ Test "An exact tie is never decided; an exactly representable value is, except at the bottom of a decade" started.
+◇ Test "The undecided window is exactly as wide as the bound makes it" started.
+◇ Test "A whole number converts exactly, and a fraction to within 2u" started.
+◇ Test "A fraction clear of one half rounds to the nearer whole coefficient" started.
+✔ Test "A tiny argument of exp gives one, on either side" passed after 0.003 seconds.
+◇ Test "A bound too weak to decide anything is refused, and says so" started.
+◇ Test "Values that need scaling round as mpmath rounds them" started.
+✔ Test "Out-of-range and undefined arguments follow IEEE 754" passed after 0.003 seconds.
+◇ Test "Each check rejects a table with one unit changed" started.
+◇ Test "π/2 is the nearest 192-bit value" started.
+◇ Test "The sine coefficients are (−1)^j/(2j + 1)! to the nearest, j = 0…21, and the first omitted term at |r| = 0.8 is below 2^-200" started.
+◇ Test "The inverse tangent's coefficients are (−1)^j/(2j + 1) to the nearest, j = 0…14, and the first omitted term at |z| = 2^-7 is below 2^-213" started.
+◇ Test "The Horner and slope figures the derivation quotes hold for the committed tables" started.
+◇ Test "Each atan(i/64), i = 0…64, is the nearest 192-bit value to the Wide inverse tangent" started.
+◇ Test "The cosine coefficients are (−1)^j/(2j)! to the nearest, j = 0…22, and the first omitted term at |r| = 0.8 is below 2^-206" started.
+✔ Test "The exact cases are exact, and the special values are the function's own" passed after 0.003 seconds.
+✔ Test "Euler's number is correct to all 34 digits" passed after 0.003 seconds.
+◇ Test "atan2 puts each quadrant in its own range" started.
+◇ Test "sin, cos and tan of zero, and the inverses at their exact points" started.
+◇ Test "atan2 follows IEEE 754 and C99 for every signed zero and infinity" started.
+◇ Test "A tiny argument keeps every digit" started.
+◇ Test "NaN, infinities and arguments outside the domain" started.
+◇ Test "An argument next to a multiple of pi/2 keeps its digits where the reduction cancels them" started.
+◇ Test "The fixture holds arguments that make the reduction retry with more digits, and none needs more than three attempts" started.
+◇ Test "Values known to 34 digits from mpmath" started.
+◇ Test "The stored digits of 2/pi are enough for the largest argument and a fifth attempt" started.
+◇ Test "atan2 does not form y/x, so an extreme ratio neither overflows nor underflows on the way" started.
+◇ Test "asin and acos keep their digits next to one" started.
+✔ Test "A tiny argument keeps its digits where forming 1 + x would lose them" passed after 0.004 seconds.
+◇ Test "Arguments of every size reduce correctly, up to the largest the type holds" started.
+✔ Test "The logarithm's coefficients are 1/(j + 1) to the nearest unit, and the omitted terms are below 2^-210" passed after 0.004 seconds.
+✔ Test "The exponential's coefficients are 1/k! to the nearest unit, and the omitted terms are below 2^-212" passed after 0.004 seconds.
+✔ Test "The fast path declines what it may not estimate" passed after 0.004 seconds.
+✔ Test "Results whose rounding is settled far below the 34th digit are right, and the ties come from the reference path" passed after 0.004 seconds.
+✔ Test "The fast path is tried only where gammaPositive answers" passed after 0.004 seconds.
+✔ Test "Results that are exactly representable come out exact" passed after 0.004 seconds.
+✔ Test "The declared bound is 2^-177 below 48 and 2^-172 from 48, as derived" passed after 0.003 seconds.
+✔ Test "Results past Double's range keep their digits" passed after 0.005 seconds.
+✔ Test "erf, erfc, gamma and logGamma are exact where the answer is a short decimal" passed after 0.005 seconds.
+✔ Suite "Float192 constants: the table facts the derivations quote" passed after 0.104 seconds.
+✔ Test "A result the type cannot hold with 34 digits is left to the reference path" passed after 0.101 seconds.
+✔ Test "The top of a decade rounds into the next one" passed after 0.101 seconds.
+✔ Test "An exact tie is never decided; an exactly representable value is, except at the bottom of a decade" passed after 0.101 seconds.
+✔ Test "The undecided window is exactly as wide as the bound makes it" passed after 0.101 seconds.
+✔ Test "erf, erfc, gamma and logGamma follow IEEE 754 and C99 at the special values" passed after 0.104 seconds.
+✔ Test "A fraction clear of one half rounds to the nearer whole coefficient" passed after 0.101 seconds.
+✔ Test "A bound too weak to decide anything is refused, and says so" passed after 0.101 seconds.
+✔ Test "Values that need scaling round as mpmath rounds them" passed after 0.101 seconds.
+✔ Test "log(4e-324), half a thousandth of a last place from a tie, is the correctly rounded value" passed after 0.104 seconds.
+✔ Test "π/2 is the nearest 192-bit value" passed after 0.100 seconds.
+✔ Test "The sine coefficients are (−1)^j/(2j + 1)! to the nearest, j = 0…21, and the first omitted term at |r| = 0.8 is below 2^-200" passed after 0.100 seconds.
+✔ Test "The inverse tangent's coefficients are (−1)^j/(2j + 1) to the nearest, j = 0…14, and the first omitted term at |z| = 2^-7 is below 2^-213" passed after 0.100 seconds.
+✔ Test "The Horner and slope figures the derivation quotes hold for the committed tables" passed after 0.100 seconds.
+✔ Test "logGamma beside 1 and 2, where the fast path declines and the reference relies on an absolute 1e-97" passed after 0.104 seconds.
+✔ Test "The cosine coefficients are (−1)^j/(2j)! to the nearest, j = 0…22, and the first omitted term at |r| = 0.8 is below 2^-206" passed after 0.100 seconds.
+✔ Test "atan2 puts each quadrant in its own range" passed after 0.100 seconds.
+✔ Test "sin, cos and tan of zero, and the inverses at their exact points" passed after 0.101 seconds.
+✔ Test "atan2 follows IEEE 754 and C99 for every signed zero and infinity" passed after 0.101 seconds.
+✔ Test "A tiny argument keeps every digit" passed after 0.101 seconds.
+✔ Test "NaN, infinities and arguments outside the domain" passed after 0.101 seconds.
+✔ Test "An argument next to a multiple of pi/2 keeps its digits where the reduction cancels them" passed after 0.101 seconds.
+✔ Test "Each atan(i/64), i = 0…64, is the nearest 192-bit value to the Wide inverse tangent" passed after 0.101 seconds.
+✔ Test "Values known to 34 digits from mpmath" passed after 0.101 seconds.
+✔ Test "The stored digits of 2/pi are enough for the largest argument and a fifth attempt" passed after 0.101 seconds.
+✔ Test "atan2 does not form y/x, so an extreme ratio neither overflows nor underflows on the way" passed after 0.101 seconds.
+✔ Test "asin and acos keep their digits next to one" passed after 0.101 seconds.
+✔ Test "Arguments of every size reduce correctly, up to the largest the type holds" passed after 0.101 seconds.
+✔ Test "The fixture holds arguments that make the reduction retry with more digits, and none needs more than three attempts" passed after 0.113 seconds.
+✔ Suite "RealDecimal128 trigonometry" passed after 0.118 seconds.
+✔ Test "Each check rejects a table with one unit changed" passed after 0.202 seconds.
+✔ Suite "Float192 constants: the trigonometric fast path's table facts" passed after 0.207 seconds.
+✔ Test "Near ties of exp and log are right, and the fast path declines the ones no 192-bit estimate can settle" passed after 0.225 seconds.
+✔ Test "A whole number converts exactly, and a fraction to within 2u" passed after 0.261 seconds.
+✔ Suite "Ziv rounding of a Float192 to 34 digits" passed after 0.265 seconds.
+✔ Test "Every raw estimate is within the bound it declares, by mpmath" passed after 0.290 seconds.
+✔ Suite "RealDecimal128 fast paths: every estimate within its declared bound" passed after 0.290 seconds.
+✔ Test "With every bound weakened, what is still decided is still right, and the rest falls back" passed after 0.905 seconds.
+✔ Test "No decided gamma has a coefficient ending in zero, and every public result is the reference's, bit for bit" passed after 1.613 seconds.
+✔ Suite "Gamma fast path: domain, declared bounds, encoding and bit identity" passed after 1.613 seconds.
+✔ Test "The ceilings are tight: each function reaches its own somewhere in the fixture" passed after 1.795 seconds.
+✔ Test "Multiplication equals the old multiplication, sign, limbs and exponent" passed after 1.798 seconds.
+✔ Suite "Wide: the rewritten operations against the old ones, bit for bit" passed after 1.798 seconds.
+✔ Test "Every function is within its measured ceiling of the correctly rounded value" passed after 1.844 seconds.
+✔ Suite "RealDecimal128 functions computed in decimal" passed after 1.844 seconds.
+✔ Test "Every fast result and every public result is mpmath's correctly rounded value" passed after 4.528 seconds.
+✔ Suite "RealDecimal128 fast paths against mpmath" passed after 4.529 seconds.
+✔ Test run with 56 tests in 9 suites passed after 4.529 seconds.
