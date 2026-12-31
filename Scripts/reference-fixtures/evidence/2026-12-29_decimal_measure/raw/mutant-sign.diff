@@ -1,0 +1,4 @@
+153c153
+< 		return x.sign == .minus && isOddWhole(y) ? -magnitude : magnitude
+---
+> 		return magnitude

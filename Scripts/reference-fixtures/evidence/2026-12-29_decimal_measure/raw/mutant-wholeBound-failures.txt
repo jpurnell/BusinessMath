@@ -1,0 +1,4 @@
+✘ Test run with 7 tests in 1 suite failed after 0.024 seconds with 2 issues.
+✘ Test "The whole-exponent powering estimate is within its declared bound, by mpmath" failed after 0.013 seconds with 2 issues.
+✘ Test "The whole-exponent powering estimate is within its declared bound, by mpmath" recorded an issue at DecimalPowerTests.swift:130:3: Expectation failed: result.failures.isEmpty
+✘ Test "The whole-exponent powering estimate is within its declared bound, by mpmath" recorded an issue at DecimalPowerTests.swift:131:3: Expectation failed: result.checked >= 190

@@ -1,0 +1,20 @@
+start 2026-12-31T10:36:02-05:00 load 7.50 10.00 8.41 3/1134 2844782
+warning: 'businessmath': dependency 'swift-syntax' is not used by any target
+Building for debugging...
+[Computing dependencies]
+[Provisioning 2 / 40]
+[Using on-disk description]
+Build complete! (2.60 secs)
+◇ Test run started.
+↳ Testing Library Version: 6.4.4 (e8fb4ac7ece3c3e)
+↳ Target Platform: x86_64-unknown-linux-gnu
+◇ Suite "Option H: hoisting the loop-invariant logGamma is bit-identical" started.
+◇ Test "RealDecimal128: the folded bit patterns of the inverses are those recorded before the change" started.
+➜ Test "The draw fixture is exactly what the generator draws on arm64 macOS, bit for bit" skipped: "the recorded draws are arm64 macOS's log and exp"
+◇ Test "The grids hold what they claim: 2,000 main draws, shapes spanning both sides of the large-shape floors" started.
+➜ Test "Double: the folded bit patterns of the inverse and forward functions are those recorded before the change" skipped: "recorded on arm64 macOS; these pass through the platform's exp, log and lgamma"
+✔ Test "The grids hold what they claim: 2,000 main draws, shapes spanning both sides of the large-shape floors" passed after 0.017 seconds.
+✔ Test "RealDecimal128: the folded bit patterns of the inverses are those recorded before the change" passed after 1091.253 seconds.
+✔ Suite "Option H: hoisting the loop-invariant logGamma is bit-identical" passed after 1091.265 seconds.
+✔ Test run with 4 tests in 1 suite passed after 1091.269 seconds.
+end 2026-12-31T10:54:21-05:00

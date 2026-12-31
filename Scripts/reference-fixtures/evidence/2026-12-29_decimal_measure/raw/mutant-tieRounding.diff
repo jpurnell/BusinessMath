@@ -1,0 +1,4 @@
+263c263
+< 		if last > 5 || (last == 5 && kept % 2 == 1) { kept += 1 }
+---
+> 		if last >= 5 { kept += 1 }

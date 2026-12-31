@@ -1,0 +1,11 @@
+✘ Test "ANonFiniteTimeInterval_ClampsToAJulianDate_RatherThanFailing"
+✘ Test "ANonFiniteTimeInterval_ClampsToAJulianDate_RatherThanFailing" recorded an issue at Phase4StatementsAndSeriesTests.swift:725:3: Expectation failed: nanYear == Int.max
+✘ Test "Calendar.dateComponents(from:) answers rather than traps" recorded an issue with 2 arguments name → "nan", bits → 9221120237041090560 at Phase4StatementsAndSeriesTests.swift:609:24: Known issue was not recorded
+✘ Test "Calendar.dateComponents(from:) answers rather than traps" with 7 test cases
+✘ Test "Calendar.dateComponents(from:to:) answers rather than traps" recorded an issue with 2 arguments name → "nan", bits → 9221120237041090560 at Phase4StatementsAndSeriesTests.swift:631:24: Known issue was not recorded
+✘ Test "Calendar.dateComponents(from:to:) answers rather than traps" with 7 test cases
+✘ Test "Long maturity bond (30 years)"
+✘ Test "Long maturity bond (30 years)" recorded an issue at BondPricingTests.swift:496:9: Expectation failed: duration > 15.0
+✘ Test "RealDecimal128: the folded bit patterns of the inverses are those recorded before the change"
+✘ Test "RealDecimal128: the folded bit patterns of the inverses are those recorded before the change" recorded an issue at HoistedConstantBitIdentityTests.swift:218:3: Time limit was exceeded: 1200.000 seconds
+✘ Test run with 10317 tests in 1044 suites

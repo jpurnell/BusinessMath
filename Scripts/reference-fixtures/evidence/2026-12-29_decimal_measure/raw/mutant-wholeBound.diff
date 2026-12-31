@@ -1,0 +1,4 @@
+54c54
+< 		let bits: Int = 190 - (64 - units.leadingZeroBitCount)
+---
+> 		let bits: Int = 202 - (64 - units.leadingZeroBitCount)

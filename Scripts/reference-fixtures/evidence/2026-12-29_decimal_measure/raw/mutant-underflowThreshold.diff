@@ -1,0 +1,4 @@
+283c283
+< 			if decades < -6_300 { return 0 }
+---
+> 			if decades < -6_100 { return 0 }

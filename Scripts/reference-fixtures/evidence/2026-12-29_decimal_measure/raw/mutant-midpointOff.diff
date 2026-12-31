@@ -1,0 +1,4 @@
+377c377
+< 		guard isExactPower(candidate, place, x, y) else { return nil }
+---
+> 		guard place == Int.min else { return nil }

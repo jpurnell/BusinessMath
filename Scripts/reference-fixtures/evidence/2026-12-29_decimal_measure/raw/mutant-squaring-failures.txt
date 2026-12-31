@@ -1,0 +1,5 @@
+✘ Test "An exact power by squaring keeps the encoding squaring gives" failed after 0.010 seconds with 1 issue.
+✘ Test "An exact power by squaring keeps the encoding squaring gives" recorded an issue at DecimalPowerTests.swift:188:3: Expectation failed: result.wrong.isEmpty
+✘ Test "At the overflow edge and through the subnormals the result is the correctly rounded one" failed after 0.013 seconds with 1 issue.
+✘ Test "At the overflow edge and through the subnormals the result is the correctly rounded one" recorded an issue at DecimalPowerTests.swift:196:3: Expectation failed: result.wrong.isEmpty
+✘ Test run with 7 tests in 1 suite failed after 0.023 seconds with 2 issues.

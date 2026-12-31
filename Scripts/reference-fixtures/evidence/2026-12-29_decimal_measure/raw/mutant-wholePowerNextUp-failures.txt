@@ -1,0 +1,9 @@
+✘ Test "RealDecimal128: every case, of either sign, is correctly rounded; and what is out of its range is the type's own power" failed after 0.084 seconds with 5 issues.
+✘ Test "RealDecimal128: every case, of either sign, is correctly rounded; and what is out of its range is the type's own power" recorded an issue at WholePowerTests.swift:85:3: Expectation failed: moved == 0
+✘ Test "RealDecimal128: every case, of either sign, is correctly rounded; and what is out of its range is the type's own power" recorded an issue at WholePowerTests.swift:87:3: Expectation failed: wrong.isEmpty
+✘ Test "RealDecimal128: every case, of either sign, is correctly rounded; and what is out of its range is the type's own power" recorded an issue at WholePowerTests.swift:90:3: Expectation failed: atZero.isEqual(to: one)
+✘ Test "RealDecimal128: every case, of either sign, is correctly rounded; and what is out of its range is the type's own power" recorded an issue at WholePowerTests.swift:93:3: Expectation failed: wholePower(wide, 5).isEqual(to: RealDecimal128.pow(wide, RealDecimal128(5)))
+✘ Test "RealDecimal128: every case, of either sign, is correctly rounded; and what is out of its range is the type's own power" recorded an issue at WholePowerTests.swift:95:3: Expectation failed: wholePower(near, 1025).isEqual(to: RealDecimal128.pow(near, RealDecimal128(1025)))
+✘ Test "RealDecimal128: the future value of one unit is the exact power, correctly rounded, at every case" failed after 0.052 seconds with 1 issue.
+✘ Test "RealDecimal128: the future value of one unit is the exact power, correctly rounded, at every case" recorded an issue at WholePowerTests.swift:57:3: Expectation failed: wrong.isEmpty
+✘ Test run with 4 tests in 1 suite failed after 0.085 seconds with 6 issues.

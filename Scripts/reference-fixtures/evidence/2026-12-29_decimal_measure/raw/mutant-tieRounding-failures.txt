@@ -1,0 +1,7 @@
+✘ Test "A whole power exactly halfway between two 34-digit numbers rounds to even" failed after 0.013 seconds with 1 issue.
+✘ Test "A whole power exactly halfway between two 34-digit numbers rounds to even" recorded an issue at DecimalPowerTests.swift:172:3: Expectation failed: result.wrong.isEmpty
+✘ Test "Every function is within its measured ceiling of the correctly rounded value" failed after 1.350 seconds with 1 issue.
+✘ Test "Every function is within its measured ceiling of the correctly rounded value" recorded an issue at RealDecimal128FunctionTests.swift:167:3: Expectation failed: problems.isEmpty
+✘ Test run with 18 tests in 2 suites failed after 1.353 seconds with 3 issues.
+✘ Test "The ceilings are tight: each function reaches its own somewhere in the fixture" failed after 1.352 seconds with 1 issue.
+✘ Test "The ceilings are tight: each function reaches its own somewhere in the fixture" recorded an issue at RealDecimal128FunctionTests.swift:181:3: Expectation failed: slack.isEmpty

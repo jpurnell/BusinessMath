@@ -1,0 +1,93 @@
+warning: 'businessmath': dependency 'swift-syntax' is not used by any target
+Building for debugging...
+[Computing dependencies]
+[Provisioning 4 / 40]
+[Using on-disk description]
+Build complete! (2.53 secs)
+◇ Test run started.
+↳ Testing Library Version: 6.4.4 (e8fb4ac7ece3c3e)
+↳ Target Platform: x86_64-unknown-linux-gnu
+◇ Suite "Phase 4 — statements and series API decisions" started.
+◇ Test "Diff_AcrossAPeriodGap_OmitsThePeriodItCannotDate" started.
+◇ Test "AdditiveDecomposition_SeasonalComponent_CarriesTheSeriesOwnUnits" started.
+◇ Test "Control_AdditiveDecomposition_StillReconstructsTheSeries" started.
+◇ Test "ANonFiniteTimeInterval_ClampsToAJulianDate_RatherThanFailing" started.
+◇ Test "Calendar.dateComponents(from:to:) answers rather than traps" started.
+◇ Test "EquityRatio_WithAnUnvaluableCapitalStructure_AnswersNaNLikeItsSibling" started.
+◇ Test "AdditiveDecomposition_WithAContaminatedObservation_StillRefuses" started.
+◇ Test "Calendar.dateComponents(from:) answers rather than traps" started.
+◇ Test "Interpolation_AContaminatedQuery_AnswersNaNRatherThanTheLastObservation" started.
+◇ Test "CustomSchedule_ShorterThanTheTerm_RefusesInsteadOfTrapping" started.
+◇ Test "GrowthRate_AZeroBase_IsStillMarkedRatherThanOmitted" started.
+◇ Test "AdditiveSeasonal_ScalesWithTheData_WhileTheMultiplicativeIndexDoesNot" started.
+◇ Test "Interpolation_AContaminatedKnot_IsRefusedAtConstruction" started.
+◇ Test "AdditiveDecomposition_AcrossAZeroCrossingTrend_RecoversThePlantedOffsets" started.
+◇ Test "CovenantStatus_SeparatesAMeasuredBreachFromAnUntestableCovenant" started.
+◇ Test "Control_CustomSchedule_MatchingTheTerm_StillBuilds" started.
+◇ Test "DateComponents_PopulatesEveryRequestedField_EvenForAPathologicalDate" started.
+◇ Test "CustomSchedule_LongerThanTheTerm_RefusesInsteadOfDroppingTheTail" started.
+◇ Test "CovenantReport_DistinguishesNotTestedFromViolated" started.
+◇ Test case passing 2 arguments name → "epoch", bits → 0 to "Calendar.dateComponents(from:to:) answers rather than traps" started.
+◇ Test case passing 2 arguments name → "distantFuture", bits → 4768705500437020672 to "Calendar.dateComponents(from:to:) answers rather than traps" started.
+◇ Test case passing 2 arguments name → "+infinity", bits → 9218868437227405312 to "Calendar.dateComponents(from:to:) answers rather than traps" started.
+◇ Test case passing 2 arguments name → "-infinity", bits → 18442240474082181120 to "Calendar.dateComponents(from:to:) answers rather than traps" started.
+◇ Test case passing 2 arguments name → "greatestFinite", bits → 9218868437227405311 to "Calendar.dateComponents(from:to:) answers rather than traps" started.
+◇ Test case passing 2 arguments name → "distantPast", bits → 13991821102578401280 to "Calendar.dateComponents(from:to:) answers rather than traps" started.
+◇ Test case passing 2 arguments name → "nan", bits → 9221120237041090560 to "Calendar.dateComponents(from:to:) answers rather than traps" started.
+◇ Test "GrowthRate_AcrossAPeriodGap_OmitsThePeriodItCannotDate" started.
+◇ Test case passing 2 arguments name → "epoch", bits → 0 to "Calendar.dateComponents(from:) answers rather than traps" started.
+◇ Test case passing 2 arguments name → "distantPast", bits → 13991821102578401280 to "Calendar.dateComponents(from:) answers rather than traps" started.
+✘ Test "ANonFiniteTimeInterval_ClampsToAJulianDate_RatherThanFailing" recorded an issue at Phase4StatementsAndSeriesTests.swift:725:3: Expectation failed: nanYear == Int.max
+↳ // swift-foundation on Linux (Swift 6.4.2) no longer clamps: a NaN `Date` asked for the year
+↳ // alone answers `Int.max` (and traps if asked for seconds; see the exit tests above).
+↳ // Swift 6.2.1 on Linux, and Darwin, answer 4713.
+↳ on Linux a nan interval reports Int.max, got 4713
+↳ nanYear == Int.max → false
+↳   nanYear → 4713
+↳   Int.max → 9223372036854775807
+◇ Test case passing 2 arguments name → "distantFuture", bits → 4768705500437020672 to "Calendar.dateComponents(from:) answers rather than traps" started.
+◇ Test case passing 2 arguments name → "nan", bits → 9221120237041090560 to "Calendar.dateComponents(from:) answers rather than traps" started.
+◇ Test case passing 2 arguments name → "+infinity", bits → 9218868437227405312 to "Calendar.dateComponents(from:) answers rather than traps" started.
+◇ Test case passing 2 arguments name → "-infinity", bits → 18442240474082181120 to "Calendar.dateComponents(from:) answers rather than traps" started.
+◇ Test case passing 2 arguments name → "greatestFinite", bits → 9218868437227405311 to "Calendar.dateComponents(from:) answers rather than traps" started.
+◇ Test "AverageTimeSeries_AcrossAPeriodGap_OmitsThePeriodItCannotAverage" started.
+✔ Test "EquityRatio_WithAnUnvaluableCapitalStructure_AnswersNaNLikeItsSibling" passed after 0.009 seconds.
+✔ Test "Interpolation_AContaminatedQuery_AnswersNaNRatherThanTheLastObservation" passed after 0.013 seconds.
+✔ Test "CovenantStatus_SeparatesAMeasuredBreachFromAnUntestableCovenant" passed after 0.013 seconds.
+✔ Test "DateComponents_PopulatesEveryRequestedField_EvenForAPathologicalDate" passed after 0.014 seconds.
+✔ Test "Interpolation_AContaminatedKnot_IsRefusedAtConstruction" passed after 0.014 seconds.
+✘ Test "ANonFiniteTimeInterval_ClampsToAJulianDate_RatherThanFailing" failed after 0.014 seconds with 1 issue.
+↳ /// The finding the same probe produced that **is** live, recorded so it is not mistaken for
+↳ /// part of the class above. A non-finite `TimeInterval` does not fail to build a `Date`, it
+↳ /// clamps — so the wrong answer is manufactured at construction, where no `??` can see it,
+↳ /// and the year that comes out is a real number two and a half millennia adrift.
+✔ Test "Diff_AcrossAPeriodGap_OmitsThePeriodItCannotDate" passed after 0.014 seconds.
+✔ Test "AdditiveDecomposition_SeasonalComponent_CarriesTheSeriesOwnUnits" passed after 0.014 seconds.
+✔ Test "Control_AdditiveDecomposition_StillReconstructsTheSeries" passed after 0.014 seconds.
+✔ Test "Control_CustomSchedule_MatchingTheTerm_StillBuilds" passed after 0.014 seconds.
+✔ Test "GrowthRate_AcrossAPeriodGap_OmitsThePeriodItCannotDate" passed after 0.015 seconds.
+✔ Test "CustomSchedule_ShorterThanTheTerm_RefusesInsteadOfTrapping" passed after 0.025 seconds.
+✔ Test "CovenantReport_DistinguishesNotTestedFromViolated" passed after 0.028 seconds.
+✔ Test "AdditiveSeasonal_ScalesWithTheData_WhileTheMultiplicativeIndexDoesNot" passed after 0.028 seconds.
+✔ Test "AdditiveDecomposition_WithAContaminatedObservation_StillRefuses" passed after 0.028 seconds.
+✔ Test "CustomSchedule_LongerThanTheTerm_RefusesInsteadOfDroppingTheTail" passed after 0.028 seconds.
+✔ Test "GrowthRate_AZeroBase_IsStillMarkedRatherThanOmitted" passed after 0.029 seconds.
+✔ Test "AverageTimeSeries_AcrossAPeriodGap_OmitsThePeriodItCannotAverage" passed after 0.020 seconds.
+✔ Test "AdditiveDecomposition_AcrossAZeroCrossingTrend_RecoversThePlantedOffsets" passed after 0.029 seconds.
+✘ Test "Calendar.dateComponents(from:to:) answers rather than traps" recorded an issue with 2 arguments name → "nan", bits → 9221120237041090560 at Phase4StatementsAndSeriesTests.swift:631:24: Known issue was not recorded
+↳ swift-foundation on Linux traps on a NaN Date (SIGILL)
+✘ Test "Calendar.dateComponents(from:to:) answers rather than traps" with 7 test cases failed after 0.043 seconds with 1 issue.
+↳ /// The difference form, `dateComponents(_:from:to:)`, which `PeriodArithmetic` uses.
+✘ Test "Calendar.dateComponents(from:) answers rather than traps" recorded an issue with 2 arguments name → "nan", bits → 9221120237041090560 at Phase4StatementsAndSeriesTests.swift:609:24: Known issue was not recorded
+↳ swift-foundation on Linux traps on a NaN Date (SIGILL)
+✘ Test "Calendar.dateComponents(from:) answers rather than traps" with 7 test cases failed after 0.047 seconds with 1 issue.
+↳ /// `Calendar.dateComponents(_:from:)` must answer for every date, not trap.
+↳ ///
+↳ /// Swift 6.2.1's Foundation on Linux answers for all seven. Swift 6.4.2's traps (an illegal
+↳ /// instruction inside `_CalendarGregorian._dateComponents`) on at least one, which killed the
+↳ /// whole test process and hid every test scheduled after it. Each date runs in its own child
+↳ /// process so a trap fails one case and names it instead of ending the run.
+✘ Suite "Phase 4 — statements and series API decisions" failed after 0.048 seconds with 3 issues.
+✘ Test run with 21 tests in 1 suite failed after 0.048 seconds with 3 issues.
+Note: Some test targets reported failures:
+  - BusinessMathTests (Swift Testing)

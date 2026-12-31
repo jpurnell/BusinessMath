@@ -1,0 +1,4 @@
+✘ Test run with 7 tests in 1 suite failed after 0.030 seconds with 2 issues.
+✘ Test "The e^(y·ln x) estimate is within its declared bound, by mpmath" failed after 0.027 seconds with 2 issues.
+✘ Test "The e^(y·ln x) estimate is within its declared bound, by mpmath" recorded an issue at DecimalPowerTests.swift:140:3: Expectation failed: result.failures.isEmpty
+✘ Test "The e^(y·ln x) estimate is within its declared bound, by mpmath" recorded an issue at DecimalPowerTests.swift:141:3: Expectation failed: result.checked >= 190

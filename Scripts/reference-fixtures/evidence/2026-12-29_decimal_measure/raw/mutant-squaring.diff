@@ -1,0 +1,4 @@
+181c181
+< 			if exact { return squared }
+---
+> 			if exact && n == Int.min { return squared }
