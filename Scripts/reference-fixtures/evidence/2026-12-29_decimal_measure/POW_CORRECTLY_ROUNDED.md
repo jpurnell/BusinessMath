@@ -413,3 +413,10 @@ Results are in section 15.
 - `WholePowerTests.decimalNegativePowerOfTwoToTheK`, which runs `wholePower(2^60, −3)` against mpmath's value and `presentValueAnnuity` with `1 + r = 2^60`.
 
 The targeted suites on s12 pass (26 tests, `raw/test-s12-summary.txt`). The mutant that restores the old `UInt128` loop makes the test runner die with signal 4 (SIGILL, the trap) (`raw/tmutant-guard*`).
+
+**Gate after the guard** (s12 = `ffb76401`; `results-pow/` regenerated from `results/pow5`). The gate covered 248,299 cases and found:
+- every result correctly rounded;
+- 0 encoding breaks, 0 unresolved and 0 special-case changes;
+- bound ratios of at most 0.4921 (G) and 0.3366 (W).
+
+This is the figure the CHANGELOG cites for this branch. The review's 545,923 cases ran on `d90d959a`, before the guard.
