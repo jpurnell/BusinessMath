@@ -150,11 +150,44 @@ Results: `results-pow/` (copied from Starscream `results/pow3`), made by `script
 
 ## 9. Tests and mutants
 
-PENDING
+New tests are in `Tests/BusinessMathTests/Support/DecimalPowerTests.swift`, with the fixture `Fixtures/decimalPow.json` (new; 400 bound rows and 97 bit-pinned rows from `generate_pow_fixtures.py`). Changed tests:
+
+- `RealDecimal128FunctionTests`: the ceilings are now `pow` 0 (was 2, over 170 cases) and `wholePower` 0 (was 1, over 128 cases). 87 `pow` and 40 `wholePower` rows were inserted into `decimalFunctions.json`, insertion only (`git diff` shows no removed line).
+- `WholePowerTests`: "100 to 400 results differ from the type's own power" became "0 differ", because both are now correctly rounded.
+
+On s10, the targeted suites pass: 47 tests in 7 suites, `raw/test-s10-pow.log`.
+
+Mutants (`scripts/stageB_mutants.sh`). Each is applied alone to a copy of s10; the diffs and logs are in `raw/mutant-*`. Every one turned its test red:
+
+| mutant | change | tests that failed |
+|---|---|---|
+| tieRounding | 35-digit tie rounds half up | whole ties; the function ceilings (and their tightness test) |
+| midpointOff | `exactMidpoint` never recognises a midpoint | fractional ties |
+| wholeBound | powering declares 12 bits more | whole-exponent estimates within bound |
+| generalBound | e^(y ln x) declares 12 bits more | general estimates within bound |
+| sign | the sign of a negative base to a huge odd exponent dropped | negative base to an odd exponent past Int |
+| squaring | step 1 (exact squaring) disabled | exact-squaring encoding; edges |
+| underflowThreshold | the −6,300 underflow threshold moved to −6,100 | edges |
+| wholePowerNextUp | `wholePower` returns the next value up | WholePowerTests (moved == 0, correctly rounded, and the rest) |
 
 ## 10. Timing
 
-PENDING
+`harness/Sources/PowBench` (public API) on Starscream, s9 (before) against s10 (this change). Three runs per tree, alternated, each started at load1 ≤ 2 with no build running (`scripts/stageB_time.sh`; loads in `raw/powbench-*.log`, 1.71 to 2.95 after). Each run is 7 reps of at least 20 ms per row. The table shows the median of the run medians, in ns per call, with the spread of the three run medians in brackets.
+
+| row | before (s9) | after (s10) | speed-up |
+|---|---|---|---|
+| pow.tvmWhole, `(1+r)^n` as Int, n to 1,200 | 1,610 [1,607–1,641] | 156 [154–158] | 10.3x |
+| pow.tvmWholeReal, the same through `pow(x, y)` | 1,622 [1,618–1,652] | 168 [164–168] | 9.7x |
+| pow.tvmReal, `(1+r)^y`, real y | 1,564 [1,559–1,588] | 558 [555–564] | 2.8x |
+| pow.general | 2,028 [1,988–2,032] | 536 [531–546] | 3.8x |
+| futureValue | 2,003 [1,981–2,028] | 201 [200–212] | 10.0x |
+| presentValue | 2,016 [1,991–2,050] | 210 [210–212] | 9.6x |
+| payment | 2,076 [2,067–2,105] | 277 [276–289] | 7.5x |
+| interestPayment | 4,169 [4,150–4,171] | 525 [524–539] | 7.9x |
+| npv, 20 flows | 21,823 [21,586–22,045] | 4,031 [4,018–4,060] | 5.4x |
+| bondPrice, 4 bonds of 5–30 years | 75,349 [74,073–76,549] | 30,857 [30,272–31,376] | 2.4x |
+
+Correct rounding costs nothing here: the old paths were slower, both the 38-digit fixed-point `pow` and the two-word powering (12 two-word multiplies of about 9 decimal operations each for `n = 360`). Every difference is far outside the spread. The checksums differ between trees only because a faster row runs more calls in its 20 ms.
 
 ## 11. Changes from the old results (the list)
 
@@ -187,3 +220,34 @@ In all, 32,280 results change value. The `-ieee` rows are not changes: they are 
 - **Value changes.** Every one is a case where the old result was not the correctly rounded one. Where the old was correctly rounded the new result has the same value.
 - **Encodings.** These changed only where the old result was not exact by squaring, not a square root and not special. Those results already carried a 34-digit coefficient, so no change is encoding-only: `changed_encoding_only` is 0 in every class.
 - **Sign.** 7,508 results change sign; 6,957 of them change sign alone. These are negative bases with an odd whole exponent between 2^63 and 10^34, where the old pow returned the positive value. The count includes 2,270 infinities and zeros, plus the finite results in the ">25" column of `hugeWhole` and in `special`, for example `(-1)^1234567890123456789012345678901233`, which was `+1`.
+
+## 12. Full suite and the stress test after Stage B
+
+**Toolchain.** Starscream's Swift moved from 6.4.3 to 6.4.4 on 2026-12-31, during this stage. Every Stage B gate build (PowPublic, PowEstimates, PowBench on s9 and s10) and the s10 suite used 6.4.4. The s9 full suite of 2026-12-30 and the s9 MoneyStress build used 6.4.3.
+
+**Full suite on s10** (`raw/suite-s10.log`): 10,317 tests, exit 1. Six tests failed, none from this change:
+
+- *Long maturity bond (30 years)*: already failing on s9 (`asOf` defaults to `Date()`).
+- *Calendar.dateComponents(from:) answers rather than traps*, *Calendar.dateComponents(from:to:) answers rather than traps* (and their 7-case variants), and *ANonFiniteTimeInterval_ClampsToAJulianDate_RatherThanFailing*: the same five fail on **s9** with 6.4.4 (`raw/test-s9-phase4.log`). Foundation's handling of a NaN date changed with the toolchain ("Known issue was not recorded", `nanYear == Int.max`).
+- *RealDecimal128: the folded bit patterns of the inverses are those recorded before the change*: it exceeded its 1,200-second limit while the whole suite ran in parallel. Run alone on s10 it passes in 1,091 s (`raw/test-s10-hoisted.log`), so the decimal inverse folds are unchanged.
+
+**Stress test at the same seed and inputs** (20261231; `stress-after-B/compare.txt` and `stress-after-B/powers-summary.csv`):
+
+| function | max ulps, before → after | cases over 1 ulp, before → after |
+|---|---|---|
+| pow(1+r, y), 7,000 | 1.198 → 0.4999 | 22 → 0 |
+| pow(x, y), 7,000 | 1.292 → 0.4999 | 55 → 0 |
+| (1+r)^n as futureValue(1, r, n), 20,000, n to 5,000 | 2.218 → 0.5 | 16 → 0 |
+| RealDecimal128.pow(1+r, n), 20,000 | 2.218 → 0.5 | 47 → 0 |
+| futureValue / presentValue, every notional | unchanged maxima (4.4–5.2) | 335–375 per notional, a few fewer |
+| bondPrice | 12.68 → 12.68 at 1e12; 7.23 → 6.56 at 1e30 | about the same (426–482 per notional) |
+| npv, irr, payment, interestPayment | unchanged | unchanged |
+
+**Why the money functions barely move.** Their errors were never the power's:
+
+- `futureValue` is `pv × g` and `presentValue` is `fv / g`, each rounded again. A correctly rounded `g` near 1.0 carries a relative half unit, which becomes up to five units of a result whose coefficient is near 9.99. `presentValue(1, r, n)` is up to 5.45 units after as before. A correctly rounded present value would need `fv × g⁻¹` with `g⁻¹ = wholePower(1+r, −n)`, a formula change that also moves `Double` bits, so it is not made here.
+- `payment` and `interestPayment` are limited by the cancellations reported in STRESS.md, which this branch does not touch.
+- `npv` uses `n ≤ 60`, where the two-word power was already correctly rounded.
+- `bondPrice` is a sum of 21 or more terms.
+
+**Portfolio**: unchanged to 1e-21 cents. RealDecimal128 is 1.8e-17 cents off the true aggregate. Double is still 41 cents off.

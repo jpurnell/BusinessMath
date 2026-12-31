@@ -1,0 +1,4 @@
+function,notional_exp,cases,dec_max_ulps,dec_mean_ulps,dbl_max_ulps,dbl_mean_ulps,dec_max_cents,dec_mean_cents,dbl_max_cents,dbl_mean_cents,dec_over_1ulp,dec_cent_errors_where_resolved
+futureValue1,0,20000,2.218,0.2177,4842.0,164.2,,,,,16,0
+powInt,0,20000,2.218,0.2348,4842.0,164.2,,,,,47,0
+presentValue1,0,20000,5.452,1.475,8.906e+15,3.694e+13,,,,,9378,0
