@@ -162,6 +162,14 @@ public func futureValue<T: Real>(presentValue: T, rate: T, periods: Int) -> T {
 /// - For a single period:
 ///   - Ordinary annuity: FV = payment (no growth)
 ///   - Due annuity: FV = payment × (1 + rate) (grows for one period)
+///
+/// ## Numerical accuracy
+///
+/// `(1+r)^n − 1` is formed as `expMinusOne(n·log(onePlus: r))` while `(1+r)^n` is below 2, and as the
+/// power minus one from 2 up, where the subtraction loses at most one bit; the power is corrected for
+/// the rounding of `1 + r`. The result is within `13u` (`Double`) or `29u` (`RealDecimal128`) relative,
+/// `u` the unit roundoff, plus `2u` for an annuity due. Until 2026-12-31 `(1+r)^n − 1` lost
+/// `log10(1/(r·n))` digits when `r·n` was small.
 public func futureValueAnnuity<T: Real>(
 	payment: T,
 	rate: T,
@@ -177,11 +185,20 @@ public func futureValueAnnuity<T: Real>(
 		return payment * T(periods)
 	}
 
-	// Calculate ordinary annuity future value
-	// FV = PMT * [((1 + r)^n - 1) / r]
-	let onePlusRate = T(1) + rate
-	let growthFactor = T.pow(onePlusRate, T(periods))
-	let numerator = growthFactor - T(1)
+	// Rates at or below −100% or not finite keep the textbook evaluation.
+	guard rate.isFinite, rate > T(-1) else {
+		let onePlusRate = T(1) + rate
+		let growthFactor = T.pow(onePlusRate, T(periods))
+		let numerator = growthFactor - T(1)
+		let fvOrdinary = payment * (numerator / rate)
+		return type == .due ? fvOrdinary * onePlusRate : fvOrdinary
+	}
+
+	// FV = PMT * [((1 + r)^n - 1) / r], with (1 + r)^n − 1 formed without subtracting one from a
+	// number close to one (see `CompoundingRate.powerMinusOne`).
+	let compounding: CompoundingRate<T> = CompoundingRate(rate: rate)
+	let onePlusRate: T = compounding.base
+	let numerator: T = compounding.powerMinusOne(T(periods))
 	let fvOrdinary = payment * (numerator / rate)
 
 	// For annuity due, multiply by (1 + rate)

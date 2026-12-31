@@ -205,7 +205,10 @@ public struct CreditSpreadModel<T: Real> where T: Sendable {
             return argument == T.zero ? T.infinity : T.nan
         }
 
-        let spread = -T.log(argument) / maturity
+        // −ln(1 − EL·T) as −log1p(−EL·T): `argument` is rounded to 1 − EL·T, which loses the digits
+        // of a small expected loss before the logarithm sees them. `argument` is kept for the guards.
+        let loss: T = expectedLoss * maturity
+        let spread = -T.log(onePlus: -loss) / maturity
 
         return spread
     }

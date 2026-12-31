@@ -269,6 +269,14 @@ public func irr<T: Real>(
 /// - Comparing projects with different cash flow patterns
 /// - More realistic return estimates than IRR
 /// - Corporate finance and capital budgeting decisions
+///
+/// ## Numerical accuracy
+///
+/// The compounding factors are corrected for the rounding of `1 + rate`, each side is summed pairwise,
+/// and `ratio^(1/n) − 1` is `expMinusOne(log(ratio)/n)` while the root lies between 1/2 and 2, so a
+/// small MIRR keeps its digits. What remains is the rounding of the two sums, which the result inherits
+/// divided by `n` (the problem's own sensitivity to its cash flows). Until 2026-12-31 the final
+/// subtraction cancelled, an error up to `n` times larger.
 public func mirr<T: Real>(
 	cashFlows: [T],
 	financeRate: T,
@@ -296,22 +304,27 @@ public func mirr<T: Real>(
 
 	let n = cashFlows.count - 1  // Number of periods (excluding t=0)
 
-	// Separate positive and negative cash flows
-	var pvNegative = T.zero
-	var fvPositive = T.zero
+	// Separate positive and negative cash flows. Each factor (1 + rate)^t is corrected for the rounding
+	// of 1 + rate (`CompoundingRate.power`), and each side is summed pairwise.
+	let finance: CompoundingRate<T> = CompoundingRate(rate: financeRate)
+	let reinvestment: CompoundingRate<T> = CompoundingRate(rate: reinvestmentRate)
+	var discounted: [T] = []
+	var compounded: [T] = []
 
 	for (period, cashFlow) in cashFlows.enumerated() {
 		if cashFlow < T.zero {
 			// Negative cash flow: discount to present value
-			let pv = cashFlow / T.pow(T(1) + financeRate, T(period))
-			pvNegative = pvNegative + pv
+			let pv = cashFlow / finance.power(T(period))
+			discounted.append(pv)
 		} else if cashFlow > T.zero {
 			// Positive cash flow: compound to future value
 			let periodsToEnd = n - period
-			let fv = cashFlow * T.pow(T(1) + reinvestmentRate, T(periodsToEnd))
-			fvPositive = fvPositive + fv
+			let fv = cashFlow * reinvestment.power(T(periodsToEnd))
+			compounded.append(fv)
 		}
 	}
+	let pvNegative: T = pairwiseSum(discounted)
+	let fvPositive: T = pairwiseSum(compounded)
 
 	// Calculate MIRR
 	// MIRR = (FV_positive / -PV_negative)^(1/n) - 1
@@ -327,9 +340,8 @@ public func mirr<T: Real>(
 		)
 	}
 
+	// MIRR = ratio^(1/n) − 1, as expm1(log(ratio)/n) when the result is small, so that it keeps its
+	// digits instead of only those of the root that differ from one (`rootMinusOne`).
 	let ratio = fvPositive / (-pvNegative)
-	let exponent = T(1) / T(n)
-	let mirr = T.pow(ratio, exponent) - T(1)
-
-	return mirr
+	return rootMinusOne(ratio, periods: T(n))
 }

@@ -285,8 +285,8 @@ public struct RecoveryModel<T: Real> where T: Sendable {
 
         // Calculate LGD from spread
         let argument = -spread * safeT
-        let expTerm = T.exp(argument)
-        let numerator = T(1) - expTerm
+        // 1 − e^(−sT) as −expm1(−sT), which keeps the digits of a small spread.
+        let numerator = -T.expMinusOne(argument)
         let denominator = safePD * safeT
 
         let impliedLGD = numerator / denominator

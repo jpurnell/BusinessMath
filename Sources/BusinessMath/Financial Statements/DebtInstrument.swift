@@ -258,8 +258,10 @@ public struct DebtInstrument {
     ///
     /// - Returns: The effective annual interest rate
     public func effectiveAnnualRate() -> Double {
+        // `effectiveRate(nominalRate:periodsPerYear:)`: (1 + r/n)^n − 1 without subtracting one from a
+        // number close to one. It throws only for a non-positive n, and n is 12, 4, 2 or 1.
         let n = Double(paymentFrequency.periodsPerYear)
-        return pow(1.0 + interestRate / n, n) - 1.0 // fp-safety:disable — n is periodsPerYear: 12, 4, 2 or 1
+        return (try? effectiveRate(nominalRate: interestRate, periodsPerYear: n)) ?? .nan
     }
 
     // MARK: - Private Helpers

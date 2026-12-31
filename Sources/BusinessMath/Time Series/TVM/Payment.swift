@@ -75,6 +75,18 @@ import Numerics
 /// - If `rate` is 0: PMT = (PV - FV) / periods
 /// - If `periods` is 0: returns 0
 /// - Annuity due payments are slightly lower (payment at period start)
+///
+/// ## Numerical accuracy
+///
+/// For a rate above −100% the payment is evaluated without subtracting one from `(1+r)^n`:
+/// `r·(PV − FV·(1+r)^−n)/(1 − (1+r)^−n)` for `r > 0` and `r·(PV·(1+r)^n − FV)/((1+r)^n − 1)` for
+/// `r < 0`, with the bracketed differences formed as `expMinusOne(±n·log(onePlus: r))`. The error is at
+/// most `13u` (`Double`) or `20u` (`RealDecimal128`) times `r·(|PV| + |FV|·(1+r)^−n)/(1 − (1+r)^−n)`
+/// (plus `2u` for an annuity due), `u` being the unit roundoff: a few units in the last place, except
+/// where the payment is small because the balloon nearly repays the grown principal, where the error is
+/// that of the two terms that cancel. Until 2026-12-31 the textbook form lost `log10(1/(r·n))` digits to
+/// the cancellation in `(1+r)^n − 1`: two million units in the last place at `r = 1.5e-7`, `n = 12`.
+/// A rate at or below −100%, or not finite, is still evaluated by the textbook formula.
 public func payment<T: Real>(
 	presentValue: T,
 	rate: T,
@@ -89,19 +101,30 @@ public func payment<T: Real>(
 		return (presentValue - futureValue) / T(periods)
 	}
 
-	// Calculate payment using standard formula
-	// PMT = [PV * r(1+r)^n - FV * r] / [(1+r)^n - 1]
+	guard let annuity = LevelAnnuity(presentValue: presentValue, rate: rate, periods: periods,
+									 futureValue: futureValue) else {
+		return textbookPayment(presentValue: presentValue, rate: rate, periods: periods,
+							   futureValue: futureValue, type: type)
+	}
+	let ordinary: T = annuity.payment
+	guard type == .due else { return ordinary }
+	return ordinary / annuity.compounding.base
+}
+
+/// The payment by the textbook formula, `[pv·r·(1+r)^n − fv·r]/[(1+r)^n − 1]`, for the rates the stable
+/// form does not cover: not finite, or at or below −100% per period. Kept exactly as it was before
+/// 2026-12-31, so those inputs return what they always returned.
+private func textbookPayment<T: Real>(
+	presentValue: T, rate: T, periods: Int, futureValue: T, type: AnnuityType
+) -> T {
 	let onePlusRate = T(1) + rate
 	let factor = T.pow(onePlusRate, T(periods))
 	let numerator = presentValue * rate * factor - futureValue * rate
 	let denominator = factor - T(1)
 	var pmt = numerator / denominator
-
-	// For annuity due, adjust payment
 	if type == .due {
 		pmt = pmt / onePlusRate
 	}
-
 	return pmt
 }
 
@@ -135,6 +158,15 @@ public func payment<T: Real>(
 /// - Principal portion increases over time (early payments pay more interest)
 /// - Returns 0 for period 0
 /// - Last payment pays off remaining balance
+///
+/// ## Numerical accuracy
+///
+/// The principal portion of ordinary payment `k` is `r·(PV − FV)·(1+r)^(k−1)/((1+r)^n − 1)`, evaluated
+/// as `r·(PV − FV)·(1+r)^−(n−k+1)/(1 − (1+r)^−n)` for `r > 0`; a due payment's is that divided by
+/// `1 + r`, and the first due payment is all principal. It is within `13u` (`Double`) or `20u`
+/// (`RealDecimal128`) of the exact value, relative, `u` the unit roundoff, plus `2u` for an annuity due.
+/// Until 2026-12-31 it was the payment minus the interest portion, which cancels when nearly all of a
+/// payment is interest (the early payments of a long loan at a high rate) and lost every digit there.
 public func principalPayment<T: Real>(
 	rate: T,
 	period: Int,
@@ -145,27 +177,27 @@ public func principalPayment<T: Real>(
 ) -> T {
 	guard period > 0 && period <= totalPeriods else { return T.zero }
 
-	// Get the total payment amount
-	let pmt = payment(
-		presentValue: presentValue,
-		rate: rate,
-		periods: totalPeriods,
-		futureValue: futureValue,
-		type: type
-	)
+	guard let annuity = LevelAnnuity(presentValue: presentValue, rate: rate, periods: totalPeriods,
+									 futureValue: futureValue) else {
+		// A zero rate, or one the stable form does not cover: payment minus interest, as before.
+		let pmt = payment(presentValue: presentValue, rate: rate, periods: totalPeriods,
+						  futureValue: futureValue, type: type)
+		let ipmt = interestPayment(rate: rate, period: period, totalPeriods: totalPeriods,
+								   presentValue: presentValue, futureValue: futureValue, type: type)
+		return pmt - ipmt
+	}
+	return principalPortion(annuity, period: period, type: type)
+}
 
-	// Get the interest portion
-	let ipmt = interestPayment(
-		rate: rate,
-		period: period,
-		totalPeriods: totalPeriods,
-		presentValue: presentValue,
-		futureValue: futureValue,
-		type: type
-	)
-
-	// Principal = Payment - Interest
-	return pmt - ipmt
+/// Payment `period`'s principal, `r·(pv − fv)·(1+r)^(k−1)/((1+r)^n − 1)`, stated where the payment falls.
+///
+/// A due payment is the ordinary one a period earlier, so every portion of it is the ordinary portion
+/// discounted by `1 + r`; the first due payment, made before any interest accrues, is all principal.
+private func principalPortion<T: Real>(_ annuity: LevelAnnuity<T>, period: Int, type: AnnuityType) -> T {
+	guard type == .due else { return annuity.principal(period: period) }
+	let base: T = annuity.compounding.base
+	if period == 1 { return annuity.payment / base }
+	return annuity.principal(period: period) / base
 }
 
 /// Calculates the interest portion of a specific payment.
@@ -198,6 +230,16 @@ public func principalPayment<T: Real>(
 /// - Interest portion decreases over time (as principal is paid down)
 /// - Returns 0 for period 0
 /// - Calculated based on remaining balance at start of period
+///
+/// ## Numerical accuracy
+///
+/// The balance after `j` payments is `[PV·((1+r)^n − (1+r)^j) + FV·((1+r)^j − 1)]/((1+r)^n − 1)`,
+/// evaluated through `(1+r)^−m` and `1 − (1+r)^−m` (`r > 0`) or `(1+r)^m` and `(1+r)^m − 1` (`r < 0`), none
+/// of which cancels or overflows. The interest portion is within `19u` (`Double`) or `25u`
+/// (`RealDecimal128`) of `r` times the sum of the two terms' magnitudes, `u` the unit roundoff, plus `2u`
+/// for an annuity due. Until 2026-12-31 the balance was `PV·(1+r)^j − PMT·((1+r)^j − 1)/r`, a difference
+/// of two numbers of size `PV·(1+r)^j`, which loses every digit when `(1+r)^j` is large: an error of
+/// 3e14 on a loan of 1e6 at 30% a period over 480 periods.
 public func interestPayment<T: Real>(
 	rate: T,
 	period: Int,
@@ -205,6 +247,42 @@ public func interestPayment<T: Real>(
 	presentValue: T,
 	futureValue: T = T.zero,
 	type: AnnuityType = .ordinary
+) -> T {
+	guard period > 0 && period <= totalPeriods else { return T.zero }
+
+	// An annuity due pays at the *start* of each period, so the first payment lands at
+	// time zero, before any interest has accrued. Its interest portion is exactly zero.
+	if type == .due && period == 1 { return T.zero }
+
+	guard let annuity = LevelAnnuity(presentValue: presentValue, rate: rate, periods: totalPeriods,
+									 futureValue: futureValue) else {
+		return textbookInterestPayment(rate: rate, period: period, totalPeriods: totalPeriods,
+									   presentValue: presentValue, futureValue: futureValue, type: type)
+	}
+	return interestPortion(annuity, period: period, type: type)
+}
+
+/// Payment `period`'s interest: the rate times the balance before it, `B_{k−1}`, from
+/// ``LevelAnnuity/balance(afterPayments:)``, discounted by `1 + r` for a due payment.
+private func interestPortion<T: Real>(_ annuity: LevelAnnuity<T>, period: Int, type: AnnuityType) -> T {
+	if type == .due && period == 1 { return T.zero }
+	let rate: T = annuity.compounding.rate
+	let balance: T = period == 1 ? annuity.presentValue : annuity.balance(afterPayments: period - 1)
+	let interest: T = balance * rate
+	guard type == .due else { return interest }
+	return interest / annuity.compounding.base
+}
+
+/// The interest portion as computed before 2026-12-31, kept for a zero rate and for the rates the stable
+/// form does not cover (not finite, or at or below −100% per period), so those inputs return what they
+/// always returned.
+private func textbookInterestPayment<T: Real>(
+	rate: T,
+	period: Int,
+	totalPeriods: Int,
+	presentValue: T,
+	futureValue: T,
+	type: AnnuityType
 ) -> T {
 	guard period > 0 && period <= totalPeriods else { return T.zero }
 
@@ -296,6 +374,12 @@ public func interestPayment<T: Real>(
 /// // Result: ~$452.36
 /// ```
 ///
+/// ## Numerical accuracy
+///
+/// Each period's interest portion is computed as in ``interestPayment(rate:period:totalPeriods:presentValue:futureValue:type:)``
+/// and the portions are summed pairwise, which adds at most `⌈log2 N⌉` roundings to each. Until
+/// 2026-12-31 the portions carried the cancellation described there and were summed left to right.
+///
 /// ## Use Cases
 /// - Calculate total interest paid over life of loan
 /// - Calculate interest for tax deduction purposes
@@ -313,21 +397,25 @@ public func cumulativeInterest<T: Real>(
 		return T.zero
 	}
 
-	var total = T.zero
-
-	for period in startPeriod...endPeriod {
-		let ipmt = interestPayment(
-			rate: rate,
-			period: period,
-			totalPeriods: totalPeriods,
-			presentValue: presentValue,
-			futureValue: futureValue,
-			type: type
-		)
-		total = total + ipmt
+	guard let annuity = LevelAnnuity(presentValue: presentValue, rate: rate, periods: totalPeriods,
+									 futureValue: futureValue) else {
+		// A zero rate, or one the stable form does not cover: the left-to-right sum, as before.
+		var total = T.zero
+		for period in startPeriod...endPeriod {
+			let term = interestPayment(rate: rate, period: period, totalPeriods: totalPeriods,
+									   presentValue: presentValue, futureValue: futureValue, type: type)
+			total = total + term
+		}
+		return total
 	}
 
-	return total
+	// Pairwise, so the sum adds at most ceil(log2 N) roundings to each term rather than N − 1.
+	var terms: [T] = []
+	terms.reserveCapacity(endPeriod - startPeriod + 1)
+	for period in startPeriod...endPeriod {
+		terms.append(interestPortion(annuity, period: period, type: type))
+	}
+	return pairwiseSum(terms)
 }
 
 /// Calculates the cumulative principal paid over a range of periods.
@@ -358,6 +446,12 @@ public func cumulativeInterest<T: Real>(
 /// // Result: ~$1,812.16
 /// ```
 ///
+/// ## Numerical accuracy
+///
+/// Each period's principal portion is computed as in ``principalPayment(rate:period:totalPeriods:presentValue:futureValue:type:)``
+/// and the portions are summed pairwise, which adds at most `⌈log2 N⌉` roundings to each. Until
+/// 2026-12-31 the portions carried the cancellation described there and were summed left to right.
+///
 /// ## Use Cases
 /// - Track equity buildup in home or vehicle
 /// - Calculate remaining balance after N payments
@@ -375,19 +469,23 @@ public func cumulativePrincipal<T: Real>(
 		return T.zero
 	}
 
-	var total = T.zero
-
-	for period in startPeriod...endPeriod {
-		let ppmt = principalPayment(
-			rate: rate,
-			period: period,
-			totalPeriods: totalPeriods,
-			presentValue: presentValue,
-			futureValue: futureValue,
-			type: type
-		)
-		total = total + ppmt
+	guard let annuity = LevelAnnuity(presentValue: presentValue, rate: rate, periods: totalPeriods,
+									 futureValue: futureValue) else {
+		// A zero rate, or one the stable form does not cover: the left-to-right sum, as before.
+		var total = T.zero
+		for period in startPeriod...endPeriod {
+			let term = principalPayment(rate: rate, period: period, totalPeriods: totalPeriods,
+									   presentValue: presentValue, futureValue: futureValue, type: type)
+			total = total + term
+		}
+		return total
 	}
 
-	return total
+	// Pairwise, so the sum adds at most ceil(log2 N) roundings to each term rather than N − 1.
+	var terms: [T] = []
+	terms.reserveCapacity(endPeriod - startPeriod + 1)
+	for period in startPeriod...endPeriod {
+		terms.append(principalPortion(annuity, period: period, type: type))
+	}
+	return pairwiseSum(terms)
 }

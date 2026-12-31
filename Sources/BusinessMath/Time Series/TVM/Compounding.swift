@@ -1,0 +1,310 @@
+//
+//  Compounding.swift
+//  BusinessMath
+//
+//  Added 2026-12-31: the compounding factors of a per-period rate, computed so that no
+//  subtraction loses digits the problem itself does not lose.
+//
+
+import Numerics
+
+/// `(1 + r)^m` and `(1 + r)^m − 1` for a per-period rate `r > −1`, each to a few units in the
+/// last place for every `m`.
+///
+/// ## Why this exists
+///
+/// The time-value formulas used to form `g = pow(1 + r, n)` and then subtract one. When `r·n` is
+/// small, `g` is close to one and `g − 1` keeps only the digits of `g` that differ from one:
+/// `log10(1/(r·n))` of them are lost, two million units in the last place at `r = 1.5e-7`,
+/// `n = 12`, in `Double` and `RealDecimal128` alike. The cancellation is in the formula, not in the
+/// problem, because `(1 + r)^m − 1 = expm1(m·log1p(r))`, and neither `log1p` nor `expm1` of a
+/// negative argument loses anything.
+///
+/// ## The two quantities and their error bounds
+///
+/// Write `u` for the unit roundoff (`2^-53` for `Double`, `5·10^-34` for `RealDecimal128`) and
+/// `λ = log1p(r)`, `x = m·λ`.
+///
+/// - ``powerMinusOne(_:)``, for `x ≤ 0` or `(1 + r)^m < 2`: `expm1(x)`. The computed `x` carries
+///   a relative error of at most `3u` (`log1p` within one unit, `2u`, and one rounding in the
+///   product), and `expm1` turns a relative error `δ` in its argument into
+///   `δ·x·e^x/(e^x − 1)` in its result. That factor is at most 1 for `x ≤ 0` and at most
+///   `2·ln 2 < 1.39` for `0 < x < ln 2`, so the result is within `3u·1.39 + 2u < 6.2u`.
+/// - For `(1 + r)^m ≥ 2`: ``power(_:)`` minus one. The subtraction amplifies the power's relative
+///   error by `g/(g − 1) ≤ 2` and adds one rounding, so the result is within `2·(ε_pow + 2u) + u`.
+/// - ``power(_:)``: `pow(fl(1 + r), m)`, corrected for the rounding of `1 + r`. The exact error
+///   `e = (1 + r) − fl(1 + r)` is formed by subtractions that are exact in any radix (see
+///   `roundingCorrection(rate:base:)`). Then `(1 + r)^m = fl(1 + r)^m·(1 + e/fl(1 + r))^m`, and the
+///   second factor is applied as `p + p·expm1(m·log1p(e/fl(1 + r)))`, whose own error is of order
+///   `m·u²`. The result is within `ε_pow + 2u`, `ε_pow` being `pow`'s bound. Without the correction,
+///   `Double` carried a relative error of up to `m·u` from rounding `1 + r` alone: 360 units in the
+///   last place at `m = 360`.
+///
+/// For `RealDecimal128` a rate with at most 33 significant digits after the point makes
+/// `1 + r` exact, the correction is zero and ``power(_:)`` is `pow(1 + r, m)` bit for bit.
+internal struct CompoundingRate<T: Real> {
+	/// The per-period rate `r`.
+	let rate: T
+	/// `fl(1 + r)`.
+	let base: T
+	/// `log1p(r)`, from the rate itself rather than from the rounded base.
+	let logGrowth: T
+	/// `e/fl(1 + r)`, where `e` is the exact rounding error of `1 + r`; zero when the base is exact
+	/// or lies outside `[1/2, 2]`.
+	let baseCorrection: T
+
+	/// The factors of `rate`. Meaningful for `rate > −1`.
+	///
+	/// - Parameter rate: The per-period rate.
+	init(rate: T) {
+		self.rate = rate
+		let base: T = T(1) + rate
+		self.base = base
+		self.logGrowth = T.log(onePlus: rate)
+		self.baseCorrection = Self.roundingCorrection(rate: rate, base: base)
+	}
+
+	/// `e/fl(1 + r)`, with `e = (1 + r) − fl(1 + r)` computed exactly, in any radix.
+	///
+	/// The rounding error of a sum rounded to nearest is itself representable, so it is enough to
+	/// form it by subtractions that are exact:
+	/// - `fl(1 + r)` in `[1/2, 2]` (which is `r` in `[−1/2, 1]`): `fl(1 + r) − 1` is exact by
+	///   Sterbenz's lemma, and `e = r − (fl(1 + r) − 1)`.
+	/// - `r ≥ 1`: `r ≤ fl(1 + r) ≤ 2r`, so `fl(1 + r) − r` is exact, and `e = 1 − (fl(1 + r) − r)`.
+	/// - `r` in `[−1, −1/2)`: `1 + r` is itself exact (Sterbenz again), so `e = 0`.
+	///
+	/// - Parameters:
+	///   - rate: The rate `r`.
+	///   - base: `fl(1 + r)`.
+	/// - Returns: `e/fl(1 + r)`, or zero.
+	private static func roundingCorrection(rate: T, base: T) -> T {
+		let half: T = T(1) / T(2)
+		if base >= half && base <= T(2) {
+			let carried: T = base - T(1)
+			let error: T = rate - carried
+			return error / base
+		}
+		if rate >= T(1) {
+			let excess: T = base - rate
+			let error: T = T(1) - excess
+			return error / base
+		}
+		return T.zero
+	}
+
+	/// `(1 + r)^m`, within `pow`'s bound plus one rounding, for any `m`.
+	///
+	/// - Parameter m: The exponent.
+	/// - Returns: The power.
+	func power(_ m: T) -> T {
+		let rounded: T = T.pow(base, m)
+		guard baseCorrection != T.zero, rounded.isFinite, rounded != T.zero else { return rounded }
+		let logCorrection: T = T.log(onePlus: baseCorrection)
+		let exponent: T = m * logCorrection
+		let fix: T = T.expMinusOne(exponent)
+		let adjustment: T = rounded * fix
+		return rounded + adjustment
+	}
+
+	/// `(1 + r)^m − 1`, with no cancellation: see the type's discussion for the bound.
+	///
+	/// - Parameter m: The exponent.
+	/// - Returns: The power minus one.
+	func powerMinusOne(_ m: T) -> T {
+		let exponent: T = m * logGrowth
+		guard exponent > T.zero else { return T.expMinusOne(exponent) }
+		let grown: T = power(m)
+		// From 2 up, the subtraction loses at most one bit and keeps the power's own accuracy.
+		guard grown < T(2) else { return grown - T(1) }
+		return T.expMinusOne(exponent)
+	}
+
+	/// `1 − (1 + r)^−m`, the fraction of a level annuity's payments that is not discounted away:
+	/// `−expm1(−m·λ)`. For `r > 0` and `m > 0` the argument is negative, so the result is within
+	/// `6.2u` (in fact `5u`) however small or large `m·r` is.
+	///
+	/// - Parameter m: The number of periods.
+	/// - Returns: `1 − (1 + r)^−m`.
+	func discountComplement(_ m: T) -> T {
+		let negated: T = -m
+		return -powerMinusOne(negated)
+	}
+}
+
+/// `x^(1/n) − 1` for `x > 0`, with no cancellation when the result is small.
+///
+/// `pow(x, 1/n) − 1` keeps only the digits of the root that differ from one. Here, when the root
+/// lies strictly between 1/2 and 2, the result is `expm1(log(x)/n)`: `log(x)/n` carries a relative
+/// error of at most `3u`, and `expm1` amplifies it by at most `2·ln 2 < 1.39` on that range, so the
+/// result is within `3u·1.39 + 2u < 6.2u`. Outside that range the subtraction loses at most one bit,
+/// and the old expression `pow(x, 1/n) − 1` is kept, bit for bit. `n == 1` is `x − 1`, one rounding.
+///
+/// - Parameters:
+///   - x: The growth ratio. Positive.
+///   - n: The number of periods. Positive.
+/// - Returns: `x^(1/n) − 1`.
+internal func rootMinusOne<T: Real>(_ x: T, periods n: T) -> T {
+	if n == T(1) { return x - T(1) }
+	let exponent: T = T(1) / n
+	let root: T = T.pow(x, exponent)
+	let half: T = T(1) / T(2)
+	guard root > half, root < T(2) else { return root - T(1) }
+	let logarithm: T = T.log(x)
+	let scaled: T = logarithm / n
+	return T.expMinusOne(scaled)
+}
+
+/// A level annuity's payment, balance and principal portion, in forms with no cancellation the problem
+/// does not have.
+///
+/// With `g_m = (1 + r)^m`, the textbook forms are
+///
+/// ```
+/// PMT  = r·(pv·g_n − fv)/(g_n − 1)
+/// B_j  = pv·g_j − PMT·(g_j − 1)/r                    (balance after j payments)
+/// PPMT = PMT − r·B_{k−1}                              (principal in payment k)
+/// ```
+///
+/// and each subtracts quantities that are nearly equal: `g_n − 1` when `r·n` is small, the two terms of
+/// `B_j` (each of size `pv·g_j`) when `g_j` is large, and `PMT − r·B` when nearly all of a payment is
+/// interest. Substituting `PMT` into the other two and collecting terms gives
+///
+/// ```
+/// B_j  = [pv·(g_n − g_j) + fv·(g_j − 1)]/(g_n − 1)
+/// PPMT = r·(pv − fv)·g_{k−1}/(g_n − 1)
+/// ```
+///
+/// Every difference left is of factors this type computes directly. For `r > 0`, dividing through by
+/// `g_n` turns each into the factors `d_m = (1 + r)^−m` and `D_m = 1 − d_m` (``CompoundingRate/power(_:)``
+/// and ``CompoundingRate/discountComplement(_:)``), with `m = n − j`:
+///
+/// ```
+/// PMT  = r·(pv − fv·d_n)/D_n
+/// B_j  = [pv·D_m + fv·d_m·D_j]/D_n
+/// PPMT = r·(pv − fv)·d_m/D_n
+/// ```
+///
+/// For `−1 < r < 0`, with `E_m = g_m − 1 = expm1(m·log1p(r))`, which is negative:
+///
+/// ```
+/// PMT  = r·(pv·g_n − fv)/E_n
+/// B_j  = [pv·g_j·E_m + fv·E_j]/E_n
+/// PPMT = r·(pv − fv)·g_j/E_n
+/// ```
+///
+/// Each `D` and `E` here is `expm1` of a non-positive argument and each `d` or `g` is a power no larger
+/// than one, so none overflows and none cancels. The only subtraction left is between the caller's own
+/// terms, `pv` against `fv` (a payment or balance near zero because the balloon nearly repays the loan),
+/// and that cancellation is the problem's, not the formula's. The error bounds are derived in
+/// `Scripts/reference-fixtures/evidence/2026-12-31_tvm_conditioning/README.md`.
+internal struct LevelAnnuity<T: Real> {
+	/// The rate's factors.
+	let compounding: CompoundingRate<T>
+	/// `n`.
+	let periods: Int
+	/// `pv`.
+	let presentValue: T
+	/// `fv`, the balance left after the last payment.
+	let futureValue: T
+	/// `r > 0`.
+	let grows: Bool
+	/// `D_n` when `r > 0`, `E_n` when `r < 0`.
+	let whole: T
+
+	/// The annuity, or `nil` for a rate this form does not cover: zero (the caller's linear case), not
+	/// finite, or at or below −100%.
+	init?(presentValue: T, rate: T, periods: Int, futureValue: T) {
+		guard rate.isFinite, rate > T(-1), rate != T.zero, periods > 0 else { return nil }
+		let compounding: CompoundingRate<T> = CompoundingRate(rate: rate)
+		self.compounding = compounding
+		self.periods = periods
+		self.presentValue = presentValue
+		self.futureValue = futureValue
+		self.grows = rate > T.zero
+		self.whole = Self.fraction(compounding, rate > T.zero, periods)
+	}
+
+	/// `D_m` for `r > 0`, `E_m` for `r < 0`.
+	private static func fraction(_ compounding: CompoundingRate<T>, _ grows: Bool, _ m: Int) -> T {
+		let exponent: T = T(m)
+		return grows ? compounding.discountComplement(exponent) : compounding.powerMinusOne(exponent)
+	}
+
+	/// `D_m` for `r > 0`, `E_m` for `r < 0`.
+	func fraction(_ m: Int) -> T { Self.fraction(compounding, grows, m) }
+
+	/// `d_m = (1 + r)^−m` for `r > 0`, `g_m = (1 + r)^m` for `r < 0`: the factor no larger than one.
+	func shrink(_ m: Int) -> T {
+		let exponent: T = grows ? T(-m) : T(m)
+		return compounding.power(exponent)
+	}
+
+	/// The ordinary annuity's payment.
+	var payment: T {
+		let rate: T = compounding.rate
+		let small: T = shrink(periods)
+		let net: T
+		if grows {
+			let balloon: T = futureValue * small
+			net = presentValue - balloon
+		} else {
+			let grown: T = presentValue * small
+			net = grown - futureValue
+		}
+		let scaled: T = rate * net
+		return scaled / whole
+	}
+
+	/// The balance after `j` ordinary payments, `0 ≤ j ≤ n`.
+	func balance(afterPayments j: Int) -> T {
+		let remaining: Int = periods - j
+		let principalTerm: T
+		let balloonTerm: T
+		if grows {
+			principalTerm = presentValue * fraction(remaining)
+			let discounted: T = futureValue * shrink(remaining)
+			balloonTerm = discounted * fraction(j)
+		} else {
+			let grown: T = presentValue * shrink(j)
+			principalTerm = grown * fraction(remaining)
+			balloonTerm = futureValue * fraction(j)
+		}
+		let total: T = principalTerm + balloonTerm
+		return total / whole
+	}
+
+	/// The principal portion of ordinary payment `k`, `1 ≤ k ≤ n`.
+	func principal(period k: Int) -> T {
+		let paid: Int = k - 1
+		let factor: T = grows ? shrink(periods - paid) : shrink(paid)
+		let net: T = presentValue - futureValue
+		let scaled: T = compounding.rate * net
+		let portion: T = scaled * factor
+		return portion / whole
+	}
+}
+
+/// The sum of `values` by pairwise (cascade) summation.
+///
+/// Each value passes through at most `⌈log2 N⌉` additions, so the result is within
+/// `⌈log2 N⌉·u·Σ|values|` of the exact sum, in any radix; a left-to-right sum is within `(N − 1)·u·Σ|values|`.
+///
+/// - Parameter values: The terms.
+/// - Returns: Their sum; zero for none.
+internal func pairwiseSum<T: Real>(_ values: [T]) -> T {
+	guard let first = values.first else { return T.zero }
+	var level: [T] = values
+	while level.count > 1 {
+		var next: [T] = []
+		next.reserveCapacity((level.count + 1) / 2)
+		var index: Int = 0
+		while index + 1 < level.count {
+			let pair: T = level[index] + level[index + 1]
+			next.append(pair)
+			index += 2
+		}
+		if index < level.count { next.append(level[index]) }
+		level = next
+	}
+	return level.first ?? first
+}

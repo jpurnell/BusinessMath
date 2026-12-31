@@ -643,12 +643,10 @@ public struct ZeroCouponBond<T: Real>: BondLike where T: Sendable {
     public func yieldToMaturity(price: T, asOf: Date = Date()) throws -> T {
         let years: T = dayCount.yearFraction(from: asOf, to: maturityDate)
 
-        // YTM = (Face / Price)^(1/years) - 1
+        // YTM = (Face / Price)^(1/years) - 1, as expm1(log(ratio)/years) when the yield is small
+        // (`rootMinusOne`), so it keeps its digits instead of only those of the root that differ from one.
         let ratio = faceValue / price
-        let exponent = T(1) / years
-        let ytm = T.pow(ratio, exponent) - T(1)
-
-        return ytm
+        return rootMinusOne(ratio, periods: years)
     }
 
     /// Calculate Macaulay duration (equals time to maturity for zero coupon bonds)

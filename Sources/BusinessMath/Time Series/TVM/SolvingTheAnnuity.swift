@@ -48,8 +48,19 @@ internal func annuityResidual<T: Real>(
 		return presentValue + paid + futureValue
 	}
 
-	let growth: T = T.pow(T(1) + rate, periods)
-	let annuityFactor: T = (growth - T(1)) / rate
+	// (1 + r)^n and (1 + r)^n − 1 as `CompoundingRate` forms them: the second without subtracting one
+	// from a number close to one. Rates at or below −100% or not finite keep the textbook evaluation.
+	let growth: T
+	let accumulated: T
+	if rate.isFinite, rate > T(-1) {
+		let compounding: CompoundingRate<T> = CompoundingRate(rate: rate)
+		growth = compounding.power(periods)
+		accumulated = compounding.powerMinusOne(periods)
+	} else {
+		growth = T.pow(T(1) + rate, periods)
+		accumulated = growth - T(1)
+	}
+	let annuityFactor: T = accumulated / rate
 	let adjustment: T = T(1) + rate * timing
 	let paymentLeg: T = payment * adjustment * annuityFactor
 	let principalLeg: T = presentValue * growth
@@ -83,6 +94,12 @@ internal func annuityResidual<T: Real>(
 /// - Throws: `BusinessMathError.invalidInput` when no term satisfies the identity —
 ///   a zero payment at a zero rate, or a combination whose logarithm has no real value,
 ///   which means the payments never retire the balance.
+///
+/// ## Numerical accuracy
+///
+/// The logarithm is `log(onePlus: q)` with `q = −(pv + fv)/(pv + pmt·(1 + r·type)/r)`, and the rate's
+/// is `log(onePlus: r)`. Until 2026-12-31 both were logarithms of quantities rounded close to one, `(k
+/// − fv)/(pv + k)` and `1 + r`, which lose the digits of a small rate.
 public func numberOfPeriods<T: Real>(
 	rate: T,
 	payment: T,
@@ -112,14 +129,18 @@ public func numberOfPeriods<T: Real>(
 			value: "payment \(payment)", expectedRange: "a payment that amortises the principal")
 	}
 
-	let growth: T = numerator / denominator
-	guard growth > T.zero else {
+	// (1+r)ⁿ = (k − fv)/(pv + k) = 1 + q with q = −(pv + fv)/(pv + k). Taking log1p(q) rather than
+	// log((k − fv)/(pv + k)) keeps the digits that the ratio, close to one when r·n is small, loses.
+	let total: T = presentValue + futureValue
+	let shift: T = -total / denominator
+	guard shift > T(-1) else {
+		let growth: T = numerator / denominator
 		throw BusinessMathError.invalidInput(
 			message: "No real term satisfies this combination — the payments never reach the future value",
 			value: "(pmt/r − fv)/(pv + pmt/r) = \(growth)", expectedRange: "(0, ∞)")
 	}
 
-	return T.log(growth) / T.log(T(1) + rate)
+	return T.log(onePlus: shift) / T.log(onePlus: rate)
 }
 
 // MARK: - Rate
@@ -259,6 +280,11 @@ public func periodicRate<T: Real>(
 ///   - futureValue: The target amount. Must be positive.
 /// - Returns: The number of periods, generally fractional.
 /// - Throws: `BusinessMathError.invalidInput` if any argument is out of range.
+///
+/// ## Numerical accuracy
+///
+/// The denominator is `log(onePlus: rate)`. Until 2026-12-31 it was `log(1 + rate)`, which in `Double`
+/// loses the digits of a small rate when `1 + rate` is rounded.
 public func periodsToGrow<T: Real>(rate: T, presentValue: T, futureValue: T) throws -> T {
 	guard rate > T.zero else {
 		throw BusinessMathError.invalidInput(
@@ -276,8 +302,9 @@ public func periodsToGrow<T: Real>(rate: T, presentValue: T, futureValue: T) thr
 			value: "\(futureValue)", expectedRange: "(0, ∞)")
 	}
 
+	// log1p(rate), not log(1 + rate): forming 1 + rate first rounds away the digits of a small rate.
 	let ratio: T = futureValue / presentValue
-	return T.log(ratio) / T.log(T(1) + rate)
+	return T.log(ratio) / T.log(onePlus: rate)
 }
 
 /// The nominal annual rate behind an effective one — Excel's `NOMINAL`.
@@ -303,6 +330,11 @@ public func periodsToGrow<T: Real>(rate: T, presentValue: T, futureValue: T) thr
 ///
 /// ## See Also
 /// - ``DebtInstrument/effectiveAnnualRate()``
+///
+/// ## Numerical accuracy
+///
+/// `(1 + effective)^(1/npery) − 1` is `expMinusOne(log(onePlus: effective)/npery)` while the root is
+/// below 2, so a small rate keeps its digits. Until 2026-12-31 the subtraction cancelled.
 public func nominalRate<T: Real>(effectiveRate: T, periodsPerYear: T) throws -> T {
 	guard periodsPerYear > T.zero else {
 		throw BusinessMathError.invalidInput(
@@ -315,7 +347,8 @@ public func nominalRate<T: Real>(effectiveRate: T, periodsPerYear: T) throws -> 
 			value: "\(effectiveRate)", expectedRange: "(−1, ∞)")
 	}
 
+	// (1 + effective)^(1/npery) − 1 without subtracting one from a number close to one.
 	let exponent: T = T(1) / periodsPerYear
-	let perPeriod: T = T.pow(T(1) + effectiveRate, exponent) - T(1)
+	let perPeriod: T = CompoundingRate(rate: effectiveRate).powerMinusOne(exponent)
 	return periodsPerYear * perPeriod
 }

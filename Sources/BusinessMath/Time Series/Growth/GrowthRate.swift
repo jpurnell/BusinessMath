@@ -163,6 +163,12 @@ public func growthRate<T: Real>(from: T, to: T) throws -> T {
 /// - Negative CAGR indicates decline
 /// - Can be applied to any metric (revenue, users, etc.)
 /// - ``TimeSeries/cagr(from:to:)`` delegates here, so the two spellings cannot drift apart.
+///
+/// ## Numerical accuracy
+///
+/// `(end/begin)^(1/years) − 1` is `expMinusOne(log(end/begin)/years)` while the root lies between 1/2
+/// and 2, and the power minus one outside that range (unchanged there). Until 2026-12-31 the
+/// subtraction cancelled for a small rate.
 public func cagr<T: Real>(beginningValue: T, endingValue: T, years: T) -> T {
 	// Measured before this guard: `years == 0` returned `+infinity` and `years == .infinity`
 	// returned `0` — "grew infinitely fast" and "did not grow at all" for two forms of the
@@ -182,9 +188,10 @@ public func cagr<T: Real>(beginningValue: T, endingValue: T, years: T) -> T {
 		return T.zero
 	}
 
+	// ratio^(1/years) − 1, as expm1(log(ratio)/years) when the rate is small (`rootMinusOne`), so a
+	// small rate keeps its digits instead of only those of the root that differ from one.
 	let ratio = endingValue / beginningValue
-	let exponent = T(1) / years
-	return T.pow(ratio, exponent) - T(1)
+	return rootMinusOne(ratio, periods: years)
 }
 
 /// Applies a growth rate over multiple periods to generate a projection series.

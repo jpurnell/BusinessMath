@@ -75,7 +75,9 @@ public struct ConstantHazardRate<T: Real & Sendable>: Sendable {
     /// - Parameter time: Time horizon in years
     /// - Returns: Cumulative default probability (0 to 1)
     public func defaultProbability(time: T) -> T {
-        return T(1) - survivalProbability(time: time)
+        // 1 − e^(−λt) as −expm1(−λt), which keeps the digits of a small probability (see below).
+        let exponent: T = -hazardRate * time
+        return -T.expMinusOne(exponent)
     }
 
     /// Calculate default probability density at time t.

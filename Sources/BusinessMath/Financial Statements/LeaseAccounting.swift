@@ -835,7 +835,12 @@ public func leasePaymentsPV(
         return periodicPayment * Double(periods)
     }
 
-    let pv = periodicPayment * (1.0 - pow(1.0 + discountRate, -Double(periods))) / discountRate
+    // `presentValueAnnuity`: 1 − (1+r)^−n as −expm1(−n·log1p(r)), no cancellation for a small r·n.
+    // A negative term keeps the textbook evaluation and so its old answer.
+    guard periods >= 0 else {
+        return periodicPayment * (1.0 - pow(1.0 + discountRate, -Double(periods))) / discountRate
+    }
+    let pv = presentValueAnnuity(payment: periodicPayment, rate: discountRate, periods: periods)
     return pv
 }
 

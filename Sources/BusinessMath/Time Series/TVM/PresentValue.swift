@@ -173,6 +173,13 @@ public func presentValue<T: Real>(futureValue: T, rate: T, periods: Int) -> T {
 /// - If `periods` is 0, returns 0.
 /// - If `payment` is 0, returns 0.
 /// - For a single period, ordinary annuity discounts once; due annuity doesn't discount.
+///
+/// ## Numerical accuracy
+///
+/// `1 − (1+r)^−n` is formed as `−expMinusOne(−n·log(onePlus: r))`, which does not cancel however small
+/// `r·n` is. The result is within `13u` (`Double`) or `29u` (`RealDecimal128`) relative, `u` the unit
+/// roundoff, plus `2u` for an annuity due. Until 2026-12-31 `1 − (1+r)^−n` lost `log10(1/(r·n))` digits
+/// when `r·n` was small.
 public func presentValueAnnuity<T: Real>(
 	payment: T,
 	rate: T,
@@ -188,11 +195,20 @@ public func presentValueAnnuity<T: Real>(
 		return payment * T(periods)
 	}
 
-	// Calculate ordinary annuity present value
-	// PV = PMT * [(1 - (1 + r)^-n) / r]
-	let onePlusRate = T(1) + rate
-	let discountFactor = T.pow(onePlusRate, T(-periods))
-	let numerator = T(1) - discountFactor
+	// Rates at or below −100% or not finite keep the textbook evaluation.
+	guard rate.isFinite, rate > T(-1) else {
+		let onePlusRate = T(1) + rate
+		let discountFactor = T.pow(onePlusRate, T(-periods))
+		let numerator = T(1) - discountFactor
+		let pvOrdinary = payment * (numerator / rate)
+		return type == .due ? pvOrdinary * onePlusRate : pvOrdinary
+	}
+
+	// PV = PMT * [(1 - (1 + r)^-n) / r], with 1 − (1 + r)^−n formed as −expm1(−n·log1p(r)), which does
+	// not cancel when r·n is small (see `CompoundingRate.discountComplement`).
+	let compounding: CompoundingRate<T> = CompoundingRate(rate: rate)
+	let onePlusRate: T = compounding.base
+	let numerator: T = compounding.discountComplement(T(periods))
 	let pvOrdinary = payment * (numerator / rate)
 
 	// For annuity due, multiply by (1 + rate)

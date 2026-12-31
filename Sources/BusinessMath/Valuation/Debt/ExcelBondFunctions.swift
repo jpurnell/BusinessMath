@@ -276,14 +276,27 @@ public func bondModifiedDuration<T: Real & Sendable>(
 ///   - periodsPerYear: How many times a year it compounds. Must be positive.
 /// - Returns: The effective annual rate.
 /// - Throws: `BusinessMathError.invalidInput` if `periodsPerYear` is not positive.
+///
+/// ## Numerical accuracy
+///
+/// `(1 + nominal/npery)^npery − 1` is `expMinusOne(npery·log(onePlus: nominal/npery))` while the power
+/// is below 2, and the power (corrected for the rounding of its base) minus one from 2 up. A per-period
+/// rate at or below −100% keeps the textbook evaluation. Until 2026-12-31 the subtraction cancelled for
+/// a small rate.
 public func effectiveRate<T: Real>(nominalRate: T, periodsPerYear: T) throws -> T {
 	guard periodsPerYear > T.zero else {
 		throw BusinessMathError.invalidInput(
 			message: "Compounding periods per year must be positive",
 			value: "\(periodsPerYear)", expectedRange: "(0, ∞)")
 	}
-	let perPeriod: T = T(1) + nominalRate / periodsPerYear
-	return T.pow(perPeriod, periodsPerYear) - T(1)
+	// (1 + nominal/npery)^npery − 1 without subtracting one from a number close to one. A per-period
+	// rate at or below −100% keeps the textbook evaluation.
+	let rate: T = nominalRate / periodsPerYear
+	guard rate.isFinite, rate > T(-1) else {
+		let perPeriod: T = T(1) + rate
+		return T.pow(perPeriod, periodsPerYear) - T(1)
+	}
+	return CompoundingRate(rate: rate).powerMinusOne(periodsPerYear)
 }
 
 /// The equivalent periodic rate of an investment's growth — Excel's `RRI`.
@@ -301,6 +314,12 @@ public func effectiveRate<T: Real>(nominalRate: T, periodsPerYear: T) throws -> 
 ///   - futureValue: The ending value. Must be non-negative.
 /// - Returns: The periodic rate. Negative when the value fell.
 /// - Throws: `BusinessMathError.invalidInput` for arguments outside those ranges.
+///
+/// ## Numerical accuracy
+///
+/// `(fv/pv)^(1/nper) − 1` is `expMinusOne(log(fv/pv)/nper)` while the root lies between 1/2 and 2, and
+/// the power minus one outside that range (unchanged there). Until 2026-12-31 the subtraction cancelled
+/// for a small rate.
 public func equivalentRate<T: Real>(periods: T, presentValue: T, futureValue: T) throws -> T {
 	guard periods > T.zero else {
 		throw BusinessMathError.invalidInput(
@@ -317,6 +336,7 @@ public func equivalentRate<T: Real>(periods: T, presentValue: T, futureValue: T)
 			message: "Future value cannot be negative",
 			value: "\(futureValue)", expectedRange: "[0, ∞)")
 	}
+	// ratio^(1/nper) − 1, as expm1(log(ratio)/nper) when the result is small (`rootMinusOne`).
 	let ratio: T = futureValue / presentValue
-	return T.pow(ratio, T(1) / periods) - T(1)
+	return rootMinusOne(ratio, periods: periods)
 }
