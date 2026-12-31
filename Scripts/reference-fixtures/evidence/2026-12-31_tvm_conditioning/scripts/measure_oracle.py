@@ -37,11 +37,15 @@ mp.dps = 120
 KINDS = ("decimal", "binary")
 
 
-def parse_result(text):
+def parse_result(text, kind):
+    """A result as the exact number the type returned. A Double is printed as its shortest round-trip numeral,
+    which can be up to half an ulp from the Double itself: read it back into a Double and take that exactly
+    (until 2026-12-31, evening, the numeral was read as a decimal, which the re-review showed moved 322 corpus
+    results across the one-ulp line)."""
     t = text.strip()
     if t.lower() in ("nan", "-nan", "inf", "-inf", "+inf", ""):
         return None
-    return mpf(t)
+    return mpf(float(t)) if kind == "binary" else mpf(t)
 
 
 def one(job):
@@ -59,7 +63,7 @@ def one(job):
             row[kind] = None
             continue
         unit = gen.ulp(v, kind)
-        o, n = parse_result(old[column]), parse_result(new[column])
+        o, n = parse_result(old[column], kind), parse_result(new[column], kind)
         oe = None if o is None else float(abs(o - v) / unit)
         ne = None if n is None else float(abs(n - v) / unit)
         changed = None if (o is None or n is None) else float(abs(o - n) / unit)

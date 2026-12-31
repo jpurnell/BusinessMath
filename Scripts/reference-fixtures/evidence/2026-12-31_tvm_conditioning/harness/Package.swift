@@ -18,7 +18,8 @@ let package = Package(
 	platforms: [.macOS("26.0")],
 	dependencies: [
 		.package(path: tree),
-		.package(url: "https://github.com/apple/swift-numerics", from: "1.0.0")
+		.package(url: "https://github.com/apple/swift-numerics", from: "1.0.0"),
+		.package(url: "https://github.com/jpurnell/SwiftDeterminism.git", from: "1.4.0")
 	],
 	targets: [
 		.executableTarget(
@@ -27,6 +28,16 @@ let package = Package(
 				.product(name: "BusinessMath", package: "BusinessMath"),
 				.product(name: "BusinessMathDecimal", package: "BusinessMath"),
 				.product(name: "Numerics", package: "swift-numerics")
+			]
+		),
+		// 2026-12-31 (re-review gap 3): kahanSum, mean and sumOfSquaredAvgDiff on drawn arrays, printed as exact bit
+		// patterns, to compare one tree against another.
+		.executableTarget(
+			name: "SumIdentity",
+			dependencies: [
+				.product(name: "BusinessMath", package: "BusinessMath"),
+				.product(name: "BusinessMathDecimal", package: "BusinessMath"),
+				.product(name: "SwiftDeterminism", package: "SwiftDeterminism")
 			]
 		)
 	]
