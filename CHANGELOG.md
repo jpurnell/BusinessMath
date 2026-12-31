@@ -44,8 +44,13 @@ bound per case (`Scripts/reference-fixtures/evidence/2026-12-31_tvm_conditioning
   κ·dt = 1e-9 lost seven digits of its variance).
 - Bounds hold while every intermediate power `(1+r)^−m` is a normal number; below about 1e-308 (`Double`) a result can be
   wrong in more digits, as the old formulas were (one measured case, where `main` returned NaN).
-- Rates at or below −100% per period, or not finite, keep the textbook evaluation and their old results (pinned by
-  `TVMDomainTests`). No public signature changed.
+- Rates at or below −100% per period, or not finite, keep the textbook evaluation (pinned by `TVMDomainTests`). In
+  `Double` that evaluation was NaN below −100% (the real-valued `pow` of a negative base); for whole terms `(1 + r)^n` is
+  now the whole-number power there, so `Double` returns the textbook value as `RealDecimal128` did: payment, interest
+  and principal portions, cumulative sums, both annuities, `futureValue`, `presentValue`, `mirr`. Rates above −100% are
+  bit-identical. The solvers keep NaN or a throw there, having no real value. No public signature changed.
+- **`futureValue` / `presentValue` with a negative term** return the textbook value, `pv·(1 + r)^n` and `fv·(1 + r)^|n|`
+  (the amount moved the other way in time); they returned the amount unchanged. A zero term still does.
 - **A term, period or range that does not exist is NaN, not 0** (owner decision): `payment` with `periods ≤ 0`;
   `interestPayment` / `principalPayment` at `period ≤ 0` or with `totalPeriods ≤ 0`; `cumulativeInterest` /
   `cumulativePrincipal` for a range outside `1...totalPeriods` or running backwards (which also dropped the in-term
