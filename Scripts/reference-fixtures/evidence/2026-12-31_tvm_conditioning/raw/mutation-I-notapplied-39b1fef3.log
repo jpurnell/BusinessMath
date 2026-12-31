@@ -1,0 +1,172 @@
+warning: 'repo': dependency 'swift-syntax' is not used by any target
+Building for debugging...
+[Computing dependencies]
+[Using on-disk description]
+Build complete! (1.98 secs)
+◇ Test run started.
+↳ Testing Library Version: 6.4.4 (e8fb4ac7ece3c3e)
+↳ Target Platform: x86_64-unknown-linux-gnu
+◇ Suite "Compensated summation" started.
+◇ Suite "Time-value functions at the edges of their domains" started.
+◇ Suite "Payment Tests" started.
+◇ Suite "Time-value formulas hold their proven error bounds in RealDecimal128" started.
+◇ Test "A sum that overflows is infinite, not NaN" started.
+◇ Test "A NaN term, or infinities of both signs, is NaN" started.
+◇ Test "A cumulative range outside the term is NaN, not 0" started.
+◇ Test "Payment with future value" started.
+◇ Test "A term or period that does not exist is NaN, not 0" started.
+◇ Test "Principal payment at period zero" started.
+◇ Test "Principal payment increases over time" started.
+◇ Test "Rates at or below −100% a period keep the textbook formulas" started.
+◇ Test "Small terms that a left-to-right sum drops are kept" started.
+◇ Suite "Time-value formulas hold their proven error bounds" started.
+◇ Test "Interest payment in last period" started.
+◇ Test "Interest payment in first period" started.
+◇ Test "Cumulative interest for entire loan" started.
+◇ Test "Interest payment decreases over time" started.
+◇ Test "Payment annuity due vs ordinary" started.
+◇ Test "Mortgage amortization first vs last payment" started.
+◇ Test "Payment with zero periods" started.
+◇ Test "Payment for single period" started.
+◇ Test "Payment equals principal plus interest" started.
+◇ Test "Cumulative principal for first year" started.
+◇ Test "Cumulative principal for last year" started.
+◇ Test "Payment for $10,000 loan at 5% for 60 months" started.
+◇ Test "Interest paid in first 5 years vs last 5 years" started.
+◇ Test "Payment with zero rate" started.
+✔ Test "A cumulative range outside the term is NaN, not 0" passed after 0.001 seconds.
+✔ Test "Payment with future value" passed after 0.001 seconds.
+◇ Test "Cumulative interest for last year" started.
+◇ Test "Cumulative principal and interest sum to total payments" started.
+✔ Test "A term or period that does not exist is NaN, not 0" passed after 0.001 seconds.
+◇ Test "Principal payment in last period" started.
+◇ Test "Car loan amortization analysis" started.
+◇ Test "All principal payments sum to loan amount" started.
+◇ Test "Interest payment at period zero" started.
+◇ Test "Principal/Interest payment beyond final period is zero" started.
+◇ Test "Payment for $250,000 mortgage at 4% for 30 years" started.
+✔ Test "Principal payment at period zero" passed after 0.001 seconds.
+◇ Test "Principal payment in first period" started.
+◇ Test "RealDecimal128: the same cancellation outside the time-value directory is gone" started.
+◇ Test "An annuity of a negative number of payments, or of a NaN payment, is NaN; of none, exactly 0" started.
+◇ Test "Double: the same cancellation outside the time-value directory is gone" started.
+◇ Test "RealDecimal128: a zero-coupon yield near zero is within its proven bound" started.
+◇ Test "Double: edge inputs keep their old results, or take the correct one" started.
+✔ Test "Principal payment increases over time" passed after 0.001 seconds.
+◇ Test "Double: every case is within its proven bound" started.
+◇ Test "RealDecimal128: every case is within its proven bound" started.
+◇ Test "Double: the same cancellation in the stochastic processes is gone" started.
+◇ Test "Cumulative principal for entire loan" started.
+◇ Test "Double: a zero-coupon yield near zero is within its proven bound" started.
+✔ Test "Small terms that a left-to-right sum drops are kept" passed after 0.001 seconds.
+◇ Test "Cumulative interest for first year" started.
+✔ Test "A sum that overflows is infinite, not NaN" passed after 0.001 seconds.
+✔ Test "A NaN term, or infinities of both signs, is NaN" passed after 0.001 seconds.
+✔ Test "Interest payment in first period" passed after 0.001 seconds.
+✔ Test "Mortgage amortization first vs last payment" passed after 0.001 seconds.
+◇ Test case passing 1 argument function → "principalPayment" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "interestPayment" to "Double: every case is within its proven bound" started.
+✔ Test "Payment for single period" passed after 0.001 seconds.
+◇ Test case passing 1 argument function → "principalPayment" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "payment" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "cumulativeInterest" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "interestPayment" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "payment" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "cumulativeInterest" to "Double: every case is within its proven bound" started.
+✘ Test "Rates at or below −100% a period keep the textbook formulas" recorded an issue at TVMDomainTests.swift:25:3: Expectation failed: payment(presentValue: 1000.0, rate: -1.5, periods: 2, futureValue: 500) == -500
+↳ // r = −1.5, n = 2, pv = 1000, fv = 500: g = 0.25, PMT = (−375 + 750)/(−0.75) = −500; B₁ = 0.
+↳ payment(presentValue: 1000.0, rate: -1.5, periods: 2, futureValue: 500) == -500 → false
+↳   payment(presentValue: 1000.0, rate: -1.5, periods: 2, futureValue: 500) → nan
+↳   -500 → -500.0
+✘ Test "Rates at or below −100% a period keep the textbook formulas" recorded an issue at TVMDomainTests.swift:26:3: Expectation failed: interestPayment(rate: -1.5, period: 2, totalPeriods: 2, presentValue: 1000.0, futureValue: 500) == 0
+↳ interestPayment(rate: -1.5, period: 2, totalPeriods: 2, presentValue: 1000.0, futureValue: 500) == 0 → false
+↳   interestPayment(rate: -1.5, period: 2, totalPeriods: 2, presentValue: 1000.0, futureValue: 500) → nan
+↳   0 → 0.0
+✘ Test "Rates at or below −100% a period keep the textbook formulas" recorded an issue at TVMDomainTests.swift:27:3: Expectation failed: principalPayment(rate: -1.5, period: 2, totalPeriods: 2, presentValue: 1000.0, futureValue: 500) == -500
+↳ principalPayment(rate: -1.5, period: 2, totalPeriods: 2, presentValue: 1000.0, futureValue: 500) == -500 → false
+↳   principalPayment(rate: -1.5, period: 2, totalPeriods: 2, presentValue: 1000.0, futureValue: 500) → nan
+↳   -500 → -500.0
+✘ Test "Rates at or below −100% a period keep the textbook formulas" recorded an issue at TVMDomainTests.swift:33:3: Expectation failed: futureValueAnnuity(payment: 100.0, rate: -1.5, periods: 2) == 50
+↳ // Annuity factors at r = −1.5: ((−0.5)² − 1)/(−1.5) = 0.5, (1 − (−0.5)^−2)/(−1.5) = 2.
+↳ futureValueAnnuity(payment: 100.0, rate: -1.5, periods: 2) == 50 → false
+↳   futureValueAnnuity(payment: 100.0, rate: -1.5, periods: 2) → nan
+↳   50 → 50.0
+✘ Test "Rates at or below −100% a period keep the textbook formulas" recorded an issue at TVMDomainTests.swift:34:3: Expectation failed: presentValueAnnuity(payment: 100.0, rate: -1.5, periods: 2) == 200
+↳ presentValueAnnuity(payment: 100.0, rate: -1.5, periods: 2) == 200 → false
+↳   presentValueAnnuity(payment: 100.0, rate: -1.5, periods: 2) → nan
+↳   200 → 200.0
+✘ Test "Rates at or below −100% a period keep the textbook formulas" recorded an issue at TVMDomainTests.swift:35:3: Expectation failed: futureValueAnnuity(payment: 100.0, rate: -1.5, periods: 3, type: .due) == -37.5
+↳ futureValueAnnuity(payment: 100.0, rate: -1.5, periods: 3, type: .due) == -37.5 → false
+↳   futureValueAnnuity(payment: 100.0, rate: -1.5, periods: 3, type: .due) → nan
+✘ Test "Rates at or below −100% a period keep the textbook formulas" recorded an issue at TVMDomainTests.swift:36:3: Expectation failed: presentValueAnnuity(payment: 100.0, rate: -1.5, periods: 3, type: .due) == 300
+↳ presentValueAnnuity(payment: 100.0, rate: -1.5, periods: 3, type: .due) == 300 → false
+↳   presentValueAnnuity(payment: 100.0, rate: -1.5, periods: 3, type: .due) → nan
+↳   300 → 300.0
+✔ Test "Payment with zero periods" passed after 0.001 seconds.
+◇ Test case passing 1 argument function → "cumulativePrincipal" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "futureValueAnnuity" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "cumulativePrincipal" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "presentValueAnnuity" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "futureValueAnnuity" to "Double: every case is within its proven bound" started.
+✔ Test "Payment equals principal plus interest" passed after 0.028 seconds.
+◇ Test case passing 1 argument function → "mirr" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "presentValueAnnuity" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "nominalRate" to "RealDecimal128: every case is within its proven bound" started.
+✔ Test "Interest payment decreases over time" passed after 0.042 seconds.
+◇ Test case passing 1 argument function → "effectiveRate" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "mirr" to "Double: every case is within its proven bound" started.
+✔ Test "Cumulative principal for last year" passed after 0.046 seconds.
+✔ Test "Payment annuity due vs ordinary" passed after 0.046 seconds.
+◇ Test case passing 1 argument function → "nominalRate" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "equivalentRate" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "cagr" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "effectiveRate" to "Double: every case is within its proven bound" started.
+✔ Test "Cumulative principal for first year" passed after 0.065 seconds.
+◇ Test case passing 1 argument function → "periodsToGrow" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "equivalentRate" to "Double: every case is within its proven bound" started.
+✔ Test "Payment for $10,000 loan at 5% for 60 months" passed after 0.083 seconds.
+◇ Test case passing 1 argument function → "numberOfPeriods" to "RealDecimal128: every case is within its proven bound" started.
+✔ Test "Payment with zero rate" passed after 0.084 seconds.
+◇ Test case passing 1 argument function → "cagr" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "annuityResidual" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "periodsToGrow" to "Double: every case is within its proven bound" started.
+✔ Test "Cumulative interest for last year" passed after 0.091 seconds.
+◇ Test case passing 1 argument function → "numberOfPeriods" to "Double: every case is within its proven bound" started.
+✔ Test "Principal/Interest payment beyond final period is zero" passed after 0.101 seconds.
+✔ Test "Interest payment in last period" passed after 0.102 seconds.
+✔ Test "Cumulative interest for entire loan" passed after 0.102 seconds.
+◇ Test case passing 1 argument function → "annuityResidual" to "Double: every case is within its proven bound" started.
+✔ Test "Principal payment in last period" passed after 0.103 seconds.
+✔ Test "Interest payment at period zero" passed after 0.103 seconds.
+✔ Test "Payment for $250,000 mortgage at 4% for 30 years" passed after 0.104 seconds.
+✔ Test "An annuity of a negative number of payments, or of a NaN payment, is NaN; of none, exactly 0" passed after 0.104 seconds.
+✔ Test "Cumulative principal and interest sum to total payments" passed after 0.103 seconds.
+✔ Test "Cumulative principal for entire loan" passed after 0.104 seconds.
+✔ Test "All principal payments sum to loan amount" passed after 0.103 seconds.
+✔ Test "Principal payment in first period" passed after 0.103 seconds.
+✔ Suite "Compensated summation" passed after 0.104 seconds.
+✔ Test "Car loan amortization analysis" passed after 0.103 seconds.
+✔ Test "Interest paid in first 5 years vs last 5 years" passed after 0.104 seconds.
+✔ Test "Double: the same cancellation outside the time-value directory is gone" passed after 0.103 seconds.
+✔ Test "Double: the same cancellation in the stochastic processes is gone" passed after 0.103 seconds.
+✔ Test "Double: edge inputs keep their old results, or take the correct one" passed after 0.103 seconds.
+✔ Test "RealDecimal128: the same cancellation outside the time-value directory is gone" passed after 0.104 seconds.
+✘ Test "Rates at or below −100% a period keep the textbook formulas" failed after 0.104 seconds with 7 issues.
+✔ Test "Double: a zero-coupon yield near zero is within its proven bound" passed after 0.104 seconds.
+✔ Test "RealDecimal128: a zero-coupon yield near zero is within its proven bound" passed after 0.105 seconds.
+✔ Test "Cumulative interest for first year" passed after 0.104 seconds.
+✘ Suite "Time-value functions at the edges of their domains" failed after 0.106 seconds with 7 issues.
+↳ /// What the time-value functions return outside the domain the stable forms cover.
+↳ ///
+↳ /// Rates at or below −100% a period keep the textbook formulas (owner decision, 2026-12-31): the stable forms take
+↳ /// `log1p(r)`, which has no value there. Each expected value below is the textbook formula evaluated in exact rational
+↳ /// arithmetic (Python `fractions`) and is exactly representable, and every intermediate of the floating-point
+↳ /// evaluation is exact too, so the comparison is `==`.
+✔ Suite "Payment Tests" passed after 0.106 seconds.
+✔ Test "Double: every case is within its proven bound" with 15 test cases passed after 0.133 seconds.
+✔ Suite "Time-value formulas hold their proven error bounds" passed after 0.133 seconds.
+✔ Test "RealDecimal128: every case is within its proven bound" with 15 test cases passed after 25.480 seconds.
+✔ Suite "Time-value formulas hold their proven error bounds in RealDecimal128" passed after 25.481 seconds.
+✘ Test run with 43 tests in 5 suites failed after 25.481 seconds with 7 issues.
+Note: Some test targets reported failures:
+  - BusinessMathTests (Swift Testing)

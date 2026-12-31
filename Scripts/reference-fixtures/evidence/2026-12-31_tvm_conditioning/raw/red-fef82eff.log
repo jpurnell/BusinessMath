@@ -1,0 +1,358 @@
+warning: 'repo': dependency 'swift-syntax' is not used by any target
+Building for debugging...
+[Computing dependencies]
+[Using on-disk description]
+[1 / 4] BusinessMath
+[4 / 9] BusinessMath
+[5 / 9] BusinessMath
+[6 / 9] BusinessMath
+[6 / 10] BusinessMath
+[8 / 10] BusinessMath
+[8 / 11] Crypto
+[9 / 11] BusinessMath
+[10 / 11] BusinessMath
+[10 / 13] BusinessMath-product
+[13 / 13] BusinessMath-product
+[13 / 33] DecimalCore
+[15 / 21] BusinessMathDSL-product
+[15 / 21] decimal-sweep-product
+[16 / 21] BusinessMathTests-product
+[17 / 21] BusinessMathTests-test-runner
+[18 / 25] BusinessMathTests-test-runner
+[20 / 27] BusinessMathTests-test-runner
+[23 / 26] BusinessMathTests-test-runner
+[25 / 25] BusinessMathTests-test-runner
+Build complete! (27.85 secs)
+◇ Test run started.
+↳ Testing Library Version: 6.4.4 (e8fb4ac7ece3c3e)
+↳ Target Platform: x86_64-unknown-linux-gnu
+◇ Suite "Payment Tests" started.
+◇ Suite "Time value of money vs published worked examples" started.
+◇ Suite "Time-value functions at the edges of their domains" started.
+◇ Suite "Compensated summation" started.
+◇ Test "Payment equals principal plus interest" started.
+◇ Test "Cumulative principal for first year" started.
+◇ Test "Payment with zero rate" started.
+◇ Test "Interest payment in last period" started.
+◇ Test "Principal payment in last period" started.
+◇ Test "Mortgage amortization first vs last payment" started.
+◇ Test "Payment annuity due vs ordinary" started.
+◇ Test "Payment for $10,000 loan at 5% for 60 months" started.
+◇ Test "Cumulative principal for entire loan" started.
+◇ Test "Cumulative interest for last year" started.
+◇ Test "Car loan amortization analysis" started.
+◇ Test "Payment with future value" started.
+◇ Test "Cumulative principal and interest sum to total payments" started.
+◇ Test "Interest payment at period zero" started.
+◇ Test "Cumulative interest for first year" started.
+◇ Test "Principal/Interest payment beyond final period is zero" started.
+◇ Test "All principal payments sum to loan amount" started.
+◇ Test "Interest payment decreases over time" started.
+◇ Test "Principal payment in first period" started.
+◇ Test "a large model converges rather than throwing" started.
+◇ Test "Payment with zero periods" started.
+◇ Test "npv at the irr is zero, relative to the size of the cash flows" started.
+◇ Test "Payment for $250,000 mortgage at 4% for 30 years" started.
+◇ Test "the tolerance parameter is relative, and tightening it still works" started.
+◇ Test "Payment for single period" started.
+◇ Test "Cumulative interest for entire loan" started.
+◇ Test "Interest paid in first 5 years vs last 5 years" started.
+◇ Test "Principal payment increases over time" started.
+◇ Test "Interest payment in first period" started.
+◇ Test "irr rejects cash flows that cannot have one" started.
+◇ Test "xnpv at the xirr is zero, relative to the size of the cash flows" started.
+◇ Test "xnpv against Microsoft's published example" started.
+◇ Test "payment with a balloon" started.
+◇ Test "payment at a zero rate is the plain division" started.
+◇ Test "Principal payment at period zero" started.
+◇ Test "npvExcel against Microsoft's published NPV example" started.
+◇ Test "The schedule closes: principal sums to the loan and interest to the excess" started.
+◇ Test "Cumulative principal for last year" started.
+◇ Test "xirr is scale-invariant too, and converges at scale" started.
+◇ Test "irr is scale-invariant, as the quantity it computes is" started.
+◇ Test "xirr against Microsoft's published example" started.
+◇ Test "npv against the textbook worked example" started.
+◇ Test "npv is linear in the cash flows and monotone in the rate" started.
+◇ Test "irr against the textbook worked example" started.
+◇ Test "An annuity due payment is the ordinary payment discounted one period" started.
+◇ Test "xnpv at the xirr is zero, and xnpv reduces to npv on annual dates" started.
+◇ Test "Interest falls and principal rises across the schedule" started.
+◇ Test "payment against Microsoft's published PMT example" started.
+◇ Test "The first amortisation split is exact" started.
+◇ Test "payment against the standard 30-year mortgage" started.
+◇ Test "Rates at or below −100% a period keep the textbook formulas" started.
+◇ Test "An annuity of a negative number of payments, or of a NaN payment, is NaN; of none, exactly 0" started.
+◇ Test "Small terms that a left-to-right sum drops are kept" started.
+◇ Test "A term or period that does not exist is NaN, not 0" started.
+◇ Test "A cumulative range outside the term is NaN, not 0" started.
+◇ Test "A sum that overflows is infinite, not NaN" started.
+◇ Test "A NaN term, or infinities of both signs, is NaN" started.
+✔ Test "Interest payment in last period" passed after 0.001 seconds.
+✔ Test "Principal payment in last period" passed after 0.001 seconds.
+✔ Test "Payment for $10,000 loan at 5% for 60 months" passed after 0.001 seconds.
+✔ Test "Payment with zero rate" passed after 0.001 seconds.
+✔ Test "Payment annuity due vs ordinary" passed after 0.001 seconds.
+✔ Test "Cumulative interest for last year" passed after 0.001 seconds.
+✔ Test "Mortgage amortization first vs last payment" passed after 0.001 seconds.
+✔ Test "Payment equals principal plus interest" passed after 0.001 seconds.
+✔ Test "Cumulative interest for first year" passed after 0.001 seconds.
+✔ Test "Cumulative principal for first year" passed after 0.001 seconds.
+✔ Test "Payment with future value" passed after 0.001 seconds.
+✔ Test "Cumulative principal for entire loan" passed after 0.001 seconds.
+✔ Test "Principal/Interest payment beyond final period is zero" passed after 0.001 seconds.
+✔ Test "Principal payment in first period" passed after 0.001 seconds.
+✔ Test "All principal payments sum to loan amount" passed after 0.001 seconds.
+✘ Test "payment at a zero rate is the plain division" recorded an issue at TVMReferenceTests.swift:483:3: Expectation failed: payment(presentValue: 1000.0, rate: 0.05, periods: 0).isNaN
+↳ // No term has no payment: NaN since 2026-12-31 (owner decision), where this was 0.
+↳ payment(presentValue: 1000.0, rate: 0.05, periods: 0).isNaN → false
+↳   payment(presentValue: 1000.0, rate: 0.05, periods: 0) → 0.0
+↳   isNaN → false
+✘ Test "An annuity of a negative number of payments, or of a NaN payment, is NaN; of none, exactly 0" recorded an issue at TVMDomainTests.swift:78:3: Expectation failed: futureValueAnnuity(payment: 100.0, rate: 0.05, periods: -3).isNaN
+↳ futureValueAnnuity(payment: 100.0, rate: 0.05, periods: -3).isNaN → false
+↳   futureValueAnnuity(payment: 100.0, rate: 0.05, periods: -3) → 0.0
+↳   isNaN → false
+✘ Test "Rates at or below −100% a period keep the textbook formulas" recorded an issue at TVMDomainTests.swift:25:3: Expectation failed: payment(presentValue: 1000.0, rate: -1.5, periods: 2, futureValue: 500) == -500
+↳ // r = −1.5, n = 2, pv = 1000, fv = 500: g = 0.25, PMT = (−375 + 750)/(−0.75) = −500; B₁ = 0.
+↳ payment(presentValue: 1000.0, rate: -1.5, periods: 2, futureValue: 500) == -500 → false
+↳   payment(presentValue: 1000.0, rate: -1.5, periods: 2, futureValue: 500) → nan
+↳   -500 → -500.0
+✘ Test "Interest payment at period zero" recorded an issue at PaymentTests.swift:484:3: Expectation failed: ipmt.isNaN
+↳ // Period 0 does not exist: NaN, not a plausible 0 (owner decision 2026-12-31).
+↳ ipmt.isNaN → false
+↳   ipmt → 0.0
+↳   isNaN → false
+✘ Test "Payment with zero periods" recorded an issue at PaymentTests.swift:460:3: Expectation failed: pmt.isNaN
+↳ pmt.isNaN → false
+↳   pmt → 0.0
+↳   isNaN → false
+✘ Test "Principal payment at period zero" recorded an issue at PaymentTests.swift:472:3: Expectation failed: ppmt.isNaN
+↳ // Period 0 does not exist: NaN, not a plausible 0 (owner decision 2026-12-31).
+↳ ppmt.isNaN → false
+↳   ppmt → 0.0
+↳   isNaN → false
+✔ Test "Car loan amortization analysis" passed after 0.002 seconds.
+✘ Test "An annuity of a negative number of payments, or of a NaN payment, is NaN; of none, exactly 0" recorded an issue at TVMDomainTests.swift:79:3: Expectation failed: presentValueAnnuity(payment: 100.0, rate: 0.05, periods: -3).isNaN
+↳ presentValueAnnuity(payment: 100.0, rate: 0.05, periods: -3).isNaN → false
+↳   presentValueAnnuity(payment: 100.0, rate: 0.05, periods: -3) → 0.0
+↳   isNaN → false
+✔ Test "Interest payment decreases over time" passed after 0.002 seconds.
+✔ Test "Payment for $250,000 mortgage at 4% for 30 years" passed after 0.002 seconds.
+✘ Test "Rates at or below −100% a period keep the textbook formulas" recorded an issue at TVMDomainTests.swift:26:3: Expectation failed: interestPayment(rate: -1.5, period: 2, totalPeriods: 2, presentValue: 1000.0, futureValue: 500) == 0
+↳ interestPayment(rate: -1.5, period: 2, totalPeriods: 2, presentValue: 1000.0, futureValue: 500) == 0 → false
+↳   interestPayment(rate: -1.5, period: 2, totalPeriods: 2, presentValue: 1000.0, futureValue: 500) → nan
+↳   0 → 0.0
+✔ Test "Payment for single period" passed after 0.002 seconds.
+✘ Test "An annuity of a negative number of payments, or of a NaN payment, is NaN; of none, exactly 0" recorded an issue at TVMDomainTests.swift:80:3: Expectation failed: futureValueAnnuity(payment: Double.nan, rate: 0.05, periods: 0).isNaN
+↳ futureValueAnnuity(payment: Double.nan, rate: 0.05, periods: 0).isNaN → false
+↳   futureValueAnnuity(payment: Double.nan, rate: 0.05, periods: 0) → 0.0
+↳   isNaN → false
+✘ Test "Rates at or below −100% a period keep the textbook formulas" recorded an issue at TVMDomainTests.swift:27:3: Expectation failed: principalPayment(rate: -1.5, period: 2, totalPeriods: 2, presentValue: 1000.0, futureValue: 500) == -500
+↳ principalPayment(rate: -1.5, period: 2, totalPeriods: 2, presentValue: 1000.0, futureValue: 500) == -500 → false
+↳   principalPayment(rate: -1.5, period: 2, totalPeriods: 2, presentValue: 1000.0, futureValue: 500) → nan
+↳   -500 → -500.0
+✘ Test "A term or period that does not exist is NaN, not 0" recorded an issue at TVMDomainTests.swift:45:3: Expectation failed: payment(presentValue: 10_000.0, rate: 0.05, periods: 0).isNaN
+↳ payment(presentValue: 10_000.0, rate: 0.05, periods: 0).isNaN → false
+↳   payment(presentValue: 10_000.0, rate: 0.05, periods: 0) → 0.0
+↳   isNaN → false
+✘ Test "An annuity of a negative number of payments, or of a NaN payment, is NaN; of none, exactly 0" recorded an issue at TVMDomainTests.swift:81:3: Expectation failed: presentValueAnnuity(payment: Double.nan, rate: 0.05, periods: 0).isNaN
+↳ presentValueAnnuity(payment: Double.nan, rate: 0.05, periods: 0).isNaN → false
+↳   presentValueAnnuity(payment: Double.nan, rate: 0.05, periods: 0) → 0.0
+↳   isNaN → false
+✘ Test "A term or period that does not exist is NaN, not 0" recorded an issue at TVMDomainTests.swift:46:3: Expectation failed: payment(presentValue: 10_000.0, rate: 0.05, periods: -12).isNaN
+↳ payment(presentValue: 10_000.0, rate: 0.05, periods: -12).isNaN → false
+↳   payment(presentValue: 10_000.0, rate: 0.05, periods: -12) → 0.0
+↳   isNaN → false
+✔ Test "Cumulative interest for entire loan" passed after 0.002 seconds.
+✘ Test "Rates at or below −100% a period keep the textbook formulas" recorded an issue at TVMDomainTests.swift:33:3: Expectation failed: futureValueAnnuity(payment: 100.0, rate: -1.5, periods: 2) == 50
+↳ // Annuity factors at r = −1.5: ((−0.5)² − 1)/(−1.5) = 0.5, (1 − (−0.5)^−2)/(−1.5) = 2.
+↳ futureValueAnnuity(payment: 100.0, rate: -1.5, periods: 2) == 50 → false
+↳   futureValueAnnuity(payment: 100.0, rate: -1.5, periods: 2) → nan
+↳   50 → 50.0
+✔ Test "Principal payment increases over time" passed after 0.002 seconds.
+✔ Test "Interest payment in first period" passed after 0.002 seconds.
+✘ Test "A term or period that does not exist is NaN, not 0" recorded an issue at TVMDomainTests.swift:47:3: Expectation failed: payment(presentValue: 10_000.0, rate: 0.0, periods: 0).isNaN
+↳ payment(presentValue: 10_000.0, rate: 0.0, periods: 0).isNaN → false
+↳   payment(presentValue: 10_000.0, rate: 0.0, periods: 0) → 0.0
+↳   isNaN → false
+✔ Test "payment with a balloon" passed after 0.002 seconds.
+✔ Test "npv at the irr is zero, relative to the size of the cash flows" passed after 0.002 seconds.
+✔ Test "Interest paid in first 5 years vs last 5 years" passed after 0.002 seconds.
+✘ Test "Rates at or below −100% a period keep the textbook formulas" recorded an issue at TVMDomainTests.swift:34:3: Expectation failed: presentValueAnnuity(payment: 100.0, rate: -1.5, periods: 2) == 200
+↳ presentValueAnnuity(payment: 100.0, rate: -1.5, periods: 2) == 200 → false
+↳   presentValueAnnuity(payment: 100.0, rate: -1.5, periods: 2) → nan
+↳   200 → 200.0
+✔ Test "Cumulative principal and interest sum to total payments" passed after 0.002 seconds.
+✔ Test "Cumulative principal for last year" passed after 0.002 seconds.
+✘ Test "A term or period that does not exist is NaN, not 0" recorded an issue at TVMDomainTests.swift:48:3: Expectation failed: interestPayment(rate: 0.004, period: 0, totalPeriods: 60, presentValue: 10_000.0).isNaN
+↳ interestPayment(rate: 0.004, period: 0, totalPeriods: 60, presentValue: 10_000.0).isNaN → false
+↳   interestPayment(rate: 0.004, period: 0, totalPeriods: 60, presentValue: 10_000.0) → 0.0
+↳   isNaN → false
+✘ Test "Rates at or below −100% a period keep the textbook formulas" recorded an issue at TVMDomainTests.swift:35:3: Expectation failed: futureValueAnnuity(payment: 100.0, rate: -1.5, periods: 3, type: .due) == -37.5
+↳ futureValueAnnuity(payment: 100.0, rate: -1.5, periods: 3, type: .due) == -37.5 → false
+↳   futureValueAnnuity(payment: 100.0, rate: -1.5, periods: 3, type: .due) → nan
+✔ Test "the tolerance parameter is relative, and tightening it still works" passed after 0.002 seconds.
+✔ Test "npvExcel against Microsoft's published NPV example" passed after 0.002 seconds.
+✔ Test "a large model converges rather than throwing" passed after 0.002 seconds.
+✘ Test "Rates at or below −100% a period keep the textbook formulas" recorded an issue at TVMDomainTests.swift:36:3: Expectation failed: presentValueAnnuity(payment: 100.0, rate: -1.5, periods: 3, type: .due) == 300
+↳ presentValueAnnuity(payment: 100.0, rate: -1.5, periods: 3, type: .due) == 300 → false
+↳   presentValueAnnuity(payment: 100.0, rate: -1.5, periods: 3, type: .due) → nan
+↳   300 → 300.0
+✘ Test "A term or period that does not exist is NaN, not 0" recorded an issue at TVMDomainTests.swift:49:3: Expectation failed: interestPayment(rate: 0.004, period: -1, totalPeriods: 60, presentValue: 10_000.0).isNaN
+↳ interestPayment(rate: 0.004, period: -1, totalPeriods: 60, presentValue: 10_000.0).isNaN → false
+↳   interestPayment(rate: 0.004, period: -1, totalPeriods: 60, presentValue: 10_000.0) → 0.0
+↳   isNaN → false
+✔ Test "irr is scale-invariant, as the quantity it computes is" passed after 0.002 seconds.
+✔ Test "npv against the textbook worked example" passed after 0.002 seconds.
+✔ Test "An annuity due payment is the ordinary payment discounted one period" passed after 0.002 seconds.
+✔ Test "irr against the textbook worked example" passed after 0.002 seconds.
+✔ Test "npv is linear in the cash flows and monotone in the rate" passed after 0.002 seconds.
+✔ Test "The schedule closes: principal sums to the loan and interest to the excess" passed after 0.002 seconds.
+✘ Test "A term or period that does not exist is NaN, not 0" recorded an issue at TVMDomainTests.swift:50:3: Expectation failed: interestPayment(rate: 0.004, period: 1, totalPeriods: 0, presentValue: 10_000.0).isNaN
+↳ interestPayment(rate: 0.004, period: 1, totalPeriods: 0, presentValue: 10_000.0).isNaN → false
+↳   interestPayment(rate: 0.004, period: 1, totalPeriods: 0, presentValue: 10_000.0) → 0.0
+↳   isNaN → false
+✔ Test "payment against Microsoft's published PMT example" passed after 0.002 seconds.
+✔ Test "The first amortisation split is exact" passed after 0.002 seconds.
+✔ Test "payment against the standard 30-year mortgage" passed after 0.002 seconds.
+✔ Test "Interest falls and principal rises across the schedule" passed after 0.002 seconds.
+✘ Test "A term or period that does not exist is NaN, not 0" recorded an issue at TVMDomainTests.swift:51:3: Expectation failed: principalPayment(rate: 0.004, period: 0, totalPeriods: 60, presentValue: 10_000.0).isNaN
+↳ principalPayment(rate: 0.004, period: 0, totalPeriods: 60, presentValue: 10_000.0).isNaN → false
+↳   principalPayment(rate: 0.004, period: 0, totalPeriods: 60, presentValue: 10_000.0) → 0.0
+↳   isNaN → false
+✘ Test "Payment with zero periods" failed after 0.002 seconds with 1 issue.
+✘ Test "payment at a zero rate is the plain division" failed after 0.002 seconds with 1 issue.
+✘ Test "Interest payment at period zero" failed after 0.002 seconds with 1 issue.
+✘ Test "A term or period that does not exist is NaN, not 0" recorded an issue at TVMDomainTests.swift:52:3: Expectation failed: principalPayment(rate: 0.004, period: 1, totalPeriods: -60, presentValue: 10_000.0).isNaN
+↳ principalPayment(rate: 0.004, period: 1, totalPeriods: -60, presentValue: 10_000.0).isNaN → false
+↳   principalPayment(rate: 0.004, period: 1, totalPeriods: -60, presentValue: 10_000.0) → 0.0
+↳   isNaN → false
+✘ Test "Principal payment at period zero" failed after 0.002 seconds with 1 issue.
+✔ Test "Small terms that a left-to-right sum drops are kept" passed after 0.001 seconds.
+✘ Test "A sum that overflows is infinite, not NaN" recorded an issue at KahanSumTests.swift:34:3: Expectation failed: kahanSum(large) == Double.infinity
+↳ got nan
+↳ kahanSum(large) == Double.infinity → false
+↳   kahanSum(large) → nan
+↳   Double.infinity → inf
+✔ Test "A NaN term, or infinities of both signs, is NaN" passed after 0.001 seconds.
+✘ Test "A sum that overflows is infinite, not NaN" recorded an issue at KahanSumTests.swift:36:3: Expectation failed: kahanSum(negative) == -Double.infinity
+↳ got nan
+↳ kahanSum(negative) == -Double.infinity → false
+↳   kahanSum(negative) → nan
+↳   -Double.infinity → -inf
+✘ Test "An annuity of a negative number of payments, or of a NaN payment, is NaN; of none, exactly 0" failed after 0.001 seconds with 4 issues.
+✘ Test "Rates at or below −100% a period keep the textbook formulas" failed after 0.001 seconds with 7 issues.
+✘ Test "A term or period that does not exist is NaN, not 0" failed after 0.001 seconds with 8 issues.
+↳ /// A term or period that does not exist has no payment, interest or principal. These returned 0 — a plausible
+↳ /// amount — and now return NaN (owner decision, 2026-12-31), following `cagr`'s convention for an argument the
+↳ /// function cannot answer. One period beyond the term keeps its documented 0 (no payment falls there), and an
+↳ /// annuity of zero payments is worth exactly 0.
+✘ Test "A cumulative range outside the term is NaN, not 0" recorded an issue at TVMDomainTests.swift:71:4: Expectation failed: interest.isNaN
+↳ cumulativeInterest, start 0: got 0.0
+↳ interest.isNaN → false
+↳   interest → 0.0
+↳   isNaN → false
+✘ Suite "Payment Tests" failed after 0.003 seconds with 3 issues.
+✘ Test "A cumulative range outside the term is NaN, not 0" recorded an issue at TVMDomainTests.swift:72:4: Expectation failed: principal.isNaN
+↳ cumulativePrincipal, start 0: got 0.0
+↳ principal.isNaN → false
+↳   principal → 0.0
+↳   isNaN → false
+✘ Test "A cumulative range outside the term is NaN, not 0" recorded an issue at TVMDomainTests.swift:71:4: Expectation failed: interest.isNaN
+↳ cumulativeInterest, start after end: got 0.0
+↳ interest.isNaN → false
+↳   interest → 0.0
+↳   isNaN → false
+✘ Test "A cumulative range outside the term is NaN, not 0" recorded an issue at TVMDomainTests.swift:72:4: Expectation failed: principal.isNaN
+↳ cumulativePrincipal, start after end: got 0.0
+↳ principal.isNaN → false
+↳   principal → 0.0
+↳   isNaN → false
+✘ Test "A cumulative range outside the term is NaN, not 0" recorded an issue at TVMDomainTests.swift:71:4: Expectation failed: interest.isNaN
+↳ cumulativeInterest, end beyond the term: got 0.0
+↳ interest.isNaN → false
+↳   interest → 0.0
+↳   isNaN → false
+✘ Test "A cumulative range outside the term is NaN, not 0" recorded an issue at TVMDomainTests.swift:72:4: Expectation failed: principal.isNaN
+↳ cumulativePrincipal, end beyond the term: got 0.0
+↳ principal.isNaN → false
+↳   principal → 0.0
+↳   isNaN → false
+✘ Test "A cumulative range outside the term is NaN, not 0" recorded an issue at TVMDomainTests.swift:71:4: Expectation failed: interest.isNaN
+↳ cumulativeInterest, no term: got 0.0
+↳ interest.isNaN → false
+↳   interest → 0.0
+↳   isNaN → false
+✘ Test "A cumulative range outside the term is NaN, not 0" recorded an issue at TVMDomainTests.swift:72:4: Expectation failed: principal.isNaN
+↳ cumulativePrincipal, no term: got 0.0
+↳ principal.isNaN → false
+↳   principal → 0.0
+↳   isNaN → false
+✘ Test "A cumulative range outside the term is NaN, not 0" failed after 0.002 seconds with 8 issues.
+↳ /// A cumulative range that is not inside `1...totalPeriods`, or runs backwards, returned 0 for the whole call — also
+↳ /// when part of it lay inside the term, so real interest was dropped. Now NaN.
+✘ Suite "Time-value functions at the edges of their domains" failed after 0.003 seconds with 27 issues.
+↳ /// What the time-value functions return outside the domain the stable forms cover.
+↳ ///
+↳ /// Rates at or below −100% a period keep the textbook formulas (owner decision, 2026-12-31): the stable forms take
+↳ /// `log1p(r)`, which has no value there. Each expected value below is the textbook formula evaluated in exact rational
+↳ /// arithmetic (Python `fractions`) and is exactly representable, and every intermediate of the floating-point
+↳ /// evaluation is exact too, so the comparison is `==`.
+✘ Test "A sum that overflows is infinite, not NaN" failed after 0.002 seconds with 2 issues.
+✘ Suite "Compensated summation" failed after 0.003 seconds with 2 issues.
+↳ /// `kahanSum` keeps the low-order bits a left-to-right sum drops, and an overflowing sum is infinite.
+↳ ///
+↳ /// Its documentation claimed it "prevents overflow" and that the sum of a hundred copies of 1e308 is "a finite
+↳ /// value". Neither is possible — the exact sum, 1e310, has no `Double` — and the function returned NaN there: the
+↳ /// compensation became `∞ − ∞`. A NaN reads as "no data"; the IEEE answer to an overflowing sum is infinity.
+✔ Test "xnpv against Microsoft's published example" passed after 0.003 seconds.
+✔ Test "irr rejects cash flows that cannot have one" passed after 0.003 seconds.
+✔ Test "xnpv at the xirr is zero, and xnpv reduces to npv on annual dates" passed after 0.003 seconds.
+✔ Test "xnpv at the xirr is zero, relative to the size of the cash flows" passed after 0.003 seconds.
+✔ Test "xirr against Microsoft's published example" passed after 0.004 seconds.
+✔ Test "xirr is scale-invariant too, and converges at scale" passed after 0.004 seconds.
+✘ Suite "Time value of money vs published worked examples" failed after 0.005 seconds with 1 issue.
+↳ /// `npv`, `npvExcel`, `irr`, `xnpv`, `xirr`, `payment` and the amortisation
+↳ /// helpers against published worked examples.
+↳ ///
+↳ /// ## Where the reference values come from
+↳ ///
+↳ /// - **Microsoft Excel function documentation**, which publishes both the inputs
+↳ ///   and the expected outputs for `NPV`, `PMT`, `XNPV` and `XIRR`. These are the
+↳ ///   right references for this library because three of the functions here name
+↳ ///   Excel compatibility in their own doc comments, so Excel's published answer is
+↳ ///   the specification, not a second opinion.
+↳ ///   - `NPV(10%, -10000, 3000, 4200, 6800) = 1188.44`
+↳ ///     — **the outlay is inside the NPV call, discounted from t = 1 like every other
+↳ ///     flow.** This line used to read `NPV(10%, 3000, 4200, 6800) - 10000`, subtracting
+↳ ///     the outlay outside the call and therefore *undiscounted*. That expression
+↳ ///     evaluates to **1307.28775356875**, not 1188.44: the test body was right, its
+↳ ///     inline comment was right, and the provenance record — the part a reader consults
+↳ ///     to reproduce the value — was the one thing that was wrong.
+↳ ///
+↳ ///     The convention matters beyond this line. `npvExcel` discounts every element from
+↳ ///     t = 1, which is Excel's behaviour and the reason the function is named for it.
+↳ ///   - `PMT(8%/12, 10, 10000) = -1037.03`
+↳ ///   - `XNPV(9%, …) = 2086.6476`, `XIRR(…) = 0.373362535`
+↳ /// - **The standard finance-textbook IRR example** — cash flows
+↳ ///   `[-1000, 500, 400, 300, 100]`, IRR ≈ 14.49%, which appears in Brealey &
+↳ ///   Myers and in most corporate-finance courses.
+↳ /// - **The 30-year mortgage**, `$200,000` at 6% nominal, monthly: `$1,199.10`.
+↳ ///   Printed by every amortisation calculator and by Excel's own PMT help.
+↳ /// - **Extended digits** for each of the above come from an independent
+↳ ///   arbitrary-precision evaluation of the same closed form (mpmath 1.4.1 at 40
+↳ ///   decimal digits), whose leading digits match the published figure.
+↳ /// - **Identities** — `npv(irr) == 0`, `Σ principal == PV - FV`,
+↳ ///   `payment × n - PV == Σ interest`, `payment(r = 0) == (PV - FV)/n` — need no
+↳ ///   source and cannot be tuned.
+↳ ///
+↳ /// ## Where the tolerances come from
+↳ ///
+↳ /// | tolerance | used for | justification |
+↳ /// |---|---|---|
+↳ /// | `1e-10` rel | `npv`, `npvExcel`, `xnpv`, `payment` | each is a short sum of `pow` calls; the error is a few ulp times the number of terms. Measured worst case: **1.2e-15 relative** (`npvExcel`, 4 terms). 1e-10 is five orders looser than measured, deliberately: these are the assertions that must not fail on a platform whose `pow` rounds differently. |
+↳ /// | `1e-2` abs | published two-decimal figures | `1188.44`, `1037.03`, `1199.10` and `4.76` are printed to the cent. Asserting more precision than the reference has would be asserting against nothing. |
+↳ /// | `2.5e-10` abs | `irr` at its default tolerance | measured; see `irrDefaultToleranceIsAbsoluteInCurrency` for why it is not smaller. |
+↳ /// | `1e-14` abs | `irr` / `xirr` with an explicit tight tolerance | measured worst case **5.6e-17** once the stopping rule is tightened. |
+✘ Test run with 57 tests in 4 suites failed after 0.005 seconds with 33 issues.
+Note: Some test targets reported failures:
+  - BusinessMathTests (Swift Testing)

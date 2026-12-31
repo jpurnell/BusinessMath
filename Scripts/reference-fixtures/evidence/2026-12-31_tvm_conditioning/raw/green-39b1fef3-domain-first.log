@@ -1,0 +1,569 @@
+warning: 'repo': dependency 'swift-syntax' is not used by any target
+Building for debugging...
+[Computing dependencies]
+[Using on-disk description]
+[1 / 4] BusinessMath
+[4 / 9] BusinessMath
+[5 / 9] BusinessMath
+[6 / 9] BusinessMath
+[6 / 10] BusinessMath
+[8 / 10] BusinessMath
+[9 / 11] BusinessMath
+[10 / 11] BusinessMath
+[10 / 13] BusinessMath-product
+[13 / 13] BusinessMath-product
+[15 / 21] BusinessMathDSL-product
+[15 / 21] decimal-sweep-product
+[16 / 21] BusinessMathTests-product
+[17 / 21] BusinessMathTests-test-runner
+[18 / 25] BusinessMathTests-test-runner
+[22 / 25] BusinessMathTests-test-runner
+[25 / 25] BusinessMathTests-test-runner
+Build complete! (23.63 secs)
+◇ Test run started.
+↳ Testing Library Version: 6.4.4 (e8fb4ac7ece3c3e)
+↳ Target Platform: x86_64-unknown-linux-gnu
+◇ Suite "Bayesian ICC Estimation" started.
+◇ Suite "Fitting a distribution to percentiles" started.
+◇ Suite "Behavioural segmentation" started.
+◇ Suite "Time-value functions at the edges of their domains" started.
+◇ Suite "Monte Carlo Engine Tests" started.
+◇ Suite "Distribution CDFs vs published tables" started.
+◇ Suite "Multivariate sampling and sample fitting" started.
+◇ Suite "Driver Projection Additional Tests" started.
+◇ Suite "Unassorted Tests" started.
+◇ Suite "Re-parameterised distributions" started.
+◇ Suite "Monte Carlo results from a contaminated run" started.
+◇ Suite "Pareto Distribution Tests" started.
+◇ Suite "Streaming Statistics Tests" started.
+◇ Suite "Monte Carlo Theory Cross-Validation Tests" started.
+◇ Suite "LogNormal CDF Tests" started.
+◇ Suite "Consolidated statements against hand arithmetic" started.
+◇ Suite "PageRank convergence report" started.
+◇ Suite "Triangular Distribution Tests" started.
+◇ Suite "Myerson distribution" started.
+◇ Suite "Cutting plane statistics" started.
+◇ Suite "Dispersion - Stress Tests" started.
+◇ Suite "DispersionAroundtheMeanTests" started.
+◇ Suite "CentralTendencyTests" started.
+◇ Suite "CorrelatedNormals Seeded Sampling" started.
+◇ Suite "Central Tendency - Properties" started.
+◇ Suite "The Gibbs ICC against its neighbours" started.
+◇ Suite "Weighted Trimmed Mean" started.
+◇ Suite "Clamping censors the distribution" started.
+◇ Suite "ReorderPointModel" started.
+◇ Suite "Dispersion - Invariants and Edge Cases" started.
+◇ Suite "Descriptives Tests" started.
+◇ Suite "Nonlinear Regression Tests" started.
+◇ Suite "Site selection: invariants" started.
+◇ Suite "JumpDiffusion" started.
+◇ Suite "K-Means Clustering Tests" started.
+◇ Suite "Centroid Initialization Tests" started.
+◇ Suite "REML Variance Components" started.
+◇ Suite "Time-value formulas hold their proven error bounds" started.
+◇ Suite "Eigenvector convergence diagnostic" started.
+◇ Suite "AdvancedStatisticsTests" started.
+◇ Suite "Trapping conversions — experiment sizing" started.
+◇ Suite "Post-Hoc Tests" started.
+◇ Suite "Random Intercept LME Model" started.
+◇ Suite "Nested ANOVA" started.
+◇ Suite "Cohort retention" started.
+◇ Suite "Experiment Design — Two-Mean Power" started.
+◇ Suite "Chi-Squared Distribution CDF (Exact)" started.
+◇ Suite "F-Distribution Tests" started.
+◇ Suite "Inverse-Gamma Sampler" started.
+◇ Suite "Survival analysis" started.
+◇ Suite "CorrelatedNormals Tests" started.
+◇ Suite "Unit Validation" started.
+◇ Suite "Compensated summation" started.
+◇ Suite "Price response" started.
+◇ Suite "Phase 5 — an unanswerable question is not a measurement of zero" started.
+◇ Suite "Bayesian ICC against the ANOVA decomposition" started.
+◇ Suite "Dispersion - NaN and Infinity Input Rejection" started.
+◇ Suite "Formula TVM Functions" started.
+◇ Suite "HestonProcess" started.
+◇ Suite "Time-value formulas hold their proven error bounds in RealDecimal128" started.
+◇ Suite "LME Diagnostics" started.
+◇ Suite "Logistic Distribution Tests" started.
+◇ Suite "Trapping Int conversions — simulation, streaming, operations" started.
+◇ Suite "Streaming contamination recovery" started.
+◇ Suite "Bonferroni Post-Hoc" started.
+◇ Test "Posterior means approximate ANOVA estimates for known dataset" started.
+◇ Test "A lognormal's mean constraint is its mean, not its median" started.
+◇ Test "poissonCDF at a zero mean" started.
+◇ Test "A centroid is the mean of its members" started.
+◇ Suite "SimulationStatistics – Additional" started.
+◇ Test "Resampling draws whole rows and converges on the data's column means" started.
+◇ Test "Expected time series equals statistics.mean" started.
+◇ Test "A term or period that does not exist is NaN, not 0" started.
+◇ Test "An annuity of a negative number of payments, or of a NaN payment, is NaN; of none, exactly 0" started.
+◇ Test antitheticStandardErrorIsTheSpreadOfPairMeans() started.
+◇ Test "Mean of discrete distribution" started.
+◇ Test "Rates at or below −100% a period keep the textbook formulas" started.
+◇ Test "Mean of binomial distribution" started.
+◇ Test "A cumulative range outside the term is NaN, not 0" started.
+◇ Test "Pareto distribution mean for shape > 1" started.
+◇ Test "Percentile from mean and standard deviation" started.
+◇ Test "The stated mean is the distribution's actual mean" started.
+◇ Test "Rolling mean is always between min and max of window elements" started.
+◇ Test "Rolling mean with window=1 returns each element" started.
+◇ Test "Statistics_ExtremesAgreeWithMean" started.
+◇ Test "Estimated mean from probabilities" started.
+◇ Test "Calculate cumulative mean over stream" started.
+◇ Test "Calculate rolling mean over stream" started.
+◇ Test "A subjective Beta honours the stated mean, not a derived one" started.
+◇ Test "Rolling mean over 100_000 elements completes in time" started.
+◇ Test "Triangular distribution mean formula (a+b+c)/3" started.
+◇ Test "Exponential(0.5): mean converges to 2.0 (1/lambda)" started.
+◇ Test "The stated confidence is the probability of landing between low and high" started.
+◇ Test "stdDevP handles large dataset" started.
+◇ Test "Uniform(10, 50): mean converges to 30, variance converges to 133.33" started.
+◇ Test "LogNormal CDF with different means" started.
+◇ Test "varianceS handles large dataset" started.
+◇ Test "stdDev handles large dataset" started.
+◇ Test "With cutting planes off there are no statistics and no cuts" started.
+◇ Test "Normal(100, 15): mean converges to 100, variance converges to 225" started.
+◇ Test "Rolling mean with catastrophic cancellation scenario" started.
+◇ Test "The residual is the final L1 change, and one pass fewer is not yet converged" started.
+◇ Test "varianceP handles large dataset" started.
+◇ Test "IndexOfDispersion" started.
+◇ Test "VarianceTDist" started.
+◇ Test "StdDev" started.
+◇ Test "StdDevP" started.
+◇ Test "stdDevS handles large dataset" started.
+◇ Test "VarianceS" started.
+◇ Test "ArithmeticHarmonicMean" started.
+◇ Test "TStatistic" started.
+◇ Test "LogarithmicMean returns x when x equals y" started.
+◇ Test "HarmonicMean" started.
+◇ Test "VarianceP" started.
+◇ Test "CoefficientOfVariation" started.
+◇ Test "ArithmeticGeometricMean" started.
+◇ Test "LogarithmicMean" started.
+◇ Test "Mean" started.
+◇ Test "IdentricMean" started.
+◇ Test "Extreme outlier with high weight is trimmed away" started.
+◇ Test "AGM symmetry and bounds" started.
+◇ Test "SumOfSquaredAvgDiff" started.
+◇ Test "LogarithmicMean throws for non-positive values" started.
+◇ Test "StdDevS" started.
+◇ Test "StdDev translation and scale invariance (population)" started.
+◇ Test "GeometricMean" started.
+◇ Test "Identric mean lies between geometric and arithmetic" started.
+◇ Test "Alpha <= 0 throws invalidInput" started.
+◇ Test "Alpha >= 0.5 throws invalidInput" started.
+◇ Test "Equal weights, alpha=0.25 matches standard 25% trimmed mean" started.
+◇ Test "Known manual calculation with specific weights and alpha" started.
+◇ Test "Mismatched dimensions throws mismatchedDimensions" started.
+◇ Test "A symmetric clamp leaves the mean where it was" started.
+◇ Test "Stockout probability is 0.5 when stock = mean demand during lead time" started.
+◇ Test "Seeded sampling produces correct means" started.
+◇ Test "Coefficient of variation non-negative and throws at zero mean" started.
+◇ Test "Equal weights, alpha near zero matches weighted mean closely" started.
+◇ Test "ContraHarmonicMean" started.
+◇ Test "Uniform distribution with wider range" started.
+◇ Test "Fewer than 3 values throws insufficientData" started.
+◇ Test "StdDev translation and scale invariance (sample)" started.
+◇ Test "Normal distribution statistical properties" started.
+◇ Test "The posterior mean lands near the classical estimate" started.
+◇ Test "Predict assigns new points correctly" started.
+◇ Test "Invalid k throws error" started.
+◇ Test "Reciprocal model predicted mean" started.
+◇ Test "Elbow method produces decreasing WCSS" started.
+◇ Test "Triangular distribution varies with different base" started.
+◇ Test "A result with no weight reports mean 0, not NaN" started.
+◇ Test "GPU and CPU implementations produce same results" started.
+◇ Test "Uniform distribution basic tests" started.
+◇ Test "K-Means with k=n" started.
+◇ Test "K-Means works with different initialization strategies" started.
+◇ Test "K-Means++ initialization is deterministic with seed" started.
+◇ Test "Negative jumpMean produces lower average than GBM" started.
+◇ Test "K-Means++ initialization spreads centroids" started.
+◇ Test "WCSS calculation is correct" started.
+◇ Test "K-Means with k=1" started.
+◇ Test "GPU and CPU produce identical results with same seed" started.
+◇ Test "K-Means works with different distance metrics" started.
+◇ Test "Triangular distribution with zero range" started.
+◇ Test "K-Means works with high-dimensional data" started.
+◇ Test "K-Means++ better than random initialization" started.
+◇ Test "Deterministic results with seed" started.
+◇ Test "K-Means reaches max iterations if not converged" started.
+◇ Test "Fixed intercept matches GLS weighted grand mean" started.
+◇ Test "Forgy initialization produces centroids as partition means" started.
+◇ Test "Empty dataset throws error" started.
+◇ Test "K-Means with identical points" started.
+◇ Test "Too many clusters throws error" started.
+◇ Test "And its area is the restricted mean survival time" started.
+◇ Test "Double: edge inputs keep their old results, or take the correct one" started.
+◇ Test "Double: a zero-coupon yield near zero is within its proven bound" started.
+◇ Test "Double: the same cancellation outside the time-value directory is gone" started.
+◇ Test "K-Means converges on simple 2D data" started.
+◇ Test "All groups identical means → SS_between ≈ 0" started.
+◇ Test "Double: every case is within its proven bound" started.
+◇ Test "Double: the same cancellation in the stochastic processes is gone" started.
+◇ Test "GeometricMean" started.
+◇ Test "Control: a sizable two-mean design still returns 252 per arm" started.
+◇ Test "Refuses a non-positive standard deviation" started.
+◇ Test "Once converged the residual is the final change and sits under the tolerance" started.
+◇ Test "CDF at mean (x=df) ≈ 0.5 for large df" started.
+◇ Test "Intercept-only model: beta[0] is close to grand mean" started.
+◇ Test "Restricted mean survival is the area under the curve" started.
+◇ Test "Normal approximation: delta=5, sd=20, power=.80 -> 252 per arm" started.
+◇ Test "HarmonicMean" started.
+◇ Test "The fitted line passes through the mean point" started.
+◇ Test "F-distribution mean only defined for df2 > 2" started.
+◇ Test "InverseGamma(3,2) sample mean approximates theoretical mean" started.
+◇ Test "A nil revenue still means the fixed part alone; a NaN revenue does not" started.
+◇ Test "A sum that overflows is infinite, not NaN" started.
+◇ Test "CorrelatedNormals with non-zero means" started.
+◇ Test "A model with no timeline cannot mismatch a basis" started.
+◇ Test "All subgroups within each group identical → SS_subgroups_within ≈ 0" started.
+◇ Test "Small terms that a left-to-right sum drops are kept" started.
+◇ Test "stdDev handles infinity" started.
+◇ Test "stdDev propagates NaN" started.
+◇ Test "coefficientOfVariation propagates NaN" started.
+◇ Test "IPMT and PPMT split a payment into interest and principal" started.
+◇ Test "Variance mean-reverts toward longRunVariance" started.
+◇ Test "varianceP propagates NaN" started.
+◇ Test "stdDevS propagates NaN" started.
+◇ Test "Posterior means approach the ANOVA variance components" started.
+◇ Test "An aggregate is constant across the periods it came from" started.
+◇ Test "A NaN term, or infinities of both signs, is NaN" started.
+◇ Test "NPV discounts the first cash flow, as Excel does" started.
+◇ Test "FV is not registered, because ours is not Excel's FV" started.
+◇ Test "varianceS propagates NaN" started.
+◇ Test "The TVM names state their argument counts" started.
+◇ Test "variance handles infinity" started.
+◇ Test "IRR reports a failure to converge rather than a plausible number" started.
+◇ Test "PMT is negative, as Excel returns it" started.
+◇ Test "PMT follows its rate when the rate varies by period" started.
+◇ Test "NPV in a formula is not the textbook NPV, and the two differ" started.
+◇ Test "indexOfDispersion propagates NaN" started.
+◇ Test "K-Means with known cluster structure" started.
+◇ Test "IRR solves the rate that zeroes the flows" started.
+◇ Test "stdDevP propagates NaN" started.
+◇ Test "Logistic distribution median equals mean" started.
+◇ Test "simulate: a negative mean lead time is refused rather than silently read as one period" started.
+◇ Test "simulate: an infinite mean lead time is refused instead of trapping" started.
+◇ Test "simulate: a nan mean lead time is refused instead of trapping" started.
+◇ Test "simulate: an enormous *finite* mean lead time is refused, not run" started.
+◇ Test "rollingMean recovers at the first window past the bad datum" started.
+◇ Test "Pearson residuals mean is approximately zero" started.
+◇ Test "rollingMean on usable data is unchanged" started.
+✘ Test "Rates at or below −100% a period keep the textbook formulas" recorded an issue at TVMDomainTests.swift:25:3: Expectation failed: payment(presentValue: 1000.0, rate: -1.5, periods: 2, futureValue: 500) == -500
+↳ // r = −1.5, n = 2, pv = 1000, fv = 500: g = 0.25, PMT = (−375 + 750)/(−0.75) = −500; B₁ = 0.
+↳ payment(presentValue: 1000.0, rate: -1.5, periods: 2, futureValue: 500) == -500 → false
+↳   payment(presentValue: 1000.0, rate: -1.5, periods: 2, futureValue: 500) → nan
+↳   -500 → -500.0
+◇ Test "Standardized residuals mean is approximately zero" started.
+✘ Test "Rates at or below −100% a period keep the textbook formulas" recorded an issue at TVMDomainTests.swift:26:3: Expectation failed: interestPayment(rate: -1.5, period: 2, totalPeriods: 2, presentValue: 1000.0, futureValue: 500) == 0
+↳ interestPayment(rate: -1.5, period: 2, totalPeriods: 2, presentValue: 1000.0, futureValue: 500) == 0 → false
+↳   interestPayment(rate: -1.5, period: 2, totalPeriods: 2, presentValue: 1000.0, futureValue: 500) → nan
+↳   0 → 0.0
+◇ Test "RealDecimal128: a zero-coupon yield near zero is within its proven bound" started.
+✘ Test "Rates at or below −100% a period keep the textbook formulas" recorded an issue at TVMDomainTests.swift:27:3: Expectation failed: principalPayment(rate: -1.5, period: 2, totalPeriods: 2, presentValue: 1000.0, futureValue: 500) == -500
+↳ principalPayment(rate: -1.5, period: 2, totalPeriods: 2, presentValue: 1000.0, futureValue: 500) == -500 → false
+↳   principalPayment(rate: -1.5, period: 2, totalPeriods: 2, presentValue: 1000.0, futureValue: 500) → nan
+↳   -500 → -500.0
+✘ Test "Rates at or below −100% a period keep the textbook formulas" recorded an issue at TVMDomainTests.swift:33:3: Expectation failed: futureValueAnnuity(payment: 100.0, rate: -1.5, periods: 2) == 50
+↳ // Annuity factors at r = −1.5: ((−0.5)² − 1)/(−1.5) = 0.5, (1 − (−0.5)^−2)/(−1.5) = 2.
+↳ futureValueAnnuity(payment: 100.0, rate: -1.5, periods: 2) == 50 → false
+↳   futureValueAnnuity(payment: 100.0, rate: -1.5, periods: 2) → nan
+↳   50 → 50.0
+✘ Test "Rates at or below −100% a period keep the textbook formulas" recorded an issue at TVMDomainTests.swift:34:3: Expectation failed: presentValueAnnuity(payment: 100.0, rate: -1.5, periods: 2) == 200
+↳ presentValueAnnuity(payment: 100.0, rate: -1.5, periods: 2) == 200 → false
+↳   presentValueAnnuity(payment: 100.0, rate: -1.5, periods: 2) → nan
+↳   200 → 200.0
+✘ Test "Rates at or below −100% a period keep the textbook formulas" recorded an issue at TVMDomainTests.swift:35:3: Expectation failed: futureValueAnnuity(payment: 100.0, rate: -1.5, periods: 3, type: .due) == -37.5
+↳ futureValueAnnuity(payment: 100.0, rate: -1.5, periods: 3, type: .due) == -37.5 → false
+↳   futureValueAnnuity(payment: 100.0, rate: -1.5, periods: 3, type: .due) → nan
+✘ Test "Rates at or below −100% a period keep the textbook formulas" recorded an issue at TVMDomainTests.swift:36:3: Expectation failed: presentValueAnnuity(payment: 100.0, rate: -1.5, periods: 3, type: .due) == 300
+↳ presentValueAnnuity(payment: 100.0, rate: -1.5, periods: 3, type: .due) == 300 → false
+↳   presentValueAnnuity(payment: 100.0, rate: -1.5, periods: 3, type: .due) → nan
+↳   300 → 300.0
+◇ Test "RealDecimal128: the same cancellation outside the time-value directory is gone" started.
+◇ Test "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 3 arguments model → .oneWayRandom, agreement → .absolute, classical → 0.1657417684054754 to "The posterior mean lands near the classical estimate" started.
+◇ Test case passing 1 argument useGPU → true to "GPU and CPU implementations produce same results" started.
+◇ Test case passing 3 arguments model → .twoWayRandom, agreement → .absolute, classical → 0.28976377952755905 to "The posterior mean lands near the classical estimate" started.
+◇ Test case passing 1 argument useGPU → false to "GPU and CPU implementations produce same results" started.
+◇ Test case passing 3 arguments model → .twoWayMixed, agreement → .consistency, classical → 0.7148407148407151 to "The posterior mean lands near the classical estimate" started.
+◇ Test case passing 1 argument metric → .euclidean to "K-Means works with different distance metrics" started.
+◇ Test case passing 1 argument metric → .manhattan to "K-Means works with different distance metrics" started.
+◇ Test case passing 1 argument metric → .chebyshev to "K-Means works with different distance metrics" started.
+◇ Test case passing 1 argument function → "payment" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "interestPayment" to "Double: every case is within its proven bound" started.
+◇ Test "Mean differences have correct sign" started.
+◇ Test case passing 1 argument function → "principalPayment" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "cumulativeInterest" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "cumulativePrincipal" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "futureValueAnnuity" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "presentValueAnnuity" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "mirr" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "nominalRate" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "effectiveRate" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "equivalentRate" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "cagr" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "periodsToGrow" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "numberOfPeriods" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "annuityResidual" to "Double: every case is within its proven bound" started.
+◇ Test "Coverage interval vs CI of the mean – semantics pin" started.
+✔ Test "A term or period that does not exist is NaN, not 0" passed after 0.355 seconds.
+✔ Test "Mean of binomial distribution" passed after 0.355 seconds.
+✔ Test "An annuity of a negative number of payments, or of a NaN payment, is NaN; of none, exactly 0" passed after 0.355 seconds.
+✔ Test "poissonCDF at a zero mean" passed after 0.355 seconds.
+✔ Test "A cumulative range outside the term is NaN, not 0" passed after 0.356 seconds.
+✔ Test "Percentile from mean and standard deviation" passed after 0.356 seconds.
+✔ Test "Rolling mean with window=1 returns each element" passed after 0.356 seconds.
+✔ Test "Estimated mean from probabilities" passed after 0.357 seconds.
+◇ Test "Average_IsTheMean" started.
+✔ Test "Rolling mean is always between min and max of window elements" passed after 0.357 seconds.
+✔ Test "Calculate rolling mean over stream" passed after 0.357 seconds.
+✔ Test "Statistics_ExtremesAgreeWithMean" passed after 0.357 seconds.
+✔ Test "A centroid is the mean of its members" passed after 0.357 seconds.
+✔ Test "A subjective Beta honours the stated mean, not a derived one" passed after 0.357 seconds.
+✔ Test "Calculate cumulative mean over stream" passed after 0.357 seconds.
+✔ Test "The stated confidence is the probability of landing between low and high" passed after 0.362 seconds.
+✘ Test "Rates at or below −100% a period keep the textbook formulas" failed after 0.362 seconds with 7 issues.
+✔ Test "A lognormal's mean constraint is its mean, not its median" passed after 0.364 seconds.
+◇ Test case passing 1 argument function → "payment" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "interestPayment" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "principalPayment" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "cumulativeInterest" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "cumulativePrincipal" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "futureValueAnnuity" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "presentValueAnnuity" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "mirr" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "nominalRate" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "effectiveRate" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "equivalentRate" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "cagr" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "periodsToGrow" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "numberOfPeriods" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "annuityResidual" to "RealDecimal128: every case is within its proven bound" started.
+✔ Test "With cutting planes off there are no statistics and no cuts" passed after 0.813 seconds.
+✔ Test "Mean of discrete distribution" passed after 0.872 seconds.
+✔ Test "Pareto distribution mean for shape > 1" passed after 0.872 seconds.
+✔ Test "StdDev" passed after 0.872 seconds.
+✔ Test "LogNormal CDF with different means" passed after 0.872 seconds.
+✔ Test "Rolling mean with catastrophic cancellation scenario" passed after 0.910 seconds.
+✔ Test "StdDevP" passed after 0.910 seconds.
+✔ Test "VarianceS" passed after 0.910 seconds.
+✔ Test "LogarithmicMean returns x when x equals y" passed after 0.910 seconds.
+✔ Test "HarmonicMean" passed after 0.910 seconds.
+✔ Test "IndexOfDispersion" passed after 0.910 seconds.
+✔ Test "VarianceP" passed after 0.910 seconds.
+✔ Test "TStatistic" passed after 0.910 seconds.
+✔ Test "CoefficientOfVariation" passed after 0.910 seconds.
+✔ Test "ArithmeticHarmonicMean" passed after 0.910 seconds.
+✔ Test "Mean" passed after 0.910 seconds.
+✔ Test "ArithmeticGeometricMean" passed after 0.910 seconds.
+✔ Test "LogarithmicMean" passed after 0.910 seconds.
+✔ Test "Triangular distribution mean formula (a+b+c)/3" passed after 0.911 seconds.
+✔ Test "IdentricMean" passed after 0.911 seconds.
+✔ Test "AGM symmetry and bounds" passed after 0.911 seconds.
+✔ Test "SumOfSquaredAvgDiff" passed after 0.911 seconds.
+✔ Test "Extreme outlier with high weight is trimmed away" passed after 0.911 seconds.
+✔ Test "StdDev translation and scale invariance (population)" passed after 0.911 seconds.
+✔ Test "StdDevS" passed after 0.911 seconds.
+✔ Test "GeometricMean" passed after 0.911 seconds.
+✔ Test "Identric mean lies between geometric and arithmetic" passed after 0.911 seconds.
+✔ Test "Alpha <= 0 throws invalidInput" passed after 0.911 seconds.
+✔ Test "LogarithmicMean throws for non-positive values" passed after 0.911 seconds.
+✔ Test "Alpha >= 0.5 throws invalidInput" passed after 0.911 seconds.
+✔ Test "Mismatched dimensions throws mismatchedDimensions" passed after 0.911 seconds.
+✔ Test "Stockout probability is 0.5 when stock = mean demand during lead time" passed after 0.911 seconds.
+✔ Test "Equal weights, alpha=0.25 matches standard 25% trimmed mean" passed after 0.911 seconds.
+✔ Test "The residual is the final L1 change, and one pass fewer is not yet converged" passed after 0.912 seconds.
+✔ Test "Coefficient of variation non-negative and throws at zero mean" passed after 0.911 seconds.
+✔ Test "Equal weights, alpha near zero matches weighted mean closely" passed after 0.911 seconds.
+✔ Test "ContraHarmonicMean" passed after 0.911 seconds.
+✔ Test "Fewer than 3 values throws insufficientData" passed after 0.912 seconds.
+✔ Test "Uniform distribution with wider range" passed after 0.912 seconds.
+✔ Test antitheticStandardErrorIsTheSpreadOfPairMeans() passed after 0.912 seconds.
+✔ Test "StdDev translation and scale invariance (sample)" passed after 0.912 seconds.
+✔ Test "Predict assigns new points correctly" passed after 0.912 seconds.
+✔ Test "Invalid k throws error" passed after 0.912 seconds.
+✔ Test "Reciprocal model predicted mean" passed after 0.912 seconds.
+✔ Test "Elbow method produces decreasing WCSS" passed after 0.912 seconds.
+✔ Test "A result with no weight reports mean 0, not NaN" passed after 0.912 seconds.
+✔ Test "Triangular distribution varies with different base" passed after 0.912 seconds.
+✔ Test "Uniform distribution basic tests" passed after 0.912 seconds.
+✔ Test "Normal distribution statistical properties" passed after 0.912 seconds.
+✔ Test "K-Means works with different initialization strategies" passed after 0.912 seconds.
+✔ Test "K-Means with k=n" passed after 0.912 seconds.
+✔ Test "GPU and CPU implementations produce same results" with 2 test cases passed after 0.912 seconds.
+✔ Test "Seeded sampling produces correct means" passed after 0.912 seconds.
+✔ Test "Known manual calculation with specific weights and alpha" passed after 0.913 seconds.
+✔ Test "K-Means++ initialization spreads centroids" passed after 0.913 seconds.
+✔ Test "WCSS calculation is correct" passed after 0.913 seconds.
+✔ Test "VarianceTDist" passed after 0.913 seconds.
+✔ Test "K-Means with k=1" passed after 0.913 seconds.
+✔ Test "GPU and CPU produce identical results with same seed" passed after 0.913 seconds.
+✔ Test "Triangular distribution with zero range" passed after 0.913 seconds.
+✔ Test "K-Means++ initialization is deterministic with seed" passed after 0.913 seconds.
+✔ Test "K-Means works with high-dimensional data" passed after 0.913 seconds.
+✔ Test "K-Means++ better than random initialization" passed after 0.913 seconds.
+✔ Test "K-Means works with different distance metrics" with 3 test cases passed after 0.913 seconds.
+✔ Test "Deterministic results with seed" passed after 0.913 seconds.
+✔ Test "K-Means reaches max iterations if not converged" passed after 0.913 seconds.
+✔ Test "Fixed intercept matches GLS weighted grand mean" passed after 0.913 seconds.
+✔ Test "Forgy initialization produces centroids as partition means" passed after 0.913 seconds.
+✔ Test "Empty dataset throws error" passed after 0.913 seconds.
+✔ Test "K-Means with identical points" passed after 0.913 seconds.
+✔ Test "Too many clusters throws error" passed after 0.913 seconds.
+✔ Test "And its area is the restricted mean survival time" passed after 0.913 seconds.
+✔ Test "Double: edge inputs keep their old results, or take the correct one" passed after 0.914 seconds.
+✔ Test "Double: the same cancellation outside the time-value directory is gone" passed after 0.914 seconds.
+✔ Test "Double: a zero-coupon yield near zero is within its proven bound" passed after 0.914 seconds.
+✔ Test "All groups identical means → SS_between ≈ 0" passed after 0.914 seconds.
+✔ Test "K-Means converges on simple 2D data" passed after 0.914 seconds.
+✔ Test "Double: the same cancellation in the stochastic processes is gone" passed after 0.914 seconds.
+✔ Test "Negative jumpMean produces lower average than GBM" passed after 0.914 seconds.
+✔ Test "GeometricMean" passed after 0.914 seconds.
+✔ Test "Double: every case is within its proven bound" with 15 test cases passed after 0.914 seconds.
+✔ Test "Refuses a non-positive standard deviation" passed after 0.914 seconds.
+✔ Test "Expected time series equals statistics.mean" passed after 0.915 seconds.
+✔ Test "Resampling draws whole rows and converges on the data's column means" passed after 0.915 seconds.
+✔ Test "Control: a sizable two-mean design still returns 252 per arm" passed after 0.914 seconds.
+✔ Test "CDF at mean (x=df) ≈ 0.5 for large df" passed after 0.914 seconds.
+✔ Test "Restricted mean survival is the area under the curve" passed after 0.915 seconds.
+✔ Test "Once converged the residual is the final change and sits under the tolerance" passed after 0.915 seconds.
+✔ Test "Normal approximation: delta=5, sd=20, power=.80 -> 252 per arm" passed after 0.915 seconds.
+✔ Test "HarmonicMean" passed after 0.915 seconds.
+✔ Test "Intercept-only model: beta[0] is close to grand mean" passed after 0.915 seconds.
+✔ Test "The fitted line passes through the mean point" passed after 0.915 seconds.
+✔ Test "F-distribution mean only defined for df2 > 2" passed after 0.915 seconds.
+✔ Test "A nil revenue still means the fixed part alone; a NaN revenue does not" passed after 0.915 seconds.
+✔ Test "A sum that overflows is infinite, not NaN" passed after 0.915 seconds.
+✔ Test "A symmetric clamp leaves the mean where it was" passed after 0.915 seconds.
+✔ Test "A model with no timeline cannot mismatch a basis" passed after 0.915 seconds.
+✔ Test "Small terms that a left-to-right sum drops are kept" passed after 0.915 seconds.
+✔ Test "All subgroups within each group identical → SS_subgroups_within ≈ 0" passed after 0.915 seconds.
+✔ Test "Posterior means approximate ANOVA estimates for known dataset" passed after 0.916 seconds.
+✔ Test "stdDev propagates NaN" passed after 0.915 seconds.
+✔ Test "stdDev handles infinity" passed after 0.916 seconds.
+✔ Test "CorrelatedNormals with non-zero means" passed after 0.916 seconds.
+✔ Test "IPMT and PPMT split a payment into interest and principal" passed after 0.916 seconds.
+✔ Test "coefficientOfVariation propagates NaN" passed after 0.916 seconds.
+✔ Test "varianceP propagates NaN" passed after 0.916 seconds.
+✔ Test "InverseGamma(3,2) sample mean approximates theoretical mean" passed after 0.916 seconds.
+✔ Test "stdDevS propagates NaN" passed after 0.916 seconds.
+✔ Test "A NaN term, or infinities of both signs, is NaN" passed after 0.916 seconds.
+✔ Test "An aggregate is constant across the periods it came from" passed after 0.916 seconds.
+✔ Test "FV is not registered, because ours is not Excel's FV" passed after 0.916 seconds.
+✔ Test "NPV discounts the first cash flow, as Excel does" passed after 0.916 seconds.
+✔ Test "variance handles infinity" passed after 0.916 seconds.
+✔ Test "varianceS propagates NaN" passed after 0.916 seconds.
+✔ Test "The TVM names state their argument counts" passed after 0.916 seconds.
+✔ Test "PMT is negative, as Excel returns it" passed after 0.932 seconds.
+✔ Test "PMT follows its rate when the rate varies by period" passed after 0.932 seconds.
+✔ Test "IRR reports a failure to converge rather than a plausible number" passed after 0.932 seconds.
+✔ Test "NPV in a formula is not the textbook NPV, and the two differ" passed after 0.933 seconds.
+✔ Test "indexOfDispersion propagates NaN" passed after 0.933 seconds.
+✔ Test "IRR solves the rate that zeroes the flows" passed after 0.933 seconds.
+✔ Test "stdDevP propagates NaN" passed after 0.933 seconds.
+✔ Test "The posterior mean lands near the classical estimate" with 3 test cases passed after 0.933 seconds.
+✔ Test "K-Means with known cluster structure" passed after 0.933 seconds.
+✔ Test "simulate: a nan mean lead time is refused instead of trapping" passed after 0.932 seconds.
+✔ Test "simulate: a negative mean lead time is refused rather than silently read as one period" passed after 0.933 seconds.
+✔ Test "simulate: an infinite mean lead time is refused instead of trapping" passed after 0.933 seconds.
+✔ Test "rollingMean recovers at the first window past the bad datum" passed after 0.941 seconds.
+✔ Test "rollingMean on usable data is unchanged" passed after 0.941 seconds.
+✔ Test "Standardized residuals mean is approximately zero" passed after 0.941 seconds.
+✔ Test "Pearson residuals mean is approximately zero" passed after 0.941 seconds.
+✔ Test "Logistic distribution median equals mean" passed after 0.942 seconds.
+✔ Test "RealDecimal128: the same cancellation outside the time-value directory is gone" passed after 0.941 seconds.
+✔ Test "RealDecimal128: a zero-coupon yield near zero is within its proven bound" passed after 0.941 seconds.
+✔ Test "The stated mean is the distribution's actual mean" passed after 0.943 seconds.
+✔ Test "Uniform(10, 50): mean converges to 30, variance converges to 133.33" passed after 0.943 seconds.
+✔ Test "Mean differences have correct sign" passed after 0.751 seconds.
+✔ Test "Exponential(0.5): mean converges to 2.0 (1/lambda)" passed after 0.944 seconds.
+✘ Suite "Time-value functions at the edges of their domains" failed after 0.945 seconds with 7 issues.
+↳ /// What the time-value functions return outside the domain the stable forms cover.
+↳ ///
+↳ /// Rates at or below −100% a period keep the textbook formulas (owner decision, 2026-12-31): the stable forms take
+↳ /// `log1p(r)`, which has no value there. Each expected value below is the textbook formula evaluated in exact rational
+↳ /// arithmetic (Python `fractions`) and is exactly representable, and every intermediate of the floating-point
+↳ /// evaluation is exact too, so the comparison is `==`.
+✔ Suite "Unassorted Tests" passed after 0.945 seconds.
+✔ Suite "Distribution CDFs vs published tables" passed after 0.945 seconds.
+✔ Test "Average_IsTheMean" passed after 0.587 seconds.
+✔ Suite "Monte Carlo results from a contaminated run" passed after 0.945 seconds.
+✔ Suite "Behavioural segmentation" passed after 0.945 seconds.
+✔ Suite "Myerson distribution" passed after 0.945 seconds.
+✔ Suite "Fitting a distribution to percentiles" passed after 0.945 seconds.
+✔ Suite "Cutting plane statistics" passed after 0.945 seconds.
+✔ Suite "Pareto Distribution Tests" passed after 0.945 seconds.
+✔ Suite "DispersionAroundtheMeanTests" passed after 0.945 seconds.
+✔ Suite "LogNormal CDF Tests" passed after 0.945 seconds.
+✔ Suite "CentralTendencyTests" passed after 0.945 seconds.
+✔ Suite "Triangular Distribution Tests" passed after 0.945 seconds.
+✔ Suite "Central Tendency - Properties" passed after 0.945 seconds.
+✔ Suite "Weighted Trimmed Mean" passed after 0.948 seconds.
+✔ Suite "Dispersion - Invariants and Edge Cases" passed after 0.949 seconds.
+✔ Suite "ReorderPointModel" passed after 0.948 seconds.
+✔ Suite "PageRank convergence report" passed after 0.948 seconds.
+✔ Suite "Descriptives Tests" passed after 0.948 seconds.
+✔ Suite "Monte Carlo Engine Tests" passed after 0.949 seconds.
+✔ Suite "K-Means Clustering Tests" passed after 0.948 seconds.
+✔ Suite "Nonlinear Regression Tests" passed after 0.949 seconds.
+✔ Suite "Site selection: invariants" passed after 0.949 seconds.
+✔ Suite "CorrelatedNormals Seeded Sampling" passed after 0.949 seconds.
+✔ Suite "Centroid Initialization Tests" passed after 0.949 seconds.
+✔ Suite "REML Variance Components" passed after 0.949 seconds.
+✔ Suite "Cohort retention" passed after 0.949 seconds.
+✔ Suite "Time-value formulas hold their proven error bounds" passed after 0.949 seconds.
+✔ Suite "Nested ANOVA" passed after 0.949 seconds.
+✔ Suite "JumpDiffusion" passed after 0.949 seconds.
+✔ Suite "AdvancedStatisticsTests" passed after 0.949 seconds.
+✔ Suite "Experiment Design — Two-Mean Power" passed after 0.949 seconds.
+✔ Suite "Driver Projection Additional Tests" passed after 0.949 seconds.
+✔ Suite "Multivariate sampling and sample fitting" passed after 0.949 seconds.
+✔ Suite "Trapping conversions — experiment sizing" passed after 0.949 seconds.
+✔ Suite "Chi-Squared Distribution CDF (Exact)" passed after 0.949 seconds.
+✔ Suite "Survival analysis" passed after 0.949 seconds.
+✔ Suite "Eigenvector convergence diagnostic" passed after 0.949 seconds.
+✔ Suite "Random Intercept LME Model" passed after 0.949 seconds.
+✔ Suite "Price response" passed after 0.949 seconds.
+✔ Suite "F-Distribution Tests" passed after 0.949 seconds.
+✔ Suite "Phase 5 — an unanswerable question is not a measurement of zero" passed after 0.949 seconds.
+✔ Suite "Compensated summation" passed after 0.949 seconds.
+✔ Suite "Clamping censors the distribution" passed after 0.950 seconds.
+✔ Suite "Unit Validation" passed after 0.949 seconds.
+✔ Suite "Bayesian ICC Estimation" passed after 0.950 seconds.
+✔ Suite "Dispersion - NaN and Infinity Input Rejection" passed after 0.949 seconds.
+✔ Suite "CorrelatedNormals Tests" passed after 0.949 seconds.
+✔ Suite "Formula TVM Functions" passed after 0.949 seconds.
+✔ Suite "Inverse-Gamma Sampler" passed after 0.949 seconds.
+✔ Suite "The Gibbs ICC against its neighbours" passed after 0.950 seconds.
+✔ Suite "Streaming contamination recovery" passed after 0.950 seconds.
+✔ Suite "LME Diagnostics" passed after 0.950 seconds.
+✔ Suite "Logistic Distribution Tests" passed after 0.950 seconds.
+✔ Suite "Re-parameterised distributions" passed after 0.950 seconds.
+✔ Suite "Bonferroni Post-Hoc" passed after 0.950 seconds.
+✔ Suite "Consolidated statements against hand arithmetic" passed after 0.950 seconds.
+✔ Test "Rolling mean over 100_000 elements completes in time" passed after 0.950 seconds.
+✔ Suite "Post-Hoc Tests" passed after 0.950 seconds.
+✔ Test "simulate: an enormous *finite* mean lead time is refused, not run" passed after 0.948 seconds.
+✔ Suite "Streaming Statistics Tests" passed after 0.950 seconds.
+✔ Suite "Trapping Int conversions — simulation, streaming, operations" passed after 0.950 seconds.
+✔ Test "Coverage interval vs CI of the mean – semantics pin" passed after 0.609 seconds.
+✔ Suite "SimulationStatistics – Additional" passed after 0.964 seconds.
+✔ Test "Normal(100, 15): mean converges to 100, variance converges to 225" passed after 1.023 seconds.
+✔ Suite "Monte Carlo Theory Cross-Validation Tests" passed after 1.024 seconds.
+✔ Test "stdDevP handles large dataset" passed after 1.574 seconds.
+✔ Test "stdDev handles large dataset" passed after 1.590 seconds.
+✔ Test "Variance mean-reverts toward longRunVariance" passed after 1.663 seconds.
+✔ Suite "HestonProcess" passed after 1.664 seconds.
+✔ Test "stdDevS handles large dataset" passed after 1.841 seconds.
+✔ Test "varianceP handles large dataset" passed after 1.869 seconds.
+✔ Test "varianceS handles large dataset" passed after 1.947 seconds.
+✔ Suite "Dispersion - Stress Tests" passed after 1.947 seconds.
+✔ Test "Posterior means approach the ANOVA variance components" passed after 24.424 seconds.
+✔ Suite "Bayesian ICC against the ANOVA decomposition" passed after 24.425 seconds.
+✔ Test "RealDecimal128: every case is within its proven bound" with 15 test cases passed after 28.206 seconds.
+✔ Suite "Time-value formulas hold their proven error bounds in RealDecimal128" passed after 28.208 seconds.
+✘ Test run with 168 tests in 66 suites failed after 28.209 seconds with 7 issues.
+Note: Some test targets reported failures:
+  - BusinessMathTests (Swift Testing)
