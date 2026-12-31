@@ -242,8 +242,9 @@ struct TVMConditioningTests {
 		// ∞^0 has no value to improve on; the old 0 is kept bit for bit.
 		let unbounded: Double = try equivalentRate(periods: .infinity, presentValue: 100, futureValue: .infinity)
 		#expect(unbounded == 0, "equivalentRate(∞ periods, fv ∞) keeps its old 0, got \(unbounded)")
+		// cagr refuses an infinite span before any arithmetic (its own guard, unchanged): NaN, as before.
 		let unboundedGrowth: Double = cagr(beginningValue: 100, endingValue: .infinity, years: .infinity)
-		#expect(unboundedGrowth == 0, "cagr(fv ∞, ∞ years) keeps its old 0, got \(unboundedGrowth)")
+		#expect(unboundedGrowth.isNaN, "cagr over an infinite span is NaN, as before, got \(unboundedGrowth)")
 		// The root of a negative ratio has no real value at any term, one year included (old: NaN).
 		let negativeOneYear: Double = cagr(beginningValue: 100, endingValue: -5, years: 1)
 		#expect(negativeOneYear.isNaN, "cagr to a negative value over one year is NaN, got \(negativeOneYear)")
