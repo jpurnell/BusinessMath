@@ -61,10 +61,10 @@ bound per case (`Scripts/reference-fixtures/evidence/2026-12-31_tvm_conditioning
   `[1e308, 1e308]` was ∞ on `main`), and `sumOfSquaredAvgDiff` of identical values near the maximum is 0 (was ∞).
 - **What changes, and by how much** (measured over 34,323 cases against mpmath, both types; per class in
   `evidence/2026-12-31_tvm_conditioning/results/tvm-summary.csv`): in the realistic band (r ≤ 1% a period, n ≤ 480, amounts
-  ≤ 1e15) the worst error falls from 5.8e8 ulps (`Double` payment) and 1.2e9 (`RealDecimal128` interest) to at most 8.7 ulps
+  ≤ 1e15) the worst error falls from 5.8e8 ulps (`Double` payment), 1.2e9 (`RealDecimal128` interest) and 4.0e10 / 5.6e10 (a bullet loan's principal) to at most 8.7 ulps (measured reading each `Double` result exactly)
   in either type. Inputs where the old formulas cancelled change by up to all of their digits (interest and principal at
   large growth: 1e136 ulps; payment at small r·n: 6.6e6). Elsewhere most results move by a few ulps. Two places are worse:
-  `Double` payment at rates between −95% and −50% a period (class max 1.57 → 1.81 ulps, mean 0.53 → 0.47), and 190 of
+  `Double` payment at rates between −95% and −50% a period (class max 1.51 → 1.61 ulps, mean 0.49 → 0.42), and 150 of
   71,466 individual results more than an ulp worse than `main` (most of them `RealDecimal128` results where `main`'s exact
   decimal powers made the textbook formula exact; all within the proven bound but the one underflow case);
   `periodsToGrow` on `RealDecimal128` for rates of 100% and more, class mean 0.7425 → 0.749 ulps. Two test references were the old formula's own results and were

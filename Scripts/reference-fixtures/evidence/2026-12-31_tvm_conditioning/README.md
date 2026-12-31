@@ -482,6 +482,21 @@ parts benign.
 - **`kahanSum`** (commit `6a03e1f9`, red `fef82eff`): the documentation's overflow claim was false and the documented
   example returned NaN; an overflowing sum is now ±∞ and the documentation describes what the function does.
 
+## Counts with Double results read exactly (re-review gap 5)
+
+Until this point every count read a `Double` result from its shortest round-trip numeral as a decimal, up to half an
+ulp from the `Double` itself. `measure_oracle.py` now reads it exactly (`results/exact/`), and the review's corpus was
+re-scored with the review's corrected `oracle_review.py` (`results/review-corpus/exact-*`). Corrected figures, which
+supersede the ones quoted elsewhere in this file:
+
+| Measure | Read as a numeral | Read exactly |
+|---|---|---|
+| This corpus (35,733 cases), worse than `main` by more than an ulp | 190 | **150** |
+| The review's corpus (161,372 cases), worse than `main` by more than an ulp | 3,068 | **2,749** (the review measured 2,746 on macOS) |
+| Out of bound, this corpus | 1 (underflow) | 1 (underflow) |
+| Out of the review's bound | 26 (underflow) | 26 (underflow) |
+| Classes worse than `main` (max or mean) | payment `deepNegativeRate` Double 1.572 → 1.808 max; `earlyBalance` decimal; `periodsToGrow` largeRate decimal | payment `deepNegativeRate` Double max 1.509 → 1.607 (mean 0.495 → 0.425); `earlyBalance` decimal 3.34 → 7.66 max; `periodsToGrow` largeRate decimal mean 0.7425 → 0.749 |
+
 ## Final verification (sources of `79e6a268`, identical at the final head)
 
 - Full suite on Starscream (`raw/full-79e6a268.log`, exit 1): 10,241 tests, 4 issues, all baseline — "Long maturity
