@@ -93,6 +93,10 @@ def exact(function, a):
         return payment_exact(pv, r, n) - interest_exact(pv, r, n, k)
     if function == "futureValue":
         return mpf(a["pv"]) * (1 + mpf(a["r"])) ** int(a["n"])
+    if function in ("futureValue1", "powInt"):
+        return (1 + mpf(a["r"])) ** int(a["n"])
+    if function == "presentValue1":
+        return 1 / (1 + mpf(a["r"])) ** int(a["n"])
     if function == "presentValue":
         return mpf(a["pv"]) / (1 + mpf(a["r"])) ** int(a["n"])
     if function in ("cumulativeInterest", "scheduleInterest"):

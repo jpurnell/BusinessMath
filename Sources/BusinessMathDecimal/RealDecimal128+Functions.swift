@@ -74,27 +74,32 @@ extension RealDecimal128 {
 	/// edge, where `x·ln 2` is a 5-digit number held to 38 places.
 	public static func exp2(_ x: RealDecimal128) -> RealDecimal128 { RealDecimal128(raw: DecimalMath.exp2(x.raw)) }
 
-	/// `x^y`, computed in decimal: within 2 units in the last place.
+	/// `x^y`, computed in decimal and correctly rounded: the 34-digit value nearest the exact power, ties to even.
 	///
-	/// A whole-number `y` is treated as the whole-number overload treats it, and a `y` of one half
-	/// is the correctly rounded square root. A negative `x` with a fractional `y` is NaN.
+	/// A whole-number `y` is treated as the whole-number overload treats it, and a `y` of one half is the square root. A
+	/// negative `x` with a fractional `y` is NaN. The result is proved by a 192-bit estimate and its error bound where that
+	/// bound settles the rounding, and computed to 100 digits otherwise, with a result exactly halfway between two 34-digit
+	/// numbers recognised and rounded to even. Until 2026-12-31 this was within 2 units in the last place as documented, and
+	/// measured up to 22 units where `y·ln x` is large (`0.9999999855251^(9.35·10^11)`, about `10^-5880`). Every result that is not exact by
+	/// repeated squaring (see the whole-number overload) and not a square root carries a 34-digit coefficient, or the
+	/// smallest exponent for a subnormal one.
 	public static func pow(_ x: RealDecimal128, _ y: RealDecimal128) -> RealDecimal128 {
-		RealDecimal128(raw: DecimalMath.pow(x.raw, y.raw))
+		RealDecimal128(raw: DecimalMath.powCorrectlyRounded(x.raw, y.raw))
 	}
 
-	/// `x^n` for a whole number `n`, computed in decimal: exact when the result fits in 34
-	/// digits, and within 2 units in the last place otherwise.
+	/// `x^n` for a whole number `n`, computed in decimal and correctly rounded: exact when the result fits in 34 digits.
 	///
-	/// Repeated squaring is used while every step is exact, which covers `(1 + r)^n` for a
-	/// rate with a few decimal places and a modest `n`: `1.03^10` is `1.34391637934412192049`
-	/// to the last digit. Once a step would round, the power is taken through the logarithm,
-	/// whose error does not grow with `n`.
+	/// Repeated squaring is used while every step is exact, which covers `(1 + r)^n` for a rate with a few decimal places and
+	/// a modest `n`: `1.03^10` is `1.34391637934412192049` to the last digit, encoded as the squaring leaves it. Otherwise the
+	/// power is correctly rounded: from the exact 35-digit power where it has exactly 35 digits (the one place a tie can
+	/// arise), from a 192-bit power whose error bound settles the rounding, and from 100 digits where it does not. Until
+	/// 2026-12-31 this was within 2 units in the last place.
 	///
 	/// - Parameters:
 	///   - x: The base.
-	///   - n: The exponent. A negative exponent gives the reciprocal of the positive power.
+	///   - n: The exponent. A negative exponent gives the reciprocal of the positive power, rounded once.
 	public static func pow(_ x: RealDecimal128, _ n: Int) -> RealDecimal128 {
-		RealDecimal128(raw: DecimalMath.pow(x.raw, n))
+		RealDecimal128(raw: DecimalMath.powCorrectlyRounded(x.raw, n))
 	}
 
 	/// The square root, correctly rounded to 34 digits.

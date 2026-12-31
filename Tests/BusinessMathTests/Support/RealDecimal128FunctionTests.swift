@@ -58,10 +58,16 @@ struct RealDecimal128FunctionTests {
 	/// On 2026-12-21 `exp` and `log` went from a ceiling of 1 to 0: each is now returned only when a
 	/// 192-bit computation proves its rounding, and from 100 digits otherwise (`DecimalFastPath`). The
 	/// fixture's values did not change; they were mpmath's correctly rounded ones all along.
+	///
+	/// On 2026-12-31 `pow` went from 2 to 0 and `wholePower` from 1 to 0: both are correctly rounded
+	/// (`DecimalPower.swift`; `POW_CORRECTLY_ROUNDED.md` in `evidence/2026-12-29_decimal_measure/`). 87 `pow` and 40
+	/// `wholePower` cases were added (insertion only, `Scripts/reference-fixtures/generate_pow_fixtures.py`): per class of
+	/// a 247,054-case sweep, the arguments where the old function was furthest from the correctly rounded value (up to
+	/// 22 units), its worst exact ties, exact 35-digit powers, and negative bases with an odd whole exponent past `Int`.
 	static let ceilings: [(function: String, units: Int, cases: Int)] = [
 		("exp", 0, 100), ("expMinusOne", 0, 60), ("log", 0, 130), ("logOnePlus", 1, 64),
-		("log10", 1, 48), ("log2", 1, 48), ("exp10", 1, 36), ("pow", 2, 80),
-		("wholePower", 1, 84), ("root", 2, 48), ("sinh", 1, 60), ("cosh", 0, 36),
+		("log10", 1, 48), ("log2", 1, 48), ("exp10", 1, 36), ("pow", 0, 170),
+		("wholePower", 0, 128), ("root", 2, 48), ("sinh", 1, 60), ("cosh", 0, 36),
 		("tanh", 2, 60), ("asinh", 5, 48), ("acosh", 3, 72), ("atanh", 4, 60),
 		("erf", 0, 130), ("erfc", 0, 170), ("gamma", 0, 385), ("logGamma", 0, 435),
 		("exp2", 0, 87), ("sin", 0, 334), ("cos", 0, 334), ("tan", 0, 334),

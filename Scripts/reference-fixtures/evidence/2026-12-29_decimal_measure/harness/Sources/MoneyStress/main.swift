@@ -66,12 +66,34 @@ var lines: [String] = []
 @MainActor func emit(_ fields: [String]) { lines.append(fields.joined(separator: "\t")) }
 
 let args = CommandLine.arguments
-guard args.count == 4, let seed = UInt64(args[1]), let per = Int(args[2]) else {
+guard args.count == 4 || args.count == 5, let seed = UInt64(args[1]), let per = Int(args[2]) else {
 	print("usage: MoneyStress <seed> <per-notional> <out>")
 	exit(2)
 }
 
 if #available(anyAppleOS 26.0, *) {
+	// `MoneyStress <seed> <count> <out> powers` (added 2026-12-31): only the powers themselves, label "stress:powers":
+	// (1 + r)^n through futureValue(1, r, n) and presentValue(1, r, n) (the library's wholePower, then a multiply or
+	// divide by one, which is exact), and RealDecimal128.pow(1 + r, n) with an Int exponent. The default run is unchanged.
+	if args.count == 5, args[4] == "powers" {
+		var q = Draws(seed, "stress:powers")
+		let powerTerms: [Int] = terms + [1, 2, 3, 7, 100, 1000, 1024, 1025, 5000]
+		for _ in 0..<per {
+			let r: String = rate(&q)
+			let n: Int = powerTerms[Int(q.below(UInt64(powerTerms.count)))]
+			let inputs: String = "pv=1 r=\(r) n=\(n)"
+			emit(["futureValue1", "0", inputs, futureValue(presentValue: dec("1"), rate: dec(r), periods: n).description,
+				  "\(futureValue(presentValue: 1.0, rate: dbl(r), periods: n))"])
+			emit(["presentValue1", "0", inputs, presentValue(futureValue: dec("1"), rate: dec(r), periods: n).description,
+				  "\(presentValue(futureValue: 1.0, rate: dbl(r), periods: n))"])
+			emit(["powInt", "0", "r=\(r) n=\(n)", RealDecimal128.pow(1 + dec(r), n).description,
+				  "\(Double.pow(1 + dbl(r), Double(n)))"])
+		}
+		let text: String = lines.joined(separator: "\n") + "\n"
+		guard FileManager.default.createFile(atPath: args[3], contents: Data(text.utf8)) else { exit(1) }
+		print("MoneyStress powers seed \(seed) count \(per): \(lines.count) lines")
+		exit(0)
+	}
 	// TVM functions.
 	var d = Draws(seed, "stress:tvm")
 	for k in notionals {

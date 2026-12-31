@@ -1,0 +1,2 @@
+class cases ok value_wrong encoding_wrong special_wrong unresolved int_overload_differs changed changed_value changed_encoding_only old_not_cr old_max_ulps old_special_wrong
+wholeAll 30000 30000 0 0 0 0 0 4881 4881 0 4881 1.0000 8

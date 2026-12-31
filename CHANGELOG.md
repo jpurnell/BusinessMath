@@ -11,6 +11,33 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### [Unreleased]
 
+#### `pow` in `RealDecimal128` is correctly rounded (2026-12-31, branch `agent/decimal-speed`)
+
+Measured on Linux x86_64 (Swift 6.4.3) against mpmath and exact rationals, 247,054 cases; derivation and gates in
+`Scripts/reference-fixtures/evidence/2026-12-29_decimal_measure/POW_CORRECTLY_ROUNDED.md`.
+
+- **`RealDecimal128.pow(x, y)` and `pow(x, n)` return the correctly rounded value, ties to even.** They were documented as
+  within 2 units in the last place. They were measured up to 22 units where `y·ln x` is large, 9 at powers of two and ten past
+  the range of squaring, and 4 in ordinary use, and they rounded exact ties by a 38-digit estimate: about half the 35-digit ties
+  went the wrong way. The result is now proved by a 192-bit estimate with a derived error bound where that bound settles the
+  rounding, and taken from 100 digits otherwise. An exact tie is recognised: from the exact integer power for a whole exponent,
+  by an exact comparison for a fractional one.
+- **Decimal results can change in their last digit**: 32,280 of the 247,054 sweep cases (every one where the old value was
+  not the correctly rounded one), listed by class in the evidence. This includes every caller of `pow` with a decimal type, for
+  example `bondPrice`, `bondDuration`, `mirr` and the real-exponent paths.
+- **A negative base raised to an odd whole exponent between 2^63 and 10^34 is now negative.** The old `pow` treated every
+  whole exponent too large for `Int` as even, which is true only past 10^34. `(-1)^1234567890123456789012345678901233` was `+1`.
+- **`wholePower`, the `(1 + r)^n` of the time-value functions, is now the type's correctly rounded whole power for a decimal
+  type.** The two-word powering used since 2026-12-25 was correctly rounded at every measured power up to `n = 1,024`, but that
+  was measured, not proved (no radix-10 bound exists for two-word arithmetic). Past 1,024 it fell back to the old `pow`, which was
+  up to 2.2 units off. `Double` is unchanged bit for bit.
+- **Encodings.** A whole power that is exact by repeated squaring keeps the encoding squaring gives (`1.05^2` is `1.1025`),
+  as does `y = 0.5` (the square root). Every other finite result carries a 34-digit coefficient, or the smallest exponent for
+  a subnormal one.
+- **Unchanged and noted:** the special cases (zero, infinite or NaN `x` or `y`) still go through swift-numerics'
+  `Double.pow`, which returns NaN for a negative base. So `pow(-2, 0)` is NaN where IEEE 754 says 1, while `pow(-2, 0 as Int)`
+  is 1. That is left for a decision.
+
 #### The incomplete gamma and beta in two words, the non-central F, and the non-central t's left tail (2026-12-24, branch `agent/noncentral-residuals`; not finished, see "Open")
 
 Measured on macOS (arm64) against mpmath fixtures; the Linux host was down, so nothing below is confirmed on Linux.

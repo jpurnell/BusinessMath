@@ -68,6 +68,31 @@ let package = Package(
 				.product(name: "BusinessMathDecimal", package: "BusinessMath"),
 				.product(name: "SwiftDeterminism", package: "SwiftDeterminism")
 			]
+		),
+		// 2026-12-31: Stage B, the correctly rounded pow. Public API only, built against the trees before and after.
+		.executableTarget(
+			name: "PowPublic",
+			dependencies: [
+				.product(name: "BusinessMathDecimal", package: "BusinessMath"),
+				.product(name: "DecimalCore", package: "DecimalAnnex"),
+				.product(name: "SwiftDeterminism", package: "SwiftDeterminism")
+			]
+		),
+		// 2026-12-31: Stage B's estimates and their bounds, through `@testable import`. Build with TESTABLE=1.
+		.executableTarget(
+			name: "PowEstimates",
+			dependencies: [
+				.product(name: "BusinessMathDecimal", package: "BusinessMath"),
+				.product(name: "DecimalCore", package: "DecimalAnnex")
+			]
+		),
+		// 2026-12-31: Stage B's timing of pow and the money functions; public API only.
+		.executableTarget(
+			name: "PowBench",
+			dependencies: [
+				.product(name: "BusinessMath", package: "BusinessMath"),
+				.product(name: "BusinessMathDecimal", package: "BusinessMath")
+			]
 		)
 	]
 )

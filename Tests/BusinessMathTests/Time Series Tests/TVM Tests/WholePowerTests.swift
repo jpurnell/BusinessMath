@@ -73,8 +73,8 @@ struct WholePowerTests {
 			cases += 1
 			if item.exponent < 0 { negative += 1 }
 			if !got.isEqual(to: expected) { wrong.append("(\(item.rate), \(item.exponent)): \(got), exactly \(expected)") }
-			// Against what the functions returned before: the type's own power, which is within 1.37 units of exact, so
-			// within two units of this.
+			// Against the type's own power. Until 2026-12-31 that was within 1.37 units of exact and moved 100 to 400 of
+			// these from the two-word power then used here; it is now correctly rounded, so the two agree at every case.
 			let before: RealDecimal128 = RealDecimal128.pow(base, RealDecimal128(item.exponent))
 			let gap: RealDecimal128 = abs(got - before)
 			let allowed: RealDecimal128 = 2 * got.ulp
@@ -82,13 +82,13 @@ struct WholePowerTests {
 			if !got.isEqual(to: before) { moved += 1 }
 		}
 		#expect(farFromBefore == 0, "\(farFromBefore) results are more than two units from the type's own power")
-		#expect(moved >= 100 && moved <= 400, "\(moved) of \(cases) results differ from the type's own power")
+		#expect(moved == 0, "\(moved) of \(cases) results differ from the type's own power")
 		#expect(cases == 1352 && negative == 312, "\(cases) cases, \(negative) negative")
 		#expect(wrong.isEmpty, "\(wrong.count) of \(cases) are not the correctly rounded power: \(wrong.prefix(3))")
 		let one: RealDecimal128 = 1
 		let atZero: RealDecimal128 = wholePower(try #require(RealDecimal128("1.07")), 0)
 		#expect(atZero.isEqual(to: one))
-		// Past a base of 16 or an exponent of 1,024 it is the type's power, bit for bit.
+		// It is the type's power, bit for bit, past a base of 16 or an exponent of 1,024 as everywhere else.
 		let wide: RealDecimal128 = try #require(RealDecimal128("16.5"))
 		#expect(wholePower(wide, 5).isEqual(to: RealDecimal128.pow(wide, RealDecimal128(5))))
 		let near: RealDecimal128 = try #require(RealDecimal128("1.0001"))
