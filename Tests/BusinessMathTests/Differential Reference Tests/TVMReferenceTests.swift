@@ -479,7 +479,8 @@ struct TVMReferenceTests {
 		// bit comparison, because there is no rounding to allow for.
 		#expect(identical(payment(presentValue: 1200.0, rate: 0.0, periods: 12), 100.0))
 		#expect(identical(payment(presentValue: 1200.0, rate: 0.0, periods: 12, futureValue: 200.0), 1000.0 / 12.0))
-		#expect(identical(payment(presentValue: 1000.0, rate: 0.05, periods: 0), 0.0))
+		// No term has no payment: NaN since 2026-12-31 (owner decision), where this was 0.
+		#expect(payment(presentValue: 1000.0, rate: 0.05, periods: 0).isNaN)
 	}
 
 	@Test("An annuity due payment is the ordinary payment discounted one period")

@@ -455,9 +455,9 @@ struct PaymentTests {
 
 	@Test("Payment with zero periods")
 	func paymentZeroPeriods() {
-		// Edge case: should handle gracefully
+		// No term has no payment: NaN, not a plausible 0 (owner decision 2026-12-31; was "0 or ∞").
 		let pmt = payment(presentValue: 10000.0, rate: 0.05, periods: 0)
-		#expect(abs(pmt) < 1e-6 || pmt.isInfinite)
+		#expect(pmt.isNaN)
 	}
 
 	@Test("Principal payment at period zero")
@@ -468,7 +468,8 @@ struct PaymentTests {
 			totalPeriods: 60,
 			presentValue: 10000.0
 		)
-		#expect(abs(ppmt - 0.0) < 1e-6)
+		// Period 0 does not exist: NaN, not a plausible 0 (owner decision 2026-12-31).
+		#expect(ppmt.isNaN)
 	}
 
 	@Test("Interest payment at period zero")
@@ -479,7 +480,8 @@ struct PaymentTests {
 			totalPeriods: 60,
 			presentValue: 10000.0
 		)
-		#expect(abs(ipmt - 0.0) < 1e-6)
+		// Period 0 does not exist: NaN, not a plausible 0 (owner decision 2026-12-31).
+		#expect(ipmt.isNaN)
 	}
 	
 		// MARK: - Payment bounds
