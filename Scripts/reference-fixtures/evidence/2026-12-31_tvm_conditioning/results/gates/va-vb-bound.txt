@@ -1,0 +1,6 @@
+5 new results outside the proven bound
+10.952	binary	principalPayment	largeRate	{"fv": "-844E6", "k": "619", "n": "1200", "pv": "781E8", "r": "23949727E-7", "type": "due"}
+2.065	binary	interestPayment	bullet	{"fv": "163E1", "k": "58", "n": "60", "pv": "163E1", "r": "37369369E-11", "type": "ordinary"}
+2.181	binary	interestPayment	bullet	{"fv": "4.427072E4", "k": "74", "n": "180", "pv": "442E2", "r": "57252911E-11", "type": "ordinary"}
+2.718	binary	interestPayment	bullet	{"fv": "3.4632E2", "k": "271", "n": "360", "pv": "370E0", "r": "91927732E-10", "type": "ordinary"}
+7.961	decimal	interestPayment	earlyBalance	{"fv": "0", "k": "2", "n": "120", "pv": "632E10", "r": "92039403E-11", "type": "ordinary"}

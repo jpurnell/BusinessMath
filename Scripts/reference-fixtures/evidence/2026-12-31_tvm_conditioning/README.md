@@ -101,6 +101,12 @@ the sweep; distribution and statistics files excluded: no rate compounding there
 | `Options/BinomialTree.swift`, `BlackScholes.swift`, `MertonModel.swift`, `CDSPricing.swift`, `DiscountCurve.swift`, `CallableBond.swift` | `exp(±r·t)` as factors | benign (no subtraction from one) |
 | `Fluent API/ScenarioBuilder.swift:331,348` | `factor − 1` of a user-given factor | benign (input, one rounding) |
 | `Depreciation.swift:165` | `pow(retained, period − 1)` | benign |
+| `Stochastic/OrnsteinUhlenbeck.swift:109` `step`, `:143` `variance(at:)` (found by the review) | `1 − exp(−2κdt)` | **defect, fixed** (`−expm1`), literal test |
+| `Stochastic/HullWhiteProcess.swift:119` `step` (review) | `1 − exp(−2a·dt)` | **defect, fixed**, literal test |
+| `Stochastic/AutoregressiveOne.swift:131` `step` (review), `:164` `stationaryVariance` (found while fixing it) | `1 − pow(φ², dt)`, `1 − φ²` | **defect, fixed** (`−expm1(2dt·log|φ|)`, `(1−|φ|)(1+|φ|)`), literal tests |
+| `Stochastic/OrnsteinUhlenbeck.swift:108`, `HullWhiteProcess.swift:118` mean part | `μ·(1 − e^(−κdt))` | benign: an absolute error of `u·|μ|` in a term of that size, no amplification |
+| `Stochastic/HestonProcess.swift:380` | `(1 − exp(−κτ))/(κτ)` | **defect, NOT fixed** (inside a pricing integral; needs an oracle of the price; owner decision) |
+| `Stochastic/JumpDiffusion.swift:149` | `exp(m + s²/2) − 1` | benign in effect: `k` enters the drift as `λ·k`, an absolute error of `λ·u`, not amplified |
 
 ## Measurements
 
@@ -395,6 +401,62 @@ Every function's results change in the last digits for most inputs (the "results
 | F | pairwise sums as left-to-right sums | **none: survives.** The test cannot tell the two summations apart on this fixture; the pairwise sum is justified by its bound only. |
 
 Batch E ran at `f8b69b17`; `mutate.py` now targets the correction's later spelling (`b52f63ec`), the same fault, not rerun.
+
+## Review follow-up (2026-12-31, after the independent review at 56ebd079)
+
+The review (`/Users/jpurnell/agent-work/review-stable-tvm/review/`) found eight gaps. What was done, with the derivation
+and the measurement for each. Final head of this round: see the commit log; measured tree `52906891`.
+
+**1. NPER at negative rates and terms.** `log1p(q)`, `q = −(pv+fv)/(pv+k)`, cancels inside `1 + q` when `G = (1+r)^n`
+is small. Now `log(G)`, `G = (k−fv)/(pv+k)`, for `G ≤ 1/2`, and `log1p(q)` above: the logarithm's relative error is
+then `ε_G/|ln G| ≤ ε_G/ln 2` and `φ·ε_q` with `φ = |q/((1+q)log1p q)| ≤ 1.45` respectively, so the bound (`bound2`,
+`nper_bound2`) carries the problem's sensitivities `κ1 = |k|/|pv+k|`, `κ2 = (|k|+|fv|)/|k−fv|` and no more than
+`1/ln 2` of the formula's own. An overflowing `pmt/r` returns the linear term `−(pv+fv)/pmt` only when `|r·n| ≤ u/4`, and
+throws otherwise (it returned 0 at `r = 5e-324`). The review's examples (`nperExtreme`, measured at `52906891`): `r = 1e300`
+−1.00333…, as on `main` (`930308d6` threw); `r = 5e-324` exactly 5 in both types (`main` NaN, `930308d6` 0); the
+`r = −0.037746778` case 1999.99999999999999570779… in RealDecimal128, the same digits as `main` (`930308d6` gave 2006.08),
+and 1999.9999999999998 in `Double` (`main` 1999.9999999999982, exact 1999.99999999999999570…). The drawn negative-rate and negative-term NPER classes are dominated by the inherent sensitivity of a
+payment rounded to 12 digits (max 3.5e10 ulps in both old and new; 4 Double and 2 Double results worse than old by more
+than an ulp, decimal none).
+
+**2. Bullet loans (`fv ≈ pv`).** The claim "the only cancellation left is a payment near zero" was false and is
+corrected in `Compounding.swift`. `PMT = r·(pv − fv·d)/D` (F1) cancels when `fv·d ≈ pv`; `F2 = r·pv + r·(pv − fv)·d/D`
+(the same value) does not, `pv − fv` being exact. Bounds, in `|r|·u`: `C1 = K·(|pv|+|fv|d)/D`,
+`C2 = 2|pv| + (K+1)|pv−fv|d/D`, `K = P + E⁻ + 4` (mirrored for `r < 0` with `g` and `1/|E|`). F2 is taken where F1's
+numerator cancels (its terms exceed twice their difference) and `C2 < C1`; otherwise F1. (A first version took F2
+whenever `C2 < C1`; it moved every `fv = 0` payment onto F2 and made RealDecimal128 up to 7.7 ulps worse than the
+previous head where `pow` is exact: `results/gates/`, commit `52906891`.) Bullet classes, max ulps old → new:
+payment `bulletTinyRate` Double 8.3e7 → 1.53, decimal 1.3e7 → 6.86; `bullet` 7,607 → 1.44 / 803 → 3.37;
+`bulletNegativeRate` 5.7e4 → 1.99 / 1.9e4 → 1.72; principal and cumulative interest likewise (`results/gates/old-va-summary.csv`).
+
+**3. The early-balance form.** `B2 = pv − (pv − fv)·X`, `X = (g_j − 1)/(g_n − 1)`, beside the closed form B1; bounds in u:
+`C1 = K·(|pv·D_m| + |fv·d_m·D_j|)/D_n`, `C2 = |pv| + (K+1)|pv−fv|·X`, `K = P + 2E⁻ + 4` (interest adds one rounding:
+`K + 1` = 19/20 for `Double`, 43/44 for decimal, the review's 20/44 for B2). Taken by the smaller bound. Measured on the
+same corpus (`results/gates/`): with the gate (`va`) against without (`vb`), `va` is worse in 182 results and `vb` in
+1,484; against the previous head (`0568436e`) `va` is worse in 176 and better in 1,348; worse-than-old falls from 242 to
+190. Kept. Its mutant (J) is killed by the review's three early-balance instruments (`earlyBalance`).
+
+**4. Pairwise sums.** Whole-life cases (`wholeLife`: n = 30,000 and 3,600) kill mutant F (left-to-right): cumulative
+interest Double max 1.03e4 (old) → 0.87 ulps; cumulative principal 1.66e5 → 0.86.
+
+**5. Exact-base `log(1 + r)`** removed: the review's R3 survived 30 decimal cases written to need it, so it was neither
+required by the bound nor visible. Consequence: `periodsToGrow`, RealDecimal128, `largeRate` class mean 0.7425 → 0.749 ulps
+(max unchanged, 5.527), as in the first measurement.
+
+**6. Underflow.** The bounds hold while every intermediate power `(1+r)^−m` is a normal number. One measured result is
+outside its bound, for that reason: `principalPayment`, Double, r = 2.3949727, n = 1200, k = 619, due, whose factor
+`(1+r)^−582 ≈ 1e-309` is subnormal (10.95 times the bound; the old code returned NaN there). Stated in `Compounding.swift`.
+
+**7. Edge inputs** (`edgeInputs` test): MIRR at an infinite finance rate is √1.1 − 1 again (the stable power made
+`∞^0` NaN and threw; the correction is now suppressed for an infinite rate); EFFECT with unlimited compounding is
+`e^n − 1`, the limit (was 0 for every nominal rate; 0 still gives 0); `rootMinusOne` keeps the old expression for a
+non-finite input or a negative ratio, so RRI's `∞^0` stays 0 and CAGR to a negative value over one year stays NaN (it
+had become −1.05). CAGR over an infinite span is NaN by its own guard, before and after. The review's edge grid
+(`review/data/edge-diff.txt`) lists the other transitions; all are from NaN, ±∞ or an underflowed 0 to the correct
+finite value (e.g. a payment at `r = 5e-324`, a principal of exactly 0 where pv = fv), or are these four.
+
+**8. Stochastic sites**: fixed and tested where the test is direct (table above); Heston left, JumpDiffusion and the mean
+parts benign.
 
 ## Open questions
 

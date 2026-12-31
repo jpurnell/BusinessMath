@@ -1,0 +1,2 @@
+1 new results outside the proven bound
+10.952	binary	principalPayment	largeRate	{"fv": "-844E6", "k": "619", "n": "1200", "pv": "781E8", "r": "23949727E-7", "type": "due"}

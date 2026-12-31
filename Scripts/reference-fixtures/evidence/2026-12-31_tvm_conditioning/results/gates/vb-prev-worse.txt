@@ -1,0 +1,5 @@
+4 results where the new code is worse than the old by more than one ulp
+4.499	binary	payment	realistic	old 0.208	new 4.707	exact 4009585912795.3875983	{"fv": "737E12", "n": "12", "pv": "760E12", "r": "28073553E-10", "type": "due"}
+4.000	decimal	payment	smallRateTimesTerm	old 3.157	new 7.157	exact -9491341192.7258641802	{"fv": "475E10", "n": "59", "pv": "419E10", "r": "41171281E-15", "type": "due"}
+1.970	binary	numberOfPeriods	largeGrowth	old 12542359231.560	new 12542359233.530	exact 54.897377978458873215	{"fv": "912E9", "pmt": "-239963976072000.0", "pv": "601E12", "r": "66465383E-8", "type": "due"}
+1.638	binary	payment	negativeRate	old 0.379	new 2.017	exact 2070514518948.6955075	{"fv": "398E11", "n": "24", "pv": "895E11", "r": "-48536911E-13", "type": "ordinary"}
