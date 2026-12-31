@@ -100,7 +100,7 @@ struct TVMTermDomainTests {
 	@Test("A cumulative range outside the term is NaN, not 0")
 	func invalidRangesAreNaN() {
 		let ranges: [(start: Int, end: Int, total: Int, label: String)] = [
-			(0, 12, 60, "start 0"), (13, 12, 60, "start after end"), (50, 61, 60, "end beyond the term"), (1, 1, 0, "no term")
+			(0, 12, 60, "start 0"), (13, 11, 60, "start more than one after end"), (50, 61, 60, "end beyond the term"), (1, 1, 0, "no term")
 		]
 		for range in ranges {
 			let interest: Double = cumulativeInterest(rate: 0.004, startPeriod: range.start, endPeriod: range.end,
@@ -109,6 +109,28 @@ struct TVMTermDomainTests {
 														totalPeriods: range.total, presentValue: 10_000.0)
 			#expect(interest.isNaN, "cumulativeInterest, \(range.label): got \(interest)")
 			#expect(principal.isNaN, "cumulativePrincipal, \(range.label): got \(principal)")
+		}
+	}
+
+	/// An empty range — `endPeriod == startPeriod − 1`, inside `0...totalPeriods` — sums nothing, and an empty sum is 0.
+	/// The businessMathMCP loan tool computes the balance before a period as `pv − cumulativePrincipal(1, start − 1)`,
+	/// which at `start = 1` is this range (the 2026-12-31 re-review).
+	@Test("An empty range sums to exactly 0; a range beyond it is still NaN")
+	func emptyRangeIsZero() {
+		let ranges: [(start: Int, end: Int)] = [(1, 0), (31, 30), (61, 60)]
+		for range in ranges {
+			let interest: Double = cumulativeInterest(rate: 0.004, startPeriod: range.start, endPeriod: range.end,
+													  totalPeriods: 60, presentValue: 10_000.0)
+			let principal: Double = cumulativePrincipal(rate: 0.004, startPeriod: range.start, endPeriod: range.end,
+														totalPeriods: 60, presentValue: 10_000.0)
+			#expect(interest == 0, "cumulativeInterest(\(range.start), \(range.end)): got \(interest)")
+			#expect(principal == 0, "cumulativePrincipal(\(range.start), \(range.end)): got \(principal)")
+		}
+		let invalid: [(start: Int, end: Int, total: Int)] = [(0, -1, 60), (62, 61, 60), (5, 3, 60), (1, 0, 0)]
+		for range in invalid {
+			let principal: Double = cumulativePrincipal(rate: 0.004, startPeriod: range.start, endPeriod: range.end,
+														totalPeriods: range.total, presentValue: 10_000.0)
+			#expect(principal.isNaN, "cumulativePrincipal(\(range.start), \(range.end), n \(range.total)): got \(principal)")
 		}
 	}
 
