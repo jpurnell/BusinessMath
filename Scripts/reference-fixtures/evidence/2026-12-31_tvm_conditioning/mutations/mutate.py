@@ -96,8 +96,8 @@ BATCHES = {
     ],
     # no correction for the rounding of 1 + r.
     "E": [
-        (TVM / "Compounding.swift", "\t\tlet correction: T = Self.roundingCorrection(rate: rate, base: base)",
-         "\t\tlet correction: T = T.zero"),
+        (TVM / "Compounding.swift", "\t\tself.baseCorrection = Self.roundingCorrection(rate: rate, base: base)",
+         "\t\tself.baseCorrection = T.zero"),
     ],
     # left-to-right sums instead of pairwise.
     "F": [
