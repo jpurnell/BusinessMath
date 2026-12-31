@@ -55,7 +55,10 @@ bound per case (`Scripts/reference-fixtures/evidence/2026-12-31_tvm_conditioning
   `FormulaEvaluator`, `PMT`, `IPMT` and `PPMT` with such arguments now give NaN where they gave 0.
 - **`kahanSum`**: its documentation claimed it prevents overflow and that a hundred copies of 1e308 sum to a finite
   value; it returned NaN there. An overflowing sum is now infinite (a NaN term, or infinities of both signs, NaN), and
-  the documentation says so. `mean` and `sumOfSquared`, which call it, give ±∞ instead of NaN when their sum overflows.
+  the documentation says so. A total the type can hold is returned even when a partial sum overflows (`[1e308, 1e308,
+  −1e308]` is 1e308; it was ∞, and before that NaN): only then are the terms rescaled by an exact power of the radix and
+  summed again; otherwise the result is the same bit for bit. `mean` of finite values is finite (the mean of
+  `[1e308, 1e308]` was ∞ on `main`), and `sumOfSquaredAvgDiff` of identical values near the maximum is 0 (was ∞).
 - **What changes, and by how much** (measured over 34,323 cases against mpmath, both types; per class in
   `evidence/2026-12-31_tvm_conditioning/results/tvm-summary.csv`): in the realistic band (r ≤ 1% a period, n ≤ 480, amounts
   ≤ 1e15) the worst error falls from 5.8e8 ulps (`Double` payment) and 1.2e9 (`RealDecimal128` interest) to at most 8.7 ulps

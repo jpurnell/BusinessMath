@@ -31,10 +31,17 @@ import Numerics
 ///
 /// ## Overflow
 ///
-/// Compensation cannot make room for a sum larger than the type holds. A sum that overflows is infinite, as a
-/// left-to-right sum's is; a NaN term, or infinities of both signs, give NaN. (Until 2026-12-31 this documented the
-/// opposite — that it prevents overflow — and an overflowing sum returned NaN, because the compensation became
-/// `∞ − ∞`.)
+/// - A total the type can hold is returned even when a partial sum overflows: `[1e308, 1e308, −1e308]` sums to
+///   `1e308`. Only then are the terms scaled by `ulpOfOne` (an exact power of the radix) and summed again, and the
+///   result scaled back; with no overflow the result is the plain compensated sum, bit for bit.
+/// - A total the type cannot hold is `±∞`.
+/// - A NaN term, or infinities of both signs, give NaN; an infinite term gives that infinity.
+///
+/// The error is Kahan's, at most `2u·Σ|xᵢ|` to first order, on either path; on the scaled path terms smaller than
+/// `leastNormalMagnitude/ulpOfOne` (about 1e-292 in `Double`) are rounded to the subnormal grid when scaled, an added
+/// absolute error below `N·leastNonzeroMagnitude/ulpOfOne`, far inside that bound for any sum that overflowed.
+/// (Until 2026-12-31 the documentation claimed the function prevents overflow, and an overflowing sum returned NaN,
+/// the compensation having become `∞ − ∞`.)
 ///
 /// ## Example
 ///
@@ -53,6 +60,25 @@ import Numerics
 /// - Note: This function is used for statistics on large datasets (e.g., 50,000+ samples), where
 ///   precision would otherwise be lost. It does not prevent overflow: see "Overflow".
 public func kahanSum<T: Real>(_ values: [T]) -> T {
+    guard !values.isEmpty else { return T(0) }
+    let plain: T = compensatedSum(values)
+    // An infinite result from finite terms is an overflow of some partial sum; the total may still be
+    // representable, so sum again a scaled copy, where no partial sum can overflow (N·max·ulpOfOne < max).
+    guard plain.isInfinite, values.allSatisfy({ $0.isFinite }) else { return plain }
+    let scaled: T = scaledCompensatedSum(values)
+    return scaled / T.ulpOfOne
+}
+
+/// The compensated sum of `values·ulpOfOne`: exact scaling by a power of the radix (but for terms that land on the
+/// subnormal grid), so a sum of finite terms cannot overflow here. Shared by ``kahanSum(_:)`` and `mean`.
+internal func scaledCompensatedSum<T: Real>(_ values: [T]) -> T {
+    let scale: T = T.ulpOfOne
+    let scaledValues: [T] = values.map { $0 * scale }
+    return compensatedSum(scaledValues)
+}
+
+/// Kahan's compensated sum, left to right; once a partial sum is not finite, the rest is added plainly.
+internal func compensatedSum<T: Real>(_ values: [T]) -> T {
     guard !values.isEmpty else { return T(0) }
 
     var sum = T(0)

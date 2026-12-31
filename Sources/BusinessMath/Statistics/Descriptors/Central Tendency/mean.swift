@@ -10,7 +10,9 @@ import Numerics
 
 /// Equivalent of Excel AVERAGE(xx:xx), provides the mean of a set of numbers.
 ///
-/// Uses Kahan summation for numerical stability with large datasets.
+/// Uses Kahan summation for numerical stability with large datasets. When the sum of finite values overflows,
+/// the mean is taken from a sum scaled by an exact power of the radix, so the mean of values the type can hold is
+/// itself finite; with no overflow the result is unchanged, bit for bit.
 ///
 /// - Returns: Provides the mean of a set of numbers.
 /// - Parameter x: An array of values of a single type
@@ -32,7 +34,14 @@ public func mean<T: Real>(_ x: [T]) -> T {
     }
 
     // Use Kahan summation for numerical stability with large finite datasets
-    return (kahanSum(x) / T(x.count))
+    let total: T = kahanSum(x)
+    guard total.isInfinite else { return total / T(x.count) }
+    // The sum of finite values overflowed, but their mean lies between their extremes and is representable:
+    // divide the scaled sum (exact scaling by a power of the radix) by the count, then scale back. Before
+    // 2026-12-31 the mean of [1e308, 1e308] was infinite.
+    let scaledTotal: T = scaledCompensatedSum(x)
+    let scaledMean: T = scaledTotal / T(x.count)
+    return scaledMean / T.ulpOfOne
 }
 
 /// Equivalent of Excel AVERAGE(xx:xx)

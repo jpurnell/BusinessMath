@@ -19,7 +19,7 @@ import Numerics
 public func sumOfSquaredAvgDiff<T: Real>(_ values: [T]) -> T {
     let meanValue = mean(values)
     let squaredDiffs = values.map{ T.pow($0 - meanValue, 2)}
-    // Use Kahan summation to prevent overflow with large datasets
+    // Kahan summation keeps precision; a total the type cannot hold is infinite (it does not prevent overflow).
     return kahanSum(squaredDiffs)
 }
 
