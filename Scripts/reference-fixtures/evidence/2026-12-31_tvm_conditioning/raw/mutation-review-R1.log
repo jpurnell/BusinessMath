@@ -1,0 +1,155 @@
+warning: 'repo': dependency 'swift-syntax' is not used by any target
+Building for debugging...
+[Computing dependencies]
+[Using on-disk description]
+[1 / 4] BusinessMath
+[3 / 6] BusinessMath
+[3 / 7] BusinessMath
+[5 / 7] BusinessMath
+[6 / 8] BusinessMath
+[7 / 8] BusinessMath
+[7 / 9] BusinessMath-product
+[9 / 9] BusinessMath-product
+[11 / 17] BusinessMathDSL-product
+[11 / 17] decimal-sweep-product
+[12 / 17] BusinessMathTests-product
+[13 / 17] BusinessMathTests-test-runner
+[14 / 21] BusinessMathTests-test-runner
+[16 / 23] BusinessMathTests-test-runner
+[21 / 21] BusinessMathTests-test-runner
+Build complete! (25.21 secs)
+◇ Test run started.
+↳ Testing Library Version: 6.4.4 (e8fb4ac7ece3c3e)
+↳ Target Platform: x86_64-unknown-linux-gnu
+◇ Suite "Time-value formulas hold their proven error bounds in RealDecimal128" started.
+◇ Suite "Payment Tests" started.
+◇ Test "RealDecimal128: the same cancellation outside the time-value directory is gone" started.
+◇ Test "RealDecimal128: every case is within its proven bound" started.
+◇ Suite "Time-value formulas hold their proven error bounds" started.
+◇ Test "Payment with zero periods" started.
+◇ Test "Payment annuity due vs ordinary" started.
+◇ Test "Payment for single period" started.
+◇ Test "Cumulative principal and interest sum to total payments" started.
+◇ Test "All principal payments sum to loan amount" started.
+◇ Test "Payment equals principal plus interest" started.
+◇ Test "Payment for $10,000 loan at 5% for 60 months" started.
+◇ Test "Payment with future value" started.
+◇ Test "Interest payment decreases over time" started.
+◇ Test "Interest paid in first 5 years vs last 5 years" started.
+◇ Test "Cumulative principal for entire loan" started.
+◇ Test "Payment with zero rate" started.
+◇ Test "Cumulative interest for last year" started.
+◇ Test "Principal payment in first period" started.
+◇ Test "Cumulative interest for entire loan" started.
+◇ Test "RealDecimal128: a zero-coupon yield near zero is within its proven bound" started.
+◇ Test "Cumulative interest for first year" started.
+◇ Test "Interest payment in last period" started.
+◇ Test "Interest payment in first period" started.
+◇ Test "Principal/Interest payment beyond final period is zero" started.
+◇ Test "Principal payment increases over time" started.
+◇ Test case passing 1 argument function → "payment" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test "Interest payment at period zero" started.
+◇ Test "Principal payment in last period" started.
+◇ Test "Cumulative principal for first year" started.
+◇ Test case passing 1 argument function → "principalPayment" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test "Cumulative principal for last year" started.
+◇ Test "Principal payment at period zero" started.
+◇ Test case passing 1 argument function → "cumulativePrincipal" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "cumulativeInterest" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test "Payment for $250,000 mortgage at 4% for 30 years" started.
+◇ Test case passing 1 argument function → "interestPayment" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test "Mortgage amortization first vs last payment" started.
+◇ Test "Car loan amortization analysis" started.
+◇ Test case passing 1 argument function → "futureValueAnnuity" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "presentValueAnnuity" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "mirr" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "nominalRate" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "effectiveRate" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "equivalentRate" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "cagr" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "periodsToGrow" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "numberOfPeriods" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test "Double: the same cancellation in the stochastic processes is gone" started.
+◇ Test case passing 1 argument function → "annuityResidual" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test "Double: edge inputs keep their old results, or take the correct one" started.
+◇ Test "Double: every case is within its proven bound" started.
+◇ Test "Double: a zero-coupon yield near zero is within its proven bound" started.
+◇ Test "Double: the same cancellation outside the time-value directory is gone" started.
+✔ Test "RealDecimal128: the same cancellation outside the time-value directory is gone" passed after 0.037 seconds.
+✔ Test "Payment with zero periods" passed after 0.037 seconds.
+✔ Test "Payment annuity due vs ordinary" passed after 0.037 seconds.
+✔ Test "Payment for single period" passed after 0.037 seconds.
+◇ Test case passing 1 argument function → "payment" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "interestPayment" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "principalPayment" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "cumulativeInterest" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "cumulativePrincipal" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "futureValueAnnuity" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "presentValueAnnuity" to "Double: every case is within its proven bound" started.
+✘ Test "Double: every case is within its proven bound" recorded an issue with 1 argument function → "principalPayment" at TVMConditioningTests.swift:274:3: Expectation failed: result.failures.isEmpty
+↳ principalPayment: 1 of 116 over the bound; first: largeRate ["n": "60", "type": "due", "fv": "0", "pv": "801E6", "r": "11458761E-7", "k": "3"]: got 2.5008995802196596e-11, exact 0.00000000002500899580219644420239662822144443855079, error 1.5186519058590742e-25 > bound 4.32639748414e-26
+↳ result.failures.isEmpty → false
+↳   result.failures → ["largeRate [\"n\": \"60\", \"type\": \"due\", \"fv\": \"0\", \"pv\": \"801E6\", \"r\": \"11458761E-7\", \"k\": \"3\"]: got 2.5008995802196596e-11, exact 0.00000000002500899580219644420239662822144443855079, error 1.5186519058590742e-25 > bound 4.32639748414e-26"]
+↳   isEmpty → false
+◇ Test case passing 1 argument function → "mirr" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "nominalRate" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "effectiveRate" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "equivalentRate" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "cagr" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "periodsToGrow" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "numberOfPeriods" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "annuityResidual" to "Double: every case is within its proven bound" started.
+✔ Test "Cumulative principal and interest sum to total payments" passed after 0.083 seconds.
+✔ Test "All principal payments sum to loan amount" passed after 0.083 seconds.
+✔ Test "Payment for $10,000 loan at 5% for 60 months" passed after 0.084 seconds.
+✔ Test "Payment equals principal plus interest" passed after 0.084 seconds.
+✔ Test "Payment with future value" passed after 0.084 seconds.
+✔ Test "Interest payment decreases over time" passed after 0.084 seconds.
+✔ Test "Interest paid in first 5 years vs last 5 years" passed after 0.084 seconds.
+✔ Test "Cumulative principal for entire loan" passed after 0.084 seconds.
+✔ Test "Payment with zero rate" passed after 0.084 seconds.
+✔ Test "Cumulative interest for last year" passed after 0.084 seconds.
+✔ Test "Cumulative interest for entire loan" passed after 0.084 seconds.
+✔ Test "Principal payment in first period" passed after 0.084 seconds.
+✔ Test "Cumulative interest for first year" passed after 0.084 seconds.
+✔ Test "Interest payment in last period" passed after 0.084 seconds.
+✔ Test "Interest payment in first period" passed after 0.084 seconds.
+✔ Test "Principal/Interest payment beyond final period is zero" passed after 0.084 seconds.
+✔ Test "Interest payment at period zero" passed after 0.084 seconds.
+✔ Test "Principal payment increases over time" passed after 0.084 seconds.
+✔ Test "Principal payment in last period" passed after 0.084 seconds.
+✔ Test "Cumulative principal for first year" passed after 0.084 seconds.
+✔ Test "Cumulative principal for last year" passed after 0.084 seconds.
+✔ Test "Principal payment at period zero" passed after 0.084 seconds.
+✔ Test "Payment for $250,000 mortgage at 4% for 30 years" passed after 0.084 seconds.
+✔ Test "RealDecimal128: a zero-coupon yield near zero is within its proven bound" passed after 0.084 seconds.
+✔ Test "Mortgage amortization first vs last payment" passed after 0.084 seconds.
+✔ Test "Car loan amortization analysis" passed after 0.084 seconds.
+✔ Test "Double: the same cancellation in the stochastic processes is gone" passed after 0.057 seconds.
+✔ Test "Double: edge inputs keep their old results, or take the correct one" passed after 0.056 seconds.
+✔ Test "Double: a zero-coupon yield near zero is within its proven bound" passed after 0.056 seconds.
+✔ Test "Double: the same cancellation outside the time-value directory is gone" passed after 0.056 seconds.
+✔ Suite "Payment Tests" passed after 0.085 seconds.
+✘ Test "Double: every case is within its proven bound" with 15 test cases failed after 0.079 seconds with 1 issue.
+✘ Suite "Time-value formulas hold their proven error bounds" failed after 0.108 seconds with 1 issue.
+↳ /// The time-value functions whose formulas cancelled, held to a proven error bound.
+↳ ///
+↳ /// `Fixtures/tvmConditioning.json` (from `Scripts/reference-fixtures/generate_tvm_conditioning.py`) holds,
+↳ /// for each case, the exact value from mpmath at 120 digits and the largest error the formulas can make
+↳ /// there, derived from the elementary functions' bounds and the count of roundings
+↳ /// (`Scripts/reference-fixtures/evidence/2026-12-31_tvm_conditioning/README.md`, "Error bounds"). The bound
+↳ /// scales with the size of the terms a formula adds, so a case whose answer is small because large terms
+↳ /// cancel is allowed exactly the error that cancellation brings. Nothing here comes from the code under test.
+↳ ///
+↳ /// The `Double` references are the exact values at the `Double`s nearest the numerals, which is what
+↳ /// `Double(String)` hands the function, so input rounding is not counted against it.
+↳ ///
+↳ /// Before 2026-12-31 `payment` subtracted one from `(1 + r)^n` and lost `log10(1/(r·n))` digits, and the
+↳ /// balance behind `interestPayment` was the difference of two numbers of size `pv·(1 + r)^k`, which loses
+↳ /// every digit at large growth. These tests failed on that code in both types; the failures are recorded
+↳ /// in the evidence README.
+✔ Test "RealDecimal128: every case is within its proven bound" with 15 test cases passed after 24.091 seconds.
+✔ Suite "Time-value formulas hold their proven error bounds in RealDecimal128" passed after 24.091 seconds.
+✘ Test run with 36 tests in 3 suites failed after 24.091 seconds with 1 issue.
+Note: Some test targets reported failures:
+  - BusinessMathTests (Swift Testing)
