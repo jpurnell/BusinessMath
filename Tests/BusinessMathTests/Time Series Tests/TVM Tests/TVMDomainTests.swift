@@ -19,22 +19,61 @@ import Testing
 @Suite("Time-value functions at the edges of their domains")
 struct TVMDomainTests {
 
-	@Test("Rates at or below −100% a period keep the textbook formulas")
-	func ratesAtOrBelowMinusOne() {
-		// r = −1.5, n = 2, pv = 1000, fv = 500: g = 0.25, PMT = (−375 + 750)/(−0.75) = −500; B₁ = 0.
-		#expect(payment(presentValue: 1000.0, rate: -1.5, periods: 2, futureValue: 500) == -500)
-		#expect(interestPayment(rate: -1.5, period: 2, totalPeriods: 2, presentValue: 1000.0, futureValue: 500) == 0)
-		#expect(principalPayment(rate: -1.5, period: 2, totalPeriods: 2, presentValue: 1000.0, futureValue: 500) == -500)
-		// r = −1, n = 3, pv = 1000, fv = 500: g = 0, PMT = −500; B₁ = 500, interest −500.
+	/// In `Double` the textbook formulas' `pow` of a negative base with a whole exponent is NaN (swift-numerics'
+	/// `Double.pow(_:_:)` takes the real-valued power), so below −100% they return NaN, on `main` and here alike;
+	/// at exactly −100% the base is 0 and they return numbers. The review's edge grid recorded the same results on
+	/// both trees (`results/review-corpus/edge-diff-final.txt` has no transition for these).
+	@Test("Rates at or below −100% a period keep the textbook formulas: Double")
+	func ratesAtOrBelowMinusOneDouble() {
+		#expect(payment(presentValue: 1000.0, rate: -1.5, periods: 2, futureValue: 500).isNaN)
+		#expect(interestPayment(rate: -1.5, period: 2, totalPeriods: 2, presentValue: 1000.0, futureValue: 500).isNaN)
+		#expect(principalPayment(rate: -1.5, period: 2, totalPeriods: 2, presentValue: 1000.0, futureValue: 500).isNaN)
+		#expect(futureValueAnnuity(payment: 100.0, rate: -1.5, periods: 2).isNaN)
+		#expect(presentValueAnnuity(payment: 100.0, rate: -1.5, periods: 2).isNaN)
+		// r = −1, n = 3, pv = 1000, fv = 500: g = 0, PMT = −500; B₁ = 500, interest −500, principal 0.
 		#expect(payment(presentValue: 1000.0, rate: -1, periods: 3, futureValue: 500) == -500)
 		#expect(interestPayment(rate: -1, period: 2, totalPeriods: 3, presentValue: 1000.0, futureValue: 500) == -500)
 		#expect(principalPayment(rate: -1, period: 2, totalPeriods: 3, presentValue: 1000.0, futureValue: 500) == 0)
-		// Annuity factors at r = −1.5: ((−0.5)² − 1)/(−1.5) = 0.5, (1 − (−0.5)^−2)/(−1.5) = 2.
-		#expect(futureValueAnnuity(payment: 100.0, rate: -1.5, periods: 2) == 50)
-		#expect(presentValueAnnuity(payment: 100.0, rate: -1.5, periods: 2) == 200)
-		#expect(futureValueAnnuity(payment: 100.0, rate: -1.5, periods: 3, type: .due) == -37.5)
-		#expect(presentValueAnnuity(payment: 100.0, rate: -1.5, periods: 3, type: .due) == 300)
+		// (0² − 1)/(−1) = 1 and (1 − 0⁻²)/(−1) = +∞.
+		#expect(futureValueAnnuity(payment: 100.0, rate: -1, periods: 2) == 100)
+		#expect(presentValueAnnuity(payment: 100.0, rate: -1, periods: 2) == Double.infinity)
 	}
+}
+
+#if canImport(BusinessMathDecimal)
+import BusinessMathDecimal
+
+/// `RealDecimal128`'s `pow` takes a whole exponent as repeated multiplication, so below −100% the textbook formulas
+/// return their exact rational values (and did on `main`).
+@Suite("Time-value functions at the edges of their domains in RealDecimal128")
+struct TVMDomainDecimalTests {
+
+	@Test("Rates at or below −100% a period keep the textbook formulas: RealDecimal128")
+	@available(anyAppleOS 26.0, *)
+	func ratesAtOrBelowMinusOneDecimal() throws {
+		let rate: RealDecimal128 = try #require(RealDecimal128("-1.5"))
+		let pv: RealDecimal128 = 1000
+		let fv: RealDecimal128 = 500
+		let hundred: RealDecimal128 = 100
+		// r = −1.5, n = 2: g = 0.25, PMT = (−375 + 750)/(−0.75) = −500; B₁ = 0.
+		#expect(payment(presentValue: pv, rate: rate, periods: 2, futureValue: fv) == -500)
+		#expect(interestPayment(rate: rate, period: 2, totalPeriods: 2, presentValue: pv, futureValue: fv) == 0)
+		#expect(principalPayment(rate: rate, period: 2, totalPeriods: 2, presentValue: pv, futureValue: fv) == -500)
+		// ((−0.5)² − 1)/(−1.5) = 0.5 and (1 − (−0.5)⁻²)/(−1.5) = 2; due, n = 3: 0.75·(−0.5), (−6)·(−0.5).
+		#expect(futureValueAnnuity(payment: hundred, rate: rate, periods: 2) == 50)
+		#expect(presentValueAnnuity(payment: hundred, rate: rate, periods: 2) == 200)
+		let dueFuture: RealDecimal128 = try #require(RealDecimal128("-37.5"))
+		#expect(futureValueAnnuity(payment: hundred, rate: rate, periods: 3, type: .due) == dueFuture)
+		#expect(presentValueAnnuity(payment: hundred, rate: rate, periods: 3, type: .due) == 300)
+		let minusOne: RealDecimal128 = -1
+		#expect(payment(presentValue: pv, rate: minusOne, periods: 3, futureValue: fv) == -500)
+		#expect(interestPayment(rate: minusOne, period: 2, totalPeriods: 3, presentValue: pv, futureValue: fv) == -500)
+	}
+}
+#endif
+
+@Suite("Time-value functions with terms that do not exist")
+struct TVMTermDomainTests {
 
 	/// A term or period that does not exist has no payment, interest or principal. These returned 0 — a plausible
 	/// amount — and now return NaN (owner decision, 2026-12-31), following `cagr`'s convention for an argument the
