@@ -13,11 +13,11 @@ TVM = Path("Sources/BusinessMath/Time Series/TVM")
 STO = Path("Sources/BusinessMath/Stochastic")
 
 
-def edit(path, old, new):
+def edit(path, old, new, count=1):
     p = Path(path)
     s = p.read_text()
-    if s.count(old) != 1:
-        raise SystemExit(f"{path}: expected one occurrence of {old[:60]!r}, found {s.count(old)}")
+    if s.count(old) != count:
+        raise SystemExit(f"{path}: expected {count} occurrence(s) of {old[:60]!r}, found {s.count(old)}")
     p.write_text(s.replace(old, new))
 
 
@@ -98,7 +98,7 @@ BATCHES = {
     # an empty cumulative range back to NaN.
     "S": [(TVM / "Payment.swift",
            "\tif totalPeriods > 0, startPeriod > 0, endPeriod == startPeriod - 1, endPeriod <= totalPeriods { return T.zero }",
-           "\tif totalPeriods > 0, startPeriod > 0, endPeriod == startPeriod - 1, endPeriod < 0 { return T.zero }")],
+           "\tif totalPeriods > 0, startPeriod > 0, endPeriod == startPeriod - 1, endPeriod < 0 { return T.zero }", 2)],
     # kahanSum's scaled path off (a partial overflow stays infinite).
     "T": [(Path("Sources/BusinessMath/Statistics/Descriptors/KahanSum.swift"),
            "    guard plain.isInfinite, values.allSatisfy({ $0.isFinite }) else { return plain }",
@@ -131,6 +131,6 @@ BATCHES = {
     ],
 }
 
-for path, old, new in BATCHES[sys.argv[1]]:
-    edit(path, old, new)
+for entry in BATCHES[sys.argv[1]]:
+    edit(*entry)
 print(f"batch {sys.argv[1]}: {len(BATCHES[sys.argv[1]])} faults applied")
