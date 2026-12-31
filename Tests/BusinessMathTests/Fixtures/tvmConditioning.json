@@ -14631,66 +14631,6 @@
   },
   {
    "arguments": {
-    "r": "-416664E-7"
-   },
-   "binary": null,
-   "class": "exactBase",
-   "decimal": {
-    "bound": "0",
-    "value": "-0.04255933615796507817138123146621056477847"
-   },
-   "function": "logGrowth"
-  },
-  {
-   "arguments": {
-    "r": "-761006E-11"
-   },
-   "binary": null,
-   "class": "exactBase",
-   "decimal": {
-    "bound": "0",
-    "value": "-0.000007610088956653509806904442053197084543857"
-   },
-   "function": "logGrowth"
-  },
-  {
-   "arguments": {
-    "r": "-335327E-12"
-   },
-   "binary": null,
-   "class": "exactBase",
-   "decimal": {
-    "bound": "0",
-    "value": "-0.0000003353270562221110330282354621313734620292"
-   },
-   "function": "logGrowth"
-  },
-  {
-   "arguments": {
-    "r": "387731E-9"
-   },
-   "binary": null,
-   "class": "exactBase",
-   "decimal": {
-    "bound": "0",
-    "value": "0.0003876558517600601412077702299471095739802"
-   },
-   "function": "logGrowth"
-  },
-  {
-   "arguments": {
-    "r": "-574282E-11"
-   },
-   "binary": null,
-   "class": "exactBase",
-   "decimal": {
-    "bound": "0",
-    "value": "-0.000005742836490053909171140629663626416885822"
-   },
-   "function": "logGrowth"
-  },
-  {
-   "arguments": {
     "fv": "-604E3",
     "pmt": "327.946819532",
     "pv": "124E3",
@@ -14726,66 +14666,6 @@
     "value": "-434.9999999992896043292099753998404471365"
    },
    "function": "numberOfPeriods"
-  },
-  {
-   "arguments": {
-    "r": "392714E-7"
-   },
-   "binary": null,
-   "class": "exactBase",
-   "decimal": {
-    "bound": "0",
-    "value": "0.0385198907115152836327293986118437664786"
-   },
-   "function": "logGrowth"
-  },
-  {
-   "arguments": {
-    "r": "-783853E-10"
-   },
-   "binary": null,
-   "class": "exactBase",
-   "decimal": {
-    "bound": "0",
-    "value": "-0.00007838837228817724740177052453007638125129"
-   },
-   "function": "logGrowth"
-  },
-  {
-   "arguments": {
-    "r": "769216E-6"
-   },
-   "binary": null,
-   "class": "exactBase",
-   "decimal": {
-    "bound": "0",
-    "value": "0.5705365106066827041318491542648783639487"
-   },
-   "function": "logGrowth"
-  },
-  {
-   "arguments": {
-    "r": "-260812E-12"
-   },
-   "binary": null,
-   "class": "exactBase",
-   "decimal": {
-    "bound": "0",
-    "value": "-0.000000260812034011455585730631348059485789577"
-   },
-   "function": "logGrowth"
-  },
-  {
-   "arguments": {
-    "r": "-415142E-9"
-   },
-   "binary": null,
-   "class": "exactBase",
-   "decimal": {
-    "bound": "0",
-    "value": "-0.0004152281952964326364022399729684460690983"
-   },
-   "function": "logGrowth"
   },
   {
    "arguments": {
@@ -14827,66 +14707,6 @@
   },
   {
    "arguments": {
-    "r": "-259654E-7"
-   },
-   "binary": null,
-   "class": "exactBase",
-   "decimal": {
-    "bound": "0",
-    "value": "-0.0263084523565875450504415017963586565028"
-   },
-   "function": "logGrowth"
-  },
-  {
-   "arguments": {
-    "r": "-200215E-6"
-   },
-   "binary": null,
-   "class": "exactBase",
-   "decimal": {
-    "bound": "0",
-    "value": "-0.2234123374339626064397952295816763522133"
-   },
-   "function": "logGrowth"
-  },
-  {
-   "arguments": {
-    "r": "-925572E-7"
-   },
-   "binary": null,
-   "class": "exactBase",
-   "decimal": {
-    "bound": "0",
-    "value": "-0.09712474513265453370414113599607580394823"
-   },
-   "function": "logGrowth"
-  },
-  {
-   "arguments": {
-    "r": "658931E-6"
-   },
-   "binary": null,
-   "class": "exactBase",
-   "decimal": {
-    "bound": "0",
-    "value": "0.5061734190232921703806201302480160276584"
-   },
-   "function": "logGrowth"
-  },
-  {
-   "arguments": {
-    "r": "112583E-5"
-   },
-   "binary": null,
-   "class": "exactBase",
-   "decimal": {
-    "bound": "0",
-    "value": "0.7541623143519462834050597981753093132475"
-   },
-   "function": "logGrowth"
-  },
-  {
-   "arguments": {
     "fv": "0",
     "pmt": "-455604831.989",
     "pv": "156E9",
@@ -14922,66 +14742,6 @@
     "value": "-41.99999999999276771182537286682698174404"
    },
    "function": "numberOfPeriods"
-  },
-  {
-   "arguments": {
-    "r": "548160E-9"
-   },
-   "binary": null,
-   "class": "exactBase",
-   "decimal": {
-    "bound": "0",
-    "value": "0.0005480098151882312654586741012787431172327"
-   },
-   "function": "logGrowth"
-  },
-  {
-   "arguments": {
-    "r": "-798418E-12"
-   },
-   "binary": null,
-   "class": "exactBase",
-   "decimal": {
-    "bound": "0",
-    "value": "-0.0000007984183187358210182891185772171054471198"
-   },
-   "function": "logGrowth"
-  },
-  {
-   "arguments": {
-    "r": "596766E-10"
-   },
-   "binary": null,
-   "class": "exactBase",
-   "decimal": {
-    "bound": "0",
-    "value": "0.00005967481942254507342208103782279710168272"
-   },
-   "function": "logGrowth"
-  },
-  {
-   "arguments": {
-    "r": "360714E-7"
-   },
-   "binary": null,
-   "class": "exactBase",
-   "decimal": {
-    "bound": "0",
-    "value": "0.03543606038141065448312789708783194986766"
-   },
-   "function": "logGrowth"
-  },
-  {
-   "arguments": {
-    "r": "-887863E-11"
-   },
-   "binary": null,
-   "class": "exactBase",
-   "decimal": {
-    "bound": "0",
-    "value": "-0.000008878669415268641013694060376311205841569"
-   },
-   "function": "logGrowth"
   },
   {
    "arguments": {
@@ -15023,66 +14783,6 @@
   },
   {
    "arguments": {
-    "r": "762783E-7"
-   },
-   "binary": null,
-   "class": "exactBase",
-   "decimal": {
-    "bound": "0",
-    "value": "0.07350907141990310005084289184446082389628"
-   },
-   "function": "logGrowth"
-  },
-  {
-   "arguments": {
-    "r": "-236069E-8"
-   },
-   "binary": null,
-   "class": "exactBase",
-   "decimal": {
-    "bound": "0",
-    "value": "-0.002363480821679740897668183264238593367836"
-   },
-   "function": "logGrowth"
-  },
-  {
-   "arguments": {
-    "r": "-357275E-7"
-   },
-   "binary": null,
-   "class": "exactBase",
-   "decimal": {
-    "bound": "0",
-    "value": "-0.03638134796847515887905555094233456490596"
-   },
-   "function": "logGrowth"
-  },
-  {
-   "arguments": {
-    "r": "-466664E-12"
-   },
-   "binary": null,
-   "class": "exactBase",
-   "decimal": {
-    "bound": "0",
-    "value": "-0.0000004666641088876783239743289778545109617046"
-   },
-   "function": "logGrowth"
-  },
-  {
-   "arguments": {
-    "r": "-323655E-6"
-   },
-   "binary": null,
-   "class": "exactBase",
-   "decimal": {
-    "bound": "0",
-    "value": "-0.3910519780964228197882294673591268485277"
-   },
-   "function": "logGrowth"
-  },
-  {
-   "arguments": {
     "fv": "0",
     "pmt": "-5364451.75323",
     "pv": "211E7",
@@ -15118,66 +14818,6 @@
     "value": "-98.00000000002378793258402088140082722874"
    },
    "function": "numberOfPeriods"
-  },
-  {
-   "arguments": {
-    "r": "242626E-8"
-   },
-   "binary": null,
-   "class": "exactBase",
-   "decimal": {
-    "bound": "0",
-    "value": "0.002423321383478208412095959806765993346614"
-   },
-   "function": "logGrowth"
-  },
-  {
-   "arguments": {
-    "r": "585822E-10"
-   },
-   "binary": null,
-   "class": "exactBase",
-   "decimal": {
-    "bound": "0",
-    "value": "0.00005858048412993421510820700419146995621329"
-   },
-   "function": "logGrowth"
-  },
-  {
-   "arguments": {
-    "r": "922384E-10"
-   },
-   "binary": null,
-   "class": "exactBase",
-   "decimal": {
-    "bound": "0",
-    "value": "0.00009223414630035034271182954348377439032862"
-   },
-   "function": "logGrowth"
-  },
-  {
-   "arguments": {
-    "r": "472927E-5"
-   },
-   "binary": null,
-   "class": "exactBase",
-   "decimal": {
-    "bound": "0",
-    "value": "1.745588122959663477003261438354627841493"
-   },
-   "function": "logGrowth"
-  },
-  {
-   "arguments": {
-    "r": "285628E-8"
-   },
-   "binary": null,
-   "class": "exactBase",
-   "decimal": {
-    "bound": "0",
-    "value": "0.002852208583175904342918994085850539722225"
-   },
-   "function": "logGrowth"
   },
   {
    "arguments": {
@@ -15314,6 +14954,66 @@
     "value": "2441980.037438714539989319686841290944681"
    },
    "function": "cumulativeInterest"
+  },
+  {
+   "arguments": {
+    "fv": "0",
+    "k": "2",
+    "n": "120",
+    "pv": "632E10",
+    "r": "92039403E-11",
+    "type": "ordinary"
+   },
+   "binary": {
+    "bound": "1.86011223227e-6",
+    "value": "5771021551.672523350754462231719201762163"
+   },
+   "class": "earlyBalance",
+   "decimal": {
+    "bound": "7.28014062621e-24",
+    "value": "5771021551.672523099569190812818821961224"
+   },
+   "function": "interestPayment"
+  },
+  {
+   "arguments": {
+    "fv": "0",
+    "k": "170",
+    "n": "240",
+    "pv": "479E4",
+    "r": "57280276E-11",
+    "type": "ordinary"
+   },
+   "binary": {
+    "bound": "1.85263036284e-12",
+    "value": "851.3154808669050380051626344061915353961"
+   },
+   "class": "earlyBalance",
+   "decimal": {
+    "bound": "1.83533011919e-29",
+    "value": "851.3154808669050889533989739112019661538"
+   },
+   "function": "interestPayment"
+  },
+  {
+   "arguments": {
+    "fv": "0",
+    "k": "2",
+    "n": "180",
+    "pv": "508E4",
+    "r": "79891742E-12",
+    "type": "ordinary"
+   },
+   "binary": {
+    "bound": "1.23012346488e-13",
+    "value": "403.6114099770753935341278759106790868554"
+   },
+   "class": "earlyBalance",
+   "decimal": {
+    "bound": "5.02861979263e-31",
+    "value": "403.6114099770753882321424894580889354328"
+   },
+   "function": "interestPayment"
   }
  ],
  "reference": "mpmath 1.4.1 at 120 digits; draws from decimal-sweep seed 20261231; stress instruments every 100th of stress-tvm.tsv (seed 20261231)",

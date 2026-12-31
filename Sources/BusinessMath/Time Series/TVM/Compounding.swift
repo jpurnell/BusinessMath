@@ -49,8 +49,9 @@ internal struct CompoundingRate<T: Real> {
 	let rate: T
 	/// `fl(1 + r)`.
 	let base: T
-	/// `log(1 + r)`: `log` of the base when the base is exact, `log1p(r)` otherwise, so never the
-	/// logarithm of a rounded `1 + r`.
+	/// `log1p(r)`, from the rate itself rather than from the rounded base. (An exact-base `log(1 + r)` was
+	/// tried on 2026-12-31 and removed: no case of the measured corpus or the fixture told the two apart, so
+	/// the refinement was neither required by the bound nor visible to a test.)
 	let logGrowth: T
 	/// `e/fl(1 + r)`, where `e` is the exact rounding error of `1 + r`; zero when the base is exact
 	/// or lies outside `[1/2, 2]`.
@@ -63,15 +64,8 @@ internal struct CompoundingRate<T: Real> {
 		self.rate = rate
 		let base: T = T(1) + rate
 		self.base = base
-		let correction: T = Self.roundingCorrection(rate: rate, base: base)
-		self.baseCorrection = correction
-		// When `1 + r` is exact (always for a short decimal rate) its logarithm is `log(1 + r)` itself, and
-		// `log` is correctly rounded for `RealDecimal128` where `log(onePlus:)` is within one unit. The
-		// exactness test is exact only where `roundingCorrection` forms the error exactly (a base in
-		// [1/2, 2], or a rate of 1 or more), so it is made only there.
-		let half: T = T(1) / T(2)
-		let exactlyKnown: Bool = (base >= half && base <= T(2)) || rate >= T(1)
-		self.logGrowth = exactlyKnown && correction == T.zero ? T.log(base) : T.log(onePlus: rate)
+		self.baseCorrection = Self.roundingCorrection(rate: rate, base: base)
+		self.logGrowth = T.log(onePlus: rate)
 	}
 
 	/// `e/fl(1 + r)`, with `e = (1 + r) − fl(1 + r)` computed exactly, in any radix.

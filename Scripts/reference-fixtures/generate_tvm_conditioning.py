@@ -293,7 +293,7 @@ def bound(function, a, value, kind):
 # (insertion-only). Each of these is at most the first derivation's bound wherever both apply.
 
 NEW_CLASSES = {"bullet", "bulletTinyRate", "bulletNegativeRate", "nperNegativeRate", "nperNegativeTerm",
-               "nperExtreme", "wholeLife", "exactBase"}
+               "nperExtreme", "wholeLife", "earlyBalance"}
 
 # The code chooses between two exact forms by Double's weights (Compounding.swift); the bound is the chosen
 # form's, or, where the choice is within TIE of the other, the larger of the two.
@@ -667,11 +667,13 @@ def draw_new_cases(server, per_class):
         n = -dr.d.integer(1, 480)
         a = {"pv": dr.money(), "r": r, "n": str(n), "fv": dr.balloon(), "type": dr.annuity_type()}
         cases.append(("numberOfPeriods", "nperNegativeTerm", residual_args(a, drop_n=True)))
+        # Five exact-base rates were drawn here for a log(1 + r) class that was later dropped (the exact-base
+        # refinement it tested was removed); they are still drawn, and discarded, so later draws do not move.
         for _ in range(5):
-            r = numeral(dr.d.digits(6), dr.d.integer(-7, 0) - 5)
-            if dr.d.coin() and mpf(r) < mpf("0.5"):
-                r = "-" + r
-            cases.append(("logGrowth", "exactBase", {"r": r}))
+            dr.d.digits(6)
+            dr.d.integer(-7, 0)
+            dr.d.coin()
+
     return cases
 
 
@@ -689,6 +691,11 @@ def fixed_cases():
                                             "s": "1", "e": "30000"}))
     out.append(("cumulativeInterest", "wholeLife", {"pv": "25E4", "r": "3E-3", "n": "3600", "fv": "0", "type": "due",
                                                     "s": "1", "e": "3600"}))
+    # Early balances where the closed form carries a few u that pv − (pv − fv)·X does not (the review's
+    # stress instruments; the closed form was up to 7.96 ulps off in RealDecimal128 where the old code was exact).
+    for pv, r, n, k in (("632E10", "92039403E-11", "120", "2"), ("479E4", "57280276E-11", "240", "170"),
+                        ("508E4", "79891742E-12", "180", "2")):
+        out.append(("interestPayment", "earlyBalance", {"pv": pv, "r": r, "n": n, "fv": "0", "type": "ordinary", "k": k}))
     return out
 
 

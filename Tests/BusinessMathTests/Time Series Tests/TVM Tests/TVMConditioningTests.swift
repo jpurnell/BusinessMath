@@ -63,10 +63,6 @@ struct TVMConditioningTests {
 		"equivalentRate", "cagr", "periodsToGrow", "numberOfPeriods", "annuityResidual"
 	]
 
-	/// Checked in `RealDecimal128` only: `log(1 + r)` for an exact base must be the correctly rounded value,
-	/// which `Double`'s `log` does not promise.
-	static let decimalOnlyFunctions: [String] = ["logGrowth"]
-
 	/// Calls the function a case names, in type `T`; `nil` when an argument does not parse or the call throws.
 	static func evaluate<T: Real>(_ item: Case, _ read: (String) -> T?) -> T? {
 		let a: [String: String] = item.arguments
@@ -121,9 +117,6 @@ struct TVMConditioningTests {
 			guard let r = number("r"), let n = number("n"), let pmt = number("pmt"), let pv = number("pv"),
 				let fv = number("fv") else { return nil }
 			return annuityResidual(rate: r, periods: n, payment: pmt, presentValue: pv, futureValue: fv, type: type)
-		case "logGrowth":
-			guard let r = number("r") else { return nil }
-			return CompoundingRate(rate: r).logGrowth
 		default:
 			return nil
 		}
@@ -340,8 +333,7 @@ struct TVMConditioningDecimalTests {
 		}
 	}
 
-	@Test("RealDecimal128: every case is within its proven bound",
-		  arguments: TVMConditioningTests.functions + TVMConditioningTests.decimalOnlyFunctions)
+	@Test("RealDecimal128: every case is within its proven bound", arguments: TVMConditioningTests.functions)
 	@available(anyAppleOS 26.0, *)
 	func decimalWithinBound(function: String) throws {
 		let fixture: TVMConditioningTests.Fixture = try TVMConditioningTests.fixture()

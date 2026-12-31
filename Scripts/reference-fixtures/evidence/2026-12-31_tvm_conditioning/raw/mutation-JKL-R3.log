@@ -1,0 +1,208 @@
+warning: 'repo': dependency 'swift-syntax' is not used by any target
+Building for debugging...
+[Computing dependencies]
+[Using on-disk description]
+[1 / 4] BusinessMath
+[4 / 35] BusinessMath
+[6 / 35] BusinessMath
+[7 / 35] BusinessMath
+[8 / 35] BusinessMath
+[9 / 35] BusinessMath
+[10 / 35] BusinessMath
+[11 / 35] BusinessMath
+[12 / 35] BusinessMath
+[13 / 35] BusinessMath
+[14 / 35] BusinessMath
+[15 / 35] BusinessMath
+[16 / 35] BusinessMath
+[17 / 35] BusinessMath
+[18 / 35] BusinessMath
+[19 / 35] BusinessMath
+[20 / 35] BusinessMath
+[22 / 35] BusinessMath
+[23 / 35] BusinessMath
+[24 / 35] BusinessMath
+[25 / 35] BusinessMath
+[26 / 35] BusinessMath
+[27 / 35] BusinessMath
+[28 / 35] BusinessMath
+[29 / 35] BusinessMath
+[30 / 35] BusinessMath
+[32 / 35] BusinessMath
+[34 / 37] HashTreeCollections
+[35 / 37] BusinessMath
+[36 / 37] BusinessMath
+[36 / 38] BusinessMath-product
+[38 / 38] BusinessMath-product
+[40 / 59] BusinessMathDecimal
+[43 / 85] BusinessMathDSL
+[43 / 97] BusinessMathDSL
+[44 / 97] TestSupport
+[47 / 97] BusinessMathDSL
+[50 / 97] TestSupport
+[51 / 97] TestSupport
+[57 / 98] TestSupport
+[58 / 98] TestSupport
+[61 / 99] BusinessMathDecimal
+[65 / 100] BusinessMathDecimal
+[70 / 104] BusinessMathDecimal
+[73 / 130] DecimalSweep
+[74 / 130] decimal-sweep-product
+[76 / 130] decimal-sweep-product
+[78 / 130] decimal-sweep-product
+[80 / 130] decimal-sweep-product
+[81 / 130] decimal-sweep-product
+[82 / 130] decimal-sweep-product
+[84 / 130] decimal-sweep-product
+[85 / 130] decimal-sweep-product
+[86 / 130] DecimalSweep
+[88 / 131] decimal-sweep-product
+[89 / 131] DecimalSweep
+[94 / 131] DecimalSweep
+[95 / 131] DecimalSweep
+[97 / 131] DecimalSweep
+[98 / 131] DecimalSweep
+[100 / 131] BusinessMathDecimal
+[101 / 131] BusinessMathDecimal
+[102 / 131] BusinessMathDecimal
+[104 / 132] BusinessMathDecimal
+[109 / 133] BusinessMathDSL
+[110 / 134] BusinessMathDecimal
+[116 / 137] BusinessMathDSL
+[120 / 140] BusinessMathTests-product
+[122 / 140] BusinessMathDSL
+[123 / 140] BusinessMathDSL
+[124 / 140] BusinessMathDSL
+[125 / 140] BusinessMathDSL
+[125 / 140]
+[130 / 141] BusinessMathTests-product
+[132 / 161] BusinessMathTests-product
+[135 / 177] BusinessMathTests-product
+[137 / 177] BusinessMathTests-product
+[138 / 177] BusinessMathTests-product
+[140 / 177] BusinessMathTests-product
+[141 / 177] BusinessMathTests-product
+[142 / 177] BusinessMathTests-product
+[145 / 177] BusinessMathTests-product
+[148 / 177] BusinessMathTests-product
+[149 / 177] BusinessMathTests-product
+[150 / 177] BusinessMathTests-product
+[151 / 177] BusinessMathTests-product
+[153 / 179] BusinessMathTests-product
+[154 / 179] BusinessMathTests-product
+[155 / 179] BusinessMathTests-product
+[156 / 179] BusinessMathTests-product
+[157 / 179] BusinessMathTests-product
+[159 / 179] BusinessMathTests-product
+[160 / 179] BusinessMathTests-product
+[161 / 179] BusinessMathTests-product
+[162 / 179] BusinessMathTests-product
+[163 / 179] BusinessMathTests-product
+[164 / 179] BusinessMathTests-product
+[165 / 179] BusinessMathTests-product
+[166 / 179] BusinessMathTests-product
+[167 / 179] BusinessMathTests-product
+[168 / 179] BusinessMathTests-product
+[169 / 179] BusinessMathTests-product
+[170 / 179] BusinessMathTests-product
+[171 / 179] BusinessMathTests-product
+[171 / 179] BusinessMathDSL
+[172 / 179] BusinessMathTests-product
+[174 / 180] BusinessMathTests-product
+[175 / 182] BusinessMathTests-product
+[177 / 182] BusinessMathTests-product
+[178 / 182] BusinessMathTests-test-runner
+[179 / 186] BusinessMathTests-test-runner
+[181 / 188] BusinessMathTests-test-runner
+[186 / 186] BusinessMathTests-test-runner
+Build complete! (382.82 secs)
+◇ Test run started.
+↳ Testing Library Version: 6.4.4 (e8fb4ac7ece3c3e)
+↳ Target Platform: x86_64-unknown-linux-gnu
+◇ Suite "Time-value formulas hold their proven error bounds" started.
+◇ Suite "Time-value formulas hold their proven error bounds in RealDecimal128" started.
+◇ Test "Double: the same cancellation in the stochastic processes is gone" started.
+◇ Test "Double: every case is within its proven bound" started.
+◇ Test "Double: a zero-coupon yield near zero is within its proven bound" started.
+◇ Test "Double: the same cancellation outside the time-value directory is gone" started.
+◇ Test "RealDecimal128: every case is within its proven bound" started.
+◇ Test "RealDecimal128: the same cancellation outside the time-value directory is gone" started.
+◇ Test "RealDecimal128: a zero-coupon yield near zero is within its proven bound" started.
+◇ Test "Double: edge inputs keep their old results, or take the correct one" started.
+◇ Test case passing 1 argument function → "cumulativePrincipal" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "payment" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "principalPayment" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "interestPayment" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "presentValueAnnuity" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "cumulativeInterest" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "futureValueAnnuity" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "mirr" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "nominalRate" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "payment" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "effectiveRate" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "equivalentRate" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "cagr" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "interestPayment" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "periodsToGrow" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "numberOfPeriods" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "annuityResidual" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "principalPayment" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "cumulativeInterest" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "cumulativePrincipal" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "futureValueAnnuity" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "presentValueAnnuity" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "mirr" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "nominalRate" to "RealDecimal128: every case is within its proven bound" started.
+✘ Test "Double: every case is within its proven bound" recorded an issue with 1 argument function → "numberOfPeriods" at TVMConditioningTests.swift:281:3: Expectation failed: result.failures.isEmpty
+↳ numberOfPeriods: 1 of 30 over the bound; first: nperExtreme ["r": "5E-324", "type": "ordinary", "pmt": "-200", "pv": "1000", "fv": "0"]: no finite result
+↳ result.failures.isEmpty → false
+↳   result.failures → ["nperExtreme [\"r\": \"5E-324\", \"type\": \"ordinary\", \"pmt\": \"-200\", \"pv\": \"1000\", \"fv\": \"0\"]: no finite result"]
+↳   isEmpty → false
+◇ Test case passing 1 argument function → "effectiveRate" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "equivalentRate" to "RealDecimal128: every case is within its proven bound" started.
+✘ Test "Double: edge inputs keep their old results, or take the correct one" recorded an issue at TVMConditioningTests.swift:244:3: Expectation failed: unbounded == 0
+↳ equivalentRate(∞ periods, fv ∞) keeps its old 0, got nan
+↳ unbounded == 0 → false
+↳   unbounded → nan
+↳   0 → 0.0
+✘ Test "Double: edge inputs keep their old results, or take the correct one" recorded an issue at TVMConditioningTests.swift:250:3: Expectation failed: negativeOneYear.isNaN
+↳ cagr to a negative value over one year is NaN, got -1.05
+↳ negativeOneYear.isNaN → false
+↳   negativeOneYear → -1.05
+↳   isNaN → false
+◇ Test case passing 1 argument function → "cagr" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "periodsToGrow" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "numberOfPeriods" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "annuityResidual" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "logGrowth" to "RealDecimal128: every case is within its proven bound" started.
+✔ Test "Double: the same cancellation in the stochastic processes is gone" passed after 0.076 seconds.
+✔ Test "Double: the same cancellation outside the time-value directory is gone" passed after 0.077 seconds.
+✔ Test "RealDecimal128: the same cancellation outside the time-value directory is gone" passed after 0.077 seconds.
+✔ Test "Double: a zero-coupon yield near zero is within its proven bound" passed after 0.077 seconds.
+✔ Test "RealDecimal128: a zero-coupon yield near zero is within its proven bound" passed after 0.077 seconds.
+✘ Test "Double: edge inputs keep their old results, or take the correct one" failed after 0.077 seconds with 2 issues.
+↳ /// Inputs at the edge of the domain whose results the 2026-12-31 review found changed by the stable forms.
+↳ /// Each keeps the old result unless the new one is the correct value, as stated per case.
+✘ Test "Double: every case is within its proven bound" with 15 test cases failed after 0.088 seconds with 1 issue.
+✘ Suite "Time-value formulas hold their proven error bounds" failed after 0.089 seconds with 3 issues.
+↳ /// The time-value functions whose formulas cancelled, held to a proven error bound.
+↳ ///
+↳ /// `Fixtures/tvmConditioning.json` (from `Scripts/reference-fixtures/generate_tvm_conditioning.py`) holds,
+↳ /// for each case, the exact value from mpmath at 120 digits and the largest error the formulas can make
+↳ /// there, derived from the elementary functions' bounds and the count of roundings
+↳ /// (`Scripts/reference-fixtures/evidence/2026-12-31_tvm_conditioning/README.md`, "Error bounds"). The bound
+↳ /// scales with the size of the terms a formula adds, so a case whose answer is small because large terms
+↳ /// cancel is allowed exactly the error that cancellation brings. Nothing here comes from the code under test.
+↳ ///
+↳ /// The `Double` references are the exact values at the `Double`s nearest the numerals, which is what
+↳ /// `Double(String)` hands the function, so input rounding is not counted against it.
+↳ ///
+↳ /// Before 2026-12-31 `payment` subtracted one from `(1 + r)^n` and lost `log10(1/(r·n))` digits, and the
+↳ /// balance behind `interestPayment` was the difference of two numbers of size `pv·(1 + r)^k`, which loses
+↳ /// every digit at large growth. These tests failed on that code in both types; the failures are recorded
+↳ /// in the evidence README.
+✔ Test "RealDecimal128: every case is within its proven bound" with 16 test cases passed after 24.082 seconds.
+✔ Suite "Time-value formulas hold their proven error bounds in RealDecimal128" passed after 24.082 seconds.
+✘ Test run with 8 tests in 2 suites failed after 24.082 seconds with 3 issues.
+Note: Some test targets reported failures:
+  - BusinessMathTests (Swift Testing)
