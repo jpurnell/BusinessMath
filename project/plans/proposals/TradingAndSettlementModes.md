@@ -306,7 +306,7 @@ number `κ`) and the algorithm's own error. Hence the condition-scaled form `all
 | balance (interest, principal, cumulative) | `1 + n·r/(1 + r)` (dominant) | today 8.919e15; stable 288.9 | after C3 only |
 | discounted sum (npv) | `Σ|c_t|v^t / |npv|` (cancellation), plus `Σ t·|c_t|v^t / |npv|` for the rate | 91.02 ulps (STRESS) | fitted on `error/κ`; absolute form, since `npv` near zero has no useful relative bound |
 | bond price | as growth, with the coupon count | 77.26 ulps (STRESS) | fitted |
-| root (irr, yield) | none: the solver's tolerance dominates | 1,264 ulps (STRESS); the default convergence tolerance is `sqrt(ulpOfOne)` relative to `max(|rate|, 1)`, about 1.5e-8 (`IRR.swift:131`) | `allowed = 3 · sqrt(ulpOfOne) · max(|rate|, 1)` in rate units, or the caller's own tolerance |
+| root (irr, yield) | none: the solver's tolerance dominates | 1,264 ulps (STRESS); the default convergence tolerance is `sqrt(ulpOfOne)` relative to `max(|rate|, 1)`, about 1.5e-8 (`IRR.swift:132`) | `allowed = 3 · sqrt(ulpOfOne) · max(|rate|, 1)` in rate units, or the caller's own tolerance |
 | total (sum of `N` results) | `Σ|x_i| / |Σx_i|` | 40.27 cents on 3.46e12 over 10,000 terms (STRESS portfolio), against a no-cancellation bound of 2,421.6 cents | `allowed = ulps_component · Σ|x_i| · 2^-52 + N · 2^-53 · Σ|x_i|`: per-instrument budget plus the summation's own `N·u` |
 
 The fitted constants do not exist yet; producing them is the first task of this proposal's implementation (section 10).
