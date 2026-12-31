@@ -462,6 +462,21 @@ finite value (e.g. a payment at `r = 5e-324`, a principal of exactly 0 where pv 
 **8. Stochastic sites**: fixed and tested where the test is direct (table above); Heston left, JumpDiffusion and the mean
 parts benign.
 
+## Owner decisions (2026-12-31, evening)
+
+- **Rates at or below −100% keep the textbook formulas**: unchanged, and now pinned (`TVMDomainTests`
+  "Rates at or below −100%…", exact rational expectations; mutation P lets them into the stable forms).
+- **No term, period or range that does not exist returns a plausible 0** (commit `0b97f365`, red `e6d5adb3`): NaN, the
+  module's convention for a non-throwing function's unanswerable argument (`cagr`, `npv`). Payment `periods ≤ 0`;
+  interest/principal `period ≤ 0` or `totalPeriods ≤ 0`; cumulative ranges outside `1...n` or backwards; annuities of a
+  negative term or a NaN payment. Kept: a period beyond the term is 0 (no payment falls there; its existing test), an
+  annuity of zero payments is 0. Tests whose expectations changed: PaymentTests (three period-zero tests),
+  TVMReferenceTests (`payment(periods: 0)`). Callers: `FormulaEvaluator` PMT/IPMT/PPMT.
+  Not changed, for the owner: `futureValue`/`presentValue` with a negative term return their input unchanged (the
+  formula is defined there), and `leasePaymentsPV` at a negative term keeps the textbook value.
+- **`kahanSum`** (commit `6a03e1f9`, red `fef82eff`): the documentation's overflow claim was false and the documented
+  example returned NaN; an overflowing sum is now ±∞ and the documentation describes what the function does.
+
 ## Open questions
 
 See the branch report: the per-input decimal regressions above, `pow`'s decimal bound, rates at or below −100%, periods ≤ 0 returning 0, the `Double` rounding of `1 + r` in the discounting functions not touched here, and the same-class sites listed as not fixed.
