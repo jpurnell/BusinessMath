@@ -1,0 +1,244 @@
+243 results where the new code is worse than the old by more than one ulp
+24572460068017648.000	binary	annuityResidual	largeGrowth	old 5728168475473160.000	new 30300628543490808.000	exact 3.9363674029016640601e+26	{"fv": "0", "n": "905", "pmt": "-36768806.926", "pv": "398E6", "r": "92383937E-9", "type": "ordinary"}
+21173570313471752.000	binary	annuityResidual	largeGrowth	old 7427613352746110.000	new 28601183666217860.000	exact 1.6333494495937256913e+28	{"fv": "0", "n": "754", "pmt": "-9710923500800.0", "pv": "992E11", "r": "97892374E-9", "type": "ordinary"}
+20185490578334208.000	binary	annuityResidual	largeGrowth	old 7921653220314880.000	new 28107143798649088.000	exact 6.1290823117261014418e+41	{"fv": "0", "n": "497", "pmt": "-1644596109000.0", "pv": "702E10", "r": "23427295E-8", "type": "ordinary"}
+13940431707775464.000	binary	annuityResidual	largeGrowth	old 65087378184040200.000	new 79027809891815664.000	exact 1.3095878995184497047e+125	{"fv": "0", "n": "844", "pmt": "-11301062834000.0", "pv": "269E11", "r": "42011386E-8", "type": "ordinary"}
+8157036001758515.000	binary	annuityResidual	largeGrowth	old 4928681253861735.000	new 13085717255620250.000	exact 3.3075819996479931637e+23	{"fv": "427E8", "n": "1113", "pmt": "-44964.851423", "pv": "619E3", "r": "72641117E-9", "type": "ordinary"}
+4757698602768752.000	binary	annuityResidual	largeRate	old 6628349953356616.000	new 11386048556125368.000	exact 2.0294695602309437277e+216	{"fv": "707E7", "n": "240", "pmt": "-2722171022200.0", "pv": "371E9", "r": "73373882E-7", "type": "ordinary"}
+3574608791273468.000	binary	annuityResidual	largeGrowth	old 7219894859104258.000	new 10794503650377726.000	exact 3609947429552128.7745	{"fv": "0", "n": "311", "pmt": "-113984178480.0", "pv": "716E9", "r": "15919578E-8", "type": "ordinary"}
+2236444338422752.500	binary	annuityResidual	largeGrowth	old 3385377458159119.500	new 5621821796581872.000	exact -2.9474537060863164539e+21	{"fv": "0", "n": "894", "pmt": "-3653897.024", "pv": "460E5", "r": "79432544E-9", "type": "ordinary"}
+1933154804141216.000	binary	annuityResidual	largeGrowth	old 8040621852670384.000	new 9973776656811600.000	exact 1005077731583797.9396	{"fv": "0", "n": "750", "pmt": "-38191956000000.0", "pv": "750E12", "r": "50922608E-9", "type": "ordinary"}
+1125221466166416.000	binary	annuityResidual	largeGrowth	old 3940988894287288.000	new 5066210360453704.000	exact 75492417.223061679169	{"fv": "0", "n": "926", "pmt": "-2447.15588", "pv": "499E2", "r": "49041200E-9", "type": "ordinary"}
+200000000000000.000	decimal	annuityResidual	negativeRate	old 27000000000000.000	new 227000000000000.000	exact 2.2295988882352762394e-6	{"fv": "0", "n": "2", "pmt": "-234997749.267", "pv": "470E6", "r": "-19154991E-12", "type": "due"}
+100000000000000.000	decimal	annuityResidual	negativeRate	old 19507301928730.664	new 119507301928730.656	exact 3.8064778669532242495	{"fv": "0", "n": "120", "pmt": "-1063045578200.0", "pv": "153E12", "r": "-29163321E-10", "type": "ordinary"}
+10000000000000.000	decimal	annuityResidual	realistic	old 2113052659366.096	new 12113052659366.096	exact -5.836687955141882871e-8	{"fv": "0", "n": "180", "pmt": "-531.750172188", "pv": "767E2", "r": "25776654E-10", "type": "due"}
+4398046511104.057	binary	annuityResidual	largeGrowth	old 881269817710.257	new 5279316328814.313	exact -4.2410801876204318099e+101	{"fv": "-785E6", "n": "1200", "pmt": "-725304523862.0", "pv": "409E10", "r": "21556320E-8", "type": "due"}
+4398046511104.000	binary	annuityResidual	largeGrowth	old 3604422709037.155	new 8002469220141.155	exact -11158.556406713638635	{"fv": "0", "n": "1129", "pmt": "-3356.23538403", "pv": "143E3", "r": "24034266E-9", "type": "due"}
+2774568520583.871	decimal	annuityResidual	negativeRate	old 3612715739708.065	new 6387284260291.936	exact -0.72871186129476254522	{"fv": "0", "n": "240", "pmt": "-6412147921.61", "pv": "155E10", "r": "-59487767E-12", "type": "ordinary"}
+2602386929854.627	decimal	annuityResidual	negativeRate	old 698806535072.686	new 3301193464927.313	exact -631.77713255062974039	{"fv": "962E12", "n": "240", "pmt": "-4368142255430.0", "pv": "471E8", "r": "-72943034E-11", "type": "ordinary"}
+2199023255552.000	binary	annuityResidual	largeGrowth	old 1648412271489.444	new 3847435527041.444	exact 1688215348.1115420924	{"fv": "788E11", "n": "130", "pmt": "-337536960624.0", "pv": "224E10", "r": "17742103E-8", "type": "due"}
+1099511627776.219	binary	annuityResidual	largeGrowth	old 953863958012.149	new 2053375585788.368	exact -1.3303846623567529952e+286	{"fv": "-966E5", "n": "1154", "pmt": "-270219867.34", "pv": "616E6", "r": "78147887E-8", "type": "due"}
+1099511627776.018	binary	annuityResidual	largeGrowth	old 482299687677.476	new 1581811315453.494	exact -3.3093597656032258886e+34	{"fv": "-929E12", "n": "959", "pmt": "-4856280026.89", "pv": "590E8", "r": "89692397E-9", "type": "due"}
+844334968681.161	binary	annuityResidual	largeGrowth	old 127588329547.373	new 971923298228.534	exact 2.4359460693574436866e+22	{"fv": "0", "n": "633", "pmt": "-39961259380.2", "pv": "506E9", "r": "85746647E-9", "type": "due"}
+699029901615.833	binary	annuityResidual	largeGrowth	old 200240863079.974	new 899270764695.807	exact 679928437075063836.66	{"fv": "0", "n": "973", "pmt": "-563.805058735", "pv": "947E1", "r": "63304819E-9", "type": "due"}
+549755813888.000	binary	annuityResidual	largeGrowth	old 141051791301.172	new 690807605189.172	exact 1781169031815.5143622	{"fv": "0", "n": "376", "pmt": "-173442789.825", "pv": "201E7", "r": "94439089E-9", "type": "due"}
+357488658255.649	decimal	annuityResidual	negativeRate	old 1821255670872.175	new 2178744329127.825	exact 5.5445782133112594001	{"fv": "0", "n": "1200", "pmt": "-3115712097.95", "pv": "383E10", "r": "-40014952E-12", "type": "due"}
+110150959361.836	decimal	cagr	nearOne	old 30563535165.082	new 140714494526.918	exact -2.2726789249035552654e-14	{"fv": "793409858282.738", "periods": "1453E-2", "pv": "793409858283"}
+95867240416.594	binary	annuityResidual	negativeRate	old 89505333263.703	new 185372573680.297	exact 0.33258553495034080556	{"fv": "-768E8", "n": "12", "pmt": "10791730983.6", "pv": "204E6", "r": "-10189878E-8", "type": "ordinary"}
+32483097795.023	binary	cagr	nearOne	old 19745917453.198	new 52229015248.221	exact 3.2840297377005304088e-13	{"fv": "215589568892.822", "periods": "1161E-2", "pv": "215589568892"}
+15808803947.712	binary	annuityResidual	largeGrowth	old 266973504970.347	new 282782308918.059	exact 1.2130448949530636902e+78	{"fv": "559E11", "n": "681", "pmt": "-12764971.8465", "pv": "526E5", "r": "32044591E-8", "type": "due"}
+11252274941.014	decimal	annuityResidual	realistic	old 94373862529.493	new 105626137470.507	exact 0.00022497012292797804584	{"fv": "0", "n": "60", "pmt": "-1228453.05305", "pv": "580E5", "r": "82200611E-10", "type": "ordinary"}
+2277548796.602	decimal	equivalentRate	nearOne	old 12553449010.699	new 14830997807.301	exact 1.2660880890853285751e-13	{"fv": "475319539285.1", "periods": "334", "pv": "475319539265"}
+969527.207	binary	mirr	nearZero	old 1451799.933	new 2421327.140	exact -9.9476197520716792128e-8	{"flows": "-3960930E6,792177E6,792195E6,792179E6,792186E6,792191E6", "fr": "55986233E-14", "rr": "37755279E-16"}
+130580.989	binary	mirr	nearZero	old 463420.199	new 594001.188	exact -2.2342194737507003947e-7	{"flows": "-1055405E3,211074E3,211083E3,211089E3,211075E3,211074E3", "fr": "50729066E-13", "rr": "41789695E-13"}
+96487.000	decimal	mirr	nearZero	old 61493.403	new 157980.403	exact -1.0916471941181772517e-7	{"flows": "-10666500E5,533324E5,533326E5,533328E5,533317E5,533322E5,533320E5,533323E5,533324E5,533323E5,533333E5,533319E5,533316E5,533334E5,533320E5,533318E5,533317E5,533319E5,533330E5,533324E5,533330E5", "fr": "33855632E-15", "rr": "95843028E-15"}
+94954.612	decimal	mirr	nearZero	old 9560.194	new 104514.806	exact 7.0331037252074346919e-6	{"flows": "-1034735E9,206941E9,206955E9,206951E9,206950E9,206956E9", "fr": "51759559E-14", "rr": "88850013E-13"}
+52371.044	binary	mirr	nearZero	old 25585.963	new 77957.007	exact -1.1509284847442737384e-6	{"flows": "-866465E7,173292E7,173294E7,173297E7,173291E7,173286E7", "fr": "47500540E-14", "rr": "79721569E-16"}
+50886.268	binary	equivalentRate	nearOne	old 34762239989.647	new 34762290875.915	exact 6.834568040484759351e-13	{"fv": "593527287822.33", "periods": "23", "pv": "593527287813"}
+47640.775	decimal	mirr	nearZero	old 18588.112	new 66228.888	exact 1.4737743032779714291e-6	{"flows": "-1089795E7,217958E7,217962E7,217968E7,217952E7,217963E7", "fr": "99020179E-13", "rr": "14031437E-15"}
+46403.679	decimal	mirr	nearZero	old 72145.661	new 118549.339	exact 2.6384838111548965279e-6	{"flows": "-2651445E3,530281E3,530296E3,530297E3,530283E3,530287E3", "fr": "62709930E-12", "rr": "67847760E-13"}
+28042.000	decimal	mirr	nearZero	old 34921.455	new 62963.455	exact 2.3816229556202081924e-6	{"flows": "-1633290E4,163337E4,163325E4,163334E4,163320E4,163330E4,163329E4,163335E4,163336E4,163330E4,163333E4", "fr": "65237937E-12", "rr": "27074083E-13"}
+26697.000	decimal	mirr	nearZero	old 30480.644	new 57177.644	exact 1.4673685350499969077e-6	{"flows": "-1193990E6,119408E6,119396E6,119404E6,119392E6,119392E6,119399E6,119392E6,119392E6,119407E6,119405E6", "fr": "53155831E-15", "rr": "38191621E-13"}
+15550.000	decimal	mirr	nearZero	old 862314.707	new 877864.707	exact -2.2342194737507005439e-7	{"flows": "-1055405E3,211074E3,211083E3,211089E3,211075E3,211074E3", "fr": "50729066E-13", "rr": "41789695E-13"}
+14335.924	binary	mirr	nearZero	old 5276.540	new 19612.464	exact 9.1747125503616758064e-6	{"flows": "-4351085E8,870225E8,870208E8,870221E8,870219E8,870208E8", "fr": "63336044E-12", "rr": "23396270E-12"}
+13148.013	binary	mirr	nearZero	old 87508.042	new 100656.055	exact -1.3805158345184910513e-6	{"flows": "-1842475E3,368488E3,368493E3,368498E3,368491E3,368492E3", "fr": "36155107E-15", "rr": "76583938E-15"}
+6338.216	binary	mirr	nearZero	old 8072.190	new 14410.406	exact 5.3351924234125809112e-6	{"flows": "-2719180E1,271926E1,271926E1,271927E1,271912E1,271923E1,271920E1,271919E1,271917E1,271919E1,271922E1", "fr": "43211817E-14", "rr": "93224417E-13"}
+3941.269	binary	mirr	nearZero	old 2967.190	new 6908.459	exact 0.000038353971848017353538	{"flows": "-4937310E4,987457E4,987463E4,987455E4,987468E4,987470E4", "fr": "20371936E-14", "rr": "95579582E-12"}
+3192.616	decimal	mirr	nearZero	old 8613.192	new 11805.808	exact -1.0966631017372179521e-6	{"flows": "-4932735E4,986545E4,986539E4,986542E4,986538E4,986543E4", "fr": "46093288E-13", "rr": "96530812E-15"}
+1592.506	binary	mirr	nearZero	old 1116.158	new 2708.664	exact 0.000030281636463906254689	{"flows": "-2191530E6,219151E6,219146E6,219158E6,219148E6,219159E6,219149E6,219161E6,219158E6,219148E6,219161E6", "fr": "50066133E-13", "rr": "66377516E-12"}
+626.875	binary	mirr	nearZero	old 591.117	new 1217.992	exact 0.000031560513398702480566	{"flows": "-2752335E2,550473E2,550473E2,550476E2,550470E2,550474E2", "fr": "91164668E-15", "rr": "73268475E-12"}
+29.027	binary	numberOfPeriods	largeGrowth	old 4679334.024	new 4679363.051	exact 1196.9890456429165757	{"fv": "0", "pmt": "-52944040003.4", "pv": "326E10", "r": "16240503E-9", "type": "ordinary"}
+20.231	binary	numberOfPeriods	largeGrowth	old 12145.250	new 12165.481	exact 994.99987773946885507	{"fv": "-910E11", "pmt": "-2167272423980.0", "pv": "168E12", "r": "12900414E-9", "type": "ordinary"}
+14.777	binary	numberOfPeriods	largeGrowth	old 1.720	new 16.497	exact 244.00000001476475112	{"fv": "-643E1", "pmt": "-24.148176828", "pv": "638E0", "r": "37889228E-9", "type": "ordinary"}
+12.540	binary	numberOfPeriods	largeGrowth	old 10.003	new 22.543	exact 553.00000000100973719	{"fv": "0", "pmt": "-80020180422.9", "pv": "702E10", "r": "11377012E-9", "type": "ordinary"}
+11.435	binary	numberOfPeriods	largeGrowth	old 71407611.364	new 71407622.799	exact 975.0113996641999252	{"fv": "912E7", "pmt": "-10.7651291825", "pv": "260E0", "r": "41404343E-9", "type": "ordinary"}
+7.922	decimal	interestPayment	stress	old 0.039	new 7.961	exact 5771021551.6725230996	{"fv": "0", "k": "2", "n": "120", "pv": "632E10", "r": "92039403E-11", "type": "ordinary"}
+5.981	binary	numberOfPeriods	largeGrowth	old 1700.511	new 1706.492	exact 209.00000051549606858	{"fv": "653E2", "pmt": "-15558271661700.0", "pv": "298E12", "r": "55084101E-9", "type": "due"}
+4.765	decimal	principalPayment	stress	old 1.118	new 5.882	exact 65828.978491183028087	{"fv": "0", "k": "15", "n": "120", "pv": "826E4", "r": "96893776E-11", "type": "ordinary"}
+4.323	decimal	interestPayment	stress	old 3.338	new 7.662	exact 851.31548086690508895	{"fv": "0", "k": "170", "n": "240", "pv": "479E4", "r": "57280276E-11", "type": "ordinary"}
+4.036	decimal	principalPayment	stress	old 1.482	new 5.518	exact 97853968.864951618852	{"fv": "0", "k": "16", "n": "24", "pv": "229E7", "r": "76310215E-10", "type": "ordinary"}
+4.000	decimal	principalPayment	stress	old 0.169	new 4.169	exact 91713905116490385.538	{"fv": "0", "k": "15", "n": "36", "pv": "335E16", "r": "39209554E-10", "type": "ordinary"}
+4.000	decimal	principalPayment	largeRate	old 0.036	new 4.036	exact 894608295612.82196245	{"fv": "-446E10", "k": "1", "n": "1", "pv": "640E8", "r": "43695587E-7", "type": "due"}
+3.291	decimal	interestPayment	stress	old 0.354	new 3.646	exact 403.61140997707538823	{"fv": "0", "k": "2", "n": "180", "pv": "508E4", "r": "79891742E-12", "type": "ordinary"}
+3.205	decimal	payment	stress	old 2.898	new 6.102	exact 8.9906090989442183848e+28	{"fv": "0", "n": "60", "pv": "502E28", "r": "23890375E-10", "type": "ordinary"}
+3.089	decimal	cagr	ordinary	old 1.455	new 4.545	exact 0.99947076293714852426	{"fv": "254518E11", "periods": "1559E-2", "pv": "518146711647"}
+3.064	decimal	payment	stress	old 2.968	new 6.032	exact 72945.881735204730638	{"fv": "0", "n": "120", "pv": "826E4", "r": "96893776E-11", "type": "ordinary"}
+3.000	decimal	principalPayment	stress	old 0.283	new 3.283	exact 59120.3278760796446	{"fv": "0", "k": "19", "n": "120", "pv": "775E4", "r": "20700276E-10", "type": "ordinary"}
+3.000	decimal	interestPayment	stress	old 0.362	new 3.362	exact 8400.5974032372471543	{"fv": "0", "k": "279", "n": "360", "pv": "934E4", "r": "27888643E-10", "type": "ordinary"}
+3.000	decimal	principalPayment	stress	old 0.005	new 3.005	exact 8110.6607710432373468	{"fv": "0", "k": "334", "n": "480", "pv": "368E4", "r": "64496820E-11", "type": "ordinary"}
+3.000	decimal	interestPayment	realistic	old 0.041	new 3.041	exact 691498890.49060988145	{"fv": "-408E0", "k": "4", "n": "24", "pv": "828E8", "r": "94159097E-10", "type": "ordinary"}
+3.000	decimal	cumulativePrincipal	negativeRate	old 0.042	new 3.042	exact 411975142.91025656089	{"e": "85", "fv": "-427E1", "n": "120", "pv": "295E7", "r": "-89321487E-11", "s": "69", "type": "due"}
+3.000	decimal	payment	negativeRate	old 0.540	new 3.540	exact 7.6072310240709225497e-219	{"fv": "0", "n": "360", "pv": "246E1", "r": "-75732190E-8", "type": "ordinary"}
+3.000	decimal	cumulativeInterest	negativeRate	old 1.181	new 4.181	exact -60461409547.175422275	{"e": "55", "fv": "775E10", "n": "240", "pv": "845E10", "r": "-51977265E-11", "s": "42", "type": "due"}
+2.946	decimal	interestPayment	stress	old 1.027	new 3.973	exact 9193.6502390618621128	{"fv": "0", "k": "37", "n": "60", "pv": "392E4", "r": "53458535E-10", "type": "ordinary"}
+2.911	decimal	nominalRate	large	old 0.544	new 3.456	exact 0.95384568402127440514	{"periodsPerYear": "37E-1", "rate": "13364578E-7"}
+2.891	decimal	cumulativeInterest	stress	old 0.555	new 3.445	exact 484805555317700.56557	{"e": "180", "fv": "0", "n": "180", "pv": "794E13", "r": "66162882E-11", "s": "1", "type": "ordinary"}
+2.766	decimal	cumulativeInterest	stress	old 0.117	new 2.883	exact 2.9606680275424335395e+23	{"e": "180", "fv": "0", "n": "180", "pv": "521E22", "r": "61658265E-11", "s": "1", "type": "ordinary"}
+2.746	decimal	interestPayment	stress	old 0.127	new 2.873	exact 5345182.916762636967	{"fv": "0", "k": "3", "n": "60", "pv": "808E7", "r": "68387946E-11", "type": "ordinary"}
+2.694	decimal	presentValueAnnuity	realistic	old 0.153	new 2.847	exact 64868189.664848828628	{"n": "240", "pmt": "296E3", "r": "77283103E-11", "type": "due"}
+2.559	binary	interestPayment	negativeRate	old 0.063	new 2.622	exact -29115649.862922629766	{"fv": "-593E3", "k": "11", "n": "12", "pv": "442E7", "r": "-52773268E-9", "type": "ordinary"}
+2.497	decimal	payment	stress	old 0.752	new 3.248	exact 39822389830.600403918	{"fv": "0", "n": "180", "pv": "674E10", "r": "68762569E-11", "type": "ordinary"}
+2.493	decimal	payment	stress	old 2.753	new 5.247	exact 99959624710410171.652	{"fv": "0", "n": "36", "pv": "335E16", "r": "39209554E-10", "type": "ordinary"}
+2.468	decimal	interestPayment	stress	old 4.766	new 7.234	exact 866369447961.16733353	{"fv": "0", "k": "2", "n": "360", "pv": "274E16", "r": "31707394E-14", "type": "ordinary"}
+2.410	binary	interestPayment	stress	old 0.444	new 2.854	exact 15146.351015838436808	{"fv": "0", "k": "23", "n": "36", "pv": "293E4", "r": "11761728E-9", "type": "ordinary"}
+2.265	decimal	interestPayment	stress	old 1.867	new 4.133	exact 9959789781.9583634186	{"fv": "0", "k": "19", "n": "120", "pv": "812E10", "r": "14251331E-10", "type": "ordinary"}
+2.173	decimal	cumulativePrincipal	negativeRate	old 0.414	new 2.586	exact 42385468140.341144386	{"e": "55", "fv": "775E10", "n": "240", "pv": "845E10", "r": "-51977265E-11", "s": "42", "type": "due"}
+2.171	decimal	interestPayment	stress	old 0.415	new 2.585	exact 6440090.313892648959	{"fv": "0", "k": "107", "n": "1200", "pv": "291E7", "r": "22567383E-10", "type": "ordinary"}
+2.170	decimal	interestPayment	stress	old 1.915	new 4.085	exact 9012962.5740792315882	{"fv": "0", "k": "12", "n": "24", "pv": "263E7", "r": "61217558E-10", "type": "ordinary"}
+2.163	decimal	payment	stress	old 0.419	new 2.581	exact 8384304925.4258105852	{"fv": "0", "n": "1200", "pv": "909E10", "r": "17200885E-11", "type": "ordinary"}
+2.137	decimal	principalPayment	stress	old 0.432	new 2.568	exact 8100872002.7721402298	{"fv": "0", "k": "1171", "n": "1200", "pv": "790E10", "r": "37871879E-11", "type": "ordinary"}
+2.096	binary	interestPayment	stress	old 0.263	new 2.359	exact 32813103876.612081003	{"fv": "0", "k": "7", "n": "24", "pv": "117E10", "r": "34205421E-9", "type": "ordinary"}
+2.089	decimal	interestPayment	stress	old 0.456	new 2.544	exact 4424786603225.9385433	{"fv": "0", "k": "281", "n": "360", "pv": "645E13", "r": "22992973E-10", "type": "ordinary"}
+2.076	binary	payment	stress	old 0.162	new 2.238	exact 1066533925827630.5202	{"fv": "0", "n": "12", "pv": "925E13", "r": "53869481E-9", "type": "ordinary"}
+2.027	binary	nominalRate	large	old 0.052	new 2.079	exact 2.7827358517740897231	{"periodsPerYear": "37E-1", "rate": "69645167E-7"}
+2.016	decimal	interestPayment	stress	old 0.992	new 3.008	exact 7.3635040789659301607e+20	{"fv": "0", "k": "2", "n": "60", "pv": "210E22", "r": "35652283E-11", "type": "ordinary"}
+2.000	decimal	interestPayment	stress	old 2.273	new 4.273	exact 4.5005516889933196637e+27	{"fv": "0", "k": "2", "n": "12", "pv": "530E28", "r": "92592931E-11", "type": "ordinary"}
+2.000	decimal	interestPayment	stress	old 0.132	new 2.132	exact 55599.752912763228292	{"fv": "0", "k": "7", "n": "36", "pv": "923E4", "r": "70829363E-10", "type": "ordinary"}
+2.000	decimal	principalPayment	stress	old 0.812	new 2.812	exact 85156.515977118759893	{"fv": "0", "k": "23", "n": "36", "pv": "293E4", "r": "11761728E-9", "type": "ordinary"}
+2.000	decimal	interestPayment	stress	old 0.786	new 2.786	exact 68512681.082993374133	{"fv": "0", "k": "3", "n": "24", "pv": "371E7", "r": "19784005E-9", "type": "ordinary"}
+2.000	decimal	cumulativeInterest	stress	old 0.326	new 2.326	exact 986131631.22065481195	{"e": "24", "fv": "0", "n": "24", "pv": "371E7", "r": "19784005E-9", "s": "1", "type": "ordinary"}
+2.000	decimal	principalPayment	stress	old 0.705	new 2.705	exact 38450529004.399831152	{"fv": "0", "k": "130", "n": "180", "pv": "674E10", "r": "68762569E-11", "type": "ordinary"}
+2.000	decimal	cumulativeInterest	stress	old 1.472	new 3.472	exact 428030169508.07270522	{"e": "180", "fv": "0", "n": "180", "pv": "674E10", "r": "68762569E-11", "s": "1", "type": "ordinary"}
+2.000	decimal	cumulativeInterest	stress	old 0.432	new 2.432	exact 6619479739366.1908256	{"e": "36", "fv": "0", "n": "36", "pv": "902E10", "r": "33408739E-9", "s": "1", "type": "ordinary"}
+2.000	decimal	interestPayment	stress	old 0.156	new 2.156	exact 3795070471149787.8603	{"fv": "0", "k": "146", "n": "480", "pv": "255E16", "r": "18920109E-10", "type": "ordinary"}
+2.000	decimal	interestPayment	stress	old 0.823	new 2.823	exact 551602337266763.74595	{"fv": "0", "k": "4", "n": "60", "pv": "276E16", "r": "21030844E-11", "type": "ordinary"}
+2.000	decimal	principalPayment	largeGrowth	old 0.255	new 2.255	exact -728701.85678308323226	{"fv": "171E9", "k": "240", "n": "483", "pv": "802E1", "r": "37800986E-9", "type": "due"}
+2.000	decimal	interestPayment	negativeRate	old 1.496	new 3.496	exact 55793343625.096075026	{"fv": "-140E12", "k": "256", "n": "360", "pv": "390E11", "r": "-60758279E-11", "type": "due"}
+2.000	decimal	cumulativeInterest	negativeRate	old 0.247	new 2.247	exact -4712717623489.518389	{"e": "11", "fv": "-643E4", "n": "36", "pv": "162E12", "r": "-34534520E-10", "s": "2", "type": "due"}
+2.000	decimal	interestPayment	negativeRate	old 0.722	new 2.722	exact -89495063274.740020182	{"fv": "120E12", "k": "276", "n": "480", "pv": "478E11", "r": "-96049547E-11", "type": "ordinary"}
+2.000	decimal	payment	deepNegativeRate	old 1.970	new 3.970	exact 8.6591205420294908089e-17	{"fv": "0", "n": "36", "pv": "258E11", "r": "-8475E-4", "type": "ordinary"}
+2.000	decimal	principalPayment	largeRate	old 0.000	new 2.000	exact 88200257000.0	{"fv": "-882E8", "k": "1", "n": "1", "pv": "257E3", "r": "47589742E-7", "type": "ordinary"}
+2.000	decimal	cumulativePrincipal	largeRate	old 0.000	new 2.000	exact 44500000000000.0	{"e": "1", "fv": "0", "n": "1", "pv": "445E11", "r": "63357500E-7", "s": "1", "type": "ordinary"}
+2.000	decimal	interestPayment	stress	old 0.722	new 2.722	exact 4273721462832830.4972	{"fv": "0", "k": "168", "n": "360", "pv": "760E16", "r": "97078298E-11", "type": "ordinary"}
+2.000	decimal	futureValueAnnuity	negativeRate	old 0.156	new 2.156	exact 549815590690226.5665	{"n": "240", "pmt": "249E10", "r": "-70719364E-11", "type": "ordinary"}
+2.000	decimal	cumulativePrincipal	deepNegativeRate	old 0.085	new 2.085	exact 4.1497403337145799531e-211	{"e": "330", "fv": "0", "n": "360", "pv": "461E5", "r": "-8293E-4", "s": "286", "type": "due"}
+2.000	decimal	payment	largeRate	old 0.356	new 2.356	exact 59192153475.768276617	{"fv": "405E5", "n": "2", "pv": "115E8", "r": "50048891E-7", "type": "ordinary"}
+1.977	decimal	cumulativeInterest	stress	old 1.512	new 3.488	exact 483014546486.24025684	{"e": "36", "fv": "0", "n": "36", "pv": "766E10", "r": "33433898E-10", "s": "1", "type": "ordinary"}
+1.961	decimal	interestPayment	stress	old 0.520	new 2.480	exact 60931066.361868157837	{"fv": "0", "k": "8", "n": "36", "pv": "274E7", "r": "25574071E-9", "type": "ordinary"}
+1.933	decimal	principalPayment	stress	old 0.033	new 1.967	exact 65544.739614925521061	{"fv": "0", "k": "175", "n": "180", "pv": "953E4", "r": "26409080E-10", "type": "ordinary"}
+1.911	decimal	principalPayment	negativeRate	old 0.045	new 1.955	exact 3763.5593193142607916	{"fv": "0", "k": "8", "n": "24", "pv": "854E2", "r": "-13328805E-9", "type": "ordinary"}
+1.884	decimal	interestPayment	stress	old 1.058	new 2.942	exact 498912824269879.34686	{"fv": "0", "k": "222", "n": "480", "pv": "110E16", "r": "77477696E-11", "type": "ordinary"}
+1.850	decimal	interestPayment	negativeRate	old 0.075	new 1.925	exact -37038092221.273388973	{"fv": "0", "k": "4", "n": "36", "pv": "531E10", "r": "-77019932E-10", "type": "ordinary"}
+1.837	decimal	principalPayment	stress	old 0.581	new 2.419	exact 666583.58707914972981	{"fv": "0", "k": "9", "n": "12", "pv": "694E4", "r": "69996623E-9", "type": "ordinary"}
+1.832	decimal	mirr	ordinary	old 0.084	new 1.916	exact -0.088376339942525930535	{"flows": "-729056E9,77827E8,45219E8,93388E8,63561E8,75186E8,77391E8,12415E8,99090E8,16311E8,61671E8,28560E8,46165E8,21881E8,52108E8,79034E8,63487E8,37690E8,95851E8,92210E8,-22198E8", "fr": "12173088E-10", "rr": "87846259E-11"}
+1.817	decimal	cumulativeInterest	stress	old 0.092	new 1.908	exact 542797552674963.84412	{"e": "36", "fv": "0", "n": "36", "pv": "457E13", "r": "61970742E-10", "s": "1", "type": "ordinary"}
+1.801	binary	nominalRate	ordinary	old 0.256	new 2.058	exact 0.45249682783765531423	{"periodsPerYear": "12", "rate": "55920179E-8"}
+1.801	binary	cagr	ordinary	old 0.568	new 2.370	exact 0.99947076293714853689	{"fv": "254518E11", "periods": "1559E-2", "pv": "518146711647"}
+1.779	decimal	payment	stress	old 0.110	new 1.890	exact 73002.9172847545781	{"fv": "0", "n": "120", "pv": "775E4", "r": "20700276E-10", "type": "ordinary"}
+1.759	binary	numberOfPeriods	largeGrowth	old 5847245.300	new 5847247.060	exact 268.99989054860931379	{"fv": "0", "pmt": "-4436814.40209", "pv": "574E5", "r": "77296418E-9", "type": "ordinary"}
+1.759	decimal	payment	stress	old 0.121	new 1.879	exact 8687157167711.0472533	{"fv": "0", "n": "1200", "pv": "764E13", "r": "54749487E-11", "type": "ordinary"}
+1.732	decimal	cumulativeInterest	stress	old 1.134	new 2.866	exact 687480617945676440.29	{"e": "60", "fv": "0", "n": "60", "pv": "361E16", "r": "59029397E-10", "s": "1", "type": "ordinary"}
+1.724	binary	interestPayment	stress	old 0.181	new 1.905	exact 2.8313870102327093608e+23	{"fv": "0", "k": "37", "n": "120", "pv": "571E22", "r": "50265450E-9", "type": "ordinary"}
+1.705	binary	cumulativeInterest	deepNegativeRate	old 0.083	new 1.788	exact -2.8653409751392930444e-35	{"e": "351", "fv": "0", "n": "360", "pv": "764E8", "r": "-6136E-4", "s": "112", "type": "due"}
+1.689	binary	periodsToGrow	largeGrowth	old 0.036	new 1.725	exact 22.484632226791359872	{"fv": "724E14", "pv": "262E12", "r": "28405163E-8"}
+1.678	binary	cumulativeInterest	stress	old 0.597	new 2.275	exact 622873971.09320712881	{"e": "36", "fv": "0", "n": "36", "pv": "131E7", "r": "22748639E-9", "s": "1", "type": "ordinary"}
+1.678	binary	cumulativeInterest	deepNegativeRate	old 0.390	new 2.068	exact -415105099.99999992325	{"e": "2", "fv": "0", "n": "24", "pv": "523E6", "r": "-7937E-4", "s": "2", "type": "due"}
+1.677	decimal	interestPayment	stress	old 0.662	new 2.338	exact 521710.96386612408581	{"fv": "0", "k": "2", "n": "24", "pv": "174E4", "r": "3E-1", "type": "ordinary"}
+1.673	decimal	principalPayment	stress	old 0.164	new 1.836	exact 3182983302.123148275	{"fv": "0", "k": "318", "n": "1200", "pv": "430E10", "r": "38761349E-11", "type": "ordinary"}
+1.661	decimal	payment	stress	old 0.169	new 1.831	exact 98247.544321009689251	{"fv": "0", "n": "120", "pv": "987E4", "r": "30330778E-10", "type": "ordinary"}
+1.643	decimal	cumulativeInterest	largeRate	old 0.678	new 2.322	exact -37366846704.825938603	{"e": "2", "fv": "-411E9", "n": "2", "pv": "831E0", "r": "77406795E-7", "s": "2", "type": "due"}
+1.601	decimal	interestPayment	stress	old 0.200	new 1.800	exact 2.0438553942155274327e+27	{"fv": "0", "k": "362", "n": "480", "pv": "760E28", "r": "92509411E-11", "type": "ordinary"}
+1.584	binary	interestPayment	stress	old 0.550	new 2.134	exact 111690920.8114508318	{"fv": "0", "k": "17", "n": "36", "pv": "741E7", "r": "23049311E-9", "type": "ordinary"}
+1.576	binary	nominalRate	large	old 0.909	new 2.485	exact 3.1784505540023444036	{"periodsPerYear": "37E-1", "rate": "89167397E-7"}
+1.573	binary	principalPayment	deepNegativeRate	old 0.066	new 1.639	exact -12874268794.684768874	{"fv": "185E8", "k": "2", "n": "2", "pv": "673E6", "r": "-6153E-4", "type": "due"}
+1.562	binary	interestPayment	stress	old 0.268	new 1.831	exact 423919683384690082.82	{"fv": "0", "k": "4", "n": "36", "pv": "727E16", "r": "59914969E-9", "type": "ordinary"}
+1.561	decimal	principalPayment	stress	old 0.719	new 2.281	exact 5743934567538931.7371	{"fv": "0", "k": "55", "n": "360", "pv": "244E16", "r": "12522702E-10", "type": "ordinary"}
+1.536	binary	cumulativeInterest	stress	old 0.329	new 1.865	exact 12082868179026.526357	{"e": "24", "fv": "0", "n": "24", "pv": "788E10", "r": "93090213E-9", "s": "1", "type": "ordinary"}
+1.533	decimal	principalPayment	stress	old 0.733	new 2.267	exact 44661567509309.855592	{"fv": "0", "k": "40", "n": "60", "pv": "258E13", "r": "42890155E-10", "type": "ordinary"}
+1.513	binary	principalPayment	stress	old 0.203	new 1.717	exact 118944198604589.52682	{"fv": "0", "k": "9", "n": "24", "pv": "411E13", "r": "73262060E-9", "type": "ordinary"}
+1.509	decimal	cumulativeInterest	stress	old 1.745	new 3.255	exact 902408.98759264870098	{"e": "240", "fv": "0", "n": "240", "pv": "935E4", "r": "77692796E-11", "s": "1", "type": "ordinary"}
+1.412	decimal	principalPayment	stress	old 1.794	new 3.206	exact 5.7672302820787338149e+21	{"fv": "0", "k": "68", "n": "480", "pv": "307E22", "r": "58113513E-11", "type": "ordinary"}
+1.374	binary	cumulativeInterest	stress	old 0.400	new 1.774	exact 44271.372696094807091	{"e": "24", "fv": "0", "n": "24", "pv": "125E4", "r": "28032883E-10", "s": "1", "type": "ordinary"}
+1.374	binary	cumulativeInterest	negativeRate	old 0.368	new 1.743	exact -91411.171799350945359	{"e": "13", "fv": "0", "n": "24", "pv": "583E10", "r": "-86418881E-8", "s": "11", "type": "due"}
+1.374	binary	interestPayment	stress	old 0.391	new 1.765	exact 39575.646733817392844	{"fv": "0", "k": "6", "n": "36", "pv": "589E4", "r": "76616006E-10", "type": "ordinary"}
+1.367	decimal	interestPayment	stress	old 1.317	new 2.683	exact 5.8233698774144809012e+27	{"fv": "0", "k": "78", "n": "180", "pv": "214E28", "r": "41215000E-10", "type": "ordinary"}
+1.363	decimal	payment	stress	old 0.818	new 2.182	exact 5.169740902086812384e+28	{"fv": "0", "n": "180", "pv": "878E28", "r": "64883708E-11", "type": "ordinary"}
+1.358	decimal	principalPayment	stress	old 0.321	new 1.679	exact 5.0204424812311068881e+29	{"fv": "0", "k": "7", "n": "12", "pv": "600E28", "r": "92022049E-10", "type": "ordinary"}
+1.356	binary	interestPayment	stress	old 0.050	new 1.405	exact 4.8646310392448130342e+26	{"fv": "0", "k": "2", "n": "120", "pv": "179E28", "r": "27401352E-11", "type": "ordinary"}
+1.349	decimal	interestPayment	stress	old 0.326	new 1.674	exact 7162488587262.9295989	{"fv": "0", "k": "3", "n": "180", "pv": "985E13", "r": "73479840E-11", "type": "ordinary"}
+1.342	binary	interestPayment	stress	old 0.257	new 1.599	exact 128240934.21272764383	{"fv": "0", "k": "3", "n": "60", "pv": "555E7", "r": "23475248E-9", "type": "ordinary"}
+1.342	binary	interestPayment	stress	old 0.312	new 1.654	exact 26956889.736185143839	{"fv": "0", "k": "6", "n": "36", "pv": "131E7", "r": "22748639E-9", "type": "ordinary"}
+1.342	binary	cumulativePrincipal	largeRate	old 0.000	new 1.342	exact 43902300.0	{"e": "1", "fv": "-230E1", "n": "1", "pv": "439E5", "r": "15918802E-7", "s": "1", "type": "ordinary"}
+1.337	binary	interestPayment	stress	old 0.524	new 1.861	exact 3.0454847296303207804e+22	{"fv": "0", "k": "7", "n": "36", "pv": "163E22", "r": "21205139E-9", "type": "ordinary"}
+1.335	decimal	principalPayment	stress	old 2.332	new 3.668	exact 9853.7655062078453754	{"fv": "0", "k": "256", "n": "480", "pv": "471E4", "r": "34409814E-11", "type": "ordinary"}
+1.324	decimal	payment	stress	old 0.338	new 1.662	exact 23798855423.569113165	{"fv": "0", "n": "360", "pv": "789E10", "r": "46296994E-11", "type": "ordinary"}
+1.315	decimal	principalPayment	stress	old 0.343	new 1.657	exact 203960140148.1275742	{"fv": "0", "k": "6", "n": "36", "pv": "766E10", "r": "33433898E-10", "type": "ordinary"}
+1.304	binary	interestPayment	stress	old 0.520	new 1.824	exact 716232345118262466.54	{"fv": "0", "k": "2", "n": "12", "pv": "242E16", "r": "3E-1", "type": "ordinary"}
+1.302	decimal	interestPayment	stress	old 0.349	new 1.651	exact 9.3786855974686812855e+20	{"fv": "0", "k": "3", "n": "1200", "pv": "427E22", "r": "21996177E-11", "type": "ordinary"}
+1.297	binary	cumulativeInterest	stress	old 0.190	new 1.487	exact 265770991.81788919433	{"e": "24", "fv": "0", "n": "24", "pv": "336E7", "r": "61818912E-10", "s": "1", "type": "ordinary"}
+1.290	decimal	interestPayment	stress	old 2.855	new 4.145	exact 523666809477.05270444	{"fv": "0", "k": "1003", "n": "1200", "pv": "335E13", "r": "68949262E-11", "type": "ordinary"}
+1.280	binary	interestPayment	stress	old 0.460	new 1.740	exact 60200932737844.856406	{"fv": "0", "k": "4", "n": "12", "pv": "897E13", "r": "88330104E-10", "type": "ordinary"}
+1.280	binary	interestPayment	stress	old 0.032	new 1.312	exact 210598752157227.619	{"fv": "0", "k": "4", "n": "36", "pv": "555E13", "r": "39550948E-9", "type": "ordinary"}
+1.280	binary	cumulativePrincipal	largeRate	old 0.000	new 1.280	exact 44500000000000.0	{"e": "1", "fv": "0", "n": "1", "pv": "445E11", "r": "63357500E-7", "s": "1", "type": "ordinary"}
+1.276	decimal	principalPayment	stress	old 0.862	new 2.138	exact 733030.66019680910814	{"fv": "0", "k": "67", "n": "1200", "pv": "138E7", "r": "77703846E-11", "type": "ordinary"}
+1.272	binary	cumulativeInterest	stress	old 0.048	new 1.320	exact 4479435267248904675.7	{"e": "12", "fv": "0", "n": "12", "pv": "984E16", "r": "63033951E-9", "s": "1", "type": "ordinary"}
+1.260	decimal	cumulativePrincipal	negativeRate	old 0.370	new 1.630	exact 19979.272330376950682	{"e": "119", "fv": "0", "n": "120", "pv": "361E3", "r": "-93784178E-11", "s": "113", "type": "ordinary"}
+1.252	binary	principalPayment	largeRate	old 0.213	new 1.465	exact 416000798.7476730127	{"fv": "-409E1", "k": "1", "n": "1", "pv": "416E6", "r": "41205157E-7", "type": "due"}
+1.250	decimal	payment	stress	old 1.375	new 2.625	exact 54035.115147765356902	{"fv": "0", "n": "120", "pv": "640E4", "r": "21656429E-11", "type": "ordinary"}
+1.250	binary	interestPayment	stress	old 0.193	new 1.443	exact 67345219817805301.548	{"fv": "0", "k": "2", "n": "120", "pv": "942E16", "r": "71871088E-10", "type": "ordinary"}
+1.232	decimal	interestPayment	stress	old 0.884	new 2.116	exact 7.2082809697370598289e+27	{"fv": "0", "k": "2", "n": "24", "pv": "413E28", "r": "18195882E-10", "type": "ordinary"}
+1.230	binary	payment	deepNegativeRate	old 0.531	new 1.762	exact 5.5679144479353394321e-245	{"fv": "0", "n": "480", "pv": "959E3", "r": "-6987E-4", "type": "ordinary"}
+1.229	binary	cumulativeInterest	stress	old 0.129	new 1.358	exact 1189861751522.2153315	{"e": "12", "fv": "0", "n": "12", "pv": "302E10", "r": "55212176E-9", "s": "1", "type": "ordinary"}
+1.224	decimal	cumulativeInterest	stress	old 0.888	new 2.112	exact 6.3631527330421376958e+23	{"e": "36", "fv": "0", "n": "36", "pv": "515E22", "r": "64379372E-10", "s": "1", "type": "ordinary"}
+1.222	binary	interestPayment	stress	old 0.248	new 1.470	exact 394487.09250900451445	{"fv": "0", "k": "8", "n": "60", "pv": "523E7", "r": "85364410E-12", "type": "ordinary"}
+1.220	decimal	payment	negativeRate	old 0.890	new 2.110	exact 39072107.98244162378	{"fv": "0", "n": "180", "pv": "753E7", "r": "-74594267E-11", "type": "ordinary"}
+1.219	binary	cumulativeInterest	stress	old 0.191	new 1.409	exact 310545984547986.18809	{"e": "12", "fv": "0", "n": "12", "pv": "312E13", "r": "14908649E-9", "s": "1", "type": "ordinary"}
+1.212	binary	cumulativeInterest	stress	old 0.175	new 1.387	exact 846421133806933377.59	{"e": "12", "fv": "0", "n": "12", "pv": "312E16", "r": "39009554E-9", "s": "1", "type": "ordinary"}
+1.208	decimal	cumulativeInterest	stress	old 0.396	new 1.604	exact 587710082748111978.57	{"e": "12", "fv": "0", "n": "12", "pv": "977E16", "r": "91033359E-10", "s": "1", "type": "ordinary"}
+1.200	binary	cumulativeInterest	stress	old 0.020	new 1.220	exact 1869516798979321.495	{"e": "36", "fv": "0", "n": "36", "pv": "269E13", "r": "31858798E-9", "s": "1", "type": "ordinary"}
+1.196	decimal	principalPayment	stress	old 0.402	new 1.598	exact 5.7991544107115291584e+29	{"fv": "0", "k": "12", "n": "12", "pv": "542E28", "r": "49091483E-9", "type": "ordinary"}
+1.192	binary	interestPayment	stress	old 0.436	new 1.629	exact 1.4759183016143416732e+23	{"fv": "0", "k": "4", "n": "24", "pv": "449E22", "r": "35879643E-9", "type": "ordinary"}
+1.192	binary	principalPayment	stress	old 0.005	new 1.197	exact 6.1330586371999910045e+22	{"fv": "0", "k": "10", "n": "36", "pv": "670E22", "r": "90316883E-9", "type": "ordinary"}
+1.192	binary	payment	stress	old 0.077	new 1.269	exact 1.0809289690402565129e+23	{"fv": "0", "n": "480", "pv": "552E22", "r": "19580270E-9", "type": "ordinary"}
+1.189	decimal	principalPayment	stress	old 0.405	new 1.595	exact 34982508.004403271466	{"fv": "0", "k": "161", "n": "180", "pv": "600E7", "r": "69443586E-11", "type": "ordinary"}
+1.179	binary	mirr	ordinary	old 0.131	new 1.310	exact -0.23878414372014256364	{"flows": "-797553E5,75103E4,28057E4,18950E4,91213E4,47245E4,82697E4,-69784E4,89340E4,77546E4,13627E4", "fr": "57832721E-9", "rr": "12377878E-11"}
+1.172	binary	cumulativeInterest	stress	old 0.809	new 1.981	exact 3847225586896613985.6	{"e": "12", "fv": "0", "n": "12", "pv": "803E16", "r": "66041162E-9", "s": "1", "type": "ordinary"}
+1.172	binary	cumulativeInterest	stress	old 0.037	new 1.209	exact 2068358389568851690.4	{"e": "60", "fv": "0", "n": "60", "pv": "278E16", "r": "20428066E-9", "s": "1", "type": "ordinary"}
+1.157	binary	nominalRate	large	old 0.547	new 1.704	exact 1.9508031985817123785	{"periodsPerYear": "37E-1", "rate": "37913875E-7"}
+1.156	binary	mirr	ordinary	old 0.143	new 1.298	exact 0.06857648390468740198	{"flows": "-253812E0,65424E-1,-23915E-1,40519E-1,77639E-1,28091E-1,28908E-1,86614E-1,41468E-1,76156E-1,84106E-1,-17861E-1,17560E-1,16381E-1,67421E-1,72209E-1,88775E-1,65501E-1,59115E-1,60527E-1,59945E-1,70264E-1,43735E-1,69460E-1,19600E-1,67107E-1,66589E-1,98068E-1,46625E-1,36202E-1,58795E-1,89773E-1,48753E-1,43605E-1,27063E-1,-26796E-1,89918E-1,89165E-1,83334E-1,77811E-1,43552E-1,58313E-1,89876E-1,38370E-1,-34743E-1,77465E-1,55152E-1,25863E-1,60377E-1,23236E-1,10544E-1,70862E-1,-40377E-1,59907E-1,97173E-1,97813E-1,-23439E-1,87574E-1,25229E-1,10255E-1,99271E-1", "fr": "92800937E-9", "rr": "97884597E-9"}
+1.146	decimal	payment	stress	old 2.427	new 3.573	exact 53855993.771137837557	{"fv": "0", "n": "36", "pv": "181E7", "r": "37644838E-10", "type": "ordinary"}
+1.143	binary	interestPayment	stress	old 0.368	new 1.511	exact 27270095.191930571371	{"fv": "0", "k": "458", "n": "1200", "pv": "493E7", "r": "56124953E-10", "type": "ordinary"}
+1.141	decimal	principalPayment	stress	old 3.930	new 5.070	exact 8.7576931215053109348e+28	{"fv": "0", "k": "50", "n": "60", "pv": "502E28", "r": "23890375E-10", "type": "ordinary"}
+1.137	binary	interestPayment	stress	old 0.164	new 1.301	exact 2.6027266226582115722e+28	{"fv": "0", "k": "8", "n": "60", "pv": "485E28", "r": "59571429E-10", "type": "ordinary"}
+1.133	binary	interestPayment	stress	old 0.464	new 1.597	exact 55004.99659009468162	{"fv": "0", "k": "5", "n": "12", "pv": "163E4", "r": "46535285E-9", "type": "ordinary"}
+1.127	binary	interestPayment	stress	old 0.947	new 2.073	exact 414493355.14709508358	{"fv": "0", "k": "8", "n": "12", "pv": "918E7", "r": "84302052E-9", "type": "ordinary"}
+1.126	binary	nominalRate	large	old 0.657	new 1.783	exact 2.8221604371851907918	{"periodsPerYear": "37E-1", "rate": "71452063E-7"}
+1.126	binary	nominalRate	large	old 0.219	new 1.345	exact 2.4181880133854095974	{"periodsPerYear": "37E-1", "rate": "54292165E-7"}
+1.126	binary	periodsToGrow	largeGrowth	old 0.022	new 1.148	exact 16.39645954057663592	{"fv": "486E15", "pv": "846E11", "r": "69540331E-8"}
+1.126	decimal	payment	stress	old 0.437	new 1.563	exact 9.0547162112148362712e+22	{"fv": "0", "n": "36", "pv": "218E22", "r": "23598052E-9", "type": "ordinary"}
+1.106	decimal	cumulativeInterest	stress	old 1.447	new 2.553	exact 8.3107589640283813095e+29	{"e": "12", "fv": "0", "n": "12", "pv": "797E28", "r": "15599932E-9", "s": "1", "type": "ordinary"}
+1.100	binary	interestPayment	deepNegativeRate	old 0.093	new 1.193	exact -3345.1063557404045423	{"fv": "0", "k": "10", "n": "24", "pv": "970E4", "r": "-5602E-4", "type": "ordinary"}
+1.100	binary	principalPayment	largeRate	old 0.000	new 1.100	exact 2930.0	{"fv": "0", "k": "1", "n": "1", "pv": "293E1", "r": "44526022E-7", "type": "ordinary"}
+1.094	decimal	interestPayment	stress	old 0.453	new 1.547	exact 723101251.35099410035	{"fv": "0", "k": "2", "n": "12", "pv": "873E7", "r": "87232728E-9", "type": "ordinary"}
+1.091	binary	interestPayment	stress	old 0.364	new 1.455	exact 2.4439287433059251e+27	{"fv": "0", "k": "44", "n": "240", "pv": "819E28", "r": "36076625E-11", "type": "ordinary"}
+1.074	binary	payment	deepNegativeRate	old 0.734	new 1.808	exact 6437893.4668707723161	{"fv": "-356E3", "n": "12", "pv": "435E11", "r": "-9476E-4", "type": "due"}
+1.066	binary	cumulativeInterest	stress	old 0.631	new 1.697	exact 2.4465522542422908776e+30	{"e": "120", "fv": "0", "n": "120", "pv": "342E28", "r": "99244260E-10", "s": "1", "type": "ordinary"}
+1.062	binary	cumulativeInterest	stress	old 0.469	new 1.531	exact 1912716883879440.8828	{"e": "120", "fv": "0", "n": "120", "pv": "151E13", "r": "16115600E-9", "s": "1", "type": "ordinary"}
+1.061	decimal	nominalRate	negative	old 1.970	new 3.030	exact -0.64232153226624035254	{"periodsPerYear": "52", "rate": "-47603039E-8"}
+1.060	decimal	cumulativeInterest	stress	old 0.470	new 1.530	exact 4820213057.456563074	{"e": "12", "fv": "0", "n": "12", "pv": "979E7", "r": "67700354E-9", "s": "1", "type": "ordinary"}
+1.056	binary	cumulativeInterest	realistic	old 0.402	new 1.457	exact -172.91804768887443858	{"e": "165", "fv": "-121E2", "n": "180", "pv": "404E1", "r": "28727677E-10", "s": "160", "type": "ordinary"}
+1.050	binary	payment	deepNegativeRate	old 0.217	new 1.266	exact 1.8816421609544663381e-85	{"fv": "0", "n": "180", "pv": "563E2", "r": "-6830E-4", "type": "due"}
+1.049	decimal	interestPayment	stress	old 1.975	new 3.025	exact 8.4911678743135472203e+27	{"fv": "0", "k": "229", "n": "360", "pv": "321E28", "r": "46792134E-10", "type": "ordinary"}
+1.049	binary	interestPayment	stress	old 0.611	new 1.659	exact 5774540431.1135265824	{"fv": "0", "k": "23", "n": "24", "pv": "163E10", "r": "31050386E-9", "type": "ordinary"}
+1.044	decimal	cumulativeInterest	stress	old 0.978	new 2.022	exact 4.1659242016535491991e+29	{"e": "36", "fv": "0", "n": "36", "pv": "480E28", "r": "45698667E-10", "s": "1", "type": "ordinary"}
+1.043	binary	payment	stress	old 0.128	new 1.171	exact 4.419702388199034214e+23	{"fv": "0", "n": "12", "pv": "141E22", "r": "3E-1", "type": "ordinary"}
+1.036	binary	interestPayment	stress	old 0.138	new 1.173	exact 62272747696.458861049	{"fv": "0", "k": "4", "n": "36", "pv": "224E10", "r": "29249647E-9", "type": "ordinary"}
+1.035	binary	cumulativeInterest	stress	old 0.097	new 1.132	exact 1383565768906.3357237	{"e": "36", "fv": "0", "n": "36", "pv": "800E10", "r": "88901898E-10", "s": "1", "type": "ordinary"}
+1.031	binary	payment	stress	old 0.015	new 1.046	exact 226300.19408489400045	{"fv": "0", "n": "24", "pv": "496E4", "r": "73915215E-10", "type": "ordinary"}
+1.026	binary	payment	deepNegativeRate	old 0.380	new 1.406	exact 1.1748474674097216362e-123	{"fv": "0", "n": "360", "pv": "730E2", "r": "-5587E-4", "type": "due"}
+1.026	binary	interestPayment	stress	old 0.127	new 1.153	exact 53465629743589.349006	{"fv": "0", "k": "15", "n": "36", "pv": "162E13", "r": "42695398E-9", "type": "ordinary"}
+1.025	binary	payment	stress	old 0.102	new 1.127	exact 1463128530491.7117248	{"fv": "0", "n": "60", "pv": "759E10", "r": "19276564E-8", "type": "ordinary"}
+1.024	binary	cumulativeInterest	stress	old 0.126	new 1.150	exact 5785871011897.4218769	{"e": "36", "fv": "0", "n": "36", "pv": "355E10", "r": "65644775E-9", "s": "1", "type": "ordinary"}
+1.024	binary	interestPayment	stress	old 0.130	new 1.154	exact 22803239956960.882491	{"fv": "0", "k": "2", "n": "24", "pv": "659E13", "r": "36043279E-10", "type": "ordinary"}
+1.024	binary	interestPayment	stress	old 0.644	new 1.668	exact 33438102829284.903486	{"fv": "0", "k": "7", "n": "180", "pv": "427E13", "r": "79533885E-10", "type": "ordinary"}
+1.024	binary	cumulativePrincipal	largeRate	old 0.472	new 1.496	exact 19299560893015.174158	{"e": "1", "fv": "-838E0", "n": "2", "pv": "231E11", "r": "40782450E-7", "s": "1", "type": "due"}
+1.024	binary	cumulativeInterest	negativeRate	old 0.088	new 1.112	exact -16412233710395.620829	{"e": "10", "fv": "-805E5", "n": "12", "pv": "885E11", "r": "-64218989E-9", "s": "4", "type": "ordinary"}
+1.017	binary	payment	stress	old 0.278	new 1.295	exact 29004052412.24296494	{"fv": "0", "n": "1200", "pv": "258E10", "r": "11241864E-9", "type": "ordinary"}
+1.013	binary	interestPayment	stress	old 0.686	new 1.699	exact 1.297975708044594315e+23	{"fv": "0", "k": "16", "n": "24", "pv": "204E22", "r": "99456864E-9", "type": "ordinary"}
+1.007	binary	payment	stress	old 0.082	new 1.089	exact 1886993501911928021.1	{"fv": "0", "n": "12", "pv": "602E16", "r": "3E-1", "type": "ordinary"}
+1.007	binary	interestPayment	stress	old 0.027	new 1.034	exact 149858132.00902826082	{"fv": "0", "k": "2", "n": "60", "pv": "760E7", "r": "19893244E-9", "type": "ordinary"}
+1.000	decimal	cumulativeInterest	stress	old 1.437	new 2.437	exact 954203190.6202370909	{"e": "240", "fv": "0", "n": "240", "pv": "897E7", "r": "85379368E-11", "s": "1", "type": "ordinary"}
+1.000	decimal	mirr	ordinary	old 1.639	new 2.639	exact -0.046565384789680858837	{"flows": "-285559E4,47408E3,83836E3,58244E3,31315E3,98133E3,46076E3,79153E3,56008E3,27699E3,92118E3,33701E3,25853E3,65023E3,59239E3,48334E3,-64769E3,57459E3,63511E3,28917E3,97012E3", "fr": "77270090E-11", "rr": "23569858E-10"}
+1.000	decimal	effectiveRate	large	old 1.925	new 2.925	exact 0.74666545165352142772	{"periodsPerYear": "5E-1", "rate": "10254201E-7"}
+1.000	decimal	interestPayment	negativeRate	old 0.500	new 1.500	exact -767.63797050575573122	{"fv": "0", "k": "8", "n": "24", "pv": "854E2", "r": "-13328805E-9", "type": "ordinary"}
+1.000	decimal	cumulativePrincipal	deepNegativeRate	old 0.260	new 1.260	exact 1.8944673149660820811e-76	{"e": "210", "fv": "0", "n": "240", "pv": "367E10", "r": "-6788E-4", "s": "180", "type": "ordinary"}
