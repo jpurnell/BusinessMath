@@ -55,8 +55,8 @@ BATCHES = {
     # NPER: log of G even at or below 1/2 switched off (always log1p of the shift).
     "H": [(TVM / "SolvingTheAnnuity.swift", "\tif growth <= half {", "\tif growth <= half, half < T.zero {")],
     # payment: always F1 (the bullet-loan gate off).
-    "I": [(TVM / "Compounding.swift", "\t\tif costSecond < costFirst {\n\t\t\tlet interestOnly",
-           "\t\tif costSecond < costFirst, costSecond < T.zero {\n\t\t\tlet interestOnly")],
+    "I": [(TVM / "Compounding.swift", "\t\tif cancels, costSecond < costFirst {",
+           "\t\tif cancels, costSecond < costFirst, costSecond < T.zero {")],
     # balance: always B1 (the early-loan gate off).
     "J": [(TVM / "Compounding.swift", "\t\tif costSecond < costFirst {\n\t\t\tlet paidDown",
            "\t\tif costSecond < costFirst, costSecond < T.zero {\n\t\t\tlet paidDown")],
