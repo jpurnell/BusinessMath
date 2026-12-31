@@ -1,0 +1,429 @@
+     3  cagr                 binary      zero -> finite
+           pv=100 fv=100.000001 years=1E300 cls=edge | old 0.0 | new 9.99999988922529e-309
+           pv=1E-300 fv=100 years=1E300 cls=edge | old 0.0 | new 6.953806980842017e-298
+           pv=1E-300 fv=100.000001 years=1E300 cls=edge | old 0.0 | new 6.953806980942017e-298
+     3  cagr                 decimal     zero -> finite
+           pv=100 fv=100.000001 years=1E300 cls=edge | old 0e-33 | new 9.999999950000000333333330833333353e-309
+           pv=1E-300 fv=100 years=1E300 cls=edge | old 0e-33 | new 6.953806980842017965734334193146780e-298
+           pv=1E-300 fv=100.000001 years=1E300 cls=edge | old 0e-33 | new 6.953806980942017965234334196480113e-298
+    60  cumulativeInterest   binary       nan -> -inf
+           pv=inf r=-0.9999999999 n=2 fv=0 s=1 e=2 type=ordinary cls=edge | old nan | new -inf
+           pv=inf r=-0.9999999999 n=2 fv=0 s=2 e=2 type=ordinary cls=edge | old nan | new -inf
+           pv=inf r=-0.9999999999 n=2 fv=0 s=1 e=2 type=due cls=edge | old nan | new -inf
+   556  cumulativeInterest   binary       nan -> finite
+           pv=0 r=5E-324 n=2 fv=500 s=1 e=2 type=ordinary cls=edge | old nan | new 1.235e-321
+           pv=0 r=5E-324 n=2 fv=500 s=2 e=2 type=ordinary cls=edge | old nan | new 1.235e-321
+           pv=0 r=5E-324 n=2 fv=500 s=1 e=2 type=due cls=edge | old nan | new 1.235e-321
+   288  cumulativeInterest   binary       nan -> inf
+           pv=inf r=5E-324 n=2 fv=0 s=1 e=2 type=ordinary cls=edge | old nan | new inf
+           pv=inf r=5E-324 n=2 fv=0 s=2 e=2 type=ordinary cls=edge | old nan | new inf
+           pv=inf r=5E-324 n=2 fv=0 s=1 e=2 type=due cls=edge | old nan | new inf
+   116  cumulativeInterest   binary       nan -> zero
+           pv=0 r=5E-324 n=2 fv=0 s=1 e=2 type=ordinary cls=edge | old nan | new 0.0
+           pv=0 r=5E-324 n=2 fv=0 s=2 e=2 type=ordinary cls=edge | old nan | new 0.0
+           pv=0 r=5E-324 n=2 fv=0 s=1 e=2 type=due cls=edge | old nan | new 0.0
+ 12096  cumulativeInterest   binary      zero -> nan
+           pv=0 r=0 n=-1 fv=0 s=1 e=-1 type=ordinary cls=edge | old 0.0 | new nan
+           pv=0 r=0 n=-1 fv=0 s=1 e=1 type=ordinary cls=edge | old 0.0 | new nan
+           pv=0 r=0 n=-1 fv=0 s=2 e=-1 type=ordinary cls=edge | old 0.0 | new nan
+    48  cumulativeInterest   decimal      nan -> -inf
+           pv=inf r=-0.9999999999 n=2 fv=0 s=1 e=2 type=ordinary cls=edge | old nan | new -inf
+           pv=inf r=-0.9999999999 n=2 fv=0 s=2 e=2 type=ordinary cls=edge | old nan | new -inf
+           pv=inf r=-0.9999999999 n=2 fv=0 s=1 e=2 type=due cls=edge | old nan | new -inf
+   386  cumulativeInterest   decimal      nan -> finite
+           pv=0 r=5E-324 n=2 fv=500 s=1 e=2 type=ordinary cls=edge | old nan | new 1.250e-321
+           pv=0 r=5E-324 n=2 fv=500 s=2 e=2 type=ordinary cls=edge | old nan | new 1.25e-321
+           pv=0 r=5E-324 n=2 fv=500 s=1 e=2 type=due cls=edge | old nan | new 1.25e-321
+   264  cumulativeInterest   decimal      nan -> inf
+           pv=inf r=5E-324 n=2 fv=0 s=1 e=2 type=ordinary cls=edge | old nan | new inf
+           pv=inf r=5E-324 n=2 fv=0 s=2 e=2 type=ordinary cls=edge | old nan | new inf
+           pv=inf r=5E-324 n=2 fv=0 s=1 e=2 type=due cls=edge | old nan | new inf
+    94  cumulativeInterest   decimal      nan -> zero
+           pv=0 r=5E-324 n=2 fv=0 s=1 e=2 type=ordinary cls=edge | old nan | new 0e-358
+           pv=0 r=5E-324 n=2 fv=0 s=2 e=2 type=ordinary cls=edge | old nan | new 0e-358
+           pv=0 r=5E-324 n=2 fv=0 s=1 e=2 type=due cls=edge | old nan | new 0e-325
+    57  cumulativeInterest   decimal     zero -> finite
+           pv=-1000 r=1E-17 n=2 fv=1000 s=2 e=2 type=ordinary cls=edge | old 0e-34 | new -4.999999999999999975000000000000000e-32
+           pv=-1000 r=1E-17 n=2 fv=1000 s=1 e=2 type=due cls=edge | old 0e-17 | new -4.999999999999999925000000000000001e-32
+           pv=-1000 r=1E-17 n=2 fv=1000 s=2 e=2 type=due cls=edge | old 0e-17 | new -4.999999999999999925000000000000001e-32
+ 12096  cumulativeInterest   decimal     zero -> nan
+           pv=0 r=0 n=-1 fv=0 s=1 e=-1 type=ordinary cls=edge | old 0 | new nan
+           pv=0 r=0 n=-1 fv=0 s=1 e=1 type=ordinary cls=edge | old 0 | new nan
+           pv=0 r=0 n=-1 fv=0 s=2 e=-1 type=ordinary cls=edge | old 0 | new nan
+   296  cumulativePrincipal  binary      -inf -> finite
+           pv=0 r=5E-324 n=1 fv=500 s=1 e=1 type=ordinary cls=edge | old -inf | new -500.0
+           pv=0 r=5E-324 n=1 fv=500 s=1 e=1 type=ordinary cls=edge | old -inf | new -500.0
+           pv=0 r=5E-324 n=1 fv=500 s=1 e=1 type=due cls=edge | old -inf | new -500.0
+    22  cumulativePrincipal  binary    finite -> zero
+           pv=1000 r=0.004166666666666667 n=1 fv=1000 s=1 e=1 type=ordinary cls=edge | old -7.993605777301127e-14 | new 0.0
+           pv=1000 r=0.004166666666666667 n=1 fv=1000 s=1 e=1 type=ordinary cls=edge | old -7.993605777301127e-14 | new 0.0
+           pv=1000 r=0.004166666666666667 n=2 fv=1000 s=1 e=2 type=ordinary cls=edge | old -4.440892098500626e-14 | new 0.0
+   102  cumulativePrincipal  binary       inf -> finite
+           pv=1000 r=5E-324 n=1 fv=0 s=1 e=1 type=ordinary cls=edge | old inf | new 1000.0
+           pv=1000 r=5E-324 n=1 fv=0 s=1 e=1 type=ordinary cls=edge | old inf | new 1000.0
+           pv=1000 r=5E-324 n=1 fv=0 s=1 e=1 type=due cls=edge | old inf | new 1000.0
+     2  cumulativePrincipal  binary       inf -> zero
+           pv=1000 r=1E300 n=1 fv=1000 s=1 e=1 type=ordinary cls=edge | old inf | new 0.0
+           pv=1000 r=1E300 n=1 fv=1000 s=1 e=1 type=ordinary cls=edge | old inf | new 0.0
+    37  cumulativePrincipal  binary       nan -> -inf
+           pv=-1000 r=1.7976931348623157E308 n=1 fv=0 s=1 e=1 type=ordinary cls=edge | old nan | new -inf
+           pv=-1000 r=1.7976931348623157E308 n=1 fv=0 s=1 e=1 type=ordinary cls=edge | old nan | new -inf
+           pv=-1000 r=1.7976931348623157E308 n=1 fv=500 s=1 e=1 type=ordinary cls=edge | old nan | new -inf
+   550  cumulativePrincipal  binary       nan -> finite
+           pv=0 r=5E-324 n=2 fv=500 s=1 e=2 type=ordinary cls=edge | old nan | new -500.0
+           pv=0 r=5E-324 n=2 fv=500 s=2 e=2 type=ordinary cls=edge | old nan | new -250.0
+           pv=0 r=5E-324 n=2 fv=500 s=1 e=2 type=due cls=edge | old nan | new -500.0
+   419  cumulativePrincipal  binary       nan -> inf
+           pv=inf r=-0.9999999999 n=2 fv=0 s=1 e=2 type=ordinary cls=edge | old nan | new inf
+           pv=inf r=-0.9999999999 n=2 fv=0 s=2 e=2 type=ordinary cls=edge | old nan | new inf
+           pv=inf r=-0.9999999999 n=2 fv=0 s=1 e=2 type=due cls=edge | old nan | new inf
+   304  cumulativePrincipal  binary       nan -> zero
+           pv=0 r=5E-324 n=1 fv=0 s=1 e=1 type=ordinary cls=edge | old nan | new 0.0
+           pv=0 r=5E-324 n=1 fv=0 s=1 e=1 type=ordinary cls=edge | old nan | new 0.0
+           pv=0 r=5E-324 n=1 fv=0 s=1 e=1 type=due cls=edge | old nan | new 0.0
+    29  cumulativePrincipal  binary      zero -> finite
+           pv=1000 r=-0.5 n=2 fv=500 s=1 e=2 type=due cls=edge | old 0.0 | new -5.684341886080802e-14
+           pv=1000 r=1 n=360 fv=0 s=1 e=1 type=ordinary cls=edge | old 0.0 | new 4.2579598400081507e-106
+           pv=1000 r=1 n=360 fv=500 s=1 e=1 type=ordinary cls=edge | old 0.0 | new 2.1289799200040754e-106
+ 12096  cumulativePrincipal  binary      zero -> nan
+           pv=0 r=0 n=-1 fv=0 s=1 e=-1 type=ordinary cls=edge | old 0.0 | new nan
+           pv=0 r=0 n=-1 fv=0 s=1 e=1 type=ordinary cls=edge | old 0.0 | new nan
+           pv=0 r=0 n=-1 fv=0 s=2 e=-1 type=ordinary cls=edge | old 0.0 | new nan
+   224  cumulativePrincipal  decimal     -inf -> finite
+           pv=0 r=5E-324 n=1 fv=500 s=1 e=1 type=ordinary cls=edge | old -inf | new -5e+2
+           pv=0 r=5E-324 n=1 fv=500 s=1 e=1 type=ordinary cls=edge | old -inf | new -5e+2
+           pv=0 r=5E-324 n=1 fv=500 s=1 e=1 type=due cls=edge | old -inf | new -5e+2
+    29  cumulativePrincipal  decimal   finite -> zero
+           pv=1000 r=-0.5 n=360 fv=1000 s=1 e=360 type=ordinary cls=edge | old -1.8e-30 | new 0e-110
+           pv=1000 r=-0.5 n=360 fv=1000 s=2 e=360 type=ordinary cls=edge | old -1.8e-30 | new 0e-110
+           pv=1000 r=-0.5 n=360 fv=1000 s=2 e=360 type=due cls=edge | old -3.6e-30 | new 0e-109
+    96  cumulativePrincipal  decimal      inf -> finite
+           pv=1000 r=5E-324 n=1 fv=0 s=1 e=1 type=ordinary cls=edge | old inf | new 1e+3
+           pv=1000 r=5E-324 n=1 fv=0 s=1 e=1 type=ordinary cls=edge | old inf | new 1e+3
+           pv=1000 r=5E-324 n=1 fv=0 s=1 e=1 type=due cls=edge | old inf | new 1e+3
+   442  cumulativePrincipal  decimal      nan -> finite
+           pv=1000 r=5E-324 n=1 fv=1000 s=1 e=1 type=due cls=edge | old nan | new 5e-321
+           pv=1000 r=5E-324 n=1 fv=1000 s=1 e=1 type=due cls=edge | old nan | new 5e-321
+           pv=0 r=5E-324 n=2 fv=500 s=1 e=2 type=ordinary cls=edge | old nan | new -5.0e+2
+   420  cumulativePrincipal  decimal      nan -> inf
+           pv=inf r=-0.9999999999 n=2 fv=0 s=1 e=2 type=ordinary cls=edge | old nan | new inf
+           pv=inf r=-0.9999999999 n=2 fv=0 s=2 e=2 type=ordinary cls=edge | old nan | new inf
+           pv=inf r=-0.9999999999 n=2 fv=0 s=1 e=2 type=due cls=edge | old nan | new inf
+   150  cumulativePrincipal  decimal      nan -> zero
+           pv=0 r=5E-324 n=1 fv=0 s=1 e=1 type=ordinary cls=edge | old nan | new 0
+           pv=0 r=5E-324 n=1 fv=0 s=1 e=1 type=ordinary cls=edge | old nan | new 0
+           pv=0 r=5E-324 n=1 fv=0 s=1 e=1 type=due cls=edge | old nan | new 0e+33
+    44  cumulativePrincipal  decimal     zero -> finite
+           pv=1000 r=-0.5 n=2 fv=500 s=1 e=2 type=due cls=edge | old 0e-31 | new -2e-31
+           pv=1000 r=1 n=360 fv=0 s=1 e=1 type=ordinary cls=edge | old 0 | new 4.257959840008150719910053716247309e-106
+           pv=1000 r=1 n=360 fv=500 s=1 e=1 type=ordinary cls=edge | old 0 | new 2.128979920004075359955026858123654e-106
+ 12096  cumulativePrincipal  decimal     zero -> nan
+           pv=0 r=0 n=-1 fv=0 s=1 e=-1 type=ordinary cls=edge | old 0 | new nan
+           pv=0 r=0 n=-1 fv=0 s=1 e=1 type=ordinary cls=edge | old 0 | new nan
+           pv=0 r=0 n=-1 fv=0 s=2 e=-1 type=ordinary cls=edge | old 0 | new nan
+     1  effectiveRate        binary       nan -> finite
+           rate=-inf k=inf cls=edge | old nan | new -1.0
+     1  effectiveRate        binary       nan -> inf
+           rate=inf k=inf cls=edge | old nan | new inf
+    36  effectiveRate        binary      zero -> finite
+           rate=-1 k=inf cls=edge | old 0.0 | new -0.6321205588285577
+           rate=-1 k=1E300 cls=edge | old 0.0 | new -0.6321205588285577
+           rate=-1.5 k=inf cls=edge | old 0.0 | new -0.7768698398515702
+     4  effectiveRate        binary      zero -> inf
+           rate=1E10 k=inf cls=edge | old 0.0 | new inf
+           rate=1E10 k=1E300 cls=edge | old 0.0 | new inf
+           rate=1E300 k=inf cls=edge | old 0.0 | new inf
+     1  effectiveRate        decimal      nan -> finite
+           rate=-inf k=inf cls=edge | old nan | new -1
+     1  effectiveRate        decimal      nan -> inf
+           rate=inf k=inf cls=edge | old nan | new inf
+    38  effectiveRate        decimal     zero -> finite
+           rate=-1 k=inf cls=edge | old 0 | new -0.6321205588285576784044762298385391
+           rate=-1 k=1E300 cls=edge | old 0e-33 | new -0.6321205588285576784044762298385391
+           rate=-1.5 k=inf cls=edge | old 0 | new -0.7768698398515701710667195292359875
+     4  effectiveRate        decimal     zero -> inf
+           rate=1E10 k=inf cls=edge | old 0 | new inf
+           rate=1E10 k=1E300 cls=edge | old 0e-33 | new inf
+           rate=1E300 k=inf cls=edge | old 0 | new inf
+     3  equivalentRate       binary      zero -> finite
+           pv=100 fv=100.000001 years=1E300 cls=edge | old 0.0 | new 9.99999988922529e-309
+           pv=1E-300 fv=100 years=1E300 cls=edge | old 0.0 | new 6.953806980842017e-298
+           pv=1E-300 fv=100.000001 years=1E300 cls=edge | old 0.0 | new 6.953806980942017e-298
+     3  equivalentRate       decimal     zero -> finite
+           pv=100 fv=100.000001 years=1E300 cls=edge | old 0e-33 | new 9.999999950000000333333330833333353e-309
+           pv=1E-300 fv=100 years=1E300 cls=edge | old 0e-33 | new 6.953806980842017965734334193146780e-298
+           pv=1E-300 fv=100.000001 years=1E300 cls=edge | old 0e-33 | new 6.953806980942017965234334196480113e-298
+    30  futureValueAnnuity   binary       nan -> inf
+           pmt=inf r=5E-324 n=1 type=ordinary cls=edge | old nan | new inf
+           pmt=inf r=5E-324 n=1 type=due cls=edge | old nan | new inf
+           pmt=inf r=5E-324 n=2 type=ordinary cls=edge | old nan | new inf
+    90  futureValueAnnuity   binary      zero -> finite
+           pmt=1000 r=5E-324 n=1 type=ordinary cls=edge | old 0.0 | new 1000.0
+           pmt=1000 r=5E-324 n=1 type=due cls=edge | old 0.0 | new 1000.0
+           pmt=-1000 r=5E-324 n=1 type=ordinary cls=edge | old -0.0 | new -1000.0
+   294  futureValueAnnuity   binary      zero -> nan
+           pmt=0 r=0 n=-1 type=ordinary cls=edge | old 0.0 | new nan
+           pmt=0 r=0 n=-1 type=due cls=edge | old 0.0 | new nan
+           pmt=1000 r=0 n=-1 type=ordinary cls=edge | old 0.0 | new nan
+    24  futureValueAnnuity   decimal      nan -> inf
+           pmt=inf r=5E-324 n=1 type=ordinary cls=edge | old nan | new inf
+           pmt=inf r=5E-324 n=1 type=due cls=edge | old nan | new inf
+           pmt=inf r=5E-324 n=2 type=ordinary cls=edge | old nan | new inf
+    72  futureValueAnnuity   decimal     zero -> finite
+           pmt=1000 r=5E-324 n=1 type=ordinary cls=edge | old 0e+291 | new 1000.000000000000000000000000000000
+           pmt=1000 r=5E-324 n=1 type=due cls=edge | old 0e+258 | new 1000.000000000000000000000000000000
+           pmt=-1000 r=5E-324 n=1 type=ordinary cls=edge | old -0e+291 | new -1000.000000000000000000000000000000
+   294  futureValueAnnuity   decimal     zero -> nan
+           pmt=0 r=0 n=-1 type=ordinary cls=edge | old 0 | new nan
+           pmt=0 r=0 n=-1 type=due cls=edge | old 0 | new nan
+           pmt=1000 r=0 n=-1 type=ordinary cls=edge | old 0 | new nan
+    48  interestPayment      binary       nan -> -inf
+           pv=inf r=-0.9999999999 n=2 fv=0 k=2 type=ordinary cls=edge | old nan | new -inf
+           pv=inf r=-0.9999999999 n=2 fv=0 k=2 type=due cls=edge | old nan | new -inf
+           pv=inf r=-0.9999999999 n=2 fv=500 k=2 type=ordinary cls=edge | old nan | new -inf
+   424  interestPayment      binary       nan -> finite
+           pv=0 r=5E-324 n=2 fv=500 k=2 type=ordinary cls=edge | old nan | new 1.235e-321
+           pv=0 r=5E-324 n=2 fv=500 k=2 type=due cls=edge | old nan | new 1.235e-321
+           pv=0 r=5E-324 n=2 fv=1000 k=2 type=ordinary cls=edge | old nan | new 2.47e-321
+   216  interestPayment      binary       nan -> inf
+           pv=inf r=5E-324 n=2 fv=0 k=2 type=ordinary cls=edge | old nan | new inf
+           pv=inf r=5E-324 n=2 fv=0 k=2 type=due cls=edge | old nan | new inf
+           pv=inf r=5E-324 n=2 fv=500 k=2 type=ordinary cls=edge | old nan | new inf
+    92  interestPayment      binary       nan -> zero
+           pv=0 r=5E-324 n=2 fv=0 k=2 type=ordinary cls=edge | old nan | new 0.0
+           pv=0 r=5E-324 n=2 fv=0 k=2 type=due cls=edge | old nan | new 0.0
+           pv=-1000 r=5E-324 n=2 fv=1000 k=2 type=ordinary cls=edge | old nan | new 0.0
+    12  interestPayment      binary      zero -> finite
+           pv=1000 r=1 n=360 fv=0 k=360 type=ordinary cls=edge | old 0.0 | new 500.0
+           pv=1000 r=1 n=360 fv=0 k=360 type=due cls=edge | old 0.0 | new 250.0
+           pv=1000 r=1 n=360 fv=500 k=360 type=ordinary cls=edge | old 0.0 | new 750.0
+ 14112  interestPayment      binary      zero -> nan
+           pv=0 r=0 n=-1 fv=0 k=-1 type=ordinary cls=edge | old 0.0 | new nan
+           pv=0 r=0 n=-1 fv=0 k=0 type=ordinary cls=edge | old 0.0 | new nan
+           pv=0 r=0 n=-1 fv=0 k=1 type=ordinary cls=edge | old 0.0 | new nan
+    36  interestPayment      decimal      nan -> -inf
+           pv=inf r=-0.9999999999 n=2 fv=0 k=2 type=ordinary cls=edge | old nan | new -inf
+           pv=inf r=-0.9999999999 n=2 fv=0 k=2 type=due cls=edge | old nan | new -inf
+           pv=inf r=-0.9999999999 n=2 fv=500 k=2 type=ordinary cls=edge | old nan | new -inf
+   312  interestPayment      decimal      nan -> finite
+           pv=0 r=5E-324 n=2 fv=500 k=2 type=ordinary cls=edge | old nan | new 1.25e-321
+           pv=0 r=5E-324 n=2 fv=500 k=2 type=due cls=edge | old nan | new 1.25e-321
+           pv=0 r=5E-324 n=2 fv=1000 k=2 type=ordinary cls=edge | old nan | new 2.5e-321
+   198  interestPayment      decimal      nan -> inf
+           pv=inf r=5E-324 n=2 fv=0 k=2 type=ordinary cls=edge | old nan | new inf
+           pv=inf r=5E-324 n=2 fv=0 k=2 type=due cls=edge | old nan | new inf
+           pv=inf r=5E-324 n=2 fv=500 k=2 type=ordinary cls=edge | old nan | new inf
+    72  interestPayment      decimal      nan -> zero
+           pv=0 r=5E-324 n=2 fv=0 k=2 type=ordinary cls=edge | old nan | new 0e-358
+           pv=0 r=5E-324 n=2 fv=0 k=2 type=due cls=edge | old nan | new 0e-325
+           pv=-1000 r=5E-324 n=2 fv=1000 k=2 type=ordinary cls=edge | old nan | new 0e-322
+    68  interestPayment      decimal     zero -> finite
+           pv=-1000 r=1E-17 n=2 fv=1000 k=2 type=ordinary cls=edge | old 0e-34 | new -4.999999999999999975000000000000000e-32
+           pv=-1000 r=1E-17 n=2 fv=1000 k=2 type=due cls=edge | old 0e-17 | new -4.999999999999999925000000000000001e-32
+           pv=1000 r=1 n=360 fv=0 k=360 type=ordinary cls=edge | old 0e+78 | new 5e+2
+ 14112  interestPayment      decimal     zero -> nan
+           pv=0 r=0 n=-1 fv=0 k=-1 type=ordinary cls=edge | old 0 | new nan
+           pv=0 r=0 n=-1 fv=0 k=0 type=ordinary cls=edge | old 0 | new nan
+           pv=0 r=0 n=-1 fv=0 k=1 type=ordinary cls=edge | old 0 | new nan
+    23  nominalRate          binary      zero -> finite
+           rate=-0.9999999999 k=1E300 cls=edge | old 0.0 | new -23.025850847200093
+           rate=-0.5 k=1E300 cls=edge | old 0.0 | new -0.6931471805599454
+           rate=5E-324 k=1 cls=edge | old 0.0 | new 5e-324
+    25  nominalRate          decimal     zero -> finite
+           rate=-0.9999999999 k=1E300 cls=edge | old 0e+267 | new -23.02585092994045684017991454684364
+           rate=-0.5 k=1E300 cls=edge | old 0e+267 | new -0.6931471805599453094172321214581766
+           rate=5E-324 k=1 cls=edge | old 0e-33 | new 5.000000000000000000000000000000000e-324
+    12  numberOfPeriods      binary      -inf -> finite
+           r=1E-300 pmt=0 pv=1000 fv=-500 type=ordinary cls=edge | old -inf | new -6.931471805599452e+299
+           r=1E-300 pmt=0 pv=1000 fv=-500 type=due cls=edge | old -inf | new -6.931471805599452e+299
+           r=1E-300 pmt=0 pv=-1000 fv=500 type=ordinary cls=edge | old -inf | new -6.931471805599452e+299
+    96  numberOfPeriods      binary       nan -> finite
+           r=1E-300 pmt=-100 pv=0 fv=500 type=ordinary cls=edge | old nan | new 5.000000000000001
+           r=1E-300 pmt=-100 pv=0 fv=500 type=due cls=edge | old nan | new 5.000000000000001
+           r=1E-300 pmt=-100 pv=0 fv=-500 type=ordinary cls=edge | old nan | new -5.000000000000001
+    12  numberOfPeriods      binary       nan -> zero
+           r=1E-300 pmt=-100 pv=0 fv=0 type=ordinary cls=edge | old nan | new 0.0
+           r=1E-300 pmt=-100 pv=0 fv=0 type=due cls=edge | old nan | new 0.0
+           r=1E-300 pmt=100 pv=0 fv=0 type=ordinary cls=edge | old nan | new -0.0
+    64  numberOfPeriods      binary     throw -> finite
+           r=5E-324 pmt=-100 pv=0 fv=500 type=ordinary cls=edge | old throw | new 5.0
+           r=5E-324 pmt=-100 pv=0 fv=500 type=due cls=edge | old throw | new 5.0
+           r=5E-324 pmt=-100 pv=0 fv=-500 type=ordinary cls=edge | old throw | new -5.0
+    10  numberOfPeriods      binary     throw -> zero
+           r=5E-324 pmt=-100 pv=0 fv=0 type=ordinary cls=edge | old throw | new 0.0
+           r=5E-324 pmt=-100 pv=0 fv=0 type=due cls=edge | old throw | new 0.0
+           r=5E-324 pmt=100 pv=0 fv=0 type=ordinary cls=edge | old throw | new -0.0
+    16  numberOfPeriods      decimal     -inf -> finite
+           r=5E-324 pmt=0 pv=1000 fv=-500 type=ordinary cls=edge | old -inf | new -1.386294361119890618834464242916353e+323
+           r=5E-324 pmt=0 pv=1000 fv=-500 type=due cls=edge | old -inf | new -1.386294361119890618834464242916353e+323
+           r=5E-324 pmt=0 pv=-1000 fv=500 type=ordinary cls=edge | old -inf | new -1.386294361119890618834464242916353e+323
+   128  numberOfPeriods      decimal      nan -> finite
+           r=5E-324 pmt=-100 pv=0 fv=500 type=ordinary cls=edge | old nan | new 5
+           r=5E-324 pmt=-100 pv=0 fv=500 type=due cls=edge | old nan | new 5
+           r=5E-324 pmt=-100 pv=0 fv=-500 type=ordinary cls=edge | old nan | new -5
+    16  numberOfPeriods      decimal      nan -> zero
+           r=5E-324 pmt=-100 pv=0 fv=0 type=ordinary cls=edge | old nan | new 0e+65
+           r=5E-324 pmt=-100 pv=0 fv=0 type=due cls=edge | old nan | new 0e+65
+           r=5E-324 pmt=100 pv=0 fv=0 type=ordinary cls=edge | old nan | new -0e+65
+   220  payment              binary      -inf -> finite
+           pv=0 r=5E-324 n=1 fv=500 type=ordinary cls=edge | old -inf | new -500.0
+           pv=0 r=5E-324 n=1 fv=500 type=due cls=edge | old -inf | new -500.0
+           pv=0 r=5E-324 n=1 fv=1000 type=ordinary cls=edge | old -inf | new -1000.0
+    74  payment              binary       inf -> finite
+           pv=1000 r=5E-324 n=1 fv=0 type=ordinary cls=edge | old inf | new 1000.0
+           pv=1000 r=5E-324 n=1 fv=0 type=due cls=edge | old inf | new 1000.0
+           pv=1000 r=5E-324 n=1 fv=500 type=ordinary cls=edge | old inf | new 500.0
+    12  payment              binary       nan -> -inf
+           pv=-1000 r=1.7976931348623157E308 n=2 fv=0 type=ordinary cls=edge | old nan | new -inf
+           pv=-1000 r=1.7976931348623157E308 n=2 fv=0 type=due cls=edge | old nan | new -inf
+           pv=-1000 r=1.7976931348623157E308 n=2 fv=500 type=ordinary cls=edge | old nan | new -inf
+    88  payment              binary       nan -> finite
+           pv=1000 r=1E-300 n=1 fv=1000 type=ordinary cls=edge | old nan | new 1e-297
+           pv=1000 r=1E-300 n=1 fv=1000 type=due cls=edge | old nan | new 1e-297
+           pv=1000 r=1E-300 n=2 fv=1000 type=ordinary cls=edge | old nan | new 1e-297
+    50  payment              binary       nan -> inf
+           pv=inf r=1E10 n=360 fv=0 type=ordinary cls=edge | old nan | new inf
+           pv=inf r=1E10 n=360 fv=0 type=due cls=edge | old nan | new inf
+           pv=inf r=1E10 n=360 fv=500 type=ordinary cls=edge | old nan | new inf
+    96  payment              binary       nan -> zero
+           pv=0 r=5E-324 n=1 fv=0 type=ordinary cls=edge | old nan | new 0.0
+           pv=0 r=5E-324 n=1 fv=0 type=due cls=edge | old nan | new 0.0
+           pv=1000 r=5E-324 n=1 fv=1000 type=ordinary cls=edge | old nan | new 0.0
+  2016  payment              binary      zero -> nan
+           pv=0 r=0 n=-1 fv=0 type=ordinary cls=edge | old 0.0 | new nan
+           pv=0 r=0 n=-1 fv=0 type=due cls=edge | old 0.0 | new nan
+           pv=0 r=0 n=-1 fv=500 type=ordinary cls=edge | old 0.0 | new nan
+   168  payment              decimal     -inf -> finite
+           pv=0 r=5E-324 n=1 fv=500 type=ordinary cls=edge | old -inf | new -5e+2
+           pv=0 r=5E-324 n=1 fv=500 type=due cls=edge | old -inf | new -5e+2
+           pv=0 r=5E-324 n=1 fv=1000 type=ordinary cls=edge | old -inf | new -1e+3
+    72  payment              decimal      inf -> finite
+           pv=1000 r=5E-324 n=1 fv=0 type=ordinary cls=edge | old inf | new 1e+3
+           pv=1000 r=5E-324 n=1 fv=0 type=due cls=edge | old inf | new 1e+3
+           pv=1000 r=5E-324 n=1 fv=500 type=ordinary cls=edge | old inf | new 500.0000000000000000000000000000000
+    60  payment              decimal      nan -> finite
+           pv=1000 r=5E-324 n=1 fv=1000 type=ordinary cls=edge | old nan | new 5.000e-321
+           pv=1000 r=5E-324 n=1 fv=1000 type=due cls=edge | old nan | new 5e-321
+           pv=1000 r=5E-324 n=2 fv=1000 type=ordinary cls=edge | old nan | new 5.000e-321
+    12  payment              decimal      nan -> inf
+           pv=inf r=1E300 n=360 fv=0 type=ordinary cls=edge | old nan | new inf
+           pv=inf r=1E300 n=360 fv=0 type=due cls=edge | old nan | new inf
+           pv=inf r=1E300 n=360 fv=500 type=ordinary cls=edge | old nan | new inf
+    36  payment              decimal      nan -> zero
+           pv=0 r=5E-324 n=1 fv=0 type=ordinary cls=edge | old nan | new 0
+           pv=0 r=5E-324 n=1 fv=0 type=due cls=edge | old nan | new 0e+33
+           pv=0 r=5E-324 n=2 fv=0 type=ordinary cls=edge | old nan | new 0.0
+  2016  payment              decimal     zero -> nan
+           pv=0 r=0 n=-1 fv=0 type=ordinary cls=edge | old 0 | new nan
+           pv=0 r=0 n=-1 fv=0 type=due cls=edge | old 0 | new nan
+           pv=0 r=0 n=-1 fv=500 type=ordinary cls=edge | old 0 | new nan
+     3  periodsToGrow        binary       inf -> finite
+           r=1E-300 pv=100 fv=200 cls=edge | old inf | new 6.931471805599452e+299
+           r=1E-200 pv=100 fv=200 cls=edge | old inf | new 6.931471805599453e+199
+           r=1E-17 pv=100 fv=200 cls=edge | old inf | new 6.931471805599452e+16
+     5  periodsToGrow        binary       nan -> zero
+           r=5E-324 pv=100 fv=100 cls=edge | old nan | new 0.0
+           r=1E-320 pv=100 fv=100 cls=edge | old nan | new 0.0
+           r=1E-300 pv=100 fv=100 cls=edge | old nan | new 0.0
+     4  periodsToGrow        decimal      inf -> finite
+           r=5E-324 pv=100 fv=200 cls=edge | old inf | new 1.386294361119890618834464242916353e+323
+           r=1E-320 pv=100 fv=200 cls=edge | old inf | new 6.931471805599453094172321214581766e+319
+           r=1E-300 pv=100 fv=200 cls=edge | old inf | new 6.931471805599453094172321214581766e+299
+     4  periodsToGrow        decimal      nan -> zero
+           r=5E-324 pv=100 fv=100 cls=edge | old nan | new 0e+319
+           r=1E-320 pv=100 fv=100 cls=edge | old nan | new 0e+315
+           r=1E-300 pv=100 fv=100 cls=edge | old nan | new 0e+295
+    30  presentValueAnnuity  binary       nan -> inf
+           pmt=inf r=5E-324 n=1 type=ordinary cls=edge | old nan | new inf
+           pmt=inf r=5E-324 n=1 type=due cls=edge | old nan | new inf
+           pmt=inf r=5E-324 n=2 type=ordinary cls=edge | old nan | new inf
+    90  presentValueAnnuity  binary      zero -> finite
+           pmt=1000 r=5E-324 n=1 type=ordinary cls=edge | old 0.0 | new 1000.0
+           pmt=1000 r=5E-324 n=1 type=due cls=edge | old 0.0 | new 1000.0
+           pmt=-1000 r=5E-324 n=1 type=ordinary cls=edge | old -0.0 | new -1000.0
+   294  presentValueAnnuity  binary      zero -> nan
+           pmt=0 r=0 n=-1 type=ordinary cls=edge | old 0.0 | new nan
+           pmt=0 r=0 n=-1 type=due cls=edge | old 0.0 | new nan
+           pmt=1000 r=0 n=-1 type=ordinary cls=edge | old 0.0 | new nan
+    24  presentValueAnnuity  decimal      nan -> inf
+           pmt=inf r=5E-324 n=1 type=ordinary cls=edge | old nan | new inf
+           pmt=inf r=5E-324 n=1 type=due cls=edge | old nan | new inf
+           pmt=inf r=5E-324 n=2 type=ordinary cls=edge | old nan | new inf
+    72  presentValueAnnuity  decimal     zero -> finite
+           pmt=1000 r=5E-324 n=1 type=ordinary cls=edge | old 0e+324 | new 1000.000000000000000000000000000000
+           pmt=1000 r=5E-324 n=1 type=due cls=edge | old 0e+291 | new 1000.000000000000000000000000000000
+           pmt=-1000 r=5E-324 n=1 type=ordinary cls=edge | old -0e+324 | new -1000.000000000000000000000000000000
+   294  presentValueAnnuity  decimal     zero -> nan
+           pmt=0 r=0 n=-1 type=ordinary cls=edge | old 0 | new nan
+           pmt=0 r=0 n=-1 type=due cls=edge | old 0 | new nan
+           pmt=1000 r=0 n=-1 type=ordinary cls=edge | old 0 | new nan
+   218  principalPayment     binary      -inf -> finite
+           pv=0 r=5E-324 n=1 fv=500 k=1 type=ordinary cls=edge | old -inf | new -500.0
+           pv=0 r=5E-324 n=1 fv=500 k=1 type=due cls=edge | old -inf | new -500.0
+           pv=0 r=5E-324 n=1 fv=1000 k=1 type=ordinary cls=edge | old -inf | new -1000.0
+    15  principalPayment     binary    finite -> zero
+           pv=1000 r=0.004166666666666667 n=1 fv=1000 k=1 type=ordinary cls=edge | old -7.993605777301127e-14 | new 0.0
+           pv=1000 r=0.004166666666666667 n=2 fv=1000 k=1 type=ordinary cls=edge | old -2.220446049250313e-14 | new 0.0
+           pv=1000 r=0.004166666666666667 n=2 fv=1000 k=2 type=ordinary cls=edge | old -2.220446049250313e-14 | new 0.0
+    73  principalPayment     binary       inf -> finite
+           pv=1000 r=5E-324 n=1 fv=0 k=1 type=ordinary cls=edge | old inf | new 1000.0
+           pv=1000 r=5E-324 n=1 fv=0 k=1 type=due cls=edge | old inf | new 1000.0
+           pv=1000 r=5E-324 n=1 fv=500 k=1 type=ordinary cls=edge | old inf | new 500.0
+     1  principalPayment     binary       inf -> zero
+           pv=1000 r=1E300 n=1 fv=1000 k=1 type=ordinary cls=edge | old inf | new 0.0
+    39  principalPayment     binary       nan -> -inf
+           pv=-1000 r=1.7976931348623157E308 n=1 fv=0 k=1 type=ordinary cls=edge | old nan | new -inf
+           pv=-1000 r=1.7976931348623157E308 n=1 fv=500 k=1 type=ordinary cls=edge | old nan | new -inf
+           pv=-1000 r=1.7976931348623157E308 n=1 fv=1000 k=1 type=ordinary cls=edge | old nan | new -inf
+   380  principalPayment     binary       nan -> finite
+           pv=0 r=5E-324 n=2 fv=500 k=2 type=ordinary cls=edge | old nan | new -250.0
+           pv=0 r=5E-324 n=2 fv=500 k=2 type=due cls=edge | old nan | new -250.0
+           pv=0 r=5E-324 n=2 fv=1000 k=2 type=ordinary cls=edge | old nan | new -500.0
+   332  principalPayment     binary       nan -> inf
+           pv=inf r=-0.9999999999 n=2 fv=0 k=2 type=ordinary cls=edge | old nan | new inf
+           pv=inf r=-0.9999999999 n=2 fv=0 k=2 type=due cls=edge | old nan | new inf
+           pv=inf r=-0.9999999999 n=2 fv=500 k=2 type=ordinary cls=edge | old nan | new inf
+   295  principalPayment     binary       nan -> zero
+           pv=0 r=5E-324 n=1 fv=0 k=1 type=ordinary cls=edge | old nan | new 0.0
+           pv=0 r=5E-324 n=1 fv=0 k=1 type=due cls=edge | old nan | new 0.0
+           pv=1000 r=5E-324 n=1 fv=1000 k=1 type=ordinary cls=edge | old nan | new 0.0
+    46  principalPayment     binary      zero -> finite
+           pv=0 r=-0.5 n=360 fv=500 k=360 type=ordinary cls=edge | old 0.0 | new -2.1289799200040754e-106
+           pv=0 r=-0.5 n=360 fv=500 k=360 type=due cls=edge | old 0.0 | new -4.2579598400081507e-106
+           pv=0 r=-0.5 n=360 fv=1000 k=360 type=ordinary cls=edge | old 0.0 | new -4.2579598400081507e-106
+ 14112  principalPayment     binary      zero -> nan
+           pv=0 r=0 n=-1 fv=0 k=-1 type=ordinary cls=edge | old 0.0 | new nan
+           pv=0 r=0 n=-1 fv=0 k=0 type=ordinary cls=edge | old 0.0 | new nan
+           pv=0 r=0 n=-1 fv=0 k=1 type=ordinary cls=edge | old 0.0 | new nan
+   168  principalPayment     decimal     -inf -> finite
+           pv=0 r=5E-324 n=1 fv=500 k=1 type=ordinary cls=edge | old -inf | new -5e+2
+           pv=0 r=5E-324 n=1 fv=500 k=1 type=due cls=edge | old -inf | new -5e+2
+           pv=0 r=5E-324 n=1 fv=1000 k=1 type=ordinary cls=edge | old -inf | new -1e+3
+    23  principalPayment     decimal   finite -> zero
+           pv=1000 r=0.004166666666666667 n=2 fv=1000 k=1 type=ordinary cls=edge | old 5.5e-32 | new 0e-16
+           pv=1000 r=0.004166666666666667 n=2 fv=1000 k=2 type=ordinary cls=edge | old 5.5e-32 | new 0e-16
+           pv=1000 r=0.004166666666666667 n=2 fv=1000 k=2 type=due cls=edge | old 5.5e-32 | new 0e+2
+    72  principalPayment     decimal      inf -> finite
+           pv=1000 r=5E-324 n=1 fv=0 k=1 type=ordinary cls=edge | old inf | new 1e+3
+           pv=1000 r=5E-324 n=1 fv=0 k=1 type=due cls=edge | old inf | new 1e+3
+           pv=1000 r=5E-324 n=1 fv=500 k=1 type=ordinary cls=edge | old inf | new 5e+2
+   308  principalPayment     decimal      nan -> finite
+           pv=1000 r=5E-324 n=1 fv=1000 k=1 type=due cls=edge | old nan | new 5e-321
+           pv=0 r=5E-324 n=2 fv=500 k=2 type=ordinary cls=edge | old nan | new -2.5e+2
+           pv=0 r=5E-324 n=2 fv=500 k=2 type=due cls=edge | old nan | new -2.5e+2
+   321  principalPayment     decimal      nan -> inf
+           pv=inf r=-0.9999999999 n=2 fv=0 k=2 type=ordinary cls=edge | old nan | new inf
+           pv=inf r=-0.9999999999 n=2 fv=0 k=2 type=due cls=edge | old nan | new inf
+           pv=inf r=-0.9999999999 n=2 fv=500 k=2 type=ordinary cls=edge | old nan | new inf
+   172  principalPayment     decimal      nan -> zero
+           pv=0 r=5E-324 n=1 fv=0 k=1 type=ordinary cls=edge | old nan | new 0
+           pv=0 r=5E-324 n=1 fv=0 k=1 type=due cls=edge | old nan | new 0e+33
+           pv=1000 r=5E-324 n=1 fv=1000 k=1 type=ordinary cls=edge | old nan | new 0
+    55  principalPayment     decimal     zero -> finite
+           pv=0 r=-0.5 n=360 fv=500 k=360 type=ordinary cls=edge | old 0e-31 | new -2.128979920004075359955026858123654e-106
+           pv=0 r=-0.5 n=360 fv=500 k=360 type=due cls=edge | old 0e-30 | new -4.257959840008150719910053716247308e-106
+           pv=0 r=-0.5 n=360 fv=1000 k=360 type=ordinary cls=edge | old 0e-31 | new -4.257959840008150719910053716247309e-106
+ 14112  principalPayment     decimal     zero -> nan
+           pv=0 r=0 n=-1 fv=0 k=-1 type=ordinary cls=edge | old 0 | new nan
+           pv=0 r=0 n=-1 fv=0 k=0 type=ordinary cls=edge | old 0 | new nan
+           pv=0 r=0 n=-1 fv=0 k=1 type=ordinary cls=edge | old 0 | new nan
