@@ -325,3 +325,5 @@ The review was run in `/Users/jpurnell/agent-work/review-pow`, branch `review`, 
 - The whole-power fix alone reverted: the test passes, because the reference's exact comparison now settles those ties as well. The two are redundant for whole exponents, and only the pair is caught.
 
 **Gate on s11** (`results-pow/`, regenerated): 248,299 cases (the 247,054 plus 1,245 new enumerated subnormal cases), all correctly rounded, with 0 encoding breaks and 0 unresolved. Bound ratios on the same inputs: G at most 0.4921, W at most 0.3366.
+
+**Full suite on s11** (`raw/suite-s11-failures.txt`): 10,319 tests. The only failures are the five Calendar and NaN-date tests, which fail on s9 too under Swift 6.4.4, and *Long maturity bond (30 years)*, which was already failing. The decimal inverse fold test passed within the suite this time.
