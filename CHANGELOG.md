@@ -14,7 +14,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 #### `pow` in `RealDecimal128` is correctly rounded (2026-12-31, branch `agent/decimal-speed`)
 
 Measured on Linux x86_64 (Swift 6.4.4) against mpmath and exact rationals: 248,299 cases of this branch's gate, and an independent
-review's 545,923 (seeds 7319101 and 7319102) on the code as of `d90d959a`, before the trap fix below; derivation and gates in
+review's 545,923 (seeds 7319101 and 7319102) on the code as of `d90d959a`, before the trap fix below. The review re-ran that
+sweep, with the 1,368 inputs that trapped added (547,291 in all), on `efb37a52`: 0 wrong. Derivation and gates are in
 `Scripts/reference-fixtures/evidence/2026-12-29_decimal_measure/POW_CORRECTLY_ROUNDED.md`.
 
 - **`RealDecimal128.pow(x, y)` and `pow(x, n)` return the correctly rounded value, ties to even.** They were documented as
@@ -49,8 +50,8 @@ review's 545,923 (seeds 7319101 and 7319102) on the code as of `d90d959a`, befor
   `y` is zero, infinite or NaN, plus `x = ±1` with an infinite or NaN `y`. They follow IEEE 754-2019 §9.2.1, the table C's
   `pow` and libm implement. Until now they went through swift-numerics' `Double.pow` on stand-ins, which returns NaN for
   every negative base. Results that change:
-  - `pow(x, ±0)` is 1 for every `x`, negative, zero, infinite and NaN included. It was NaN for a negative, zero or infinite
-    `x`.
+  - `pow(x, ±0)` is 1 for every `x`, negative, zero, infinite and NaN included. It was NaN for a negative, zero, infinite
+    or NaN `x`.
   - `pow(+1, y)` is 1 for every `y`, NaN included.
   - `pow(−1, ±inf)` is 1.
   - `pow(−inf, y)` is `−inf` or `−0` for an odd integer `y`, and `+inf` or `+0` otherwise.
