@@ -94,6 +94,21 @@ BATCHES = {
     # kahanSum's overflow back to NaN.
     "R": [(Path("Sources/BusinessMath/Statistics/Descriptors/KahanSum.swift"), "        guard temp.isFinite else {",
            "        guard temp.isFinite || temp.isNaN || !temp.isNaN else {")],
+    # 2026-12-31, after the re-review of ac8b50e6.
+    # an empty cumulative range back to NaN.
+    "S": [(TVM / "Payment.swift",
+           "\tif totalPeriods > 0, startPeriod > 0, endPeriod == startPeriod - 1, endPeriod <= totalPeriods { return T.zero }",
+           "\tif totalPeriods > 0, startPeriod > 0, endPeriod == startPeriod - 1, endPeriod < 0 { return T.zero }")],
+    # kahanSum's scaled path off (a partial overflow stays infinite).
+    "T": [(Path("Sources/BusinessMath/Statistics/Descriptors/KahanSum.swift"),
+           "    guard plain.isInfinite, values.allSatisfy({ $0.isFinite }) else { return plain }",
+           "    guard plain.isNaN, values.allSatisfy({ $0.isFinite }) else { return plain }")],
+    # below −100%, the real-valued power again.
+    "U": [(TVM / "Compounding.swift", "\tguard onePlusRate <= T.zero else { return T.pow(onePlusRate, T(n)) }",
+           "\tguard onePlusRate.isNaN else { return T.pow(onePlusRate, T(n)) }")],
+    # a negative term back to the amount unchanged.
+    "V": [(TVM / "FutureValue.swift", "\tguard periods != 0 else { return presentValue }", "\tguard periods > 0 else { return presentValue }"),
+          (TVM / "PresentValue.swift", "\tguard periods != 0 else { return futureValue }", "\tguard periods > 0 else { return futureValue }")],
     # principal as payment minus interest.
     "C": [
         (TVM / "Compounding.swift", "\t\tlet portion: T = scaled * factor\n\t\treturn portion / whole",
