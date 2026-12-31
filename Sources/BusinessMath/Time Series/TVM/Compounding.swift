@@ -270,8 +270,10 @@ internal struct LevelAnnuity<T: Real> {
 	/// `|E_n|` is near one (the payment is `r·pv·g_n/E_n`, far smaller than `r·pv`). Their error bounds, in
 	/// units of `|r|·u`, are `C1 = K·(|pv| + |fv|·d_n)/D_n` and `C2 = 2|pv| + (K + 1)·|pv − fv|·d_n/D_n`
 	/// (with `g_n` and `1/|E_n|` for `r < 0`), `K = P + E⁻ + 4`: the `pv` in F2 is exact, so only the second
-	/// term carries the factors' errors. The form with the smaller bound is taken (by `Double`'s weights,
-	/// `K = 13`), so the payment is never worse than the better of the two forms' bounds.
+	/// term carries the factors' errors. F2 is taken when F1's numerator cancels (its terms exceed twice
+	/// their difference) and F2's bound is the smaller (by `Double`'s weights, `K = 13`); otherwise F1, which
+	/// then keeps its digits and avoids F2's extra rounding. Either way the payment is within the chosen
+	/// form's bound, and where F1 is kept without cancelling that is within `2K·u` of the payment itself.
 	var payment: T {
 		let rate: T = compounding.rate
 		let small: T = shrink(periods)
@@ -281,23 +283,33 @@ internal struct LevelAnnuity<T: Real> {
 		let absNet: T = abs(net)
 		let absWhole: T = abs(whole)
 		// The terms' sizes, divided by |r|: F1's numerator over |whole|, and F2's.
-		let first: T
+		let numeratorSize: T
+		let numeratorValue: T
 		let netShare: T
 		if grows {
 			let balloonSize: T = absFV * small
-			first = (absPV + balloonSize) / absWhole
+			numeratorSize = absPV + balloonSize
+			let balloon: T = futureValue * small
+			numeratorValue = abs(presentValue - balloon)
 			netShare = small / absWhole
 		} else {
 			let grownSize: T = absPV * small
-			first = (grownSize + absFV) / absWhole
+			numeratorSize = grownSize + absFV
+			let grown: T = presentValue * small
+			numeratorValue = abs(grown - futureValue)
 			netShare = T(1) / absWhole
 		}
+		let first: T = numeratorSize / absWhole
 		let secondTail: T = absNet * netShare
 		let twicePV: T = absPV + absPV
 		let weightedTail: T = Self.paymentSecondK * secondTail
 		let costFirst: T = Self.paymentFirstK * first
 		let costSecond: T = twicePV + weightedTail
-		if costSecond < costFirst {
+		// F1's numerator cancels (loses more than a bit) only when its two terms are more than twice their
+		// difference; otherwise F1 keeps its digits and is kept, since F2 adds a rounding of its own.
+		let twiceValue: T = numeratorValue + numeratorValue
+		let cancels: Bool = numeratorSize > twiceValue
+		if cancels, costSecond < costFirst {
 			let interestOnly: T = rate * presentValue
 			let share: T = grows ? small / whole : T(1) / whole
 			let amortising: T = net * share

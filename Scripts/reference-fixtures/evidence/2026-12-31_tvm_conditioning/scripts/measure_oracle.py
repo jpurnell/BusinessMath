@@ -51,7 +51,7 @@ def one(job):
         a = gen.parsed(raw, kind)
         try:
             v = gen.exact(function, a)
-            b = gen.bound(function, a, v, kind)
+            b = gen.bound2(function, a, v, kind) if label in gen.NEW_CLASSES else gen.bound(function, a, v, kind)
         except (ZeroDivisionError, ValueError):
             row[kind] = None
             continue
@@ -151,12 +151,16 @@ def main():
     for r in rows:
         for kind in KINDS:
             s = r.get(kind)
-            if not s or s["old"] is None or s["new"] is None:
+            if not s:
+                continue
+            # A new result outside the bound counts whatever the old code returned (until 2026-12-31 this was
+            # checked only where the old result was finite, which hid one case behind an old NaN).
+            if s["overBound"]:
+                over.append((s["new"], kind, r))
+            if s["old"] is None or s["new"] is None:
                 continue
             if s["new"] > s["old"] + 1:
                 worse.append((s["new"] - s["old"], kind, r))
-            if s["overBound"]:
-                over.append((s["new"], kind, r))
     worse.sort(key=lambda x: -x[0])
     with open(prefix + "-worse.txt", "w") as f:
         f.write(f"{len(worse)} results where the new code is worse than the old by more than one ulp\n")

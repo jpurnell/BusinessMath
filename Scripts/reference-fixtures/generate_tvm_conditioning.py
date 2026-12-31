@@ -312,16 +312,27 @@ def payment_bound2(pv, r, n, fv, due, kind):
     if r > 0:
         d = g(r, -n)
         big = 1 - d
-        s1 = (abs(pv) + abs(fv) * d) / big
+        size = abs(pv) + abs(fv) * d
+        net_value = abs(pv - fv * d)
         tail = abs(pv - fv) * d / big
     else:
         gn = g(r, n)
         big = abs(gn - 1)
-        s1 = (abs(pv) * gn + abs(fv)) / big
+        size = abs(pv) * gn + abs(fv)
+        net_value = abs(pv * gn - fv)
         tail = abs(pv - fv) / big
+    s1 = size / big
     b1 = kp * s1
     b2 = 2 * abs(pv) + (kp + 1) * tail
-    b = abs(r) * u * chosen(13 * s1, 2 * abs(pv) + 14 * tail, b1, b2)
+    # The code takes F2 only where F1's numerator cancels (size > 2·|numerator|) and F2's weighted bound is
+    # smaller; near either boundary the larger bound is used.
+    cost1, cost2 = 13 * s1, 2 * abs(pv) + 14 * tail
+    if abs(size - 2 * net_value) <= TIE * size:
+        b = abs(r) * u * max(b1, b2)
+    elif size > 2 * net_value:
+        b = abs(r) * u * chosen(cost1, cost2, b1, b2)
+    else:
+        b = abs(r) * u * b1
     if due:
         value = payment(pv, r, n, fv, True)
         return b / abs(1 + r) + 2 * u * abs(value)
