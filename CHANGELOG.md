@@ -44,8 +44,14 @@ bound per case (`Scripts/reference-fixtures/evidence/2026-12-31_tvm_conditioning
   κ·dt = 1e-9 lost seven digits of its variance).
 - Bounds hold while every intermediate power `(1+r)^−m` is a normal number; below about 1e-308 (`Double`) a result can be
   wrong in more digits, as the old formulas were (one measured case, where `main` returned NaN).
-- Rates at or below −100% per period, or not finite, keep the textbook evaluation and their old results. No public
-  signature changed.
+- Rates at or below −100% per period, or not finite, keep the textbook evaluation and their old results (pinned by
+  `TVMDomainTests`). No public signature changed.
+- **A term, period or range that does not exist is NaN, not 0** (owner decision): `payment` with `periods ≤ 0`;
+  `interestPayment` / `principalPayment` at `period ≤ 0` or with `totalPeriods ≤ 0`; `cumulativeInterest` /
+  `cumulativePrincipal` for a range outside `1...totalPeriods` or running backwards (which also dropped the in-term
+  periods of a range that overran the term); `futureValueAnnuity` / `presentValueAnnuity` with a negative term or a NaN
+  payment. Unchanged: a period one beyond the term is 0, an annuity of zero payments is 0. Through
+  `FormulaEvaluator`, `PMT`, `IPMT` and `PPMT` with such arguments now give NaN where they gave 0.
 - **What changes, and by how much** (measured over 34,323 cases against mpmath, both types; per class in
   `evidence/2026-12-31_tvm_conditioning/results/tvm-summary.csv`): in the realistic band (r ≤ 1% a period, n ≤ 480, amounts
   ≤ 1e15) the worst error falls from 5.8e8 ulps (`Double` payment) and 1.2e9 (`RealDecimal128` interest) to at most 8.7 ulps

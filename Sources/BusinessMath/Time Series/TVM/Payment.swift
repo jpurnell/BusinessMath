@@ -73,7 +73,8 @@ import Numerics
 ///
 /// ## Edge Cases
 /// - If `rate` is 0: PMT = (PV - FV) / periods
-/// - If `periods` is 0: returns 0
+/// - If `periods` is 0 or negative: returns NaN. There is no payment over a term that does not exist; this
+///   returned 0 until 2026-12-31, an amount that looked like an answer.
 /// - Annuity due payments are slightly lower (payment at period start)
 ///
 /// ## Numerical accuracy
@@ -94,7 +95,7 @@ public func payment<T: Real>(
 	futureValue: T = T.zero,
 	type: AnnuityType = .ordinary
 ) -> T {
-	guard periods > 0 else { return T.zero }
+	guard periods > 0 else { return T.nan }
 
 	// Special case: zero interest rate
 	if rate == T.zero {
@@ -156,7 +157,8 @@ private func textbookPayment<T: Real>(
 ///
 /// ## Behavior
 /// - Principal portion increases over time (early payments pay more interest)
-/// - Returns 0 for period 0
+/// - Returns NaN for a period below 1 or a term of no periods (0 until 2026-12-31), and 0 for a period
+///   beyond the term, where no payment falls
 /// - Last payment pays off remaining balance
 ///
 /// ## Numerical accuracy
@@ -175,7 +177,8 @@ public func principalPayment<T: Real>(
 	futureValue: T = T.zero,
 	type: AnnuityType = .ordinary
 ) -> T {
-	guard period > 0 && period <= totalPeriods else { return T.zero }
+	guard period > 0, totalPeriods > 0 else { return T.nan }
+	guard period <= totalPeriods else { return T.zero }
 
 	guard let annuity = LevelAnnuity(presentValue: presentValue, rate: rate, periods: totalPeriods,
 									 futureValue: futureValue) else {
@@ -228,7 +231,8 @@ private func principalPortion<T: Real>(_ annuity: LevelAnnuity<T>, period: Int, 
 ///
 /// ## Behavior
 /// - Interest portion decreases over time (as principal is paid down)
-/// - Returns 0 for period 0
+/// - Returns NaN for a period below 1 or a term of no periods (0 until 2026-12-31), and 0 for a period
+///   beyond the term, where no payment falls
 /// - Calculated based on remaining balance at start of period
 ///
 /// ## Numerical accuracy
@@ -248,7 +252,8 @@ public func interestPayment<T: Real>(
 	futureValue: T = T.zero,
 	type: AnnuityType = .ordinary
 ) -> T {
-	guard period > 0 && period <= totalPeriods else { return T.zero }
+	guard period > 0, totalPeriods > 0 else { return T.nan }
+	guard period <= totalPeriods else { return T.zero }
 
 	// An annuity due pays at the *start* of each period, so the first payment lands at
 	// time zero, before any interest has accrued. Its interest portion is exactly zero.
@@ -284,7 +289,8 @@ private func textbookInterestPayment<T: Real>(
 	futureValue: T,
 	type: AnnuityType
 ) -> T {
-	guard period > 0 && period <= totalPeriods else { return T.zero }
+	guard period > 0, totalPeriods > 0 else { return T.nan }
+	guard period <= totalPeriods else { return T.zero }
 
 	// An annuity due pays at the *start* of each period, so the first payment lands at
 	// time zero, before any interest has accrued. Its interest portion is exactly zero.
@@ -393,8 +399,10 @@ public func cumulativeInterest<T: Real>(
 	futureValue: T = T.zero,
 	type: AnnuityType = .ordinary
 ) -> T {
-	guard startPeriod > 0 && endPeriod <= totalPeriods && startPeriod <= endPeriod else {
-		return T.zero
+	// A range outside 1...totalPeriods, or running backwards, has no answer: NaN (0 until 2026-12-31, which
+	// also dropped the periods of a range that only partly overran the term).
+	guard totalPeriods > 0, startPeriod > 0, startPeriod <= endPeriod, endPeriod <= totalPeriods else {
+		return T.nan
 	}
 
 	guard let annuity = LevelAnnuity(presentValue: presentValue, rate: rate, periods: totalPeriods,
@@ -465,8 +473,10 @@ public func cumulativePrincipal<T: Real>(
 	futureValue: T = T.zero,
 	type: AnnuityType = .ordinary
 ) -> T {
-	guard startPeriod > 0 && endPeriod <= totalPeriods && startPeriod <= endPeriod else {
-		return T.zero
+	// A range outside 1...totalPeriods, or running backwards, has no answer: NaN (0 until 2026-12-31, which
+	// also dropped the periods of a range that only partly overran the term).
+	guard totalPeriods > 0, startPeriod > 0, startPeriod <= endPeriod, endPeriod <= totalPeriods else {
+		return T.nan
 	}
 
 	guard let annuity = LevelAnnuity(presentValue: presentValue, rate: rate, periods: totalPeriods,

@@ -157,7 +157,8 @@ public func futureValue<T: Real>(presentValue: T, rate: T, periods: Int) -> T {
 ///
 /// ## Edge Cases
 /// - If `rate` is 0, FV = payment × periods for both ordinary and due.
-/// - If `periods` is 0, returns 0.
+/// - If `periods` is 0, returns 0: an annuity of no payments. If `periods` is negative, or `payment` is NaN,
+///   returns NaN (0 until 2026-12-31).
 /// - If `payment` is 0, returns 0.
 /// - For a single period:
 ///   - Ordinary annuity: FV = payment (no growth)
@@ -176,6 +177,9 @@ public func futureValueAnnuity<T: Real>(
 	periods: Int,
 	type: AnnuityType = .ordinary
 ) -> T {
+	// A NaN payment or a negative term has no value (both returned 0 until 2026-12-31: a NaN payment at a zero
+	// term, and any payment at a negative one). An annuity of no payments is worth exactly 0.
+	guard !payment.isNaN, periods >= 0 else { return T.nan }
 	guard payment != T.zero else { return T.zero }
 	guard periods > 0 else { return T.zero }
 
