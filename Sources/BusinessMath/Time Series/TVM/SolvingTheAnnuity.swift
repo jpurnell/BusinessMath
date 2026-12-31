@@ -140,7 +140,8 @@ public func numberOfPeriods<T: Real>(
 			value: "(pmt/r − fv)/(pv + pmt/r) = \(growth)", expectedRange: "(0, ∞)")
 	}
 
-	return T.log(onePlus: shift) / T.log(onePlus: rate)
+	let logGrowth: T = CompoundingRate(rate: rate).logGrowth
+	return T.log(onePlus: shift) / logGrowth
 }
 
 // MARK: - Rate
@@ -302,9 +303,11 @@ public func periodsToGrow<T: Real>(rate: T, presentValue: T, futureValue: T) thr
 			value: "\(futureValue)", expectedRange: "(0, ∞)")
 	}
 
-	// log1p(rate), not log(1 + rate): forming 1 + rate first rounds away the digits of a small rate.
+	// log(1 + rate) from `CompoundingRate`: log1p(rate) unless 1 + rate is exact, never the logarithm of a
+	// rounded 1 + rate, which loses the digits of a small rate.
 	let ratio: T = futureValue / presentValue
-	return T.log(ratio) / T.log(onePlus: rate)
+	let logGrowth: T = CompoundingRate(rate: rate).logGrowth
+	return T.log(ratio) / logGrowth
 }
 
 /// The nominal annual rate behind an effective one — Excel's `NOMINAL`.

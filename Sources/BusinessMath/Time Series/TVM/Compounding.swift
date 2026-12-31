@@ -49,7 +49,8 @@ internal struct CompoundingRate<T: Real> {
 	let rate: T
 	/// `fl(1 + r)`.
 	let base: T
-	/// `log1p(r)`, from the rate itself rather than from the rounded base.
+	/// `log(1 + r)`: `log` of the base when the base is exact, `log1p(r)` otherwise, so never the
+	/// logarithm of a rounded `1 + r`.
 	let logGrowth: T
 	/// `e/fl(1 + r)`, where `e` is the exact rounding error of `1 + r`; zero when the base is exact
 	/// or lies outside `[1/2, 2]`.
@@ -62,8 +63,14 @@ internal struct CompoundingRate<T: Real> {
 		self.rate = rate
 		let base: T = T(1) + rate
 		self.base = base
-		self.logGrowth = T.log(onePlus: rate)
-		self.baseCorrection = Self.roundingCorrection(rate: rate, base: base)
+		let correction: T = Self.roundingCorrection(rate: rate, base: base)
+		self.baseCorrection = correction
+		// When `1 + r` is exact (always for a short decimal rate) its logarithm is `log(1 + r)` itself, and
+		// `log` is correctly rounded for `RealDecimal128` where `log(onePlus:)` is within one unit. The
+		// exactness test is exact only where Sterbenz makes `base − 1` exact, so it is made only there.
+		let half: T = T(1) / T(2)
+		let sterbenz: Bool = base >= half && base <= T(2)
+		self.logGrowth = sterbenz && correction == T.zero ? T.log(base) : T.log(onePlus: rate)
 	}
 
 	/// `e/fl(1 + r)`, with `e = (1 + r) − fl(1 + r)` computed exactly, in any radix.

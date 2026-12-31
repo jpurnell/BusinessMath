@@ -27,7 +27,7 @@ BATCHES = {
          "\tlet ordinary: T = textbookPayment(presentValue: presentValue, rate: rate, periods: periods, futureValue: futureValue, type: .ordinary)\n"),
         (TVM / "Compounding.swift", "\tguard root > half, root < T(2) else { return root - T(1) }",
          "\tguard root > half, root < T(2), half < T.zero else { return root - T(1) }"),
-        (TVM / "SolvingTheAnnuity.swift", "\treturn T.log(ratio) / T.log(onePlus: rate)", "\treturn T.log(ratio) / T.log(T(1) + rate)"),
+        (TVM / "SolvingTheAnnuity.swift", "\treturn T.log(ratio) / logGrowth", "\treturn T.log(ratio) / T.log(T(1) + rate) + logGrowth * T.zero"),
         ("Sources/BusinessMath/Valuation/CreditDerivatives/HazardRateModel.swift",
          "        let exponent: T = -hazardRate * time\n        return -T.expMinusOne(exponent)",
          "        return T(1) - survivalProbability(time: time)"),
@@ -42,8 +42,8 @@ BATCHES = {
          "\t\t_ = principalTerm + balloonTerm\n\t\tlet g: T = T.pow(compounding.base, T(j))\n\t\tlet grown: T = presentValue * g\n\t\tlet paid: T = payment * (g - T(1)) / compounding.rate\n\t\treturn grown - paid"),
         (TVM / "Compounding.swift", "\t\tif grown >= T(2) || grown <= half { return grown - T(1) }\n\t\treturn T.expMinusOne(exponent)",
          "\t\t_ = half\n\t\treturn grown - T(1)"),
-        (TVM / "SolvingTheAnnuity.swift", "\treturn T.log(onePlus: shift) / T.log(onePlus: rate)",
-         "\treturn T.log(numerator / denominator) / T.log(onePlus: rate)"),
+        (TVM / "SolvingTheAnnuity.swift", "\treturn T.log(onePlus: shift) / logGrowth",
+         "\treturn T.log(numerator / denominator) / logGrowth"),
     ],
     # the balance fault of batch B alone, so the interest test's failure is attributed to it.
     "G": [
