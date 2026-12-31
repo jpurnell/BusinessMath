@@ -141,7 +141,8 @@ struct BondPricingTests {
     func bondPriceBetweenCoupons() throws {
         // Given: Bond issued 6 months ago with semiannual coupons
         let calendar = gregorianUTC
-        let issueDate = try #require(calendar.date(byAdding: .month, value: -6, to: Date()))
+        let valuationDate = try Self.referenceDate()
+        let issueDate = try #require(calendar.date(byAdding: .month, value: -6, to: valuationDate))
         let maturityDate = try #require(calendar.date(byAdding: .year, value: 10, to: issueDate))
 
         let bond = try Bond(
@@ -153,7 +154,7 @@ struct BondPricingTests {
         )
 
         // When: Price today (between coupon payments)
-        let priceToday = bond.price(yield: 0.05)
+        let priceToday = bond.price(yield: 0.05, asOf: valuationDate)
 
         // Then: Should still be close to par, accounting for accrued interest
         #expect(abs(priceToday - 1000.0) < 50.0)
@@ -349,7 +350,7 @@ struct BondPricingTests {
 
         // When: Calculate price change for small yield change
         let baseYield = 0.06
-        let modDuration = bond.modifiedDuration(yield: baseYield)
+        let modDuration = bond.modifiedDuration(yield: baseYield, asOf: today)
 
         let priceAt6Percent = bond.price(yield: 0.06, asOf: today)
         let priceAt6Point1Percent = bond.price(yield: 0.061, asOf: today)
@@ -379,7 +380,7 @@ struct BondPricingTests {
         )
 
         // When: Calculate convexity
-        let convexity = bond.convexity(yield: 0.06)
+        let convexity = bond.convexity(yield: 0.06, asOf: today)
 
         // Then: Convexity should be positive
         #expect(convexity > 0)
@@ -492,7 +493,7 @@ struct BondPricingTests {
         #expect(abs(price - 1000.0) < 1.0)
 
         // Duration should be higher for longer maturity
-        let duration = bond.macaulayDuration(yield: 0.05)
+        let duration = bond.macaulayDuration(yield: 0.05, asOf: today)
         #expect(duration > 15.0)  // Long-term bonds have high duration
     }
 
@@ -578,8 +579,8 @@ struct BondPricingTests {
         )
 
         // When: Calculate duration at same yield
-        let shortDuration = shortBond.macaulayDuration(yield: 0.05)
-        let longDuration = longBond.macaulayDuration(yield: 0.05)
+        let shortDuration = shortBond.macaulayDuration(yield: 0.05, asOf: today)
+        let longDuration = longBond.macaulayDuration(yield: 0.05, asOf: today)
 
         // Then: Longer maturity should have higher duration
         #expect(longDuration > shortDuration)
