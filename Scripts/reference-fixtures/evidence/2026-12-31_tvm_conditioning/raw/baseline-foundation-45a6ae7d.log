@@ -1,0 +1,195 @@
+warning: 'repo': dependency 'swift-syntax' is not used by any target
+Building for debugging...
+[Computing dependencies]
+[Provisioning 1 / 40]
+[Using on-disk description]
+[1 / 4] BusinessMath
+[4 / 17] BusinessMath
+[5 / 17] BusinessMath
+[6 / 17] BusinessMath
+[8 / 17] BusinessMath
+[9 / 17] BusinessMath
+[10 / 19] BusinessMath
+[11 / 19] BusinessMath
+[12 / 19] BusinessMath
+[13 / 19] BusinessMath
+[14 / 19] BusinessMath
+[15 / 19] BusinessMath
+[16 / 19] BusinessMath
+[16 / 20] BusinessMath
+[18 / 20] BusinessMath
+[18 / 21] CCryptoBoringSSL
+[19 / 21] BusinessMath
+[20 / 21] BusinessMath
+[20 / 24] BusinessMath-product
+[24 / 24] BusinessMath-product
+[24 / 34] BusinessMathDSL
+[27 / 44] DecimalSweep
+[28 / 68] DecimalSweep
+[31 / 81] BusinessMathDSL
+[32 / 81] BusinessMathDSL
+[34 / 94] BusinessMathDSL
+[36 / 94] decimal-sweep-product
+[37 / 94] decimal-sweep-product
+[41 / 95] decimal-sweep-product
+[46 / 99] BusinessMathTests-product
+[47 / 99] decimal-sweep-product
+[48 / 99] decimal-sweep-product
+[50 / 99] TestSupport
+[51 / 100] decimal-sweep-product
+[52 / 100] TestSupport
+[54 / 100] TestSupport
+[55 / 100] BusinessMathTests-product
+[57 / 136] decimal-sweep-product
+[59 / 136] TestSupport
+[61 / 136] TestSupport
+[62 / 136] TestSupport
+[63 / 136] TestSupport
+[65 / 137] TestSupport
+[66 / 137] DecimalSweep
+[68 / 137] DecimalSweep
+[71 / 137] DecimalSweep
+[72 / 137] DecimalSweep
+[73 / 137] DecimalSweep
+[75 / 137] DecimalSweep
+[76 / 137] DecimalSweep
+[78 / 137] DecimalSweep
+[79 / 137] BusinessMathTests-product
+[80 / 138] DecimalSweep
+[81 / 138] BusinessMathTests-product
+[83 / 138] BusinessMathTests-product
+[86 / 138] BusinessMathTests-product
+[87 / 138] BusinessMathTests-product
+[90 / 139] BusinessMathTests-product
+[91 / 139] BusinessMathTests-product
+[92 / 139] BusinessMathTests-product
+[94 / 139] BusinessMathTests-product
+[95 / 139] BusinessMathTests-product
+[96 / 139] BusinessMathTests-product
+[98 / 139] BusinessMathTests-product
+[100 / 139] BusinessMathTests-product
+[101 / 139] BusinessMathTests-product
+[102 / 139] BusinessMathTests-product
+[103 / 139] BusinessMathTests-product
+[104 / 139] BusinessMathTests-product
+[105 / 139] BusinessMathTests-product
+[106 / 139] BusinessMathTests-product
+[107 / 139] BusinessMathTests-product
+[108 / 139] BusinessMathTests-product
+[109 / 139] BusinessMathTests-product
+[110 / 139] BusinessMathTests-product
+[112 / 139] BusinessMathTests-product
+[113 / 139] BusinessMathTests-product
+[114 / 139] BusinessMathTests-product
+[115 / 139] BusinessMathTests-product
+[116 / 139] BusinessMathTests-product
+[117 / 139] BusinessMathTests-product
+[118 / 139] BusinessMathDSL
+[119 / 139] BusinessMathDSL
+[120 / 139] BusinessMathDSL
+[121 / 139] BusinessMathDSL
+[122 / 139] BusinessMathDSL
+[123 / 139] BusinessMathDSL
+[124 / 139] BusinessMathDSL
+[125 / 139] BusinessMathDSL
+[126 / 139] BusinessMathDSL
+[127 / 139] BusinessMathDSL
+[128 / 139] BusinessMathDSL
+[129 / 139] BusinessMathDSL
+[133 / 140] BusinessMathDSL-product
+[133 / 140] BusinessMathTests-product
+[135 / 141] BusinessMathTests-product
+[136 / 141] BusinessMathTests-product
+[137 / 141] BusinessMathTests-test-runner
+[138 / 145] BusinessMathTests-test-runner
+[140 / 147] BusinessMathTests-test-runner
+[143 / 146] BusinessMathTests-test-runner
+[145 / 145] BusinessMathTests-test-runner
+Build complete! (459.87 secs)
+◇ Test run started.
+↳ Testing Library Version: 6.4.4 (e8fb4ac7ece3c3e)
+↳ Target Platform: x86_64-unknown-linux-gnu
+◇ Suite "Phase 4 — statements and series API decisions" started.
+◇ Test "DateComponents_PopulatesEveryRequestedField_EvenForAPathologicalDate" started.
+◇ Test "GrowthRate_AZeroBase_IsStillMarkedRatherThanOmitted" started.
+◇ Test "CustomSchedule_LongerThanTheTerm_RefusesInsteadOfDroppingTheTail" started.
+◇ Test "ANonFiniteTimeInterval_ClampsToAJulianDate_RatherThanFailing" started.
+◇ Test "CovenantReport_DistinguishesNotTestedFromViolated" started.
+◇ Test "Interpolation_AContaminatedQuery_AnswersNaNRatherThanTheLastObservation" started.
+◇ Test "AverageTimeSeries_AcrossAPeriodGap_OmitsThePeriodItCannotAverage" started.
+◇ Test "Diff_AcrossAPeriodGap_OmitsThePeriodItCannotDate" started.
+◇ Test "Control_AdditiveDecomposition_StillReconstructsTheSeries" started.
+◇ Test "Calendar.dateComponents(from:) answers rather than traps" started.
+◇ Test "EquityRatio_WithAnUnvaluableCapitalStructure_AnswersNaNLikeItsSibling" started.
+◇ Test "Control_CustomSchedule_MatchingTheTerm_StillBuilds" started.
+◇ Test "AdditiveDecomposition_SeasonalComponent_CarriesTheSeriesOwnUnits" started.
+◇ Test "GrowthRate_AcrossAPeriodGap_OmitsThePeriodItCannotDate" started.
+◇ Test "AdditiveSeasonal_ScalesWithTheData_WhileTheMultiplicativeIndexDoesNot" started.
+◇ Test "Calendar.dateComponents(from:to:) answers rather than traps" started.
+◇ Test "Interpolation_AContaminatedKnot_IsRefusedAtConstruction" started.
+◇ Test "CovenantStatus_SeparatesAMeasuredBreachFromAnUntestableCovenant" started.
+◇ Test "AdditiveDecomposition_WithAContaminatedObservation_StillRefuses" started.
+◇ Test "AdditiveDecomposition_AcrossAZeroCrossingTrend_RecoversThePlantedOffsets" started.
+◇ Test case passing 2 arguments name → "epoch", bits → 0 to "Calendar.dateComponents(from:) answers rather than traps" started.
+◇ Test case passing 2 arguments name → "distantPast", bits → 13991821102578401280 to "Calendar.dateComponents(from:) answers rather than traps" started.
+◇ Test case passing 2 arguments name → "distantFuture", bits → 4768705500437020672 to "Calendar.dateComponents(from:) answers rather than traps" started.
+◇ Test case passing 2 arguments name → "nan", bits → 9221120237041090560 to "Calendar.dateComponents(from:) answers rather than traps" started.
+✘ Test "ANonFiniteTimeInterval_ClampsToAJulianDate_RatherThanFailing" recorded an issue at Phase4StatementsAndSeriesTests.swift:725:3: Expectation failed: nanYear == Int.max
+↳ // swift-foundation on Linux (Swift 6.4.2) no longer clamps: a NaN `Date` asked for the year
+↳ // alone answers `Int.max` (and traps if asked for seconds; see the exit tests above).
+↳ // Swift 6.2.1 on Linux, and Darwin, answer 4713.
+↳ on Linux a nan interval reports Int.max, got 4713
+↳ nanYear == Int.max → false
+↳   nanYear → 4713
+↳   Int.max → 9223372036854775807
+◇ Test case passing 2 arguments name → "+infinity", bits → 9218868437227405312 to "Calendar.dateComponents(from:) answers rather than traps" started.
+◇ Test case passing 2 arguments name → "-infinity", bits → 18442240474082181120 to "Calendar.dateComponents(from:) answers rather than traps" started.
+◇ Test case passing 2 arguments name → "epoch", bits → 0 to "Calendar.dateComponents(from:to:) answers rather than traps" started.
+◇ Test case passing 2 arguments name → "greatestFinite", bits → 9218868437227405311 to "Calendar.dateComponents(from:) answers rather than traps" started.
+◇ Test case passing 2 arguments name → "distantPast", bits → 13991821102578401280 to "Calendar.dateComponents(from:to:) answers rather than traps" started.
+◇ Test "CustomSchedule_ShorterThanTheTerm_RefusesInsteadOfTrapping" started.
+◇ Test case passing 2 arguments name → "distantFuture", bits → 4768705500437020672 to "Calendar.dateComponents(from:to:) answers rather than traps" started.
+◇ Test case passing 2 arguments name → "nan", bits → 9221120237041090560 to "Calendar.dateComponents(from:to:) answers rather than traps" started.
+◇ Test case passing 2 arguments name → "+infinity", bits → 9218868437227405312 to "Calendar.dateComponents(from:to:) answers rather than traps" started.
+◇ Test case passing 2 arguments name → "-infinity", bits → 18442240474082181120 to "Calendar.dateComponents(from:to:) answers rather than traps" started.
+◇ Test case passing 2 arguments name → "greatestFinite", bits → 9218868437227405311 to "Calendar.dateComponents(from:to:) answers rather than traps" started.
+✔ Test "Interpolation_AContaminatedQuery_AnswersNaNRatherThanTheLastObservation" passed after 0.014 seconds.
+✔ Test "EquityRatio_WithAnUnvaluableCapitalStructure_AnswersNaNLikeItsSibling" passed after 0.014 seconds.
+✔ Test "CovenantReport_DistinguishesNotTestedFromViolated" passed after 0.014 seconds.
+✔ Test "DateComponents_PopulatesEveryRequestedField_EvenForAPathologicalDate" passed after 0.015 seconds.
+✘ Test "ANonFiniteTimeInterval_ClampsToAJulianDate_RatherThanFailing" failed after 0.016 seconds with 1 issue.
+↳ /// The finding the same probe produced that **is** live, recorded so it is not mistaken for
+↳ /// part of the class above. A non-finite `TimeInterval` does not fail to build a `Date`, it
+↳ /// clamps — so the wrong answer is manufactured at construction, where no `??` can see it,
+↳ /// and the year that comes out is a real number two and a half millennia adrift.
+✔ Test "CovenantStatus_SeparatesAMeasuredBreachFromAnUntestableCovenant" passed after 0.016 seconds.
+✔ Test "Interpolation_AContaminatedKnot_IsRefusedAtConstruction" passed after 0.019 seconds.
+✔ Test "Control_AdditiveDecomposition_StillReconstructsTheSeries" passed after 0.034 seconds.
+✔ Test "GrowthRate_AZeroBase_IsStillMarkedRatherThanOmitted" passed after 0.035 seconds.
+✔ Test "AdditiveDecomposition_AcrossAZeroCrossingTrend_RecoversThePlantedOffsets" passed after 0.034 seconds.
+✔ Test "Control_CustomSchedule_MatchingTheTerm_StillBuilds" passed after 0.037 seconds.
+✔ Test "Diff_AcrossAPeriodGap_OmitsThePeriodItCannotDate" passed after 0.037 seconds.
+✔ Test "AdditiveDecomposition_SeasonalComponent_CarriesTheSeriesOwnUnits" passed after 0.037 seconds.
+✔ Test "AverageTimeSeries_AcrossAPeriodGap_OmitsThePeriodItCannotAverage" passed after 0.037 seconds.
+✔ Test "GrowthRate_AcrossAPeriodGap_OmitsThePeriodItCannotDate" passed after 0.037 seconds.
+✔ Test "AdditiveSeasonal_ScalesWithTheData_WhileTheMultiplicativeIndexDoesNot" passed after 0.037 seconds.
+✔ Test "CustomSchedule_LongerThanTheTerm_RefusesInsteadOfDroppingTheTail" passed after 0.037 seconds.
+✔ Test "CustomSchedule_ShorterThanTheTerm_RefusesInsteadOfTrapping" passed after 0.028 seconds.
+✔ Test "AdditiveDecomposition_WithAContaminatedObservation_StillRefuses" passed after 0.037 seconds.
+✘ Test "Calendar.dateComponents(from:) answers rather than traps" recorded an issue with 2 arguments name → "nan", bits → 9221120237041090560 at Phase4StatementsAndSeriesTests.swift:609:24: Known issue was not recorded
+↳ swift-foundation on Linux traps on a NaN Date (SIGILL)
+✘ Test "Calendar.dateComponents(from:to:) answers rather than traps" recorded an issue with 2 arguments name → "nan", bits → 9221120237041090560 at Phase4StatementsAndSeriesTests.swift:631:24: Known issue was not recorded
+↳ swift-foundation on Linux traps on a NaN Date (SIGILL)
+✘ Test "Calendar.dateComponents(from:) answers rather than traps" with 7 test cases failed after 0.047 seconds with 1 issue.
+↳ /// `Calendar.dateComponents(_:from:)` must answer for every date, not trap.
+↳ ///
+↳ /// Swift 6.2.1's Foundation on Linux answers for all seven. Swift 6.4.2's traps (an illegal
+↳ /// instruction inside `_CalendarGregorian._dateComponents`) on at least one, which killed the
+↳ /// whole test process and hid every test scheduled after it. Each date runs in its own child
+↳ /// process so a trap fails one case and names it instead of ending the run.
+✘ Test "Calendar.dateComponents(from:to:) answers rather than traps" with 7 test cases failed after 0.055 seconds with 1 issue.
+↳ /// The difference form, `dateComponents(_:from:to:)`, which `PeriodArithmetic` uses.
+✘ Suite "Phase 4 — statements and series API decisions" failed after 0.055 seconds with 3 issues.
+✘ Test run with 21 tests in 1 suite failed after 0.056 seconds with 3 issues.
+Note: Some test targets reported failures:
+  - BusinessMathTests (Swift Testing)

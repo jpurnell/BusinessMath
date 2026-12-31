@@ -374,6 +374,12 @@ Every function's results change in the last digits for most inputs (the "results
   (`RealDecimal128FinanceTests` "Annuity values"), the lease NaN regression and the `PaymentTests` literals (see the commit
   `f8b69b17`). Then `check1` (427 tests in the 19 affected suites) passed at `f8b69b17`.
 
+- `raw/full-0568436e.log` (exit 1): the full suite, 10,231 tests, 4 issues, none in this change: "Long maturity bond (30
+  years)" (date-dependent, fixed in PR #48), and three Foundation tests ("ANonFiniteTimeInterval_ClampsToAJulianDate",
+  "Calendar.dateComponents(from:) / (from:to:) answers rather than traps"), which fail identically on `main`'s sources
+  (`raw/baseline-foundation-45a6ae7d.log`, exit 1): Starscream's toolchain is now Swift 6.4.4, and the tests encode 6.4.2's
+  Foundation.
+
 ## Mutation proof
 
 `mutations/mutate.py BATCH`, run against `f8b69b17`, `swift test --filter TVMConditioning` (logs `raw/mutation-*.log`):
