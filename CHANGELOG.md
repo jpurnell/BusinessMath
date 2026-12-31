@@ -52,6 +52,9 @@ bound per case (`Scripts/reference-fixtures/evidence/2026-12-31_tvm_conditioning
   periods of a range that overran the term); `futureValueAnnuity` / `presentValueAnnuity` with a negative term or a NaN
   payment. Unchanged: a period one beyond the term is 0, an annuity of zero payments is 0. Through
   `FormulaEvaluator`, `PMT`, `IPMT` and `PPMT` with such arguments now give NaN where they gave 0.
+- **`kahanSum`**: its documentation claimed it prevents overflow and that a hundred copies of 1e308 sum to a finite
+  value; it returned NaN there. An overflowing sum is now infinite (a NaN term, or infinities of both signs, NaN), and
+  the documentation says so. `mean` and `sumOfSquared`, which call it, give ±∞ instead of NaN when their sum overflows.
 - **What changes, and by how much** (measured over 34,323 cases against mpmath, both types; per class in
   `evidence/2026-12-31_tvm_conditioning/results/tvm-summary.csv`): in the realistic band (r ≤ 1% a period, n ≤ 480, amounts
   ≤ 1e15) the worst error falls from 5.8e8 ulps (`Double` payment) and 1.2e9 (`RealDecimal128` interest) to at most 8.7 ulps
