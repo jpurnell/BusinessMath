@@ -62,3 +62,12 @@ status:
 # old rules; without this pin nothing says so. Ratchet on each deploy that the
 # repo depends on. Warns on every run; fails only under --strict.
 minimumGateVersion: "2026-09-03"
+
+# `xcode-build` runs a clean `xcodebuild` of the whole package. On Chromedome (x86_64, 12 cores,
+# Xcode 26.3) it takes about 11 minutes on an otherwise idle machine, so the 600 s default
+# interrupts it every time and the gate reports "incomplete: not a pass". Measured 2026-12-24:
+# two consecutive runs stopped at 600 s; the same command run directly finished with exit 0.
+# This is a measured budget for a build that does finish, not a suppression: a build that
+# fails or does not finish in 1200 s is still reported.
+budgets:
+  xcode-build: 1200
