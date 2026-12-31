@@ -470,7 +470,8 @@ parts benign.
   numbers; in `RealDecimal128` `pow` takes a whole exponent by repeated multiplication and returns the exact rational
   textbook values. The first version of the pin expected the rational values in `Double` too and failed on both trees
   (`raw/green-39b1fef3-domain-first.log`); the behaviour is unchanged. Whether `Double` should match `RealDecimal128`
-  here is an owner question. Mutation P lets these rates into the stable forms.
+  here is an owner question. Mutation P lets these rates into the stable forms. **Superseded the same evening:** the
+  owner chose textbook values in both types; see "Below −100%" below.
 - **No term, period or range that does not exist returns a plausible 0** (commit `0b97f365`, red `e6d5adb3`): NaN, the
   module's convention for a non-throwing function's unanswerable argument (`cagr`, `npv`). Payment `periods ≤ 0`;
   interest/principal `period ≤ 0` or `totalPeriods ≤ 0`; cumulative ranges outside `1...n` or backwards; annuities of a
@@ -519,22 +520,24 @@ every one with an exact value of at most 1.1e-296 (underflow, as before). The la
 
 ## The rule for arguments a function cannot answer (re-review of ac8b50e6, gap 2)
 
-Not uniform across the module; written down here so the owner can decide. Nothing in this table changed in this round
-except the cumulative empty range (gap 1).
+The owner's principle (2026-12-31): return the textbook result wherever it can be represented; return NaN (non-throwing
+APIs) only where the question has no meaningful answer. The table is the rule as implemented.
 
 | Function | Argument | Result | Why |
 |---|---|---|---|
 | `payment` | `periods ≤ 0` | NaN | no term, no payment (owner decision, 2026-12-31) |
 | `interestPayment`, `principalPayment` | `period ≤ 0`, or `totalPeriods ≤ 0` | NaN | the period does not exist |
-| `interestPayment`, `principalPayment` | `period > totalPeriods` | 0 | no payment falls beyond the term (existing documented behaviour and test) |
+| `interestPayment`, `principalPayment` | `period > totalPeriods` | 0 | a loan that is paid off carries no balance, so no interest and no principal fall there (existing test) |
 | `interestPayment` | annuity due, `period == 1` | 0 | genuine: paid before any interest accrues |
 | `cumulativeInterest`, `cumulativePrincipal` | `endPeriod == startPeriod − 1`, inside `0...totalPeriods` | 0 | the empty sum (gap 1; businessMathMCP's loan tool relies on it) |
 | `cumulativeInterest`, `cumulativePrincipal` | any other range outside `1...totalPeriods`, or `totalPeriods ≤ 0` | NaN | no such range |
 | `futureValueAnnuity`, `presentValueAnnuity` | `periods < 0`, or `payment` NaN | NaN | no such annuity / no value |
 | `futureValueAnnuity`, `presentValueAnnuity` | `periods == 0`, or `payment == 0` | 0 | genuine: an annuity of no (or zero) payments |
-| `futureValue`, `presentValue` | `periods ≤ 0` | the input, unchanged | existing behaviour; for `periods < 0` the formula is defined and differs (owner decision) |
+| `futureValue`, `presentValue` | `periods == 0` | the input, unchanged | textbook: `(1 + r)^0 = 1` |
+| `futureValue`, `presentValue` | `periods < 0` | `pv·(1 + r)^n`, `fv·(1 + r)^|n|` | textbook: the formula holds for every whole `n`; a negative term moves the amount the other way in time (the value `|n|` periods earlier, or of an amount due `|n|` periods ago). Was the input unchanged. |
 | `leasePaymentsPV` | `periods ≤ 0` | the textbook expression (0 at 0) | existing behaviour |
-| any of the above | rate at or below −100% | the textbook formula: `Double` NaN below −100%, `RealDecimal128` the rational value | owner decision; see "Owner decisions" |
+| payment, the portions, cumulative sums, both annuities, `futureValue`, `presentValue`, `mirr` | rate at or below −100%, whole terms | the textbook value in both types (`(1 + r)^n` as a product of `n` factors) | owner decision 2026-12-31; `Double` was NaN below −100% |
+| `numberOfPeriods`, `periodicRate`, `effectiveRate` (non-whole exponent), `nominalRate`, `periodsToGrow` | rate at or below −100% | NaN or throw, as before | no real textbook value: a logarithm of a non-positive base, or a fractional power of a negative one |
 | `numberOfPeriods`, `periodicRate`, `periodsToGrow`, `nominalRate`, `effectiveRate`, `equivalentRate`, `mirr` | out of domain | throw `BusinessMathError` | these already throw |
 | `cagr` | `years` or `beginningValue` not positive and finite | NaN | existing |
 
@@ -546,10 +549,12 @@ Callers whose results change where an argument is invalid (now NaN where they ha
   (`payment`, both portions, both cumulative functions; `:886`'s `cumulativePrincipal(1, start − 1)` at `start = 1` is
   the empty range, 0 again after gap 1). Whether each validates its inputs before the call was not checked.
 
-## Below −100%, `Double` and `RealDecimal128` disagree (re-review gap 4, an observation for the owner)
+## Below −100% (re-review gap 4, owner answer)
 
-Owner ruling: rates at or below −100% keep the textbook formulas; behaviour unchanged and pinned. The re-review
-recommends NaN for `r < −1` in every type, keeping the `r = −1` limit values. Not done.
+The owner asked for textbook results wherever representable: `Double` now takes `(1 + r)^n` for whole `n` as the
+whole-number power, as `RealDecimal128` did, so both return the exact textbook values (`TVMDomainTests`, expected values
+from exact rational arithmetic). No `Double` bit moves for rates above −100% (`textbookGrowth` calls `pow` exactly as
+before there). The re-review had recommended NaN below −100%; the owner chose the textbook values.
 
 ## The bound's domain (re-review gap 6)
 
