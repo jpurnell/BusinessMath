@@ -95,6 +95,18 @@ struct WholePowerTests {
 		#expect(wholePower(near, 1025).isEqual(to: RealDecimal128.pow(near, RealDecimal128(1025))))
 		#expect(wholePower(RealDecimal128.nan, 3).isNaN)
 	}
+
+	@Test("RealDecimal128: a base of 2^k to a negative whole power, as the annuity takes it, does not trap")
+	@available(anyAppleOS 26.0, *)
+	func decimalNegativePowerOfTwoToTheK() throws {
+		// 1 + r = 2^60, and presentValueAnnuity takes wholePower(1 + r, -n). Until 2026-12-31 that trapped (arithmetic
+		// overflow in the decimal pow's tie test). The value is mpmath's (generate_pow_fixtures.py, `traps`): 2^-180.
+		let base: RealDecimal128 = try #require(RealDecimal128("1152921504606846976"))
+		let expected: RealDecimal128 = try #require(RealDecimal128("6.525304467998524526710294109256548E-55"))
+		#expect(wholePower(base, -3).isEqual(to: expected), "wholePower(2^60, -3) = \(wholePower(base, -3))")
+		let annuity: RealDecimal128 = presentValueAnnuity(payment: RealDecimal128(1), rate: base - 1, periods: 3)
+		#expect(annuity.isFinite && annuity > 0, "presentValueAnnuity = \(annuity)")
+	}
 	#endif
 
 	@Test("Double: a whole power is Double.pow's own value at either sign, and nan stays nan")

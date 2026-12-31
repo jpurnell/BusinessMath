@@ -93,6 +93,16 @@ let package = Package(
 				.product(name: "BusinessMath", package: "BusinessMath"),
 				.product(name: "BusinessMathDecimal", package: "BusinessMath")
 			]
+		),
+		// 2026-12-31: the trap census after the re-review; public API only.
+		.executableTarget(
+			name: "PowCensus",
+			dependencies: [
+				.product(name: "BusinessMath", package: "BusinessMath"),
+				.product(name: "BusinessMathDecimal", package: "BusinessMath"),
+				.product(name: "DecimalCore", package: "DecimalAnnex"),
+				.product(name: "SwiftDeterminism", package: "SwiftDeterminism")
+			]
 		)
 	]
 )

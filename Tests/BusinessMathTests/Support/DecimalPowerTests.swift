@@ -250,6 +250,16 @@ struct DecimalPowerTests {
 		#expect(result.wrong.isEmpty, "\(result.wrong.count) wrong: \(result.wrong.prefix(4))")
 	}
 
+	@Test("A coefficient 2^k (k up to 112) to a negative whole power is correctly rounded and does not trap", .timeLimit(testHangGuard))
+	@available(anyAppleOS 26.0, *)
+	func reciprocalPowersOfTwoDoNotTrap() throws {
+		// Until 2026-12-31 these trapped (arithmetic overflow building 5^k in UInt128) for 56 ≤ k ≤ 112 and n ≤ −2, in both
+		// overloads; the old pow returned 1.925929944387235853055977942584927E-34 for the first.
+		let result = try Self.checkExact(["reciprocalNoTrap"])
+		#expect(result.count >= 100, "\(result.count) cases")
+		#expect(result.wrong.isEmpty, "\(result.wrong.count) wrong: \(result.wrong.prefix(4))")
+	}
+
 	@Test("A negative base to an odd whole exponent past Int is negative", .timeLimit(testHangGuard))
 	@available(anyAppleOS 26.0, *)
 	func hugeOddExponentKeepsTheSign() throws {

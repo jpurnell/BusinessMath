@@ -1,0 +1,2 @@
+◇ Test run started.
+ r9 0x00000000error: Process '/home/jpurnell/decimal-speed-20261229/build-s12-pm-tests/out/Products/Debug-linux-x86_64/BusinessMathTests-test-runner --scratch-path /home/jpurnell/decimal-speed-20261229/build-s12-pm-tests --filter DecimalPowerTests|RealDecimal128Function|WholePower --testing-library swift-testing' exited with unexpected signal code 4

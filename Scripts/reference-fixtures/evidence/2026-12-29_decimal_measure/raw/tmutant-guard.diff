@@ -1,0 +1,9 @@
+272,274c272,275
+< 			guard let two = boundedPower(2, UInt(k - twos), below: tenTo35),
+< 				  let five = boundedPower(5, UInt(k - fives), below: tenTo35) else { return nil }
+< 			base = two * five
+---
+> 			var reciprocal: UInt128 = 1
+> 			for _ in 0..<(k - twos) { reciprocal *= 2 }
+> 			for _ in 0..<(k - fives) { reciprocal *= 5 }
+> 			base = reciprocal

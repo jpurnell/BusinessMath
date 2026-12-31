@@ -106,7 +106,7 @@ If the value lies within `10^-50` of a unit of `Q` from the midpoint `(10k + 5)�
 - If instead `M = 2^α` (`α ≤ 112`) or `M = 5^β` (`β ≤ 48`), then `b` divides `v2(x) − v5(x)`, so `b ≤ 112`.
 - If `M = 1`, the powers of `x` are powers of ten (whose last nonzero digit is 1, never a midpoint) or irrational.
 - So `b ≤ 112`, and `c^b` has at most `112 × 35 = 3,920` digits. `M^|a|` equals it up to powers of ten, since neither ends in 0. Both are within 20,000.
-- Whole exponents with a midpoint in `Int` range are already settled in step 2.
+- Whole exponents with a midpoint in `Int` range are settled in step 2. With the guard added after `d90d959a` that holds without exception: before it, step 2 trapped for a coefficient `2^k`, `56 ≤ k ≤ 112`, with `n ≤ −2` (section 14). Those powers have 36 digits or more and are never midpoints, so step 2 now returns `nil` for them as the derivation requires.
 
 **What is not proved** (gap 3 of the review). There are two parts:
 
@@ -327,3 +327,89 @@ The review was run in `/Users/jpurnell/agent-work/review-pow`, branch `review`, 
 **Gate on s11** (`results-pow/`, regenerated): 248,299 cases (the 247,054 plus 1,245 new enumerated subnormal cases), all correctly rounded, with 0 encoding breaks and 0 unresolved. Bound ratios on the same inputs: G at most 0.4921, W at most 0.3366.
 
 **Full suite on s11** (`raw/suite-s11-failures.txt`): 10,319 tests. The only failures are the five Calendar and NaN-date tests, which fail on s9 too under Swift 6.4.4, and *Long maturity bond (30 years)*, which was already failing. The decimal inverse fold test passed within the suite this time.
+
+## 14. The trap, its guard, and every overflow in `DecimalPower.swift` (2026-12-31, re-review)
+
+**The trap.** The re-review (review clone, commit b4e2894f) found that `pow` traps with an arithmetic overflow for 1,368 of its inputs. All of them have a coefficient that, without its trailing zeros, is `2^k` with `56 ≤ k ≤ 112`, raised to a whole `n ≤ −2`. Both overloads trap, and so do the decimal time-value functions through `wholePower`. Two examples:
+
+- `pow(72057594037927936, −2)`, where the old code returned `1.925929944387235853055977942584927E-34`;
+- `pow(5.192296858534827628530496329220096, −2)`.
+
+The cause is in step 2: for `1/x = 5^k × 10^-k`, the code built `5^k` by repeated multiplication in `UInt128` before checking any size, and `5^56 > 2^128`. The trap has been there since Stage B's first commit (`exactThirtyFiveDigits`).
+
+**The guard and its derivation.** With `x = 2^twos × 10^e` (or `5^fives × 10^e`), `1/x = b' × 10^-(e+k)` with `b' = 5^twos` (or `2^fives`). The exact power for `n ≤ −1` is `P = b'^|n|`.
+
+- By section 2, step 2 has work only when `P < 10^35`. Any other whole power has 36 or more significant digits and is neither a tie nor exact in 34.
+- `P ≥ b'`, so `b' ≥ 10^35` means there is nothing to do, and `nil` is the derived answer, not a refusal.
+- `5^twos < 10^35` exactly when `twos ≤ 50`, since `5^50 = 8.88·10^34` and `5^51 = 4.44·10^35`. `2^fives < 10^35` for every possible `fives`, because a coefficient below `10^34` holds at most `5^48`.
+- Including `|n|`, `P < 10^35` exactly when `twos·|n| ≤ 50` or `fives·|n| ≤ 116`.
+- The code now forms `b'` as `boundedPower(2, k − twos, below: 10^35) × boundedPower(5, k − fives, below: 10^35)`. One factor is 1, so the product cannot overflow. `boundedPower` multiplies with `multipliedReportingOverflow` and stops at the bound, and a `nil` from either factor returns `nil`. Then `boundedPower(b', |n|, below: 10^35)` applies the `|n|` condition the same way.
+
+**Every arithmetic operation in the file.** Each was checked; ✓ marks it proved safe as written.
+
+| where | operation | why it cannot trap |
+|---|---|---|
+| `wholePowerEstimate` | `3·UInt64(|n|) + 8` | `|n| ≤ 2^40` is checked first ✓ |
+| | `190 − (64 − lzc)` | between 126 and 190 ✓ |
+| | Float192 exponents in the powering | `ZivRounding.float` accepts decimal exponents in [−150, 150] only, so `|x| ∈ (10^-150, 10^184)` and its binary exponent is within ±612. Times `|n| ≤ 2^40` that stays below `2^50` ✓ |
+| | `decimalExponentEstimate` in `ZivRounding.decide`, `(e − 1)·1233` | `|e| < 2^50` gives a product below `2^61` ✓ |
+| `powerLogarithm` | `parts.exponent.magnitude ≤ 6,300` checked; `signedMultiple(ln10, E)` | `UInt64(|E|)` ✓ |
+| `powerEstimate` | `Int(exactly:)` of a rounded Double | optional ✓ |
+| | `190 − Int(units.exponent)` | `units < 2^100` is checked ✓ |
+| | `signedMultiple(ln10, p)` | `|t̂| < 15,000` gives `|p| ≤ 6,515` ✓ |
+| `powCorrectlyRounded(x, y)` | `Int(exactly: y)` | optional ✓ |
+| `isOddWhole` | division loop | at most 6,176 steps, no growth ✓ |
+| `powCorrectlyRounded(x, n)` | `n.magnitude & 1`; negation of a Decimal128 | ✓ (`Int.min.magnitude` is a valid `UInt`) |
+| | `Decimal128(n)` for `n = Int.min` | exercised by the census with `n = Int.min` and `Int.min + 1`: no trap ✓ |
+| | `DecimalMath.wholePower` (unchanged) | Decimal128 arithmetic never traps; `n.magnitude` ✓ |
+| `boundedPower` | every product | `multipliedReportingOverflow`, stopping at the limit ✓ |
+| `exactWholeRounding` | stripping zeros: `shift += 1` | at most 34 steps ✓ |
+| | reciprocal base | **the trap; now guarded as derived above** |
+| | `−shift − k` | `|shift| ≤ 6,145`, `k ≤ 112` ✓ |
+| | `Int(n.magnitude)` | runs only after `boundedPower(base ≥ 2, |n|) < 10^35`, so `|n| ≤ 116`. `n = Int.min` returns `nil` inside `boundedPower` first ✓ |
+| | `shift·|n|` | ≤ 6,257 × 116 ✓ |
+| | `unit *= 10` | at most 35 times, `10^35 < 2^117` ✓ |
+| | `kept += 1` | ≤ `10^34` ✓ |
+| | `UInt(place + 6176)` | `place ∈ [−6176, 6111]` is checked ✓ |
+| `powerOfPositive(correctlyRounded:)` | Double comparisons | ✓ |
+| `powerReference` | Wide arithmetic, unbounded `Int` exponents of order 10^4 | `Wide.exp` returns `nil` beyond about `10^8` ✓ |
+| `fullCoefficient` | `coefficient *= 10` while `< 10^33`; `place −= 1` while `> −6176` | ✓ |
+| `midpointResolved` | `value.exponent + max(count − 34, 0)`, clamped to ≥ −6176; `UInt(place + 6176)` after checking `≤ 6111` | ✓ |
+| `powerVersusMidpoint` | whole `y`: `a *= 10` only for an exponent ≤ 4 | `< 10^38` ✓ |
+| | fractional: `b *= 2` or `5` | returns as soon as `b > 120` ✓ |
+| | `Int(a)` | after `a ≤ 20,000` is checked ✓ |
+| | `power·baseDigits`, `b·digits(c)`, `g·b`, `e·power` | all below `1.3·10^8` ✓ |
+| `compareScaled` | the digits each side would have after alignment | checked `≤ 45,000` before shifting ✓ |
+
+**The census** (`harness/Sources/PowCensus`, `scripts/census.sh`).
+- SwiftDeterminism seed 20261231, label `census`. The classes are:
+  - coefficients `2^a 5^b 10^c` over the whole exponent range;
+  - `2^k` and `5^k` alone for every `k`;
+  - random coefficients over the whole range;
+  - subnormal-range and overflow-range bases;
+  - bases near one;
+  - negative bases.
+- Exponents include `Int.min`, `Int.max`, `Int.min + 1`, `Int.max − 1`, random 64-bit values, `±2^41`, whole values past `Int`, fractions `a/10^k` (`k` up to 40, so `b` up to `10^40`) with `a` up to 34 digits, smooth fractions, tiny (to `10^-6176`) and huge (to `10^6111`).
+- Each input runs both overloads, and, for `0 < n ≤ 10^6`, `futureValue` and `presentValueAnnuity` with `1 + r = x`. `presentValueAnnuity` is the time-value path that takes `wholePower(1 + r, −n)`.
+- A process that dies is recorded with its input and the run resumes.
+
+Results are in section 15.
+
+## 15. The census, and the fix's gates
+
+| build | inputs | traps |
+|---|---|---|
+| s11 (before the guard), release, 240,000 drawn | 228,269 completed | **11,731** |
+| s12 (the guard), release | 2,400,000 | **0** |
+| s12, debug (`swift build -c debug`) | 2,400,000 | **0** |
+
+- The s11 count is the 11,731 inputs that trapped, not an input range; a trap restarts the process at the next index, and the lines file holds the rest. Every one of the 11,731 has a coefficient `2^k`, `56 ≤ k ≤ 112`, met with a negative whole exponent. Some reached it as `presentValueAnnuity`'s `wholePower(1 + r, −n)` for a positive `y`.
+- Traps record status 132 (SIGILL, Swift's overflow trap). The files are `results-census/*/traps.txt` and `summary.txt`.
+- The census covers both `pow` overloads, `futureValue` and `presentValueAnnuity`, and so `wholePower` with both signs of exponent.
+
+**Tests and fixtures.** 122 `reciprocalNoTrap` rows were inserted into `decimalPow.json`; their values come from the oracle (`generate_pow_fixtures.py traps`). They include both of the re-review's examples, plus a grid of `k` from 56 to 112, `n` in {−2, −3, −7, −29} and exponents from −2000 to 100. The new tests are:
+
+- `DecimalPowerTests.reciprocalPowersOfTwoDoNotTrap`;
+- `WholePowerTests.decimalNegativePowerOfTwoToTheK`, which runs `wholePower(2^60, −3)` against mpmath's value and `presentValueAnnuity` with `1 + r = 2^60`.
+
+The targeted suites on s12 pass (26 tests, `raw/test-s12-summary.txt`). The mutant that restores the old `UInt128` loop makes the test runner die with signal 4 (SIGILL, the trap) (`raw/tmutant-guard*`).

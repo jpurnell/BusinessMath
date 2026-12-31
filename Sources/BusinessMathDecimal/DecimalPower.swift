@@ -258,17 +258,27 @@ extension DecimalMath {
 				fives += 1
 			}
 			guard rest == 1 else { return nil }
-			// One of the two counts is zero: base is free of factors of ten.
+			// One of the two counts is zero: base is free of factors of ten. 1/base = base' × 10^-k with base' = 5^twos
+			// (base = 2^twos) or 2^fives (base = 5^fives). base' is formed only if it is below 10^35, through the
+			// overflow-checked `boundedPower`: base' ≥ 10^35 makes the power base'^|n| ≥ 10^35 for every n ≤ −1, which
+			// has 36 digits or more and is neither a tie nor exact in 34 (the derivation above), so `nil` is the right
+			// answer, not a refusal. Concretely 5^twos < 10^35 exactly when twos ≤ 50, and 2^fives < 10^35 for every
+			// fives ≤ 48 (a coefficient below 10^34 holds no more), so only twos from 51 to 112 return here. Until
+			// 2026-12-31 base' was built by repeated multiplication in UInt128, which trapped for twos ≥ 56. With |n| the
+			// power is base'^|n| = 5^(twos·|n|) or 2^(fives·|n|), below 10^35 exactly when twos·|n| ≤ 50 or fives·|n| ≤ 116;
+			// `boundedPower` below tests that without forming anything larger.
 			let k: Int = Swift.max(twos, fives)
-			var reciprocal: UInt128 = 1
-			for _ in 0..<(k - twos) { reciprocal *= 2 }
-			for _ in 0..<(k - fives) { reciprocal *= 5 }
-			base = reciprocal
+			// k − twos twos and k − fives fives, one of the counts zero, so the product of the two is one of them.
+			guard let two = boundedPower(2, UInt(k - twos), below: tenTo35),
+				  let five = boundedPower(5, UInt(k - fives), below: tenTo35) else { return nil }
+			base = two * five
 			shift = -shift - k
 		}
 		// A power of ten is exact or out of range, and never a tie; leave it to the other paths.
 		guard base > 1, let power = boundedPower(base, n.magnitude, below: tenTo35) else { return nil }
-		// base ≥ 2, so |n| ≤ 116 and nothing below overflows.
+		// base ≥ 2 and base^|n| < 10^35 < 2^117, so |n| ≤ 116: `Int(n.magnitude)` cannot trap (it would only for
+		// n = Int.min, whose power overflows inside `boundedPower`), and |shift| ≤ 6,111 + 34 + 112 keeps the product
+		// below 7.3·10^5.
 		let scale: Int = shift * Int(n.magnitude)
 		var digits: Int = 1
 		var probe: UInt128 = power

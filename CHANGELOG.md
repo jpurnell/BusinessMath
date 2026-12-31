@@ -13,7 +13,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 #### `pow` in `RealDecimal128` is correctly rounded (2026-12-31, branch `agent/decimal-speed`)
 
-Measured on Linux x86_64 (Swift 6.4.4) against mpmath and exact rationals, 247,054 cases plus an independent review's 514,725; derivation and gates in
+Measured on Linux x86_64 (Swift 6.4.4) against mpmath and exact rationals: 248,299 cases of this branch's gate, and an independent
+review's 545,923 (seeds 7319101 and 7319102) on the code as of `d90d959a`, before the trap fix below; derivation and gates in
 `Scripts/reference-fixtures/evidence/2026-12-29_decimal_measure/POW_CORRECTLY_ROUNDED.md`.
 
 - **`RealDecimal128.pow(x, y)` and `pow(x, n)` return the correctly rounded value, ties to even.** They were documented as
@@ -34,6 +35,11 @@ Measured on Linux x86_64 (Swift 6.4.4) against mpmath and exact rationals, 247,0
   type.** The two-word powering used since 2026-12-25 was correctly rounded at every measured power up to `n = 1,024`, but that
   was measured, not proved (no radix-10 bound exists for two-word arithmetic). Past 1,024 it fell back to the old `pow`, which was
   up to 2.2 units off. `Double` is unchanged bit for bit.
+- **No traps.** The first version (and the review fix after it) trapped with an arithmetic overflow for a coefficient
+  `2^k`, `56 ≤ k ≤ 112`, raised to a whole `n ≤ −2`, in both overloads and in the decimal time-value functions through
+  `wholePower` (found by the re-review; the old `pow` returned a value). The reciprocal's base is now formed only under an
+  overflow-checked bound, every arithmetic operation in `DecimalPower.swift` was checked for overflow, and a census of
+  2,400,000 inputs per build (release and debug) found none.
 - **Encodings.** A whole power that is exact by repeated squaring keeps the encoding squaring gives (`1.05^2` is `1.1025`),
   as does `y = 0.5` (the square root). Every other finite nonzero result carries a 34-digit coefficient, or the smallest exponent
   for a subnormal one. Zeros: a zero from rounding has exponent −6176; one from the underflow threshold has exponent 0, as the

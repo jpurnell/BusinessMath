@@ -290,8 +290,33 @@ def review_rows(run, adversarial):
     return exact, bounds
 
 
+def trap_rows():
+    """Inputs that trapped before 2026-12-31 (a coefficient 2^k, 56 <= k <= 112, to a whole n <= -2), with their correctly
+    rounded results: the re-review's two examples and a grid over k, n and the exponent. Enumerated; nothing drawn."""
+    out = []
+    cases = [("+:72057594037927936:0", "-:2:0"), ("+:5192296858534827628530496329220096:-33", "-:2:0")]
+    for k in (56, 57, 60, 64, 80, 100, 111, 112):
+        for n in (2, 3, 7, 29):
+            for e in (0, -20, 100, -2000):
+                cases.append((f"+:{2 ** k}:{e}", f"-:{n}:0"))
+        cases.append((f"-:{2 ** k}:0", "-:3:0"))
+    for x, y in cases:
+        xp, yp = oracle.parse(x), oracle.parse(y)
+        cr = oracle.correctly_rounded(xp, yp)
+        if isinstance(cr, str):
+            if cr in ("zero+", "zero-"):
+                out.append({"class": "reciprocalNoTrap", "x": x, "y": y, "expected": ("-" if cr == "zero-" else "+") + ":0:-6176"})
+            continue
+        out.append({"class": "reciprocalNoTrap", "x": x, "y": y, "expected": enc(expected_encoding(xp, yp, cr))})
+    return out
+
+
 if __name__ == "__main__":
-    if sys.argv[1] == "review":
+    if sys.argv[1] == "traps":
+        with open(sys.argv[2], "w") as f:
+            json.dump(trap_rows(), f, indent=1, sort_keys=True)
+        print("trap rows written")
+    elif sys.argv[1] == "review":
         exact, bounds = review_rows(sys.argv[2], sys.argv[3])
         with open(sys.argv[4], "w") as f:
             json.dump({"exact": exact, "bounds": bounds}, f, indent=1, sort_keys=True)
