@@ -33,6 +33,17 @@ bound per case (`Scripts/reference-fixtures/evidence/2026-12-31_tvm_conditioning
   In `Double`, `pow(1 + r, m)` inside these functions is corrected for the rounding of `1 + r` (up to `m` ulps before).
 - The same cancellation outside the time-value directory: `ConstantHazardRate.defaultProbability`,
   `CreditSpreadModel.creditSpread`, `RecoveryModel.impliedRecoveryRate`, `leasePaymentsPV`, `DebtInstrument.effectiveAnnualRate`.
+- **After the independent review**: `payment` takes `r·pv + r·(pv − fv)·d/D` where the textbook numerator
+  `pv − fv·d` cancels — a bullet loan, `fv ≈ pv`, whose payment `r·pv` is not small (Double 8.3e7 ulps at tiny rates →
+  1.5); the loan balance takes `pv − (pv − fv)·X` early in the loan where that has the smaller bound; `numberOfPeriods`
+  takes `log((1+r)^n)` directly when it is at most 1/2 (negative rates and terms, where `log1p` of a shift near −1
+  cancelled) and returns the linear term or throws, never 0, when `pmt/r` overflows; `effectiveRate` with unlimited
+  compounding is `e^nominal − 1` (was 0); MIRR at an infinite finance rate no longer throws.
+- **Stochastic processes**: `OrnsteinUhlenbeck.variance(at:)` and `step`, `HullWhiteProcess.step`,
+  `AutoregressiveOne.step` and `stationaryVariance` no longer subtract from one a number rounded close to one (a step of
+  κ·dt = 1e-9 lost seven digits of its variance).
+- Bounds hold while every intermediate power `(1+r)^−m` is a normal number; below about 1e-308 (`Double`) a result can be
+  wrong in more digits, as the old formulas were (one measured case, where `main` returned NaN).
 - Rates at or below −100% per period, or not finite, keep the textbook evaluation and their old results. No public
   signature changed.
 - **What changes, and by how much** (measured over 34,323 cases against mpmath, both types; per class in
@@ -40,9 +51,10 @@ bound per case (`Scripts/reference-fixtures/evidence/2026-12-31_tvm_conditioning
   ≤ 1e15) the worst error falls from 5.8e8 ulps (`Double` payment) and 1.2e9 (`RealDecimal128` interest) to at most 8.7 ulps
   in either type. Inputs where the old formulas cancelled change by up to all of their digits (interest and principal at
   large growth: 1e136 ulps; payment at small r·n: 6.6e6). Elsewhere most results move by a few ulps. Two places are worse:
-  `Double` payment at rates between −95% and −50% a period (class max 1.57 → 1.81 ulps, mean 0.53 → 0.47), and individual
-  `RealDecimal128` interest, principal and payment results where the old exact decimal powers made the old formula exact
-  (up to 7.9 ulps worse, within the proven bound). Two test references were the old formula's own results and were
+  `Double` payment at rates between −95% and −50% a period (class max 1.57 → 1.81 ulps, mean 0.53 → 0.47), and 190 of
+  71,466 individual results more than an ulp worse than `main` (most of them `RealDecimal128` results where `main`'s exact
+  decimal powers made the textbook formula exact; all within the proven bound but the one underflow case);
+  `periodsToGrow` on `RealDecimal128` for rates of 100% and more, class mean 0.7425 → 0.749 ulps. Two test references were the old formula's own results and were
   replaced by mpmath's values: `PaymentTests` 188.7123364401099 → 188.71233644010934 and 1193.5382386636345 →
   1193.5382386636488 (the old mortgage payment was 60 ulps low).
 

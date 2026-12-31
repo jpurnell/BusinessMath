@@ -5,8 +5,8 @@ all,cagr,binary,183,8.958e+15,9.128e+14,4.811e+15,1.271e+14,2,3.248e+10,161,1.02
 all,cagr,decimal,200,3.382e+19,2.943e+17,4.224e+17,4.802e+15,2,1.102e+11,173,3.424e+19
 all,cumulativeInterest,binary,7191,8.505e+263,1.183e+260,5.486,0.4512,15,1.705,6850,8.505e+263
 all,cumulativeInterest,decimal,7210,inf,inf,7.622,0.4606,4,2,6780,inf
-all,cumulativePrincipal,binary,580,1.285e+287,2.217e+284,2.766,0.6081,2,1.342,544,1.285e+287
-all,cumulativePrincipal,decimal,601,inf,inf,4.503,0.6126,6,3,527,inf
+all,cumulativePrincipal,binary,580,1.285e+287,2.217e+284,2.766,0.6099,3,1.342,545,1.285e+287
+all,cumulativePrincipal,decimal,601,inf,inf,4.503,0.6117,6,3,526,inf
 all,effectiveRate,binary,398,2.125e+13,1.34e+11,5.26,0.5758,0,0,342,2.125e+13
 all,effectiveRate,decimal,398,3.545e+13,2.564e+11,15.26,0.8684,1,1,284,3.545e+13
 all,equivalentRate,binary,184,8.792e+15,1.262e+15,3.706e+15,9.865e+13,1,5.089e+04,179,1.02e+16
@@ -21,13 +21,13 @@ all,nominalRate,binary,400,4.36e+13,2.661e+11,2.485,0.5477,6,2.027,346,4.36e+13
 all,nominalRate,decimal,400,3.458e+13,3.158e+11,4.378,0.6781,2,2.911,290,3.458e+13
 all,numberOfPeriods,binary,468,1.482e+11,2.763e+09,1.482e+11,2.758e+09,13,29.03,406,3.762e+08
 all,numberOfPeriods,decimal,474,7.381e+10,1.376e+09,7.381e+10,1.376e+09,0,0,250,8.457e+07
-all,payment,binary,7868,5.847e+08,5.263e+05,3.104,0.4914,9,1.262,6230,5.847e+08
-all,payment,decimal,7900,6.589e+07,4.464e+04,7.679,0.5034,20,3.146,5666,6.589e+07
+all,payment,binary,7868,5.847e+08,5.263e+05,3.104,0.5018,13,2.076,6271,5.847e+08
+all,payment,decimal,7900,6.589e+07,4.464e+04,7.175,0.4963,18,3.205,5720,6.589e+07
 all,periodsToGrow,binary,400,4.636e+08,6.923e+06,1.928,0.4785,2,1.689,287,4.636e+08
 all,periodsToGrow,decimal,400,5.527,0.5761,5.527,0.5777,0,0,7,4
 all,presentValueAnnuity,binary,587,2.366e+08,2.49e+06,2.245,0.5672,0,0,293,2.366e+08
 all,presentValueAnnuity,decimal,600,2.348e+06,2.453e+04,7.036,0.7874,1,2.694,214,2.348e+06
-all,principalPayment,binary,7724,1.215e+293,1.573e+289,3.838,0.6298,4,1.573,7657,1.215e+293
+all,principalPayment,binary,7724,1.215e+293,1.573e+289,3.838,0.6301,5,1.573,7657,1.215e+293
 all,principalPayment,decimal,7746,inf,inf,9.671,0.6942,26,4.765,7434,inf
 realistic band,annuityResidual,binary,199,7.551e+20,2.55e+19,2.832e+14,3.635e+12,0,0,198,7.551e+20
 realistic band,annuityResidual,decimal,200,5.24e+33,2.62e+31,5.24e+33,2.62e+31,2,1e+13,173,6.074e+19
@@ -39,8 +39,8 @@ realistic band,futureValueAnnuity,binary,200,2.362e+08,7.292e+06,2.942,0.6858,0,
 realistic band,futureValueAnnuity,decimal,200,2.599e+07,7.409e+05,6.774,0.8746,0,0,177,2.599e+07
 realistic band,interestPayment,binary,2340,2.954e+07,1.302e+05,2.835,0.5581,1,1.137,2130,2.954e+07
 realistic band,interestPayment,decimal,2340,1.206e+09,6.896e+05,7.828,0.7472,5,4.323,2065,1.206e+09
-realistic band,payment,binary,2342,5.847e+08,1.521e+06,3.104,0.5502,0,0,2326,5.847e+08
-realistic band,payment,decimal,2342,6.589e+07,1.37e+05,6.857,0.5845,6,3.146,2149,6.589e+07
+realistic band,payment,binary,2342,5.847e+08,1.521e+06,3.104,0.5505,1,1.031,2332,5.847e+08
+realistic band,payment,decimal,2342,6.589e+07,1.37e+05,6.857,0.5737,8,3.064,2154,6.589e+07
 realistic band,presentValueAnnuity,binary,200,2.366e+08,7.304e+06,2.133,0.6951,0,0,200,2.366e+08
 realistic band,presentValueAnnuity,decimal,200,2.348e+06,6.904e+04,5.167,0.7351,1,2.694,153,2.348e+06
 realistic band,principalPayment,binary,2243,4.007e+10,6.001e+07,3.275,0.6482,0,0,2242,4.007e+10
@@ -49,7 +49,7 @@ stress,cumulativeInterest,binary,6325,5.726e+52,2.323e+50,2.082,0.4403,7,1.536,6
 stress,cumulativeInterest,decimal,6325,4.338e+52,8.964e+49,2.479,0.4563,2,1.208,6149,4.338e+52
 stress,interestPayment,binary,7000,2.791e+136,3.993e+132,3.319,0.5213,6,2.41,6569,2.791e+136
 stress,interestPayment,decimal,7000,3e+136,4.462e+132,11.59,0.6722,7,4.323,6348,3e+136
-stress,payment,binary,7000,6.574e+06,1.379e+05,3.086,0.488,3,1.262,5642,6.574e+06
-stress,payment,decimal,7000,2.031e+06,7403,7.679,0.5157,17,3.146,5136,2.031e+06
+stress,payment,binary,7000,6.574e+06,1.379e+05,3.086,0.4983,7,2.076,5677,6.574e+06
+stress,payment,decimal,7000,2.031e+06,7403,7.175,0.5038,13,3.205,5186,2.031e+06
 stress,principalPayment,binary,7000,5.67e+136,2.596e+134,3.838,0.6323,2,1.513,6982,5.67e+136
 stress,principalPayment,decimal,7000,3e+137,4.369e+134,9.671,0.6944,21,4.765,6771,3e+137

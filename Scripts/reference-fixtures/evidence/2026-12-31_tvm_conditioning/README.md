@@ -110,6 +110,10 @@ the sweep; distribution and statistics files excluded: no rate compounding there
 
 ## Measurements
 
+**This section is the first round, at `0568436e` (its tables are in `results/0568436e/`).** The final tables, at
+`52906891` on the 35,733 inputs of `inputs/measure-inputs-v2.tsv.gz` (the first 34,323 unchanged), are `results/tvm-*.csv`
+and `results/gates/`; see "Review follow-up" below.
+
 `TVMMeasure` built against `45a6ae7d` (old) and `0568436e` (new), release, on Starscream (Linux x86_64, Swift 6.4.4 —
 swiftly had moved it from 6.4.3), over the 34,323 cases of `inputs/measure-inputs.tsv.gz`; errors by
 `scripts/measure_oracle.py` (mpmath 1.4.1, 120 digits) in ulps of the exact value. Raw results:
