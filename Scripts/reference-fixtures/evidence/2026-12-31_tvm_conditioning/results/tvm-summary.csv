@@ -83,7 +83,7 @@ mirr,nearZero,binary,100,6.628e+07,3.349e+06,2.421e+06,2.205e+05,9,9.695e+05,100
 mirr,nearZero,decimal,100,2.722e+08,6.321e+06,8.218e+06,3.605e+05,8,9.649e+04,100,2.64e+08
 mirr,ordinary,binary,100,292.2,7.846,16.45,0.8657,2,1.179,65,275.8
 mirr,ordinary,decimal,100,195.3,6.772,4.383,0.8259,2,1.832,66,192
-nominalRate,large,binary,100,203.6,14.25,2.485,0.6657,5,2.027,60,202.7
+nominalRate,large,binary,100,203.6,14.25,2.485,0.6745,5,2.027,59,202.7
 nominalRate,large,decimal,100,1111,26.16,3.456,0.4602,1,2.911,67,1113
 nominalRate,negative,binary,100,2.323e+13,3.697e+11,2.012,0.4881,0,0,97,2.323e+13
 nominalRate,negative,decimal,100,1.738e+13,2.056e+11,4.259,0.7538,1,1.061,65,1.738e+13
@@ -93,8 +93,8 @@ nominalRate,small,binary,100,4.36e+13,6.946e+11,1.893,0.5131,0,0,100,4.36e+13
 nominalRate,small,decimal,100,3.458e+13,1.058e+12,4.155,0.7325,0,0,82,3.458e+13
 numberOfPeriods,largeGrowth,binary,44,1.482e+11,1.659e+10,1.482e+11,1.659e+10,7,29.03,35,47.15
 numberOfPeriods,largeGrowth,decimal,44,7.381e+10,9.473e+09,7.381e+10,9.473e+09,0,0,1,1
-numberOfPeriods,largeRate,binary,44,4.952e+10,1.058e+10,4.952e+10,1.058e+10,0,0,4,1.801
-numberOfPeriods,largeRate,decimal,44,1.738e+10,3.324e+09,1.738e+10,3.324e+09,0,0,2,1
+numberOfPeriods,largeRate,binary,44,4.952e+10,1.058e+10,4.952e+10,1.058e+10,0,0,4,0.9007
+numberOfPeriods,largeRate,decimal,44,1.738e+10,3.324e+09,1.738e+10,3.324e+09,0,0,0,0
 numberOfPeriods,realistic,binary,100,6.448e+04,4480,6.186,0.9295,0,0,100,6.448e+04
 numberOfPeriods,realistic,decimal,100,3259,118.5,3.379,0.7345,0,0,82,3261
 numberOfPeriods,smallRateTimesTerm,binary,100,3.762e+08,2.394e+07,1.986,0.6533,0,0,100,3.762e+08
@@ -115,8 +115,8 @@ payment,stress,binary,7000,6.574e+06,1.379e+05,3.086,0.4983,7,2.076,5677,6.574e+
 payment,stress,decimal,7000,2.031e+06,7403,7.175,0.5038,13,3.205,5186,2.031e+06
 periodsToGrow,largeGrowth,binary,100,37.01,4.931,1.546,0.4463,1,1.126,74,37.16
 periodsToGrow,largeGrowth,decimal,100,3.613,0.5246,3.613,0.5246,0,0,0,0
-periodsToGrow,largeRate,binary,100,2.13,0.5122,1.892,0.5096,0,0,12,1.689
-periodsToGrow,largeRate,decimal,100,5.527,0.7425,5.527,0.749,0,0,7,4
+periodsToGrow,largeRate,binary,100,2.13,0.5122,1.892,0.4968,0,0,6,1.689
+periodsToGrow,largeRate,decimal,100,5.527,0.7425,5.527,0.7425,0,0,0,0
 periodsToGrow,realistic,binary,100,3.766e+04,3495,1.928,0.4953,0,0,99,3.766e+04
 periodsToGrow,realistic,decimal,100,3.155,0.5064,3.155,0.5064,0,0,0,0
 periodsToGrow,smallRateTimesTerm,binary,100,4.636e+08,2.769e+07,1.348,0.4536,0,0,100,4.636e+08

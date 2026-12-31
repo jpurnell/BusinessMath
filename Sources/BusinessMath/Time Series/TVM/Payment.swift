@@ -81,7 +81,7 @@ import Numerics
 /// For a rate above −100% the payment is evaluated without subtracting one from `(1+r)^n`:
 /// `r·(PV − FV·(1+r)^−n)/(1 − (1+r)^−n)` for `r > 0` and `r·(PV·(1+r)^n − FV)/((1+r)^n − 1)` for
 /// `r < 0`, with the bracketed differences formed as `expMinusOne(±n·log(onePlus: r))`. The error is at
-/// most `13u` (`Double`) or `20u` (`RealDecimal128`) times `r·(|PV| + |FV|·(1+r)^−n)/(1 − (1+r)^−n)`
+/// most `13u` (`Double`) or `29u` (`RealDecimal128`) times `r·(|PV| + |FV|·(1+r)^−n)/(1 − (1+r)^−n)`
 /// (plus `2u` for an annuity due), `u` being the unit roundoff: a few units in the last place, except
 /// where the payment is small because the balloon nearly repays the grown principal, where the error is
 /// that of the two terms that cancel. Until 2026-12-31 the textbook form lost `log10(1/(r·n))` digits to
@@ -163,7 +163,7 @@ private func textbookPayment<T: Real>(
 ///
 /// The principal portion of ordinary payment `k` is `r·(PV − FV)·(1+r)^(k−1)/((1+r)^n − 1)`, evaluated
 /// as `r·(PV − FV)·(1+r)^−(n−k+1)/(1 − (1+r)^−n)` for `r > 0`; a due payment's is that divided by
-/// `1 + r`, and the first due payment is all principal. It is within `13u` (`Double`) or `20u`
+/// `1 + r`, and the first due payment is all principal. It is within `13u` (`Double`) or `29u`
 /// (`RealDecimal128`) of the exact value, relative, `u` the unit roundoff, plus `2u` for an annuity due.
 /// Until 2026-12-31 it was the payment minus the interest portion, which cancels when nearly all of a
 /// payment is interest (the early payments of a long loan at a high rate) and lost every digit there.
@@ -235,7 +235,7 @@ private func principalPortion<T: Real>(_ annuity: LevelAnnuity<T>, period: Int, 
 ///
 /// The balance after `j` payments is `[PV·((1+r)^n − (1+r)^j) + FV·((1+r)^j − 1)]/((1+r)^n − 1)`,
 /// evaluated through `(1+r)^−m` and `1 − (1+r)^−m` (`r > 0`) or `(1+r)^m` and `(1+r)^m − 1` (`r < 0`), none
-/// of which cancels or overflows. The interest portion is within `19u` (`Double`) or `25u`
+/// of which cancels or overflows. The interest portion is within `19u` (`Double`) or `43u`
 /// (`RealDecimal128`) of `r` times the sum of the two terms' magnitudes, `u` the unit roundoff, plus `2u`
 /// for an annuity due. Until 2026-12-31 the balance was `PV·(1+r)^j − PMT·((1+r)^j − 1)/r`, a difference
 /// of two numbers of size `PV·(1+r)^j`, which loses every digit when `(1+r)^j` is large: an error of

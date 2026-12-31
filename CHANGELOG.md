@@ -20,7 +20,7 @@ bound per case (`Scripts/reference-fixtures/evidence/2026-12-31_tvm_conditioning
 - **`payment`** formed `(1+r)^n − 1` from a rounded `(1+r)^n` and lost `log10(1/(r·n))` digits: up to 2.0e6 ulps
   (`RealDecimal128`) and 6.6e6 (`Double`) at `r·n` near 1e-6. It is now `r·(pv − fv·(1+r)^−n)/(1 − (1+r)^−n)` for `r > 0`
   (and the mirror form for `−1 < r < 0`) with `1 − (1+r)^−n = −expMinusOne(−n·log(onePlus: r))`: within 13u (`Double`) /
-  20u (`RealDecimal128`) of the size of its terms.
+  29u (`RealDecimal128`) of the size of its terms (`u` the unit roundoff; the decimal figure uses `pow`'s measured 5 ulps).
 - **`interestPayment`** took the balance as `pv·(1+r)^j − pmt·((1+r)^j − 1)/r`, two numbers of size `pv·(1+r)^j`, and
   lost every digit at large growth (3e14 on a 1e6 loan at 30% a period over 480 periods). The balance is now
   `[pv·((1+r)^n − (1+r)^j) + fv·((1+r)^j − 1)]/((1+r)^n − 1)` through factors no larger than one.
@@ -35,7 +35,16 @@ bound per case (`Scripts/reference-fixtures/evidence/2026-12-31_tvm_conditioning
   `CreditSpreadModel.creditSpread`, `RecoveryModel.impliedRecoveryRate`, `leasePaymentsPV`, `DebtInstrument.effectiveAnnualRate`.
 - Rates at or below −100% per period, or not finite, keep the textbook evaluation and their old results. No public
   signature changed.
-- **What changes, and by how much**: CHANGES_PLACEHOLDER
+- **What changes, and by how much** (measured over 34,323 cases against mpmath, both types; per class in
+  `evidence/2026-12-31_tvm_conditioning/results/tvm-summary.csv`): in the realistic band (r ≤ 1% a period, n ≤ 480, amounts
+  ≤ 1e15) the worst error falls from 5.8e8 ulps (`Double` payment) and 1.2e9 (`RealDecimal128` interest) to at most 8.7 ulps
+  in either type. Inputs where the old formulas cancelled change by up to all of their digits (interest and principal at
+  large growth: 1e136 ulps; payment at small r·n: 6.6e6). Elsewhere most results move by a few ulps. Two places are worse:
+  `Double` payment at rates between −95% and −50% a period (class max 1.57 → 1.81 ulps, mean 0.53 → 0.47), and individual
+  `RealDecimal128` interest, principal and payment results where the old exact decimal powers made the old formula exact
+  (up to 7.9 ulps worse, within the proven bound). Two test references were the old formula's own results and were
+  replaced by mpmath's values: `PaymentTests` 188.7123364401099 → 188.71233644010934 and 1193.5382386636345 →
+  1193.5382386636488 (the old mortgage payment was 60 ulps low).
 
 #### x86_64 macOS: a Nelson-Siegel defect, and the Double recordings scoped to arm64 macOS (branch `agent/chromedome-tests`)
 

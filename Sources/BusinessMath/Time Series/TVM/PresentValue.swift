@@ -177,7 +177,7 @@ public func presentValue<T: Real>(futureValue: T, rate: T, periods: Int) -> T {
 /// ## Numerical accuracy
 ///
 /// `1 − (1+r)^−n` is formed as `−expMinusOne(−n·log(onePlus: r))`, which does not cancel however small
-/// `r·n` is. The result is within `13u` (`Double`) or `29u` (`RealDecimal128`) relative, `u` the unit
+/// `r·n` is. The result is within `11u` (`Double`) or `27u` (`RealDecimal128`) relative, `u` the unit
 /// roundoff, plus `2u` for an annuity due. Until 2026-12-31 `1 − (1+r)^−n` lost `log10(1/(r·n))` digits
 /// when `r·n` was small.
 public func presentValueAnnuity<T: Real>(
