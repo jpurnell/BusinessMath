@@ -1,0 +1,10 @@
+1
+✘ Test "ANonFiniteTimeInterval_ClampsToAJulianDate_RatherThanFailing"
+✘ Test "Calendar.dateComponents(from:) answers rather than traps"
+✘ Test "Calendar.dateComponents(from:) answers rather than traps" with 7 test cases
+✘ Test "Calendar.dateComponents(from:to:) answers rather than traps"
+✘ Test "Calendar.dateComponents(from:to:) answers rather than traps" with 7 test cases
+✘ Test "Long maturity bond (30 years)"
+✘ Test run with 10322 tests in 1044 suites
+
+[exited with code 0]

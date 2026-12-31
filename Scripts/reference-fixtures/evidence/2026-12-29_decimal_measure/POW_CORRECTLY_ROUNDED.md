@@ -458,3 +458,4 @@ This is the figure the CHANGELOG cites for this branch. The review's 545,923 cas
 
 - **The 248,299-case gate** (`results-pow/`, from `results/pow6`). Every case is correct, and every special is IEEE's. 63 special results changed from the old code (listed in `changes.tsv`): 54 were NaN and are now 1, ±0 or ±inf, and 9 are the sign fix for odd exponents past `Int`. Bound ratios are unchanged (G 0.4921, W 0.3366).
 - **Trap census on s13, release:** 0 traps in 2,400,000 (`results-census/census-s13-release`).
+- **Full suite on s13** (`raw/suite-s13-failures.txt`): 10,322 tests. The only failures are the same six as before: five Calendar and NaN-date tests that fail on s9 under Swift 6.4.4, and the long-maturity bond test, which was already failing.
