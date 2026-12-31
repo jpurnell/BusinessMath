@@ -266,8 +266,9 @@ struct TVMConditioningTests {
 		try Self.check(hullWhite.step(from: 0, dt: 1e-3, normalDraws: 1.5),
 					   "0.009486832975761722133087746565759753736176", "7.18686916513e-18", "HullWhiteProcess.step")
 		let ar = try #require(AutoregressiveOne(name: "ar", persistence: 0.9999999, longRunMean: 0, shockVolatility: 0.01))
-		try Self.check(ar.step(from: 0, dt: 0.5, normalDraws: 1.25),
-					   "0.008838834985802721529900489922736275961282", "8.71783294549e-18", "AutoregressiveOne.step")
+		// dt = 0.3, not 0.5: at 0.5, pow(fl(φ²), 0.5) recovers φ exactly and the old remainder hid its error.
+		try Self.check(ar.step(from: 0, dt: 0.3, normalDraws: 1.25),
+					   "0.006846532208443206199407083929968681117978", "6.51462954094e-18", "AutoregressiveOne.step")
 		try Self.check(ar.stationaryVariance, "500.0000252631791948534533527434900211996", "3.05977785588e-13",
 					   "AutoregressiveOne.stationaryVariance")
 	}
