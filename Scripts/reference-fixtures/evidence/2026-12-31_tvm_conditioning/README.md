@@ -464,8 +464,13 @@ parts benign.
 
 ## Owner decisions (2026-12-31, evening)
 
-- **Rates at or below −100% keep the textbook formulas**: unchanged, and now pinned (`TVMDomainTests`
-  "Rates at or below −100%…", exact rational expectations; mutation P lets them into the stable forms).
+- **Rates at or below −100% keep the textbook formulas**: unchanged, and now pinned (`TVMDomainTests`). What the
+  textbook code returns there differs by type, on `main` as here: in `Double`, `pow` of a negative base is NaN
+  (swift-numerics takes the real power), so below −100% every function is NaN, and at exactly −100% (base 0) it returns
+  numbers; in `RealDecimal128` `pow` takes a whole exponent by repeated multiplication and returns the exact rational
+  textbook values. The first version of the pin expected the rational values in `Double` too and failed on both trees
+  (`raw/green-39b1fef3-domain-first.log`); the behaviour is unchanged. Whether `Double` should match `RealDecimal128`
+  here is an owner question. Mutation P lets these rates into the stable forms.
 - **No term, period or range that does not exist returns a plausible 0** (commit `0b97f365`, red `e6d5adb3`): NaN, the
   module's convention for a non-throwing function's unanswerable argument (`cagr`, `npv`). Payment `periods ≤ 0`;
   interest/principal `period ≤ 0` or `totalPeriods ≤ 0`; cumulative ranges outside `1...n` or backwards; annuities of a
@@ -476,6 +481,16 @@ parts benign.
   formula is defined there), and `leasePaymentsPV` at a negative term keeps the textbook value.
 - **`kahanSum`** (commit `6a03e1f9`, red `fef82eff`): the documentation's overflow claim was false and the documented
   example returned NaN; an overflowing sum is now ±∞ and the documentation describes what the function does.
+
+## The review's corpus, rerun on the final code
+
+The review's own scripts, cases (161,372, both types) and harness, both trees built on Starscream, `main` against
+`39b1fef3` (`results/review-corpus/`): worse than `main` by more than an ulp in 3,068 of 269,370 type-results (4,906 at
+`930308d6`); NPER finite → throw 0 in each type (68 and 33 at `930308d6`); 26 results over the review's single-form bound,
+every one with an exact value of at most 1.1e-296 (underflow, as before). The largest "worse" counts are
+`periodsToGrow` in `Double` (733) and `mirr`, whose errors there are dominated by the input ratio's rounding
+(`fv/pv` within 1e-13 of one: 1e9 ulps old and new, both inside `u/|ln ratio|`). The edge grid's transitions are in
+`results/review-corpus/edge-diff-final.txt`.
 
 ## Open questions
 
