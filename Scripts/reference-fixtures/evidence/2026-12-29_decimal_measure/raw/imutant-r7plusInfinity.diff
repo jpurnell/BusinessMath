@@ -1,0 +1,4 @@
+197c197
+< 		if x.sign == .plus { return negativeY ? positiveZero : positiveInfinity }
+---
+> 		if x.sign == .plus { return positiveInfinity }

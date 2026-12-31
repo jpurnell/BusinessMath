@@ -1,0 +1,1 @@
+lines 2400000 traps 0

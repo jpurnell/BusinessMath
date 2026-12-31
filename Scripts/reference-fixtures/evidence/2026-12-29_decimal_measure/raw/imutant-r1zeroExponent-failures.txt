@@ -1,0 +1,1 @@
+11 wrong: ["pow(inf, +:0:0) = inf, IEEE one", "pow(inf, -:0:0) = 0, IEEE one", "pow(inf, 0 as Int) = inf, pow(x, y) = 0", "pow(inf, +:0:3) = inf, IEEE one", "pow(-inf, +:0:0) = inf, IEEE one", "pow(-inf, -:0:0) = 0, IEEE one"]

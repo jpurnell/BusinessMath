@@ -1,0 +1,1 @@
+3 wrong: ["pow(-inf, -:1:0) = 0, IEEE zero-", "pow(-inf, -:3:0) = 0, IEEE zero-", "pow(-inf, -:1234567890123456789012345678901233:0) = 0, IEEE zero-"]

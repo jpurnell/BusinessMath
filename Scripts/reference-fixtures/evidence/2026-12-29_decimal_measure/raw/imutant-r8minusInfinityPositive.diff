@@ -1,0 +1,4 @@
+199c199
+< 		return oddInteger ? negativeInfinity : positiveInfinity
+---
+> 		return positiveInfinity

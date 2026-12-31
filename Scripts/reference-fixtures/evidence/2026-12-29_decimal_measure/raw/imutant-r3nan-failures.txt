@@ -1,0 +1,1 @@
+14 wrong: ["pow(+:0:0, nan) = 0, IEEE nan", "pow(-:0:0, nan) = 0, IEEE nan", "pow(+:0:-5, nan) = 0, IEEE nan", "pow(-:0:7, nan) = 0, IEEE nan", "pow(inf, nan) = inf, IEEE nan", "pow(-inf, nan) = inf, IEEE nan"]

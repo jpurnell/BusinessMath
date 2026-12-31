@@ -1,0 +1,1 @@
+119 wrong: ["pow(+:0:0, +:0:0) = nan, IEEE one", "pow(+:0:0, 0 as Int) = 1, pow(x, y) = nan", "pow(+:0:0, -:0:0) = nan, IEEE one", "pow(+:0:0, 0 as Int) = 1, pow(x, y) = nan", "pow(+:0:0, +:0:3) = nan, IEEE one", "pow(+:0:0, 0 as Int) = 1, pow(x, y) = nan"]

@@ -10,9 +10,9 @@
 | nearOne | 3665 | 3303 | 215 | 101 | 46 | 0 |  |
 | powersTwoTen | 261 | 230 | 8 | 18 | 5 | 0 |  |
 | small | 6 | 6 | 0 | 0 | 0 | 0 |  |
-| small-ieee | 0 | 0 | 0 | 0 | 0 | 0 | special (unchanged, differs from IEEE 754): 9 |
+| small-special | 9 | 0 | 0 | 0 | 0 | 0 | other: special: old nan, IEEE 754 one: 9 |
 | special | 9 | 0 | 0 | 0 | 0 | 3 | sign (negative base, odd whole exponent past Int): 6 |
-| special-ieee | 0 | 0 | 0 | 0 | 0 | 0 | special (unchanged, differs from IEEE 754): 37 |
+| special-special | 37 | 0 | 0 | 0 | 0 | 0 | other: special: old nan, IEEE 754 inf+: 8; other: special: old nan, IEEE 754 inf-: 4; other: special: old nan, IEEE 754 one: 18; other: special: old nan, IEEE 754 zero+: 4; other: special: old nan, IEEE 754 zero-: 3 |
 | subnormalTieFraction | 85 | 85 | 0 | 0 | 0 | 0 |  |
 | subnormalTieReciprocal | 1 | 1 | 0 | 0 | 0 | 0 |  |
 | subnormalTieWhole | 285 | 285 | 0 | 0 | 0 | 0 |  |
@@ -21,4 +21,4 @@
 | tvmReal | 507 | 507 | 0 | 0 | 0 | 0 |  |
 | tvmWhole | 599 | 599 | 0 | 0 | 0 | 0 |  |
 | wholeAll | 4881 | 4881 | 0 | 0 | 0 | 0 |  |
-| wholeAll-ieee | 0 | 0 | 0 | 0 | 0 | 0 | special (unchanged, differs from IEEE 754): 8 |
+| wholeAll-special | 8 | 0 | 0 | 0 | 0 | 0 | other: special: old nan, IEEE 754 one: 8 |

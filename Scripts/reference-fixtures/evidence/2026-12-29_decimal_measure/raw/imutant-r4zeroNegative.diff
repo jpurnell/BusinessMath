@@ -1,0 +1,4 @@
+189c189
+< 			if negativeY { return oddInteger && x.sign == .minus ? negativeInfinity : positiveInfinity }
+---
+> 			if negativeY { return positiveInfinity }

@@ -123,14 +123,9 @@ The rules, stated so that the fast and reference paths cannot disagree:
 - Every other finite nonzero result carries a 34-digit coefficient, or the smallest exponent if it is subnormal. `ZivRounding` produces that form, and the reference pads to it with `fullCoefficient`.
 - **Zeros.** A zero from rounding (the reference, or `exactWholeRounding`) has exponent −6176. A zero from a threshold (`t̂/ln 10 < −6,300`) has exponent 0, as the old `pow`'s thresholds did. The old code reached a zero by a third route, the `|n| ≤ 2` squaring, so its zero for `n = −2` had exponent −6176 where the new threshold gives 0. The review found one such encoding-only change: `x = 1000000000000000000000000000000573E3393`, `y = −2`. Section 11's statement that no change is encoding-only was false for zeros.
 
-## 7. Special cases (unchanged, reported)
+## 7. Special cases
 
-The special cases are `x` or `y` zero, infinite or NaN. They go through `Double.pow` on stand-ins, as before; that is swift-numerics' `pow`, which returns NaN for any negative base. Against IEEE 754's `pow` this gives:
-
-- `pow(x, 0)` is NaN for a negative `x`, and for `x = ±0`, `±inf` or NaN. IEEE 754 says 1. Meanwhile `pow(x, 0 as Int)` returns 1. The same holds in `Double` with this library's `pow`.
-- `pow(-inf, n)` and `pow(-0, y)` follow numerics, not IEEE 754.
-
-The old pow had these results and the new one keeps them bit for bit, so the change list is not entangled with a semantic change. Whether `RealDecimal128` should follow IEEE 754 here is a question for the owner.
+**Until 2026-12-31** the special cases (`x` or `y` zero, infinite or NaN) went through swift-numerics' `Double.pow` on stand-ins. That function returns NaN for every negative base, so `pow(−2, 0)`, `pow(0, 0)`, `pow(−inf, 3)` and `pow(−1, inf)` were all NaN, and `pow(x, 0 as Int)` was 1. The owner approved IEEE semantics on 2026-12-31. They are now IEEE 754's; see section 16.
 
 ## 8. Gates
 
@@ -420,3 +415,46 @@ The targeted suites on s12 pass (26 tests, `raw/test-s12-summary.txt`). The muta
 - bound ratios of at most 0.4921 (G) and 0.3366 (W).
 
 This is the figure the CHANGELOG cites for this branch. The review's 545,923 cases ran on `d90d959a`, before the guard.
+
+## 16. IEEE 754 special cases (owner's decision, 2026-12-31)
+
+**The rule** (`DecimalMath.ieeeSpecialPower`). It follows IEEE 754-2019 §9.2.1, the same table as C99 Annex F `pow`, which libm implements. "Odd integer" is read from the coefficient (`isOddWhole`), so a 34-digit odd `y` counts, which a `Double` stand-in could not do. The rules apply in this order:
+
+1. `y = ±0`: the result is 1 for every `x`, NaN included.
+2. `x = +1`: 1 for every `y`, NaN included.
+3. `x` or `y` NaN: NaN.
+4. `x = ±0`, `y < 0`: `±inf` with the sign of `x` if `y` is an odd integer, else `+inf`. This includes `y = −inf`.
+5. `x = ±0`, `y > 0`: `±0` with the sign of `x` if `y` is an odd integer, else `+0`. This includes `y = +inf`.
+6. `y = ±inf`, `x` finite and nonzero: 1 for `x = −1`; `+inf` when `|x| > 1` with `y = +inf`, or `|x| < 1` with `y = −inf`; otherwise `+0`.
+7. `x = +inf`: `+0` for `y < 0`, `+inf` for `y > 0`.
+8. `x = −inf`: the same as `pow(−0, −y)`. That is `−0` for a negative odd integer and `+0` for any other `y < 0`; `−inf` for a positive odd integer and `+inf` for any other `y > 0`.
+
+**Encodings and the overloads.** Each result is `Decimal128(shortest:)` of the matching `Double` (1, ±0, ±inf, NaN), as the special results were before. `pow(x, n as Int)` sends `n = 0`, non-finite `x` and zero `x` to the same rule with `y = Decimal128(n)`, so the two overloads agree bit for bit on every whole value. `n = 1, 2, −1` with a finite nonzero `x` keep the one correctly rounded operation they had.
+
+**The table and its check.** `Fixtures/decimalPowSpecials.json` has 228 cases: 17 special or ±1 bases against 24 special exponents, among them 34-digit odd and even exponents, `Int.max` and `Int.min`. Its expected values come from `pow_oracle.ieee_special`, which was written from the standard's text and shares no code with the library (`generate_pow_fixtures.py specials`).
+
+`PowPublic specials` compares each case with Glibc's `pow` on `Double` stand-ins, wherever the stand-in is exact. That is for comparison only: no library path calls the C library. The result is in `results-specials/`.
+
+**Gates** (s13 = s12 + the rule):
+
+- **Red first.** On s12, the code before the rule, the new test failed with 119 wrong (`raw/test-specials-red-*`). The first failures were `pow(0, 0) = NaN` and `pow(0, 0 as Int) = 1 ≠ pow(0, 0.0)`.
+- **Green.** On s13 the targeted suites pass, 27 tests (`raw/test-s13-summary.txt`).
+- **Against Glibc's `pow`.** Of the 228 cases, 167 have exact `Double` stand-ins. libm agrees with every one of them, the decimal result is IEEE's in all 228, and the two overloads agree on every whole value (`results-specials/summary.txt`, table in `table.tsv`).
+- **One mutant per rule.** All eleven turn the test red (`raw/imutant-*`). The wrong-case count for each:
+
+| mutant | wrong |
+|---|---|
+| y = 0 | 11 |
+| x = +1 | 2 |
+| NaN | 14 |
+| zero base, y < 0 | 6 |
+| zero base, y > 0 | 8 |
+| x = −1, y = ±inf | 2 |
+| \|x\| against ±inf | 16 |
+| +inf base | 8 |
+| −inf base, y < 0 | 3 |
+| −inf base, y > 0 | 4 |
+| Int overload sent back to squaring | 18 |
+
+- **The 248,299-case gate** (`results-pow/`, from `results/pow6`). Every case is correct, and every special is IEEE's. 63 special results changed from the old code (listed in `changes.tsv`): 54 were NaN and are now 1, ±0 or ±inf, and 9 are the sign fix for odd exponents past `Int`. Bound ratios are unchanged (G 0.4921, W 0.3366).
+- **Trap census on s13, release:** 0 traps in 2,400,000 (`results-census/census-s13-release`).

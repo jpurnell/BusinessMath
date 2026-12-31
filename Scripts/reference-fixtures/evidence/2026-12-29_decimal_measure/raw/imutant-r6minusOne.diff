@@ -1,0 +1,4 @@
+194c194
+< 			if magnitude == 1 { return one }
+---
+> 			if magnitude == 1, y.sign == .plus { return one }

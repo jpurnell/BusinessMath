@@ -1,0 +1,4 @@
+184c184
+< 		if x.isFinite, x.sign == .plus, x == 1 { return one }
+---
+> 		if x.isFinite, x.sign == .plus, x == 1, y.isFinite { return one }

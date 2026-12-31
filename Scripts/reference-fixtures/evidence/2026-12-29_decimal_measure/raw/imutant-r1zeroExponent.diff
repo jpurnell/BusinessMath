@@ -1,0 +1,4 @@
+183c183
+< 		if y.isZero { return one }
+---
+> 		if y.isZero, x.isFinite { return one }

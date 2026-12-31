@@ -1,0 +1,1 @@
+18 wrong: ["pow(+:0:-5, 1 as Int) = 0e-5, pow(x, y) = 0", "pow(+:0:-5, 2 as Int) = 0e-10, pow(x, y) = 0", "pow(+:0:-5, 3 as Int) = 0e-15, pow(x, y) = 0", "pow(+:0:-5, 9223372036854775807 as Int) = 0e-6176, pow(x, y) = 0", "pow(+:0:-5, 70000 as Int) = 0e-6176, pow(x, y) = 0", "pow(-:0:7, 1 as Int) = -0e+7, pow

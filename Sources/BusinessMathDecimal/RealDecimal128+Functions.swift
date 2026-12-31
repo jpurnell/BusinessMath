@@ -77,7 +77,10 @@ extension RealDecimal128 {
 	/// `x^y`, computed in decimal and correctly rounded: the 34-digit value nearest the exact power, ties to even.
 	///
 	/// A whole-number `y` is treated as the whole-number overload treats it, and a `y` of one half is the square root. A
-	/// negative `x` with a fractional `y` is NaN. The result is proved by a 192-bit estimate and its error bound where that
+	/// negative `x` with a fractional `y` is NaN. Zero, infinite and NaN arguments follow IEEE 754's `pow` (as C's does):
+	/// `pow(x, 0)` is 1 for every `x`, `pow(1, y)` is 1 for every `y`, `pow(−1, ±inf)` is 1, and zero and infinite bases
+	/// take the standard's signs, an odd whole `y` read exactly (since 2026-12-31; before, a negative base there gave NaN).
+	/// The result is proved by a 192-bit estimate and its error bound where that
 	/// bound settles the rounding, and computed to 100 digits otherwise. Where the 100-digit value is within 10^-50 of a
 	/// rounding unit from a midpoint (at the 35th digit, or at 10^-6176 for a subnormal result), the side is settled by an
 	/// exact comparison, and an exact tie rounds to even. The one case not proved: such a value whose exact comparison

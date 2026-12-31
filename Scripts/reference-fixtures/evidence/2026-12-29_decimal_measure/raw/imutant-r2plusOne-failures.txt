@@ -1,0 +1,1 @@
+2 wrong: ["pow(+:1:0, nan) = nan, IEEE one", "pow(+:1000:-3, nan) = nan, IEEE one"]

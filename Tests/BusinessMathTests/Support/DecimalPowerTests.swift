@@ -260,6 +260,64 @@ struct DecimalPowerTests {
 		#expect(result.wrong.isEmpty, "\(result.wrong.count) wrong: \(result.wrong.prefix(4))")
 	}
 
+	struct Special: Decodable {
+		let x: String
+		let y: String
+		let expected: String
+	}
+
+	struct Specials: Decodable {
+		let cases: [Special]
+	}
+
+	/// `sign:coefficient:exponent`, or inf, -inf, nan.
+	static func parseSpecial(_ text: String) -> Decimal128? {
+		switch text {
+		case "inf": return Decimal128.infinity
+		case "-inf": return -Decimal128.infinity
+		case "nan": return Decimal128.nan
+		default: return parse(text)
+		}
+	}
+
+	/// What IEEE 754's table calls the result: one, zero+, zero-, inf+, inf-, nan, or finite.
+	static func kind(_ value: Decimal128) -> String {
+		if value.isNaN { return "nan" }
+		if value.isInfinite { return value.sign == .minus ? "inf-" : "inf+" }
+		if value.isZero { return value.sign == .minus ? "zero-" : "zero+" }
+		return value == 1 ? "one" : "finite"
+	}
+
+	@Test("The special cases follow IEEE 754 (as C's pow does), in both overloads, which agree bit for bit", .timeLimit(testHangGuard))
+	@available(anyAppleOS 26.0, *)
+	func specialCasesFollowIEEE() throws {
+		// Fixtures/decimalPowSpecials.json: IEEE 754-2019 §9.2.1 by generate_pow_fixtures.py (specials), from the standard's
+		// text. Until 2026-12-31 these went through swift-numerics' Double.pow, which returns NaN for any negative base:
+		// pow(-2, 0), pow(0, 0), pow(-inf, 3) and pow(-1, inf) were NaN.
+		let nested: URL? = Bundle.module.url(forResource: "decimalPowSpecials", withExtension: "json", subdirectory: "Fixtures")
+		let flat: URL? = Bundle.module.url(forResource: "decimalPowSpecials", withExtension: "json")
+		guard let url = nested ?? flat else { throw FixtureMissing() }
+		let fixture: Specials = try JSONDecoder().decode(Specials.self, from: Data(contentsOf: url))
+		var wrong: [String] = []
+		var overloads: Int = 0
+		for row in fixture.cases {
+			guard let x = Self.parseSpecial(row.x), let y = Self.parseSpecial(row.y) else {
+				wrong.append("unreadable \(row.x) \(row.y)")
+				continue
+			}
+			let got: Decimal128 = RealDecimal128.pow(RealDecimal128(raw: x), RealDecimal128(raw: y)).raw
+			if Self.kind(got) != row.expected { wrong.append("pow(\(row.x), \(row.y)) = \(got), IEEE \(row.expected)") }
+			if y.isFinite, y == y.rounded(.towardZero), let n = Int(exactly: y) {
+				overloads += 1
+				let whole: Decimal128 = RealDecimal128.pow(RealDecimal128(raw: x), n).raw
+				if whole.bitPattern != got.bitPattern { wrong.append("pow(\(row.x), \(n) as Int) = \(whole), pow(x, y) = \(got)") }
+			}
+		}
+		#expect(fixture.cases.count >= 200, "\(fixture.cases.count) cases")
+		#expect(overloads >= 100, "only \(overloads) cases ran both overloads")
+		#expect(wrong.isEmpty, "\(wrong.count) wrong: \(wrong.prefix(6))")
+	}
+
 	@Test("A negative base to an odd whole exponent past Int is negative", .timeLimit(testHangGuard))
 	@available(anyAppleOS 26.0, *)
 	func hugeOddExponentKeepsTheSign() throws {

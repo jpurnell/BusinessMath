@@ -142,9 +142,7 @@ extension DecimalMath {
 	/// `x^y`, correctly rounded. The special cases are those of ``pow(_:_:)-(Decimal128,Decimal128)``.
 	static func powCorrectlyRounded(_ x: Decimal128, _ y: Decimal128) -> Decimal128 {
 		let special: Bool = !x.isFinite || !y.isFinite || x.isZero || y.isZero
-		// The special cases are the old function's, unchanged (Double.pow on stand-ins: see POW_CORRECTLY_ROUNDED.md,
-		// section 7, for where that differs from IEEE 754's pow).
-		if special { return Decimal128(shortest: Double.pow(baseClass(x), exponentClass(y))) }
+		if special { return ieeeSpecialPower(x, y) }
 		let isWhole: Bool = y == y.rounded(.towardZero)
 		if isWhole, let n = Int(exactly: y) { return powCorrectlyRounded(x, n) }
 		if x.sign == .minus, !isWhole { return Decimal128.nan }
@@ -154,6 +152,51 @@ extension DecimalMath {
 		// even, which is true only past 10^34.)
 		let magnitude: Decimal128 = powerOfPositive(correctlyRounded: x.magnitude, y)
 		return x.sign == .minus && isOddWhole(y) ? -magnitude : magnitude
+	}
+
+	/// `x^y` where `x` or `y` is zero, infinite or NaN: IEEE 754-2019 §9.2.1 (C's `pow`, Annex F), owner's decision of
+	/// 2026-12-31. Until then these went through swift-numerics' `Double.pow` on stand-ins, which returns NaN for every
+	/// negative base, so `pow(−2, 0)`, `pow(0, 0)`, `pow(−inf, 3)` and `pow(−1, inf)` were NaN.
+	///
+	/// The rules, in the order the standard's table needs them (an "odd integer" is read from the coefficient,
+	/// ``isOddWhole(_:)``, so a 34-digit odd `y` counts):
+	///
+	/// 1. `y = ±0`: 1, for every `x`, NaN included.
+	/// 2. `x = +1`: 1, for every `y`, NaN included.
+	/// 3. `x` or `y` NaN: NaN.
+	/// 4. `x = ±0`: for `y < 0`, `±inf` with the sign of `x` if `y` is an odd integer, else `+inf` (`−inf` included);
+	///    for `y > 0`, `±0` with the sign of `x` if `y` is an odd integer, else `+0` (`+inf` included).
+	/// 5. `y = ±inf` (`x` finite and nonzero): 1 for `x = −1`; `+inf` if `|x| > 1` and `y = +inf` or `|x| < 1` and
+	///    `y = −inf`; `+0` otherwise.
+	/// 6. `x = +inf`: `+0` for `y < 0`, `+inf` for `y > 0`.
+	/// 7. `x = −inf`: as `pow(−0, −y)`: `−0` for a negative odd integer, `+0` for any other `y < 0`; `−inf` for a positive
+	///    odd integer, `+inf` for any other `y > 0`.
+	///
+	/// Each result is encoded as `Decimal128(shortest:)` of the corresponding `Double` (1, ±0, ±inf, NaN), as the
+	/// special results were before. Every other case (finite nonzero `x` and `y`) is the correctly rounded path.
+	static func ieeeSpecialPower(_ x: Decimal128, _ y: Decimal128) -> Decimal128 {
+		let one: Decimal128 = Decimal128(shortest: 1.0)
+		let positiveZero: Decimal128 = Decimal128(shortest: 0.0)
+		let negativeZero: Decimal128 = Decimal128(shortest: -0.0)
+		let positiveInfinity: Decimal128 = Decimal128(shortest: Double.infinity)
+		let negativeInfinity: Decimal128 = Decimal128(shortest: -Double.infinity)
+		if y.isZero { return one }
+		if x.isFinite, x.sign == .plus, x == 1 { return one }
+		if x.isNaN || y.isNaN { return Decimal128(shortest: Double.nan) }
+		let oddInteger: Bool = y.isFinite && y == y.rounded(.towardZero) && isOddWhole(y)
+		let negativeY: Bool = y.sign == .minus
+		if x.isZero {
+			if negativeY { return oddInteger && x.sign == .minus ? negativeInfinity : positiveInfinity }
+			return oddInteger && x.sign == .minus ? negativeZero : positiveZero
+		}
+		if y.isInfinite {
+			let magnitude: Decimal128 = x.magnitude
+			if magnitude == 1 { return one }
+			return (magnitude > 1) == !negativeY ? positiveInfinity : positiveZero
+		}
+		if x.sign == .plus { return negativeY ? positiveZero : positiveInfinity }
+		if negativeY { return oddInteger ? negativeZero : positiveZero }
+		return oddInteger ? negativeInfinity : positiveInfinity
 	}
 
 	/// Whether a finite whole `y` is odd, from its coefficient. (`y/2` rounds for an odd `y` of 34 digits, so halving
@@ -172,7 +215,10 @@ extension DecimalMath {
 	/// `x^n` for a whole `n`, correctly rounded.
 	static func powCorrectlyRounded(_ x: Decimal128, _ n: Int) -> Decimal128 {
 		var exact: Bool = true
-		if n == 0 || n == 1 || n == 2 || n == -1 || !x.isFinite || x.isZero { return wholePower(x, n, exact: &exact) }
+		// The special cases (and n = 0, IEEE's pow(x, ±0)) take the same rules as the real-exponent overload, so the two
+		// agree bit for bit on every whole value. Decimal128(n) is exact for every Int, Int.min included.
+		if n == 0 || !x.isFinite || x.isZero { return ieeeSpecialPower(x, Decimal128(n)) }
+		if n == 1 || n == 2 || n == -1 { return wholePower(x, n, exact: &exact) }
 		guard let parts = ZivRounding.parts(x) else { return Decimal128.nan }
 		// Step 1: exact by squaring, which the old function returned and encoded this way. A decimal product is exact
 		// when its digits without trailing zeros fit in 34 (the exponent absorbs the zeros), so the test is on the

@@ -1,0 +1,1 @@
+2 wrong: ["pow(-:1:0, -inf) = inf, IEEE one", "pow(-:100:-2, -inf) = inf, IEEE one"]

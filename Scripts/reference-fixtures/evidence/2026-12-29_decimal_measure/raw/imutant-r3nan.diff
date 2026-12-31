@@ -1,0 +1,4 @@
+185c185
+< 		if x.isNaN || y.isNaN { return Decimal128(shortest: Double.nan) }
+---
+> 		if x.isNaN { return Decimal128(shortest: Double.nan) }

@@ -190,8 +190,46 @@ if args.count == 6, args[1] == "draw", let seed = UInt64(args[3]), let count = I
 		out.append(line(words.count > 2 ? String(words[2]) : "file", x, y))
 	}
 	guard FileManager.default.createFile(atPath: args[3], contents: Data((out.joined(separator: "\n") + "\n").utf8)) else { exit(1) }
+} else if args.count == 4, args[1] == "specials" {
+	// Added 2026-12-31: the special cases against the C library's pow on Double stand-ins (Glibc here). Each line of
+	// <in>: x y (as for `file`). Output: x, y, libm's kind (or "-" where y is not a Double exactly), pow(x, y)'s kind,
+	// pow(x, n)'s kind (or "-"). For comparison only: nothing in the library calls the C library.
+	guard let content = try? String(contentsOfFile: args[2], encoding: .utf8) else { exit(1) }
+	func kind(_ v: Double) -> String {
+		if v.isNaN { return "nan" }
+		if v.isInfinite { return v < 0 ? "inf-" : "inf+" }
+		if v == 0 { return v.sign == .minus ? "zero-" : "zero+" }
+		return v == 1 ? "one" : "finite"
+	}
+	func kind(_ v: Decimal128) -> String {
+		if v.isNaN { return "nan" }
+		if v.isInfinite { return v.sign == .minus ? "inf-" : "inf+" }
+		if v.isZero { return v.sign == .minus ? "zero-" : "zero+" }
+		return v == 1 ? "one" : "finite"
+	}
+	func double(_ v: Decimal128) -> Double? {
+		if v.isNaN { return Double.nan }
+		if v.isInfinite { return v.sign == .minus ? -Double.infinity : Double.infinity }
+		if v.isZero { return v.sign == .minus ? -0.0 : 0.0 }
+		let d: Double = Double(RealDecimal128(raw: v).description) ?? Double.nan
+		// Only a value the Double holds exactly is a fair stand-in (a 34-digit odd y is not).
+		return d.isFinite && Decimal128(shortest: d) == v ? d : nil
+	}
+	for row in content.split(separator: "\n") {
+		let words = row.split(separator: " ")
+		guard words.count >= 2, let x = parse(words[0]), let y = parse(words[1]) else { continue }
+		var libm: String = "-"
+		if let dx = double(x), let dy = double(y) { libm = kind(Foundation.pow(dx, dy)) }
+		let r: Decimal128 = RealDecimal128.pow(RealDecimal128(raw: x), RealDecimal128(raw: y)).raw
+		var whole: String = "-"
+		if y.isFinite, y == y.rounded(.towardZero), let n = Int(exactly: y) {
+			whole = kind(RealDecimal128.pow(RealDecimal128(raw: x), n).raw)
+		}
+		out.append("\(words[0])\t\(words[1])\t\(libm)\t\(kind(r))\t\(whole)")
+	}
+	guard FileManager.default.createFile(atPath: args[3], contents: Data((out.joined(separator: "\n") + "\n").utf8)) else { exit(1) }
 } else {
-	print("usage: PowPublic draw <class> <seed> <count> <out> | file <in> <out>")
+	print("usage: PowPublic draw <class> <seed> <count> <out> | file <in> <out> | specials <in> <out>")
 	exit(2)
 }
 print("\(out.count) lines")

@@ -1,0 +1,1 @@
+8 wrong: ["pow(inf, -:1:0) = inf, IEEE zero+", "pow(inf, -:2:0) = inf, IEEE zero+", "pow(inf, -:3:0) = inf, IEEE zero+", "pow(inf, -:5:-1) = inf, IEEE zero+", "pow(inf, -:25:-1) = inf, IEEE zero+", "pow(inf, -:1234567890123456789012345678901233:0) = inf, IEEE zero+"]

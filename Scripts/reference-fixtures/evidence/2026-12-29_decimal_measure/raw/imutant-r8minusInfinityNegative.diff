@@ -1,0 +1,4 @@
+198c198
+< 		if negativeY { return oddInteger ? negativeZero : positiveZero }
+---
+> 		if negativeY { return positiveZero }

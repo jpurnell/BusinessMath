@@ -281,18 +281,19 @@ def check(new_path, old_path, prefix):
             failures.append(("int-overload-differs", cls, xt, yt, nt, nint))
             st["int_overload_differs"] += 1
         if special:
-            # The special cases are kept as they were: the new result must be the old one, bit for bit. Where both
-            # differ from IEEE 754's pow it is recorded (a question of semantics for the owner, not changed here).
+            # Since 2026-12-31 (owner's decision) the special cases follow IEEE 754: the new result must be IEEE's, and
+            # every change from the old result is listed.
             expect = ieee_special(xp, yp)
-            if nt != ot:
-                failures.append(("special-changed", cls, xt, yt, nt, ot))
+            if kind_of(np_) != expect:
+                failures.append(("special", cls, xt, yt, nt, expect))
                 st["special_wrong"] += 1
             else:
                 st["ok"] += 1
             if kind_of(op) != expect:
                 st["old_special_wrong"] += 1
-                changes[cls + "-ieee"].append((xt, yt, ot, nt, "old and new " + kind_of(op) + ", IEEE 754 " + expect
-                                               + (f"; pow(x, Int) gives {nint}" if nint != "-" else "")))
+            if nt != ot:
+                st["changed"] += 1
+                changes[cls + "-special"].append((xt, yt, ot, nt, "special: old " + kind_of(op) + ", IEEE 754 " + expect))
             continue
         cr = correctly_rounded(xp, yp)
         if cr == "unresolved":

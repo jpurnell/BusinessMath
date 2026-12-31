@@ -1,0 +1,4 @@
+195c195
+< 			return (magnitude > 1) == !negativeY ? positiveInfinity : positiveZero
+---
+> 			return (magnitude > 1) == negativeY ? positiveInfinity : positiveZero

@@ -45,9 +45,21 @@ review's 545,923 (seeds 7319101 and 7319102) on the code as of `d90d959a`, befor
   for a subnormal one. Zeros: a zero from rounding has exponent −6176; one from the underflow threshold has exponent 0, as the
   old thresholds gave. A zero the old `n = −2` squaring produced with exponent −6176 can now be the threshold's zero with
   exponent 0, an encoding-only change (one found in review).
-- **Unchanged and noted:** the special cases (zero, infinite or NaN `x` or `y`) still go through swift-numerics'
-  `Double.pow`, which returns NaN for a negative base. So `pow(-2, 0)` is NaN where IEEE 754 says 1, while `pow(-2, 0 as Int)`
-  is 1. That is left for a decision.
+- **Behaviour change: the special cases follow IEEE 754** (owner's decision, 2026-12-31). These are the cases where `x` or
+  `y` is zero, infinite or NaN, plus `x = ±1` with an infinite or NaN `y`. They follow IEEE 754-2019 §9.2.1, the table C's
+  `pow` and libm implement. Until now they went through swift-numerics' `Double.pow` on stand-ins, which returns NaN for
+  every negative base. Results that change:
+  - `pow(x, ±0)` is 1 for every `x`, negative, zero, infinite and NaN included. It was NaN for a negative, zero or infinite
+    `x`.
+  - `pow(+1, y)` is 1 for every `y`, NaN included.
+  - `pow(−1, ±inf)` is 1.
+  - `pow(−inf, y)` is `−inf` or `−0` for an odd integer `y`, and `+inf` or `+0` otherwise.
+  - `pow(±0, y)` and `pow(x, ±inf)` follow the standard's signs.
+
+  An odd integer is read from the coefficient, so a 34-digit odd exponent counts. `pow(x, n as Int)` takes the same rule
+  and agrees with `pow(x, y)` bit for bit on every whole value. Before, it returned 1 for `n = 0` while the real-exponent
+  overload returned NaN. One consequence is an encoding-only change: a zero or infinite base with a whole `n` now gives
+  the rule's `0`, `inf` or `1`, not the product repeated squaring left (for example `0E-5` squared was `0E-10`).
 
 #### The incomplete gamma and beta in two words, the non-central F, and the non-central t's left tail (2026-12-24, branch `agent/noncentral-residuals`; not finished, see "Open")
 

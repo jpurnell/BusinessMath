@@ -1,0 +1,4 @@
+220c220
+< 		if n == 0 || !x.isFinite || x.isZero { return ieeeSpecialPower(x, Decimal128(n)) }
+---
+> 		if n == 0 || !x.isFinite || x.isZero { return wholePower(x, n, exact: &exact) }

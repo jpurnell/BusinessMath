@@ -311,8 +311,40 @@ def trap_rows():
     return out
 
 
+def special_rows():
+    """The special cases of pow (x or y zero, infinite or NaN; and x = ±1 with y infinite or NaN) with IEEE 754's result
+    (§9.2.1, as C's pow and libm give it), from pow_oracle.ieee_special: written from the standard's text, sharing no
+    code with the library. Enumerated. A whole y in Int range is also run through pow(x, n) by the test."""
+    xs = ["+:0:0", "-:0:0", "+:0:-5", "-:0:7", "inf", "-inf", "nan", "+:1:0", "-:1:0", "+:1000:-3", "-:100:-2",
+          "+:5:-1", "-:5:-1", "+:2:0", "-:2:0", "+:3:6111", "-:7:-6176"]
+    ys = ["+:0:0", "-:0:0", "+:0:3", "+:1:0", "-:1:0", "+:2:0", "-:2:0", "+:3:0", "-:3:0", "+:5:-1", "-:5:-1",
+          "+:25:-1", "-:25:-1", "inf", "-inf", "nan", "+:1234567890123456789012345678901233:0",
+          "-:1234567890123456789012345678901233:0", "+:1234567890123456789012345678901234:0",
+          "-:1234567890123456789012345678901234:0", "+:9223372036854775807:0", "-:9223372036854775808:0",
+          "+:12345678901234567890123:2", "+:7:4"]
+    out = []
+    for x in xs:
+        for y in ys:
+            xp, yp = oracle.parse(x), oracle.parse(y)
+            special = isinstance(xp, str) or isinstance(yp, str) or xp[1] == 0 or yp[1] == 0
+            one = not isinstance(xp, str) and xp[1] != 0 and abs(oracle.frac(xp)) == 1
+            if not special and not one:
+                continue
+            if one and not special:
+                continue  # ±1 with a finite nonzero y is an ordinary case, correctly rounded elsewhere
+            out.append({"x": x, "y": y, "expected": oracle.ieee_special(xp, yp)})
+    return out
+
+
 if __name__ == "__main__":
-    if sys.argv[1] == "traps":
+    if sys.argv[1] == "specials":
+        rows = special_rows()
+        with open(sys.argv[2], "w") as f:
+            json.dump({"reference": "IEEE 754-2019 9.2.1 pow, from pow_oracle.ieee_special "
+                                    "(Scripts/reference-fixtures/generate_pow_fixtures.py specials)",
+                       "cases": rows}, f, indent=1, sort_keys=True)
+        print(f"{len(rows)} special rows")
+    elif sys.argv[1] == "traps":
         with open(sys.argv[2], "w") as f:
             json.dump(trap_rows(), f, indent=1, sort_keys=True)
         print("trap rows written")
