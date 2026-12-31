@@ -1,0 +1,214 @@
+warning: 'repo': dependency 'swift-syntax' is not used by any target
+Building for debugging...
+[Computing dependencies]
+[Using on-disk description]
+[1 / 3] BusinessMath
+[4 / 34] BusinessMath
+[5 / 34] BusinessMath
+[7 / 34] BusinessMath
+[8 / 34] BusinessMath
+[9 / 34] BusinessMath
+[11 / 34] BusinessMath
+[12 / 34] BusinessMath
+[13 / 34] BusinessMath
+[14 / 34] BusinessMath
+[15 / 34] BusinessMath
+[16 / 34] BusinessMath
+[17 / 34] BusinessMath
+[18 / 34] BusinessMath
+[19 / 34] BusinessMath
+[20 / 34] BusinessMath
+[22 / 34] BusinessMath
+[23 / 34] BusinessMath
+[24 / 34] BusinessMath
+[25 / 34] BusinessMath
+[26 / 34] BusinessMath
+[27 / 34] BusinessMath
+[28 / 34] BusinessMath
+[30 / 34] BusinessMath
+[31 / 34] BusinessMath
+[32 / 34] BusinessMath
+[34 / 36] BusinessMath_BusinessMath
+[36 / 36] BusinessMath
+[40 / 52] BusinessMathDecimal
+[41 / 52] BusinessMathDecimal
+[42 / 52] BusinessMathDecimal
+[44 / 52] BusinessMathDecimal
+[46 / 52] BusinessMathDecimal
+[49 / 52] BusinessMathDecimal
+[50 / 52] BusinessMathDecimal
+[57 / 59] decimal-sweep-product
+[59 / 72] decimal-sweep-product
+[61 / 72] decimal-sweep-product
+[62 / 72] decimal-sweep-product
+[64 / 72] decimal-sweep-product
+[66 / 72] decimal-sweep-product
+[68 / 72] decimal-sweep-product
+[69 / 72] decimal-sweep-product
+[70 / 72] decimal-sweep-product
+[72 / 73]
+[73 / 73] decimal-sweep-product
+[78 / 92] TestSupport
+[80 / 105] BusinessMathDSL
+[82 / 130] DecimalSweep
+[84 / 130] TestSupport
+[88 / 130] TestSupport
+[91 / 130] TestSupport
+[93 / 130] TestSupport
+[96 / 130] DecimalSweep
+[98 / 131] TestSupport
+[99 / 131] DecimalSweep
+[101 / 132] DecimalSweep
+[105 / 132] DecimalSweep
+[106 / 132] DecimalSweep
+[108 / 132] DecimalSweep
+[109 / 132] DecimalSweep
+[110 / 132] DecimalSweep
+[112 / 132] BusinessMathDSL
+[114 / 133] DecimalSweep
+[117 / 134] BusinessMathDSL
+[121 / 135] TestSupport
+[125 / 136] DecimalSweep
+[128 / 140] BusinessMathDSL
+[128 / 140]
+[131 / 141] BusinessMathDSL
+[134 / 141] BusinessMathTests-product
+[137 / 177] BusinessMathTests-product
+[138 / 177] BusinessMathTests-product
+[139 / 177] BusinessMathTests-product
+[140 / 177] BusinessMathTests-product
+[142 / 177] BusinessMathTests-product
+[144 / 179] BusinessMathTests-product
+[148 / 179] BusinessMathTests-product
+[149 / 179] BusinessMathTests-product
+[150 / 179] BusinessMathTests-product
+[152 / 181] BusinessMathTests-product
+[153 / 181] BusinessMathTests-product
+[154 / 181] BusinessMathTests-product
+[155 / 181] BusinessMathTests-product
+[156 / 181] BusinessMathTests-product
+[157 / 181] BusinessMathTests-product
+[158 / 181] BusinessMathTests-product
+[159 / 181] BusinessMathTests-product
+[160 / 181] BusinessMathTests-product
+[161 / 181] BusinessMathTests-product
+[162 / 181] BusinessMathTests-product
+[163 / 181] BusinessMathTests-product
+[164 / 181] BusinessMathTests-product
+[165 / 181] BusinessMathTests-product
+[166 / 181] BusinessMathTests-product
+[168 / 181] BusinessMathTests-product
+[169 / 181] BusinessMathTests-product
+[170 / 181] BusinessMathTests-product
+[171 / 181] BusinessMathTests-product
+[172 / 181] BusinessMathTests-product
+[173 / 181] BusinessMathTests-product
+[174 / 181] BusinessMathTests-product
+[175 / 182] BusinessMathTests-product
+[177 / 184] BusinessMathTests-product
+[179 / 184] BusinessMathTests-product
+[180 / 184] BusinessMathTests-test-runner
+[181 / 188] BusinessMathTests-test-runner
+[183 / 190] BusinessMathTests-test-runner
+[188 / 188] BusinessMathTests-test-runner
+Build complete! (375.31 secs)
+◇ Test run started.
+↳ Testing Library Version: 6.4.4 (e8fb4ac7ece3c3e)
+↳ Target Platform: x86_64-unknown-linux-gnu
+◇ Suite "Time-value formulas hold their proven error bounds in RealDecimal128" started.
+◇ Suite "Time-value formulas hold their proven error bounds" started.
+◇ Test "RealDecimal128: a zero-coupon yield near zero is within its proven bound" started.
+◇ Test "Double: a zero-coupon yield near zero is within its proven bound" started.
+◇ Test "RealDecimal128: the same cancellation outside the time-value directory is gone" started.
+◇ Test "Double: the same cancellation outside the time-value directory is gone" started.
+✘ Test "Double: the same cancellation outside the time-value directory is gone" recorded an issue at TVMConditioningTests.swift:192:3: Expectation failed: gap <= allowed
+↳ defaultProbability: got 7.499999954418968e-09, exact 0.000000007499999971875000020436553329940289484291, error 1.7456032171375946e-17 > 3.32518573377e-24
+↳ gap <= allowed → false
+↳   gap → 1.7456032171375946e-17
+↳   allowed → 3.32518573377e-24
+✘ Test "Double: the same cancellation outside the time-value directory is gone" recorded an issue at TVMConditioningTests.swift:192:3: Expectation failed: gap <= allowed
+↳ creditSpread: got 6.000000097944097e-09, exact 0.000000006000000090000001703490797660463210135383, error 7.944095364810243e-18 > 5.74266664707e-24
+↳ gap <= allowed → false
+↳   gap → 7.944095364810243e-18
+↳   allowed → 5.74266664707e-24
+✘ Test "Double: the same cancellation outside the time-value directory is gone" recorded an issue at TVMConditioningTests.swift:192:3: Expectation failed: gap <= allowed
+↳ impliedRecoveryRate: got 0.9999950000001414, exact 0.9999950000000024999999273673896888758184, error 1.3888890038060708e-13 > 1.66535840675e-16
+↳ gap <= allowed → false
+↳   gap → 1.3888890038060708e-13
+↳   allowed → 1.66535840675e-16
+✘ Test "Double: the same cancellation outside the time-value directory is gone" recorded an issue at TVMConditioningTests.swift:192:3: Expectation failed: gap <= allowed
+↳ leasePaymentsPV: got 12000.000881862148, exact 11999.99992200000036399999377703591600217, error 0.0009598621472832747 > 1.82289920023e-11
+↳ gap <= allowed → false
+↳   gap → 0.0009598621472832747
+↳   allowed → 1.82289920023e-11
+✘ Test "Double: the same cancellation outside the time-value directory is gone" recorded an issue at TVMConditioningTests.swift:192:3: Expectation failed: gap <= allowed
+↳ effectiveAnnualRate: got 1.000000082740371e-09, exact 0.000000001000000000458333395742239663043334954912, error 8.228203760401866e-17 > 1.32464422886e-24
+↳ gap <= allowed → false
+↳   gap → 8.228203760401866e-17
+↳   allowed → 1.32464422886e-24
+✘ Test "Double: the same cancellation outside the time-value directory is gone" failed after 0.003 seconds with 5 issues.
+✘ Test "RealDecimal128: the same cancellation outside the time-value directory is gone" recorded an issue at TVMConditioningTests.swift:251:4: Expectation failed: gap <= allowed
+↳ defaultProbability: got 7.4999999718750000703124999e-9, exact 0.000000007499999971875000070312499868164062697754, error 3.1835937e-35 > 8.00000797187e-42
+↳ gap <= allowed → false
+↳   gap → 3.1835937e-35
+↳     raw → 3.1835937e-35
+↳       bitPattern → 63699097860505265346812128966903973665
+↳   allowed → 8.00000797187e-42
+↳     raw → 8.00000797187e-42
+↳       bitPattern → 63584867329617499138984458847630092803
+✘ Test "RealDecimal128: the same cancellation outside the time-value directory is gone" recorded an issue at TVMConditioningTests.swift:251:4: Expectation failed: gap <= allowed
+↳ impliedRecoveryRate: got 0.9999950000000024999999991666665, exact 0.999995000000002499999999166666666875, error 1.669e-31 > 5.5001055001e-34
+↳ gap <= allowed → false
+↳   gap → 1.669e-31
+↳     raw → 1.669e-31
+↳       bitPattern → 63782174610241822588868616908139660933
+↳   allowed → 5.5001055001e-34
+↳     raw → 5.5001055001e-34
+↳       bitPattern → 63678328673071126036298007036556312345
+✘ Test "RealDecimal128: the same cancellation outside the time-value directory is gone" failed after 0.004 seconds with 2 issues.
+✘ Test "Double: a zero-coupon yield near zero is within its proven bound" recorded an issue at TVMConditioningTests.swift:179:4: Expectation failed: gap <= allowed
+↳ price 999.99: got 5.000026250812084e-07, exact 0.0000005000026250174828846487627830624772571459, error 6.372557087461162e-17 > 5.55151889537e-18
+↳ gap <= allowed → false
+↳   gap → 6.372557087461162e-17
+↳   allowed → 5.55151889537e-18
+✘ Test "Double: a zero-coupon yield near zero is within its proven bound" failed after 0.004 seconds with 1 issue.
+✘ Suite "Time-value formulas hold their proven error bounds" failed after 0.005 seconds with 6 issues.
+↳ /// The time-value functions whose formulas cancelled, held to a proven error bound.
+↳ ///
+↳ /// `Fixtures/tvmConditioning.json` (from `Scripts/reference-fixtures/generate_tvm_conditioning.py`) holds,
+↳ /// for each case, the exact value from mpmath at 120 digits and the largest error the formulas can make
+↳ /// there, derived from the elementary functions' bounds and the count of roundings
+↳ /// (`Scripts/reference-fixtures/evidence/2026-12-31_tvm_conditioning/README.md`, "Error bounds"). The bound
+↳ /// scales with the size of the terms a formula adds, so a case whose answer is small because large terms
+↳ /// cancel is allowed exactly the error that cancellation brings. Nothing here comes from the code under test.
+↳ ///
+↳ /// The `Double` references are the exact values at the `Double`s nearest the numerals, which is what
+↳ /// `Double(String)` hands the function, so input rounding is not counted against it.
+↳ ///
+↳ /// Before 2026-12-31 `payment` subtracted one from `(1 + r)^n` and lost `log10(1/(r·n))` digits, and the
+↳ /// balance behind `interestPayment` was the difference of two numbers of size `pv·(1 + r)^k`, which loses
+↳ /// every digit at large growth. These tests failed on that code in both types; the failures are recorded
+↳ /// in the evidence README.
+✘ Test "RealDecimal128: a zero-coupon yield near zero is within its proven bound" recorded an issue at TVMConditioningTests.swift:284:4: Expectation failed: gap <= allowed
+↳ price 999.99: got 5.00002625017937636774545374e-7, exact 0.0000005000026250179376367745453741683596928457, error 1.683597e-34 > 2.5001032506e-35
+↳ gap <= allowed → false
+↳   gap → 1.683597e-34
+↳     raw → 1.683597e-34
+↳       bitPattern → 63719867047939404657326250952190701709
+↳   allowed → 2.5001032506e-35
+↳     raw → 2.5001032506e-35
+↳       bitPattern → 63667944079354056381040946013897849658
+✘ Test "RealDecimal128: a zero-coupon yield near zero is within its proven bound" recorded an issue at TVMConditioningTests.swift:284:4: Expectation failed: gap <= allowed
+↳ price 999.999999: got 5.0000000026250000017937e-11, exact 0.00000000005000000002625000001793750001367734376108, error 5.0001367734e-34 > 2.50000251008e-35
+↳ gap <= allowed → false
+↳   gap → 5.0001367734e-34
+↳     raw → 5.0001367734e-34
+↳       bitPattern → 63678328673071126036298007031556625078
+↳   allowed → 2.50000251008e-35
+↳     raw → 2.50000251008e-35
+↳       bitPattern → 63657559485636986725783885246238627968
+✘ Test "RealDecimal128: a zero-coupon yield near zero is within its proven bound" failed after 0.005 seconds with 2 issues.
+✘ Suite "Time-value formulas hold their proven error bounds in RealDecimal128" failed after 0.005 seconds with 4 issues.
+✘ Test run with 4 tests in 2 suites failed after 0.005 seconds with 10 issues.
+Note: Some test targets reported failures:
+  - BusinessMathTests (Swift Testing)

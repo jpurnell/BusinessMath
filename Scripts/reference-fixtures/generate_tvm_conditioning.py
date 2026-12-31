@@ -273,6 +273,10 @@ def bound(function, a, value, kind):
         kv = pmt * adj / r
         kappa = abs(kv) / abs(pv + kv)
         q = -(pv + fv) / (pv + kv)
+        if (3 * kappa + 3) * u >= 1:
+            # The rounding of pmt/r alone can move pv + pmt/r through zero: the type cannot tell whether
+            # a term exists, and the function may rightly throw. Not a case with an answer to check.
+            return None
         phi = abs(q / ((1 + q) * mpmath.log1p(q)))
         return u * abs(value) * (phi * (3 * kappa + 3) + 2 * c["log1p"] + 1)
     if function == "annuityResidual":
@@ -520,7 +524,7 @@ def evaluate(function, label, raw):
         except (ZeroDivisionError, ValueError):
             entry[kind] = None
             continue
-        if isinstance(v, mpmath.mpc) or isinstance(b, mpmath.mpc):
+        if b is None or isinstance(v, mpmath.mpc) or isinstance(b, mpmath.mpc):
             entry[kind] = None
             continue
         if not (fits(v, kind) and mpmath.isfinite(b) and b > 0):

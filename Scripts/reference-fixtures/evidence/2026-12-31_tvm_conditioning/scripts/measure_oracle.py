@@ -55,7 +55,7 @@ def one(job):
         except (ZeroDivisionError, ValueError):
             row[kind] = None
             continue
-        if isinstance(v, mpmath.mpc) or not gen.fits(v, kind) or v == 0:
+        if b is None or isinstance(v, mpmath.mpc) or not gen.fits(v, kind) or v == 0:
             row[kind] = None
             continue
         unit = gen.ulp(v, kind)

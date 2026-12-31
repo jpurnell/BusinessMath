@@ -11619,10 +11619,7 @@
     "r": "98999773E-7",
     "type": "ordinary"
    },
-   "binary": {
-    "bound": "3.35558829739",
-    "value": "15.79044270904175249332970933255358795308"
-   },
+   "binary": null,
    "class": "largeRate",
    "decimal": null,
    "function": "numberOfPeriods"
@@ -11806,10 +11803,7 @@
     "r": "57902681E-7",
     "type": "ordinary"
    },
-   "binary": {
-    "bound": "2.4247891297",
-    "value": "19.35864783422102890937417029199978197599"
-   },
+   "binary": null,
    "class": "largeRate",
    "decimal": null,
    "function": "numberOfPeriods"
