@@ -1,0 +1,8 @@
+row	ns_per_call
+dec.plain	9.87	sink 32
+dec.seam(kernel taken)	92.64	sink 32
+decNoKernels.plain	9.7	sink 32
+decNoKernels.seam(cast fails)	46.2	sink 32
+decNoKernels.probeOnly	24.74	sink 32
+bin.plain	8.86	sink 32
+bin.seam(radix exit)	26.57	sink 32
