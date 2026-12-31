@@ -1,0 +1,3 @@
+✘ Test "Every estimate declares the bound recorded with its fixture row"
+✘ Test "Every estimate declares the bound recorded with its fixture row" recorded an issue at DecimalPowerTests.swift:162:3: Expectation failed: moved.isEmpty
+✘ Test run with 9 tests in 1 suite

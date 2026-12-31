@@ -1,0 +1,4 @@
+class cases ok value_wrong encoding_wrong special_wrong unresolved int_overload_differs changed changed_value changed_encoding_only old_not_cr old_max_ulps old_special_wrong
+subTieFrac 2008 2008 0 0 0 0 0 75 75 0 75 1.0000 0
+subTieRecip 16 16 0 0 0 0 0 1 1 0 1 1.0000 0
+subTieWhole 3001 3001 0 0 0 0 0 115 115 0 115 1.0000 0

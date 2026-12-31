@@ -121,6 +121,30 @@ func draw(_ cls: String, _ d: inout Draws) -> (Decimal128, Decimal128)? {
 		let xd: Int = d.integer(1, 34)
 		let x: Decimal128 = make(false, d.coefficient(digits: xd), d.integer(-8, 8) - xd + 1)
 		return (x, y)
+	case "adversarialG":
+		// Added after review (2026-12-31): x of 34 digits anywhere in E from -6000 to 6000, and y of 20 to 34 digits
+		// with y·ln x spread over [-12, 12] (a fifth of them within 0.01 of zero), where e^(y ln x) is decided with its
+		// tightest declarations.
+		let coefficient: UInt128 = d.coefficient(digits: 34)
+		let exponent: Int = d.integer(-6000, 6000) - 33
+		let x: Decimal128 = make(false, coefficient, exponent)
+		let lnx: Double = (Double(exponent) + log10(Double(coefficient))) * 2.302585092994046
+		guard abs(lnx) > 1e-6 else { return nil }
+		let target: Double = d.below(5) == 0 ? (d.unit() - 0.5) * 0.02 : (d.unit() - 0.5) * 24
+		guard target != 0, let head = numeral(target / lnx, digits: 17) else { return nil }
+		let extra: Int = d.integer(3, 17)
+		var c: UInt128 = head.significandBitPattern
+		for _ in 0..<extra { c = c * 10 + UInt128(d.below(10)) }
+		guard c < 10_000_000_000_000_000_000_000_000_000_000_000 else { return nil }
+		let y: Decimal128 = make(head.sign == .minus, c, Int(head.exponentBitPattern) - 6176 - extra)
+		return (x, y)
+	case "adversarialW":
+		// x within 10^-3 of one with 34 digits, n up to 2^20, a quarter negative: long powering chains.
+		let k: Int = d.integer(3, 12)
+		let m: Decimal128 = make(false, d.coefficient(digits: 34 - k), -33)
+		let x: Decimal128 = d.below(2) == 1 ? one + m : one - m
+		let n: Int = d.integer(1, 1 << 20) * (d.below(4) == 0 ? -1 : 1)
+		return (x, Decimal128(n))
 	default:
 		return nil
 	}

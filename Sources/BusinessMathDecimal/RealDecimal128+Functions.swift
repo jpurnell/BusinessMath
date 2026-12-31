@@ -78,8 +78,11 @@ extension RealDecimal128 {
 	///
 	/// A whole-number `y` is treated as the whole-number overload treats it, and a `y` of one half is the square root. A
 	/// negative `x` with a fractional `y` is NaN. The result is proved by a 192-bit estimate and its error bound where that
-	/// bound settles the rounding, and computed to 100 digits otherwise, with a result exactly halfway between two 34-digit
-	/// numbers recognised and rounded to even. Until 2026-12-31 this was within 2 units in the last place as documented, and
+	/// bound settles the rounding, and computed to 100 digits otherwise. Where the 100-digit value is within 10^-50 of a
+	/// rounding unit from a midpoint (at the 35th digit, or at 10^-6176 for a subnormal result), the side is settled by an
+	/// exact comparison, and an exact tie rounds to even. The one case not proved: such a value whose exact comparison
+	/// would need numbers of more than 20,000 digits is rounded by the side the 100 digits fall on, which rests on the
+	/// stated, not derived, accuracy of the 100-digit logarithm and exponential (none has been seen). Until 2026-12-31 this was within 2 units in the last place as documented, and
 	/// measured up to 22 units where `y·ln x` is large (`0.9999999855251^(9.35·10^11)`, about `10^-5880`). Every result that is not exact by
 	/// repeated squaring (see the whole-number overload) and not a square root carries a 34-digit coefficient, or the
 	/// smallest exponent for a subnormal one.
@@ -91,9 +94,10 @@ extension RealDecimal128 {
 	///
 	/// Repeated squaring is used while every step is exact, which covers `(1 + r)^n` for a rate with a few decimal places and
 	/// a modest `n`: `1.03^10` is `1.34391637934412192049` to the last digit, encoded as the squaring leaves it. Otherwise the
-	/// power is correctly rounded: from the exact 35-digit power where it has exactly 35 digits (the one place a tie can
-	/// arise), from a 192-bit power whose error bound settles the rounding, and from 100 digits where it does not. Until
-	/// 2026-12-31 this was within 2 units in the last place.
+	/// power is correctly rounded: from the exact power wherever it has at most 35 digits without trailing zeros and must be
+	/// rounded (every tie, normal or subnormal, is of that kind), from a 192-bit power whose error bound settles the
+	/// rounding, and from 100 digits where it does not, with the same exact comparison and caveat as `pow(_:_:)` with a
+	/// real exponent. Until 2026-12-31 this was within 2 units in the last place.
 	///
 	/// - Parameters:
 	///   - x: The base.

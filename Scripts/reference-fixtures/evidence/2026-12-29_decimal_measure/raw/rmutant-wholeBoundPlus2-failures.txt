@@ -1,0 +1,7 @@
+✘ Test "Every estimate declares the bound recorded with its fixture row"
+✘ Test "Every estimate declares the bound recorded with its fixture row" recorded an issue at DecimalPowerTests.swift:162:3: Expectation failed: moved.isEmpty
+✘ Test run with 9 tests in 1 suite
+✘ Test "The whole-exponent powering estimate is within the bound it declares, by mpmath"
+✘ Test "The whole-exponent powering estimate is within the bound it declares, by mpmath" recorded an issue at DecimalPowerTests.swift:169:3: Expectation failed: result.failures.isEmpty
+✘ Test "The whole-exponent powering estimate is within the bound it declares, by mpmath" recorded an issue at DecimalPowerTests.swift:170:3: Expectation failed: result.checked >= 190
+✘ Test "The whole-exponent powering estimate is within the bound it declares, by mpmath" recorded an issue at DecimalPowerTests.swift:173:3: Expectation failed: result.pastThreeQuarters == 0

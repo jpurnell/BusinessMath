@@ -8,12 +8,15 @@ import Numerics
 //
 // 1. A whole `n` whose power is exact in 34 digits keeps the old exact result by repeated squaring, encoding and all
 //    (`1.05^2` is `1.1025`). So does `|n| ≤ 2` and `n = −1`, one correctly rounded operation each.
-// 2. A whole `n` whose exact power has 35 digits is rounded from that exact integer, half to even: the only place an
-//    exact tie can come from with a whole exponent.
+// 2. A whole `n` whose exact power, without trailing zeros, is below 10^35 and has to be rounded is rounded from that
+//    exact integer, half to even, at the position decimal128 rounds it: the 35th digit of a normal result, or 10^-6176
+//    for a subnormal one. Every exact tie of a whole power is of this kind (``exactWholeRounding(_:_:_:)``).
 // 3. ``DecimalFastPath/wholePowerEstimate(_:_:)``: binary powering in ``Float192``, for `|n| ≤ 2^40`.
 // 4. ``DecimalFastPath/powerEstimate(logarithm:exponent:)``: `e^(y·ln x)` in ``Float192``.
-// 5. ``DecimalMath/powerReference(_:_:)``: the same in ``Wide``, 100 digits, with an exact test for the one
-//    case 100 digits cannot settle, a result exactly halfway between two 34-digit numbers.
+// 5. ``DecimalMath/powerReference(_:_:)``: the same in ``Wide``, 100 digits. Where the 100-digit value lies within
+//    10^-50 of a rounding unit of the midpoint at the position it rounds at, the side is settled exactly, by comparing
+//    `x^a` with the midpoint to the power `b` (`y = a/b`) in ``Natural``, when those numbers have at most 20,000 digits
+//    (``midpointResolved(_:_:_:)``). Beyond that size the 100-digit value decides: see the note on the reference.
 //
 // Steps 3 and 4 return only a result their error bound proves (``ZivRounding``). Every result from steps 2 to 5 carries
 // a 34-digit coefficient (the form ``ZivRounding`` gives), except a subnormal one.
@@ -183,7 +186,7 @@ extension DecimalMath {
 		let negative: Bool = parts.negative && n.magnitude & 1 == 1
 		let magnitude: Decimal128 = x.magnitude
 		let result: Decimal128
-		if let tie = exactThirtyFiveDigits(parts.coefficient, parts.exponent, n) {
+		if let tie = exactWholeRounding(parts.coefficient, parts.exponent, n) {
 			result = tie
 		} else if let estimate = DecimalFastPath.wholePowerEstimate(magnitude, n),
 				  let value = ZivRounding.round(estimate.value, bound: estimate.bound, decimalShift: estimate.decimalShift) {
@@ -222,13 +225,20 @@ extension DecimalMath {
 	/// `10^35`.
 	static let tenTo35: UInt128 = ZivRounding.tenTo34 * 10
 
-	/// `|x|^n` rounded half to even when it is exactly a 35-digit number, else `nil`.
+	/// `|x|^n` rounded half to even from the exact power, where the power without trailing zeros is below 10^35 and has
+	/// to be rounded; `nil` otherwise.
 	///
-	/// With `x = M × 10^e` and `M` free of trailing zeros, `M^n` has none either (its last digit is that of `M` to the
-	/// power `n`, never 0), so `|x|^n` is halfway between two 34-digit numbers only if `M^n` has exactly 35 digits and
-	/// ends in 5; a power with 36 digits or more has a nonzero digit below the 35th. For a negative `n`, `1/x` is a
-	/// terminating decimal only for `M = 2^i` (`5^i × 10^-i`) or `M = 5^j` (`2^j × 10^-j`), and then the same holds.
-	static func exactThirtyFiveDigits(_ coefficient: UInt128, _ exponent: Int, _ n: Int) -> Decimal128? {
+	/// **Where a whole power can be a tie.** With `x = M × 10^e` and `M` free of trailing zeros, `M^n` has none either (its
+	/// last digit is that of `M` to the power `n`, never 0). For a negative `n`, `1/x` is a terminating decimal only for
+	/// `M = 2^i` (`5^i × 10^-i`) or `M = 5^j` (`2^j × 10^-j`), and `M` becomes that. So the exact value is `P × 10^s`
+	/// with `P = M^|n|` free of trailing zeros. decimal128 rounds it at the quantum `Q = max(d + s − 34, −6176)`, `d` the
+	/// digits of `P`; the digits dropped are `Q − s`, and their value is `P mod 10^(Q − s)`. That is exactly half a unit
+	/// only if one digit is dropped and it is 5 (two or more dropped digits ending in a nonzero digit are not `50…0`).
+	/// One dropped digit means `Q = s + 1`: either `d = 35` (a normal result, its 35th digit) or `s = −6177` with
+	/// `d ≤ 35` (a subnormal result, rounded at 10^-6176). Both have `P < 10^35`, which is what this function forms
+	/// exactly; it also rounds every other `P < 10^35` that must be rounded, subnormal ones included, so all of those
+	/// are exact as well. A power of 2 or more digits past 35 is not a tie and goes on to the estimates.
+	static func exactWholeRounding(_ coefficient: UInt128, _ exponent: Int, _ n: Int) -> Decimal128? {
 		var base: UInt128 = coefficient
 		var shift: Int = exponent
 		while base % 10 == 0 {
@@ -256,17 +266,34 @@ extension DecimalMath {
 			base = reciprocal
 			shift = -shift - k
 		}
-		guard let power = boundedPower(base, n.magnitude, below: tenTo35), power >= ZivRounding.tenTo34 else { return nil }
-		// base ≥ 2 here (a power of 1 is below 10^34), so |n| ≤ 116 and the product below cannot overflow.
-		var kept: UInt128 = power / 10
-		let last: UInt128 = power % 10
-		if last > 5 || (last == 5 && kept % 2 == 1) { kept += 1 }
-		var place: Int = shift * Int(n.magnitude) + 1
+		// A power of ten is exact or out of range, and never a tie; leave it to the other paths.
+		guard base > 1, let power = boundedPower(base, n.magnitude, below: tenTo35) else { return nil }
+		// base ≥ 2, so |n| ≤ 116 and nothing below overflows.
+		let scale: Int = shift * Int(n.magnitude)
+		var digits: Int = 1
+		var probe: UInt128 = power
+		while probe >= 10 {
+			probe /= 10
+			digits += 1
+		}
+		var place: Int = Swift.max(digits + scale - 34, -ZivRounding.exponentBias)
+		let dropped: Int = place - scale
+		guard dropped >= 1, place <= ZivRounding.highestExponent else { return nil }
+		var kept: UInt128 = 0
+		if dropped <= 35 {
+			var unit: UInt128 = 1
+			for _ in 0..<dropped { unit *= 10 }
+			kept = power / unit
+			let rest: UInt128 = power % unit
+			let half: UInt128 = unit / 2
+			if rest > half || (rest == half && kept % 2 == 1) { kept += 1 }
+		}
+		// dropped > 35: the value is below a tenth of the quantum (10^-6176) and rounds to zero.
 		if kept == ZivRounding.tenTo34 {
 			kept = ZivRounding.tenTo33
 			place += 1
 		}
-		guard place >= -ZivRounding.exponentBias, place <= ZivRounding.highestExponent else { return nil }
+		guard place <= ZivRounding.highestExponent else { return nil }
 		return Decimal128(
 			sign: .plus, exponentBitPattern: UInt(place + ZivRounding.exponentBias), significandBitPattern: kept)
 	}
@@ -297,10 +324,14 @@ extension DecimalMath {
 	/// formed exactly in `y` and rounded once, and ``Wide/exp(_:)`` adds about `10^-97`. With `|t| ≤ 14,507` past the
 	/// thresholds, the result is within about `1.5·10^-90` of `x^y`, relative.
 	///
-	/// So a result more than that from the midpoint between two 34-digit numbers rounds correctly. One that is
-	/// *exactly* a midpoint has to be recognised: `x^y` is rational there (``exactMidpoint(_:_:_:)``). One that is within
-	/// `1.5·10^-90` of a midpoint without being on it would be rounded by whichever side the 100 digits fall, as every
-	/// other reference function here is rounded from 100 digits.
+	/// That accuracy is taken from the stated accuracy of ``Wide/ln(_:)``, ``Wide/exp(_:)`` and the series, as every other
+	/// reference function here takes it; it is not derived here. Where the 100-digit value lies within 10^-50 of a unit
+	/// of the position it rounds at (the 35th digit, or 10^-6176 for a subnormal) from a midpoint, the side is settled
+	/// exactly by ``midpointResolved(_:_:_:)`` whenever its numbers have at most 20,000 digits: every whole `y` with
+	/// `|y|·digits(x) ≤ 20,000`, and every fractional `y = a/b` with `b ≤ 120` and `|a|·digits(x) ≤ 20,000`, which
+	/// includes every input whose `x^y` is exactly a midpoint (section 5 of the derivation). **Outside those sizes a value
+	/// that close to a midpoint is rounded by the side the 100 digits fall on**: correct if the stated accuracy holds,
+	/// and not proved. No such input has been seen (POW_CORRECTLY_ROUNDED.md, section 13).
 	static func powerReference(_ x: Decimal128, _ y: Decimal128) -> Decimal128 {
 		guard let wideY = Wide(y) else { return Decimal128.nan }
 		let logarithm: Wide
@@ -317,7 +348,7 @@ extension DecimalMath {
 		if decades > 6_200 { return Decimal128.infinity }
 		if decades < -6_300 { return 0 }
 		guard let value = Wide.exp(t) else { return Decimal128.nan }
-		if let midpoint = exactMidpoint(value, x, y) { return midpoint }
+		if let midpoint = midpointResolved(value, x, y) { return midpoint }
 		let rounded: Decimal128 = value.decimal128()
 		// A result that underflows to zero is the zero of the smallest exponent, as the old pow's rounding left it (the
 		// thresholds above return the zero of exponent 0, as the old pow's did).
@@ -340,52 +371,48 @@ extension DecimalMath {
 			significandBitPattern: coefficient)
 	}
 
-	/// The rounding of `x^y` when it is exactly halfway between two 34-digit numbers and `value` (the 100-digit result)
-	/// is within `10^-50` of a unit in its 35th digit of that midpoint; `nil` otherwise.
+	/// The rounding of `value` (the 100-digit `x^y`) settled exactly, where it lies within 10^-50 of a rounding unit of
+	/// a midpoint; `nil` where it does not, or where the exact comparison would be too large.
 	///
-	/// **When `x^y` can be a midpoint.** Write `y = a/b` in lowest terms (`b = 2^i 5^j`, since `y` is decimal) and the
-	/// midpoint `c = C × 10^g` with `C` a 35-digit number ending in 5. `c^b = x^a`. A whole `y` (`b = 1`) never reaches
-	/// here with a midpoint (`exactThirtyFiveDigits(_:_:_:)` took every one in `Int` range, and a larger power has more
-	/// than 35 digits). For `b > 1`, each prime's exponent in `x` is a multiple of `b`. With `x = M × 10^e`, `M` free of
-	/// trailing zeros: a prime other than 2 and 5 in `M` needs `M ≥ 3^b`, so `b ≤ 71`; otherwise `M = 2^α` or `5^β`
+	/// The rounding position is decimal128's: the quantum `Q` is `value.exponent + max(count − 34, 0)`, raised to −6176
+	/// for a subnormal result (``Wide/decimal128()`` does the same). With `k` the digits above `Q`, the midpoint is
+	/// `(10k + 5) × 10^(Q−1)`, and ``powerVersusMidpoint(_:_:_:_:)`` says on which side of it `x^y` lies, or that it is
+	/// on it. Then the result is `k` or `k + 1`, ties to even.
+	///
+	/// **When `x^y` can be a midpoint at all.** Write `y = a/b` in lowest terms (`b = 2^i 5^j`, since `y` is decimal) and
+	/// the midpoint `c`. `c^b = x^a`, so each prime's exponent in `x` is a multiple of `b`. With `x = M × 10^e` and `M` free
+	/// of trailing zeros: a prime other than 2 and 5 in `M` needs `M ≥ 3^b`, so `b ≤ 71`; otherwise `M = 2^α` or `5^β`
 	/// with `α ≤ 112`, `β ≤ 48`, and `b` divides `v2(x) − v5(x) = ±α` or `±β`, so `b ≤ 112`; and `M = 1` makes `x` a
-	/// power of ten, whose powers are powers of ten or irrational, never midpoints. So `b ≤ 112` (the code allows 120).
-	/// Then `C^b` has at most 4,200 digits, `M^|a|` as many (they are equal up to powers of ten, and neither ends in 0),
-	/// and the test compares them exactly in ``Natural``.
-	static func exactMidpoint(_ value: Wide, _ x: Decimal128, _ y: Decimal128) -> Decimal128? {
+	/// power of ten, whose powers are powers of ten (never midpoints, whose last nonzero digit is 5) or irrational. The
+	/// midpoint's coefficient `10k + 5` has at most 35 digits, so `c^b` has at most `120 × 35` digits and `x^a` the
+	/// same number (up to powers of ten), well inside the 20,000 allowed. So every exact midpoint, at any rounding
+	/// position, normal or subnormal, is recognised.
+	static func midpointResolved(_ value: Wide, _ x: Decimal128, _ y: Decimal128) -> Decimal128? {
 		let digits: Natural = value.magnitude
 		let count: Int = digits.digitCount
-		guard count >= 85 else { return nil }
-		let drop: Int = count - 35
-		var zeros: Bool = true
-		var nines: Bool = true
-		for place in (drop - 50)..<drop {
-			let digit: UInt32 = digits.digit(at: place)
-			if digit != 0 { zeros = false }
-			if digit != 9 { nines = false }
+		guard count > 0 else { return nil }
+		var place: Int = Swift.max(value.exponent + Swift.max(count - 34, 0), -ZivRounding.exponentBias)
+		let drop: Int = place - value.exponent
+		guard drop >= 51 else { return nil }
+		let first: UInt32 = digits.digit(at: drop - 1)
+		guard first == 5 || first == 4 else { return nil }
+		for position in (drop - 51)..<(drop - 1) {
+			let digit: UInt32 = digits.digit(at: position)
+			if first == 5, digit != 0 { return nil }
+			if first == 4, digit != 9 { return nil }
 		}
 		let kept: Natural = digits.shiftedRight(digits: drop)
-		let candidate: Natural
-		if zeros, kept.digit(at: 0) == 5 {
-			candidate = kept
-		} else if nines, kept.digit(at: 0) == 4 {
-			candidate = kept.adding(Natural(UInt64(1)))
-		} else {
-			return nil
-		}
-		let place: Int = value.exponent + drop
-		guard isExactPower(candidate, place, x, y) else { return nil }
-		var rounded: Natural = candidate.shiftedRight(digits: 1)
-		var exponent: Int = place + 1
-		if rounded.isOdd { rounded = rounded.adding(Natural(UInt64(1))) }
+		let midpoint: Natural = kept.multiplied(bySmall: 10).adding(Natural(UInt64(5)))
+		guard let side = powerVersusMidpoint(midpoint, place - 1, x, y) else { return nil }
+		var rounded: Natural = kept
+		if side > 0 || (side == 0 && kept.isOdd) { rounded = rounded.adding(Natural(UInt64(1))) }
 		if rounded.digitCount > 34 {
 			rounded = rounded.shiftedRight(digits: 1)
-			exponent += 1
+			place += 1
 		}
-		guard let coefficient = rounded.toUInt128(), exponent >= -ZivRounding.exponentBias,
-			  exponent <= ZivRounding.highestExponent else { return nil }
+		guard let coefficient = rounded.toUInt128(), place <= ZivRounding.highestExponent else { return nil }
 		return Decimal128(
-			sign: .plus, exponentBitPattern: UInt(exponent + ZivRounding.exponentBias), significandBitPattern: coefficient)
+			sign: .plus, exponentBitPattern: UInt(place + ZivRounding.exponentBias), significandBitPattern: coefficient)
 	}
 
 	/// `base^exponent` in ``Natural``, exactly.
@@ -401,57 +428,83 @@ extension DecimalMath {
 		return result
 	}
 
-	/// Whether `(C × 10^g)^b = x^a` exactly, for `y = a/b` in lowest terms with `b > 1` (see ``exactMidpoint(_:_:_:)``).
-	static func isExactPower(_ c: Natural, _ g: Int, _ x: Decimal128, _ y: Decimal128) -> Bool {
-		guard var exponentParts = ZivRounding.parts(y), var baseParts = ZivRounding.parts(x) else { return false }
+	/// The largest number of digits ``powerVersusMidpoint(_:_:_:_:)`` forms.
+	static let exactComparisonDigits: Int = 20_000
+
+	/// The sign of `x^y − c × 10^g` for a positive finite `x`, exactly: −1, 0 or 1; `nil` if the numbers would be too
+	/// large (``exactComparisonDigits``) or `y` is not a quotient `a/b` with `b ≤ 120`.
+	///
+	/// With `y = a/b` in lowest terms and `t ↦ t^b` increasing on the positives, the sign of `x^y − c·10^g` is that of
+	/// `x^a − (c·10^g)^b`. For `a ≥ 0` both sides are whole numbers times powers of ten, compared after aligning the
+	/// powers; for `a < 0` it is the sign of `1 − (c·10^g)^b · x^|a|`.
+	static func powerVersusMidpoint(_ c: Natural, _ g: Int, _ x: Decimal128, _ y: Decimal128) -> Int? {
+		guard var exponentParts = ZivRounding.parts(y), var baseParts = ZivRounding.parts(x) else { return nil }
 		while exponentParts.coefficient % 10 == 0 {
 			exponentParts.coefficient /= 10
 			exponentParts.exponent += 1
 		}
-		guard exponentParts.exponent < 0 else { return false }
-		let places: Int = -exponentParts.exponent
-		var twos: Int = 0
-		var fives: Int = 0
-		var rest: UInt128 = exponentParts.coefficient
-		while rest % 2 == 0 {
-			rest /= 2
-			twos += 1
-		}
-		rest = exponentParts.coefficient
-		while rest % 5 == 0 {
-			rest /= 5
-			fives += 1
-		}
-		// b = 10^places / gcd(Y, 10^places) = 2^i 5^j.
-		let i: Int = Swift.max(0, places - twos)
-		let j: Int = Swift.max(0, places - fives)
-		guard i <= 6, j <= 2 else { return false }
-		var b: Int = 1
-		for _ in 0..<i { b *= 2 }
-		for _ in 0..<j { b *= 5 }
-		guard b > 1, b <= 120 else { return false }
-		var a: UInt128 = exponentParts.coefficient
-		for _ in 0..<(places - i) { a /= 2 }
-		for _ in 0..<(places - j) { a /= 5 }
 		while baseParts.coefficient % 10 == 0 {
 			baseParts.coefficient /= 10
 			baseParts.exponent += 1
 		}
-		// Both sides have the same digits up to a power of ten; C^b has at most 4,200 (b ≤ 120), so a larger M^|a| is
-		// not equal and is not formed.
-		guard baseParts.coefficient > 1, a <= 15_000 else { return false }
-		let rightDigits: Double = Double(a) * Double.log10(Double(baseParts.coefficient))
-		guard rightDigits <= 4_300 else { return false }
-		let power: Int = Int(a)
-		let left: Natural = naturalPower(c, b)
-		let right: Natural = naturalPower(Natural(baseParts.coefficient), power)
-		if !exponentParts.negative {
-			return left == right && g * b == baseParts.exponent * power
+		// y = a/b in lowest terms.
+		var a: UInt128 = exponentParts.coefficient
+		var b: Int = 1
+		if exponentParts.exponent >= 0 {
+			guard exponentParts.exponent <= 4 else { return nil }
+			for _ in 0..<exponentParts.exponent { a *= 10 }
+		} else {
+			let places: Int = -exponentParts.exponent
+			var twos: Int = 0
+			var fives: Int = 0
+			var rest: UInt128 = a
+			while rest % 2 == 0, twos < places {
+				rest /= 2
+				twos += 1
+			}
+			rest = a
+			while rest % 5 == 0, fives < places {
+				rest /= 5
+				fives += 1
+			}
+			for _ in 0..<(places - twos) {
+				b *= 2
+				guard b <= 120 else { return nil }
+			}
+			for _ in 0..<(places - fives) {
+				b *= 5
+				guard b <= 120 else { return nil }
+			}
+			for _ in 0..<twos { a /= 2 }
+			for _ in 0..<fives { a /= 5 }
 		}
-		// c^b · x^|a| = 1: the product is 10^s with s = −(g·b + e·|a|).
-		let s: Int = -(g * b + baseParts.exponent * power)
-		guard s >= 0 else { return false }
-		let product: Natural = left.multiplied(by: right)
-		return product.digitCount == s + 1 && product.digit(at: s) == 1 && !product.hasNonzeroDigits(below: s)
+		guard a <= UInt128(exactComparisonDigits) else { return nil }
+		let power: Int = Int(a)
+		let baseDigits: Int = Natural(baseParts.coefficient).digitCount
+		guard power * baseDigits <= exactComparisonDigits, b * c.digitCount <= exactComparisonDigits else { return nil }
+		let left: Natural = naturalPower(c, b)
+		let leftExponent: Int = g * b
+		let right: Natural = naturalPower(Natural(baseParts.coefficient), power)
+		let rightExponent: Int = baseParts.exponent * power
+		if !exponentParts.negative {
+			// sign(right·10^rightExponent − left·10^leftExponent)
+			return compareScaled(right, rightExponent, left, leftExponent)
+		}
+		// sign(1 − left·right·10^(leftExponent + rightExponent))
+		guard let order = compareScaled(left.multiplied(by: right), leftExponent + rightExponent, Natural(UInt64(1)), 0) else {
+			return nil
+		}
+		return -order
+	}
+
+	/// The sign of `p·10^e − q·10^f` for whole `p, q ≥ 1`; `nil` if aligning them would form more than 45,000 digits.
+	static func compareScaled(_ p: Natural, _ e: Int, _ q: Natural, _ f: Int) -> Int? {
+		let topP: Int = p.digitCount + e
+		let topQ: Int = q.digitCount + f
+		if topP > topQ { return 1 }
+		if topP < topQ { return -1 }
+		let low: Int = Swift.min(e, f)
+		guard p.digitCount + (e - low) <= 45_000, q.digitCount + (f - low) <= 45_000 else { return nil }
+		return Natural.compare(p.shiftedLeft(digits: e - low), q.shiftedLeft(digits: f - low))
 	}
 }

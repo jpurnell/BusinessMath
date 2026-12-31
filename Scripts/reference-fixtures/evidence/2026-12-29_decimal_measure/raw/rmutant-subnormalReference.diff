@@ -1,0 +1,4 @@
+394c394
+< 		var place: Int = Swift.max(value.exponent + Swift.max(count - 34, 0), -ZivRounding.exponentBias)
+---
+> 		var place: Int = value.exponent + Swift.max(count - 34, 0)

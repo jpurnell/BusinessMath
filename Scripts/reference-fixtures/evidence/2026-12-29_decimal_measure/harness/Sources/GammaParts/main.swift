@@ -17,7 +17,7 @@
 //      term      incompleteGammaStepTermScaled(prepared:...)        (incompleteFunctionStepTerms.swift:137-170)
 //      whole     regularizedLowerIncompleteGamma(a:x:)
 //    payment(250000, 0.005, 360)
-//      power     wholePowerInTwoWords(1.005, 360)                   (wholePower.swift:38-55)
+//      power     wholePower(1.005, 360)   (two-word powering until 2026-12-31; the type's whole power since Stage B)
 //      whole     payment(presentValue:rate:periods:)
 //
 //  Usage: GammaParts count | GammaParts time
@@ -63,7 +63,7 @@ func parts<T: BenchReal>(_: T.Type) -> [Part<T>] {
 			return incompleteGammaStepTermScaled(prepared: p, argument: factor.word, arithmetic: arithmetic)?.word.high ?? T.nan
 		},
 		Part(name: "gammaP.whole") { regularizedLowerIncompleteGamma(a: a, x: x) },
-		Part(name: "payment.power") { wholePowerInTwoWords(base, 360) },
+		Part(name: "payment.power") { wholePower(base, 360) },
 		Part(name: "payment.whole") { payment(presentValue: pv, rate: rate, periods: 360) }
 	]
 }

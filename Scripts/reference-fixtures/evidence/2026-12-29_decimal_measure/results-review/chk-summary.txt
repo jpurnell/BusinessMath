@@ -1,0 +1,3 @@
+subTieFrac	cases=2008 how_unresolved=2008 unresolved=2008
+subTieRecip	cases=16 how_unresolved=16 unresolved=16
+subTieWhole	cases=3001 how_unresolved=3001 unresolved=3001

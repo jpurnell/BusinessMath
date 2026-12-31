@@ -119,6 +119,38 @@ def main(out):
     for y in range(-20520, -20380, 7):
         add(num(2), num(abs(y) * 10 + 3, -1, True), "edges")
 
+    # Subnormal ties (added 2026-12-31 after review): the exact value P·10^-6177 with P ending in 5 and at most 35
+    # digits is halfway between two multiples of 10^-6176. Whole exponents dividing 6177 = 3·29·71, reciprocals, and
+    # fractional exponents; and exact subnormal powers that are not ties.
+    count = 0
+    for m in range(5, 460_000_000_000, 1_536_870_912):
+        m = m - m % 10 + 5
+        if len(str(m ** 3)) > 35:
+            break
+        for pad in (0, 2):
+            add(num(m * 10 ** pad, -2059 - pad), whole(3), "subnormalTieWhole")
+        add(num(m, -2059, True), whole(3), "subnormalTieWhole")
+        count += 1
+    for m in (5, 15):
+        add(num(m, -213), whole(29), "subnormalTieWhole")
+        add(num(m * 10, -214), whole(29), "subnormalTieWhole")
+    for i in range(1, 17):
+        add(num(2 ** i, 2059 - i), whole(-3), "subnormalTieReciprocal")
+    add(num(2, 212), whole(-29), "subnormalTieReciprocal")
+    for m in range(15, 460_000_000_000, 1_536_870_912):
+        m = m - m % 10 + 5
+        if len(str(m ** 3)) > 35:
+            break
+        add(num(m * m, -4118), num(15, -1), "subnormalTieFraction")
+    for sbase in (5, 15):
+        add(num(sbase ** 2, -426), num(145, -1), "subnormalTieFraction")
+        add(num(sbase ** 4, -852), num(725, -2), "subnormalTieFraction")
+        add(num(sbase ** 5, -1065), num(58, -1), "subnormalTieFraction")
+    for m in (2, 3, 7, 11, 123456789, 98765432123):
+        for n, e in ((3, -2059), (3, -2060), (2, -3089)):
+            if len(str(m ** n)) <= 34:
+                add(num(m, e), whole(n), "subnormalExact")
+
     # Specials.
     xs = [num(0), num(0, 0, True), "+:0:-5", "inf", "-inf", "nan", num(1), num(1, 0, True), num(5, -1, True), num(2, 0, True)]
     ys = [num(0), num(0, 0, True), num(1), num(1, 0, True), num(2), num(3), num(3, 0, True), num(5, -1), num(5, -1, True),

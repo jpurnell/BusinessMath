@@ -1,0 +1,4 @@
+281c281
+< 		guard dropped >= 1, place <= ZivRounding.highestExponent else { return nil }
+---
+> 		guard dropped == 1, digits == 35, place <= ZivRounding.highestExponent else { return nil }

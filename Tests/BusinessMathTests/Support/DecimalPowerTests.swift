@@ -77,70 +77,116 @@ struct DecimalPowerTests {
 		return (parts.estimate, "")
 	}
 
-	/// Whether the estimate is within its declared bound, and within half of it.
+	/// What one bound row came to. The measured error is judged against the bound the estimate itself declares, so a
+	/// declaration made tighter fails on the error it no longer covers, not only on the pin.
+	struct Verdict {
+		/// The estimate declares the bound the fixture recorded.
+		var pinned: Bool = false
+		/// `|estimate − exact|` is within the bound the estimate declares.
+		var inside: Bool = false
+		/// Past half, and past three quarters, of that bound.
+		var pastHalf: Bool = false
+		var pastQuarter: Bool = false
+		var pastThreeQuarters: Bool = false
+		var reason: String = ""
+	}
+
 	@available(anyAppleOS 26.0, *)
-	static func judge(_ row: Bound) -> (inside: Bool, wellInside: Bool, reason: String) {
+	static func judge(_ row: Bound) -> Verdict {
+		var verdict: Verdict = Verdict()
 		let name: String = "\(row.kind) pow(\(row.x), \(row.y))"
 		let (found, why) = estimate(row)
-		guard let estimate = found else { return (false, false, "\(name): no estimate (\(why))") }
+		guard let estimate = found else {
+			verdict.reason = "\(name): no estimate (\(why))"
+			return verdict
+		}
 		guard estimate.decimalShift == row.shift else {
-			return (false, false, "\(name): decimal shift \(estimate.decimalShift), fixture \(row.shift)")
+			verdict.reason = "\(name): decimal shift \(estimate.decimalShift), fixture \(row.shift)"
+			return verdict
 		}
-		// The declaration is pinned: a bound tightened without a proof fails here by name.
-		guard estimate.bound == .relative(bits: row.bits) else {
-			return (false, false, "\(name): declares \(estimate.bound), the fixture recorded \(row.bits) bits")
+		guard case .relative(let bits) = estimate.bound, let high = UInt64(row.high), let middle = UInt64(row.middle),
+			  let low = UInt64(row.low) else {
+			verdict.reason = "\(name): unreadable row or a bound that is not relative"
+			return verdict
 		}
-		guard let high = UInt64(row.high), let middle = UInt64(row.middle), let low = UInt64(row.low) else {
-			return (false, false, "\(name): unreadable significand")
-		}
+		verdict.pinned = bits == row.bits
 		let exact: Float192 = Float192(negative: false, exponent: row.exponent, high: high, middle: middle, low: low)
 		let distance: Float192 = estimate.value.subtracting(exact).magnitude
-		let bound: Float192 = exact.scaled(byPowerOfTwo: -row.bits)
+		let bound: Float192 = exact.scaled(byPowerOfTwo: -bits)
 		// As in DecimalFastPathBoundTests: the fixture's value is within 2^(exponent − 193) of exact, and the subtraction
 		// rounds toward zero; both come off the bound, with 2^-60 of it to spare.
 		let rounding: Float192 = Float192.one.scaled(byPowerOfTwo: row.exponent - 193)
 		let limit: Float192 = bound.subtracting(bound.scaled(byPowerOfTwo: -60)).subtracting(rounding)
 		guard !limit.negative, limit.magnitudeIsAtLeast(distance) else {
-			return (false, false, "\(name): |estimate − exact| is beyond the declared 2^-\(row.bits)")
+			verdict.reason = "\(name): |estimate − exact| is beyond the declared 2^-\(bits)"
+			return verdict
 		}
-		return (true, limit.scaled(byPowerOfTwo: -1).magnitudeIsAtLeast(distance), "")
+		verdict.inside = true
+		let half: Float192 = limit.scaled(byPowerOfTwo: -1)
+		let quarter: Float192 = limit.scaled(byPowerOfTwo: -2)
+		verdict.pastHalf = !half.magnitudeIsAtLeast(distance)
+		verdict.pastQuarter = !quarter.magnitudeIsAtLeast(distance)
+		verdict.pastThreeQuarters = !half.adding(quarter).magnitudeIsAtLeast(distance)
+		return verdict
 	}
 
 	@available(anyAppleOS 26.0, *)
-	static func checkBounds(kind: String) throws -> (failures: [String], checked: Int, pastHalf: Int) {
+	static func checkBounds(kind: String) throws -> (failures: [String], checked: Int, pastQuarter: Int, pastHalf: Int, pastThreeQuarters: Int) {
 		var failures: [String] = []
 		var checked: Int = 0
+		var pastQuarter: Int = 0
 		var pastHalf: Int = 0
+		var pastThreeQuarters: Int = 0
 		for row in try fixture().bounds where row.kind == kind {
-			let verdict = judge(row)
-			if verdict.inside {
-				checked += 1
-				if !verdict.wellInside { pastHalf += 1 }
-			} else {
+			let verdict: Verdict = judge(row)
+			guard verdict.inside else {
 				failures.append(verdict.reason)
+				continue
 			}
+			checked += 1
+			if verdict.pastQuarter { pastQuarter += 1 }
+			if verdict.pastHalf { pastHalf += 1 }
+			if verdict.pastThreeQuarters { pastThreeQuarters += 1 }
 		}
-		return (failures, checked, pastHalf)
+		return (failures, checked, pastQuarter, pastHalf, pastThreeQuarters)
 	}
 
-	@Test("The whole-exponent powering estimate is within its declared bound, by mpmath", .timeLimit(testHangGuard))
+	@Test("Every estimate declares the bound recorded with its fixture row", .timeLimit(testHangGuard))
+	@available(anyAppleOS 26.0, *)
+	func declarationsArePinned() throws {
+		var moved: [String] = []
+		for row in try Self.fixture().bounds {
+			let verdict: Verdict = Self.judge(row)
+			if !verdict.pinned { moved.append("\(row.kind) pow(\(row.x), \(row.y)): \(verdict.reason.isEmpty ? "declaration moved" : verdict.reason)") }
+		}
+		#expect(moved.isEmpty, "\(moved.count) declarations differ from the fixture: \(moved.prefix(4))")
+	}
+
+	@Test("The whole-exponent powering estimate is within the bound it declares, by mpmath", .timeLimit(testHangGuard))
 	@available(anyAppleOS 26.0, *)
 	func wholePowerEstimatesWithinBound() throws {
 		let result = try Self.checkBounds(kind: "W")
 		#expect(result.failures.isEmpty, "\(result.failures.count) fail: \(result.failures.prefix(5))")
 		#expect(result.checked >= 190, "only \(result.checked) whole-power estimates were checked")
-		// The largest measured is 0.34 of the bound. Past half means a margin has been spent: read the derivation again.
-		#expect(result.pastHalf == 0, "\(result.pastHalf) whole-power estimates are past half their bound")
+		// The largest measured is 0.34 of the declared bound (0.72 of the derived one; the declaration carries one bit
+		// more than the derivation). Past three quarters means the margin is spent: read the derivation again.
+		#expect(result.pastThreeQuarters == 0, "\(result.pastThreeQuarters) whole-power estimates are past 3/4 of their bound")
+		// Rows past a quarter of the bound, so that a declaration two bits tighter fails here on measured error.
+		#expect(result.pastQuarter >= 1, "no whole-power estimate in the fixture is past a quarter of its bound")
 	}
 
-	@Test("The e^(y·ln x) estimate is within its declared bound, by mpmath", .timeLimit(testHangGuard))
+	@Test("The e^(y·ln x) estimate is within the bound it declares, by mpmath", .timeLimit(testHangGuard))
 	@available(anyAppleOS 26.0, *)
 	func generalEstimatesWithinBound() throws {
 		let result = try Self.checkBounds(kind: "G")
 		#expect(result.failures.isEmpty, "\(result.failures.count) fail: \(result.failures.prefix(5))")
 		#expect(result.checked >= 190, "only \(result.checked) general estimates were checked")
-		// The largest measured is 0.49 of the bound (POW_CORRECTLY_ROUNDED.md, section 8).
-		#expect(result.pastHalf == 0, "\(result.pastHalf) general estimates are past half their bound")
+		// The largest measured is 0.55 of the declared bound and 0.69 of the derived one (POW_CORRECTLY_ROUNDED.md,
+		// section 4a): the declaration is the derived bound rounded up to a power of two, so its ratio lies between
+		// half and all of the derived ratio. Past three quarters means the margin is spent: read the derivation again.
+		#expect(result.pastThreeQuarters == 0, "\(result.pastThreeQuarters) general estimates are past 3/4 of their bound")
+		// Rows past half the bound, so that a declaration one bit tighter fails here on measured error.
+		#expect(result.pastHalf >= 1, "no general estimate in the fixture is past half its bound")
 	}
 
 	/// The `exact` rows of one class: each result must be the expected encoding, bit for bit.
@@ -193,6 +239,14 @@ struct DecimalPowerTests {
 	func edges() throws {
 		let result = try Self.checkExact(["edges"])
 		#expect(result.count >= 8, "\(result.count) cases")
+		#expect(result.wrong.isEmpty, "\(result.wrong.count) wrong: \(result.wrong.prefix(4))")
+	}
+
+	@Test("A power exactly halfway between two subnormal results rounds to even at 10^-6176", .timeLimit(testHangGuard))
+	@available(anyAppleOS 26.0, *)
+	func subnormalTies() throws {
+		let result = try Self.checkExact(["subnormalTieWhole", "subnormalTieFraction", "subnormalTieReciprocal", "subnormalExact"])
+		#expect(result.count >= 60, "\(result.count) cases")
 		#expect(result.wrong.isEmpty, "\(result.wrong.count) wrong: \(result.wrong.prefix(4))")
 	}
 

@@ -1,0 +1,4 @@
+121c121
+< 		let bits: Int = 190 - Int(units.exponent)
+---
+> 		let bits: Int = 191 - Int(units.exponent)

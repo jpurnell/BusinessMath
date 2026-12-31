@@ -13,15 +13,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 #### `pow` in `RealDecimal128` is correctly rounded (2026-12-31, branch `agent/decimal-speed`)
 
-Measured on Linux x86_64 (Swift 6.4.3) against mpmath and exact rationals, 247,054 cases; derivation and gates in
+Measured on Linux x86_64 (Swift 6.4.4) against mpmath and exact rationals, 247,054 cases plus an independent review's 514,725; derivation and gates in
 `Scripts/reference-fixtures/evidence/2026-12-29_decimal_measure/POW_CORRECTLY_ROUNDED.md`.
 
 - **`RealDecimal128.pow(x, y)` and `pow(x, n)` return the correctly rounded value, ties to even.** They were documented as
   within 2 units in the last place. They were measured up to 22 units where `y·ln x` is large, 9 at powers of two and ten past
   the range of squaring, and 4 in ordinary use, and they rounded exact ties by a 38-digit estimate: about half the 35-digit ties
   went the wrong way. The result is now proved by a 192-bit estimate with a derived error bound where that bound settles the
-  rounding, and taken from 100 digits otherwise. An exact tie is recognised: from the exact integer power for a whole exponent,
-  by an exact comparison for a fractional one.
+  rounding, and taken from 100 digits otherwise. Near a midpoint, at the position decimal128 rounds at (the 35th digit, or
+  10^-6176 for a subnormal result), the side is settled by exact integer arithmetic, so exact ties round to even. **One case
+  is not proved:** a value within 10^-50 of a rounding unit from a midpoint, whose exact comparison would need more than
+  20,000 digits, is rounded by the side the 100 digits fall on. That rests on the stated accuracy of the 100-digit logarithm
+  and exponential, which is not derived. None has been seen.
 - **Decimal results can change in their last digit**: 32,280 of the 247,054 sweep cases (every one where the old value was
   not the correctly rounded one), listed by class in the evidence. This includes every caller of `pow` with a decimal type, for
   example `bondPrice`, `bondDuration`, `mirr` and the real-exponent paths.
@@ -32,8 +35,10 @@ Measured on Linux x86_64 (Swift 6.4.3) against mpmath and exact rationals, 247,0
   was measured, not proved (no radix-10 bound exists for two-word arithmetic). Past 1,024 it fell back to the old `pow`, which was
   up to 2.2 units off. `Double` is unchanged bit for bit.
 - **Encodings.** A whole power that is exact by repeated squaring keeps the encoding squaring gives (`1.05^2` is `1.1025`),
-  as does `y = 0.5` (the square root). Every other finite result carries a 34-digit coefficient, or the smallest exponent for
-  a subnormal one.
+  as does `y = 0.5` (the square root). Every other finite nonzero result carries a 34-digit coefficient, or the smallest exponent
+  for a subnormal one. Zeros: a zero from rounding has exponent −6176; one from the underflow threshold has exponent 0, as the
+  old thresholds gave. A zero the old `n = −2` squaring produced with exponent −6176 can now be the threshold's zero with
+  exponent 0, an encoding-only change (one found in review).
 - **Unchanged and noted:** the special cases (zero, infinite or NaN `x` or `y`) still go through swift-numerics'
   `Double.pow`, which returns NaN for a negative base. So `pow(-2, 0)` is NaN where IEEE 754 says 1, while `pow(-2, 0 as Int)`
   is 1. That is left for a decision.

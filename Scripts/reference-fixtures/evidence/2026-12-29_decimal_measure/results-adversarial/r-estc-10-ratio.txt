@@ -1,0 +1,2 @@
+G: 53312 estimates, 53312 decided, max error/bound 0.4979 at +:999994809821920833788549575890281:-33 -:786278:0 bits 183; at or above 0.5: 0
+W: 53312 estimates, 46460 decided, max error/bound 0.3360 at +:1000005435633416900409505246515027:-33 -:345590:0 bits 170; at or above 0.5: 0

@@ -13,6 +13,9 @@
 | small-ieee | 0 | 0 | 0 | 0 | 0 | 0 | special (unchanged, differs from IEEE 754): 9 |
 | special | 9 | 0 | 0 | 0 | 0 | 3 | sign (negative base, odd whole exponent past Int): 6 |
 | special-ieee | 0 | 0 | 0 | 0 | 0 | 0 | special (unchanged, differs from IEEE 754): 37 |
+| subnormalTieFraction | 85 | 85 | 0 | 0 | 0 | 0 |  |
+| subnormalTieReciprocal | 1 | 1 | 0 | 0 | 0 | 0 |  |
+| subnormalTieWhole | 285 | 285 | 0 | 0 | 0 | 0 |  |
 | tieFraction | 1246 | 1246 | 0 | 0 | 0 | 0 |  |
 | tieWhole | 304 | 304 | 0 | 0 | 0 | 0 |  |
 | tvmReal | 507 | 507 | 0 | 0 | 0 | 0 |  |

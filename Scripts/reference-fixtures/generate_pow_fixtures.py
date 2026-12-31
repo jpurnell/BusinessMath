@@ -244,5 +244,57 @@ def main(run, functions_out, pow_out):
           f"{len(fixture['bounds'])} bound rows; {len(fixture['exact'])} exact rows")
 
 
+def review_rows(run, adversarial):
+    """Rows added after the review of 2026-12-31, for insertion into decimalPow.json: the subnormal ties and exact
+    subnormal powers enumerated by pow_cases.py, and bound rows from the adversarial SwiftDeterminism draws (every G
+    estimate at or above 0.5 of its declared bound, up to 80, and the 30 W estimates closest to theirs), plus the
+    review's worst G point, an input it published."""
+    exact = []
+    new_cases = read_tsv(os.path.join(run, "s11-cases.tsv"))
+    picks = {"subnormalTieWhole": 40, "subnormalTieFraction": 30, "subnormalTieReciprocal": 17, "subnormalExact": 18}
+    by_class = {}
+    for row in new_cases:
+        by_class.setdefault(row[0], []).append(row)
+    for cls, count in picks.items():
+        items = by_class.get(cls, [])
+        step = max(1, len(items) // count)
+        for row in items[::step][:count]:
+            xp, yp = oracle.parse(row[1]), oracle.parse(row[2])
+            cr = oracle.correctly_rounded(xp, yp)
+            if isinstance(cr, str):
+                if cr in ("zero+", "zero-"):
+                    exact.append({"class": cls, "x": row[1], "y": row[2],
+                                  "expected": ("-" if cr == "zero-" else "+") + ":0:-6176"})
+                continue
+            exact.append({"class": cls, "x": row[1], "y": row[2], "expected": enc(expected_encoding(xp, yp, cr))})
+    rows = []
+    for name in sorted(os.listdir(adversarial)):
+        if name.startswith("r-estc-") and name.endswith("-rows.tsv"):
+            rows.extend(read_tsv(os.path.join(adversarial, name)))
+    chosen = []
+    g = sorted((r for r in rows if r[2] == "G"), key=lambda r: -float(r[6]))
+    chosen += [r for r in g if float(r[6]) >= 0.5][:80]
+    w = sorted((r for r in rows if r[2] == "W"), key=lambda r: -float(r[6]))
+    chosen += w[:30]
+    bounds = []
+    for r in chosen:
+        xp, yp = oracle.parse(r[0]), oracle.parse(r[1])
+        bits, shift = int(r[3]), int(r[4])
+        x = abs(oracle.frac(xp))
+        y = oracle.frac(yp)
+        with mp.workdps(400):
+            f = (mpf(x.numerator) / mpf(x.denominator)) ** (mpf(y.numerator) / mpf(y.denominator)) / mpf(10) ** shift
+        e, hi, mid, lo = significand(f)
+        bounds.append({"kind": r[2], "x": r[0], "y": r[1], "shift": shift, "bits": bits, "exponent": e,
+                       "high": str(hi), "middle": str(mid), "low": str(lo), "ratio": float(r[6])})
+    return exact, bounds
+
+
 if __name__ == "__main__":
-    main(sys.argv[1], sys.argv[2], sys.argv[3])
+    if sys.argv[1] == "review":
+        exact, bounds = review_rows(sys.argv[2], sys.argv[3])
+        with open(sys.argv[4], "w") as f:
+            json.dump({"exact": exact, "bounds": bounds}, f, indent=1, sort_keys=True)
+        print(f"{len(exact)} exact rows, {len(bounds)} bound rows")
+    else:
+        main(sys.argv[1], sys.argv[2], sys.argv[3])
