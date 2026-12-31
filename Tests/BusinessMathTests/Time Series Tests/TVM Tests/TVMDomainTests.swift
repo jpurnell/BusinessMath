@@ -15,28 +15,56 @@ import Testing
 /// Rates at or below −100% a period keep the textbook formulas (owner decision, 2026-12-31): the stable forms take
 /// `log1p(r)`, which has no value there. Each expected value below is the textbook formula evaluated in exact rational
 /// arithmetic (Python `fractions`) and is exactly representable, and every intermediate of the floating-point
-/// evaluation is exact too, so the comparison is `==`.
+/// evaluation is exact too, so the comparison is IEEE equality (`isEqual(to:)`), deliberately exact.
 @Suite("Time-value functions at the edges of their domains")
 struct TVMDomainTests {
 
-	/// In `Double` the textbook formulas' `pow` of a negative base with a whole exponent is NaN (swift-numerics'
-	/// `Double.pow(_:_:)` takes the real-valued power), so below −100% they return NaN, on `main` and here alike;
-	/// at exactly −100% the base is 0 and they return numbers. The review's edge grid recorded the same results on
-	/// both trees (`results/review-corpus/edge-diff-final.txt` has no transition for these).
-	@Test("Rates at or below −100% a period keep the textbook formulas: Double")
+	/// Whether two values are the same number, by IEEE equality (a deliberate exact comparison: every expected value
+	/// here is a textbook value that is exactly representable, and every step that computes it is exact).
+	static func same<T: Real>(_ got: T, _ expected: T) -> Bool { got.isEqual(to: expected) }
+
+	/// Below −100% the textbook formulas have values whenever the term is whole: `(1 + r)^n` is a product of `n`
+	/// factors. `Double` used to take that power as a real power of a negative base, which is NaN; it now takes the
+	/// whole-number power, as `RealDecimal128` always did, so both types return the textbook value (owner decision,
+	/// 2026-12-31: textbook results wherever representable). Expected values: exact rational arithmetic.
+	@Test("Rates at or below −100% a period give the textbook values: Double")
 	func ratesAtOrBelowMinusOneDouble() {
-		#expect(payment(presentValue: 1000.0, rate: -1.5, periods: 2, futureValue: 500).isNaN)
-		#expect(interestPayment(rate: -1.5, period: 2, totalPeriods: 2, presentValue: 1000.0, futureValue: 500).isNaN)
-		#expect(principalPayment(rate: -1.5, period: 2, totalPeriods: 2, presentValue: 1000.0, futureValue: 500).isNaN)
-		#expect(futureValueAnnuity(payment: 100.0, rate: -1.5, periods: 2).isNaN)
-		#expect(presentValueAnnuity(payment: 100.0, rate: -1.5, periods: 2).isNaN)
+		// r = −1.5, n = 2, pv = 1000, fv = 500: g = 0.25, PMT = (−375 + 750)/(−0.75) = −500; B₁ = 0.
+		#expect(Self.same(payment(presentValue: 1000.0, rate: -1.5, periods: 2, futureValue: 500), -500.0))
+		#expect(Self.same(interestPayment(rate: -1.5, period: 2, totalPeriods: 2, presentValue: 1000.0, futureValue: 500), 0.0))
+		#expect(Self.same(principalPayment(rate: -1.5, period: 2, totalPeriods: 2, presentValue: 1000.0, futureValue: 500), -500.0))
+		#expect(Self.same(cumulativeInterest(rate: -1.5, startPeriod: 1, endPeriod: 2, totalPeriods: 2,
+											 presentValue: 1000.0, futureValue: 500), -1500.0))
+		// ((−0.5)² − 1)/(−1.5) = 0.5, (1 − (−0.5)⁻²)/(−1.5) = 2; due, n = 3: 0.75·(−0.5), (−6)·(−0.5).
+		#expect(Self.same(futureValueAnnuity(payment: 100.0, rate: -1.5, periods: 2), 50.0))
+		#expect(Self.same(presentValueAnnuity(payment: 100.0, rate: -1.5, periods: 2), 200.0))
+		#expect(Self.same(futureValueAnnuity(payment: 100.0, rate: -1.5, periods: 3, type: .due), -37.5))
+		#expect(Self.same(presentValueAnnuity(payment: 100.0, rate: -1.5, periods: 3, type: .due), 300.0))
+		// 1000·(−0.5)² = 250; 1000/(−0.5)³ = −8000.
+		#expect(Self.same(futureValue(presentValue: 1000.0, rate: -1.5, periods: 2), 250.0))
+		#expect(Self.same(presentValue(futureValue: 1000.0, rate: -1.5, periods: 3), -8000.0))
+		// MIRR at a −150% finance rate: outflows −100 + (−40)/(−0.5) = −20; inflow 180; √(180/20) − 1 = 2.
+		let mirrValue: Double? = try? mirr(cashFlows: [-100, -40, 180], financeRate: -1.5, reinvestmentRate: 0)
+		#expect(mirrValue.map { Self.same($0, 2.0) } == true, "mirr at −150%: \(String(describing: mirrValue))")
 		// r = −1, n = 3, pv = 1000, fv = 500: g = 0, PMT = −500; B₁ = 500, interest −500, principal 0.
-		#expect(payment(presentValue: 1000.0, rate: -1, periods: 3, futureValue: 500) == -500)
-		#expect(interestPayment(rate: -1, period: 2, totalPeriods: 3, presentValue: 1000.0, futureValue: 500) == -500)
-		#expect(principalPayment(rate: -1, period: 2, totalPeriods: 3, presentValue: 1000.0, futureValue: 500) == 0)
-		// (0² − 1)/(−1) = 1 and (1 − 0⁻²)/(−1) = +∞.
-		#expect(futureValueAnnuity(payment: 100.0, rate: -1, periods: 2) == 100)
-		#expect(presentValueAnnuity(payment: 100.0, rate: -1, periods: 2) == Double.infinity)
+		#expect(Self.same(payment(presentValue: 1000.0, rate: -1, periods: 3, futureValue: 500), -500.0))
+		#expect(Self.same(interestPayment(rate: -1, period: 2, totalPeriods: 3, presentValue: 1000.0, futureValue: 500), -500.0))
+		#expect(Self.same(principalPayment(rate: -1, period: 2, totalPeriods: 3, presentValue: 1000.0, futureValue: 500), 0.0))
+		// (0² − 1)/(−1) = 1, and (1 − 0⁻²)/(−1) = +∞: the present value of an annuity at −100% diverges.
+		#expect(Self.same(futureValueAnnuity(payment: 100.0, rate: -1, periods: 2), 100.0))
+		#expect(Self.same(presentValueAnnuity(payment: 100.0, rate: -1, periods: 2), Double.infinity))
+	}
+
+	/// A negative term moves a value the other way in time: the future value `n < 0` periods ahead is the value
+	/// `|n|` periods earlier, `pv·(1 + r)^n`, and the present value of an amount due `n < 0` periods ago is
+	/// `fv·(1 + r)^|n|`. Both are textbook values (the formulas hold for every whole `n`), so both are returned; a
+	/// term of 0 returns the amount itself. These returned the amount unchanged for every `n ≤ 0` until 2026-12-31.
+	@Test("A negative term compounds the other way; a zero term leaves the amount")
+	func negativeTerms() {
+		#expect(Self.same(futureValue(presentValue: 1000.0, rate: 0.25, periods: -2), 640.0))
+		#expect(Self.same(presentValue(futureValue: 1000.0, rate: 0.25, periods: -2), 1562.5))
+		#expect(Self.same(futureValue(presentValue: 1000.0, rate: 0.25, periods: 0), 1000.0))
+		#expect(Self.same(presentValue(futureValue: 1000.0, rate: 0.25, periods: 0), 1000.0))
 	}
 }
 
@@ -48,26 +76,29 @@ import BusinessMathDecimal
 @Suite("Time-value functions at the edges of their domains in RealDecimal128")
 struct TVMDomainDecimalTests {
 
-	@Test("Rates at or below −100% a period keep the textbook formulas: RealDecimal128")
+	@Test("Rates at or below −100% a period give the textbook values: RealDecimal128")
 	@available(anyAppleOS 26.0, *)
 	func ratesAtOrBelowMinusOneDecimal() throws {
 		let rate: RealDecimal128 = try #require(RealDecimal128("-1.5"))
 		let pv: RealDecimal128 = 1000
 		let fv: RealDecimal128 = 500
 		let hundred: RealDecimal128 = 100
-		// r = −1.5, n = 2: g = 0.25, PMT = (−375 + 750)/(−0.75) = −500; B₁ = 0.
-		#expect(payment(presentValue: pv, rate: rate, periods: 2, futureValue: fv) == -500)
-		#expect(interestPayment(rate: rate, period: 2, totalPeriods: 2, presentValue: pv, futureValue: fv) == 0)
-		#expect(principalPayment(rate: rate, period: 2, totalPeriods: 2, presentValue: pv, futureValue: fv) == -500)
-		// ((−0.5)² − 1)/(−1.5) = 0.5 and (1 − (−0.5)⁻²)/(−1.5) = 2; due, n = 3: 0.75·(−0.5), (−6)·(−0.5).
-		#expect(futureValueAnnuity(payment: hundred, rate: rate, periods: 2) == 50)
-		#expect(presentValueAnnuity(payment: hundred, rate: rate, periods: 2) == 200)
+		#expect(TVMDomainTests.same(payment(presentValue: pv, rate: rate, periods: 2, futureValue: fv), -500))
+		#expect(TVMDomainTests.same(interestPayment(rate: rate, period: 2, totalPeriods: 2, presentValue: pv, futureValue: fv), 0))
+		#expect(TVMDomainTests.same(principalPayment(rate: rate, period: 2, totalPeriods: 2, presentValue: pv, futureValue: fv), -500))
+		#expect(TVMDomainTests.same(futureValueAnnuity(payment: hundred, rate: rate, periods: 2), 50))
+		#expect(TVMDomainTests.same(presentValueAnnuity(payment: hundred, rate: rate, periods: 2), 200))
 		let dueFuture: RealDecimal128 = try #require(RealDecimal128("-37.5"))
-		#expect(futureValueAnnuity(payment: hundred, rate: rate, periods: 3, type: .due) == dueFuture)
-		#expect(presentValueAnnuity(payment: hundred, rate: rate, periods: 3, type: .due) == 300)
+		#expect(TVMDomainTests.same(futureValueAnnuity(payment: hundred, rate: rate, periods: 3, type: .due), dueFuture))
+		#expect(TVMDomainTests.same(presentValueAnnuity(payment: hundred, rate: rate, periods: 3, type: .due), 300))
+		#expect(TVMDomainTests.same(futureValue(presentValue: pv, rate: rate, periods: 2), 250))
+		#expect(TVMDomainTests.same(presentValue(futureValue: pv, rate: rate, periods: 3), -8000))
 		let minusOne: RealDecimal128 = -1
-		#expect(payment(presentValue: pv, rate: minusOne, periods: 3, futureValue: fv) == -500)
-		#expect(interestPayment(rate: minusOne, period: 2, totalPeriods: 3, presentValue: pv, futureValue: fv) == -500)
+		#expect(TVMDomainTests.same(payment(presentValue: pv, rate: minusOne, periods: 3, futureValue: fv), -500))
+		#expect(TVMDomainTests.same(interestPayment(rate: minusOne, period: 2, totalPeriods: 3, presentValue: pv, futureValue: fv), -500))
+		let quarter: RealDecimal128 = try #require(RealDecimal128("0.25"))
+		let earlier: RealDecimal128 = futureValue(presentValue: pv, rate: quarter, periods: -2)
+		#expect(TVMDomainTests.same(earlier, 640))
 	}
 }
 #endif
@@ -91,8 +122,8 @@ struct TVMTermDomainTests {
 		#expect(principalPayment(rate: 0.004, period: 1, totalPeriods: -60, presentValue: 10_000.0).isNaN)
 		let beyondInterest: Double = interestPayment(rate: 0.004, period: 61, totalPeriods: 60, presentValue: 10_000.0)
 		let beyondPrincipal: Double = principalPayment(rate: 0.004, period: 61, totalPeriods: 60, presentValue: 10_000.0)
-		#expect(beyondInterest == 0, "one period beyond the term keeps its 0")
-		#expect(beyondPrincipal == 0, "one period beyond the term keeps its 0")
+		#expect(TVMDomainTests.same(beyondInterest, 0.0), "one period beyond the term keeps its 0: a repaid loan carries no balance")
+		#expect(TVMDomainTests.same(beyondPrincipal, 0.0), "one period beyond the term keeps its 0: a repaid loan carries no balance")
 	}
 
 	/// A cumulative range that is not inside `1...totalPeriods`, or runs backwards, returned 0 for the whole call — also
@@ -123,8 +154,8 @@ struct TVMTermDomainTests {
 													  totalPeriods: 60, presentValue: 10_000.0)
 			let principal: Double = cumulativePrincipal(rate: 0.004, startPeriod: range.start, endPeriod: range.end,
 														totalPeriods: 60, presentValue: 10_000.0)
-			#expect(interest == 0, "cumulativeInterest(\(range.start), \(range.end)): got \(interest)")
-			#expect(principal == 0, "cumulativePrincipal(\(range.start), \(range.end)): got \(principal)")
+			#expect(TVMDomainTests.same(interest, 0.0), "cumulativeInterest(\(range.start), \(range.end)): got \(interest)")
+			#expect(TVMDomainTests.same(principal, 0.0), "cumulativePrincipal(\(range.start), \(range.end)): got \(principal)")
 		}
 		let invalid: [(start: Int, end: Int, total: Int)] = [(0, -1, 60), (62, 61, 60), (5, 3, 60), (1, 0, 0)]
 		for range in invalid {
@@ -140,8 +171,8 @@ struct TVMTermDomainTests {
 		#expect(presentValueAnnuity(payment: 100.0, rate: 0.05, periods: -3).isNaN)
 		#expect(futureValueAnnuity(payment: Double.nan, rate: 0.05, periods: 0).isNaN)
 		#expect(presentValueAnnuity(payment: Double.nan, rate: 0.05, periods: 0).isNaN)
-		#expect(futureValueAnnuity(payment: 100.0, rate: 0.05, periods: 0) == 0)
-		#expect(presentValueAnnuity(payment: 100.0, rate: 0.05, periods: 0) == 0)
-		#expect(futureValueAnnuity(payment: 0.0, rate: 0.05, periods: 0) == 0)
+		#expect(TVMDomainTests.same(futureValueAnnuity(payment: 100.0, rate: 0.05, periods: 0), 0.0))
+		#expect(TVMDomainTests.same(presentValueAnnuity(payment: 100.0, rate: 0.05, periods: 0), 0.0))
+		#expect(TVMDomainTests.same(futureValueAnnuity(payment: 0.0, rate: 0.05, periods: 0), 0.0))
 	}
 }

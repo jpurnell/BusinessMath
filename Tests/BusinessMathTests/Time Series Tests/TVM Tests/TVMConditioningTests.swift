@@ -231,10 +231,10 @@ struct TVMConditioningTests {
 		let continuous: Double = try effectiveRate(nominalRate: 0.05, periodsPerYear: .infinity)
 		try Self.check(continuous, "0.05127109637602404261538107713462985449284", "2.05461730064e-17", "effectiveRate, ∞")
 		let continuousZero: Double = try effectiveRate(nominalRate: 0, periodsPerYear: .infinity)
-		#expect(continuousZero == 0, "a zero nominal rate compounds to exactly zero, got \(continuousZero)")
+		#expect(continuousZero.isEqual(to: 0), "deliberate IEEE equality: a zero nominal rate compounds to exactly zero, got \(continuousZero)")
 		// ∞^0 has no value to improve on; the old 0 is kept bit for bit.
 		let unbounded: Double = try equivalentRate(periods: .infinity, presentValue: 100, futureValue: .infinity)
-		#expect(unbounded == 0, "equivalentRate(∞ periods, fv ∞) keeps its old 0, got \(unbounded)")
+		#expect(unbounded.isEqual(to: 0), "deliberate IEEE equality: equivalentRate(∞ periods, fv ∞) keeps its old 0, got \(unbounded)")
 		// cagr refuses an infinite span before any arithmetic (its own guard, unchanged): NaN, as before.
 		let unboundedGrowth: Double = cagr(beginningValue: 100, endingValue: .infinity, years: .infinity)
 		#expect(unboundedGrowth.isNaN, "cagr over an infinite span is NaN, as before, got \(unboundedGrowth)")
