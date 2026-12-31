@@ -97,9 +97,13 @@ internal func annuityResidual<T: Real>(
 ///
 /// ## Numerical accuracy
 ///
-/// The logarithm is `log(onePlus: q)` with `q = −(pv + fv)/(pv + pmt·(1 + r·type)/r)`, and the rate's
-/// is `log(onePlus: r)`. Until 2026-12-31 both were logarithms of quantities rounded close to one, `(k
-/// − fv)/(pv + k)` and `1 + r`, which lose the digits of a small rate.
+/// With `k = pmt·(1 + r·type)/r` and `G = (k − fv)/(pv + k) = (1 + r)ⁿ`, the logarithm is
+/// `log(onePlus: −(pv + fv)/(pv + k))` while `G > 1/2` and `log(G)` at or below 1/2 (a negative rate, or a
+/// negative term), so neither form amplifies its argument's error by more than `1/ln 2`. The rate's
+/// logarithm is `log(1 + r)` without rounding `1 + r`. Until 2026-12-31 both were logarithms of quantities
+/// rounded close to one, which lose the digits of a small rate. If `pmt/r` overflows (a rate tiny beside
+/// the payment) the term is the linear one, `−(pv + fv)/pmt`, when `|r·n|` is under a quarter ulp, and
+/// otherwise this throws; it never returns the 0 the overflow would make.
 public func numberOfPeriods<T: Real>(
 	rate: T,
 	payment: T,
@@ -120,6 +124,23 @@ public func numberOfPeriods<T: Real>(
 	let timing: T = type == .due ? T(1) : T.zero
 	let adjustment: T = T(1) + rate * timing
 	let paymentValue: T = payment * adjustment / rate
+	let total: T = presentValue + futureValue
+
+	// `pmt/r` overflows only for a rate so small beside the payment that the linear term is the answer:
+	// n = −(pv + fv)/pmt·(1 + O(r·n)). It is returned when `|r·n|` is below a quarter of a unit in the last
+	// place, so the neglected term cannot change it by more than that; otherwise the type cannot resolve
+	// the term and this throws. (Before this guard the overflow made the ratio 0 and the term 0.)
+	if payment.isFinite, adjustment.isFinite, !paymentValue.isFinite {
+		let linear: T = -total / payment
+		let drift: T = abs(rate * linear)
+		let resolvable: T = T.ulpOfOne / T(4)
+		guard linear.isFinite, drift <= resolvable else {
+			throw BusinessMathError.invalidInput(
+				message: "The rate is too small beside the payment for this type to resolve the term",
+				value: "rate \(rate), payment \(payment)", expectedRange: "|payment/rate| representable")
+		}
+		return linear
+	}
 
 	let numerator: T = paymentValue - futureValue
 	let denominator: T = presentValue + paymentValue
@@ -129,19 +150,26 @@ public func numberOfPeriods<T: Real>(
 			value: "payment \(payment)", expectedRange: "a payment that amortises the principal")
 	}
 
-	// (1+r)ⁿ = (k − fv)/(pv + k) = 1 + q with q = −(pv + fv)/(pv + k). Taking log1p(q) rather than
-	// log((k − fv)/(pv + k)) keeps the digits that the ratio, close to one when r·n is small, loses.
-	let total: T = presentValue + futureValue
-	let shift: T = -total / denominator
-	guard shift > T(-1) else {
-		let growth: T = numerator / denominator
+	let growth: T = numerator / denominator
+	guard growth > T.zero else {
 		throw BusinessMathError.invalidInput(
 			message: "No real term satisfies this combination — the payments never reach the future value",
 			value: "(pmt/r − fv)/(pv + pmt/r) = \(growth)", expectedRange: "(0, ∞)")
 	}
 
+	// (1+r)ⁿ = G = (k − fv)/(pv + k) = 1 + q, q = −(pv + fv)/(pv + k). Above 1/2, log1p(q) keeps the digits
+	// that G, close to one when r·n is small, loses; at or below 1/2, q is near −1 and 1 + q cancels, so
+	// the logarithm of G itself is taken, whose relative error is G's and is divided by |ln G| ≥ ln 2.
+	let half: T = T(1) / T(2)
+	let logOfGrowth: T
+	if growth <= half {
+		logOfGrowth = T.log(growth)
+	} else {
+		let shift: T = -total / denominator
+		logOfGrowth = T.log(onePlus: shift)
+	}
 	let logGrowth: T = CompoundingRate(rate: rate).logGrowth
-	return T.log(onePlus: shift) / logGrowth
+	return logOfGrowth / logGrowth
 }
 
 // MARK: - Rate

@@ -10,6 +10,7 @@ import sys
 from pathlib import Path
 
 TVM = Path("Sources/BusinessMath/Time Series/TVM")
+STO = Path("Sources/BusinessMath/Stochastic")
 
 
 def edit(path, old, new):
@@ -42,14 +43,47 @@ BATCHES = {
          "\t\t_ = principalTerm + balloonTerm\n\t\tlet g: T = T.pow(compounding.base, T(j))\n\t\tlet grown: T = presentValue * g\n\t\tlet paid: T = payment * (g - T(1)) / compounding.rate\n\t\treturn grown - paid"),
         (TVM / "Compounding.swift", "\t\tif grown >= T(2) || grown <= half { return grown - T(1) }\n\t\treturn T.expMinusOne(exponent)",
          "\t\t_ = half\n\t\treturn grown - T(1)"),
-        (TVM / "SolvingTheAnnuity.swift", "\treturn T.log(onePlus: shift) / logGrowth",
-         "\treturn T.log(numerator / denominator) / logGrowth"),
+        (TVM / "SolvingTheAnnuity.swift", "\t\tlogOfGrowth = T.log(onePlus: shift)",
+         "\t\tlogOfGrowth = T.log(numerator / denominator) + shift * T.zero"),
     ],
     # the balance fault of batch B alone, so the interest test's failure is attributed to it.
     "G": [
         (TVM / "Compounding.swift", "\t\tlet total: T = principalTerm + balloonTerm\n\t\treturn total / whole",
          "\t\t_ = principalTerm + balloonTerm\n\t\tlet g: T = T.pow(compounding.base, T(j))\n\t\tlet grown: T = presentValue * g\n\t\tlet paid: T = payment * (g - T(1)) / compounding.rate\n\t\treturn grown - paid"),
     ],
+    # 2026-12-31, after the review: one fault per gap fixed.
+    # NPER: log of G even at or below 1/2 switched off (always log1p of the shift).
+    "H": [(TVM / "SolvingTheAnnuity.swift", "\tif growth <= half {", "\tif growth <= half, half < T.zero {")],
+    # payment: always F1 (the bullet-loan gate off).
+    "I": [(TVM / "Compounding.swift", "\t\tif costSecond < costFirst {\n\t\t\tlet interestOnly",
+           "\t\tif costSecond < costFirst, costSecond < T.zero {\n\t\t\tlet interestOnly")],
+    # balance: always B1 (the early-loan gate off).
+    "J": [(TVM / "Compounding.swift", "\t\tif costSecond < costFirst {\n\t\t\tlet paidDown",
+           "\t\tif costSecond < costFirst, costSecond < T.zero {\n\t\t\tlet paidDown")],
+    # NPER: the overflow of pmt/r not caught.
+    "K": [(TVM / "SolvingTheAnnuity.swift", "\tif payment.isFinite, adjustment.isFinite, !paymentValue.isFinite {",
+           "\tif payment.isFinite, adjustment.isFinite, !paymentValue.isFinite, rate < T.zero {")],
+    # rootMinusOne: the non-finite / negative guard off.
+    "L": [(TVM / "Compounding.swift", "\tguard x.isFinite, n.isFinite, x >= T.zero else",
+           "\tguard x.isNaN || !x.isNaN else")],
+    # the rounding correction of an infinite rate not suppressed.
+    "M": [(TVM / "Compounding.swift", "\t\tguard rate.isFinite, base.isFinite else { return T.zero }",
+           "\t\tguard rate.isFinite || !rate.isFinite else { return T.zero }")],
+    # EFFECT with unlimited compounding not taken as continuous.
+    "N": [(Path("Sources/BusinessMath/Valuation/Debt/ExcelBondFunctions.swift"),
+           "\tif periodsPerYear.isInfinite { return T.expMinusOne(nominalRate) }",
+           "\tif periodsPerYear.isInfinite, nominalRate.isNaN { return T.expMinusOne(nominalRate) }")],
+    # the stochastic sites back to 1 − exp / 1 − φ².
+    "O": [(STO / "OrnsteinUhlenbeck.swift", "let variancePart = -Double.expMinusOne(-2.0 * speed * dt) / (2.0 * speed)",
+           "let variancePart = (1.0 - Double.exp(-2.0 * speed * dt)) / (2.0 * speed)"),
+          (STO / "OrnsteinUhlenbeck.swift", "* -Double.expMinusOne(-2.0 * speed * time)",
+           "* (1.0 - Double.exp(-2.0 * speed * time))"),
+          (STO / "HullWhiteProcess.swift", "let variancePart = -Double.expMinusOne(-2.0 * meanReversionSpeed * dt)",
+           "let variancePart = (1.0 - Double.exp(-2.0 * meanReversionSpeed * dt))"),
+          (STO / "AutoregressiveOne.swift", "\t\tlet remaining: Double = -Double.expMinusOne(doubled * logMagnitude)",
+           "\t\tlet remaining: Double = 1 - Foundation.pow(magnitude * magnitude, dt) + doubled * logMagnitude * 0"),
+          (STO / "AutoregressiveOne.swift", "\t\tlet remaining: Double = below * above",
+           "\t\tlet remaining: Double = 1 - persistence * persistence + below * above * 0")],
     # principal as payment minus interest.
     "C": [
         (TVM / "Compounding.swift", "\t\tlet portion: T = scaled * factor\n\t\treturn portion / whole",

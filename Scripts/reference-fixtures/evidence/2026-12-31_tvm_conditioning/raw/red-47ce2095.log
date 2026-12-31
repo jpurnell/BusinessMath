@@ -1,0 +1,253 @@
+warning: 'repo': dependency 'swift-syntax' is not used by any target
+Building for debugging...
+[Computing dependencies]
+[Using on-disk description]
+[1 / 4] BusinessMath
+[4 / 35] BusinessMath
+[5 / 35] BusinessMath
+[6 / 35] BusinessMath
+[7 / 35] BusinessMath
+[8 / 35] BusinessMath
+[10 / 35] BusinessMath
+[11 / 35] BusinessMath
+[12 / 35] BusinessMath
+[13 / 35] BusinessMath
+[15 / 35] BusinessMath
+[17 / 35] BusinessMath
+[18 / 35] BusinessMath
+[19 / 35] BusinessMath
+[20 / 35] BusinessMath
+[21 / 35] BusinessMath
+[22 / 35] BusinessMath
+[23 / 35] BusinessMath
+[24 / 35] BusinessMath
+[26 / 35] BusinessMath
+[27 / 35] BusinessMath
+[28 / 35] BusinessMath
+[29 / 35] BusinessMath
+[30 / 35] BusinessMath
+[31 / 35] BusinessMath
+[32 / 35] BusinessMath
+[34 / 37] BitCollections
+[35 / 37] BusinessMath
+[36 / 37] BusinessMath
+[36 / 40] BusinessMath-product
+[40 / 40] BusinessMath-product
+[40 / 58] BusinessMathDSL
+[44 / 74] BusinessMathDecimal
+[46 / 99] TestSupport
+[48 / 99] TestSupport
+[52 / 99] TestSupport
+[57 / 100] TestSupport
+[59 / 100] TestSupport
+[60 / 100] TestSupport
+[64 / 100] BusinessMathDecimal
+[66 / 101] BusinessMathDecimal
+[68 / 102] BusinessMathDecimal
+[70 / 102] BusinessMathDecimal
+[72 / 106] decimal-sweep-product
+[73 / 106] DecimalSweep
+[75 / 119] decimal-sweep-product
+[77 / 132] decimal-sweep-product
+[78 / 132] decimal-sweep-product
+[79 / 132] decimal-sweep-product
+[81 / 132] decimal-sweep-product
+[82 / 132] decimal-sweep-product
+[83 / 132] decimal-sweep-product
+[85 / 132] decimal-sweep-product
+[86 / 132] decimal-sweep-product
+[88 / 132] DecimalSweep
+[90 / 133] decimal-sweep-product
+[94 / 133] DecimalSweep
+[96 / 133] DecimalSweep
+[98 / 133] DecimalSweep
+[100 / 133] DecimalSweep
+[101 / 133] DecimalSweep
+[103 / 133] BusinessMathDecimal
+[105 / 134] DecimalSweep
+[109 / 135] BusinessMathDecimal
+[113 / 136] BusinessMathDSL
+[117 / 137] TestSupport
+[120 / 138] decimal-sweep-product
+[123 / 139] DecimalSweep
+[126 / 142] BusinessMathDSL
+[127 / 142] BusinessMathDSL
+[127 / 142]
+[133 / 143] DecimalSweep
+[136 / 143] BusinessMathDSL-product
+[136 / 143] BusinessMathTests-product
+[139 / 179] BusinessMathTests-product
+[140 / 179] BusinessMathTests-product
+[141 / 179] BusinessMathTests-product
+[142 / 179] BusinessMathTests-product
+[143 / 179] BusinessMathTests-product
+[146 / 179] BusinessMathTests-product
+[148 / 181] BusinessMathTests-product
+[151 / 181] BusinessMathTests-product
+[152 / 181] BusinessMathTests-product
+[153 / 181] BusinessMathTests-product
+[154 / 181] BusinessMathTests-product
+[155 / 181] BusinessMathTests-product
+[156 / 181] BusinessMathTests-product
+[158 / 183] BusinessMathTests-product
+[159 / 183] BusinessMathTests-product
+[160 / 183] BusinessMathTests-product
+[161 / 183] BusinessMathTests-product
+[162 / 183] BusinessMathTests-product
+[163 / 183] BusinessMathTests-product
+[164 / 183] BusinessMathTests-product
+[165 / 183] BusinessMathTests-product
+[166 / 183] BusinessMathTests-product
+[167 / 183] BusinessMathTests-product
+[168 / 183] BusinessMathTests-product
+[169 / 183] BusinessMathTests-product
+[170 / 183] BusinessMathTests-product
+[172 / 183] BusinessMathTests-product
+[173 / 183] BusinessMathTests-product
+[174 / 183] BusinessMathTests-product
+[175 / 183] BusinessMathTests-product
+[176 / 183] BusinessMathTests-product
+[177 / 184] BusinessMathTests-product
+[179 / 186] BusinessMathTests-product
+[181 / 186] BusinessMathTests-product
+[182 / 186] BusinessMathTests-test-runner
+[183 / 190] BusinessMathTests-test-runner
+[185 / 192] BusinessMathTests-test-runner
+[190 / 190] BusinessMathTests-test-runner
+Build complete! (396.38 secs)
+◇ Test run started.
+↳ Testing Library Version: 6.4.4 (e8fb4ac7ece3c3e)
+↳ Target Platform: x86_64-unknown-linux-gnu
+◇ Suite "Time-value formulas hold their proven error bounds" started.
+◇ Suite "Time-value formulas hold their proven error bounds in RealDecimal128" started.
+◇ Test "RealDecimal128: the same cancellation outside the time-value directory is gone" started.
+◇ Test "Double: the same cancellation in the stochastic processes is gone" started.
+◇ Test "Double: every case is within its proven bound" started.
+◇ Test "Double: edge inputs keep their old results, or take the correct one" started.
+◇ Test "Double: a zero-coupon yield near zero is within its proven bound" started.
+◇ Test "RealDecimal128: a zero-coupon yield near zero is within its proven bound" started.
+◇ Test "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "payment" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "cumulativeInterest" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "principalPayment" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "interestPayment" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "payment" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test "Double: the same cancellation outside the time-value directory is gone" started.
+◇ Test case passing 1 argument function → "cumulativePrincipal" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "interestPayment" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "futureValueAnnuity" to "Double: every case is within its proven bound" started.
+✘ Test "Double: edge inputs keep their old results, or take the correct one" recorded an issue at TVMConditioningTests.swift:230:3: Caught error: .calculationFailed(operation: "MIRR", reason: "Cash flows must contain both positive and negative values", suggestions: ["Ensure you have at least one negative cash flow (outflows/investments)", "Ensure you have at least one positive cash flow (inflows/returns)", "Verify cash flow signs are correct (negative for costs, positive for receipts)"])
+◇ Test case passing 1 argument function → "principalPayment" to "RealDecimal128: every case is within its proven bound" started.
+✘ Test "Double: the same cancellation in the stochastic processes is gone" recorded an issue at TVMConditioningTests.swift:199:3: Expectation failed: gap <= allowed
+↳ OrnsteinUhlenbeck.variance: got 3.999999886872275e-05, exact 0.00003999999996000000530022602932667600979375, error 1.091277255734803e-12 > 3.44744109218e-20
+↳ gap <= allowed → false
+↳   gap → 1.091277255734803e-12
+↳   allowed → 3.44744109218e-20
+✘ Test "Double: the same cancellation in the stochastic processes is gone" recorded an issue at TVMConditioningTests.swift:199:3: Expectation failed: gap <= allowed
+↳ OrnsteinUhlenbeck.step: got 0.009486832846352157, exact 0.009486832975761722133087746565759753736176, error 1.2940956466145348e-10 > 7.18686916513e-18
+↳ gap <= allowed → false
+↳   gap → 1.2940956466145348e-10
+↳   allowed → 7.18686916513e-18
+✘ Test "Double: the same cancellation in the stochastic processes is gone" recorded an issue at TVMConditioningTests.swift:199:3: Expectation failed: gap <= allowed
+↳ HullWhiteProcess.step: got 0.009486832846352157, exact 0.009486832975761722133087746565759753736176, error 1.2940956466145348e-10 > 7.18686916513e-18
+↳ gap <= allowed → false
+↳   gap → 1.2940956466145348e-10
+↳   allowed → 7.18686916513e-18
+✘ Test "Double: the same cancellation in the stochastic processes is gone" recorded an issue at TVMConditioningTests.swift:199:3: Expectation failed: gap <= allowed
+↳ AutoregressiveOne.step: got 0.008838834985626105, exact 0.008838834985802721529900489922736275961282, error 1.7661566653615068e-13 > 8.71783294549e-18
+↳ gap <= allowed → false
+↳   gap → 1.7661566653615068e-13
+↳   allowed → 8.71783294549e-18
+✘ Test "Double: the same cancellation in the stochastic processes is gone" recorded an issue at TVMConditioningTests.swift:199:3: Expectation failed: gap <= allowed
+↳ AutoregressiveOne.stationaryVariance: got 500.0000252431973, exact 500.0000252631791948534533527434900211996, error 1.9981882815045537e-08 > 3.05977785588e-13
+↳ gap <= allowed → false
+↳   gap → 1.9981882815045537e-08
+↳   allowed → 3.05977785588e-13
+◇ Test case passing 1 argument function → "presentValueAnnuity" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "cumulativeInterest" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "mirr" to "Double: every case is within its proven bound" started.
+✘ Test "Double: every case is within its proven bound" recorded an issue with 1 argument function → "principalPayment" at TVMConditioningTests.swift:279:3: Expectation failed: result.failures.isEmpty
+↳ principalPayment: 1 of 116 over the bound; first: bulletTinyRate ["k": "1", "pv": "788E12", "fv": "788E12", "r": "24935274E-16", "n": "12", "type": "due"]: got 1964899.5894474203, exact 1964899.586300469181516651543092531963784, error 0.003146951086819172 > bound 9.89007015548e-10
+↳ result.failures.isEmpty → false
+↳   result.failures → ["bulletTinyRate [\"k\": \"1\", \"pv\": \"788E12\", \"fv\": \"788E12\", \"r\": \"24935274E-16\", \"n\": \"12\", \"type\": \"due\"]: got 1964899.5894474203, exact 1964899.586300469181516651543092531963784, error 0.003146951086819172 > bound 9.89007015548e-10"]
+↳   isEmpty → false
+◇ Test case passing 1 argument function → "cumulativePrincipal" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "nominalRate" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "futureValueAnnuity" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "effectiveRate" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "equivalentRate" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "presentValueAnnuity" to "RealDecimal128: every case is within its proven bound" started.
+✘ Test "Double: every case is within its proven bound" recorded an issue with 1 argument function → "payment" at TVMConditioningTests.swift:279:3: Expectation failed: result.failures.isEmpty
+↳ payment: 13 of 123 over the bound; first: bullet ["n": "24", "type": "due", "pv": "806E11", "r": "69563572E-12", "fv": "8.059948416E13"]: got 5627908549.835687, exact 5627908549.835299873345360980252646295497, error 0.0003871917724609375 > bound 3.00474360527e-06 | bullet ["type": "ordinary", "fv": "3.531858E11", "pv": "354E9", "n": "180", "r": "82365942E-12"]: got 33647614.759182245, exact 33647614.75918239736180377879354291975824, error 1.564621925354004e-07 > bound 1.71785554385e-08 | bullet ["fv": "8.529979528E8", "r": "55970541E-12", "n": "480", "type": "ordinary", "pv": "853E6"]: got 47747.079557430865, exact 47747.07955743078929035725275444028252696, error 7.275957614183426e-11 > bound 1.4245580764e-11
+↳ result.failures.isEmpty → false
+↳   result.failures → ["bullet [\"n\": \"24\", \"type\": \"due\", \"pv\": \"806E11\", \"r\": \"69563572E-12\", \"fv\": \"8.059948416E13\"]: got 5627908549.835687, exact 5627908549.835299873345360980252646295497, error 0.0003871917724609375 > bound 3.00474360527e-06", "bullet [\"type\": \"ordinary\", \"fv\": \"3.531858E11\", \"pv\": \"354E9\", \"n\": \"180\", \"r\": \"82365942E-12\"]: got 33647614.759182245, exact 33647614.75918239736180377879354291975824, error 1.564621925354004e-07 > bound 1.71785554385e-08", "bullet [\"fv\": \"8.529979528E8\", \"r\": \"55970541E-12\", \"n\": \"480\", \"type\": \"ordinary\", \"pv\": \"853E6\"]: got 47747.079557430865, exact 47747.07955743078929035725275444028252696, error 7.275957614183426e-11 > bound 1.4245580764e-11", "bullet [\"r\": \"43490167E-11\", \"pv\": \"227E9\", \"n\": \"36\", \"fv\": \"2.27000000004313E11\", \"type\": \"ordinary\"]: got 98722678.97110383, exact 98722678.97110413514077957351509246951097, error 2.980232238769531e-07 > bound 2.93714484288e-08", "bullet [\"pv\": \"759E3\", \"r\": \"34439527E-12\", \"n\": \"60\", \"type\": \"due\", \"fv\": \"759E3\"]: got 26.138700788507393, exact 26.13870078850845055700958948956609902405, error 1.0587086762825493e-12 > bound 1.33842852033e-14", "bulletTinyRate [\"pv\": \"138E0\", \"n\": \"24\", \"r\": \"11994585E-15\", \"fv\": \"138E0\", \"type\": \"ordinary\"]: got 1.6552527296268112e-06, exact 0.000001655252729999999899605052020024054115765, error 3.7318874051661503e-16 > bound 4.7341953031e-22", "bulletTinyRate [\"fv\": \"704E12\", \"n\": \"360\", \"type\": \"ordinary\", \"pv\": \"704E12\", \"r\": \"76184073E-15\"]: got 53633587.39193786, exact 53633587.39200000179723473378579079451356, error 6.214529275894165e-05 > bound 1.5634354656e-08", "bulletTinyRate [\"r\": \"12182836E-15\", \"n\": \"120\", \"type\": \"due\", \"pv\": \"211E11\", \"fv\": \"2.109992404E13\"]: got 890057.3698903807, exact 890057.3699084460713359642200729393933652, error 1.806544605642557e-05 > bound 1.29679861976e-09", "bulletTinyRate [\"n\": \"12\", \"pv\": \"788E12\", \"r\": \"24935274E-16\", \"type\": \"due\", \"fv\": \"788E12\"]: got 1964899.5894474203, exact 1964899.586300469181516651543092531963784, error 0.003146951086819172 > bound 9.89007015548e-10", "bulletTinyRate [\"r\": \"37232432E-15\", \"type\": \"due\", \"fv\": \"343E12\", \"pv\": \"343E12\", \"n\": \"360\"]: got 12770723.700582266, exact 12770723.70051489739210900455535024546076, error 6.736814975738525e-05 > bound 6.60266977465e-09", "bulletTinyRate [\"pv\": \"489E4\", \"type\": \"ordinary\", \"r\": \"15944213E-16\", \"n\": \"120\", \"fv\": \"489E4\"]: got 0.007796720158511966, exact 0.007796720156999999806843469481008749091822, error 1.5119658997031493e-12 > bound 2.16490268087e-18", "bulletNegativeRate [\"type\": \"due\", \"r\": \"-14010415E-11\", \"fv\": \"7.809999940644E7\", \"n\": \"240\", \"pv\": \"781E5\"]: got -10943.664853055576, exact -10943.6648530555862748576065038525018864, error 1.0913936421275139e-11 > bound 5.76946841651e-12", "bulletNegativeRate [\"r\": \"-21135501E-10\", \"n\": \"24\", \"type\": \"ordinary\", \"pv\": \"440E8\", \"fv\": \"440E8\"]: got -92996204.4000001, exact -92996204.40000000431979287895956076681614, error 8.940696716308594e-08 > bound 2.80999141623e-08"]
+↳   isEmpty → false
+◇ Test case passing 1 argument function → "cagr" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "mirr" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "periodsToGrow" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "nominalRate" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "numberOfPeriods" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "effectiveRate" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "annuityResidual" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "equivalentRate" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "cagr" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "periodsToGrow" to "RealDecimal128: every case is within its proven bound" started.
+✘ Test "Double: every case is within its proven bound" recorded an issue with 1 argument function → "numberOfPeriods" at TVMConditioningTests.swift:279:3: Expectation failed: result.failures.isEmpty
+↳ numberOfPeriods: 6 of 30 over the bound; first: nperNegativeTerm ["fv": "-862E2", "pmt": "-5604.96144352", "pv": "479E5", "type": "ordinary", "r": "68238192E-9"]: got -141.99999999983194, exact -141.9999999998202910320363694227807936894, error 1.1652900866465643e-11 > bound 3.07203669617e-13 | nperNegativeTerm ["pv": "101E5", "r": "63507972E-9", "fv": "0", "type": "ordinary", "pmt": "1540.27325055"]: got -98.00000000002433, exact -98.00000000002379245811424310216827313088, error 5.400124791776761e-13 > bound 7.23380148415e-14 | nperExtreme ["r": "1E300", "fv": "0", "pv": "1000", "type": "ordinary", "pmt": "100"]: no finite result
+↳ result.failures.isEmpty → false
+↳   result.failures → ["nperNegativeTerm [\"fv\": \"-862E2\", \"pmt\": \"-5604.96144352\", \"pv\": \"479E5\", \"type\": \"ordinary\", \"r\": \"68238192E-9\"]: got -141.99999999983194, exact -141.9999999998202910320363694227807936894, error 1.1652900866465643e-11 > bound 3.07203669617e-13", "nperNegativeTerm [\"pv\": \"101E5\", \"r\": \"63507972E-9\", \"fv\": \"0\", \"type\": \"ordinary\", \"pmt\": \"1540.27325055\"]: got -98.00000000002433, exact -98.00000000002379245811424310216827313088, error 5.400124791776761e-13 > bound 7.23380148415e-14", "nperExtreme [\"r\": \"1E300\", \"fv\": \"0\", \"pv\": \"1000\", \"type\": \"ordinary\", \"pmt\": \"100\"]: no finite result", "nperExtreme [\"pmt\": \"-100\", \"fv\": \"0\", \"pv\": \"-1000\", \"r\": \"1E300\", \"type\": \"ordinary\"]: no finite result", "nperExtreme [\"r\": \"5E-324\", \"pv\": \"1000\", \"type\": \"ordinary\", \"pmt\": \"-200\", \"fv\": \"0\"]: got 0.0, exact 5.0, error 5.0 > bound 2.10942585621e-15", "nperExtreme [\"type\": \"due\", \"r\": \"-0.037746778\", \"fv\": \"0\", \"pmt\": \"-5.64590114744033E-26\", \"pv\": \"3.7966E9\"]: no finite result"]
+↳   isEmpty → false
+◇ Test case passing 1 argument function → "numberOfPeriods" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "annuityResidual" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "logGrowth" to "RealDecimal128: every case is within its proven bound" started.
+✔ Test "RealDecimal128: the same cancellation outside the time-value directory is gone" passed after 0.091 seconds.
+✘ Test "Double: edge inputs keep their old results, or take the correct one" failed after 0.091 seconds with 1 issue.
+↳ /// Inputs at the edge of the domain whose results the 2026-12-31 review found changed by the stable forms.
+↳ /// Each keeps the old result unless the new one is the correct value, as stated per case.
+✘ Test "Double: the same cancellation in the stochastic processes is gone" failed after 0.091 seconds with 5 issues.
+↳ /// The same cancellation in the stochastic processes: `1 − e^(−2κdt)` and `1 − φ^(2dt)`, `1 − φ²`.
+↳ ///
+↳ /// Each reference is mpmath at 80 digits at the `Double` inputs; each bound is the count of roundings
+↳ /// times `u·|value|` plus half an ulp (variance 7u; one step of OU or Hull-White 6u; AR(1) step 8u, its
+↳ /// stationary variance 5u). Every old form missed by about `u/(2κdt)` = `u/2e-9` or `u/(1 − φ)` = `u/1e-7`.
+✔ Test "Double: a zero-coupon yield near zero is within its proven bound" passed after 0.091 seconds.
+✔ Test "RealDecimal128: a zero-coupon yield near zero is within its proven bound" passed after 0.091 seconds.
+✘ Test "Double: every case is within its proven bound" with 15 test cases failed after 0.091 seconds with 3 issues.
+✔ Test "Double: the same cancellation outside the time-value directory is gone" passed after 0.091 seconds.
+✘ Suite "Time-value formulas hold their proven error bounds" failed after 0.092 seconds with 9 issues.
+↳ /// The time-value functions whose formulas cancelled, held to a proven error bound.
+↳ ///
+↳ /// `Fixtures/tvmConditioning.json` (from `Scripts/reference-fixtures/generate_tvm_conditioning.py`) holds,
+↳ /// for each case, the exact value from mpmath at 120 digits and the largest error the formulas can make
+↳ /// there, derived from the elementary functions' bounds and the count of roundings
+↳ /// (`Scripts/reference-fixtures/evidence/2026-12-31_tvm_conditioning/README.md`, "Error bounds"). The bound
+↳ /// scales with the size of the terms a formula adds, so a case whose answer is small because large terms
+↳ /// cancel is allowed exactly the error that cancellation brings. Nothing here comes from the code under test.
+↳ ///
+↳ /// The `Double` references are the exact values at the `Double`s nearest the numerals, which is what
+↳ /// `Double(String)` hands the function, so input rounding is not counted against it.
+↳ ///
+↳ /// Before 2026-12-31 `payment` subtracted one from `(1 + r)^n` and lost `log10(1/(r·n))` digits, and the
+↳ /// balance behind `interestPayment` was the difference of two numbers of size `pv·(1 + r)^k`, which loses
+↳ /// every digit at large growth. These tests failed on that code in both types; the failures are recorded
+↳ /// in the evidence README.
+✘ Test "RealDecimal128: every case is within its proven bound" recorded an issue with 1 argument function → "numberOfPeriods" at TVMConditioningTests.swift:349:3: Expectation failed: result.failures.isEmpty
+↳ numberOfPeriods: 5 of 29 over the bound; first: nperNegativeTerm ["r": "68238192E-9", "pmt": "-5604.96144352", "pv": "479E5", "fv": "-862E2", "type": "ordinary"]: got -141.9999999998203053758034027282787, exact -141.9999999998203053758034027282874088424, error 8.7e-30 > bound 1.36952231801e-30 | nperNegativeTerm ["r": "63507972E-9", "pmt": "1540.27325055", "pv": "101E5", "fv": "0", "type": "ordinary"]: got -98.00000000002378793258402088140123, exact -98.00000000002378793258402088140082722874, error 4.0e-31 > bound 2.98781429685e-31 | nperExtreme ["pv": "1000", "r": "1E300", "fv": "0", "pmt": "100", "type": "ordinary"]: no finite result
+↳ result.failures.isEmpty → false
+↳   result.failures → ["nperNegativeTerm [\"r\": \"68238192E-9\", \"pmt\": \"-5604.96144352\", \"pv\": \"479E5\", \"fv\": \"-862E2\", \"type\": \"ordinary\"]: got -141.9999999998203053758034027282787, exact -141.9999999998203053758034027282874088424, error 8.7e-30 > bound 1.36952231801e-30", "nperNegativeTerm [\"r\": \"63507972E-9\", \"pmt\": \"1540.27325055\", \"pv\": \"101E5\", \"fv\": \"0\", \"type\": \"ordinary\"]: got -98.00000000002378793258402088140123, exact -98.00000000002378793258402088140082722874, error 4.0e-31 > bound 2.98781429685e-31", "nperExtreme [\"pv\": \"1000\", \"r\": \"1E300\", \"fv\": \"0\", \"pmt\": \"100\", \"type\": \"ordinary\"]: no finite result", "nperExtreme [\"fv\": \"0\", \"type\": \"ordinary\", \"pv\": \"-1000\", \"r\": \"1E300\", \"pmt\": \"-100\"]: no finite result", "nperExtreme [\"r\": \"-0.037746778\", \"pmt\": \"-5.64590114744033E-26\", \"pv\": \"3.7966E9\", \"fv\": \"0\", \"type\": \"due\"]: got 2006.081559038387801599986650441778, exact 1999.999999999999995707790869114723056863, error 6.081559038387805892195781327055 > bound 5.57797294091e-30"]
+↳   isEmpty → false
+✘ Test "RealDecimal128: every case is within its proven bound" recorded an issue with 1 argument function → "payment" at TVMConditioningTests.swift:349:3: Expectation failed: result.failures.isEmpty
+↳ payment: 10 of 124 over the bound; first: bullet ["fv": "8.059948416E13", "n": "24", "type": "due", "pv": "806E11", "r": "69563572E-12"]: got 5627908549.835299658960990757341484, exact 5627908549.835299658960990757341722504361, error 2.39e-22 > bound 1.2056474259e-23 | bullet ["r": "82365942E-12", "fv": "3.531858E11", "type": "ordinary", "pv": "354E9", "n": "180"]: got 33647614.75918239550723711257506546, exact 33647614.75918239550723711257506571010165, error 2.5e-25 > bound 1.01508714344e-25 | bullet ["r": "34439527E-12", "type": "due", "n": "60", "fv": "759E3", "pv": "759E3"]: got 26.13870078850844924197260295500670, exact 26.13870078850844924197260295500727074731, error 5.7e-31 > bound 5.72774588544e-32
+↳ result.failures.isEmpty → false
+↳   result.failures → ["bullet [\"fv\": \"8.059948416E13\", \"n\": \"24\", \"type\": \"due\", \"pv\": \"806E11\", \"r\": \"69563572E-12\"]: got 5627908549.835299658960990757341484, exact 5627908549.835299658960990757341722504361, error 2.39e-22 > bound 1.2056474259e-23", "bullet [\"r\": \"82365942E-12\", \"fv\": \"3.531858E11\", \"type\": \"ordinary\", \"pv\": \"354E9\", \"n\": \"180\"]: got 33647614.75918239550723711257506546, exact 33647614.75918239550723711257506571010165, error 2.5e-25 > bound 1.01508714344e-25", "bullet [\"r\": \"34439527E-12\", \"type\": \"due\", \"n\": \"60\", \"fv\": \"759E3\", \"pv\": \"759E3\"]: got 26.13870078850844924197260295500670, exact 26.13870078850844924197260295500727074731, error 5.7e-31 > bound 5.72774588544e-32", "bulletTinyRate [\"n\": \"24\", \"pv\": \"138E0\", \"type\": \"ordinary\", \"fv\": \"138E0\", \"r\": \"11994585E-15\"]: got 1.655252729999999999999999999277733e-6, exact 0.00000165525273, error 7.22267e-34 > bound 2.15525488525e-39", "bulletTinyRate [\"pv\": \"704E12\", \"fv\": \"704E12\", \"r\": \"76184073E-15\", \"type\": \"ordinary\", \"n\": \"360\"]: got 53633587.39199999999999999999999121, exact 53633587.392, error 8.79e-24 > bound 5.86336460256e-26", "bulletTinyRate [\"type\": \"due\", \"fv\": \"2.109992404E13\", \"pv\": \"211E11\", \"r\": \"12182836E-15\", \"n\": \"120\"]: got 890057.3699084460789502309405735819, exact 890057.3699084460789502309405357217896438, error 3.78601e-23 > bound 1.06921189001e-26", "bulletTinyRate [\"fv\": \"788E12\", \"r\": \"24935274E-16\", \"type\": \"due\", \"n\": \"12\", \"pv\": \"788E12\"]: got 1964899.586300469043311115801724059, exact 1964899.586300469043311115807651946009047, error 5.927887e-21 > bound 4.4298036024e-27", "bulletTinyRate [\"pv\": \"343E12\", \"type\": \"due\", \"r\": \"37232432E-15\", \"n\": \"360\", \"fv\": \"343E12\"]: got 12770723.70051489822979068667239148, exact 12770723.70051489822979068667239788423664, error 6.40e-24 > bound 3.05414779425e-26", "bulletTinyRate [\"r\": \"15944213E-16\", \"type\": \"ordinary\", \"pv\": \"489E4\", \"fv\": \"489E4\", \"n\": \"120\"]: got 0.007796720157000000000000000000194408, exact 0.007796720157, error 1.94408e-31 > bound 8.29672845372e-36", "bulletNegativeRate [\"fv\": \"440E8\", \"n\": \"24\", \"r\": \"-21135501E-10\", \"type\": \"ordinary\", \"pv\": \"440E8\"]: got -92996204.39999999999999999999999990, exact -92996204.4, error 1.0e-25 > bound 9.79963023962e-26"]
+↳   isEmpty → false
+✘ Test "RealDecimal128: every case is within its proven bound" recorded an issue with 1 argument function → "principalPayment" at TVMConditioningTests.swift:349:3: Expectation failed: result.failures.isEmpty
+↳ principalPayment: 1 of 116 over the bound; first: bulletTinyRate ["k": "1", "r": "24935274E-16", "pv": "788E12", "n": "12", "fv": "788E12", "type": "due"]: got 1964899.586300469043311115801724059, exact 1964899.586300469043311115807651946009047, error 5.927887e-21 > bound 4.4298036024e-27
+↳ result.failures.isEmpty → false
+↳   result.failures → ["bulletTinyRate [\"k\": \"1\", \"r\": \"24935274E-16\", \"pv\": \"788E12\", \"n\": \"12\", \"fv\": \"788E12\", \"type\": \"due\"]: got 1964899.586300469043311115801724059, exact 1964899.586300469043311115807651946009047, error 5.927887e-21 > bound 4.4298036024e-27"]
+↳   isEmpty → false
+✘ Test "RealDecimal128: every case is within its proven bound" with 16 test cases failed after 24.495 seconds with 3 issues.
+✘ Suite "Time-value formulas hold their proven error bounds in RealDecimal128" failed after 24.495 seconds with 3 issues.
+✘ Test run with 8 tests in 2 suites failed after 24.496 seconds with 12 issues.
+Note: Some test targets reported failures:
+  - BusinessMathTests (Swift Testing)

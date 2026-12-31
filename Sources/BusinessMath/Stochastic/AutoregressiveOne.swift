@@ -127,9 +127,16 @@ public struct AutoregressiveOne: StochasticProcess, Sendable {
 
 		// The exact conditional standard deviation over a step of dt. At dt = 1 the
 		// numerator is 1 − φ², cancelling the denominator, and this is simply σ.
-		let squared: Double = persistence * persistence
-		let remaining: Double = 1 - Foundation.pow(squared, dt)
-		let stationary: Double = 1 - squared
+		//
+		// 1 − φ^(2dt) as −expm1(2dt·log|φ|), and 1 − φ² as (1 − |φ|)(1 + |φ|) (the first factor exact by
+		// Sterbenz): both used to subtract from one a number rounded close to one, losing the digits of a
+		// persistence near one or a short step (2026-12-31).
+		let logMagnitude: Double = Foundation.log(magnitude)
+		let doubled: Double = 2 * dt
+		let remaining: Double = -Double.expMinusOne(doubled * logMagnitude)
+		let below: Double = 1 - magnitude
+		let above: Double = 1 + magnitude
+		let stationary: Double = below * above
 		guard stationary > 0 else { return current }
 		let variance: Double = shockVolatility * shockVolatility * remaining / stationary
 		let spread: Double = variance.squareRoot()
@@ -154,11 +161,15 @@ public struct AutoregressiveOne: StochasticProcess, Sendable {
 	/// Always larger than the shock variance, and much larger as `φ` approaches 1 —
 	/// persistence accumulates shocks rather than dissipating them.
 	public var stationaryVariance: Double {
-		let squared: Double = persistence * persistence
 		// `|φ| < 1` is an initialiser invariant, so `1 − φ²` is strictly positive —
 		// restated here because the guard proving it is a hundred lines away, and a
-		// reader of this line alone cannot see it.
-		let remaining: Double = 1 - squared
+		// reader of this line alone cannot see it. It is formed as `(1 − |φ|)(1 + |φ|)`,
+		// the first factor exact by Sterbenz: `1 − φ·φ` subtracted a rounded square from
+		// one and lost the digits of a persistence near one (2026-12-31).
+		let magnitude: Double = abs(persistence)
+		let below: Double = 1 - magnitude
+		let above: Double = 1 + magnitude
+		let remaining: Double = below * above
 		guard remaining > 0 else { return .infinity }
 		return shockVolatility * shockVolatility / remaining
 	}

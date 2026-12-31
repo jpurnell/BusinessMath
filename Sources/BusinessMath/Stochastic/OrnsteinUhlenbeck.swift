@@ -106,7 +106,9 @@ public struct OrnsteinUhlenbeck: StochasticProcess, Sendable {
         if speed > 0 {
             let expKdt = Double.exp(-speed * dt)
             let meanPart = current * expKdt + longRunMean * (1.0 - expKdt)
-            let variancePart = (1.0 - Double.exp(-2.0 * speed * dt)) / (2.0 * speed)
+            // 1 − e^(−2κdt) as −expm1(−2κdt): the subtraction from one lost log10(1/(2κdt)) digits of a small
+            // step's variance (2026-12-31).
+            let variancePart = -Double.expMinusOne(-2.0 * speed * dt) / (2.0 * speed)
             let volPart = volatility * variancePart.squareRoot()
             return meanPart + volPart * normalDraws
         } else {
@@ -140,6 +142,7 @@ public struct OrnsteinUhlenbeck: StochasticProcess, Sendable {
             // κ = 0: variance grows linearly (Brownian motion)
             return volatility * volatility * time
         }
-        return (volatility * volatility) / (2.0 * speed) * (1.0 - Double.exp(-2.0 * speed * time))
+        // 1 − e^(−2κt) as −expm1(−2κt), which keeps the digits of a short horizon's variance (2026-12-31).
+        return (volatility * volatility) / (2.0 * speed) * -Double.expMinusOne(-2.0 * speed * time)
     }
 }

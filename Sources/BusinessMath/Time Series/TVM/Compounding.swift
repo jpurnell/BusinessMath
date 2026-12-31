@@ -88,6 +88,9 @@ internal struct CompoundingRate<T: Real> {
 	///   - base: `fl(1 + r)`.
 	/// - Returns: `e/fl(1 + r)`, or zero.
 	private static func roundingCorrection(rate: T, base: T) -> T {
+		// An infinite rate or base has no rounding error to correct; `inf − inf` would make it NaN, and a
+		// NaN correction would turn `pow(inf, 0) = 1` into NaN.
+		guard rate.isFinite, base.isFinite else { return T.zero }
 		let half: T = T(1) / T(2)
 		if base >= half && base <= T(2) {
 			let carried: T = base - T(1)
@@ -148,13 +151,18 @@ internal struct CompoundingRate<T: Real> {
 /// lies strictly between 1/2 and 2, the result is `expm1(log(x)/n)`: `log(x)/n` carries a relative
 /// error of at most `3u`, and `expm1` amplifies it by at most `2·ln 2 < 1.39` on that range, so the
 /// result is within `3u·1.39 + 2u < 6.2u`. Outside that range the subtraction loses at most one bit,
-/// and the old expression `pow(x, 1/n) − 1` is kept, bit for bit. `n == 1` is `x − 1`, one rounding.
+/// and the old expression `pow(x, 1/n) − 1` is kept, bit for bit. `n == 1` is `x − 1`, one rounding. A
+/// non-finite `x` or `n`, or a negative `x`, keeps the old expression.
 ///
 /// - Parameters:
 ///   - x: The growth ratio. Positive.
 ///   - n: The number of periods. Positive.
 /// - Returns: `x^(1/n) − 1`.
 internal func rootMinusOne<T: Real>(_ x: T, periods n: T) -> T {
+	// Non-finite inputs, and a negative ratio, keep the old expression bit for bit: `inf^0` and the root of a
+	// negative ratio have no value the stable form could improve on, and `x − 1` at `n = 1` would turn the
+	// old NaN for a negative ratio into a finite rate.
+	guard x.isFinite, n.isFinite, x >= T.zero else { return T.pow(x, T(1) / n) - T(1) }
 	if n == T(1) { return x - T(1) }
 	let exponent: T = T(1) / n
 	let root: T = T.pow(x, exponent)
@@ -204,10 +212,15 @@ internal func rootMinusOne<T: Real>(_ x: T, periods n: T) -> T {
 /// ```
 ///
 /// Each `D` and `E` here is `(1 + r)^x − 1` for a non-positive exponent (``CompoundingRate/powerMinusOne(_:)``)
-/// and each `d` or `g` is a power no larger than one, so none overflows and none cancels. The only subtraction left is between the caller's own
-/// terms, `pv` against `fv` (a payment or balance near zero because the balloon nearly repays the loan),
-/// and that cancellation is the problem's, not the formula's. The error bounds are derived in
-/// `Scripts/reference-fixtures/evidence/2026-12-31_tvm_conditioning/README.md`.
+/// and each `d` or `g` is a power no larger than one, so none overflows and none cancels. These forms can
+/// still subtract terms much larger than the answer: the payment of a bullet loan (`fv ≈ pv`), whose
+/// `pv − fv·d_n` cancels although the payment `r·pv` is not small, and a balance early in a loan, whose
+/// factors each carry a few u that the old form did not. So the payment and the balance are each taken in
+/// whichever of two exact forms adds smaller terms (see ``payment`` and ``balance(afterPayments:)``).
+/// What cancellation remains is between the caller's own `pv` and `fv` when the answer itself is small.
+/// The error bounds are derived in `Scripts/reference-fixtures/evidence/2026-12-31_tvm_conditioning/README.md`;
+/// they hold while no intermediate underflows (an exact value below about 1e-296 in `Double` or 1e-6143 in
+/// `RealDecimal128` can be wrong in every digit, as the old formulas were).
 internal struct LevelAnnuity<T: Real> {
 	/// The rate's factors.
 	let compounding: CompoundingRate<T>
@@ -250,39 +263,127 @@ internal struct LevelAnnuity<T: Real> {
 		return compounding.power(exponent)
 	}
 
-	/// The ordinary annuity's payment.
+	/// The ordinary annuity's payment, in whichever of two exact forms adds smaller terms.
+	///
+	/// ```
+	/// F1:  r·(pv − fv·d_n)/D_n                (r > 0)     r·(pv·g_n − fv)/E_n           (r < 0)
+	/// F2:  r·pv + r·(pv − fv)·d_n/D_n         (r > 0)     r·pv + r·(pv − fv)/E_n         (r < 0)
+	/// ```
+	///
+	/// F2 is F1 with `pv·D_n` (or `pv·E_n`) added and taken away. F1 cancels when `fv·d_n` is close to
+	/// `pv` although the payment is not small: a bullet loan, `fv ≈ pv`, whose payment is `r·pv`; F2 there
+	/// is `r·pv` plus a small term, and `pv − fv` is exact (Sterbenz). F2 cancels instead when `r < 0` and
+	/// `|E_n|` is near one (the payment is `r·pv·g_n/E_n`, far smaller than `r·pv`). Their error bounds, in
+	/// units of `|r|·u`, are `C1 = K·(|pv| + |fv|·d_n)/D_n` and `C2 = 2|pv| + (K + 1)·|pv − fv|·d_n/D_n`
+	/// (with `g_n` and `1/|E_n|` for `r < 0`), `K = P + E⁻ + 4`: the `pv` in F2 is exact, so only the second
+	/// term carries the factors' errors. The form with the smaller bound is taken (by `Double`'s weights,
+	/// `K = 13`), so the payment is never worse than the better of the two forms' bounds.
 	var payment: T {
 		let rate: T = compounding.rate
 		let small: T = shrink(periods)
-		let net: T
+		let net: T = presentValue - futureValue
+		let absPV: T = abs(presentValue)
+		let absFV: T = abs(futureValue)
+		let absNet: T = abs(net)
+		let absWhole: T = abs(whole)
+		// The terms' sizes, divided by |r|: F1's numerator over |whole|, and F2's.
+		let first: T
+		let netShare: T
+		if grows {
+			let balloonSize: T = absFV * small
+			first = (absPV + balloonSize) / absWhole
+			netShare = small / absWhole
+		} else {
+			let grownSize: T = absPV * small
+			first = (grownSize + absFV) / absWhole
+			netShare = T(1) / absWhole
+		}
+		let secondTail: T = absNet * netShare
+		let twicePV: T = absPV + absPV
+		let weightedTail: T = Self.paymentSecondK * secondTail
+		let costFirst: T = Self.paymentFirstK * first
+		let costSecond: T = twicePV + weightedTail
+		if costSecond < costFirst {
+			let interestOnly: T = rate * presentValue
+			let share: T = grows ? small / whole : T(1) / whole
+			let amortising: T = net * share
+			let scaledTail: T = rate * amortising
+			return interestOnly + scaledTail
+		}
+		let numerator: T
 		if grows {
 			let balloon: T = futureValue * small
-			net = presentValue - balloon
+			numerator = presentValue - balloon
 		} else {
 			let grown: T = presentValue * small
-			net = grown - futureValue
+			numerator = grown - futureValue
 		}
-		let scaled: T = rate * net
+		let scaled: T = rate * numerator
 		return scaled / whole
 	}
 
-	/// The balance after `j` ordinary payments, `0 ≤ j ≤ n`.
+	/// The weights of the two payment forms' error bounds, `K` and `K + 1` for `Double` (`P = 4`, `E⁻ = 5`
+	/// units of u). `RealDecimal128`'s are 29 and 30; where the two choices differ the two bounds are within
+	/// a few percent of each other, and the generator's bound for a case is the larger of them there.
+	private static var paymentFirstK: T { T(13) }
+	private static var paymentSecondK: T { T(14) }
+
+	/// The balance after `j` ordinary payments, `0 ≤ j ≤ n`, in whichever of two exact forms adds smaller
+	/// terms.
+	///
+	/// With `X = (g_j − 1)/(g_n − 1)`, the share of `pv − fv` repaid after `j` payments (`d_m·D_j/D_n` for
+	/// `r > 0`, `E_j/E_n` for `r < 0`, in `[0, 1]`):
+	///
+	/// ```
+	/// B1 = [pv·D_m + fv·d_m·D_j]/D_n         (r > 0)     [pv·g_j·E_m + fv·E_j]/E_n     (r < 0)
+	/// B2 = pv − (pv − fv)·X
+	/// ```
+	///
+	/// B1 never subtracts when `pv` and `fv` have the same sign but each of its factors carries a few u;
+	/// B2 is nearly exact early in the loan (`X` small), where the exact `pv` dominates and the factors'
+	/// errors touch only the small term, and cancels late (`X` near one). Their error bounds, in units of u,
+	/// are `C1 = K·(|pv·D_m| + |fv·d_m·D_j|)/D_n` and `C2 = |pv| + (K + 1)·|pv − fv|·X`, `K = P + 2E⁻ + 4`;
+	/// the smaller is taken (by `Double`'s weights, `K = 18`). For `X ≤ 1/2`, `(|pv| + |fv|)·X` is at most
+	/// `|pv|·(1 − X) + |fv|·X`, the sum B1 adds.
 	func balance(afterPayments j: Int) -> T {
 		let remaining: Int = periods - j
+		let paidShare: T = fraction(j)
+		let remainingShare: T = fraction(remaining)
 		let principalTerm: T
 		let balloonTerm: T
+		let repaid: T
 		if grows {
-			principalTerm = presentValue * fraction(remaining)
-			let discounted: T = futureValue * shrink(remaining)
-			balloonTerm = discounted * fraction(j)
+			let discount: T = shrink(remaining)
+			principalTerm = presentValue * remainingShare
+			let discounted: T = futureValue * discount
+			balloonTerm = discounted * paidShare
+			let discountedShare: T = discount * paidShare
+			repaid = discountedShare / whole
 		} else {
 			let grown: T = presentValue * shrink(j)
-			principalTerm = grown * fraction(remaining)
-			balloonTerm = futureValue * fraction(j)
+			principalTerm = grown * remainingShare
+			balloonTerm = futureValue * paidShare
+			repaid = paidShare / whole
+		}
+		let net: T = presentValue - futureValue
+		let firstSize: T = abs(principalTerm) + abs(balloonTerm)
+		let first: T = firstSize / abs(whole)
+		let netPart: T = abs(net) * repaid
+		let weightedPart: T = Self.balanceSecondK * netPart
+		let costFirst: T = Self.balanceFirstK * first
+		let costSecond: T = abs(presentValue) + weightedPart
+		if costSecond < costFirst {
+			let paidDown: T = net * repaid
+			return presentValue - paidDown
 		}
 		let total: T = principalTerm + balloonTerm
 		return total / whole
 	}
+
+	/// The weights of the two balance forms' bounds, `K` and `K + 1` for `Double` (see the payment's);
+	/// `RealDecimal128`'s are 42 and 43.
+	private static var balanceFirstK: T { T(18) }
+	private static var balanceSecondK: T { T(19) }
 
 	/// The principal portion of ordinary payment `k`, `1 ≤ k ≤ n`.
 	func principal(period k: Int) -> T {

@@ -291,6 +291,9 @@ public func effectiveRate<T: Real>(nominalRate: T, periodsPerYear: T) throws -> 
 	}
 	// (1 + nominal/npery)^npery − 1 without subtracting one from a number close to one. A per-period
 	// rate at or below −100% keeps the textbook evaluation.
+	// Compounding without limit is the continuous rate, e^nominal − 1 (the limit of the expression below).
+	// Before 2026-12-31 an infinite `periodsPerYear` returned 0 for every nominal rate.
+	if periodsPerYear.isInfinite { return T.expMinusOne(nominalRate) }
 	let rate: T = nominalRate / periodsPerYear
 	guard rate.isFinite, rate > T(-1) else {
 		let perPeriod: T = T(1) + rate

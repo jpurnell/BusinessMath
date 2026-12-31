@@ -116,7 +116,9 @@ public struct HullWhiteProcess: StochasticProcess, Sendable {
         if meanReversionSpeed > 0 {
             let expKdt = Double.exp(-meanReversionSpeed * dt)
             let meanPart = current * expKdt + longRunLevel * (1.0 - expKdt)
-            let variancePart = (1.0 - Double.exp(-2.0 * meanReversionSpeed * dt)) / (2.0 * meanReversionSpeed)
+            // 1 − e^(−2a·dt) as −expm1(−2a·dt): the subtraction from one lost log10(1/(2a·dt)) digits of a small
+            // step's variance (2026-12-31).
+            let variancePart = -Double.expMinusOne(-2.0 * meanReversionSpeed * dt) / (2.0 * meanReversionSpeed)
             let volPart = volatility * variancePart.squareRoot()
             return meanPart + volPart * normalDraws
         } else {
