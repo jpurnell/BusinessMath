@@ -39,8 +39,15 @@ public func mean<T: Real>(_ x: [T]) -> T {
     // The sum of finite values overflowed, but their mean lies between their extremes and is representable:
     // divide the scaled sum (exact scaling by a power of the radix) by the count, then scale back. Before
     // 2026-12-31 the mean of [1e308, 1e308] was infinite.
-    let scaledTotal: T = scaledCompensatedSum(x)
-    let scaledMean: T = scaledTotal / T(x.count)
+    // The quotient is corrected by its exact remainder and Kahan's compensation, so the scaled mean carries one
+    // rounding rather than the sum's and the division's: the mean of n copies of a value is that value.
+    let parts = scaledCompensatedParts(x)
+    let count: T = T(x.count)
+    let quotient: T = parts.sum / count
+    let remainder: T = parts.sum.addingProduct(-quotient, count)
+    let low: T = remainder - parts.compensation
+    let correction: T = low / count
+    let scaledMean: T = quotient + correction
     return scaledMean / T.ulpOfOne
 }
 

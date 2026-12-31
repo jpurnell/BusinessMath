@@ -72,14 +72,26 @@ public func kahanSum<T: Real>(_ values: [T]) -> T {
 /// The compensated sum of `values·ulpOfOne`: exact scaling by a power of the radix (but for terms that land on the
 /// subnormal grid), so a sum of finite terms cannot overflow here. Shared by ``kahanSum(_:)`` and `mean`.
 internal func scaledCompensatedSum<T: Real>(_ values: [T]) -> T {
+    scaledCompensatedParts(values).sum
+}
+
+/// As `scaledCompensatedSum`, with Kahan's final compensation: the scaled total is `sum − compensation` to second
+/// order, which `mean` uses to divide by the count without a second rounding error of the sum's size.
+internal func scaledCompensatedParts<T: Real>(_ values: [T]) -> (sum: T, compensation: T) {
     let scale: T = T.ulpOfOne
     let scaledValues: [T] = values.map { $0 * scale }
-    return compensatedSum(scaledValues)
+    return compensatedParts(scaledValues)
 }
 
 /// Kahan's compensated sum, left to right; once a partial sum is not finite, the rest is added plainly.
 internal func compensatedSum<T: Real>(_ values: [T]) -> T {
-    guard !values.isEmpty else { return T(0) }
+    compensatedParts(values).sum
+}
+
+/// Kahan's compensated sum and its final compensation (the negated low part of the last addition); once a partial
+/// sum is not finite, the rest is added plainly and the compensation is zero.
+internal func compensatedParts<T: Real>(_ values: [T]) -> (sum: T, compensation: T) {
+    guard !values.isEmpty else { return (T(0), T(0)) }
 
     var sum = T(0)
     var compensation = T(0)  // Tracks low-order bits lost to rounding
@@ -96,7 +108,7 @@ internal func compensatedSum<T: Real>(_ values: [T]) -> T {
         guard temp.isFinite else {
             var rest = temp
             for later in values[(index + 1)...] { rest = rest + later }
-            return rest
+            return (rest, T(0))
         }
 
         // Calculate what was lost in the addition
@@ -107,5 +119,5 @@ internal func compensatedSum<T: Real>(_ values: [T]) -> T {
         sum = temp
     }
 
-    return sum
+    return (sum, compensation)
 }
