@@ -28,7 +28,7 @@ struct CallableBondTests {
         let maturity = try #require(calendar.date(byAdding: .year, value: 10, to: today))
 
         // Create underlying bond
-        let bond = Bond(
+        let bond = try Bond(
             faceValue: 1000.0,
             couponRate: 0.06,
             maturityDate: maturity,
@@ -40,7 +40,7 @@ struct CallableBondTests {
         let callDate = try #require(calendar.date(byAdding: .year, value: 3, to: today))
         let callSchedule = [CallProvision(date: callDate, callPrice: 1050.0)]
 
-        let callableBond = CallableBond(
+        let callableBond = try CallableBond(
             bond: bond,
             callSchedule: callSchedule
         )
@@ -50,7 +50,7 @@ struct CallableBondTests {
         let callablePrice = callableBond.price(
             riskFreeRate: 0.03,
             spread: 0.02,
-            volatility: 0.15,
+            volatility: 0.01,
             asOf: today
         )
 
@@ -65,7 +65,7 @@ struct CallableBondTests {
         let today = try Self.referenceDate()
         let maturity = try #require(calendar.date(byAdding: .year, value: 10, to: today))
 
-        let bond = Bond(
+        let bond = try Bond(
             faceValue: 1000.0,
             couponRate: 0.06,
             maturityDate: maturity,
@@ -76,7 +76,7 @@ struct CallableBondTests {
         let callDate = try #require(calendar.date(byAdding: .year, value: 3, to: today))
         let callSchedule = [CallProvision(date: callDate, callPrice: 1050.0)]
 
-        let callableBond = CallableBond(
+        let callableBond = try CallableBond(
             bond: bond,
             callSchedule: callSchedule
         )
@@ -84,7 +84,7 @@ struct CallableBondTests {
         let callValue = callableBond.callOptionValue(
             riskFreeRate: 0.03,
             spread: 0.02,
-            volatility: 0.15,
+            volatility: 0.01,
             asOf: today
         )
 
@@ -98,7 +98,7 @@ struct CallableBondTests {
         let today = try Self.referenceDate()
         let maturity = try #require(calendar.date(byAdding: .year, value: 10, to: today))
 
-        let bond = Bond(
+        let bond = try Bond(
             faceValue: 1000.0,
             couponRate: 0.06,
             maturityDate: maturity,
@@ -109,7 +109,7 @@ struct CallableBondTests {
         let callDate = try #require(calendar.date(byAdding: .year, value: 3, to: today))
         let callSchedule = [CallProvision(date: callDate, callPrice: 1050.0)]
 
-        let callableBond = CallableBond(
+        let callableBond = try CallableBond(
             bond: bond,
             callSchedule: callSchedule
         )
@@ -117,14 +117,14 @@ struct CallableBondTests {
         let callValueLowVol = callableBond.callOptionValue(
             riskFreeRate: 0.03,
             spread: 0.02,
-            volatility: 0.10,
+            volatility: 0.005,
             asOf: today
         )
 
         let callValueHighVol = callableBond.callOptionValue(
             riskFreeRate: 0.03,
             spread: 0.02,
-            volatility: 0.25,
+            volatility: 0.02,
             asOf: today
         )
 
@@ -138,7 +138,7 @@ struct CallableBondTests {
         let today = try Self.referenceDate()
         let maturity = try #require(calendar.date(byAdding: .year, value: 10, to: today))
 
-        let bond = Bond(
+        let bond = try Bond(
             faceValue: 1000.0,
             couponRate: 0.06,
             maturityDate: maturity,
@@ -149,7 +149,7 @@ struct CallableBondTests {
         let callDate = try #require(calendar.date(byAdding: .year, value: 3, to: today))
         let callSchedule = [CallProvision(date: callDate, callPrice: 1050.0)]
 
-        let callableBond = CallableBond(
+        let callableBond = try CallableBond(
             bond: bond,
             callSchedule: callSchedule
         )
@@ -164,7 +164,7 @@ struct CallableBondTests {
         let callValuePositiveVol = callableBond.callOptionValue(
             riskFreeRate: 0.03,
             spread: 0.02,
-            volatility: 0.15,
+            volatility: 0.01,
             asOf: today
         )
 
@@ -178,7 +178,7 @@ struct CallableBondTests {
         let today = try Self.referenceDate()
         let maturity = try #require(calendar.date(byAdding: .year, value: 10, to: today))
 
-        let bond = Bond(
+        let bond = try Bond(
             faceValue: 1000.0,
             couponRate: 0.06,
             maturityDate: maturity,
@@ -197,7 +197,7 @@ struct CallableBondTests {
             CallProvision(date: callDate3, callPrice: 1010.0)   // 1% premium
         ]
 
-        let callableBond = CallableBond(
+        let callableBond = try CallableBond(
             bond: bond,
             callSchedule: callSchedule
         )
@@ -205,7 +205,7 @@ struct CallableBondTests {
         let price = callableBond.price(
             riskFreeRate: 0.03,
             spread: 0.02,
-            volatility: 0.15,
+            volatility: 0.01,
             asOf: today
         )
 
@@ -220,7 +220,7 @@ struct CallableBondTests {
         let today = try Self.referenceDate()
         let maturity = try #require(calendar.date(byAdding: .year, value: 10, to: today))
 
-        let bond = Bond(
+        let bond = try Bond(
             faceValue: 1000.0,
             couponRate: 0.06,
             maturityDate: maturity,
@@ -231,7 +231,7 @@ struct CallableBondTests {
         let callDate = try #require(calendar.date(byAdding: .year, value: 3, to: today))
         let callSchedule = [CallProvision(date: callDate, callPrice: 1050.0)]
 
-        let callableBond = CallableBond(
+        let callableBond = try CallableBond(
             bond: bond,
             callSchedule: callSchedule
         )
@@ -240,7 +240,7 @@ struct CallableBondTests {
         let marketPrice = callableBond.price(
             riskFreeRate: 0.03,
             spread: 0.02,
-            volatility: 0.15,
+            volatility: 0.01,
             asOf: today
         )
 
@@ -248,7 +248,7 @@ struct CallableBondTests {
         let oas = try callableBond.optionAdjustedSpread(
             marketPrice: marketPrice,
             riskFreeRate: 0.03,
-            volatility: 0.15,
+            volatility: 0.01,
             asOf: today
         )
 
@@ -262,7 +262,7 @@ struct CallableBondTests {
         let today = try Self.referenceDate()
         let maturity = try #require(calendar.date(byAdding: .year, value: 10, to: today))
 
-        let bond = Bond(
+        let bond = try Bond(
             faceValue: 1000.0,
             couponRate: 0.06,
             maturityDate: maturity,
@@ -273,7 +273,7 @@ struct CallableBondTests {
         let callDate = try #require(calendar.date(byAdding: .year, value: 3, to: today))
         let callSchedule = [CallProvision(date: callDate, callPrice: 1050.0)]
 
-        let callableBond = CallableBond(
+        let callableBond = try CallableBond(
             bond: bond,
             callSchedule: callSchedule
         )
@@ -282,14 +282,14 @@ struct CallableBondTests {
         let marketPrice = callableBond.price(
             riskFreeRate: 0.03,
             spread: 0.025,  // 250 bps credit spread
-            volatility: 0.15,
+            volatility: 0.01,
             asOf: today
         )
 
         let oas = try callableBond.optionAdjustedSpread(
             marketPrice: marketPrice,
             riskFreeRate: 0.03,
-            volatility: 0.15,
+            volatility: 0.01,
             asOf: today
         )
 
@@ -303,7 +303,7 @@ struct CallableBondTests {
         let today = try Self.referenceDate()
         let maturity = try #require(calendar.date(byAdding: .year, value: 10, to: today))
 
-        let bond = Bond(
+        let bond = try Bond(
             faceValue: Float(1000.0),
             couponRate: Float(0.06),
             maturityDate: maturity,
@@ -314,7 +314,7 @@ struct CallableBondTests {
         let callDate = try #require(calendar.date(byAdding: .year, value: 3, to: today))
         let callSchedule = [CallProvision(date: callDate, callPrice: Float(1050.0))]
 
-        let callableBond = CallableBond(
+        let callableBond = try CallableBond(
             bond: bond,
             callSchedule: callSchedule
         )
@@ -322,7 +322,7 @@ struct CallableBondTests {
         let price = callableBond.price(
             riskFreeRate: Float(0.03),
             spread: Float(0.02),
-            volatility: Float(0.15),
+            volatility: Float(0.01),
             asOf: today
         )
 
@@ -335,7 +335,7 @@ struct CallableBondTests {
         let today = try Self.referenceDate()
         let maturity = try #require(calendar.date(byAdding: .year, value: 10, to: today))
 
-        let bond = Bond(
+        let bond = try Bond(
             faceValue: 1000.0,
             couponRate: 0.06,
             maturityDate: maturity,
@@ -346,7 +346,7 @@ struct CallableBondTests {
         let callDate = try #require(calendar.date(byAdding: .year, value: 3, to: today))
         let callSchedule = [CallProvision(date: callDate, callPrice: 1050.0)]
 
-        let callableBond = CallableBond(
+        let callableBond = try CallableBond(
             bond: bond,
             callSchedule: callSchedule
         )
@@ -354,7 +354,7 @@ struct CallableBondTests {
         let duration = callableBond.effectiveDuration(
             riskFreeRate: 0.03,
             spread: 0.02,
-            volatility: 0.15,
+            volatility: 0.01,
             asOf: today
         )
 

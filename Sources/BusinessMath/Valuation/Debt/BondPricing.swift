@@ -72,12 +72,34 @@ public struct BondCashFlow<T: Real>: Sendable where T: Sendable {
 /// semiannual bond priced at a 5% yield: **12¢ at two years, 31¢ at ten, 55¢ at thirty**,
 /// per 1,000 of face. Callers who settle on 30/360 or ACT/ACT can now say so, which is
 /// the point of the change.
+///
+/// Those three figures were measured on bonds whose maturity is `issue + years × 365.25 days`,
+/// which is not a whole number of coupon periods after issue, and the coupon walk of the
+/// time (forward from issue) dropped the coupon due at maturity. From 2026-12-24 coupons are
+/// counted back from maturity and the ten-year bond prices at 999.70, not 984.45; the
+/// day-count comparison has not been re-measured on the corrected schedule.
 
 /// Protocol for any instrument that can be priced like a bond
 public protocol BondLike {
     associatedtype T: Real where T: Sendable
 
     /// Generate cash flow schedule
+    ///
+    /// The flows strictly after `asOf`. An empty schedule means a valuation date after the last
+    /// flow, and nothing else. For a valuation date the Gregorian calendar cannot answer for (NaN,
+    /// an infinity, or a finite date outside noon, 1 January 4713 BCE to 7 February 506713) no flow
+    /// can be placed before or after it, and this requirement cannot throw, so the conforming types
+    /// in this library return every flow of the instrument with a **NaN amount**: a sum over the
+    /// schedule is NaN, never the 0 of an empty list. Their `price` is NaN and their
+    /// `yieldToMaturity` throws for such a date.
+    ///
+    /// **Nothing left to pay.** For a valuation date on or after the last flow (a zero-coupon bond at
+    /// its maturity, any bond after it) every conforming type answers the same way: the schedule is
+    /// empty; `price` is exactly zero, the value of no flows; `yieldToMaturity` throws
+    /// `BusinessMathError.invalidInput` ("No cash flows remain after the valuation date"), because no
+    /// rate discounts nothing to a price; and `macaulayDuration`, `modifiedDuration` and `convexity`
+    /// are NaN, because a weighted average over no flows is undefined. ``CallableBond`` follows it:
+    /// price zero, option value zero, effective duration NaN, and its OAS throws the same refusal.
     func cashFlowSchedule(asOf: Date) -> [BondCashFlow<T>]
 
     /// Price the bond given a yield
@@ -141,7 +163,7 @@ public protocol BondLike {
 ///
 /// ```swift
 /// // Create a 10-year bond with 5% coupon, semiannual payments
-/// let bond = Bond(
+/// let bond = try Bond(
 ///     faceValue: 1000.0,
 ///     couponRate: 0.05,
 ///     maturityDate: Date().addingTimeInterval(10 * 365 * 24 * 3600),
@@ -181,7 +203,16 @@ public struct Bond<T: Real>: BondLike where T: Sendable {
     /// The day-count convention governing this bond's year fractions.
     public let dayCount: DayCountConvention
 
+    /// Which day of the month the coupons fall on. See ``CouponRollRule``.
+    public let rollRule: CouponRollRule
+
     /// Initialize a fixed-rate bond
+    ///
+    /// Coupons are counted **backward from maturity**: one on the maturity date and one every
+    /// `12 / periodsPerYear` months before it, each moved from maturity in one step under
+    /// `rollRule`, for every such date after `issueDate`. When the span is not a whole number of
+    /// periods the first period is the short one; its coupon is the same amount as every other,
+    /// `faceValue × couponRate / periodsPerYear`.
     ///
     /// - Parameters:
     ///   - faceValue: Par value of the bond (typically $1000)
@@ -191,20 +222,38 @@ public struct Bond<T: Real>: BondLike where T: Sendable {
     ///   - issueDate: Date when bond was issued
     ///   - dayCount: The convention used to turn two dates into a year fraction.
     ///     Defaults to ACT/365; pass 30/360 or ACT/ACT to match a quoted basis.
+    ///   - rollRule: Which day of the month the coupons fall on. Defaults to
+    ///     ``CouponRollRule/standard`` (``CouponRollRule/endOfMonth``): a 30 September
+    ///     maturity pays on 31 March. Pass ``CouponRollRule/anchorDay`` for 30 March.
+    ///
+    /// - Throws: `BusinessMathError.invalidInput` ("A date the Gregorian calendar cannot answer
+    ///   for was supplied as the issue date" or "... maturity date") when `issueDate` or
+    ///   `maturityDate` is NaN, infinite, or outside noon, 1 January 4713 BCE to 7 February
+    ///   506713. The coupon walk steps from one to the other with the calendar, which traps on a
+    ///   NaN date on Linux and clamps an out-of-span one, so `cashFlowSchedule` with a maturity of
+    ///   `+.infinity` did not finish in 30 seconds (measured on macOS and Linux, Swift 6.4.3), and
+    ///   with a NaN issue date it priced a bond with no coupons.
+    ///
+    /// This initialiser trapped by precondition on such a date until 2026-12-24 and before that
+    /// accepted it; it now throws, which is source-breaking (callers add `try`).
     public init(
         faceValue: T,
         couponRate: T,
         maturityDate: Date,
         paymentFrequency: PaymentFrequency,
         issueDate: Date,
-        dayCount: DayCountConvention = .actual365
-    ) {
+        dayCount: DayCountConvention = .actual365,
+        rollRule: CouponRollRule = .standard
+    ) throws {
+        guard isCalendarFaithful(issueDate) else { throw calendarDomainError("issue date", issueDate) }
+        guard isCalendarFaithful(maturityDate) else { throw calendarDomainError("maturity date", maturityDate) }
         self.faceValue = faceValue
         self.couponRate = couponRate
         self.maturityDate = maturityDate
         self.paymentFrequency = paymentFrequency
         self.issueDate = issueDate
         self.dayCount = dayCount
+        self.rollRule = rollRule
     }
 
     /// Generate the complete cash flow schedule for the bond
@@ -212,12 +261,14 @@ public struct Bond<T: Real>: BondLike where T: Sendable {
     /// Creates a list of all future coupon payments and the principal repayment.
     ///
     /// - Parameter asOf: Valuation date (defaults to today)
-    /// - Returns: Array of cash flows sorted by date
+    /// - Returns: The flows strictly after `asOf`, sorted by date; empty only when `asOf` is on
+    ///   or after maturity. For a valuation date the calendar cannot answer for, every flow of
+    ///   the bond with a NaN amount (see ``BondLike/cashFlowSchedule(asOf:)``).
     ///
     /// ## Example
     ///
     /// ```swift
-    /// let bond = Bond(
+    /// let bond = try Bond(
     ///     faceValue: 1000.0,
     ///     couponRate: 0.05,
     ///     maturityDate: Date().addingTimeInterval(10 * 365 * 24 * 3600),
@@ -231,32 +282,28 @@ public struct Bond<T: Real>: BondLike where T: Sendable {
     /// }
     /// ```
     public func cashFlowSchedule(asOf: Date = Date()) -> [BondCashFlow<T>] {
+        // Every comparison with a NaN date is false, so the walk below dropped every flow and the
+        // price of the empty schedule was 0.0 (measured on macOS and Linux, Swift 6.4.3).
+        guard isCalendarFaithful(asOf) else { return unanswerableSchedule(flows(after: Date(timeIntervalSinceReferenceDate: -.infinity))) }
+        return flows(after: asOf)
+    }
+
+    /// The flows strictly after `asOf`, which the caller has screened.
+    private func flows(after asOf: Date) -> [BondCashFlow<T>] {
         var cashFlows: [BondCashFlow<T>] = []
 
-        let calendar = gregorianUTC
         let periodsPerYear = paymentFrequency.periodsPerYear
         let m = T(periodsPerYear)  // Convert Int to T
         let couponPayment = faceValue * couponRate / m
 
-        // Calculate months between payments
-        let monthsBetween = 12 / periodsPerYear
-
-        // Generate coupon payment dates
-        var currentDate = issueDate
-        while currentDate < maturityDate {
-            currentDate = calendar.date(
-                byAdding: .month,
-                value: monthsBetween,
-                to: currentDate
-            ) ?? currentDate
-
-            if currentDate <= maturityDate && currentDate > asOf {
-                cashFlows.append(BondCashFlow(
-                    date: currentDate,
-                    amount: couponPayment,
-                    type: .coupon
-                ))
-            }
+        // Backward from maturity, each date moved from maturity in one step. This walked forward
+        // from issue, adding months to the previous date, until 2026-12-24: the day of the month
+        // could only fall (31 January paid on the 29th from February on), and a span that was not
+        // a whole number of periods lost its last coupon (see `CouponRollRule`).
+        for date in couponDatesBackward(to: maturityDate, after: issueDate,
+                                        stepMonths: 12 / periodsPerYear, rule: rollRule)
+        where date > asOf {
+            cashFlows.append(BondCashFlow(date: date, amount: couponPayment, type: .coupon))
         }
 
         // Add principal repayment at maturity (if in the future)
@@ -285,7 +332,11 @@ public struct Bond<T: Real>: BondLike where T: Sendable {
     /// Price = Σ(CF_t / (1 + y/m)^t)
     ///
     /// Where CF_t is the cash flow at time t
+    ///
+    /// NaN for a valuation date the calendar cannot answer for (it was 0.0 for NaN and
+    /// `+.infinity` until 2026-12-24, the price of a bond with nothing left to pay).
     public func price(yield: T, asOf: Date = Date()) -> T {
+        guard isCalendarFaithful(asOf) else { return T.nan }
         let cashFlows = cashFlowSchedule(asOf: asOf)
         let periodsPerYear = paymentFrequency.periodsPerYear
         let m = T(periodsPerYear)
@@ -325,13 +376,15 @@ public struct Bond<T: Real>: BondLike where T: Sendable {
     ///   - price: Market price of the bond
     ///   - asOf: Valuation date
     /// - Returns: Yield to maturity (annualized)
-    /// - Throws: `OptimizationError.failedToConverge` if the iteration does not converge in 100
+    /// - Throws: `BusinessMathError.invalidInput` ("A date the Gregorian calendar cannot answer
+    ///   for was supplied as the valuation date") for a valuation date the calendar cannot answer
+    ///   for; `OptimizationError.failedToConverge` if the iteration does not converge in 100
     ///   steps, or a step is not a finite number (for example a NaN price)
     ///
     /// ## Example
     ///
     /// ```swift
-    /// let bond = Bond(
+    /// let bond = try Bond(
     ///     faceValue: 1000.0,
     ///     couponRate: 0.05,
     ///     maturityDate: Date().addingTimeInterval(10 * 365 * 24 * 3600),
@@ -343,7 +396,9 @@ public struct Bond<T: Real>: BondLike where T: Sendable {
     /// print("YTM: \(ytm * 100)%")
     /// ```
     public func yieldToMaturity(price: T, asOf: Date = Date()) throws -> T {
-        try solveYieldToMaturity(
+        guard isCalendarFaithful(asOf) else { throw calendarDomainError("valuation date", asOf) }
+        guard !flows(after: asOf).isEmpty else { throw noCashFlowsRemainError(asOf) }
+        return try solveYieldToMaturity(
             initialGuess: couponRate,
             targetPrice: price,
             lowerBound: -T(paymentFrequency.periodsPerYear),
@@ -367,7 +422,7 @@ public struct Bond<T: Real>: BondLike where T: Sendable {
     /// ## Example
     ///
     /// ```swift
-    /// let bond = Bond(
+    /// let bond = try Bond(
     ///     faceValue: 1000.0,
     ///     couponRate: 0.05,
     ///     maturityDate: Date().addingTimeInterval(10 * 365 * 24 * 3600),
@@ -403,7 +458,10 @@ public struct Bond<T: Real>: BondLike where T: Sendable {
     /// - Higher coupon → Lower duration
     /// - Longer maturity → Higher duration
     public func macaulayDuration(yield: T, asOf: Date = Date()) -> T {
+        guard isCalendarFaithful(asOf) else { return T.nan }
         let cashFlows = cashFlowSchedule(asOf: asOf)
+        // Nothing left to pay: a weighted average over no flows (see ``BondLike``).
+        guard !cashFlows.isEmpty else { return T.nan }
         let periodsPerYear = paymentFrequency.periodsPerYear
         let m = T(periodsPerYear)
         let periodicYield = yield / m
@@ -445,7 +503,7 @@ public struct Bond<T: Real>: BondLike where T: Sendable {
     /// ## Example
     ///
     /// ```swift
-    /// let bond = Bond(
+    /// let bond = try Bond(
     ///     faceValue: 1000.0,
     ///     couponRate: 0.05,
     ///     maturityDate: Date().addingTimeInterval(10 * 365 * 24 * 3600),
@@ -488,7 +546,9 @@ public struct Bond<T: Real>: BondLike where T: Sendable {
     /// - Higher convexity → Better price performance
     /// - Investors prefer positive convexity
     public func convexity(yield: T, asOf: Date = Date()) -> T {
+        guard isCalendarFaithful(asOf) else { return T.nan }
         let cashFlows = cashFlowSchedule(asOf: asOf)
+        guard !cashFlows.isEmpty else { return T.nan }
         let periodsPerYear = paymentFrequency.periodsPerYear
         let m = T(periodsPerYear)
         let periodicYield = yield / m
@@ -549,7 +609,7 @@ public struct Bond<T: Real>: BondLike where T: Sendable {
 /// ## Usage Example
 ///
 /// ```swift
-/// let zeroCoupon = ZeroCouponBond(
+/// let zeroCoupon = try ZeroCouponBond(
 ///     faceValue: 1000.0,
 ///     maturityDate: Date().addingTimeInterval(10 * 365 * 24 * 3600),
 ///     issueDate: Date()
@@ -587,12 +647,19 @@ public struct ZeroCouponBond<T: Real>: BondLike where T: Sendable {
     ///   - issueDate: Date when bond was issued
     ///   - dayCount: The convention used to turn two dates into a year fraction.
     ///     Defaults to ACT/365; pass 30/360 or ACT/ACT to match a quoted basis.
+    ///
+    /// - Throws: `BusinessMathError.invalidInput` ("A date the Gregorian calendar cannot answer for
+    ///   was supplied as the issue date" or "... maturity date") for a NaN, infinite or out-of-span
+    ///   date, as ``Bond`` does. Until 2026-12-24 such a date was accepted, and a NaN or `+.infinity`
+    ///   maturity gave an empty schedule. Source-breaking: callers add `try`.
     public init(
         faceValue: T,
         maturityDate: Date,
         issueDate: Date,
         dayCount: DayCountConvention = .actual365
-    ) {
+    ) throws {
+        guard isCalendarFaithful(issueDate) else { throw calendarDomainError("issue date", issueDate) }
+        guard isCalendarFaithful(maturityDate) else { throw calendarDomainError("maturity date", maturityDate) }
         self.faceValue = faceValue
         self.maturityDate = maturityDate
         self.issueDate = issueDate
@@ -604,6 +671,10 @@ public struct ZeroCouponBond<T: Real>: BondLike where T: Sendable {
     /// - Parameter asOf: Valuation date
     /// - Returns: Array with single cash flow at maturity
     public func cashFlowSchedule(asOf: Date = Date()) -> [BondCashFlow<T>] {
+        // A NaN date fails both comparisons, so an unscreened one answered an empty schedule.
+        guard isCalendarFaithful(asOf) else {
+            return [BondCashFlow(date: maturityDate, amount: T.nan, type: .principal)]
+        }
         // Zero coupon bonds have only one cash flow: principal at maturity
         if maturityDate > asOf {
             return [BondCashFlow(date: maturityDate, amount: faceValue, type: .principal)]
@@ -624,7 +695,13 @@ public struct ZeroCouponBond<T: Real>: BondLike where T: Sendable {
     /// ## Formula
     ///
     /// Price = Face Value / (1 + yield)^years
+    ///
+    /// Exactly zero on or after maturity, when nothing is left to pay (see ``BondLike``). Until
+    /// 2026-12-24 the formula ran on a negative time, so a month after maturity priced at 1,055.63 per
+    /// 1,000: the face compounded forward.
     public func price(yield: T, asOf: Date = Date()) -> T {
+        guard isCalendarFaithful(asOf) else { return T.nan }
+        guard maturityDate > asOf else { return T.zero }
         let years: T = dayCount.yearFraction(from: asOf, to: maturityDate)
 
         let discountFactor = T.pow(T(1) + yield, years)
@@ -640,7 +717,12 @@ public struct ZeroCouponBond<T: Real>: BondLike where T: Sendable {
     ///   - price: Market price of the bond
     ///   - asOf: Valuation date
     /// - Returns: Yield to maturity (annualized)
+    /// - Throws: `BusinessMathError.invalidInput` for a valuation date the Gregorian calendar cannot
+    ///   answer for (until 2026-12-24 it returned NaN for one), and on or after maturity ("No cash
+    ///   flows remain after the valuation date"; it returned `inf` at maturity and -0.369 a month after).
     public func yieldToMaturity(price: T, asOf: Date = Date()) throws -> T {
+        guard isCalendarFaithful(asOf) else { throw calendarDomainError("valuation date", asOf) }
+        guard maturityDate > asOf else { throw noCashFlowsRemainError(asOf) }
         let years: T = dayCount.yearFraction(from: asOf, to: maturityDate)
 
         // YTM = (Face / Price)^(1/years) - 1
@@ -658,6 +740,8 @@ public struct ZeroCouponBond<T: Real>: BondLike where T: Sendable {
     ///   - asOf: Valuation date
     /// - Returns: Duration in years (equals years to maturity)
     public func macaulayDuration(yield: T, asOf: Date = Date()) -> T {
+        // Nothing left to pay on or after maturity: undefined, not a negative time (see ``BondLike``).
+        guard isCalendarFaithful(asOf), maturityDate > asOf else { return T.nan }
         // For zero coupon bonds, duration = time to maturity
         let years: T = dayCount.yearFraction(from: asOf, to: maturityDate)
 
@@ -682,6 +766,7 @@ public struct ZeroCouponBond<T: Real>: BondLike where T: Sendable {
     ///   - asOf: Valuation date
     /// - Returns: Convexity
     public func convexity(yield: T, asOf: Date = Date()) -> T {
+        guard isCalendarFaithful(asOf), maturityDate > asOf else { return T.nan }
         let years: T = dayCount.yearFraction(from: asOf, to: maturityDate)
 
         // For zero coupon: Convexity = t(t+1) / (1+y)^2
@@ -755,7 +840,7 @@ public struct AmortizationPayment<T: Real>: Sendable where T: Sendable {
 ///     schedule.append(AmortizationPayment(date: date, principalAmount: 200.0))
 /// }
 ///
-/// let bond = AmortizingBond(
+/// let bond = try AmortizingBond(
 ///     faceValue: 1000.0,
 ///     couponRate: 0.06,
 ///     maturityDate: maturity,
@@ -802,7 +887,13 @@ public struct AmortizingBond<T: Real>: BondLike where T: Sendable {
     /// The day-count convention governing this bond's year fractions.
     public let dayCount: DayCountConvention
 
+    /// Which day of the month the coupons fall on. See ``CouponRollRule``.
+    public let rollRule: CouponRollRule
+
     /// Initialize an amortizing bond
+    ///
+    /// Coupon dates are those of a ``Bond`` with the same dates, frequency and rule: backward
+    /// from maturity, with any short period first.
     ///
     /// - Parameters:
     ///   - faceValue: Par value of the bond
@@ -813,6 +904,19 @@ public struct AmortizingBond<T: Real>: BondLike where T: Sendable {
     ///   - amortizationSchedule: Schedule of principal repayments
     ///   - dayCount: The convention used to turn two dates into a year fraction.
     ///     Defaults to ACT/365; pass 30/360 or ACT/ACT to match a quoted basis.
+    ///   - rollRule: Which day of the month the coupons fall on. Defaults to
+    ///     ``CouponRollRule/standard`` (``CouponRollRule/endOfMonth``).
+    ///
+    /// - Throws: `BusinessMathError.invalidInput` ("A date the Gregorian calendar cannot answer
+    ///   for was supplied as the issue date", "... maturity date" or "... amortization payment
+    ///   date") when one of those dates is NaN, infinite, or outside noon, 1 January 4713 BCE to
+    ///   7 February 506713. The coupon walk steps from issue to maturity with the calendar, which
+    ///   traps on a NaN date on Linux and clamps an out-of-span one (`cashFlowSchedule` with a
+    ///   maturity of `+.infinity` did not finish in 30 seconds), and a NaN amortization date fails
+    ///   every comparison in the walk, so its principal was silently left out of the schedule.
+    ///
+    /// This initialiser trapped by precondition on an issue or maturity date until 2026-12-24;
+    /// it now throws, which is source-breaking (callers add `try`).
     public init(
         faceValue: T,
         couponRate: T,
@@ -820,8 +924,14 @@ public struct AmortizingBond<T: Real>: BondLike where T: Sendable {
         paymentFrequency: PaymentFrequency,
         issueDate: Date,
         amortizationSchedule: [AmortizationPayment<T>],
-        dayCount: DayCountConvention = .actual365
-    ) {
+        dayCount: DayCountConvention = .actual365,
+        rollRule: CouponRollRule = .standard
+    ) throws {
+        guard isCalendarFaithful(issueDate) else { throw calendarDomainError("issue date", issueDate) }
+        guard isCalendarFaithful(maturityDate) else { throw calendarDomainError("maturity date", maturityDate) }
+        for payment in amortizationSchedule where !isCalendarFaithful(payment.date) {
+            throw calendarDomainError("amortization payment date", payment.date)
+        }
         self.faceValue = faceValue
         self.couponRate = couponRate
         self.maturityDate = maturityDate
@@ -829,6 +939,7 @@ public struct AmortizingBond<T: Real>: BondLike where T: Sendable {
         self.issueDate = issueDate
         self.amortizationSchedule = amortizationSchedule
         self.dayCount = dayCount
+        self.rollRule = rollRule
     }
 
     /// Generate cash flow schedule with coupons and principal payments
@@ -836,28 +947,29 @@ public struct AmortizingBond<T: Real>: BondLike where T: Sendable {
     /// Creates both coupon payments (on declining balance) and principal payments.
     ///
     /// - Parameter asOf: Valuation date
-    /// - Returns: Array of cash flows sorted by date
+    /// - Returns: The flows strictly after `asOf`, sorted by date; empty only when `asOf` is on
+    ///   or after the last flow. For a valuation date the calendar cannot answer for, every flow
+    ///   of the bond with a NaN amount (see ``BondLike/cashFlowSchedule(asOf:)``).
     public func cashFlowSchedule(asOf: Date = Date()) -> [BondCashFlow<T>] {
+        guard isCalendarFaithful(asOf) else { return unanswerableSchedule(flows(after: Date(timeIntervalSinceReferenceDate: -.infinity))) }
+        return flows(after: asOf)
+    }
+
+    /// The flows strictly after `asOf`, which the caller has screened.
+    private func flows(after asOf: Date) -> [BondCashFlow<T>] {
         var cashFlows: [BondCashFlow<T>] = []
 
-        let calendar = gregorianUTC
         let periodsPerYear = paymentFrequency.periodsPerYear
         let m = T(periodsPerYear)
-        let monthsBetween = 12 / periodsPerYear
 
         // Track remaining principal for coupon calculations
         var remainingPrincipal = faceValue
 
-        // Generate coupon payment dates
-        var currentDate = issueDate
-        while currentDate < maturityDate {
-            currentDate = calendar.date(
-                byAdding: .month,
-                value: monthsBetween,
-                to: currentDate
-            ) ?? currentDate
-
-            if currentDate <= maturityDate && currentDate > asOf {
+        // The same dates as `Bond`: backward from maturity, each moved from it in one step.
+        let couponDates = couponDatesBackward(to: maturityDate, after: issueDate,
+                                              stepMonths: 12 / periodsPerYear, rule: rollRule)
+        for currentDate in couponDates {
+            if currentDate > asOf {
                 // Calculate coupon on current remaining principal
                 let couponPayment = remainingPrincipal * couponRate / m
                 cashFlows.append(BondCashFlow(
@@ -906,8 +1018,10 @@ public struct AmortizingBond<T: Real>: BondLike where T: Sendable {
     /// - Parameters:
     ///   - yield: Yield to maturity (as decimal)
     ///   - asOf: Valuation date
-    /// - Returns: Present value of the bond
+    /// - Returns: Present value of the bond; NaN for a valuation date the calendar cannot answer
+    ///   for (0.0 for NaN and `+.infinity` until 2026-12-24).
     public func price(yield: T, asOf: Date = Date()) -> T {
+        guard isCalendarFaithful(asOf) else { return T.nan }
         let cashFlows = cashFlowSchedule(asOf: asOf)
 
         var presentValue: T = 0
@@ -934,9 +1048,12 @@ public struct AmortizingBond<T: Real>: BondLike where T: Sendable {
     ///   - price: Market price of the bond
     ///   - asOf: Valuation date
     /// - Returns: Yield to maturity (annualized)
-    /// - Throws: `OptimizationError` if convergence fails
+    /// - Throws: `BusinessMathError.invalidInput` for a valuation date the Gregorian calendar
+    ///   cannot answer for; `OptimizationError` if convergence fails
     public func yieldToMaturity(price: T, asOf: Date = Date()) throws -> T {
-        try solveYieldToMaturity(
+        guard isCalendarFaithful(asOf) else { throw calendarDomainError("valuation date", asOf) }
+        guard !flows(after: asOf).isEmpty else { throw noCashFlowsRemainError(asOf) }
+        return try solveYieldToMaturity(
             initialGuess: couponRate,
             targetPrice: price,
             lowerBound: -T(1),
@@ -952,7 +1069,9 @@ public struct AmortizingBond<T: Real>: BondLike where T: Sendable {
     ///   - asOf: Valuation date
     /// - Returns: Macaulay duration in years
     public func macaulayDuration(yield: T, asOf: Date = Date()) -> T {
+        guard isCalendarFaithful(asOf) else { return T.nan }
         let cashFlows = cashFlowSchedule(asOf: asOf)
+        guard !cashFlows.isEmpty else { return T.nan }
         let bondPrice = price(yield: yield, asOf: asOf)
 
         var weightedTime: T = 0
@@ -987,7 +1106,9 @@ public struct AmortizingBond<T: Real>: BondLike where T: Sendable {
     ///   - asOf: Valuation date
     /// - Returns: Convexity
     public func convexity(yield: T, asOf: Date = Date()) -> T {
+        guard isCalendarFaithful(asOf) else { return T.nan }
         let cashFlows = cashFlowSchedule(asOf: asOf)
+        guard !cashFlows.isEmpty else { return T.nan }
         let bondPrice = price(yield: yield, asOf: asOf)
 
         var convexitySum: T = 0
@@ -1005,6 +1126,31 @@ public struct AmortizingBond<T: Real>: BondLike where T: Sendable {
         let denominator = bondPrice * T.pow(T(1) + yield, T(2))
         return convexitySum / denominator
     }
+}
+
+// MARK: - Nothing left to pay
+
+/// The refusal a yield (or an OAS) gives for a valuation date on or after the last flow.
+func noCashFlowsRemainError(_ asOf: Date) -> BusinessMathError {
+    BusinessMathError.invalidInput(
+        message: "No cash flows remain after the valuation date",
+        value: "\(asOf.timeIntervalSinceReferenceDate) seconds from the reference date",
+        expectedRange: "a valuation date before the last cash flow")
+}
+
+// MARK: - Unanswerable valuation date
+
+/// The schedule a bond answers for a valuation date the calendar cannot answer for: every flow,
+/// each with a NaN amount.
+///
+/// ``BondLike/cashFlowSchedule(asOf:)`` cannot throw. The two other answers it could give are
+/// both real-looking: an empty schedule (what NaN and `+.infinity` produced before 2026-12-24,
+/// whose sum is the 0.0 of a matured bond) or the whole schedule with its amounts (what
+/// `-.infinity` produced, 1,475 per 1,000 of face for a ten-year 5% bond). A NaN amount keeps the
+/// dates and types a caller may inspect and makes any sum, discount or weighted average over the
+/// schedule NaN.
+func unanswerableSchedule<T: Real & Sendable>(_ flows: [BondCashFlow<T>]) -> [BondCashFlow<T>] {
+    flows.map { BondCashFlow(date: $0.date, amount: T.nan, type: $0.type) }
 }
 
 // MARK: - Optimization Error

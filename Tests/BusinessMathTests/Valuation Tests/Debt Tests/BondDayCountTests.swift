@@ -32,9 +32,9 @@ struct BondDayCountTests {
 	/// A fixed instant, so these expectations do not depend on when the suite runs.
 	private static let asOf = Date(timeIntervalSince1970: 1_700_000_000)
 
-	private func bond(_ dayCount: DayCountConvention, years: Double) -> Bond<Double> {
+	private func bond(_ dayCount: DayCountConvention, years: Double) throws -> Bond<Double> {
 		let maturity = Self.asOf.addingTimeInterval(years * 365.25 * 24 * 3600)
-		return Bond<Double>(
+		return try Bond<Double>(
 			faceValue: 1000,
 			couponRate: 0.05,
 			maturityDate: maturity,
@@ -46,9 +46,9 @@ struct BondDayCountTests {
 
 	/// The default is a named standard, not the old average-year constant.
 	@Test("A bond built without a day count uses ACT/365")
-	func defaultIsActual365() {
-		let implicit = bond(.actual365, years: 10)
-		let explicitBond = Bond<Double>(
+	func defaultIsActual365() throws {
+		let implicit = try bond(.actual365, years: 10)
+		let explicitBond = try Bond<Double>(
 			faceValue: 1000,
 			couponRate: 0.05,
 			maturityDate: implicit.maturityDate,
@@ -64,9 +64,9 @@ struct BondDayCountTests {
 	/// ignored — the shape of defect this roadmap has already found twice, where a
 	/// statistic is recorded and never read.
 	@Test("Changing the convention changes the price, by more than a rounding difference")
-	func conventionIsLoadBearing() {
-		let act365: Double = bond(.actual365, years: 10).price(yield: 0.05, asOf: Self.asOf)
-		let act360: Double = bond(.actual360, years: 10).price(yield: 0.05, asOf: Self.asOf)
+	func conventionIsLoadBearing() throws {
+		let act365: Double = try bond(.actual365, years: 10).price(yield: 0.05, asOf: Self.asOf)
+		let act360: Double = try bond(.actual360, years: 10).price(yield: 0.05, asOf: Self.asOf)
 		let gap: Double = abs(act365 - act360)
 
 		// ACT/360 counts the same days against a shorter year, so it reports more years
@@ -92,23 +92,23 @@ struct BondDayCountTests {
 
 	/// The day count reaches every instrument in the file, not only `Bond`.
 	@Test("Zero-coupon and amortizing bonds honour their day count too")
-	func everyInstrumentHonoursIt() {
+	func everyInstrumentHonoursIt() throws {
 		let maturity = Self.asOf.addingTimeInterval(10 * 365.25 * 24 * 3600)
 
-		let zero365 = ZeroCouponBond<Double>(faceValue: 1000, maturityDate: maturity,
+		let zero365 = try ZeroCouponBond<Double>(faceValue: 1000, maturityDate: maturity,
 											 issueDate: Self.asOf, dayCount: .actual365)
-		let zero360 = ZeroCouponBond<Double>(faceValue: 1000, maturityDate: maturity,
+		let zero360 = try ZeroCouponBond<Double>(faceValue: 1000, maturityDate: maturity,
 											 issueDate: Self.asOf, dayCount: .actual360)
 		let zeroA: Double = zero365.price(yield: 0.05, asOf: Self.asOf)
 		let zeroB: Double = zero360.price(yield: 0.05, asOf: Self.asOf)
 		#expect(zeroB < zeroA, "zero-coupon: \(zeroB) should discount harder than \(zeroA)")
 
 		let schedule = [AmortizationPayment<Double>(date: maturity, principalAmount: 1000)]
-		let amort365 = AmortizingBond<Double>(faceValue: 1000, couponRate: 0.05,
+		let amort365 = try AmortizingBond<Double>(faceValue: 1000, couponRate: 0.05,
 											  maturityDate: maturity, paymentFrequency: .semiAnnual,
 											  issueDate: Self.asOf, amortizationSchedule: schedule,
 											  dayCount: .actual365)
-		let amort360 = AmortizingBond<Double>(faceValue: 1000, couponRate: 0.05,
+		let amort360 = try AmortizingBond<Double>(faceValue: 1000, couponRate: 0.05,
 											  maturityDate: maturity, paymentFrequency: .semiAnnual,
 											  issueDate: Self.asOf, amortizationSchedule: schedule,
 											  dayCount: .actual360)
@@ -117,21 +117,25 @@ struct BondDayCountTests {
 		#expect(amortB < amortA, "amortizing: \(amortB) should discount harder than \(amortA)")
 	}
 
-	/// What the change cost existing callers, pinned so it cannot drift unnoticed.
+	/// The reference ten-year bond's ACT/365 price, pinned so it cannot drift unnoticed.
 	///
-	/// Measured against the legacy block on a 5%-coupon semiannual bond priced at a 5%
-	/// yield: the ten-year price moves from 984.7583 to 984.4520, **31 cents on a
-	/// thousand**. The old bond tests pass through this change not because nothing moved
-	/// but because their bands are a full dollar wide — which is worth knowing.
-	@Test("The ACT/365 price of the reference ten-year bond is 984.45")
-	func theMoveIsPinned() {
-		let price: Double = bond(.actual365, years: 10).price(yield: 0.05, asOf: Self.asOf)
-		#expect(abs(price - 984.4520185073686) < 1e-9, "price was \(price)")
+	/// When the day count changed, this pinned 984.4520 against the legacy 365.25 block's
+	/// 984.7583, **31 cents on a thousand**. Both figures were a 5% bond at a 5% yield missing
+	/// its last coupon: maturity is `asOf + 10 × 365.25 days`, 2033-11-14 10:13:20 UTC, twelve
+	/// hours before the tenth anniversary of issue, and the coupon walk of the time (forward
+	/// from issue) put the twentieth coupon twelve hours after maturity and dropped it. Coupons
+	/// are counted back from maturity since 2026-12-24, so all twenty are paid, the last on the
+	/// maturity date, and the price is 999.70. The 31-cent comparison was not re-measured: the
+	/// legacy block it compared against no longer exists.
+	@Test("The ACT/365 price of the reference ten-year bond is 999.70, with all twenty coupons")
+	func theMoveIsPinned() throws {
+		let reference = try bond(.actual365, years: 10)
+		let price: Double = reference.price(yield: 0.05, asOf: Self.asOf)
+		#expect(abs(price - 999.7026005201906) < 1e-9, "price was \(price)")
 
-		// The legacy 365.25 answer, for the record. The gap is the cost of the change.
-		let legacy: Double = 984.7583259666203
-		let move: Double = legacy - price
-		#expect(move > 0.30 && move < 0.31, "the move was \(move)")
+		let coupons = reference.cashFlowSchedule(asOf: Self.asOf).filter { $0.type == .coupon }
+		#expect(coupons.count == 20)
+		#expect(coupons.last?.date == reference.maturityDate)
 	}
 
 	/// The four figures printed in `3.10-BondValuationGuide.md`, pinned.
@@ -145,8 +149,8 @@ struct BondDayCountTests {
 		let today = Date(timeIntervalSince1970: 1_767_225_600)  // 2026-01-01T00:00:00Z
 		let maturity = try #require(calendar.date(byAdding: .year, value: 5, to: today))
 
-		func price(_ dayCount: DayCountConvention) -> Double {
-			let bond = Bond(
+		func price(_ dayCount: DayCountConvention) throws -> Double {
+			let bond = try Bond(
 				faceValue: 1000.0,
 				couponRate: 0.06,
 				maturityDate: maturity,
@@ -157,10 +161,14 @@ struct BondDayCountTests {
 			return bond.price(yield: 0.05, asOf: today)
 		}
 
-		#expect(abs(price(.actual365) - 1043.6613488627127) < 1e-9)
-		#expect(abs(price(.thirty360) - 1043.7603196548555) < 1e-9)
-		#expect(abs(price(.actual360) - 1040.5094238428337) < 1e-9)
-		#expect(abs(price(.isdaActualActual) - 1043.7854912749935) < 1e-9)
+		let act365: Double = try price(.actual365)
+		let thirty: Double = try price(.thirty360)
+		let act360: Double = try price(.actual360)
+		let isda: Double = try price(.isdaActualActual)
+		#expect(abs(act365 - 1043.6613488627127) < 1e-9)
+		#expect(abs(thirty - 1043.7603196548555) < 1e-9)
+		#expect(abs(act360 - 1040.5094238428337) < 1e-9)
+		#expect(abs(isda - 1043.7854912749935) < 1e-9)
 	}
 
 	/// 30/360 reproduces the closed-form textbook price, and that is not a coincidence.
@@ -176,7 +184,7 @@ struct BondDayCountTests {
 		let today = Date(timeIntervalSince1970: 1_767_225_600)
 		let maturity = try #require(calendar.date(byAdding: .year, value: 5, to: today))
 
-		let bond = Bond(
+		let bond = try Bond(
 			faceValue: 1000.0,
 			couponRate: 0.06,
 			maturityDate: maturity,

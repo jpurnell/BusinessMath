@@ -91,6 +91,10 @@ public enum XNPVError: Error, Sendable {
 /// - Uses 365 days per year (not accounting for leap years in fractional calculation)
 /// - First date is used as the reference point (time 0)
 /// - Dates should generally be in chronological order
+/// - A date the Gregorian calendar cannot answer for (NaN, infinite, or outside noon,
+///   1 January 4713 BCE to 7 February 506713) has no year fraction, so the result is NaN.
+///   Unguarded, such a date trapped on Linux and was clamped to a real-looking date on
+///   Darwin; see ``DayCountConvention/yearFraction(from:to:)``.
 public func xnpv<T: Real>(
 	rate: T,
 	dates: [Date],
@@ -226,7 +230,9 @@ public func xnpv<T: Real>(
 /// - Throws `.invalidCashFlows` if all cash flows are positive or all negative.
 /// - Throws `.insufficientData` if fewer than 2 cash flows provided.
 /// - Throws `.mismatchedArrays` if dates and cash flows have different lengths.
-/// - Throws `.convergenceFailed` if Newton-Raphson doesn't converge.
+/// - Throws `.convergenceFailed` if Newton-Raphson doesn't converge, which includes any
+///   date the calendar cannot answer for: ``xnpv(rate:dates:cashFlows:)`` is NaN there, so
+///   no Newton step is finite.
 public func xirr<T: Real>(
 	dates: [Date],
 	cashFlows: [T],

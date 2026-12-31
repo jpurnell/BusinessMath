@@ -121,7 +121,7 @@ let value = try equity.valuePerShare()
 
 **Bond Pricing:**
 ```swift
-let bond = Bond(
+let bond = try Bond(
     faceValue: 1000,
     couponRate: 0.05,
     maturityDate: Calendar.current.date(byAdding: .year, value: 10, to: Date())!,

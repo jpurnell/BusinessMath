@@ -136,7 +136,7 @@ public func plotHistogram(_ histogram: [(range: Range<Double>, count: Int)]) -> 
 		let bar = String(repeating: "█", count: barWidth)
 
 		// Pad bar to fixed width for alignment
-		let paddedBar = bar.padding(toLength: maxBarWidth, withPad: " ", startingAt: 0)
+		let paddedBar = bar.paddingRight(toLength: maxBarWidth)
 
 		// Calculate percentage
 		let percentage = totalCount > 0 ? (Double(bin.count) / Double(totalCount)) : 0.0
@@ -339,14 +339,14 @@ public func plotTornadoDiagram(_ analysis: TornadoDiagramAnalysis) -> String {
 		let rightBar = String(repeating: "█", count: rightWidth)
 
 		// Pad input name for alignment
-		let paddedName = input.padding(toLength: maxInputNameWidth, withPad: " ", startingAt: 0)
+		let paddedName = input.paddingRight(toLength: maxInputNameWidth)
 
 		// Calculate percentage impact
 		let percentImpact = baseCaseOutput != 0 ? (abs(impact) / abs(baseCaseOutput)) : 0.0 // fp-safety:disable — guarded inline
 
 		// Pad bars: left bar is right-aligned (padding on left), right bar is left-aligned (padding on right)
 		let paddedLeftBar = String(repeating: " ", count: maxBarWidth - leftWidth) + leftBar
-		let paddedRightBar = rightBar.padding(toLength: maxBarWidth, withPad: " ", startingAt: 0)
+		let paddedRightBar = rightBar.paddingRight(toLength: maxBarWidth)
 
 		// Format impact info (no grouping for alignment)
 		let impactInfo = " Impact: \(impact.number(decimalPlaces, .toNearestOrAwayFromZero, .autoupdatingCurrent, .automatic, .never)) \(percentImpact.percent(decimalPlaces == 0 ? 1 : decimalPlaces))"
