@@ -113,6 +113,13 @@ internal struct CompoundingRate<T: Real> {
 		return rounded + adjustment
 	}
 
+	/// `(1 + r)^m` for a whole `m`: ``power(_:)``, or at or below −100% the whole-number power (see
+	/// `textbookGrowth(_:_:)`), which has a value where the real power of a negative base does not.
+	func power(whole m: Int) -> T {
+		guard base <= T.zero else { return power(T(m)) }
+		return T.pow(base, m)
+	}
+
 	/// `(1 + r)^m − 1`, with no cancellation: see the type's discussion for the bound.
 	///
 	/// - Parameter m: The exponent.
@@ -137,6 +144,21 @@ internal struct CompoundingRate<T: Real> {
 		let negated: T = -m
 		return -powerMinusOne(negated)
 	}
+}
+
+/// `(1 + r)^n` for a whole `n` by the textbook rule: a product of `n` factors, which has a value for every base.
+///
+/// Above −100% (a positive base) this is `pow(1 + r, n)` exactly as before, bit for bit. At or below −100% the base is
+/// zero or negative, where `Double`'s real-valued `pow` is NaN; the whole-number power is taken instead, so `Double`
+/// returns the textbook value as `RealDecimal128` always did (owner decision, 2026-12-31).
+///
+/// - Parameters:
+///   - onePlusRate: `1 + r`.
+///   - n: The whole exponent.
+/// - Returns: `(1 + r)^n`.
+internal func textbookGrowth<T: Real>(_ onePlusRate: T, _ n: Int) -> T {
+	guard onePlusRate <= T.zero else { return T.pow(onePlusRate, T(n)) }
+	return T.pow(onePlusRate, n)
 }
 
 /// `x^(1/n) − 1` for `x > 0`, with no cancellation when the result is small.

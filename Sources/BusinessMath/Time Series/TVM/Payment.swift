@@ -119,7 +119,7 @@ private func textbookPayment<T: Real>(
 	presentValue: T, rate: T, periods: Int, futureValue: T, type: AnnuityType
 ) -> T {
 	let onePlusRate = T(1) + rate
-	let factor = T.pow(onePlusRate, T(periods))
+	let factor = textbookGrowth(onePlusRate, periods)
 	let numerator = presentValue * rate * factor - futureValue * rate
 	let denominator = factor - T(1)
 	var pmt = numerator / denominator
@@ -322,7 +322,7 @@ private func textbookInterestPayment<T: Real>(
 
 		let periodsPaid = period - 1
 		let onePlusRate = T(1) + rate
-		let factor = T.pow(onePlusRate, T(periodsPaid))
+		let factor = textbookGrowth(onePlusRate, periodsPaid)
 
 		if rate == T.zero {
 			remainingBalance = presentValue - pmt * T(periodsPaid)

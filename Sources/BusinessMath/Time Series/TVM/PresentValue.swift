@@ -65,14 +65,17 @@ public enum AnnuityType: Sendable, Codable {
 /// ## Edge Cases
 /// - If `rate` is 0, returns the future value unchanged.
 /// - If `periods` is 0, returns the future value unchanged.
+/// - If `periods` is negative, returns the value of an amount due `|periods|` periods *ago*, `FV·(1 + r)^|n|`: the
+///   formula holds for every whole `n` (until 2026-12-31 this returned the future value unchanged).
 /// - If `futureValue` is 0, returns 0.
-/// - Negative rates are allowed (representing deflation or negative interest).
+/// - Negative rates are allowed (representing deflation or negative interest); at or below −100% the power is the
+///   whole-number one, so the textbook value is returned in every type.
 public func presentValue<T: Real>(futureValue: T, rate: T, periods: Int) -> T {
 	guard futureValue != T.zero else { return T.zero }
-	guard periods > 0 else { return futureValue }
+	guard periods != 0 else { return futureValue }
 
 	// PV = FV / (1 + r)^n
-	let discountFactor = T.pow(T(1) + rate, T(periods))
+	let discountFactor = textbookGrowth(T(1) + rate, periods)
 	return futureValue / discountFactor
 }
 
@@ -202,7 +205,7 @@ public func presentValueAnnuity<T: Real>(
 	// Rates at or below −100% or not finite keep the textbook evaluation.
 	guard rate.isFinite, rate > T(-1) else {
 		let onePlusRate = T(1) + rate
-		let discountFactor = T.pow(onePlusRate, T(-periods))
+		let discountFactor = textbookGrowth(onePlusRate, -periods)
 		let numerator = T(1) - discountFactor
 		let pvOrdinary = payment * (numerator / rate)
 		return type == .due ? pvOrdinary * onePlusRate : pvOrdinary

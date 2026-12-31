@@ -314,12 +314,12 @@ public func mirr<T: Real>(
 	for (period, cashFlow) in cashFlows.enumerated() {
 		if cashFlow < T.zero {
 			// Negative cash flow: discount to present value
-			let pv = cashFlow / finance.power(T(period))
+			let pv = cashFlow / finance.power(whole: period)
 			discounted.append(pv)
 		} else if cashFlow > T.zero {
 			// Positive cash flow: compound to future value
 			let periodsToEnd = n - period
-			let fv = cashFlow * reinvestment.power(T(periodsToEnd))
+			let fv = cashFlow * reinvestment.power(whole: periodsToEnd)
 			compounded.append(fv)
 		}
 	}

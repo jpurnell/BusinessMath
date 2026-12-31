@@ -39,14 +39,17 @@ import Numerics
 /// ## Edge Cases
 /// - If `rate` is 0, returns the present value unchanged.
 /// - If `periods` is 0, returns the present value unchanged.
+/// - If `periods` is negative, returns the value `|periods|` periods *earlier*, `PV·(1 + r)^n`: the formula holds for
+///   every whole `n` (until 2026-12-31 this returned the present value unchanged).
 /// - If `presentValue` is 0, returns 0.
-/// - Negative rates are allowed (representing deflation or negative interest).
+/// - Negative rates are allowed (representing deflation or negative interest); at or below −100% the power is the
+///   whole-number one, so the textbook value is returned in every type.
 public func futureValue<T: Real>(presentValue: T, rate: T, periods: Int) -> T {
 	guard presentValue != T.zero else { return T.zero }
-	guard periods > 0 else { return presentValue }
+	guard periods != 0 else { return presentValue }
 
 	// FV = PV * (1 + r)^n
-	let growthFactor = T.pow(T(1) + rate, T(periods))
+	let growthFactor = textbookGrowth(T(1) + rate, periods)
 	return presentValue * growthFactor
 }
 
@@ -192,7 +195,7 @@ public func futureValueAnnuity<T: Real>(
 	// Rates at or below −100% or not finite keep the textbook evaluation.
 	guard rate.isFinite, rate > T(-1) else {
 		let onePlusRate = T(1) + rate
-		let growthFactor = T.pow(onePlusRate, T(periods))
+		let growthFactor = textbookGrowth(onePlusRate, periods)
 		let numerator = growthFactor - T(1)
 		let fvOrdinary = payment * (numerator / rate)
 		return type == .due ? fvOrdinary * onePlusRate : fvOrdinary
