@@ -39,7 +39,7 @@ struct NegativeYieldTests {
 	@Test("Double: a bond priced at a negative yield returns that yield")
 	func bondRoundTripDouble() throws {
 		for item in Self.bonds {
-			let bond = Bond<Double>(
+			let bond = try Bond<Double>(
 				faceValue: 1000, couponRate: item.coupon, maturityDate: Self.maturity(years: item.years),
 				paymentFrequency: item.frequency, issueDate: Self.issue)
 			let price: Double = bond.price(yield: item.yield, asOf: Self.issue)
@@ -58,7 +58,7 @@ struct NegativeYieldTests {
 				let date: Date = Self.calendar.date(byAdding: .year, value: year, to: Self.issue) ?? Self.issue
 				schedule.append(AmortizationPayment(date: date, principalAmount: installment))
 			}
-			let bond = AmortizingBond<Double>(
+			let bond = try AmortizingBond<Double>(
 				faceValue: 1000, couponRate: item.coupon, maturityDate: Self.maturity(years: item.years),
 				paymentFrequency: item.frequency, issueDate: Self.issue, amortizationSchedule: schedule)
 			let price: Double = bond.price(yield: item.yield, asOf: Self.issue)
@@ -70,7 +70,7 @@ struct NegativeYieldTests {
 
 	@Test("A price above the undiscounted sum of the cash flows has a negative yield")
 	func priceAboveParIsNegative() throws {
-		let bond = Bond<Double>(
+		let bond = try Bond<Double>(
 			faceValue: 1000, couponRate: 0.04, maturityDate: Self.maturity(years: 5),
 			paymentFrequency: .annual, issueDate: Self.issue)
 		// The cash flows sum to 1,200; a price of 1,250 cannot be met by any yield of zero or more.
@@ -82,8 +82,8 @@ struct NegativeYieldTests {
 	}
 
 	@Test("A price no yield can reach still throws instead of returning a number")
-	func unreachablePriceThrows() {
-		let bond = Bond<Double>(
+	func unreachablePriceThrows() throws {
+		let bond = try Bond<Double>(
 			faceValue: 1000, couponRate: 0.04, maturityDate: Self.maturity(years: 5),
 			paymentFrequency: .annual, issueDate: Self.issue)
 		#expect(throws: OptimizationError.self) {
@@ -99,7 +99,7 @@ struct NegativeYieldTests {
 		for item in Self.bonds {
 			let coupon: RealDecimal128 = try #require(RealDecimal128(String(item.coupon)))
 			let known: RealDecimal128 = try #require(RealDecimal128(String(item.yield)))
-			let bond = Bond<RealDecimal128>(
+			let bond = try Bond<RealDecimal128>(
 				faceValue: 1000, couponRate: coupon, maturityDate: Self.maturity(years: item.years),
 				paymentFrequency: item.frequency, issueDate: Self.issue)
 			let price: RealDecimal128 = bond.price(yield: known, asOf: Self.issue)

@@ -648,19 +648,19 @@ extension TimeSeries {
 		switch targetType {
 		case .quarterly:
 			// Map month to quarter
-			let components = calendar.dateComponents([.year, .month], from: period.startDate)
+			let components = calendar.astronomicalComponents([.year, .month], from: period.startDate)
 			let quarter = ((components.month ?? 1) - 1) / 3 + 1
 			return Period.quarter(year: components.year ?? 0, quarter: quarter)
 
 		case .semiannual:
 			// Map month to half of the year
-			let components = calendar.dateComponents([.year, .month], from: period.startDate)
+			let components = calendar.astronomicalComponents([.year, .month], from: period.startDate)
 			let half = ((components.month ?? 1) - 1) / 6 + 1
 			return Period.semiannual(year: components.year ?? 0, half: half)
 
 		case .annual:
 			// Map any period to year
-			let calendarYear = calendar.component(.year, from: period.startDate)
+			let calendarYear = calendar.astronomicalYear(of: period.startDate)
 			return Period.year(calendarYear)
 
 		case .custom:

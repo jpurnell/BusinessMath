@@ -27,18 +27,18 @@ struct YieldToMaturityPrecisionTests {
 
 	static let issue: Date = date(year: 2026)
 
-	static func bond(face: Double, coupon: Double, years: Int, frequency: PaymentFrequency) -> Bond<Double> {
-		Bond(faceValue: face, couponRate: coupon, maturityDate: date(year: 2026 + years),
+	static func bond(face: Double, coupon: Double, years: Int, frequency: PaymentFrequency) throws -> Bond<Double> {
+		try Bond(faceValue: face, couponRate: coupon, maturityDate: date(year: 2026 + years),
 			 paymentFrequency: frequency, issueDate: issue)
 	}
 
-	static func amortizing(face: Double, coupon: Double, years: Int) -> AmortizingBond<Double> {
+	static func amortizing(face: Double, coupon: Double, years: Int) throws -> AmortizingBond<Double> {
 		let installment: Double = face / Double(years)
 		var schedule: [AmortizationPayment<Double>] = []
 		for year in 1...years {
 			schedule.append(AmortizationPayment(date: date(year: 2026 + year), principalAmount: installment))
 		}
-		return AmortizingBond(faceValue: face, couponRate: coupon, maturityDate: date(year: 2026 + years),
+		return try AmortizingBond(faceValue: face, couponRate: coupon, maturityDate: date(year: 2026 + years),
 							  paymentFrequency: .semiAnnual, issueDate: issue, amortizationSchedule: schedule)
 	}
 
@@ -47,7 +47,7 @@ struct YieldToMaturityPrecisionTests {
 		(0.21, 5, PaymentFrequency.monthly), (0.0041, 2, PaymentFrequency.annual)
 	])
 	func bondRoundTrip(case item: (yield: Double, years: Int, frequency: PaymentFrequency)) throws {
-		let bond = Self.bond(face: 1000, coupon: 0.05, years: item.years, frequency: item.frequency)
+		let bond = try Self.bond(face: 1000, coupon: 0.05, years: item.years, frequency: item.frequency)
 		let price: Double = bond.price(yield: item.yield, asOf: Self.issue)
 		let solved: Double = try bond.yieldToMaturity(price: price, asOf: Self.issue)
 		let gap: Double = abs(solved - item.yield)
@@ -57,7 +57,7 @@ struct YieldToMaturityPrecisionTests {
 
 	@Test("An amortizing bond priced at a yield returns that yield to within a few ulps")
 	func amortizingRoundTrip() throws {
-		let bond = Self.amortizing(face: 1000, coupon: 0.06, years: 8)
+		let bond = try Self.amortizing(face: 1000, coupon: 0.06, years: 8)
 		let price: Double = bond.price(yield: 0.0437, asOf: Self.issue)
 		let solved: Double = try bond.yieldToMaturity(price: price, asOf: Self.issue)
 		let gap: Double = abs(solved - 0.0437)
@@ -67,8 +67,8 @@ struct YieldToMaturityPrecisionTests {
 
 	@Test("The yield does not depend on the units of the face value")
 	func scaleInvariance() throws {
-		let small = Self.bond(face: 1000, coupon: 0.05, years: 10, frequency: .semiAnnual)
-		let large = Self.bond(face: 1e12, coupon: 0.05, years: 10, frequency: .semiAnnual)
+		let small = try Self.bond(face: 1000, coupon: 0.05, years: 10, frequency: .semiAnnual)
+		let large = try Self.bond(face: 1e12, coupon: 0.05, years: 10, frequency: .semiAnnual)
 		let smallPrice: Double = small.price(yield: 0.0612, asOf: Self.issue)
 		let largePrice: Double = large.price(yield: 0.0612, asOf: Self.issue)
 		let smallYield: Double = try small.yieldToMaturity(price: smallPrice, asOf: Self.issue)
@@ -78,8 +78,8 @@ struct YieldToMaturityPrecisionTests {
 	}
 
 	@Test("A price no yield can produce throws instead of returning a yield")
-	func impossiblePriceThrows() {
-		let bond = Self.bond(face: 1000, coupon: 0.05, years: 10, frequency: .semiAnnual)
+	func impossiblePriceThrows() throws {
+		let bond = try Self.bond(face: 1000, coupon: 0.05, years: 10, frequency: .semiAnnual)
 		var threw = false
 		do {
 			let value: Double = try bond.yieldToMaturity(price: Double.nan, asOf: Self.issue)

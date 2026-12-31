@@ -161,6 +161,21 @@ extension DataTable where Output: CustomStringConvertible {
         return lines.joined(separator: "\n")
     }
 
+    /// A value right-aligned in a 12-character column, whole, and never run into the column before it.
+    ///
+    /// A value of 12 characters or more is written whole after one space. Until 2026-12-24 it was cut
+    /// to its last 12 characters, so 123456789012345.0 printed as `"56789012345.0"` and read as part of
+    /// the previous cell.
+    static func column(_ text: String) -> String {
+        text.count < 12 ? text.paddingLeft(toLength: 12) : " " + text
+    }
+
+    /// A row label left-aligned in a 16-character column, whole, followed by at least one space when
+    /// it fills the column. Foundation's `padding(toLength:withPad:startingAt:)` truncated it.
+    static func rowLabel(_ text: String) -> String {
+        text.count < 16 ? text.paddingRight(toLength: 16) : text + " "
+    }
+
     /// Formats a two-variable table as a matrix with row and column headers.
     ///
     /// - Parameters:
@@ -177,18 +192,18 @@ extension DataTable where Output: CustomStringConvertible {
         var lines: [String] = []
 
         // Header row with column labels
-		var headerRow = " ".padding(toLength: 16, withPad: " ", startingAt: 0)
+		var headerRow = " ".paddingRight(toLength: 16)
         for colInput in columnInputs {
-			headerRow += "\(colInput)".paddingLeft(toLength: 12)
+			headerRow += Self.column("\(colInput)")
         }
         lines.append(headerRow)
 		lines.append(String(repeating: "=", count: columnInputs.count * 12 + 16))
 
         // Data rows with row labels
         for (rowIndex, rowInput) in rowInputs.enumerated() {
-			var row = "\(rowInput)".padding(toLength: 16, withPad: " ", startingAt: 0)
+			var row = Self.rowLabel("\(rowInput)")
             for colIndex in 0..<columnInputs.count {
-				row += "\(table[rowIndex][colIndex])".paddingLeft(toLength: 12)
+				row += Self.column("\(table[rowIndex][colIndex])")
             }
             lines.append(row)
         }
@@ -233,19 +248,19 @@ extension DataTable where Output: CustomStringConvertible {
         var lines: [String] = []
 
         // Header row with column labels
-        var headerRow = " ".padding(toLength: 16, withPad: " ", startingAt: 0)
+        var headerRow = " ".paddingRight(toLength: 16)
         for colInput in columnInputs {
-            headerRow += "\(colInput)".paddingLeft(toLength: 12)
+            headerRow += Self.column("\(colInput)")
         }
         lines.append(headerRow)
         lines.append(String(repeating: "=", count: columnInputs.count * 12 + 16))
 
         // Data rows with row labels
         for (rowIndex, rowInput) in rowInputs.enumerated() {
-            var row = "\(rowInput)".padding(toLength: 16, withPad: " ", startingAt: 0)
+            var row = Self.rowLabel("\(rowInput)")
             for colIndex in 0..<columnInputs.count {
                 let formattedValue = formatOutput(table[rowIndex][colIndex])
-                row += formattedValue.paddingLeft(toLength: 12)
+                row += Self.column(formattedValue)
             }
             lines.append(row)
         }

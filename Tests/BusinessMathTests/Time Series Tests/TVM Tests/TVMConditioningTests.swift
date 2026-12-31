@@ -170,7 +170,7 @@ struct TVMConditioningTests {
 		calendar.timeZone = try #require(TimeZone(identifier: "UTC"))
 		let asOf: Date = try #require(calendar.date(from: DateComponents(year: 2026, month: 1, day: 1)))
 		let maturity: Date = try #require(calendar.date(byAdding: .day, value: 7_300, to: asOf))
-		let bond = ZeroCouponBond<Double>(faceValue: 1_000, maturityDate: maturity, issueDate: asOf)
+		let bond = try ZeroCouponBond<Double>(faceValue: 1_000, maturityDate: maturity, issueDate: asOf)
 		for item in Self.zeroCouponCases {
 			let got: Double = try bond.yieldToMaturity(price: item.price, asOf: asOf)
 			let expected: Double = try #require(Double(item.yield))
@@ -322,7 +322,7 @@ struct TVMConditioningDecimalTests {
 		calendar.timeZone = try #require(TimeZone(identifier: "UTC"))
 		let asOf: Date = try #require(calendar.date(from: DateComponents(year: 2026, month: 1, day: 1)))
 		let maturity: Date = try #require(calendar.date(byAdding: .day, value: 7_300, to: asOf))
-		let bond = ZeroCouponBond<RealDecimal128>(faceValue: 1_000, maturityDate: maturity, issueDate: asOf)
+		let bond = try ZeroCouponBond<RealDecimal128>(faceValue: 1_000, maturityDate: maturity, issueDate: asOf)
 		for item in Self.zeroCouponCases {
 			let price: RealDecimal128 = try #require(RealDecimal128(item.price))
 			let got: RealDecimal128 = try bond.yieldToMaturity(price: price, asOf: asOf)
