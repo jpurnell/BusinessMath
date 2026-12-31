@@ -287,6 +287,130 @@ def bound(function, a, value, kind):
     raise ValueError(function)
 
 
+# ---------------------------------------------------------------- the bounds, second derivation (2026-12-31, review)
+#
+# Used only for the classes in NEW_CLASSES, so every case of the first fixture keeps its entry byte for byte
+# (insertion-only). Each of these is at most the first derivation's bound wherever both apply.
+
+NEW_CLASSES = {"bullet", "bulletTinyRate", "bulletNegativeRate", "nperNegativeRate", "nperNegativeTerm",
+               "nperExtreme", "wholeLife", "exactBase"}
+
+# The code chooses between two exact forms by Double's weights (Compounding.swift); the bound is the chosen
+# form's, or, where the choice is within TIE of the other, the larger of the two.
+TIE = mpf("1e-6")
+
+
+def chosen(cost_first, cost_second, bound_first, bound_second):
+    if abs(cost_first - cost_second) <= TIE * max(cost_first, cost_second):
+        return max(bound_first, bound_second)
+    return bound_second if cost_second < cost_first else bound_first
+
+
+def payment_bound2(pv, r, n, fv, due, kind):
+    c, u = C[kind], C[kind]["u"]
+    kp = c["P"] + c["E-"] + 4
+    if r > 0:
+        d = g(r, -n)
+        big = 1 - d
+        s1 = (abs(pv) + abs(fv) * d) / big
+        tail = abs(pv - fv) * d / big
+    else:
+        gn = g(r, n)
+        big = abs(gn - 1)
+        s1 = (abs(pv) * gn + abs(fv)) / big
+        tail = abs(pv - fv) / big
+    b1 = kp * s1
+    b2 = 2 * abs(pv) + (kp + 1) * tail
+    b = abs(r) * u * chosen(13 * s1, 2 * abs(pv) + 14 * tail, b1, b2)
+    if due:
+        value = payment(pv, r, n, fv, True)
+        return b / abs(1 + r) + 2 * u * abs(value)
+    return b
+
+
+def interest_bound2(pv, r, n, fv, due, k, kind):
+    c, u = C[kind], C[kind]["u"]
+    if due and k == 1:
+        return mpf(0)
+    if k == 1:
+        return u * abs(pv * r)
+    j = k - 1
+    m = n - j
+    if r > 0:
+        dm = g(r, -m)
+        s1 = (abs(pv) * (1 - dm) + abs(fv) * dm * (1 - g(r, -j))) / (1 - g(r, -n))
+    else:
+        s1 = (abs(pv) * g(r, j) * abs(g(r, m) - 1) + abs(fv) * abs(g(r, j) - 1)) / abs(g(r, n) - 1)
+    x = (g(r, j) - 1) / (g(r, n) - 1)
+    kb = c["P"] + 2 * c["E-"] + 4
+    b1 = kb * s1
+    b2 = abs(pv) + (kb + 1) * abs(pv - fv) * x
+    a1, a2 = balance_terms(pv, r, n, fv, j)
+    balance = a1 + a2
+    b = abs(r) * (u * chosen(18 * s1, abs(pv) + 19 * abs(pv - fv) * x, b1, b2) + u * abs(balance))
+    if due:
+        return b / abs(1 + r) + 2 * u * abs(r * balance / (1 + r))
+    return b
+
+
+def nper_bound2(a, value, kind):
+    c, u = C[kind], C[kind]["u"]
+    r, pmt, pv, fv = a["r"], a["pmt"], a["pv"], a["fv"]
+    adj = 1 + r if a["due"] else mpf(1)
+    kv = pmt * adj / r
+    limit = mpf(2) ** 1024 if kind == "binary" else mpf(10) ** 6145
+    if abs(kv) >= limit:
+        # pmt/r overflows: the linear term, returned only within a quarter ulp of the exact term.
+        return 3 * u * abs(value)
+    k1 = abs(kv) / abs(pv + kv)
+    k2 = (abs(kv) + abs(fv)) / abs(kv - fv)
+    if (3 * k1 + 3 * k2 + 3) * u >= 1:
+        return None
+    growth = (kv - fv) / (pv + kv)
+    tail = 2 * c["log1p"] + 1
+    log_branch = u * abs(value) * ((3 * k1 + 3 * k2 + 3) / abs(mpmath.log(growth)) + tail)
+    q = growth - 1
+    phi = abs(q / ((1 + q) * mpmath.log1p(q))) if q != 0 else mpf(1)
+    shift_branch = u * abs(value) * (phi * (3 * k1 + 3) + tail)
+    half = mpf(1) / 2
+    if abs(growth - half) <= TIE:
+        return max(log_branch, shift_branch)
+    return log_branch if growth <= half else shift_branch
+
+
+def bound2(function, a, value, kind):
+    """The second derivation's bound, for the classes in NEW_CLASSES."""
+    c, u = C[kind], C[kind]["u"]
+    if function == "payment":
+        return payment_bound2(a["pv"], a["r"], a["n"], a["fv"], a["due"], kind)
+    if function == "interestPayment":
+        return interest_bound2(a["pv"], a["r"], a["n"], a["fv"], a["due"], a["k"], kind)
+    if function == "principalPayment":
+        if a["due"] and a["k"] == 1:
+            return payment_bound2(a["pv"], a["r"], a["n"], a["fv"], True, kind)
+        return bound("principalPayment", a, value, kind)
+    if function in ("cumulativeInterest", "cumulativePrincipal"):
+        terms = mpf(0)
+        sizes = mpf(0)
+        count = a["e"] - a["s"] + 1
+        for k in range(a["s"], a["e"] + 1):
+            if function == "cumulativeInterest":
+                v, _ = interest(a["pv"], a["r"], a["n"], a["fv"], a["due"], k)
+                each = interest_bound2(a["pv"], a["r"], a["n"], a["fv"], a["due"], k, kind)
+            else:
+                v = principal(a["pv"], a["r"], a["n"], a["fv"], a["due"], k)
+                b = dict(a, k=k)
+                each = bound2("principalPayment", b, v, kind)
+            terms += each
+            sizes += abs(v) + each
+        return terms + u * (log2ceil(count) + 1) * sizes
+    if function == "numberOfPeriods":
+        return nper_bound2(a, value, kind)
+    if function == "logGrowth":
+        return mpf(0)  # correctly rounded: the reference read into the type must be the result itself
+    return bound(function, a, value, kind)
+
+
 def exact(function, a):
     if function == "payment":
         return payment(a["pv"], a["r"], a["n"], a["fv"], a["due"])
@@ -320,9 +444,16 @@ def exact(function, a):
         r, pmt, pv, fv = a["r"], a["pmt"], a["pv"], a["fv"]
         adj = 1 + r if a["due"] else mpf(1)
         kv = pmt * adj / r
-        return mpmath.log((kv - fv) / (pv + kv)) / mpmath.log1p(r)
+        growth = (kv - fv) / (pv + kv)
+        # log1p of the shift where G is near one, log of G where it is small: either is exact at this precision
+        # where the other could lose G entirely (G = 1 − 2.5e-323 at r = 5e-324, G = 1e-301 at r = 1e300).
+        if growth < mpf(1) / 2:
+            return mpmath.log(growth) / mpmath.log1p(r)
+        return mpmath.log1p(-(pv + fv) / (pv + kv)) / mpmath.log1p(r)
     if function == "annuityResidual":
         return residual(a["r"], a["n"], a["pmt"], a["pv"], a["fv"], a["due"])[0]
+    if function == "logGrowth":
+        return mpmath.log1p(a["r"])
     raise ValueError(function)
 
 
@@ -494,6 +625,73 @@ def mirr_args(dr, near):
     return {"flows": ",".join(flows), "fr": fr, "rr": rr}
 
 
+def bullet_fv(dr, pv):
+    """A balloon equal to the principal, or within a relative 1e-3 .. 1e-12 of it: an exact decimal numeral."""
+    if dr.d.coin():
+        return pv
+    from decimal import Decimal, getcontext
+    getcontext().prec = 60
+    step = Decimal(int(dr.d.digits(2))) * Decimal(10) ** (-dr.d.integer(3, 12))
+    sign = 1 if dr.d.coin() else -1
+    value = Decimal(pv) * (1 + sign * step)
+    return format(value.normalize(), "E").replace("E+", "E")
+
+
+BULLET_CLASSES = [("bullet", (-5, -3), False), ("bulletTinyRate", (-9, -6), False),
+                  ("bulletNegativeRate", (-6, -1), True)]
+
+
+def draw_new_cases(server, per_class):
+    """The classes added after the 2026-12-31 review, drawn after every earlier class so those draws are
+    unchanged: bullet loans (fv ~ pv), negative-rate and negative-term NPER, and exact-base logarithms."""
+    dr = Drawer(server)
+    cases = []
+    for label, rates, negative in BULLET_CLASSES:
+        for _ in range(per_class):
+            r = dr.rate(rates[0], rates[1], negative)
+            n = [12, 24, 36, 60, 120, 180, 240, 360, 480][dr.d.integer(0, 8)]
+            pv = dr.money()
+            a = {"pv": pv, "r": r, "n": str(n), "fv": bullet_fv(dr, pv), "type": dr.annuity_type()}
+            cases.append(("payment", label, a))
+            withk = dict(a, k=str(dr.d.integer(1, n)))
+            cases.append(("interestPayment", label, withk))
+            cases.append(("principalPayment", label, withk))
+            start = dr.d.integer(1, n)
+            cases.append(("cumulativeInterest", label, dict(a, s=str(start), e=str(dr.d.integer(start, n)))))
+    for _ in range(per_class):
+        r = dr.rate(-6, -1, True)
+        n = dr.d.integer(1, 2400)
+        a = {"pv": dr.money(), "r": r, "n": str(n), "fv": dr.balloon(), "type": dr.annuity_type()}
+        cases.append(("numberOfPeriods", "nperNegativeRate", residual_args(a, drop_n=True)))
+        r = dr.rate(-5, -1)
+        n = -dr.d.integer(1, 480)
+        a = {"pv": dr.money(), "r": r, "n": str(n), "fv": dr.balloon(), "type": dr.annuity_type()}
+        cases.append(("numberOfPeriods", "nperNegativeTerm", residual_args(a, drop_n=True)))
+        for _ in range(5):
+            r = numeral(dr.d.digits(6), dr.d.integer(-7, 0) - 5)
+            if dr.d.coin() and mpf(r) < mpf("0.5"):
+                r = "-" + r
+            cases.append(("logGrowth", "exactBase", {"r": r}))
+    return cases
+
+
+def fixed_cases():
+    """Cases chosen, not drawn: the NPER extremes the review found, and whole-life sums long enough that a
+    left-to-right sum exceeds the bound a pairwise one keeps."""
+    out = []
+    for r, pmt, pv, fv, kind in (("1E300", "100", "1000", "0", "ordinary"),
+                                 ("1E300", "-100", "-1000", "0", "ordinary"),
+                                 ("5E-324", "-200", "1000", "0", "ordinary"),
+                                 ("-0.037746778", "-5.64590114744033E-26", "3.7966E9", "0", "due")):
+        out.append(("numberOfPeriods", "nperExtreme", {"r": r, "pmt": pmt, "pv": pv, "fv": fv, "type": kind}))
+    for function in ("cumulativeInterest", "cumulativePrincipal"):
+        out.append((function, "wholeLife", {"pv": "1E6", "r": "4E-4", "n": "30000", "fv": "0", "type": "ordinary",
+                                            "s": "1", "e": "30000"}))
+    out.append(("cumulativeInterest", "wholeLife", {"pv": "25E4", "r": "3E-3", "n": "3600", "fv": "0", "type": "due",
+                                                    "s": "1", "e": "3600"}))
+    return out
+
+
 def stress_cases(stride=STRESS_STRIDE):
     """Every STRESS_STRIDE-th instrument of the 2026-12-31 stress test, as payment, interest, principal and
     cumulative interest over the whole term (the stress test's own four TVM rows)."""
@@ -519,9 +717,13 @@ def evaluate(function, label, raw):
     entry = {"function": function, "class": label, "arguments": raw}
     for kind in ("decimal", "binary"):
         a = parsed(raw, kind)
+        if function == "logGrowth":
+            # Decimal only: for an exact 1 + r, log(1 + r) must be the correctly rounded value, bound 0.
+            entry[kind] = {"value": forty(exact(function, a)), "bound": "0"} if kind == "decimal" else None
+            continue
         try:
             v = exact(function, a)
-            b = bound(function, a, v, kind)
+            b = bound2(function, a, v, kind) if label in NEW_CLASSES else bound(function, a, v, kind)
         except (ZeroDivisionError, ValueError):
             entry[kind] = None
             continue
@@ -545,25 +747,32 @@ def main():
     binary = args.binary or decimal_sweep_tool.build_tool()
 
     server = decimal_sweep_tool.DrawServer(binary, SEED)
-    drawn = draw_cases(server, args.measure_per_class if args.measure else args.per_class)
+    count = args.measure_per_class if args.measure else args.per_class
+    drawn = draw_cases(server, count)
+    drawn_new = draw_new_cases(server, count)
     server.close()
 
     if args.measure:
         with open(args.measure, "w") as out:
-            for function, label, raw in stress_cases(1) + drawn:
+            for function, label, raw in stress_cases(1) + drawn + drawn_new + fixed_cases():
                 out.write("\t".join([function, label, json.dumps(raw, sort_keys=True)]) + "\n")
         # The fixture is the first `per_class` of each (function, class) of this draw. A run without
         # `--measure` draws a different (shorter) stream, so the committed fixture is made with `--measure`.
-        seen = {}
-        kept = []
-        for function, label, raw in drawn:
-            key = (function, label)
-            seen[key] = seen.get(key, 0) + 1
-            if seen[key] <= args.per_class:
-                kept.append((function, label, raw))
-        drawn = kept
+        def prefix(rows):
+            seen = {}
+            kept = []
+            for function, label, raw in rows:
+                key = (function, label)
+                seen[key] = seen.get(key, 0) + 1
+                limit = args.per_class * (5 if function == "logGrowth" else 1)
+                if seen[key] <= limit:
+                    kept.append((function, label, raw))
+            return kept
+        drawn = prefix(drawn)
+        drawn_new = prefix(drawn_new)
 
-    cases = [evaluate(f, label, raw) for f, label, raw in stress_cases() + drawn]
+    # The first fixture's cases, then the review's: insertion-only.
+    cases = [evaluate(f, label, raw) for f, label, raw in stress_cases() + drawn + drawn_new + fixed_cases()]
     payload = {
         "reference": f"mpmath {mpmath.__version__} at {mp.dps} digits; draws from decimal-sweep seed {SEED}; "
                      f"stress instruments every {STRESS_STRIDE}th of stress-tvm.tsv (seed 20261231)",

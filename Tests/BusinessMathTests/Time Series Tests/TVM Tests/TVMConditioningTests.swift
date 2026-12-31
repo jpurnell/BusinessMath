@@ -63,6 +63,10 @@ struct TVMConditioningTests {
 		"equivalentRate", "cagr", "periodsToGrow", "numberOfPeriods", "annuityResidual"
 	]
 
+	/// Checked in `RealDecimal128` only: `log(1 + r)` for an exact base must be the correctly rounded value,
+	/// which `Double`'s `log` does not promise.
+	static let decimalOnlyFunctions: [String] = ["logGrowth"]
+
 	/// Calls the function a case names, in type `T`; `nil` when an argument does not parse or the call throws.
 	static func evaluate<T: Real>(_ item: Case, _ read: (String) -> T?) -> T? {
 		let a: [String: String] = item.arguments
@@ -117,6 +121,9 @@ struct TVMConditioningTests {
 			guard let r = number("r"), let n = number("n"), let pmt = number("pmt"), let pv = number("pv"),
 				let fv = number("fv") else { return nil }
 			return annuityResidual(rate: r, periods: n, payment: pmt, presentValue: pv, futureValue: fv, type: type)
+		case "logGrowth":
+			guard let r = number("r") else { return nil }
+			return CompoundingRate(rate: r).logGrowth
 		default:
 			return nil
 		}
@@ -218,6 +225,52 @@ struct TVMConditioningTests {
 					   "0.000000001000000000458333395742239663043334954912", "1.32464422886e-24", "effectiveAnnualRate")
 	}
 
+	/// Inputs at the edge of the domain whose results the 2026-12-31 review found changed by the stable forms.
+	/// Each keeps the old result unless the new one is the correct value, as stated per case.
+	@Test("Double: edge inputs keep their old results, or take the correct one")
+	func edgeInputs() throws {
+		// An infinite finance rate: the t = 0 outflow is discounted by (1 + r)^0 = 1 and nothing else is
+		// negative, so MIRR is √(110/100) − 1 (mpmath; bound u·[(1 + v)/2·1.1 + 6.2·v] + ½ ulp). The stable
+		// power turned (∞)^0 into NaN and threw.
+		let infiniteFinance: Double = try mirr(cashFlows: [-100, 50, 60], financeRate: .infinity, reinvestmentRate: 0)
+		try Self.check(infiniteFinance, "0.04880884817015154699145351367993759847527", "1.03e-16", "mirr, finance rate ∞")
+		// Compounding without limit is continuous: e^0.05 − 1 (mpmath; bound 3u + ½ ulp). Old: 0 for every rate.
+		let continuous: Double = try effectiveRate(nominalRate: 0.05, periodsPerYear: .infinity)
+		try Self.check(continuous, "0.05127109637602404261538107713462985449284", "2.05461730064e-17", "effectiveRate, ∞")
+		let continuousZero: Double = try effectiveRate(nominalRate: 0, periodsPerYear: .infinity)
+		#expect(continuousZero == 0, "a zero nominal rate compounds to exactly zero, got \(continuousZero)")
+		// ∞^0 has no value to improve on; the old 0 is kept bit for bit.
+		let unbounded: Double = try equivalentRate(periods: .infinity, presentValue: 100, futureValue: .infinity)
+		#expect(unbounded == 0, "equivalentRate(∞ periods, fv ∞) keeps its old 0, got \(unbounded)")
+		let unboundedGrowth: Double = cagr(beginningValue: 100, endingValue: .infinity, years: .infinity)
+		#expect(unboundedGrowth == 0, "cagr(fv ∞, ∞ years) keeps its old 0, got \(unboundedGrowth)")
+		// The root of a negative ratio has no real value at any term, one year included (old: NaN).
+		let negativeOneYear: Double = cagr(beginningValue: 100, endingValue: -5, years: 1)
+		#expect(negativeOneYear.isNaN, "cagr to a negative value over one year is NaN, got \(negativeOneYear)")
+	}
+
+	/// The same cancellation in the stochastic processes: `1 − e^(−2κdt)` and `1 − φ^(2dt)`, `1 − φ²`.
+	///
+	/// Each reference is mpmath at 80 digits at the `Double` inputs; each bound is the count of roundings
+	/// times `u·|value|` plus half an ulp (variance 7u; one step of OU or Hull-White 6u; AR(1) step 8u, its
+	/// stationary variance 5u). Every old form missed by about `u/(2κdt)` = `u/2e-9` or `u/(1 − φ)` = `u/1e-7`.
+	@Test("Double: the same cancellation in the stochastic processes is gone")
+	func stochasticSites() throws {
+		let ou = OrnsteinUhlenbeck(name: "ou", speed: 1e-6, longRunMean: 0, volatility: 0.2)
+		try Self.check(ou.variance(at: 1e-3), "0.00003999999996000000530022602932667600979375", "3.44744109218e-20",
+					   "OrnsteinUhlenbeck.variance")
+		try Self.check(ou.step(from: 0, dt: 1e-3, normalDraws: 1.5),
+					   "0.009486832975761722133087746565759753736176", "7.18686916513e-18", "OrnsteinUhlenbeck.step")
+		let hullWhite = HullWhiteProcess(name: "hw", meanReversionSpeed: 1e-6, longRunLevel: 0, volatility: 0.2)
+		try Self.check(hullWhite.step(from: 0, dt: 1e-3, normalDraws: 1.5),
+					   "0.009486832975761722133087746565759753736176", "7.18686916513e-18", "HullWhiteProcess.step")
+		let ar = try #require(AutoregressiveOne(name: "ar", persistence: 0.9999999, longRunMean: 0, shockVolatility: 0.01))
+		try Self.check(ar.step(from: 0, dt: 0.5, normalDraws: 1.25),
+					   "0.008838834985802721529900489922736275961282", "8.71783294549e-18", "AutoregressiveOne.step")
+		try Self.check(ar.stationaryVariance, "500.0000252631791948534533527434900211996", "3.05977785588e-13",
+					   "AutoregressiveOne.stationaryVariance")
+	}
+
 	@Test("Double: every case is within its proven bound", arguments: functions)
 	func doubleWithinBound(function: String) throws {
 		let fixture: Fixture = try Self.fixture()
@@ -285,7 +338,8 @@ struct TVMConditioningDecimalTests {
 		}
 	}
 
-	@Test("RealDecimal128: every case is within its proven bound", arguments: TVMConditioningTests.functions)
+	@Test("RealDecimal128: every case is within its proven bound",
+		  arguments: TVMConditioningTests.functions + TVMConditioningTests.decimalOnlyFunctions)
 	@available(anyAppleOS 26.0, *)
 	func decimalWithinBound(function: String) throws {
 		let fixture: TVMConditioningTests.Fixture = try TVMConditioningTests.fixture()

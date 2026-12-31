@@ -13204,6 +13204,2116 @@
     "value": "-0.3335835113207326965915534943982942290851"
    },
    "function": "cagr"
+  },
+  {
+   "arguments": {
+    "fv": "8.059948416E13",
+    "n": "24",
+    "pv": "806E11",
+    "r": "69563572E-12",
+    "type": "due"
+   },
+   "binary": {
+    "bound": "3.00474360527e-6",
+    "value": "5627908549.835299873345360980252646295497"
+   },
+   "class": "bullet",
+   "decimal": {
+    "bound": "1.2056474259e-23",
+    "value": "5627908549.835299658960990757341722504361"
+   },
+   "function": "payment"
+  },
+  {
+   "arguments": {
+    "fv": "8.059948416E13",
+    "k": "23",
+    "n": "24",
+    "pv": "806E11",
+    "r": "69563572E-12",
+    "type": "due"
+   },
+   "binary": {
+    "bound": "2.96665534765e-6",
+    "value": "5606401010.841353921450462420524198448836"
+   },
+   "class": "bullet",
+   "decimal": {
+    "bound": "1.17135372886e-23",
+    "value": "5606401010.841353707066635512565651714122"
+   },
+   "function": "interestPayment"
+  },
+  {
+   "arguments": {
+    "fv": "8.059948416E13",
+    "k": "23",
+    "n": "24",
+    "pv": "806E11",
+    "r": "69563572E-12",
+    "type": "due"
+   },
+   "binary": {
+    "bound": "3.76799303203e-8",
+    "value": "21507538.99394595189489855972844784666048"
+   },
+   "class": "bullet",
+   "decimal": {
+    "bound": "3.38367192773e-25",
+    "value": "21507538.99394595189435524477607079023887"
+   },
+   "function": "principalPayment"
+  },
+  {
+   "arguments": {
+    "e": "22",
+    "fv": "8.059948416E13",
+    "n": "24",
+    "pv": "806E11",
+    "r": "69563572E-12",
+    "s": "16",
+    "type": "due"
+   },
+   "binary": {
+    "bound": "3.86715820621e-5",
+    "value": "39244848959.10318134872953163999036479538"
+   },
+   "class": "bullet",
+   "decimal": {
+    "bound": "1.61983701263e-22",
+    "value": "39244848959.10317984804114087191422712"
+   },
+   "function": "cumulativeInterest"
+  },
+  {
+   "arguments": {
+    "fv": "3.531858E11",
+    "n": "180",
+    "pv": "354E9",
+    "r": "82365942E-12",
+    "type": "ordinary"
+   },
+   "binary": {
+    "bound": "1.71785554385e-8",
+    "value": "33647614.75918239736180377879354291975824"
+   },
+   "class": "bullet",
+   "decimal": {
+    "bound": "1.01508714344e-25",
+    "value": "33647614.75918239550723711257506571010165"
+   },
+   "function": "payment"
+  },
+  {
+   "arguments": {
+    "fv": "3.531858E11",
+    "k": "102",
+    "n": "180",
+    "pv": "354E9",
+    "r": "82365942E-12",
+    "type": "ordinary"
+   },
+   "binary": {
+    "bound": "8.41188276943e-9",
+    "value": "29120036.49531285201617886933569504215573"
+   },
+   "class": "bullet",
+   "decimal": {
+    "bound": "3.49452248396e-26",
+    "value": "29120036.49531285016187998528757643202914"
+   },
+   "function": "interestPayment"
+  },
+  {
+   "arguments": {
+    "fv": "3.531858E11",
+    "k": "102",
+    "n": "180",
+    "pv": "354E9",
+    "r": "82365942E-12",
+    "type": "ordinary"
+   },
+   "binary": {
+    "bound": "7.00027641222e-9",
+    "value": "4527578.263869545345624909457847877602512"
+   },
+   "class": "bullet",
+   "decimal": {
+    "bound": "6.6149950976e-26",
+    "value": "4527578.263869545345357127287489278072506"
+   },
+   "function": "principalPayment"
+  },
+  {
+   "arguments": {
+    "e": "48",
+    "fv": "3.531858E11",
+    "n": "180",
+    "pv": "354E9",
+    "r": "82365942E-12",
+    "s": "46",
+    "type": "ordinary"
+   },
+   "binary": {
+    "bound": "5.60928512636e-8",
+    "value": "87421499.28138491976395792625944669238697"
+   },
+   "class": "bullet",
+   "decimal": {
+    "bound": "2.2467885758e-25",
+    "value": "87421499.28138491419715750459665642328018"
+   },
+   "function": "cumulativeInterest"
+  },
+  {
+   "arguments": {
+    "fv": "8.529979528E8",
+    "n": "480",
+    "pv": "853E6",
+    "r": "55970541E-12",
+    "type": "ordinary"
+   },
+   "binary": {
+    "bound": "1.4245580764e-11",
+    "value": "47747.07955743078929035725275444028252696"
+   },
+   "class": "bullet",
+   "decimal": {
+    "bound": "5.28060455455e-29",
+    "value": "47747.07955743069038782995558486195683558"
+   },
+   "function": "payment"
+  },
+  {
+   "arguments": {
+    "fv": "8.529979528E8",
+    "k": "213",
+    "n": "480",
+    "pv": "853E6",
+    "r": "55970541E-12",
+    "type": "ordinary"
+   },
+   "binary": {
+    "bound": "1.42391404563e-11",
+    "value": "47742.82124490020937185205303063948245024"
+   },
+   "class": "bullet",
+   "decimal": {
+    "bound": "5.2743979007e-29",
+    "value": "47742.82124490020965463362576200740596721"
+   },
+   "function": "interestPayment"
+  },
+  {
+   "arguments": {
+    "fv": "8.529979528E8",
+    "k": "213",
+    "n": "480",
+    "pv": "853E6",
+    "r": "55970541E-12",
+    "type": "ordinary"
+   },
+   "binary": {
+    "bound": "6.59007540267e-15",
+    "value": "4.258312530579918505199723800800076713271"
+   },
+   "class": "bullet",
+   "decimal": {
+    "bound": "6.22455939375e-32",
+    "value": "4.258312530480733196329822854550868379193"
+   },
+   "function": "principalPayment"
+  },
+  {
+   "arguments": {
+    "e": "452",
+    "fv": "8.529979528E8",
+    "n": "480",
+    "pv": "853E6",
+    "r": "55970541E-12",
+    "s": "345",
+    "type": "ordinary"
+   },
+   "binary": {
+    "bound": "6.19024422803e-9",
+    "value": "5156219.894098338776151738605248326725047"
+   },
+   "class": "bullet",
+   "decimal": {
+    "bound": "2.62813507015e-26",
+    "value": "5156219.894098338918502792590563571382141"
+   },
+   "function": "cumulativeInterest"
+  },
+  {
+   "arguments": {
+    "fv": "263E3",
+    "n": "60",
+    "pv": "263E3",
+    "r": "63596896E-10",
+    "type": "ordinary"
+   },
+   "binary": {
+    "bound": "4.8507876591e-13",
+    "value": "1672.598364800000045153616223814196928288"
+   },
+   "class": "bullet",
+   "decimal": {
+    "bound": "2.1726005374e-30",
+    "value": "1672.5983648"
+   },
+   "function": "payment"
+  },
+  {
+   "arguments": {
+    "fv": "263E3",
+    "k": "10",
+    "n": "60",
+    "pv": "263E3",
+    "r": "63596896E-10",
+    "type": "ordinary"
+   },
+   "binary": {
+    "bound": "4.8507876591e-13",
+    "value": "1672.598364800000045153616223814196928288"
+   },
+   "class": "bullet",
+   "decimal": {
+    "bound": "2.1726005374e-30",
+    "value": "1672.5983648"
+   },
+   "function": "interestPayment"
+  },
+  {
+   "arguments": {
+    "fv": "263E3",
+    "k": "10",
+    "n": "60",
+    "pv": "263E3",
+    "r": "63596896E-10",
+    "type": "ordinary"
+   },
+   "binary": null,
+   "class": "bullet",
+   "decimal": null,
+   "function": "principalPayment"
+  },
+  {
+   "arguments": {
+    "e": "47",
+    "fv": "263E3",
+    "n": "60",
+    "pv": "263E3",
+    "r": "63596896E-10",
+    "s": "41",
+    "type": "ordinary"
+   },
+   "binary": {
+    "bound": "8.7087237158e-12",
+    "value": "11708.18855360000031607531356669937849801"
+   },
+   "class": "bullet",
+   "decimal": {
+    "bound": "4.01246057854e-29",
+    "value": "11708.1885536"
+   },
+   "function": "cumulativeInterest"
+  },
+  {
+   "arguments": {
+    "fv": "2.27000000004313E11",
+    "n": "36",
+    "pv": "227E9",
+    "r": "43490167E-11",
+    "type": "ordinary"
+   },
+   "binary": {
+    "bound": "2.93714484288e-8",
+    "value": "98722678.97110413514077957351509246951097"
+   },
+   "class": "bullet",
+   "decimal": {
+    "bound": "1.03722784596e-25",
+    "value": "98722678.9711038132321188453474880406436"
+   },
+   "function": "payment"
+  },
+  {
+   "arguments": {
+    "fv": "2.27000000004313E11",
+    "k": "31",
+    "n": "36",
+    "pv": "227E9",
+    "r": "43490167E-11",
+    "type": "ordinary"
+   },
+   "binary": {
+    "bound": "2.93714482475e-8",
+    "value": "98722679.09156106120938877490533821937121"
+   },
+   "class": "bullet",
+   "decimal": {
+    "bound": "1.03722782847e-25",
+    "value": "98722679.09156106659227402734312553255007"
+   },
+   "function": "interestPayment"
+  },
+  {
+   "arguments": {
+    "fv": "2.27000000004313E11",
+    "k": "31",
+    "n": "36",
+    "pv": "227E9",
+    "r": "43490167E-11",
+    "type": "ordinary"
+   },
+   "binary": {
+    "bound": "1.80793343333e-16",
+    "value": "-0.1204569260686092013902457498602419628337"
+   },
+   "class": "bullet",
+   "decimal": {
+    "bound": "1.79663197035e-33",
+    "value": "-0.1204572533601551819956374919064713611492"
+   },
+   "function": "principalPayment"
+  },
+  {
+   "arguments": {
+    "e": "36",
+    "fv": "2.27000000004313E11",
+    "n": "36",
+    "pv": "227E9",
+    "r": "43490167E-11",
+    "s": "13",
+    "type": "ordinary"
+   },
+   "binary": {
+    "bound": "2.34282139647e-6",
+    "value": "2369344298.189319479192470699731896919903"
+   },
+   "class": "bullet",
+   "decimal": {
+    "bound": "9.97738717075e-24",
+    "value": "2369344298.189319586248380859962868447149"
+   },
+   "function": "cumulativeInterest"
+  },
+  {
+   "arguments": {
+    "fv": "759E3",
+    "n": "60",
+    "pv": "759E3",
+    "r": "34439527E-12",
+    "type": "due"
+   },
+   "binary": {
+    "bound": "1.33842852033e-14",
+    "value": "26.13870078850845055700958948956609902405"
+   },
+   "class": "bullet",
+   "decimal": {
+    "bound": "5.72774588544e-32",
+    "value": "26.13870078850844924197260295500727074731"
+   },
+   "function": "payment"
+  },
+  {
+   "arguments": {
+    "fv": "759E3",
+    "k": "56",
+    "n": "60",
+    "pv": "759E3",
+    "r": "34439527E-12",
+    "type": "due"
+   },
+   "binary": {
+    "bound": "1.33842852033e-14",
+    "value": "26.13870078850845055700958948956609902405"
+   },
+   "class": "bullet",
+   "decimal": {
+    "bound": "5.72774588544e-32",
+    "value": "26.13870078850844924197260295500727074731"
+   },
+   "function": "interestPayment"
+  },
+  {
+   "arguments": {
+    "fv": "759E3",
+    "k": "56",
+    "n": "60",
+    "pv": "759E3",
+    "r": "34439527E-12",
+    "type": "due"
+   },
+   "binary": null,
+   "class": "bullet",
+   "decimal": null,
+   "function": "principalPayment"
+  },
+  {
+   "arguments": {
+    "e": "47",
+    "fv": "759E3",
+    "n": "60",
+    "pv": "759E3",
+    "r": "34439527E-12",
+    "s": "38",
+    "type": "due"
+   },
+   "binary": {
+    "bound": "2.89600086073e-13",
+    "value": "261.3870078850845055700958948956609902405"
+   },
+   "class": "bullet",
+   "decimal": {
+    "bound": "1.22624276172e-30",
+    "value": "261.3870078850844924197260295500727074731"
+   },
+   "function": "cumulativeInterest"
+  },
+  {
+   "arguments": {
+    "fv": "138E0",
+    "n": "24",
+    "pv": "138E0",
+    "r": "11994585E-15",
+    "type": "ordinary"
+   },
+   "binary": {
+    "bound": "4.7341953031e-22",
+    "value": "0.000001655252729999999899605052020024054115765"
+   },
+   "class": "bulletTinyRate",
+   "decimal": {
+    "bound": "2.15525488525e-39",
+    "value": "0.00000165525273"
+   },
+   "function": "payment"
+  },
+  {
+   "arguments": {
+    "fv": "138E0",
+    "k": "6",
+    "n": "24",
+    "pv": "138E0",
+    "r": "11994585E-15",
+    "type": "ordinary"
+   },
+   "binary": {
+    "bound": "4.7341953031e-22",
+    "value": "0.000001655252729999999899605052020024054115765"
+   },
+   "class": "bulletTinyRate",
+   "decimal": {
+    "bound": "2.15525488525e-39",
+    "value": "0.00000165525273"
+   },
+   "function": "interestPayment"
+  },
+  {
+   "arguments": {
+    "fv": "138E0",
+    "k": "6",
+    "n": "24",
+    "pv": "138E0",
+    "r": "11994585E-15",
+    "type": "ordinary"
+   },
+   "binary": null,
+   "class": "bulletTinyRate",
+   "decimal": null,
+   "function": "principalPayment"
+  },
+  {
+   "arguments": {
+    "e": "20",
+    "fv": "138E0",
+    "n": "24",
+    "pv": "138E0",
+    "r": "11994585E-15",
+    "s": "11",
+    "type": "ordinary"
+   },
+   "binary": {
+    "bound": "1.45579782994e-20",
+    "value": "0.00001655252729999999899605052020024054115765"
+   },
+   "class": "bulletTinyRate",
+   "decimal": {
+    "bound": "6.29339084838e-38",
+    "value": "0.0000165525273"
+   },
+   "function": "cumulativeInterest"
+  },
+  {
+   "arguments": {
+    "fv": "704E12",
+    "n": "360",
+    "pv": "704E12",
+    "r": "76184073E-15",
+    "type": "ordinary"
+   },
+   "binary": {
+    "bound": "1.5634354656e-8",
+    "value": "53633587.39200000179723473378579079451356"
+   },
+   "class": "bulletTinyRate",
+   "decimal": {
+    "bound": "5.86336460256e-26",
+    "value": "53633587.392"
+   },
+   "function": "payment"
+  },
+  {
+   "arguments": {
+    "fv": "704E12",
+    "k": "19",
+    "n": "360",
+    "pv": "704E12",
+    "r": "76184073E-15",
+    "type": "ordinary"
+   },
+   "binary": {
+    "bound": "1.5634354656e-8",
+    "value": "53633587.39200000179723473378579079451356"
+   },
+   "class": "bulletTinyRate",
+   "decimal": {
+    "bound": "5.86336460256e-26",
+    "value": "53633587.392"
+   },
+   "function": "interestPayment"
+  },
+  {
+   "arguments": {
+    "fv": "704E12",
+    "k": "19",
+    "n": "360",
+    "pv": "704E12",
+    "r": "76184073E-15",
+    "type": "ordinary"
+   },
+   "binary": null,
+   "class": "bulletTinyRate",
+   "decimal": null,
+   "function": "principalPayment"
+  },
+  {
+   "arguments": {
+    "e": "294",
+    "fv": "704E12",
+    "n": "360",
+    "pv": "704E12",
+    "r": "76184073E-15",
+    "s": "32",
+    "type": "ordinary"
+   },
+   "binary": {
+    "bound": "1.97461729477e-5",
+    "value": "14105633484.09600047267273498566297895707"
+   },
+   "class": "bulletTinyRate",
+   "decimal": {
+    "bound": "8.96338905384e-23",
+    "value": "14105633484.096"
+   },
+   "function": "cumulativeInterest"
+  },
+  {
+   "arguments": {
+    "fv": "2.109992404E13",
+    "n": "120",
+    "pv": "211E11",
+    "r": "12182836E-15",
+    "type": "due"
+   },
+   "binary": {
+    "bound": "1.29679861976e-9",
+    "value": "890057.3699084460713359642200729393933652"
+   },
+   "class": "bulletTinyRate",
+   "decimal": {
+    "bound": "1.06921189001e-26",
+    "value": "890057.3699084460789502309405357217896438"
+   },
+   "function": "payment"
+  },
+  {
+   "arguments": {
+    "fv": "2.109992404E13",
+    "k": "33",
+    "n": "120",
+    "pv": "211E11",
+    "r": "12182836E-15",
+    "type": "due"
+   },
+   "binary": {
+    "bound": "1.28709093781e-10",
+    "value": "257057.5896929158013193356439549520731159"
+   },
+   "class": "bulletTinyRate",
+   "decimal": {
+    "bound": "5.64121172565e-28",
+    "value": "257057.5896929158089336088746287546416084"
+   },
+   "function": "interestPayment"
+  },
+  {
+   "arguments": {
+    "fv": "2.109992404E13",
+    "k": "33",
+    "n": "120",
+    "pv": "211E11",
+    "r": "12182836E-15",
+    "type": "due"
+   },
+   "binary": {
+    "bound": "1.11236516914e-9",
+    "value": "632999.7802155302700166285761179873202492"
+   },
+   "class": "bulletTinyRate",
+   "decimal": {
+    "bound": "9.86150645484e-27",
+    "value": "632999.7802155302700166220659069671480354"
+   },
+   "function": "principalPayment"
+  },
+  {
+   "arguments": {
+    "e": "51",
+    "fv": "2.109992404E13",
+    "n": "120",
+    "pv": "211E11",
+    "r": "12182836E-15",
+    "s": "25",
+    "type": "due"
+   },
+   "binary": {
+    "bound": "8.17124928683e-9",
+    "value": "6940553.880624735418977095459541073561114"
+   },
+   "class": "bulletTinyRate",
+   "decimal": {
+    "bound": "3.52029740945e-26",
+    "value": "6940553.880624735624562441849912156303565"
+   },
+   "function": "cumulativeInterest"
+  },
+  {
+   "arguments": {
+    "fv": "788E12",
+    "n": "12",
+    "pv": "788E12",
+    "r": "24935274E-16",
+    "type": "due"
+   },
+   "binary": {
+    "bound": "9.89007015548e-10",
+    "value": "1964899.586300469181516651543092531963784"
+   },
+   "class": "bulletTinyRate",
+   "decimal": {
+    "bound": "4.4298036024e-27",
+    "value": "1964899.586300469043311115807651946009047"
+   },
+   "function": "payment"
+  },
+  {
+   "arguments": {
+    "fv": "788E12",
+    "k": "1",
+    "n": "12",
+    "pv": "788E12",
+    "r": "24935274E-16",
+    "type": "due"
+   },
+   "binary": null,
+   "class": "bulletTinyRate",
+   "decimal": null,
+   "function": "interestPayment"
+  },
+  {
+   "arguments": {
+    "fv": "788E12",
+    "k": "1",
+    "n": "12",
+    "pv": "788E12",
+    "r": "24935274E-16",
+    "type": "due"
+   },
+   "binary": {
+    "bound": "9.89007015548e-10",
+    "value": "1964899.586300469181516651543092531963784"
+   },
+   "class": "bulletTinyRate",
+   "decimal": {
+    "bound": "4.4298036024e-27",
+    "value": "1964899.586300469043311115807651946009047"
+   },
+   "function": "principalPayment"
+  },
+  {
+   "arguments": {
+    "e": "12",
+    "fv": "788E12",
+    "n": "12",
+    "pv": "788E12",
+    "r": "24935274E-16",
+    "s": "9",
+    "type": "due"
+   },
+   "binary": {
+    "bound": "6.57380279411e-9",
+    "value": "7859598.345201876726066606172370127855134"
+   },
+   "class": "bulletTinyRate",
+   "decimal": {
+    "bound": "2.80086222168e-26",
+    "value": "7859598.345201876173244463230607784036187"
+   },
+   "function": "cumulativeInterest"
+  },
+  {
+   "arguments": {
+    "fv": "343E12",
+    "n": "360",
+    "pv": "343E12",
+    "r": "37232432E-15",
+    "type": "due"
+   },
+   "binary": {
+    "bound": "6.60266977465e-9",
+    "value": "12770723.70051489739210900455535024546076"
+   },
+   "class": "bulletTinyRate",
+   "decimal": {
+    "bound": "3.05414779425e-26",
+    "value": "12770723.70051489822979068667239788423664"
+   },
+   "function": "payment"
+  },
+  {
+   "arguments": {
+    "fv": "343E12",
+    "k": "305",
+    "n": "360",
+    "pv": "343E12",
+    "r": "37232432E-15",
+    "type": "due"
+   },
+   "binary": {
+    "bound": "6.60266977465e-9",
+    "value": "12770723.70051489739210900455535024546076"
+   },
+   "class": "bulletTinyRate",
+   "decimal": {
+    "bound": "3.05414779425e-26",
+    "value": "12770723.70051489822979068667239788423664"
+   },
+   "function": "interestPayment"
+  },
+  {
+   "arguments": {
+    "fv": "343E12",
+    "k": "305",
+    "n": "360",
+    "pv": "343E12",
+    "r": "37232432E-15",
+    "type": "due"
+   },
+   "binary": null,
+   "class": "bulletTinyRate",
+   "decimal": null,
+   "function": "principalPayment"
+  },
+  {
+   "arguments": {
+    "e": "302",
+    "fv": "343E12",
+    "n": "360",
+    "pv": "343E12",
+    "r": "37232432E-15",
+    "s": "278",
+    "type": "due"
+   },
+   "binary": {
+    "bound": "3.84261493985e-7",
+    "value": "319268092.512872434802725113883756136519"
+   },
+   "class": "bulletTinyRate",
+   "decimal": {
+    "bound": "1.6463421089e-24",
+    "value": "319268092.512872455744767166809947105916"
+   },
+   "function": "cumulativeInterest"
+  },
+  {
+   "arguments": {
+    "fv": "489E4",
+    "n": "120",
+    "pv": "489E4",
+    "r": "15944213E-16",
+    "type": "ordinary"
+   },
+   "binary": {
+    "bound": "2.16490268087e-18",
+    "value": "0.007796720156999999806843469481008749091822"
+   },
+   "class": "bulletTinyRate",
+   "decimal": {
+    "bound": "8.29672845372e-36",
+    "value": "0.007796720157"
+   },
+   "function": "payment"
+  },
+  {
+   "arguments": {
+    "fv": "489E4",
+    "k": "56",
+    "n": "120",
+    "pv": "489E4",
+    "r": "15944213E-16",
+    "type": "ordinary"
+   },
+   "binary": {
+    "bound": "2.16490268087e-18",
+    "value": "0.007796720156999999806843469481008749091822"
+   },
+   "class": "bulletTinyRate",
+   "decimal": {
+    "bound": "8.29672845372e-36",
+    "value": "0.007796720157"
+   },
+   "function": "interestPayment"
+  },
+  {
+   "arguments": {
+    "fv": "489E4",
+    "k": "56",
+    "n": "120",
+    "pv": "489E4",
+    "r": "15944213E-16",
+    "type": "ordinary"
+   },
+   "binary": null,
+   "class": "bulletTinyRate",
+   "decimal": null,
+   "function": "principalPayment"
+  },
+  {
+   "arguments": {
+    "e": "44",
+    "fv": "489E4",
+    "n": "120",
+    "pv": "489E4",
+    "r": "15944213E-16",
+    "s": "44",
+    "type": "ordinary"
+   },
+   "binary": {
+    "bound": "3.03051336996e-18",
+    "value": "0.007796720156999999806843469481008749091822"
+   },
+   "class": "bulletTinyRate",
+   "decimal": {
+    "bound": "1.21950924306e-35",
+    "value": "0.007796720157"
+   },
+   "function": "cumulativeInterest"
+  },
+  {
+   "arguments": {
+    "fv": "9.170162E8",
+    "n": "360",
+    "pv": "914E6",
+    "r": "-76474950E-12",
+    "type": "due"
+   },
+   "binary": {
+    "bound": "5.34086841844e-11",
+    "value": "-78397.97382966179810352529883909163684204"
+   },
+   "class": "bulletNegativeRate",
+   "decimal": {
+    "bound": "2.80719559714e-28",
+    "value": "-78397.97382966179931251821583593386255778"
+   },
+   "function": "payment"
+  },
+  {
+   "arguments": {
+    "fv": "9.170162E8",
+    "k": "184",
+    "n": "360",
+    "pv": "914E6",
+    "r": "-76474950E-12",
+    "type": "due"
+   },
+   "binary": {
+    "bound": "3.86077163979e-11",
+    "value": "-70021.50679774307825661305243841066681944"
+   },
+   "class": "bulletNegativeRate",
+   "decimal": {
+    "bound": "1.4752235045e-28",
+    "value": "-70021.50679774307946564275654314119698802"
+   },
+   "function": "interestPayment"
+  },
+  {
+   "arguments": {
+    "fv": "9.170162E8",
+    "k": "184",
+    "n": "360",
+    "pv": "914E6",
+    "r": "-76474950E-12",
+    "type": "due"
+   },
+   "binary": {
+    "bound": "1.48591294067e-11",
+    "value": "-8376.467031918719846912246400680970022597"
+   },
+   "class": "bulletNegativeRate",
+   "decimal": {
+    "bound": "1.3033536933e-28",
+    "value": "-8376.467031918719846875459292792665569763"
+   },
+   "function": "principalPayment"
+  },
+  {
+   "arguments": {
+    "e": "344",
+    "fv": "9.170162E8",
+    "n": "360",
+    "pv": "914E6",
+    "r": "-76474950E-12",
+    "s": "328",
+    "type": "due"
+   },
+   "binary": {
+    "bound": "1.44711482994e-9",
+    "value": "-1192011.369041057090535702465515225185332"
+   },
+   "class": "bulletNegativeRate",
+   "decimal": {
+    "bound": "6.53677042369e-27",
+    "value": "-1192011.369041057111117450273326920600808"
+   },
+   "function": "cumulativeInterest"
+  },
+  {
+   "arguments": {
+    "fv": "1.55999994228E6",
+    "n": "360",
+    "pv": "156E4",
+    "r": "-97841064E-8",
+    "type": "due"
+   },
+   "binary": {
+    "bound": "3.8846760124e-8",
+    "value": "-70697813.27126592901539013394694179009215"
+   },
+   "class": "bulletNegativeRate",
+   "decimal": {
+    "bound": "1.46395814791e-25",
+    "value": "-70697813.27126593188496555710776048942627"
+   },
+   "function": "payment"
+  },
+  {
+   "arguments": {
+    "fv": "1.55999994228E6",
+    "k": "85",
+    "n": "360",
+    "pv": "156E4",
+    "r": "-97841064E-8",
+    "type": "due"
+   },
+   "binary": {
+    "bound": "3.88467612857e-8",
+    "value": "-70697813.27126592901539013394694179009215"
+   },
+   "class": "bulletNegativeRate",
+   "decimal": {
+    "bound": "1.46395830486e-25",
+    "value": "-70697813.27126593188496555710776048942627"
+   },
+   "function": "interestPayment"
+  },
+  {
+   "arguments": {
+    "fv": "1.55999994228E6",
+    "k": "85",
+    "n": "360",
+    "pv": "156E4",
+    "r": "-97841064E-8",
+    "type": "due"
+   },
+   "binary": {
+    "bound": "5.42406314375e-155",
+    "value": "3.117082157791433787646040215625169528485e-140"
+   },
+   "class": "bulletNegativeRate",
+   "decimal": {
+    "bound": "4.88148223239e-172",
+    "value": "3.117082161879362903526528949682240209366e-140"
+   },
+   "function": "principalPayment"
+  },
+  {
+   "arguments": {
+    "e": "213",
+    "fv": "1.55999994228E6",
+    "n": "360",
+    "pv": "156E4",
+    "r": "-97841064E-8",
+    "s": "26",
+    "type": "due"
+   },
+   "binary": {
+    "bound": "2.01367346617e-5",
+    "value": "-13291188894.99799465489334518202505653732"
+   },
+   "class": "bulletNegativeRate",
+   "decimal": {
+    "bound": "9.13928300293e-23",
+    "value": "-13291188894.99799519437352473625897201214"
+   },
+   "function": "cumulativeInterest"
+  },
+  {
+   "arguments": {
+    "fv": "862E5",
+    "n": "24",
+    "pv": "862E5",
+    "r": "-63344275E-9",
+    "type": "due"
+   },
+   "binary": {
+    "bound": "3.05450228295e-9",
+    "value": "-5829544.793525924907400470344054960161119"
+   },
+   "class": "bulletNegativeRate",
+   "decimal": {
+    "bound": "1.21591017461e-26",
+    "value": "-5829544.793525924373120123725288712669749"
+   },
+   "function": "payment"
+  },
+  {
+   "arguments": {
+    "fv": "862E5",
+    "k": "8",
+    "n": "24",
+    "pv": "862E5",
+    "r": "-63344275E-9",
+    "type": "due"
+   },
+   "binary": {
+    "bound": "3.05450228295e-9",
+    "value": "-5829544.793525924907400470344054960161119"
+   },
+   "class": "bulletNegativeRate",
+   "decimal": {
+    "bound": "1.21591017461e-26",
+    "value": "-5829544.793525924373120123725288712669749"
+   },
+   "function": "interestPayment"
+  },
+  {
+   "arguments": {
+    "fv": "862E5",
+    "k": "8",
+    "n": "24",
+    "pv": "862E5",
+    "r": "-63344275E-9",
+    "type": "due"
+   },
+   "binary": null,
+   "class": "bulletNegativeRate",
+   "decimal": null,
+   "function": "principalPayment"
+  },
+  {
+   "arguments": {
+    "e": "21",
+    "fv": "862E5",
+    "n": "24",
+    "pv": "862E5",
+    "r": "-63344275E-9",
+    "s": "15",
+    "type": "due"
+   },
+   "binary": {
+    "bound": "3.99690614435e-8",
+    "value": "-40806813.55468147435180329240838472112783"
+   },
+   "class": "bulletNegativeRate",
+   "decimal": {
+    "bound": "1.68227422446e-25",
+    "value": "-40806813.55468147061184086607702098868824"
+   },
+   "function": "cumulativeInterest"
+  },
+  {
+   "arguments": {
+    "fv": "7.809999940644E7",
+    "n": "240",
+    "pv": "781E5",
+    "r": "-14010415E-11",
+    "type": "due"
+   },
+   "binary": {
+    "bound": "5.76946841651e-12",
+    "value": "-10943.6648530555862748576065038525018864"
+   },
+   "class": "bulletNegativeRate",
+   "decimal": {
+    "bound": "2.6887396836e-29",
+    "value": "-10943.66485305556665400203803155310560178"
+   },
+   "function": "payment"
+  },
+  {
+   "arguments": {
+    "fv": "7.809999940644E7",
+    "k": "234",
+    "n": "240",
+    "pv": "781E5",
+    "r": "-14010415E-11",
+    "type": "due"
+   },
+   "binary": {
+    "bound": "5.76946520915e-12",
+    "value": "-10943.66728742909234018485919042221129261"
+   },
+   "class": "bulletNegativeRate",
+   "decimal": {
+    "bound": "2.68873632395e-29",
+    "value": "-10943.66728742909202166362884542130398172"
+   },
+   "function": "interestPayment"
+  },
+  {
+   "arguments": {
+    "fv": "7.809999940644E7",
+    "k": "234",
+    "n": "240",
+    "pv": "781E5",
+    "r": "-14010415E-11",
+    "type": "due"
+   },
+   "binary": {
+    "bound": "4.27089098084e-18",
+    "value": "0.002434373506065327252686569709406218319879"
+   },
+   "class": "bulletNegativeRate",
+   "decimal": {
+    "bound": "3.8232827876e-35",
+    "value": "0.002434373525367661590813868198379936624868"
+   },
+   "function": "principalPayment"
+  },
+  {
+   "arguments": {
+    "e": "128",
+    "fv": "7.809999940644E7",
+    "n": "240",
+    "pv": "781E5",
+    "r": "-14010415E-11",
+    "s": "76",
+    "type": "due"
+   },
+   "binary": {
+    "bound": "7.66548268968e-10",
+    "value": "-580014.368642511200747336116800299826315"
+   },
+   "class": "bulletNegativeRate",
+   "decimal": {
+    "bound": "3.24008230882e-27",
+    "value": "-580014.3686425112029650276567461017010072"
+   },
+   "function": "cumulativeInterest"
+  },
+  {
+   "arguments": {
+    "fv": "440E8",
+    "n": "24",
+    "pv": "440E8",
+    "r": "-21135501E-10",
+    "type": "ordinary"
+   },
+   "binary": {
+    "bound": "2.80999141623e-8",
+    "value": "-92996204.40000000431979287895956076681614"
+   },
+   "class": "bulletNegativeRate",
+   "decimal": {
+    "bound": "9.79963023962e-26",
+    "value": "-92996204.4"
+   },
+   "function": "payment"
+  },
+  {
+   "arguments": {
+    "fv": "440E8",
+    "k": "15",
+    "n": "24",
+    "pv": "440E8",
+    "r": "-21135501E-10",
+    "type": "ordinary"
+   },
+   "binary": {
+    "bound": "2.80999141623e-8",
+    "value": "-92996204.40000000431979287895956076681614"
+   },
+   "class": "bulletNegativeRate",
+   "decimal": {
+    "bound": "9.79963023962e-26",
+    "value": "-92996204.4"
+   },
+   "function": "interestPayment"
+  },
+  {
+   "arguments": {
+    "fv": "440E8",
+    "k": "15",
+    "n": "24",
+    "pv": "440E8",
+    "r": "-21135501E-10",
+    "type": "ordinary"
+   },
+   "binary": null,
+   "class": "bulletNegativeRate",
+   "decimal": null,
+   "function": "principalPayment"
+  },
+  {
+   "arguments": {
+    "e": "10",
+    "fv": "440E8",
+    "n": "24",
+    "pv": "440E8",
+    "r": "-21135501E-10",
+    "s": "2",
+    "type": "ordinary"
+   },
+   "binary": {
+    "bound": "7.10058476997e-7",
+    "value": "-836965839.6000000388781359106360469013453"
+   },
+   "class": "bulletNegativeRate",
+   "decimal": {
+    "bound": "2.97938341798e-24",
+    "value": "-836965839.6"
+   },
+   "function": "cumulativeInterest"
+  },
+  {
+   "arguments": {
+    "fv": "8.666112E6",
+    "n": "360",
+    "pv": "868E4",
+    "r": "-97960742E-10",
+    "type": "ordinary"
+   },
+   "binary": {
+    "bound": "2.6374173465e-11",
+    "value": "-84889.82763392713580562226976295891730716"
+   },
+   "class": "bulletNegativeRate",
+   "decimal": {
+    "bound": "9.21314625185e-29",
+    "value": "-84889.8276339271418568595620116554282957"
+   },
+   "function": "payment"
+  },
+  {
+   "arguments": {
+    "fv": "8.666112E6",
+    "k": "162",
+    "n": "360",
+    "pv": "868E4",
+    "r": "-97960742E-10",
+    "type": "ordinary"
+   },
+   "binary": {
+    "bound": "2.63790065476e-11",
+    "value": "-84918.54170022986608069393755578282043813"
+   },
+   "class": "bulletNegativeRate",
+   "decimal": {
+    "bound": "9.23690458961e-29",
+    "value": "-84918.54170022987213050124440417675435617"
+   },
+   "function": "interestPayment"
+  },
+  {
+   "arguments": {
+    "fv": "8.666112E6",
+    "k": "162",
+    "n": "360",
+    "pv": "868E4",
+    "r": "-97960742E-10",
+    "type": "ordinary"
+   },
+   "binary": {
+    "bound": "4.32191228604e-14",
+    "value": "28.71406630273027507166779282390313097128"
+   },
+   "class": "bulletNegativeRate",
+   "decimal": {
+    "bound": "4.21354382744e-31",
+    "value": "28.71406630273027364168239252132606047086"
+   },
+   "function": "principalPayment"
+  },
+  {
+   "arguments": {
+    "e": "330",
+    "fv": "8.666112E6",
+    "n": "360",
+    "pv": "868E4",
+    "r": "-97960742E-10",
+    "s": "24",
+    "type": "ordinary"
+   },
+   "binary": {
+    "bound": "3.66690096901e-8",
+    "value": "-26072025.40451196560327835402291580608723"
+   },
+   "class": "bulletNegativeRate",
+   "decimal": {
+    "bound": "1.62139862742e-25",
+    "value": "-26072025.40451196746087052840717940616496"
+   },
+   "function": "cumulativeInterest"
+  },
+  {
+   "arguments": {
+    "fv": "0",
+    "pmt": "-267.836600595",
+    "pv": "781E3",
+    "r": "-27391015E-11",
+    "type": "ordinary"
+   },
+   "binary": {
+    "bound": "2.92792969736e-12",
+    "value": "2142.999999997314674717549838007494121989"
+   },
+   "class": "nperNegativeRate",
+   "decimal": {
+    "bound": "1.266222257e-29",
+    "value": "2142.999999997314597632368738468873593307"
+   },
+   "function": "numberOfPeriods"
+  },
+  {
+   "arguments": {
+    "fv": "996E7",
+    "pmt": "24253767.2978",
+    "pv": "227E3",
+    "r": "62318380E-12",
+    "type": "due"
+   },
+   "binary": {
+    "bound": "5.40083335358e-13",
+    "value": "-415.9999999993331642360758231179139643804"
+   },
+   "class": "nperNegativeTerm",
+   "decimal": {
+    "bound": "2.35431902987e-30",
+    "value": "-415.9999999993331778484170658461185708043"
+   },
+   "function": "numberOfPeriods"
+  },
+  {
+   "arguments": {
+    "r": "-416664E-7"
+   },
+   "binary": null,
+   "class": "exactBase",
+   "decimal": {
+    "bound": "0",
+    "value": "-0.04255933615796507817138123146621056477847"
+   },
+   "function": "logGrowth"
+  },
+  {
+   "arguments": {
+    "r": "-761006E-11"
+   },
+   "binary": null,
+   "class": "exactBase",
+   "decimal": {
+    "bound": "0",
+    "value": "-0.000007610088956653509806904442053197084543857"
+   },
+   "function": "logGrowth"
+  },
+  {
+   "arguments": {
+    "r": "-335327E-12"
+   },
+   "binary": null,
+   "class": "exactBase",
+   "decimal": {
+    "bound": "0",
+    "value": "-0.0000003353270562221110330282354621313734620292"
+   },
+   "function": "logGrowth"
+  },
+  {
+   "arguments": {
+    "r": "387731E-9"
+   },
+   "binary": null,
+   "class": "exactBase",
+   "decimal": {
+    "bound": "0",
+    "value": "0.0003876558517600601412077702299471095739802"
+   },
+   "function": "logGrowth"
+  },
+  {
+   "arguments": {
+    "r": "-574282E-11"
+   },
+   "binary": null,
+   "class": "exactBase",
+   "decimal": {
+    "bound": "0",
+    "value": "-0.000005742836490053909171140629663626416885822"
+   },
+   "function": "logGrowth"
+  },
+  {
+   "arguments": {
+    "fv": "-604E3",
+    "pmt": "327.946819532",
+    "pv": "124E3",
+    "r": "-41050589E-12",
+    "type": "ordinary"
+   },
+   "binary": {
+    "bound": "2.02825420952e-12",
+    "value": "1533.999999998957613168011589120485911857"
+   },
+   "class": "nperNegativeRate",
+   "decimal": {
+    "bound": "9.12244489019e-30",
+    "value": "1533.999999998957645156394621132331854404"
+   },
+   "function": "numberOfPeriods"
+  },
+  {
+   "arguments": {
+    "fv": "101E0",
+    "pmt": "18779.6571815",
+    "pv": "982E4",
+    "r": "82397102E-11",
+    "type": "ordinary"
+   },
+   "binary": {
+    "bound": "5.65903764067e-13",
+    "value": "-434.9999999992896288278254577749846453145"
+   },
+   "class": "nperNegativeTerm",
+   "decimal": {
+    "bound": "2.47060390298e-30",
+    "value": "-434.9999999992896043292099753998404471365"
+   },
+   "function": "numberOfPeriods"
+  },
+  {
+   "arguments": {
+    "r": "392714E-7"
+   },
+   "binary": null,
+   "class": "exactBase",
+   "decimal": {
+    "bound": "0",
+    "value": "0.0385198907115152836327293986118437664786"
+   },
+   "function": "logGrowth"
+  },
+  {
+   "arguments": {
+    "r": "-783853E-10"
+   },
+   "binary": null,
+   "class": "exactBase",
+   "decimal": {
+    "bound": "0",
+    "value": "-0.00007838837228817724740177052453007638125129"
+   },
+   "function": "logGrowth"
+  },
+  {
+   "arguments": {
+    "r": "769216E-6"
+   },
+   "binary": null,
+   "class": "exactBase",
+   "decimal": {
+    "bound": "0",
+    "value": "0.5705365106066827041318491542648783639487"
+   },
+   "function": "logGrowth"
+  },
+  {
+   "arguments": {
+    "r": "-260812E-12"
+   },
+   "binary": null,
+   "class": "exactBase",
+   "decimal": {
+    "bound": "0",
+    "value": "-0.000000260812034011455585730631348059485789577"
+   },
+   "function": "logGrowth"
+  },
+  {
+   "arguments": {
+    "r": "-415142E-9"
+   },
+   "binary": null,
+   "class": "exactBase",
+   "decimal": {
+    "bound": "0",
+    "value": "-0.0004152281952964326364022399729684460690983"
+   },
+   "function": "logGrowth"
+  },
+  {
+   "arguments": {
+    "fv": "249E0",
+    "pmt": "-324801.080957",
+    "pv": "256E6",
+    "r": "-71435139E-11",
+    "type": "ordinary"
+   },
+   "binary": {
+    "bound": "8.34102925357e-13",
+    "value": "624.9999999996760420719402246508602840186"
+   },
+   "class": "nperNegativeRate",
+   "decimal": {
+    "bound": "3.55046541783e-30",
+    "value": "624.9999999996760786076947670381050468682"
+   },
+   "function": "numberOfPeriods"
+  },
+  {
+   "arguments": {
+    "fv": "-330E1",
+    "pmt": "65972.1074347",
+    "pv": "301E5",
+    "r": "52597558E-11",
+    "type": "ordinary"
+   },
+   "binary": {
+    "bound": "5.30013523959e-13",
+    "value": "-409.0000000001569096825939386645494046832"
+   },
+   "class": "nperNegativeTerm",
+   "decimal": {
+    "bound": "2.308968631e-30",
+    "value": "-409.0000000001568855265408886084991721018"
+   },
+   "function": "numberOfPeriods"
+  },
+  {
+   "arguments": {
+    "r": "-259654E-7"
+   },
+   "binary": null,
+   "class": "exactBase",
+   "decimal": {
+    "bound": "0",
+    "value": "-0.0263084523565875450504415017963586565028"
+   },
+   "function": "logGrowth"
+  },
+  {
+   "arguments": {
+    "r": "-200215E-6"
+   },
+   "binary": null,
+   "class": "exactBase",
+   "decimal": {
+    "bound": "0",
+    "value": "-0.2234123374339626064397952295816763522133"
+   },
+   "function": "logGrowth"
+  },
+  {
+   "arguments": {
+    "r": "-925572E-7"
+   },
+   "binary": null,
+   "class": "exactBase",
+   "decimal": {
+    "bound": "0",
+    "value": "-0.09712474513265453370414113599607580394823"
+   },
+   "function": "logGrowth"
+  },
+  {
+   "arguments": {
+    "r": "658931E-6"
+   },
+   "binary": null,
+   "class": "exactBase",
+   "decimal": {
+    "bound": "0",
+    "value": "0.5061734190232921703806201302480160276584"
+   },
+   "function": "logGrowth"
+  },
+  {
+   "arguments": {
+    "r": "112583E-5"
+   },
+   "binary": null,
+   "class": "exactBase",
+   "decimal": {
+    "bound": "0",
+    "value": "0.7541623143519462834050597981753093132475"
+   },
+   "function": "logGrowth"
+  },
+  {
+   "arguments": {
+    "fv": "0",
+    "pmt": "-455604831.989",
+    "pv": "156E9",
+    "r": "-24118258E-12",
+    "type": "due"
+   },
+   "binary": {
+    "bound": "4.44869371645e-13",
+    "value": "341.0000000000880516119711034247646404611"
+   },
+   "class": "nperNegativeRate",
+   "decimal": {
+    "bound": "1.92551345837e-30",
+    "value": "341.0000000000880683705503413292094922298"
+   },
+   "function": "numberOfPeriods"
+  },
+  {
+   "arguments": {
+    "fv": "749E3",
+    "pmt": "61176.8869596",
+    "pv": "249E4",
+    "r": "48035408E-9",
+    "type": "ordinary"
+   },
+   "binary": {
+    "bound": "6.37398555054e-14",
+    "value": "-41.99999999999276753491124185178738676588"
+   },
+   "class": "nperNegativeTerm",
+   "decimal": {
+    "bound": "2.76058778503e-31",
+    "value": "-41.99999999999276771182537286682698174404"
+   },
+   "function": "numberOfPeriods"
+  },
+  {
+   "arguments": {
+    "r": "548160E-9"
+   },
+   "binary": null,
+   "class": "exactBase",
+   "decimal": {
+    "bound": "0",
+    "value": "0.0005480098151882312654586741012787431172327"
+   },
+   "function": "logGrowth"
+  },
+  {
+   "arguments": {
+    "r": "-798418E-12"
+   },
+   "binary": null,
+   "class": "exactBase",
+   "decimal": {
+    "bound": "0",
+    "value": "-0.0000007984183187358210182891185772171054471198"
+   },
+   "function": "logGrowth"
+  },
+  {
+   "arguments": {
+    "r": "596766E-10"
+   },
+   "binary": null,
+   "class": "exactBase",
+   "decimal": {
+    "bound": "0",
+    "value": "0.00005967481942254507342208103782279710168272"
+   },
+   "function": "logGrowth"
+  },
+  {
+   "arguments": {
+    "r": "360714E-7"
+   },
+   "binary": null,
+   "class": "exactBase",
+   "decimal": {
+    "bound": "0",
+    "value": "0.03543606038141065448312789708783194986766"
+   },
+   "function": "logGrowth"
+  },
+  {
+   "arguments": {
+    "r": "-887863E-11"
+   },
+   "binary": null,
+   "class": "exactBase",
+   "decimal": {
+    "bound": "0",
+    "value": "-0.000008878669415268641013694060376311205841569"
+   },
+   "function": "logGrowth"
+  },
+  {
+   "arguments": {
+    "fv": "-731E10",
+    "pmt": "-25692462141.1",
+    "pv": "938E10",
+    "r": "-18481855E-11",
+    "type": "ordinary"
+   },
+   "binary": {
+    "bound": "9.86660993751e-14",
+    "value": "75.99999999994535924625581493607284236565"
+   },
+   "class": "nperNegativeRate",
+   "decimal": {
+    "bound": "4.1735258138e-31",
+    "value": "75.99999999994535505022712549527835677021"
+   },
+   "function": "numberOfPeriods"
+  },
+  {
+   "arguments": {
+    "fv": "-862E2",
+    "pmt": "-5604.96144352",
+    "pv": "479E5",
+    "r": "68238192E-9",
+    "type": "ordinary"
+   },
+   "binary": {
+    "bound": "3.07203669617e-13",
+    "value": "-141.9999999998202910320363694227807936894"
+   },
+   "class": "nperNegativeTerm",
+   "decimal": {
+    "bound": "1.36952231801e-30",
+    "value": "-141.9999999998203053758034027282874088424"
+   },
+   "function": "numberOfPeriods"
+  },
+  {
+   "arguments": {
+    "r": "762783E-7"
+   },
+   "binary": null,
+   "class": "exactBase",
+   "decimal": {
+    "bound": "0",
+    "value": "0.07350907141990310005084289184446082389628"
+   },
+   "function": "logGrowth"
+  },
+  {
+   "arguments": {
+    "r": "-236069E-8"
+   },
+   "binary": null,
+   "class": "exactBase",
+   "decimal": {
+    "bound": "0",
+    "value": "-0.002363480821679740897668183264238593367836"
+   },
+   "function": "logGrowth"
+  },
+  {
+   "arguments": {
+    "r": "-357275E-7"
+   },
+   "binary": null,
+   "class": "exactBase",
+   "decimal": {
+    "bound": "0",
+    "value": "-0.03638134796847515887905555094233456490596"
+   },
+   "function": "logGrowth"
+  },
+  {
+   "arguments": {
+    "r": "-466664E-12"
+   },
+   "binary": null,
+   "class": "exactBase",
+   "decimal": {
+    "bound": "0",
+    "value": "-0.0000004666641088876783239743289778545109617046"
+   },
+   "function": "logGrowth"
+  },
+  {
+   "arguments": {
+    "r": "-323655E-6"
+   },
+   "binary": null,
+   "class": "exactBase",
+   "decimal": {
+    "bound": "0",
+    "value": "-0.3910519780964228197882294673591268485277"
+   },
+   "function": "logGrowth"
+  },
+  {
+   "arguments": {
+    "fv": "0",
+    "pmt": "-5364451.75323",
+    "pv": "211E7",
+    "r": "-42822115E-13",
+    "type": "due"
+   },
+   "binary": {
+    "bound": "5.08371754921e-13",
+    "value": "393.0000000002227559708983145630889202625"
+   },
+   "class": "nperNegativeRate",
+   "decimal": {
+    "bound": "2.21150276803e-30",
+    "value": "393.000000000222749736175540385827451093"
+   },
+   "function": "numberOfPeriods"
+  },
+  {
+   "arguments": {
+    "fv": "0",
+    "pmt": "1540.27325055",
+    "pv": "101E5",
+    "r": "63507972E-9",
+    "type": "ordinary"
+   },
+   "binary": {
+    "bound": "7.23380148415e-14",
+    "value": "-98.00000000002379245811424310216827313088"
+   },
+   "class": "nperNegativeTerm",
+   "decimal": {
+    "bound": "2.98781429685e-31",
+    "value": "-98.00000000002378793258402088140082722874"
+   },
+   "function": "numberOfPeriods"
+  },
+  {
+   "arguments": {
+    "r": "242626E-8"
+   },
+   "binary": null,
+   "class": "exactBase",
+   "decimal": {
+    "bound": "0",
+    "value": "0.002423321383478208412095959806765993346614"
+   },
+   "function": "logGrowth"
+  },
+  {
+   "arguments": {
+    "r": "585822E-10"
+   },
+   "binary": null,
+   "class": "exactBase",
+   "decimal": {
+    "bound": "0",
+    "value": "0.00005858048412993421510820700419146995621329"
+   },
+   "function": "logGrowth"
+  },
+  {
+   "arguments": {
+    "r": "922384E-10"
+   },
+   "binary": null,
+   "class": "exactBase",
+   "decimal": {
+    "bound": "0",
+    "value": "0.00009223414630035034271182954348377439032862"
+   },
+   "function": "logGrowth"
+  },
+  {
+   "arguments": {
+    "r": "472927E-5"
+   },
+   "binary": null,
+   "class": "exactBase",
+   "decimal": {
+    "bound": "0",
+    "value": "1.745588122959663477003261438354627841493"
+   },
+   "function": "logGrowth"
+  },
+  {
+   "arguments": {
+    "r": "285628E-8"
+   },
+   "binary": null,
+   "class": "exactBase",
+   "decimal": {
+    "bound": "0",
+    "value": "0.002852208583175904342918994085850539722225"
+   },
+   "function": "logGrowth"
+  },
+  {
+   "arguments": {
+    "fv": "0",
+    "pmt": "100",
+    "pv": "1000",
+    "r": "1E300",
+    "type": "ordinary"
+   },
+   "binary": {
+    "bound": "6.68949182898e-16",
+    "value": "-1.003333333333333333333079971914972350541"
+   },
+   "class": "nperExtreme",
+   "decimal": {
+    "bound": "3.01267929083e-33",
+    "value": "-1.003333333333333333333333333333333333333"
+   },
+   "function": "numberOfPeriods"
+  },
+  {
+   "arguments": {
+    "fv": "0",
+    "pmt": "-100",
+    "pv": "-1000",
+    "r": "1E300",
+    "type": "ordinary"
+   },
+   "binary": {
+    "bound": "6.68949182898e-16",
+    "value": "-1.003333333333333333333079971914972350541"
+   },
+   "class": "nperExtreme",
+   "decimal": {
+    "bound": "3.01267929083e-33",
+    "value": "-1.003333333333333333333333333333333333333"
+   },
+   "function": "numberOfPeriods"
+  },
+  {
+   "arguments": {
+    "fv": "0",
+    "pmt": "-200",
+    "pv": "1000",
+    "r": "5E-324",
+    "type": "ordinary"
+   },
+   "binary": {
+    "bound": "2.10942585621e-15",
+    "value": "5.0"
+   },
+   "class": "nperExtreme",
+   "decimal": null,
+   "function": "numberOfPeriods"
+  },
+  {
+   "arguments": {
+    "fv": "0",
+    "pmt": "-5.64590114744033E-26",
+    "pv": "3.7966E9",
+    "r": "-0.037746778",
+    "type": "due"
+   },
+   "binary": {
+    "bound": "1.24122333587e-12",
+    "value": "1999.999999999999906720599531156429673583"
+   },
+   "class": "nperExtreme",
+   "decimal": {
+    "bound": "5.57797294091e-30",
+    "value": "1999.999999999999995707790869114723056863"
+   },
+   "function": "numberOfPeriods"
+  },
+  {
+   "arguments": {
+    "e": "30000",
+    "fv": "0",
+    "n": "30000",
+    "pv": "1E6",
+    "r": "4E-4",
+    "s": "1",
+    "type": "ordinary"
+   },
+   "binary": {
+    "bound": "2.43818249169e-8",
+    "value": "11000073.90812198158033772725452455289494"
+   },
+   "class": "wholeLife",
+   "decimal": {
+    "bound": "1.18971925884e-25",
+    "value": "11000073.90812198100531583809663514360154"
+   },
+   "function": "cumulativeInterest"
+  },
+  {
+   "arguments": {
+    "e": "30000",
+    "fv": "0",
+    "n": "30000",
+    "pv": "1E6",
+    "r": "4E-4",
+    "s": "1",
+    "type": "ordinary"
+   },
+   "binary": {
+    "bound": "3.27785771018e-9",
+    "value": "1000000.0"
+   },
+   "class": "wholeLife",
+   "decimal": {
+    "bound": "2.255002255e-26",
+    "value": "1000000.0"
+   },
+   "function": "cumulativePrincipal"
+  },
+  {
+   "arguments": {
+    "e": "3600",
+    "fv": "0",
+    "n": "3600",
+    "pv": "25E4",
+    "r": "3E-3",
+    "s": "1",
+    "type": "due"
+   },
+   "binary": {
+    "bound": "5.20806544124e-9",
+    "value": "2441980.037438714595847289889372179077042"
+   },
+   "class": "wholeLife",
+   "decimal": {
+    "bound": "2.49924773585e-26",
+    "value": "2441980.037438714539989319686841290944681"
+   },
+   "function": "cumulativeInterest"
   }
  ],
  "reference": "mpmath 1.4.1 at 120 digits; draws from decimal-sweep seed 20261231; stress instruments every 100th of stress-tvm.tsv (seed 20261231)",
