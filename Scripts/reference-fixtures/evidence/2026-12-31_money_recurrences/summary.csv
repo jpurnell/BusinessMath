@@ -1,0 +1,8 @@
+function,variant,cases,max_ulps,mean_ulps,over_1_ulp,bits_equal_recorded_linux,bits_equal_today_transcription,today_transcription_equals_recorded,undefined
+interestPayment,stable,7000,288.9,4.3,3073,281,281,6992,0
+interestPayment,today,7000,2.791e+136,3.993e+132,6442,6992,7000,6992,0
+npv,horner,7000,89.1,0.9915,1084,2416,2416,7000,0
+npv,recurrence,7000,92.1,1.554,2915,6549,6549,7000,0
+npv,today,7000,91.1,1.548,2903,7000,7000,7000,0
+payment,stable,7000,3.391,0.5979,1344,1271,1271,6998,0
+payment,today,7000,6.574e+06,1.379e+05,5342,6998,7000,6998,0
