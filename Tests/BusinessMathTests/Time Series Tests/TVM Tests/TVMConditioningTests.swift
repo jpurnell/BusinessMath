@@ -153,6 +153,71 @@ struct TVMConditioningTests {
 		return (checked, failures, worst)
 	}
 
+	/// A zero-coupon bond 7,300 days (twenty ACT/365 years) from maturity, at two prices just under par.
+	///
+	/// Each reference is `(face/price)^(1/20) − 1` from mpmath at 80 digits at the `Double` inputs; each bound
+	/// is `u·[(1 + y)/20 + 6.17·|y|]` (the ratio's rounding, divided by the term, and the stable root's own
+	/// error) plus half a unit in the last place of the reference. `(face/price)^(1/20) − 1` by `pow` misses by
+	/// up to a unit of 1, which is twenty times the first term.
+	static let zeroCouponCases: [(price: Double, yield: String, bound: String)] = [
+		(999.99, "0.0000005000026250174828846487627830624772571459", "5.55151889537e-18"),
+		(999.999999, "0.00000000004999999990001213527930530278614784274813", "5.551120712e-18")
+	]
+
+	@Test("Double: a zero-coupon yield near zero is within its proven bound")
+	func zeroCouponYield() throws {
+		var calendar = Calendar(identifier: .gregorian)
+		calendar.timeZone = try #require(TimeZone(identifier: "UTC"))
+		let asOf: Date = try #require(calendar.date(from: DateComponents(year: 2026, month: 1, day: 1)))
+		let maturity: Date = try #require(calendar.date(byAdding: .day, value: 7_300, to: asOf))
+		let bond = ZeroCouponBond<Double>(faceValue: 1_000, maturityDate: maturity, issueDate: asOf)
+		for item in Self.zeroCouponCases {
+			let got: Double = try bond.yieldToMaturity(price: item.price, asOf: asOf)
+			let expected: Double = try #require(Double(item.yield))
+			let allowed: Double = try #require(Double(item.bound))
+			let gap: Double = abs(got - expected)
+			#expect(gap <= allowed, "price \(item.price): got \(got), exact \(item.yield), error \(gap) > \(allowed)")
+		}
+	}
+
+	/// One value and its bound, for the sites of the same cancellation outside the time-value directory.
+	///
+	/// Each reference is mpmath at 80 digits at the `Double` inputs; each bound is the count of roundings
+	/// times `u·|value|` (stated per case) plus half a unit in the last place. Each subtracted from one a
+	/// quantity within 1e-8 of one, or took the logarithm of one, and so missed by about `u/1e-8`.
+	static func check(_ got: Double, _ exact: String, _ bound: String, _ label: String) throws {
+		let expected: Double = try #require(Double(exact))
+		let allowed: Double = try #require(Double(bound))
+		let gap: Double = abs(got - expected)
+		#expect(gap <= allowed, "\(label): got \(got), exact \(exact), error \(gap) > \(allowed)")
+	}
+
+	@Test("Double: the same cancellation outside the time-value directory is gone")
+	func sameClassSites() throws {
+		// 1 − e^(−λt), λ = 3e-9, t = 2.5: 3u (the product, expm1).
+		let hazard = ConstantHazardRate<Double>(hazardRate: 3e-9)
+		try Self.check(hazard.defaultProbability(time: 2.5),
+					   "0.000000007499999971875000020436553329940289484291", "3.32518573377e-24", "defaultProbability")
+		// −ln(1 − PD·(1 − R)·T)/T, PD = 1e-8, R = 0.4, T = 5: 8u.
+		let spread: Double = CreditSpreadModel<Double>().creditSpread(defaultProbability: 1e-8, recoveryRate: 0.4,
+																	   maturity: 5)
+		try Self.check(spread, "0.000000006000000090000001703490797660463210135383", "5.74266664707e-24", "creditSpread")
+		// 1 − (1 − e^(−sT))/(PD·T), s = 1e-9, PD = 2e-4, T = 1: u·(5·LGD + |R|).
+		let recovery: Double = RecoveryModel<Double>().impliedRecoveryRate(spread: 1e-9, defaultProbability: 0.0002,
+																			 maturity: 1)
+		try Self.check(recovery, "0.9999950000000024999999273673896888758184", "1.66535840675e-16", "impliedRecoveryRate")
+		// 1000·(1 − (1 + r)^−12)/r, r = 1e-9: presentValueAnnuity's 13u.
+		try Self.check(leasePaymentsPV(periodicPayment: 1_000, periods: 12, discountRate: 1e-9),
+					   "11999.99992200000036399999377703591600217", "1.82289920023e-11", "leasePaymentsPV")
+		// (1 + r/12)^12 − 1, r = 1e-9: effectiveRate's (κ + 10)u, κ ≈ 1.
+		let start = Date(timeIntervalSince1970: 1_767_225_600)
+		let loan = DebtInstrument(principal: 1_000, interestRate: 1e-9, startDate: start,
+								  maturityDate: start.addingTimeInterval(86_400 * 365), paymentFrequency: .monthly,
+								  amortizationType: .levelPayment)
+		try Self.check(loan.effectiveAnnualRate(),
+					   "0.000000001000000000458333395742239663043334954912", "1.32464422886e-24", "effectiveAnnualRate")
+	}
+
 	@Test("Double: every case is within its proven bound", arguments: functions)
 	func doubleWithinBound(function: String) throws {
 		let fixture: Fixture = try Self.fixture()
@@ -168,6 +233,57 @@ import BusinessMathDecimal
 
 @Suite("Time-value formulas hold their proven error bounds in RealDecimal128")
 struct TVMConditioningDecimalTests {
+
+	/// As ``TVMConditioningTests/zeroCouponCases``, at the decimal inputs; the bound's own-error term is
+	/// `3.78·|y|` (`log` correctly rounded, `expMinusOne` within half a unit).
+	static let zeroCouponCases: [(price: String, yield: String, bound: String)] = [
+		("999.99", "0.0000005000026250179376367745453741683596928457", "2.5001032506e-35"),
+		("999.999999", "0.00000000005000000002625000001793750001367734376108", "2.50000251008e-35")
+	]
+
+	@Test("RealDecimal128: the same cancellation outside the time-value directory is gone")
+	@available(anyAppleOS 26.0, *)
+	func sameClassSites() throws {
+		func check(_ got: RealDecimal128, _ exact: String, _ bound: String, _ label: String) throws {
+			let expected: RealDecimal128 = try #require(RealDecimal128(exact))
+			let allowed: RealDecimal128 = try #require(RealDecimal128(bound))
+			let gap: RealDecimal128 = abs(got - expected)
+			#expect(gap <= allowed, "\(label): got \(got), exact \(exact), error \(gap) > \(allowed)")
+		}
+		let three: RealDecimal128 = try #require(RealDecimal128("3E-9"))
+		let hazard = ConstantHazardRate<RealDecimal128>(hazardRate: three)
+		let time: RealDecimal128 = try #require(RealDecimal128("2.5"))
+		try check(hazard.defaultProbability(time: time),
+				  "0.000000007499999971875000070312499868164062697754", "8.00000797187e-42", "defaultProbability")
+		let pd: RealDecimal128 = try #require(RealDecimal128("1E-8"))
+		let recoveryRate: RealDecimal128 = try #require(RealDecimal128("0.4"))
+		let spread: RealDecimal128 = CreditSpreadModel<RealDecimal128>().creditSpread(
+			defaultProbability: pd, recoveryRate: recoveryRate, maturity: 5)
+		try check(spread, "0.000000006000000090000001800000040500000972000024", "2.450002486e-41", "creditSpread")
+		let tiny: RealDecimal128 = try #require(RealDecimal128("1E-9"))
+		let small: RealDecimal128 = try #require(RealDecimal128("0.0002"))
+		let recovery: RealDecimal128 = RecoveryModel<RealDecimal128>().impliedRecoveryRate(
+			spread: tiny, defaultProbability: small, maturity: 1)
+		try check(recovery, "0.999995000000002499999999166666666875", "5.5001055001e-34", "impliedRecoveryRate")
+	}
+
+	@Test("RealDecimal128: a zero-coupon yield near zero is within its proven bound")
+	@available(anyAppleOS 26.0, *)
+	func zeroCouponYield() throws {
+		var calendar = Calendar(identifier: .gregorian)
+		calendar.timeZone = try #require(TimeZone(identifier: "UTC"))
+		let asOf: Date = try #require(calendar.date(from: DateComponents(year: 2026, month: 1, day: 1)))
+		let maturity: Date = try #require(calendar.date(byAdding: .day, value: 7_300, to: asOf))
+		let bond = ZeroCouponBond<RealDecimal128>(faceValue: 1_000, maturityDate: maturity, issueDate: asOf)
+		for item in Self.zeroCouponCases {
+			let price: RealDecimal128 = try #require(RealDecimal128(item.price))
+			let got: RealDecimal128 = try bond.yieldToMaturity(price: price, asOf: asOf)
+			let expected: RealDecimal128 = try #require(RealDecimal128(item.yield))
+			let allowed: RealDecimal128 = try #require(RealDecimal128(item.bound))
+			let gap: RealDecimal128 = abs(got - expected)
+			#expect(gap <= allowed, "price \(item.price): got \(got), exact \(item.yield), error \(gap) > \(allowed)")
+		}
+	}
 
 	@Test("RealDecimal128: every case is within its proven bound", arguments: TVMConditioningTests.functions)
 	@available(anyAppleOS 26.0, *)
