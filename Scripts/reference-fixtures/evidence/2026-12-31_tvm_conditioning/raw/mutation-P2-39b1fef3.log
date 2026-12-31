@@ -1,0 +1,54 @@
+warning: 'repo': dependency 'swift-syntax' is not used by any target
+Building for debugging...
+[Computing dependencies]
+[Using on-disk description]
+[1 / 4] BusinessMath
+[4 / 8] BusinessMath
+[5 / 8] BusinessMath
+[5 / 9] BusinessMath
+[7 / 9] BusinessMath
+[8 / 10] BusinessMath
+[9 / 10] BusinessMath
+[9 / 11] BusinessMath-product
+[11 / 11] BusinessMath-product
+[11 / 20] BusinessMathDSL
+[13 / 19] decimal-sweep-product
+[14 / 19] BusinessMathTests-product
+[15 / 19] BusinessMathTests-test-runner
+[16 / 23] BusinessMathTests-test-runner
+[18 / 25] BusinessMathTests-test-runner
+[21 / 24] BusinessMathTests-test-runner
+[23 / 23] BusinessMathTests-test-runner
+Build complete! (26.03 secs)
+◇ Test run started.
+↳ Testing Library Version: 6.4.4 (e8fb4ac7ece3c3e)
+↳ Target Platform: x86_64-unknown-linux-gnu
+◇ Suite "Time-value functions at the edges of their domains" started.
+◇ Suite "Time-value functions with terms that do not exist" started.
+◇ Suite "Time-value functions at the edges of their domains in RealDecimal128" started.
+◇ Test "Rates at or below −100% a period keep the textbook formulas: Double" started.
+◇ Test "Rates at or below −100% a period keep the textbook formulas: RealDecimal128" started.
+◇ Test "A cumulative range outside the term is NaN, not 0" started.
+◇ Test "An annuity of a negative number of payments, or of a NaN payment, is NaN; of none, exactly 0" started.
+◇ Test "A term or period that does not exist is NaN, not 0" started.
+✔ Test "An annuity of a negative number of payments, or of a NaN payment, is NaN; of none, exactly 0" passed after 0.001 seconds.
+✔ Test "A cumulative range outside the term is NaN, not 0" passed after 0.001 seconds.
+✔ Test "A term or period that does not exist is NaN, not 0" passed after 0.001 seconds.
+✔ Suite "Time-value functions with terms that do not exist" passed after 0.001 seconds.
+✔ Test "Rates at or below −100% a period keep the textbook formulas: Double" passed after 0.001 seconds.
+✔ Suite "Time-value functions at the edges of their domains" passed after 0.001 seconds.
+✘ Test "Rates at or below −100% a period keep the textbook formulas: RealDecimal128" recorded an issue at TVMDomainTests.swift:59:3: Expectation failed: payment(presentValue: pv, rate: rate, periods: 2, futureValue: fv) == -500
+↳ // r = −1.5, n = 2: g = 0.25, PMT = (−375 + 750)/(−0.75) = −500; B₁ = 0.
+↳ payment(presentValue: pv, rate: rate, periods: 2, futureValue: fv) == -500 → false
+↳   payment(presentValue: pv, rate: rate, periods: 2, futureValue: fv) → -500.0000000000000000000000000000002
+↳     raw → -500.0000000000000000000000000000002
+↳       bitPattern → 233959511851862263286327103601999085570
+↳     raw → -500
+↳       bitPattern → 234276434257091422599295994374410732020
+✘ Test "Rates at or below −100% a period keep the textbook formulas: RealDecimal128" failed after 0.004 seconds with 1 issue.
+✘ Suite "Time-value functions at the edges of their domains in RealDecimal128" failed after 0.004 seconds with 1 issue.
+↳ /// `RealDecimal128`'s `pow` takes a whole exponent as repeated multiplication, so below −100% the textbook formulas
+↳ /// return their exact rational values (and did on `main`).
+✘ Test run with 5 tests in 3 suites failed after 0.004 seconds with 1 issue.
+Note: Some test targets reported failures:
+  - BusinessMathTests (Swift Testing)

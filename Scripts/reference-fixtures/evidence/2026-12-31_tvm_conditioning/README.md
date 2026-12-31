@@ -482,6 +482,16 @@ parts benign.
 - **`kahanSum`** (commit `6a03e1f9`, red `fef82eff`): the documentation's overflow claim was false and the documented
   example returned NaN; an overflowing sum is now ±∞ and the documentation describes what the function does.
 
+## Final verification (sources of `79e6a268`, identical at the final head)
+
+- Full suite on Starscream (`raw/full-79e6a268.log`, exit 1): 10,241 tests, 4 issues, all baseline — "Long maturity
+  bond (30 years)" (PR #48) and the three Foundation tests that fail identically on `main`'s sources under Swift 6.4.4.
+- Affected suites at `39b1fef3`: 480 tests, exit 0 (`raw/green-39b1fef3-affected.log`).
+- Mutants at `39b1fef3`, each killed: I (payment gate), O (stochastic, all five sites), P (rates ≤ −100% into the
+  stable forms: the RealDecimal128 pin), Q (no term back to 0), R (kahanSum's overflow back to NaN).
+- Red for the owner's decisions at `fef82eff` (`raw/red-fef82eff.log`): the no-term, cumulative-range, annuity-term and
+  kahanSum overflow tests fail on the old code.
+
 ## The review's corpus, rerun on the final code
 
 The review's own scripts, cases (161,372, both types) and harness, both trees built on Starscream, `main` against
