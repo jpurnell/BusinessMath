@@ -1,0 +1,257 @@
+warning: 'repo': dependency 'swift-syntax' is not used by any target
+Building for debugging...
+[Computing dependencies]
+[Pre-planning 1 / 1004]
+[Planning deferred tasks]
+[Starting]
+[5 / 8] CCryptoBoringSSL
+[6 / 10] BusinessMath
+[9 / 23] BusinessMath
+[10 / 35] BusinessMath
+[11 / 35] BusinessMath
+[13 / 35] BusinessMath
+[14 / 35] BusinessMath
+[15 / 35] BusinessMath
+[16 / 35] BusinessMath
+[18 / 35] BusinessMath
+[19 / 35] BusinessMath
+[21 / 35] BusinessMath
+[22 / 36] BusinessMath
+[23 / 36] BusinessMath
+[24 / 36] BusinessMath
+[27 / 36] BusinessMath
+[29 / 37] BusinessMath
+[31 / 37] BusinessMath
+[32 / 37] BusinessMath
+[34 / 37] BusinessMath
+[34 / 37]
+[34 / 37] BusinessMath
+[34 / 38] BusinessMath
+[36 / 60] BusinessMath
+[39 / 60] BusinessMath
+[40 / 60] BusinessMath
+[41 / 60] BusinessMath
+[42 / 60] BusinessMath
+[43 / 60] BusinessMath
+[45 / 60] BusinessMath
+[46 / 60] BusinessMath
+[47 / 60] BusinessMath
+[48 / 60] BusinessMath
+[49 / 60] BusinessMath
+[51 / 60] BusinessMath
+[52 / 60] BusinessMath
+[53 / 60] BusinessMath
+[56 / 60] BusinessMath
+[58 / 60] BusinessMath
+[59 / 60] BusinessMath
+[59 / 64] BusinessMath
+[63 / 63] BusinessMath-product
+[66 / 95] decimal-sweep-product
+[68 / 119] TestSupport
+[69 / 145] TestSupport
+[71 / 145] decimal-sweep-product
+[75 / 146] decimal-sweep-product
+[79 / 146] decimal-sweep-product
+[80 / 146] decimal-sweep-product
+[81 / 146] decimal-sweep-product
+[82 / 148] decimal-sweep-product
+[87 / 148] decimal-sweep-product
+[88 / 148] decimal-sweep-product
+[90 / 148] TestSupport
+[93 / 149] TestSupport
+[99 / 150] TestSupport
+[101 / 150] TestSupport
+[102 / 150] TestSupport
+[103 / 150] DecimalSweep
+[105 / 151] DecimalSweep
+[108 / 151] TestSupport
+[109 / 151] decimal-sweep-product
+[110 / 151] decimal-sweep-product
+[112 / 151] DecimalSweep
+[113 / 151] DecimalSweep
+[115 / 151] DecimalSweep
+[117 / 151] DecimalSweep
+[118 / 151] BusinessMathTests-product
+[120 / 150] BusinessMathTests-product
+[126 / 152] DecimalSweep
+[127 / 152] BusinessMathDSL
+[131 / 152] BusinessMathDSL
+[132 / 152] BusinessMathDSL
+[133 / 152] BusinessMathDSL
+[135 / 152] BusinessMathDSL
+[136 / 152] BusinessMathDSL
+[137 / 152] BusinessMathDSL
+[137 / 152]
+[141 / 152] BusinessMathDSL
+[142 / 152] BusinessMathTests-product
+[145 / 188] BusinessMathTests-product
+[146 / 188] BusinessMathTests-product
+[147 / 188] BusinessMathTests-product
+[149 / 188] BusinessMathTests-product
+[150 / 188] BusinessMathTests-product
+[152 / 188] BusinessMathTests-product
+[156 / 188] BusinessMathTests-product
+[157 / 188] BusinessMathTests-product
+[158 / 188] BusinessMathTests-product
+[159 / 188] BusinessMathTests-product
+[161 / 188] BusinessMathTests-product
+[162 / 188] BusinessMathTests-product
+[164 / 190] BusinessMathTests-product
+[165 / 190] BusinessMathTests-product
+[167 / 190] BusinessMathTests-product
+[168 / 190] BusinessMathTests-product
+[169 / 190] BusinessMathTests-product
+[170 / 190] BusinessMathTests-product
+[171 / 190] BusinessMathTests-product
+[172 / 190] BusinessMathTests-product
+[173 / 190] BusinessMathTests-product
+[174 / 190] BusinessMathTests-product
+[175 / 190] BusinessMathTests-product
+[176 / 190] BusinessMathTests-product
+[177 / 190] BusinessMathTests-product
+[179 / 190] BusinessMathTests-product
+[181 / 190] BusinessMathTests-product
+[182 / 190] BusinessMathTests-product
+[183 / 191] BusinessMathTests-product
+[185 / 191] BusinessMathTests-product
+[186 / 191] BusinessMathTests-product
+[187 / 191] BusinessMathTests-test-runner
+[188 / 195] BusinessMathTests-test-runner
+[190 / 197] BusinessMathTests-test-runner
+[194 / 196] BusinessMathTests-test-runner
+[195 / 195] BusinessMathTests-test-runner
+Build complete! (401.85 secs)
+◇ Test run started.
+↳ Testing Library Version: 6.4.4 (e8fb4ac7ece3c3e)
+↳ Target Platform: x86_64-unknown-linux-gnu
+◇ Suite "Compensated summation in RealDecimal128" started.
+◇ Suite "Compensated summation" started.
+◇ Suite "Time-value functions with terms that do not exist" started.
+◇ Suite "Time-value functions at the edges of their domains in RealDecimal128" started.
+◇ Test "A representable total is returned even when a partial sum overflows: RealDecimal128" started.
+◇ Suite "Time-value functions at the edges of their domains" started.
+◇ Test "A term or period that does not exist is NaN, not 0" started.
+◇ Test "The mean and the sum of squared deviations survive an overflowing sum" started.
+◇ Test "Small terms that a left-to-right sum drops are kept" started.
+◇ Test "A cumulative range outside the term is NaN, not 0" started.
+◇ Test "An annuity of a negative number of payments, or of a NaN payment, is NaN; of none, exactly 0" started.
+◇ Test "A sum that overflows is infinite, not NaN" started.
+◇ Test "An empty range sums to exactly 0; a range beyond it is still NaN" started.
+◇ Test "A NaN term, or infinities of both signs, is NaN" started.
+◇ Test "Rates at or below −100% a period give the textbook values: Double" started.
+◇ Test "A representable total is returned even when a partial sum overflows" started.
+◇ Test "A negative term compounds the other way; a zero term leaves the amount" started.
+◇ Test "Rates at or below −100% a period give the textbook values: RealDecimal128" started.
+✔ Test "Small terms that a left-to-right sum drops are kept" passed after 0.001 seconds.
+✔ Test "A representable total is returned even when a partial sum overflows" passed after 0.001 seconds.
+✔ Test "A term or period that does not exist is NaN, not 0" passed after 0.001 seconds.
+✔ Test "An annuity of a negative number of payments, or of a NaN payment, is NaN; of none, exactly 0" passed after 0.001 seconds.
+✔ Test "A cumulative range outside the term is NaN, not 0" passed after 0.001 seconds.
+✔ Test "An empty range sums to exactly 0; a range beyond it is still NaN" passed after 0.001 seconds.
+✔ Test "A NaN term, or infinities of both signs, is NaN" passed after 0.001 seconds.
+✔ Test "A sum that overflows is infinite, not NaN" passed after 0.001 seconds.
+✔ Suite "Time-value functions with terms that do not exist" passed after 0.001 seconds.
+✔ Test "A representable total is returned even when a partial sum overflows: RealDecimal128" passed after 0.001 seconds.
+✔ Suite "Compensated summation in RealDecimal128" passed after 0.001 seconds.
+✘ Test "The mean and the sum of squared deviations survive an overflowing sum" recorded an issue at KahanSumTests.swift:64:3: Expectation failed: mean([1.7e308, 1.7e308, 1.7e308]).isEqual(to: 1.7e308)
+↳ mean([1.7e308, 1.7e308, 1.7e308]).isEqual(to: 1.7e308) → false
+↳   mean([1.7e308, 1.7e308, 1.7e308]) → 1.6999999999999997e+308
+↳   1.7e308 → 1.7e+308
+✘ Test "Rates at or below −100% a period give the textbook values: RealDecimal128" recorded an issue at TVMDomainTests.swift:101:3: Expectation failed: TVMDomainTests.same(earlier, 640)
+↳ TVMDomainTests.same(earlier, 640) → false
+↳   earlier → 1000
+↳     raw → 1000
+↳       bitPattern → 64135250796622190867608690658526626792
+↳     raw → 640
+↳       bitPattern → 64135250796622190867608690658526626432
+✘ Test "Rates at or below −100% a period give the textbook values: Double" recorded an issue at TVMDomainTests.swift:33:3: Expectation failed: Self.same(payment(presentValue: 1000.0, rate: -1.5, periods: 2, futureValue: 500), -500.0)
+↳ // r = −1.5, n = 2, pv = 1000, fv = 500: g = 0.25, PMT = (−375 + 750)/(−0.75) = −500; B₁ = 0.
+↳ Self.same(payment(presentValue: 1000.0, rate: -1.5, periods: 2, futureValue: 500), -500.0) → false
+↳   Self → TVMDomainTests
+↳   payment(presentValue: 1000.0, rate: -1.5, periods: 2, futureValue: 500) → nan
+✘ Test "A negative term compounds the other way; a zero term leaves the amount" recorded an issue at TVMDomainTests.swift:64:3: Expectation failed: Self.same(futureValue(presentValue: 1000.0, rate: 0.25, periods: -2), 640.0)
+↳ Self.same(futureValue(presentValue: 1000.0, rate: 0.25, periods: -2), 640.0) → false
+↳   Self → TVMDomainTests
+↳   futureValue(presentValue: 1000.0, rate: 0.25, periods: -2) → 1000.0
+✘ Test "Rates at or below −100% a period give the textbook values: Double" recorded an issue at TVMDomainTests.swift:34:3: Expectation failed: Self.same(interestPayment(rate: -1.5, period: 2, totalPeriods: 2, presentValue: 1000.0, futureValue: 500), 0.0)
+↳ Self.same(interestPayment(rate: -1.5, period: 2, totalPeriods: 2, presentValue: 1000.0, futureValue: 500), 0.0) → false
+↳   Self → TVMDomainTests
+↳   interestPayment(rate: -1.5, period: 2, totalPeriods: 2, presentValue: 1000.0, futureValue: 500) → nan
+✘ Test "A negative term compounds the other way; a zero term leaves the amount" recorded an issue at TVMDomainTests.swift:65:3: Expectation failed: Self.same(presentValue(futureValue: 1000.0, rate: 0.25, periods: -2), 1562.5)
+↳ Self.same(presentValue(futureValue: 1000.0, rate: 0.25, periods: -2), 1562.5) → false
+↳   Self → TVMDomainTests
+↳   presentValue(futureValue: 1000.0, rate: 0.25, periods: -2) → 1000.0
+✘ Test "Rates at or below −100% a period give the textbook values: Double" recorded an issue at TVMDomainTests.swift:35:3: Expectation failed: Self.same(principalPayment(rate: -1.5, period: 2, totalPeriods: 2, presentValue: 1000.0, futureValue: 500), -500.0)
+↳ Self.same(principalPayment(rate: -1.5, period: 2, totalPeriods: 2, presentValue: 1000.0, futureValue: 500), -500.0) → false
+↳   Self → TVMDomainTests
+↳   principalPayment(rate: -1.5, period: 2, totalPeriods: 2, presentValue: 1000.0, futureValue: 500) → nan
+✘ Test "Rates at or below −100% a period give the textbook values: Double" recorded an issue at TVMDomainTests.swift:36:3: Expectation failed: Self.same(cumulativeInterest(rate: -1.5, startPeriod: 1, endPeriod: 2, totalPeriods: 2,
+											 presentValue: 1000.0, futureValue: 500), -1500.0)
+↳ Self.same(cumulativeInterest(rate: -1.5, startPeriod: 1, endPeriod: 2, totalPeriods: 2,
+  											 presentValue: 1000.0, futureValue: 500), -1500.0) → false
+↳   Self → TVMDomainTests
+↳   cumulativeInterest(rate: -1.5, startPeriod: 1, endPeriod: 2, totalPeriods: 2,
+    											 presentValue: 1000.0, futureValue: 500) → nan
+✘ Test "A negative term compounds the other way; a zero term leaves the amount" failed after 0.002 seconds with 2 issues.
+↳ /// A negative term moves a value the other way in time: the future value `n < 0` periods ahead is the value
+↳ /// `|n|` periods earlier, `pv·(1 + r)^n`, and the present value of an amount due `n < 0` periods ago is
+↳ /// `fv·(1 + r)^|n|`. Both are textbook values (the formulas hold for every whole `n`), so both are returned; a
+↳ /// term of 0 returns the amount itself. These returned the amount unchanged for every `n ≤ 0` until 2026-12-31.
+✘ Test "Rates at or below −100% a period give the textbook values: Double" recorded an issue at TVMDomainTests.swift:39:3: Expectation failed: Self.same(futureValueAnnuity(payment: 100.0, rate: -1.5, periods: 2), 50.0)
+↳ // ((−0.5)² − 1)/(−1.5) = 0.5, (1 − (−0.5)⁻²)/(−1.5) = 2; due, n = 3: 0.75·(−0.5), (−6)·(−0.5).
+↳ Self.same(futureValueAnnuity(payment: 100.0, rate: -1.5, periods: 2), 50.0) → false
+↳   Self → TVMDomainTests
+↳   futureValueAnnuity(payment: 100.0, rate: -1.5, periods: 2) → nan
+✘ Test "Rates at or below −100% a period give the textbook values: RealDecimal128" failed after 0.002 seconds with 1 issue.
+✘ Test "Rates at or below −100% a period give the textbook values: Double" recorded an issue at TVMDomainTests.swift:40:3: Expectation failed: Self.same(presentValueAnnuity(payment: 100.0, rate: -1.5, periods: 2), 200.0)
+↳ Self.same(presentValueAnnuity(payment: 100.0, rate: -1.5, periods: 2), 200.0) → false
+↳   Self → TVMDomainTests
+↳   presentValueAnnuity(payment: 100.0, rate: -1.5, periods: 2) → nan
+✘ Suite "Time-value functions at the edges of their domains in RealDecimal128" failed after 0.002 seconds with 1 issue.
+↳ /// `RealDecimal128`'s `pow` takes a whole exponent as repeated multiplication, so below −100% the textbook formulas
+↳ /// return their exact rational values (and did on `main`).
+✘ Test "Rates at or below −100% a period give the textbook values: Double" recorded an issue at TVMDomainTests.swift:41:3: Expectation failed: Self.same(futureValueAnnuity(payment: 100.0, rate: -1.5, periods: 3, type: .due), -37.5)
+↳ Self.same(futureValueAnnuity(payment: 100.0, rate: -1.5, periods: 3, type: .due), -37.5) → false
+↳   Self → TVMDomainTests
+↳   futureValueAnnuity(payment: 100.0, rate: -1.5, periods: 3, type: .due) → nan
+✘ Test "Rates at or below −100% a period give the textbook values: Double" recorded an issue at TVMDomainTests.swift:42:3: Expectation failed: Self.same(presentValueAnnuity(payment: 100.0, rate: -1.5, periods: 3, type: .due), 300.0)
+↳ Self.same(presentValueAnnuity(payment: 100.0, rate: -1.5, periods: 3, type: .due), 300.0) → false
+↳   Self → TVMDomainTests
+↳   presentValueAnnuity(payment: 100.0, rate: -1.5, periods: 3, type: .due) → nan
+✘ Test "Rates at or below −100% a period give the textbook values: Double" recorded an issue at TVMDomainTests.swift:44:3: Expectation failed: Self.same(futureValue(presentValue: 1000.0, rate: -1.5, periods: 2), 250.0)
+↳ // 1000·(−0.5)² = 250; 1000/(−0.5)³ = −8000.
+↳ Self.same(futureValue(presentValue: 1000.0, rate: -1.5, periods: 2), 250.0) → false
+↳   Self → TVMDomainTests
+↳   futureValue(presentValue: 1000.0, rate: -1.5, periods: 2) → nan
+✘ Test "Rates at or below −100% a period give the textbook values: Double" recorded an issue at TVMDomainTests.swift:45:3: Expectation failed: Self.same(presentValue(futureValue: 1000.0, rate: -1.5, periods: 3), -8000.0)
+↳ Self.same(presentValue(futureValue: 1000.0, rate: -1.5, periods: 3), -8000.0) → false
+↳   Self → TVMDomainTests
+↳   presentValue(futureValue: 1000.0, rate: -1.5, periods: 3) → nan
+✘ Test "The mean and the sum of squared deviations survive an overflowing sum" failed after 0.003 seconds with 1 issue.
+↳ /// The mean of values that are each representable is representable; their sum need not be.
+✘ Suite "Compensated summation" failed after 0.003 seconds with 1 issue.
+↳ /// `kahanSum` keeps the low-order bits a left-to-right sum drops, and an overflowing sum is infinite.
+↳ ///
+↳ /// Its documentation claimed it "prevents overflow" and that the sum of a hundred copies of 1e308 is "a finite
+↳ /// value". Neither is possible — the exact sum, 1e310, has no `Double` — and the function returned NaN there: the
+↳ /// compensation became `∞ − ∞`. A NaN reads as "no data"; the IEEE answer to an overflowing sum is infinity.
+✘ Test "Rates at or below −100% a period give the textbook values: Double" recorded an issue at TVMDomainTests.swift:48:3: Expectation failed: mirrValue.map { Self.same($0, 2.0) } == true
+↳ mirr at −150%: nil
+↳ mirrValue.map { Self.same($0, 2.0) } == true → false
+↳   mirrValue.map { Self.same($0, 2.0) } → nil
+↳     some → true
+✘ Test "Rates at or below −100% a period give the textbook values: Double" failed after 0.004 seconds with 11 issues.
+↳ /// Below −100% the textbook formulas have values whenever the term is whole: `(1 + r)^n` is a product of `n`
+↳ /// factors. `Double` used to take that power as a real power of a negative base, which is NaN; it now takes the
+↳ /// whole-number power, as `RealDecimal128` always did, so both types return the textbook value (owner decision,
+↳ /// 2026-12-31: textbook results wherever representable). Expected values: exact rational arithmetic.
+✘ Suite "Time-value functions at the edges of their domains" failed after 0.004 seconds with 13 issues.
+↳ /// What the time-value functions return outside the domain the stable forms cover.
+↳ ///
+↳ /// Rates at or below −100% a period keep the textbook formulas (owner decision, 2026-12-31): the stable forms take
+↳ /// `log1p(r)`, which has no value there. Each expected value below is the textbook formula evaluated in exact rational
+↳ /// arithmetic (Python `fractions`) and is exactly representable, and every intermediate of the floating-point
+↳ /// evaluation is exact too, so the comparison is IEEE equality (`isEqual(to:)`), deliberately exact.
+✘ Test run with 13 tests in 5 suites failed after 0.004 seconds with 15 issues.
+Note: Some test targets reported failures:
+  - BusinessMathTests (Swift Testing)
