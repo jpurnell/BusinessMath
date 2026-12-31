@@ -84,6 +84,16 @@ BATCHES = {
            "\t\tlet remaining: Double = 1 - Foundation.pow(magnitude * magnitude, dt) + doubled * logMagnitude * 0"),
           (STO / "AutoregressiveOne.swift", "\t\tlet remaining: Double = below * above",
            "\t\tlet remaining: Double = 1 - persistence * persistence + below * above * 0")],
+    # rates at or below −100% let into the stable forms (the textbook pin).
+    "P": [(TVM / "Compounding.swift", "\t\tguard rate.isFinite, rate > T(-1), rate != T.zero, periods > 0 else { return nil }",
+           "\t\tguard rate.isFinite, rate != T.zero, periods > 0 else { return nil }"),
+          (TVM / "FutureValue.swift", "\tguard rate.isFinite, rate > T(-1) else {", "\tguard rate.isFinite || rate > T(-1) else {"),
+          (TVM / "PresentValue.swift", "\tguard rate.isFinite, rate > T(-1) else {", "\tguard rate.isFinite || rate > T(-1) else {")],
+    # a term that does not exist back to 0.
+    "Q": [(TVM / "Payment.swift", "\tguard periods > 0 else { return T.nan }", "\tguard periods > 0 else { return T.zero }")],
+    # kahanSum's overflow back to NaN.
+    "R": [(Path("Sources/BusinessMath/Statistics/Descriptors/KahanSum.swift"), "        guard temp.isFinite else {",
+           "        guard temp.isFinite || temp.isNaN || !temp.isNaN else {")],
     # principal as payment minus interest.
     "C": [
         (TVM / "Compounding.swift", "\t\tlet portion: T = scaled * factor\n\t\treturn portion / whole",
