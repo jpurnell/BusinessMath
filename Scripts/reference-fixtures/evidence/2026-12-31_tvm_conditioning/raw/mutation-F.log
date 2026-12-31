@@ -1,0 +1,70 @@
+warning: 'repo': dependency 'swift-syntax' is not used by any target
+Building for debugging...
+[Computing dependencies]
+[Using on-disk description]
+[1 / 4] BusinessMath
+[3 / 6] BusinessMath
+[3 / 7] BusinessMath
+[5 / 7] BusinessMath
+[5 / 8] BusinessMath_BusinessMath
+[7 / 8] BusinessMath
+[7 / 9] BusinessMath-product
+[9 / 9] BusinessMath-product
+[11 / 17] BusinessMathDSL-product
+[11 / 17] decimal-sweep-product
+[12 / 17] BusinessMathTests-product
+[13 / 17] BusinessMathTests-test-runner
+[14 / 21] BusinessMathTests-test-runner
+[16 / 23] BusinessMathTests-test-runner
+[21 / 21] BusinessMathTests-test-runner
+Build complete! (25.64 secs)
+◇ Test run started.
+↳ Testing Library Version: 6.4.4 (e8fb4ac7ece3c3e)
+↳ Target Platform: x86_64-unknown-linux-gnu
+◇ Suite "Time-value formulas hold their proven error bounds in RealDecimal128" started.
+◇ Suite "Time-value formulas hold their proven error bounds" started.
+◇ Test "RealDecimal128: a zero-coupon yield near zero is within its proven bound" started.
+◇ Test "RealDecimal128: the same cancellation outside the time-value directory is gone" started.
+◇ Test "Double: the same cancellation outside the time-value directory is gone" started.
+◇ Test "Double: a zero-coupon yield near zero is within its proven bound" started.
+◇ Test "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "payment" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "interestPayment" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "principalPayment" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "cumulativeInterest" to "Double: every case is within its proven bound" started.
+◇ Test "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "cumulativePrincipal" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "futureValueAnnuity" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "presentValueAnnuity" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "mirr" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "nominalRate" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "effectiveRate" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "equivalentRate" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "cagr" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "periodsToGrow" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "numberOfPeriods" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "payment" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "interestPayment" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "annuityResidual" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "principalPayment" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "cumulativeInterest" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "cumulativePrincipal" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "futureValueAnnuity" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "presentValueAnnuity" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "mirr" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "nominalRate" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "effectiveRate" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "equivalentRate" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "cagr" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "periodsToGrow" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "numberOfPeriods" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "annuityResidual" to "RealDecimal128: every case is within its proven bound" started.
+✔ Test "RealDecimal128: the same cancellation outside the time-value directory is gone" passed after 0.054 seconds.
+✔ Test "Double: the same cancellation outside the time-value directory is gone" passed after 0.054 seconds.
+✔ Test "Double: a zero-coupon yield near zero is within its proven bound" passed after 0.054 seconds.
+✔ Test "RealDecimal128: a zero-coupon yield near zero is within its proven bound" passed after 0.054 seconds.
+✔ Test "Double: every case is within its proven bound" with 15 test cases passed after 0.054 seconds.
+✔ Suite "Time-value formulas hold their proven error bounds" passed after 0.055 seconds.
+✔ Test "RealDecimal128: every case is within its proven bound" with 15 test cases passed after 5.045 seconds.
+✔ Suite "Time-value formulas hold their proven error bounds in RealDecimal128" passed after 5.046 seconds.
+✔ Test run with 6 tests in 2 suites passed after 5.046 seconds.

@@ -1,0 +1,198 @@
+warning: 'repo': dependency 'swift-syntax' is not used by any target
+Building for debugging...
+[Computing dependencies]
+[Using on-disk description]
+[1 / 4] BusinessMath
+[3 / 6] BusinessMath
+[3 / 7] BusinessMath
+[5 / 7] BusinessMath
+[5 / 8] BusinessMath_BusinessMath
+[7 / 8] BusinessMath
+[7 / 9] BusinessMath-product
+[9 / 9] BusinessMath-product
+[11 / 17] BusinessMathDSL-product
+[11 / 17] decimal-sweep-product
+[12 / 17] BusinessMathTests-product
+[13 / 17] BusinessMathTests-test-runner
+[14 / 21] BusinessMathTests-test-runner
+[16 / 23] BusinessMathTests-test-runner
+[21 / 21] BusinessMathTests-test-runner
+Build complete! (26.07 secs)
+◇ Test run started.
+↳ Testing Library Version: 6.4.4 (e8fb4ac7ece3c3e)
+↳ Target Platform: x86_64-unknown-linux-gnu
+◇ Suite "Payment Tests" started.
+◇ Suite "Time-value formulas hold their proven error bounds" started.
+◇ Suite "Time-value formulas hold their proven error bounds in RealDecimal128" started.
+◇ Test "Cumulative principal and interest sum to total payments" started.
+◇ Test "Interest payment at period zero" started.
+◇ Test "Principal payment in first period" started.
+◇ Test "Payment for $10,000 loan at 5% for 60 months" started.
+◇ Test "Principal payment increases over time" started.
+◇ Test "Double: a zero-coupon yield near zero is within its proven bound" started.
+◇ Test "Mortgage amortization first vs last payment" started.
+◇ Test "All principal payments sum to loan amount" started.
+◇ Test "Car loan amortization analysis" started.
+◇ Test "Cumulative interest for entire loan" started.
+◇ Test "Double: every case is within its proven bound" started.
+◇ Test "Cumulative principal for last year" started.
+◇ Test "Interest payment in first period" started.
+◇ Test "Principal payment at period zero" started.
+◇ Test "Cumulative interest for last year" started.
+◇ Test "Interest payment decreases over time" started.
+◇ Test "RealDecimal128: the same cancellation outside the time-value directory is gone" started.
+◇ Test "Double: the same cancellation outside the time-value directory is gone" started.
+◇ Test "Principal payment in last period" started.
+◇ Test "RealDecimal128: every case is within its proven bound" started.
+◇ Test "Cumulative interest for first year" started.
+◇ Test "Principal/Interest payment beyond final period is zero" started.
+◇ Test "Payment with zero periods" started.
+◇ Test "Payment for single period" started.
+◇ Test "Payment with future value" started.
+◇ Test "Cumulative principal for entire loan" started.
+◇ Test "Payment for $250,000 mortgage at 4% for 30 years" started.
+◇ Test "Cumulative principal for first year" started.
+◇ Test "Interest paid in first 5 years vs last 5 years" started.
+◇ Test "Payment equals principal plus interest" started.
+◇ Test "Payment annuity due vs ordinary" started.
+◇ Test "Interest payment in last period" started.
+◇ Test "Payment with zero rate" started.
+◇ Test "RealDecimal128: a zero-coupon yield near zero is within its proven bound" started.
+◇ Test case passing 1 argument function → "cumulativeInterest" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "interestPayment" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "principalPayment" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "cumulativeInterest" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "principalPayment" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "payment" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "payment" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "interestPayment" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "cumulativePrincipal" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "futureValueAnnuity" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "presentValueAnnuity" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "cumulativePrincipal" to "Double: every case is within its proven bound" started.
+✘ Test "Double: every case is within its proven bound" recorded an issue with 1 argument function → "cumulativePrincipal" at TVMConditioningTests.swift:226:3: Expectation failed: result.failures.isEmpty
+↳ cumulativePrincipal: 8 of 36 over the bound; first: realistic ["n": "120", "s": "14", "pv": "304E12", "e": "101", "type": "ordinary", "r": "25461356E-10", "fv": "0"]: got 220843184860842.0, exact 220843184860842.7176318252366436187439407, error 0.71875 > bound 0.530514426708 | realistic ["type": "due", "e": "29", "r": "75462527E-12", "s": "2", "fv": "991E0", "pv": "445E9", "n": "60"]: got 207415951561.65054, exact 207415951561.6512889499446521237854340822, error 0.000732421875 > bound 0.000498843014611 | smallRateTimesTerm ["n": "53", "r": "15199536E-14", "s": "12", "pv": "813E8", "fv": "351E10", "e": "19", "type": "due"]: got -517538639345.8834, exact -517538639345.8850201096117783088875785005, error 0.0015869140625 > bound 0.00112222699607
+↳ result.failures.isEmpty → false
+↳   result.failures → ["realistic [\"n\": \"120\", \"s\": \"14\", \"pv\": \"304E12\", \"e\": \"101\", \"type\": \"ordinary\", \"r\": \"25461356E-10\", \"fv\": \"0\"]: got 220843184860842.0, exact 220843184860842.7176318252366436187439407, error 0.71875 > bound 0.530514426708", "realistic [\"type\": \"due\", \"e\": \"29\", \"r\": \"75462527E-12\", \"s\": \"2\", \"fv\": \"991E0\", \"pv\": \"445E9\", \"n\": \"60\"]: got 207415951561.65054, exact 207415951561.6512889499446521237854340822, error 0.000732421875 > bound 0.000498843014611", "smallRateTimesTerm [\"n\": \"53\", \"r\": \"15199536E-14\", \"s\": \"12\", \"pv\": \"813E8\", \"fv\": \"351E10\", \"e\": \"19\", \"type\": \"due\"]: got -517538639345.8834, exact -517538639345.8850201096117783088875785005, error 0.0015869140625 > bound 0.00112222699607", "smallRateTimesTerm [\"e\": \"98\", \"pv\": \"396E4\", \"fv\": \"0\", \"s\": \"15\", \"r\": \"32671638E-14\", \"n\": \"113\", \"type\": \"ordinary\"]: got 2943716.3332043695, exact 2943716.333204361126929109061462013596538, error 8.381903171539307e-09 > bound 7.09601920695e-09", "largeGrowth [\"s\": \"122\", \"pv\": \"752E6\", \"n\": \"480\", \"fv\": \"0\", \"e\": \"331\", \"r\": \"96483390E-8\", \"type\": \"due\"]: got 7.539481075315232e-36, exact 7.539481075315166290032874559960084925846e-36, error 6.548273539725879e-50 > bound 2.07574250954e-50", "largeGrowth [\"pv\": \"131E6\", \"n\": \"480\", \"fv\": \"-767E10\", \"e\": \"239\", \"s\": \"144\", \"type\": \"ordinary\", \"r\": \"85363498E-9\"]: got 20464.9078875641, exact 20464.90788756403264201016108877335446702, error 6.548361852765083e-11 > bound 4.95323239964e-11", "largeGrowth [\"n\": \"416\", \"s\": \"144\", \"type\": \"due\", \"e\": \"354\", \"fv\": \"0\", \"r\": \"74873668E-8\", \"pv\": \"863E0\"]: got 4.4093275892780033e-13, exact 0.0000000000004409327589277985542007622356642229820201, error 1.7670484276950664e-27 > bound 1.20012563215e-27", "negativeRate [\"e\": \"359\", \"s\": \"343\", \"n\": \"360\", \"fv\": \"-550E12\", \"r\": \"-22232880E-11\", \"pv\": \"518E3\", \"type\": \"due\"]: got 25004912313071.1, exact 25004912313070.66115241174123733909557671, error 0.44140625 > bound 0.0602513469466"]
+↳   isEmpty → false
+✘ Test "Double: every case is within its proven bound" recorded an issue with 1 argument function → "principalPayment" at TVMConditioningTests.swift:226:3: Expectation failed: result.failures.isEmpty
+↳ principalPayment: 46 of 106 over the bound; first: stress ["fv": "0", "r": "40957342E-12", "k": "398", "n": "480", "type": "ordinary", "pv": "835E4"]: got 17508.128520111753, exact 17508.12852011166034707419545344803870362, error 9.458744898438454e-11 > bound 2.70883221133e-11 | stress ["pv": "520E4", "n": "120", "k": "45", "type": "ordinary", "fv": "0", "r": "52367077E-12"]: got 43298.10407099875, exact 43298.10407099899054597287190985205496144, error 2.4010660126805305e-10 > bound 6.61297626177e-11 | stress ["fv": "0", "type": "ordinary", "n": "480", "k": "297", "r": "18406475E-13", "pv": "311E4"]: got 6479.84030153047, exact 6479.840301530439319755620791688022822256, error 3.092281986027956e-11 > bound 9.80704542617e-12
+↳ result.failures.isEmpty → false
+↳   result.failures → ["stress [\"fv\": \"0\", \"r\": \"40957342E-12\", \"k\": \"398\", \"n\": \"480\", \"type\": \"ordinary\", \"pv\": \"835E4\"]: got 17508.128520111753, exact 17508.12852011166034707419545344803870362, error 9.458744898438454e-11 > bound 2.70883221133e-11", "stress [\"pv\": \"520E4\", \"n\": \"120\", \"k\": \"45\", \"type\": \"ordinary\", \"fv\": \"0\", \"r\": \"52367077E-12\"]: got 43298.10407099875, exact 43298.10407099899054597287190985205496144, error 2.4010660126805305e-10 > bound 6.61297626177e-11", "stress [\"fv\": \"0\", \"type\": \"ordinary\", \"n\": \"480\", \"k\": \"297\", \"r\": \"18406475E-13\", \"pv\": \"311E4\"]: got 6479.84030153047, exact 6479.840301530439319755620791688022822256, error 3.092281986027956e-11 > bound 9.80704542617e-12", "stress [\"pv\": \"118E4\", \"r\": \"10048134E-10\", \"fv\": \"0\", \"type\": \"ordinary\", \"n\": \"1200\", \"k\": \"812\"]: got 1145.4552141264885, exact 1145.455214126515950659820800405939656614, error 2.751221472863108e-11 > bound 1.76691258275e-12", "stress [\"k\": \"48\", \"pv\": \"293E4\", \"n\": \"240\", \"fv\": \"0\", \"r\": \"62815571E-13\", \"type\": \"ordinary\"]: got 12202.773628678147, exact 12202.77362867821572499250920847592019669, error 6.912159733474255e-11 > bound 1.85216535443e-11", "stress [\"pv\": \"573E7\", \"type\": \"ordinary\", \"n\": \"1200\", \"k\": \"743\", \"r\": \"51611406E-14\", \"fv\": \"0\"]: got 4775351.119863048, exact 4775351.119862904785917263595442139941109, error 1.434236764907837e-07 > bound 7.35788483831e-09", "stress [\"pv\": \"225E7\", \"fv\": \"0\", \"type\": \"ordinary\", \"r\": \"70976728E-12\", \"n\": \"60\", \"k\": \"17\"]: got 37464058.21457584, exact 37464058.21457591694902355564806499814356, error 7.450580596923828e-08 > bound 5.77968461287e-08", "stress [\"fv\": \"0\", \"n\": \"240\", \"pv\": \"526E7\", \"r\": \"3E-1\", \"type\": \"ordinary\", \"k\": \"120\"]: got 2.576092004852891e-05, exact 0.0000257609200485290452442078795257834592768, error 1.3552527156068805e-19 > bound 3.88745813145e-20", "stress [\"pv\": \"418E10\", \"r\": \"23107424E-11\", \"n\": \"240\", \"fv\": \"0\", \"k\": \"71\", \"type\": \"ordinary\"]: got 17216403737.662415, exact 17216403737.66246555486166696347107664458, error 4.9591064453125e-05 > bound 2.67556375685e-05", "stress [\"n\": \"1200\", \"r\": \"95492061E-12\", \"pv\": \"147E10\", \"k\": \"251\", \"fv\": \"0\", \"type\": \"ordinary\"]: got 1184144947.1142373, exact 1184144947.114127495086485060923191680891, error 0.00010991096496582031 > bound 1.82827559804e-06", "stress [\"n\": \"1200\", \"fv\": \"0\", \"pv\": \"735E10\", \"type\": \"ordinary\", \"r\": \"56677197E-10\", \"k\": \"524\"]: got 908834981.7174115, exact 908834981.7173544771633994328684191546482, error 5.698204040527344e-05 > bound 1.37131839507e-06", "stress [\"r\": \"37223025E-9\", \"k\": \"562\", \"n\": \"1200\", \"fv\": \"0\", \"type\": \"ordinary\", \"pv\": \"686E10\"]: got 18.40062539739113, exact 18.40062539739199579323916247684842855442, error 8.633094239485217e-13 > bound 2.8333822552e-14", "stress [\"type\": \"ordinary\", \"pv\": \"355E10\", \"r\": \"28911141E-13\", \"n\": \"1200\", \"k\": \"1166\", \"fv\": \"0\"]: got 2963172449.4004364, exact 2963172449.400426753093410201261536774836, error 9.5367431640625e-06 > bound 4.51514005727e-06", "stress [\"k\": \"1\", \"n\": \"120\", \"type\": \"ordinary\", \"pv\": \"874E10\", \"r\": \"70844696E-12\", \"fv\": \"0\"]: got 72526760551.0262, exact 72526760551.02663226410689353752568627808, error 0.00042724609375 > bound 0.000112306650143", "stress [\"n\": \"60\", \"pv\": \"323E13\", \"type\": \"ordinary\", \"r\": \"24403825E-9\", \"fv\": \"0\", \"k\": \"27\"]: got 45413150243013.84, exact 45413150243013.94961866619274453239565493, error 0.109375 > bound 0.0694506619773", "stress [\"pv\": \"729E13\", \"fv\": \"0\", \"n\": \"120\", \"k\": \"55\", \"type\": \"ordinary\", \"r\": \"86967981E-12\"]: got 60720674523527.32, exact 60720674523527.53545406890051411658631378, error 0.21875 > bound 0.0915438797486", "stress [\"fv\": \"0\", \"pv\": \"293E13\", \"r\": \"35505973E-13\", \"n\": \"1200\", \"type\": \"ordinary\", \"k\": \"134\"]: got 2437623914057.137, exact 2437623914057.008558358957217085718405864, error 0.12841796875 > bound 0.00376234244053", "stress [\"fv\": \"0\", \"type\": \"ordinary\", \"k\": \"112\", \"pv\": \"944E13\", \"r\": \"62049703E-13\", \"n\": \"480\"]: got 19650984707797.56, exact 19650984707797.68337947064864619820956139, error 0.125 > bound 0.0303152236981", "stress [\"pv\": \"886E13\", \"n\": \"180\", \"k\": \"125\", \"r\": \"3E-1\", \"fv\": \"0\", \"type\": \"ordinary\"]: got 1105929002.5819712, exact 1105929002.581973764605375088659502831472, error 2.6226043701171875e-06 > bound 1.71538719988e-06", "stress [\"pv\": \"857E13\", \"type\": \"ordinary\", \"n\": \"1200\", \"r\": \"42806980E-9\", \"fv\": \"0\", \"k\": \"871\"]: got 360743649.9457017, exact 360743649.9456946116874557869164332314452, error 7.092952728271484e-06 > bound 5.50460550852e-07", "stress [\"r\": \"17157503E-8\", \"fv\": \"0\", \"type\": \"ordinary\", \"n\": \"180\", \"k\": \"124\", \"pv\": \"901E16\"]: got 185901451507945.56, exact 185901451507946.3058226527649135179723272, error 0.75 > bound 0.283934977243", "stress [\"r\": \"38059253E-13\", \"pv\": \"866E16\", \"type\": \"ordinary\", \"fv\": \"0\", \"n\": \"360\", \"k\": \"142\"]: got 2.405202912375037e+16, exact 24052029123750509.01028903267359266522449, error 140.0 > bound 36.7140881928", "stress [\"type\": \"ordinary\", \"fv\": \"0\", \"n\": \"60\", \"r\": \"51238630E-9\", \"pv\": \"879E16\", \"k\": \"36\"]: got 1.3591733946962064e+17, exact 135917339469620876.9402017126877971834603, error 240.0 > bound 204.168331811", "stress [\"type\": \"ordinary\", \"fv\": \"0\", \"n\": \"240\", \"pv\": \"142E16\", \"k\": \"147\", \"r\": \"19125116E-11\"]: got 5946204598657022.0, exact 5946204598657001.163499871035912401836987, error 21.0 > bound 9.08210631303", "stress [\"k\": \"59\", \"fv\": \"0\", \"r\": \"53467067E-11\", \"type\": \"ordinary\", \"pv\": \"962E16\", \"n\": \"180\"]: got 5.253183607697926e+16, exact 52531836076979359.33004793226968730008207, error 96.0 > bound 79.8187499387", "stress [\"fv\": \"0\", \"type\": \"ordinary\", \"n\": \"1200\", \"k\": \"67\", \"pv\": \"349E16\", \"r\": \"33415708E-12\"]: got 2856754538285321.0, exact 2856754538285233.664109812192830836578112, error 87.5 > bound 4.37312943646", "stress [\"pv\": \"522E22\", \"r\": \"37082271E-9\", \"fv\": \"0\", \"type\": \"ordinary\", \"n\": \"180\", \"k\": \"112\"]: got 1.5716085057084994e+22, exact 15716085057085050981324.18007838812889245, error 56623104.0 > bound 23731467.065", "stress [\"k\": \"859\", \"pv\": \"800E22\", \"n\": \"1200\", \"fv\": \"0\", \"r\": \"40867981E-11\", \"type\": \"ordinary\"]: got 7.33564304739867e+21, exact 7335643047398756659802.235213706438946183, error 87031808.0 > bound 11111758.8669", "stress [\"pv\": \"576E22\", \"r\": \"18945909E-14\", \"fv\": \"0\", \"type\": \"ordinary\", \"n\": \"480\", \"k\": \"227\"]: got 1.1999969303534617e+22, exact 11999969303534532258118.62861329857094756, error 85983232.0 > bound 18368029.2483", "stress [\"n\": \"180\", \"r\": \"37263403E-9\", \"fv\": \"0\", \"type\": \"ordinary\", \"k\": \"28\", \"pv\": \"889E22\"]: got 1.2295853596025624e+21, exact 1229585359602577677130.220958775746174696, error 15204352.0 > bound 1905722.07578", "stress [\"pv\": \"748E22\", \"n\": \"240\", \"fv\": \"0\", \"type\": \"ordinary\", \"r\": \"3E-1\", \"k\": \"190\"]: got 3.4666650730523653e+18, exact 3466665073052372742.218323777550799761179, error 7680.0 > bound 5259.408057", "stress [\"pv\": \"114E28\", \"r\": \"57276780E-14\", \"type\": \"ordinary\", \"fv\": \"0\", \"n\": \"480\", \"k\": \"109\"]: got 2.374821116764839e+27, exact 2374821116764907412105705962.084792147513, error 68169720922112.0 > bound 3564997926620.0", "stress [\"r\": \"18738600E-8\", \"n\": \"360\", \"k\": \"125\", \"type\": \"ordinary\", \"fv\": \"0\", \"pv\": \"332E28\"]: got 1549462801542.5999, exact 1549462801542.617177382009689593684909349, error 0.017333984375 > bound 0.00235839673239", "stress [\"pv\": \"358E28\", \"type\": \"ordinary\", \"n\": \"180\", \"fv\": \"0\", \"r\": \"24723691E-9\", \"k\": \"100\"]: got 1.2394621098014865e+28, exact 12394621098014801089825733762.03880770278, error 63771674411008.0 > bound 18988562458200.0", "stress [\"n\": \"120\", \"r\": \"42255828E-11\", \"fv\": \"0\", \"k\": \"39\", \"pv\": \"810E28\", \"type\": \"ordinary\"]: got 6.688250581955701e+28, exact 66882505819556627429455092053.60160357705, error 387028092977152.0 > bound 100928994717000.0", "realistic [\"k\": \"15\", \"type\": \"ordinary\", \"r\": \"77434488E-11\", \"pv\": \"680E7\", \"fv\": \"891E10\", \"n\": \"60\"]: got -146603832702.09634, exact -146603832702.0959803137518730673038508617, error 0.0003662109375 > bound 0.000226850851647", "realistic [\"n\": \"240\", \"pv\": \"907E1\", \"k\": \"169\", \"fv\": \"775E10\", \"r\": \"77058362E-10\", \"type\": \"due\"]: got -40520654022.958595, exact -40520654022.95850979424661459085118741992, error 8.392333984375e-05 > bound 7.12952131645e-05", "realistic [\"pv\": \"469E9\", \"fv\": \"797E0\", \"r\": \"28845490E-11\", \"n\": \"240\", \"k\": \"97\", \"type\": \"due\"]: got 1940019629.8607523, exact 1940019629.860740426986278776061098329841, error 1.1920928955078125e-05 > bound 3.34999433149e-06", "smallRateTimesTerm [\"k\": \"48\", \"fv\": \"-877E7\", \"type\": \"due\", \"n\": \"94\", \"r\": \"65512857E-14\", \"pv\": \"653E3\"]: got 93304788.57088271, exact 93304788.57088296406249328280673292216645, error 2.5331974029541016e-07 > bound 1.628344303e-07", "smallRateTimesTerm [\"pv\": \"974E11\", \"r\": \"75565950E-14\", \"type\": \"due\", \"k\": \"8\", \"fv\": \"0\", \"n\": \"33\"]: got 2951492848126.801, exact 2951492848126.807493360040205626454904182, error 0.0068359375 > bound 0.00515936875987", "largeGrowth [\"fv\": \"0\", \"pv\": \"804E9\", \"type\": \"due\", \"r\": \"46861907E-8\", \"n\": \"1159\", \"k\": \"726\"]: got 9.345230275389493e-62, exact 9.345230275389185765677123111527078451398e-62, error 3.0744760056136223e-75 > bound 1.64265680153e-76", "largeGrowth [\"fv\": \"374E2\", \"r\": \"35449316E-8\", \"type\": \"ordinary\", \"pv\": \"472E6\", \"n\": \"998\", \"k\": \"165\"]: got 2.0972523678304577e-102, exact 2.097252367830600971946901138865483933308e-102, error 1.4315578176108584e-115 > bound 3.22522315864e-117", "largeGrowth [\"n\": \"539\", \"r\": \"57200400E-9\", \"type\": \"due\", \"fv\": \"-716E2\", \"pv\": \"928E8\", \"k\": \"163\"]: got 3.921758792220252, exact 3.921758792220154042859726624018979957494, error 9.814371537686384e-14 > bound 6.75309172023e-15", "negativeRate [\"n\": \"360\", \"type\": \"due\", \"k\": \"256\", \"r\": \"-60758279E-11\", \"fv\": \"-140E12\", \"pv\": \"390E11\"]: got 474264190590.8208, exact 474264190590.8147607577992293384828341476, error 0.00604248046875 > bound 0.000820326934675", "negativeRate [\"k\": \"77\", \"fv\": \"0\", \"pv\": \"261E10\", \"type\": \"ordinary\", \"n\": \"120\", \"r\": \"-37457752E-11\"]: got 21614142835.98638, exact 21614142835.98643167797427907060682128145, error 4.9591064453125e-05 > bound 3.31028564799e-05", "largeRate [\"n\": \"60\", \"r\": \"11458761E-7\", \"type\": \"due\", \"k\": \"3\", \"fv\": \"0\", \"pv\": \"801E6\"]: got 2.5008995802196596e-11, exact 0.00000000002500899580219644420239662822144443855079, error 1.5186519058590742e-25 > bound 4.32639748414e-26"]
+↳   isEmpty → false
+◇ Test case passing 1 argument function → "mirr" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "nominalRate" to "RealDecimal128: every case is within its proven bound" started.
+✘ Test "Double: every case is within its proven bound" recorded an issue with 1 argument function → "payment" at TVMConditioningTests.swift:226:3: Expectation failed: result.failures.isEmpty
+↳ payment: 5 of 105 over the bound; first: stress ["pv": "118E4", "type": "ordinary", "fv": "0", "r": "10048134E-10", "n": "1200"]: got 1692.9596882863452, exact 1692.959688286368371178630622103929140516, error 2.319211489520967e-11 > bound 2.55712106825e-12 | realistic ["r": "93211439E-11", "fv": "720E6", "pv": "597E5", "n": "180", "type": "ordinary"]: got -3315255.28727132, exact -3315255.287271366803905640056638180034444, error 4.7031790018081665e-08 > bound 6.05809860041e-09 | realistic ["fv": "661E9", "type": "due", "r": "43826920E-12", "n": "60", "pv": "349E4"]: got -11001889205.857334, exact -11001889205.85736189503541747698135184156, error 2.86102294921875e-05 > bound 1.92757136427e-05
+↳ result.failures.isEmpty → false
+↳   result.failures → ["stress [\"pv\": \"118E4\", \"type\": \"ordinary\", \"fv\": \"0\", \"r\": \"10048134E-10\", \"n\": \"1200\"]: got 1692.9596882863452, exact 1692.959688286368371178630622103929140516, error 2.319211489520967e-11 > bound 2.55712106825e-12", "realistic [\"r\": \"93211439E-11\", \"fv\": \"720E6\", \"pv\": \"597E5\", \"n\": \"180\", \"type\": \"ordinary\"]: got -3315255.28727132, exact -3315255.287271366803905640056638180034444, error 4.7031790018081665e-08 > bound 6.05809860041e-09", "realistic [\"fv\": \"661E9\", \"type\": \"due\", \"r\": \"43826920E-12\", \"n\": \"60\", \"pv\": \"349E4\"]: got -11001889205.857334, exact -11001889205.85736189503541747698135184156, error 2.86102294921875e-05 > bound 1.92757136427e-05", "realistic [\"type\": \"ordinary\", \"r\": \"77573739E-12\", \"n\": \"480\", \"pv\": \"102E0\", \"fv\": \"-899E2\"]: got 184.05011877149894, exact 184.0501187714962769438062268300501441356, error 2.6716406864579767e-12 > bound 2.79848817972e-13", "negativeRate [\"pv\": \"271E10\", \"type\": \"ordinary\", \"n\": \"180\", \"fv\": \"0\", \"r\": \"-77583217E-9\"]: got 102242.7675276019, exact 102242.7675276027291158407341951492587791, error 8.294591680169106e-10 > bound 1.5484206945e-10"]
+↳   isEmpty → false
+◇ Test case passing 1 argument function → "effectiveRate" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "futureValueAnnuity" to "Double: every case is within its proven bound" started.
+✘ Test "Double: every case is within its proven bound" recorded an issue with 1 argument function → "interestPayment" at TVMConditioningTests.swift:226:3: Expectation failed: result.failures.isEmpty
+↳ interestPayment: 4 of 104 over the bound; first: stress ["fv": "0", "k": "812", "n": "1200", "r": "10048134E-10", "type": "ordinary", "pv": "118E4"]: got 547.504474159845, exact 547.5044741598524205188098216979894839023, error 7.389644451905042e-12 > bound 1.21176356989e-12 | realistic ["type": "ordinary", "r": "77434488E-11", "n": "60", "fv": "891E10", "k": "15", "pv": "680E7"]: got 1585380482.1089497, exact 1585380482.108945567317118566593531155245, error 4.0531158447265625e-06 > bound 3.46345198965e-06 | smallRateTimesTerm ["k": "48", "r": "65512857E-14", "type": "due", "n": "94", "fv": "-877E7", "pv": "653E3"]: got -2872.478767539036, exact -2872.478767539044107672544836904119062169, error 7.73070496506989e-12 > bound 6.92547135282e-12
+↳ result.failures.isEmpty → false
+↳   result.failures → ["stress [\"fv\": \"0\", \"k\": \"812\", \"n\": \"1200\", \"r\": \"10048134E-10\", \"type\": \"ordinary\", \"pv\": \"118E4\"]: got 547.504474159845, exact 547.5044741598524205188098216979894839023, error 7.389644451905042e-12 > bound 1.21176356989e-12", "realistic [\"type\": \"ordinary\", \"r\": \"77434488E-11\", \"n\": \"60\", \"fv\": \"891E10\", \"k\": \"15\", \"pv\": \"680E7\"]: got 1585380482.1089497, exact 1585380482.108945567317118566593531155245, error 4.0531158447265625e-06 > bound 3.46345198965e-06", "smallRateTimesTerm [\"k\": \"48\", \"r\": \"65512857E-14\", \"type\": \"due\", \"n\": \"94\", \"fv\": \"-877E7\", \"pv\": \"653E3\"]: got -2872.478767539036, exact -2872.478767539044107672544836904119062169, error 7.73070496506989e-12 > bound 6.92547135282e-12", "negativeRate [\"n\": \"120\", \"type\": \"ordinary\", \"fv\": \"0\", \"r\": \"-37457752E-11\", \"pv\": \"261E10\", \"k\": \"77\"]: got -353377674.70788497, exact -353377674.7078858129385393388538888732553, error 8.344650268554688e-07 > bound 7.75226356227e-07"]
+↳   isEmpty → false
+◇ Test case passing 1 argument function → "equivalentRate" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "cagr" to "RealDecimal128: every case is within its proven bound" started.
+✘ Test "RealDecimal128: every case is within its proven bound" recorded an issue with 1 argument function → "effectiveRate" at TVMConditioningTests.swift:295:3: Expectation failed: result.failures.isEmpty
+↳ effectiveRate: 1 of 24 over the bound; first: large ["rate": "42223534E-7", "periodsPerYear": "365"]: got 65.56093485922531229489286302884455, exact 65.56093485922531229489286302883270526648, error 1.184e-29 > bound 9.96208063741e-31
+↳ result.failures.isEmpty → false
+↳   result.failures → ["large [\"rate\": \"42223534E-7\", \"periodsPerYear\": \"365\"]: got 65.56093485922531229489286302884455, exact 65.56093485922531229489286302883270526648, error 1.184e-29 > bound 9.96208063741e-31"]
+↳   isEmpty → false
+✘ Test "Double: every case is within its proven bound" recorded an issue with 1 argument function → "futureValueAnnuity" at TVMConditioningTests.swift:226:3: Expectation failed: result.failures.isEmpty
+↳ futureValueAnnuity: 6 of 34 over the bound; first: realistic ["pmt": "110E7", "type": "due", "n": "480", "r": "52989977E-10"]: got 2428944283081.516, exact 2428944283081.549018269862188607652480559, error 0.03271484375 > bound 0.003749815204 | realistic ["type": "ordinary", "r": "70887551E-10", "n": "480", "pmt": "525E0"]: got 2124344.435633854, exact 2124344.435633785033780960234569235907428, error 6.891787052154541e-08 > bound 2.82717918597e-09 | largeGrowth ["pmt": "242E7", "type": "ordinary", "r": "30593035E-9", "n": "372"]: got 5842873227918540.0, exact 5842873227918327.766675863269517147568019, error 212.0 > bound 7.63558926194
+↳ result.failures.isEmpty → false
+↳   result.failures → ["realistic [\"pmt\": \"110E7\", \"type\": \"due\", \"n\": \"480\", \"r\": \"52989977E-10\"]: got 2428944283081.516, exact 2428944283081.549018269862188607652480559, error 0.03271484375 > bound 0.003749815204", "realistic [\"type\": \"ordinary\", \"r\": \"70887551E-10\", \"n\": \"480\", \"pmt\": \"525E0\"]: got 2124344.435633854, exact 2124344.435633785033780960234569235907428, error 6.891787052154541e-08 > bound 2.82717918597e-09", "largeGrowth [\"pmt\": \"242E7\", \"type\": \"ordinary\", \"r\": \"30593035E-9\", \"n\": \"372\"]: got 5842873227918540.0, exact 5842873227918327.766675863269517147568019, error 212.0 > bound 7.63558926194", "largeGrowth [\"pmt\": \"856E11\", \"type\": \"due\", \"n\": \"465\", \"r\": \"10011088E-9\"]: got 8.784676846126511e+17, exact 878467684612672958.7508250773651139122721, error 21760.0 > bound 1331.88489668", "largeGrowth [\"pmt\": \"610E0\", \"r\": \"35776456E-9\", \"n\": \"1035\", \"type\": \"due\"]: got 1.1151793534452636e+20, exact 111517935344524810621.7539798363593169574, error 1556480.0 > bound 169144.882466", "largeGrowth [\"pmt\": \"347E4\", \"n\": \"641\", \"r\": \"69481246E-8\", \"type\": \"ordinary\"]: got 3.676532228378793e+153, exact 3.676532228378638626651467942195290446073e+153, error 1.540665507114912e+140 > bound 4.86209409272e+138"]
+↳   isEmpty → false
+◇ Test case passing 1 argument function → "presentValueAnnuity" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "periodsToGrow" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "numberOfPeriods" to "RealDecimal128: every case is within its proven bound" started.
+✘ Test "Double: every case is within its proven bound" recorded an issue with 1 argument function → "presentValueAnnuity" at TVMConditioningTests.swift:226:3: Expectation failed: result.failures.isEmpty
+↳ presentValueAnnuity: 1 of 36 over the bound; first: negativeRate ["r": "-87563548E-9", "type": "due", "n": "240", "pmt": "268E6"]: got 9.939935539919725e+18, exact 9939935539919760521.449080161513144093662, error 36864.0 > bound 15370.2242598
+↳ result.failures.isEmpty → false
+↳   result.failures → ["negativeRate [\"r\": \"-87563548E-9\", \"type\": \"due\", \"n\": \"240\", \"pmt\": \"268E6\"]: got 9.939935539919725e+18, exact 9939935539919760521.449080161513144093662, error 36864.0 > bound 15370.2242598"]
+↳   isEmpty → false
+◇ Test case passing 1 argument function → "annuityResidual" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "mirr" to "Double: every case is within its proven bound" started.
+✘ Test "Payment for $250,000 mortgage at 4% for 30 years" recorded an issue at PaymentTests.swift:37:3: Expectation failed: abs(pmt - 1193.5382386636488) < 1e-11
+↳ // Monthly payment should be $1,193.54. The reference is mpmath's exact value at the Double rate
+↳ // 0.04/12, 1193.53823866364876794…. It was 1193.5382386636345, the old formula's own result, which
+↳ // was 1.4e-11 (60 ulps) low from rounding 1 + r before the 360th power (2026-12-31).
+↳ payment was 1193.5382386636345
+↳ abs(pmt - 1193.5382386636488) < 1e-11 → false
+↳   abs(pmt - 1193.5382386636488) → 1.432454155292362e-11
+◇ Test case passing 1 argument function → "nominalRate" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "effectiveRate" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "equivalentRate" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "cagr" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "periodsToGrow" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "numberOfPeriods" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "annuityResidual" to "Double: every case is within its proven bound" started.
+✘ Test "Double: every case is within its proven bound" recorded an issue with 1 argument function → "effectiveRate" at TVMConditioningTests.swift:226:3: Expectation failed: result.failures.isEmpty
+↳ effectiveRate: 1 of 24 over the bound; first: large ["rate": "42223534E-7", "periodsPerYear": "365"]: got 65.56093485922331, exact 65.56093485922532916581409394894314090018, error 2.0179413695586845e-12 > bound 1.1073810477e-13
+↳ result.failures.isEmpty → false
+↳   result.failures → ["large [\"rate\": \"42223534E-7\", \"periodsPerYear\": \"365\"]: got 65.56093485922331, exact 65.56093485922532916581409394894314090018, error 2.0179413695586845e-12 > bound 1.1073810477e-13"]
+↳   isEmpty → false
+✔ Test "Interest payment at period zero" passed after 0.085 seconds.
+✔ Test "Principal payment at period zero" passed after 0.085 seconds.
+✔ Test "Interest payment in first period" passed after 0.086 seconds.
+✔ Test "Principal payment in first period" passed after 0.086 seconds.
+✔ Test "Payment for $10,000 loan at 5% for 60 months" passed after 0.086 seconds.
+✔ Test "Principal payment increases over time" passed after 0.086 seconds.
+✔ Test "Mortgage amortization first vs last payment" passed after 0.086 seconds.
+✔ Test "Cumulative interest for last year" passed after 0.086 seconds.
+✔ Test "Principal payment in last period" passed after 0.086 seconds.
+✔ Test "Interest payment decreases over time" passed after 0.086 seconds.
+✔ Test "Cumulative principal for last year" passed after 0.086 seconds.
+✔ Test "All principal payments sum to loan amount" passed after 0.086 seconds.
+✔ Test "Car loan amortization analysis" passed after 0.086 seconds.
+✔ Test "Cumulative interest for entire loan" passed after 0.086 seconds.
+✔ Test "Cumulative principal and interest sum to total payments" passed after 0.086 seconds.
+✔ Test "Principal/Interest payment beyond final period is zero" passed after 0.086 seconds.
+✔ Test "Double: the same cancellation outside the time-value directory is gone" passed after 0.086 seconds.
+✔ Test "RealDecimal128: the same cancellation outside the time-value directory is gone" passed after 0.086 seconds.
+✔ Test "Cumulative interest for first year" passed after 0.087 seconds.
+✔ Test "Double: a zero-coupon yield near zero is within its proven bound" passed after 0.087 seconds.
+✔ Test "Payment with zero periods" passed after 0.087 seconds.
+✔ Test "Payment for single period" passed after 0.087 seconds.
+✔ Test "Payment with future value" passed after 0.087 seconds.
+✔ Test "Cumulative principal for entire loan" passed after 0.087 seconds.
+✔ Test "Interest paid in first 5 years vs last 5 years" passed after 0.087 seconds.
+✔ Test "Cumulative principal for first year" passed after 0.087 seconds.
+✘ Test "Payment for $250,000 mortgage at 4% for 30 years" failed after 0.087 seconds with 1 issue.
+✔ Test "Payment equals principal plus interest" passed after 0.087 seconds.
+✔ Test "Payment annuity due vs ordinary" passed after 0.087 seconds.
+✔ Test "Interest payment in last period" passed after 0.087 seconds.
+✔ Test "Payment with zero rate" passed after 0.087 seconds.
+✔ Test "RealDecimal128: a zero-coupon yield near zero is within its proven bound" passed after 0.087 seconds.
+✘ Suite "Payment Tests" failed after 0.088 seconds with 1 issue.
+✘ Test "Double: every case is within its proven bound" recorded an issue with 1 argument function → "annuityResidual" at TVMConditioningTests.swift:226:3: Expectation failed: result.failures.isEmpty
+↳ annuityResidual: 6 of 36 over the bound; first: realistic ["pv": "656E11", "type": "due", "n": "180", "fv": "0", "r": "83283857E-11", "pmt": "-392268576696.0"]: got 72.875, exact 72.18709926041076897219815470831538277603, error 0.6879007395892245 > bound 0.253813172307 | realistic ["n": "360", "pmt": "-1713606316060.0", "type": "ordinary", "r": "89348734E-12", "pv": "607E12", "fv": "575E8"]: got 62.125, exact 83.55178783736486719509301484950754891826, error 21.42678783736487 > bound 2.08799348941 | smallRateTimesTerm ["pv": "555E0", "fv": "0", "pmt": "-7.30401781546", "type": "ordinary", "r": "49302671E-13", "n": "76"]: got -3.3014657674357295e-10, exact -0.0000000003265033082513754803001015921883067477748, error 3.643268492197486e-12 > bound 1.84921595479e-12
+↳ result.failures.isEmpty → false
+↳   result.failures → ["realistic [\"pv\": \"656E11\", \"type\": \"due\", \"n\": \"180\", \"fv\": \"0\", \"r\": \"83283857E-11\", \"pmt\": \"-392268576696.0\"]: got 72.875, exact 72.18709926041076897219815470831538277603, error 0.6879007395892245 > bound 0.253813172307", "realistic [\"n\": \"360\", \"pmt\": \"-1713606316060.0\", \"type\": \"ordinary\", \"r\": \"89348734E-12\", \"pv\": \"607E12\", \"fv\": \"575E8\"]: got 62.125, exact 83.55178783736486719509301484950754891826, error 21.42678783736487 > bound 2.08799348941", "smallRateTimesTerm [\"pv\": \"555E0\", \"fv\": \"0\", \"pmt\": \"-7.30401781546\", \"type\": \"ordinary\", \"r\": \"49302671E-13\", \"n\": \"76\"]: got -3.3014657674357295e-10, exact -0.0000000003265033082513754803001015921883067477748, error 3.643268492197486e-12 > bound 1.84921595479e-12", "smallRateTimesTerm [\"pv\": \"252E7\", \"pmt\": \"-36522281.0855\", \"fv\": \"0\", \"type\": \"due\", \"n\": \"69\", \"r\": \"43644639E-14\"]: got 0.0012698173522949219, exact 0.001283434155727610032991929111127340140891, error 1.361680343268815e-05 > bound 8.39354722559e-06", "smallRateTimesTerm [\"n\": \"113\", \"type\": \"ordinary\", \"fv\": \"0\", \"r\": \"30233273E-16\", \"pmt\": \"-6530974576810.0\", \"pv\": \"738E12\"]: got -231.125, exact -236.6208207187484453368896585289597258888, error 5.495820718748433 > bound 2.45803707431", "negativeRate [\"pmt\": \"-19.5382281923\", \"type\": \"ordinary\", \"fv\": \"0\", \"r\": \"-10533313E-11\", \"n\": \"480\", \"pv\": \"962E1\"]: got 1.0142684914171696e-08, exact 0.00000001036809238328349464810464781430494177057, error 2.2540746911179833e-10 > bound 3.04612659044e-11"]
+↳   isEmpty → false
+✘ Test "Double: every case is within its proven bound" with 15 test cases failed after 0.101 seconds with 8 issues.
+✘ Suite "Time-value formulas hold their proven error bounds" failed after 0.101 seconds with 8 issues.
+↳ /// The time-value functions whose formulas cancelled, held to a proven error bound.
+↳ ///
+↳ /// `Fixtures/tvmConditioning.json` (from `Scripts/reference-fixtures/generate_tvm_conditioning.py`) holds,
+↳ /// for each case, the exact value from mpmath at 120 digits and the largest error the formulas can make
+↳ /// there, derived from the elementary functions' bounds and the count of roundings
+↳ /// (`Scripts/reference-fixtures/evidence/2026-12-31_tvm_conditioning/README.md`, "Error bounds"). The bound
+↳ /// scales with the size of the terms a formula adds, so a case whose answer is small because large terms
+↳ /// cancel is allowed exactly the error that cancellation brings. Nothing here comes from the code under test.
+↳ ///
+↳ /// The `Double` references are the exact values at the `Double`s nearest the numerals, which is what
+↳ /// `Double(String)` hands the function, so input rounding is not counted against it.
+↳ ///
+↳ /// Before 2026-12-31 `payment` subtracted one from `(1 + r)^n` and lost `log10(1/(r·n))` digits, and the
+↳ /// balance behind `interestPayment` was the difference of two numbers of size `pv·(1 + r)^k`, which loses
+↳ /// every digit at large growth. These tests failed on that code in both types; the failures are recorded
+↳ /// in the evidence README.
+✘ Test "RealDecimal128: every case is within its proven bound" with 15 test cases failed after 5.079 seconds with 1 issue.
+✘ Suite "Time-value formulas hold their proven error bounds in RealDecimal128" failed after 5.079 seconds with 1 issue.
+✘ Test run with 34 tests in 3 suites failed after 5.080 seconds with 10 issues.
+Note: Some test targets reported failures:
+  - BusinessMathTests (Swift Testing)

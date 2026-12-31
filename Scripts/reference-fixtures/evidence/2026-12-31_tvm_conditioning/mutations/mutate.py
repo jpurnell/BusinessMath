@@ -40,10 +40,15 @@ BATCHES = {
     "B": [
         (TVM / "Compounding.swift", "\t\tlet total: T = principalTerm + balloonTerm\n\t\treturn total / whole",
          "\t\t_ = principalTerm + balloonTerm\n\t\tlet g: T = T.pow(compounding.base, T(j))\n\t\tlet grown: T = presentValue * g\n\t\tlet paid: T = payment * (g - T(1)) / compounding.rate\n\t\treturn grown - paid"),
-        (TVM / "Compounding.swift", "\t\tguard grown < T(2) else { return grown - T(1) }\n\t\treturn T.expMinusOne(exponent)",
-         "\t\treturn grown - T(1)"),
+        (TVM / "Compounding.swift", "\t\tif grown >= T(2) || grown <= half { return grown - T(1) }\n\t\treturn T.expMinusOne(exponent)",
+         "\t\t_ = half\n\t\treturn grown - T(1)"),
         (TVM / "SolvingTheAnnuity.swift", "\treturn T.log(onePlus: shift) / T.log(onePlus: rate)",
          "\treturn T.log(numerator / denominator) / T.log(onePlus: rate)"),
+    ],
+    # the balance fault of batch B alone, so the interest test's failure is attributed to it.
+    "G": [
+        (TVM / "Compounding.swift", "\t\tlet total: T = principalTerm + balloonTerm\n\t\treturn total / whole",
+         "\t\t_ = principalTerm + balloonTerm\n\t\tlet g: T = T.pow(compounding.base, T(j))\n\t\tlet grown: T = presentValue * g\n\t\tlet paid: T = payment * (g - T(1)) / compounding.rate\n\t\treturn grown - paid"),
     ],
     # principal as payment minus interest.
     "C": [
