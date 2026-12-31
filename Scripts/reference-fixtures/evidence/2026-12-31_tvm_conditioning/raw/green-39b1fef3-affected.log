@@ -1,0 +1,1218 @@
+warning: 'repo': dependency 'swift-syntax' is not used by any target
+Building for debugging...
+[Computing dependencies]
+[Constructing description]
+[Pre-planning 1 / 1004]
+[Planning 653 / 1004]
+[Planning deferred tasks]
+[Constructing 1 / 2449]
+[Constructing 1278 / 2449]
+[Starting]
+[1 / 4] BusinessMath
+[1 / 5] BusinessMath
+[4 / 35] BusinessMath
+[6 / 35] BusinessMath
+[7 / 35] BusinessMath
+[8 / 35] BusinessMath
+[10 / 35] BusinessMath
+[11 / 35] BusinessMath
+[12 / 35] BusinessMath
+[13 / 35] BusinessMath
+[14 / 35] BusinessMath
+[15 / 35] BusinessMath
+[17 / 35] BusinessMath
+[19 / 35] BusinessMath
+[20 / 35] BusinessMath
+[21 / 35] BusinessMath
+[22 / 35] BusinessMath
+[23 / 35] BusinessMath
+[24 / 35] BusinessMath
+[26 / 35] BusinessMath
+[27 / 35] BusinessMath
+[28 / 35] BusinessMath
+[30 / 35] BusinessMath
+[32 / 35] BusinessMath
+[34 / 39] BusinessMath_BusinessMath
+[38 / 39] BusinessMath
+[38 / 41] BusinessMath-product
+[41 / 41] BusinessMath-product
+[41 / 55] TestSupport
+[47 / 73] BusinessMathDSL
+[49 / 98] TestSupport
+[50 / 111] BusinessMathDSL
+[51 / 111] TestSupport
+[57 / 112] BusinessMathDecimal
+[62 / 112] TestSupport
+[64 / 112] TestSupport
+[70 / 115] BusinessMathDecimal
+[72 / 116] BusinessMathDecimal
+[74 / 116] BusinessMathDecimal
+[76 / 118] decimal-sweep-product
+[77 / 118] DecimalSweep
+[79 / 131] decimal-sweep-product
+[81 / 144] decimal-sweep-product
+[83 / 144] decimal-sweep-product
+[84 / 144] decimal-sweep-product
+[86 / 144] decimal-sweep-product
+[89 / 144] decimal-sweep-product
+[91 / 144] decimal-sweep-product
+[93 / 144] DecimalSweep
+[94 / 145] DecimalSweep
+[96 / 145] DecimalSweep
+[100 / 145] DecimalSweep
+[101 / 145] DecimalSweep
+[103 / 145] DecimalSweep
+[104 / 145] DecimalSweep
+[105 / 145] DecimalSweep
+[106 / 145] DecimalSweep
+[107 / 145] BusinessMathDecimal
+[109 / 146] DecimalSweep
+[110 / 146] BusinessMathDecimal
+[115 / 147] BusinessMathDecimal
+[116 / 147] BusinessMathDSL
+[118 / 148] BusinessMathDecimal
+[122 / 148] BusinessMathDSL
+[123 / 149] BusinessMathDSL
+[126 / 150] BusinessMathDSL
+[129 / 151] BusinessMathDSL
+[131 / 151] DecimalSweep
+[134 / 151] BusinessMathTests-product
+[139 / 152] DecimalSweep
+[142 / 152] BusinessMathDSL-product
+[142 / 152] BusinessMathTests-product
+[145 / 188] BusinessMathTests-product
+[146 / 188] BusinessMathTests-product
+[147 / 188] BusinessMathTests-product
+[148 / 188] BusinessMathTests-product
+[149 / 188] BusinessMathTests-product
+[150 / 188] BusinessMathTests-product
+[152 / 188] BusinessMathTests-product
+[157 / 188] BusinessMathTests-product
+[158 / 188] BusinessMathTests-product
+[159 / 188] BusinessMathTests-product
+[160 / 188] BusinessMathTests-product
+[161 / 188] BusinessMathTests-product
+[162 / 188] BusinessMathTests-product
+[163 / 188] BusinessMathTests-product
+[164 / 188] BusinessMathTests-product
+[165 / 189] BusinessMathTests-test-runner
+[165 / 190] BusinessMathTests-product
+[167 / 190] BusinessMathTests-product
+[168 / 190] BusinessMathTests-product
+[170 / 190] BusinessMathTests-product
+[171 / 190] BusinessMathTests-product
+[172 / 190] BusinessMathTests-product
+[173 / 190] BusinessMathTests-product
+[174 / 190] BusinessMathTests-product
+[175 / 190] BusinessMathTests-product
+[176 / 190] BusinessMathTests-product
+[177 / 190] BusinessMathTests-product
+[178 / 190] BusinessMathTests-product
+[179 / 190] BusinessMathTests-product
+[181 / 190] BusinessMathTests-product
+[182 / 190] BusinessMathTests-product
+[183 / 191] BusinessMathTests-product
+[185 / 191] BusinessMathTests-product
+[186 / 191] BusinessMathTests-product
+[187 / 191] BusinessMathTests-test-runner
+[188 / 195] BusinessMathTests-test-runner
+[190 / 197] BusinessMathTests-test-runner
+[195 / 195] BusinessMathTests-test-runner
+Build complete! (452.49 secs)
+◇ Test run started.
+↳ Testing Library Version: 6.4.4 (e8fb4ac7ece3c3e)
+↳ Target Platform: x86_64-unknown-linux-gnu
+➜ Suite "DDM Performance Tests" skipped: "Set RUN_BENCHMARKS=1 to enable. This test asserts only elapsed time."
+➜ Test "Sensitivity analysis - vary growth rate 100 times" skipped: "Set RUN_BENCHMARKS=1 to enable. This test asserts only elapsed time."
+◇ Suite "Length invariant — growthRate" started.
+◇ Suite "FCFE Model Tests" started.
+◇ Suite "StochasticProcess Protocol" started.
+◇ Suite "CDS Pricing Tests" started.
+◇ Suite "HullWhiteProcess" started.
+◇ Suite "Recovery — exponentialMovingAverage" started.
+◇ Suite "Contaminated Detector Recovery" started.
+◇ Suite "Time value of money vs published worked examples" started.
+◇ Suite "Debt, lease and waterfall zero-fallback coverage" started.
+◇ Suite "Credit Term Structure Tests" started.
+◇ Suite "Solving the annuity — rate, term, growth and nominal rate" started.
+◇ Suite "Cash-flow parity — XNPV, XIRR, MIRR, CUMIPMT, CUMPRINC" started.
+◇ Suite "TimeSeriesBuilder DSL Tests" started.
+◇ Suite StochasticOptimizationTests started.
+◇ Suite "Exponential smoothing contamination recovery" started.
+◇ Suite "Lease Accounting Tests" started.
+◇ Suite "Recovery Model Tests" started.
+◇ Suite "Formula TVM Functions" started.
+◇ Suite "Phase 4 — a fabricated zero inside a valuation" started.
+◇ Suite "Credit Spread Model Tests" started.
+◇ Suite "Payment Tests" started.
+◇ Suite "Exponential Distribution Tests" started.
+◇ Suite "Credit spread clamps do not hide the true value" started.
+◇ Suite "AR(1) and GARCH(1,1)" started.
+◇ Suite "Recovery — window operators over a contaminated observation" started.
+◇ Suite "Hazard Curve Integration Tests" started.
+◇ Suite "Excel bond functions — PRICE, YIELD, DURATION, MDURATION" started.
+◇ Suite "OrnsteinUhlenbeck" started.
+◇ Suite "Hazard Rate Model Tests" started.
+◇ Suite "Time-value formulas hold their proven error bounds" started.
+◇ Suite "Future Value Tests" started.
+◇ Suite "Credit Curve Tests" started.
+◇ Suite "Equity Valuation Integration Tests" started.
+◇ Suite "Model Validation Edge Case Tests" started.
+◇ Suite DebtInstrumentTests started.
+◇ Suite "Nelson-Siegel calibration recovers the parameters that generated the prices" started.
+◇ Suite "Streaming contamination recovery" started.
+◇ Suite ScenarioOptimizationTests started.
+◇ Suite "Nonlinear Regression Tests" started.
+◇ Suite "Financial Reference Validation Tests" started.
+◇ Suite "Growth Rate Tests" started.
+◇ Suite "Financial functions in RealDecimal128" started.
+◇ Suite "Operational Metrics Tests" started.
+◇ Suite "Credit curves and mortgages reject inputs they cannot price" started.
+◇ Suite "IRR Tests" started.
+◇ Test "A NaN observation contaminates two rates and then the series recovers" started.
+◇ Test "A lag the series cannot support yields nothing rather than trapping" started.
+◇ Test "A zero base is kept and marked, not dropped from the result" started.
+◇ Test "Clean control — every period from the lag onward is present and correct" started.
+◇ Test "StochasticProcess is Sendable" started.
+◇ Test "Invalid: growth >= cost of equity" started.
+◇ Test "Mock process step returns expected value" started.
+◇ Suite "Markov chains" started.
+◇ Test "Process with negative values allowed" started.
+◇ Test "Process State associated type is Double for scalar processes" started.
+◇ Test "Mock process conforms to StochasticProcess" started.
+◇ Test "Conforms to StochasticProcess protocol" started.
+◇ Test "Deterministic with fixed RNG" started.
+◇ Test "Volatility: stddev of many paths at step 1 approximately sigma * sqrt(dt)" started.
+◇ Test "Factors equals 1" started.
+◇ Test "Mean-reversion: starting far from longRunLevel converges" started.
+◇ Test "Name property" started.
+◇ Test "Zero volatility produces deterministic mean-reversion path" started.
+◇ Suite "Time-value formulas hold their proven error bounds in RealDecimal128" started.
+◇ Test "Negative rates allowed: some paths go negative with high vol" started.
+◇ Test "An infinite observation recovers on the same schedule as a NaN" started.
+◇ Test "A contaminated observation is marked, and the very next period is already correct" started.
+◇ Test "detectSeasonalAnomalies still flags the index-41 spike after a NaN in the same slot" started.
+◇ Test "ewma still signals a sustained shift after a NaN at index 5" started.
+◇ Test "detectBreakpoints declines a series it cannot evaluate at all" started.
+◇ Test "detectBreakpoints still finds the 10 to 50 level shift after a NaN at index 5" started.
+◇ Test "irr rejects cash flows that cannot have one" started.
+◇ Test "An annuity due payment is the ordinary payment discounted one period" started.
+◇ Test "xirr is scale-invariant too, and converges at scale" started.
+◇ Test "irr against the textbook worked example" started.
+◇ Test "payment against Microsoft's published PMT example" started.
+◇ Test "the tolerance parameter is relative, and tightening it still works" started.
+◇ Test "npv at the irr is zero, relative to the size of the cash flows" started.
+◇ Test "Interest falls and principal rises across the schedule" started.
+◇ Test "npv is linear in the cash flows and monotone in the rate" started.
+◇ Test "Protection leg sensitive to recovery rate" started.
+◇ Test "Mock drift process accumulates over steps" started.
+◇ Test "The prefix before the contamination is untouched — clean control" started.
+◇ Test "payment with a balloon" started.
+◇ Test "The schedule closes: principal sums to the loan and interest to the excess" started.
+◇ Test "npvExcel against Microsoft's published NPV example" started.
+◇ Test "irr is scale-invariant, as the quantity it computes is" started.
+◇ Test "payment at a zero rate is the plain division" started.
+◇ Test "payment against the standard 30-year mortgage" started.
+◇ Test "A participant no tier has reached reads as a measured zero, and the key is present" started.
+◇ Test "An omitted principal payment means no amortisation, and reads as better coverage" started.
+◇ Test "xirr against Microsoft's published example" started.
+◇ Test "The first amortisation split is exact" started.
+◇ Test "A maximum debt/EBITDA covenant no longer passes on a period the balance sheet never covered" started.
+◇ Test "A minimum net-worth covenant still passes on a covered period" started.
+◇ Test "A maximum-ratio covenant is not certified from a period the numerator never covered" started.
+◇ Test "An interest account that stops early no longer understates the expense" started.
+◇ Test "A sale-and-leaseback with payments prices the annuity" started.
+◇ Test "Amortization totals sum every period the schedule declares" started.
+◇ Test "A catch-up named other than its recipient starts from zero" started.
+◇ Test "A catch-up reads its own prior distributions, keyed by the tier's own name" started.
+◇ Test "Debt against no equity stays unbounded, not zero" started.
+◇ Test "A bullet schedule's totals match the closed form" started.
+◇ Test "A covered period still reports its ratio and its verdict" started.
+◇ Test "Non-positive proceeds still list every tier at zero" started.
+◇ Test "An entity with neither debt nor equity reports a measured zero" started.
+◇ Test "A maximum debt/EBITDA covenant still evaluates a covered period" started.
+◇ Test "A sale-and-leaseback built from no payments is not answerable" started.
+◇ Test "Bootstrap hazard rate curve from CDS quotes" started.
+◇ Test "Calculate forward hazard rate" started.
+◇ Test "A minimum net-worth covenant reports no figure for a period the balance sheet never covered" started.
+◇ Test "NPER matches the spreadsheet, at both payment timings and at a zero rate" started.
+◇ Test "Two tiers paying the same recipient accumulate rather than overwrite" started.
+◇ Test "NOMINAL matches the spreadsheet" started.
+◇ Test "Every solved rate and term satisfies the identity it was solved from" started.
+◇ Test "Unsolvable combinations are refused, each by the guard that refused it" started.
+◇ Test "PDURATION matches the spreadsheet" started.
+◇ Test "RATE matches the spreadsheet" started.
+◇ Test "NOMINAL inverts the effective rate it is given" started.
+◇ Test "PDURATION inverts compound growth" started.
+◇ Test "RATE and the existing payment function are inverses" started.
+◇ Test "MIRR matches the spreadsheet" started.
+◇ Test "XIRR matches the spreadsheet" started.
+◇ Test "Negative growth rate" started.
+◇ Test "XNPV matches the spreadsheet" started.
+◇ Test "High growth rate" started.
+◇ Test "CUMIPMT and CUMPRINC match the spreadsheet" started.
+◇ Test "Fractional growth rate" started.
+◇ Test "Zero growth rate" started.
+◇ Test stochasticPortfolioOptimization() started.
+◇ Test meanVarianceOptimization() started.
+◇ Test discreteScenarios() started.
+◇ Test "tripleExponentialSmoothing keeps the seasonal phase across a bad datum" started.
+◇ Test "tripleExponentialSmoothing survives contamination inside the initialization window" started.
+◇ Test convergenceWithVaryingScenarios() started.
+◇ Test "simpleExponentialSmoothing on usable data is unchanged" started.
+◇ Test "simpleExponentialSmoothing does not let a leading bad datum become the state" started.
+◇ Test productionPlanningWithUncertainDemand() started.
+◇ Test bootstrapScenarioGeneration() started.
+◇ Test "simpleExponentialSmoothing screens an infinity for the same reason" started.
+◇ Test degenerateTowardsDeterministic() started.
+◇ Test "tripleExponentialSmoothing recovers on the very next observation" started.
+◇ Test uniformScenarioGeneration() started.
+◇ Test "tripleExponentialSmoothing still registers a 50x spike 24 observations after a bad datum in the same slot" started.
+◇ Test normalScenarioGeneration() started.
+◇ Test constraintSatisfactionUnderUncertainty() started.
+◇ Test "tripleExponentialSmoothing on usable data is unchanged" started.
+◇ Test "simpleExponentialSmoothing recovers on the very next observation" started.
+◇ Test "tripleExponentialSmoothing skips a whole contaminated season exactly" started.
+◇ Test "Loss given default calculation" started.
+◇ Test "Right-of-use asset with initial direct costs" started.
+◇ Test "Expected loss calculation" started.
+◇ Test "Interest expense - first period" started.
+◇ Test "Lease vs buy decision analysis" started.
+◇ Test "Recovery rates ordered by seniority" started.
+◇ Test "Lease disclosure - total commitments" started.
+◇ Test "Lease modification - rent reduction" started.
+◇ Test "Standard recovery rate - junior" started.
+◇ Test "Standard recovery rate - senior secured" started.
+◇ Test "Lease modification - extension" started.
+◇ Test "Implied recovery rate from spread" started.
+◇ Test "ROU asset depreciation - straight line" started.
+◇ Test "LGD for zero recovery" started.
+◇ Test "Standard recovery rate - subordinated" started.
+◇ Test "Payment breakdown - principal plus interest" started.
+◇ Test "Sale and leaseback - deferred gain" started.
+◇ Test "Low-value lease - exemption test" started.
+◇ Test "Standard recovery rate - senior unsecured" started.
+◇ Test "Principal reduction per period" started.
+◇ Test "Implied recovery rate consistency" started.
+◇ Test "Short-term lease - exemption test" started.
+◇ Test "Expected loss decreases with recovery rate" started.
+◇ Test "ROU asset carrying value over time" started.
+◇ Test "Discount rate - implicit rate in lease" started.
+◇ Test "Expected loss is zero with full recovery" started.
+◇ Test "LGD for full recovery" started.
+◇ Test "Right-of-use asset - basic calculation" started.
+◇ Test "Expected loss is zero with zero PD" started.
+◇ Test "Recovery model with Float type" started.
+◇ Test "Operating lease comparison - old vs new standard" started.
+◇ Test "Lease disclosure - maturity analysis" started.
+◇ Test "Interest expense - declining over time" started.
+◇ Test "Round-trip: Spread → Implied Recovery → Credit Spread" started.
+◇ Test "Right-of-use asset with prepayments" started.
+◇ Test "Principal increasing over time" started.
+◇ Test "Discount rate - incremental borrowing rate" started.
+◇ Test "Lease liability - initial recognition" started.
+◇ Test "Lease with variable payments" started.
+◇ Test "npv against the textbook worked example" started.
+◇ Test "Lease liability - amortization over time" started.
+◇ Test "Expected loss scales with exposure" started.
+◇ Test "IPMT and PPMT split a payment into interest and principal" started.
+◇ Test "IRR reports a failure to converge rather than a plausible number" started.
+◇ Test "Sale and leaseback - gain recognition" started.
+◇ Test "The TVM names state their argument counts" started.
+◇ Test "PMT is negative, as Excel returns it" started.
+◇ Test "IRR solves the rate that zeroes the flows" started.
+◇ Test "An aggregate is constant across the periods it came from" started.
+◇ Test "PMT follows its rate when the rate varies by period" started.
+◇ Test "MertonCreditSpread_OnAnUnusableBalanceSheet_IsNotRiskless" started.
+◇ Test "MertonCreditSpread_OnACleanBalanceSheet_IsUnchanged" started.
+◇ Test "NPV discounts the first cash flow, as Excel does" started.
+◇ Test "CDSFairSpread_OnAnUnusableHazardRate_IsNotFreeProtection" started.
+◇ Test "FV is not registered, because ours is not Excel's FV" started.
+◇ Test "CDSFairSpread_OnACleanHazardRate_IsUnchanged" started.
+◇ Test "NPV in a formula is not the textbook NPV, and the two differ" started.
+◇ Test "Principal payment in last period" started.
+◇ Test "Default probability increases as Z-Score decreases" started.
+◇ Test "Credit spread increases with default probability" started.
+◇ Test "Default probability from Z-Score - distress zone" started.
+◇ Test "Corporate bond yield calculation" started.
+◇ Test "Principal payment increases over time" started.
+◇ Test "Payment with zero periods" started.
+◇ Test "Credit spread from default probability" started.
+◇ Test "Credit spread with zero recovery rate" started.
+◇ Test "xnpv at the xirr is zero, relative to the size of the cash flows" started.
+◇ Test "Payment with future value" started.
+◇ Test "Credit spread decreases with recovery rate" started.
+◇ Test "Interest payment at period zero" started.
+◇ Test "Default probability from Z-Score - investment grade" started.
+◇ Test "Round-trip: Z-Score → PD → Spread" started.
+◇ Test "Payment for $250,000 mortgage at 4% for 30 years" started.
+◇ Test "Default probability from Z-Score - grey zone" started.
+◇ Test "Payment for single period" started.
+◇ Test "Interest paid in first 5 years vs last 5 years" started.
+◇ Test "Payment with zero rate" started.
+◇ Test "Car loan amortization analysis" started.
+◇ Test "Payment annuity due vs ordinary" started.
+◇ Test "Cumulative principal for entire loan" started.
+◇ Test "Cumulative principal and interest sum to total payments" started.
+◇ Test "Cumulative interest for last year" started.
+◇ Test "Principal payment in first period" started.
+◇ Test "All principal payments sum to loan amount" started.
+◇ Test "Cumulative principal for first year" started.
+◇ Test "Principal payment at period zero" started.
+◇ Test "Payment equals principal plus interest" started.
+◇ Test "Payment for $10,000 loan at 5% for 60 months" started.
+◇ Test "Interest payment decreases over time" started.
+◇ Test "Principal/Interest payment beyond final period is zero" started.
+◇ Test "Cumulative interest for first year" started.
+◇ Test "Exponential constant hazard rate" started.
+◇ Test "Interest payment in last period" started.
+◇ Test "Interest payment in first period" started.
+◇ Test "Cumulative interest for entire loan" started.
+◇ Test "Full or impossible recovery leaves no hazard rate to report" started.
+◇ Test "Mortgage amortization first vs last payment" started.
+◇ Test "Cumulative principal for last year" started.
+◇ Test "A recovery near 100% gives the hazard rate its loss given default implies" started.
+◇ Test "An ordinary spread is unchanged" started.
+◇ Test "A NaN default probability is NaN, not the floor's spread" started.
+◇ Test "A horizon loss just below the old floor gives its own spread, not the floor's" started.
+◇ Test "An expected loss above 100% of the horizon has no spread" started.
+◇ Test "An ordinary hazard rate is unchanged" started.
+◇ Test "Two half-steps equal one whole step in distribution" started.
+◇ Test "The autocorrelation at lag k is φ^k" started.
+◇ Test "At dt = 1 the step is exactly the textbook recursion" started.
+◇ Test "A long path has the stationary mean and variance" started.
+◇ Test "Total expected loss over the horizon is an infinite spread" started.
+◇ Test "Returns are uncorrelated but their squares are not" started.
+◇ Test "The unconditional distribution has fatter tails than a normal" started.
+◇ Test "A long path has the unconditional variance" started.
+◇ Test "Intercept, half-life and the reported moments agree with each other" started.
+◇ Test "An infinite fourth moment is reported rather than returned as a number" started.
+◇ Test "A non-stationary AR(1) is refused" started.
+◇ Test "Clean control — the window operators are unchanged on complete data" started.
+◇ Test "Stationary quantities agree with each other" started.
+◇ Test "A non-stationary GARCH is refused" started.
+◇ Test "rollingSum recovers as soon as the window passes the bad observation" started.
+◇ Test "rollingMin marks the window instead of silently omitting the observation" started.
+◇ Test "rollingMax marks the window instead of silently omitting the observation" started.
+◇ Test "cumulative does not recover, and that is the correct answer" started.
+◇ Test "movingAverage recovers as soon as the window passes the bad observation" started.
+◇ Test "A hazard rate cannot be extracted when there is no loss to compensate" started.
+◇ Test "PRICE, DURATION and MDURATION where settlement lands on a coupon" started.
+◇ Test "YIELD inverts PRICE, against Excel's own yields" started.
+◇ Test "Modified duration is Macaulay duration discounted one period" started.
+◇ Test "YIELD and PRICE are inverses" started.
+◇ Test "A par bond prices at par, and a zero-coupon bond at the discount factor" started.
+◇ Test "EFFECT and RRI" started.
+◇ Test "Mean converges to long-run mean over many steps" started.
+◇ Test "Variance matches analytical formula" started.
+◇ Test "A mid-period settlement crossing a year boundary, basis 1" started.
+◇ Test "Can produce negative values" started.
+◇ Test "Expected value at t=infinity equals long-run mean" started.
+◇ Test "Very large speed snaps toward mean" started.
+◇ Test "Properties are correct" started.
+◇ Test "Expected value matches analytical formula" started.
+◇ Test "Known step produces expected value" started.
+◇ Test "Matches proposal validation trace" started.
+◇ Test "Zero mean-reversion speed behaves like drift" started.
+◇ Test "Extract hazard rate from credit spread" started.
+◇ Test "Constant hazard rate survival probability calculation" started.
+◇ Test "Expected value at t=0 equals starting value" started.
+◇ Test "Constant hazard rate default probability" started.
+◇ Test "Variance at t=infinity equals stationary variance" started.
+◇ Test "Cox process volatility brings defaults forward, and does not change the shape" started.
+◇ Test "Constant hazard rate default density" started.
+◇ Test "Cox process is deterministic with same seed and varies with different seeds" started.
+◇ Test "Hazard rate extracted from spread produces consistent CDS pricing" started.
+◇ Test "Constant hazard and time-varying hazard produce similar results for flat curve" started.
+◇ Test "Higher recovery implies higher hazard for same spread" started.
+◇ Test "Time-varying hazard rate survival probability" started.
+◇ Test "Time-varying hazard rate default probability" started.
+◇ Test "Cox process generates positive default times" started.
+◇ Test "Higher hazard rate means lower survival" started.
+◇ Test "Double: every case is within its proven bound" started.
+◇ Test "Higher spread implies higher hazard rate" started.
+◇ Test "Double: a zero-coupon yield near zero is within its proven bound" started.
+◇ Test "Double: the same cancellation outside the time-value directory is gone" started.
+◇ Test "Double: edge inputs keep their old results, or take the correct one" started.
+◇ Test "Double: the same cancellation in the stochastic processes is gone" started.
+◇ Test "FV of ordinary annuity: $100/year for 5 years at 10%" started.
+◇ Test "Future value with very small rate" started.
+◇ Test "FV of annuity due with zero rate equals FV ordinary" started.
+◇ Test "FV of annuity due: $1000/month for 12 months at 1%/month" started.
+◇ Test "Lump sum investment: $10,000 for 20 years at 8%" started.
+◇ Test "FV annuity and PV annuity are reciprocal" started.
+◇ Test "Future value with zero periods" started.
+◇ Test "FV of PV equals original FV" started.
+◇ Test "401k contributions: $500/month for 30 years at 7% annual (0.583%/month)" started.
+◇ Test "Large number of periods" started.
+◇ Test "Future value with high rate" started.
+◇ Test "FV of ordinary annuity with zero rate" started.
+◇ Test "College savings: $300/month for 18 years at 6% annual" started.
+◇ Test "Future value of $1000 in 1 year at 10%" started.
+◇ Test "Compound growth verification" started.
+◇ Test "FV of ordinary annuity: single period" started.
+◇ Test "Future value of $1000 in 5 years at 10%" started.
+◇ Test "Annuity due is always greater than ordinary annuity" started.
+◇ Test "Annuity with zero periods" started.
+◇ Test "Annuity with zero payment" started.
+◇ Test "FV of annuity due: single period" started.
+◇ Test "FV of annuity due: $100/year for 5 years at 10%" started.
+◇ Test "Annuity due equals ordinary times (1 + rate)" started.
+◇ Test "Savings account: $200/month for 60 months at 0.5%/month" started.
+◇ Test "Future value with zero present value" started.
+◇ Test "FV of ordinary annuity: $1000/month for 12 months at 1%/month" started.
+◇ Test "Sensitivity to growth rate - all models" started.
+◇ Test "Negative rate should be handled" started.
+◇ Test "Future value with zero rate equals present value" started.
+◇ Test "All models reject invalid terminal growth >= cost" started.
+◇ Test "Parameter recovery report with empty summary handling" started.
+◇ Test "Reciprocal recovery with high noise" started.
+◇ Test "Parameter recovery with very strict tolerance" started.
+◇ Test "Reciprocal recovery with no noise" started.
+◇ Test "Custom amortization - varying payments still pay off loan" started.
+◇ Test "Parameter recovery with exact tolerance" started.
+◇ Test "Quarterly payment frequency" started.
+◇ Test "Parameter recovery report with all parameters pass" started.
+◇ Test "Zero interest rate - principal only" started.
+◇ Test "Bullet payment - interest only during term" started.
+◇ Test "RealDecimal128: the fitted parameters are the generating parameters to 30 digits" started.
+◇ Test "Straight line - declining total payment" started.
+◇ Test "Double: the fitted parameters are the generating parameters to 1e-14 (L-BFGS alone reached 7.8e-10)" started.
+◇ Test "Single payment loan" started.
+◇ Test "Very short term loan - 1 month" started.
+◇ Test "Level payment - payment calculation formula" started.
+◇ Test "Balance calculation - beginning minus principal equals ending" started.
+◇ Test "Custom schedule underpays and leaves residual balance" started.
+◇ Test "Monthly payment frequency" started.
+◇ Test "Custom amortization - specified payments" started.
+◇ Test "Bullet payment - constant interest payments" started.
+◇ Test "Balance continuity - ending equals next beginning" started.
+◇ Test "Straight line - declining interest" started.
+◇ Test "Level payment - increasing principal ratio over time" started.
+◇ Test "Bullet payment - balance remains constant until maturity" started.
+◇ Test "Straight line amortization - equal principal" started.
+◇ Test "High interest rate - substantial interest component" started.
+◇ Test "Effective annual rate calculation" started.
+◇ Test "Large principal - millions" started.
+◇ Test "Level payment amortization - basic calculation" started.
+◇ Test "Level payment - total interest paid" started.
+◇ Test "rollingStatistics on usable data is unchanged" started.
+◇ Test "rollingStdDev inherits the variance recovery" started.
+◇ Test "Annual payment frequency" started.
+◇ Test "rollingMin and rollingMax on usable data are unchanged" started.
+◇ Test "rollingVariance recovers at the first window past the bad datum" started.
+◇ Test "Variance at t=0 equals zero" started.
+◇ Test "forecastErrors recovers from a contaminated forecast" started.
+◇ Test "rollingStatistics reports the same footprint in every field" started.
+◇ Test "rollingMin marks every window holding the bad datum, not only the first slot" started.
+◇ Test "forecastErrors on usable pairs is unchanged" started.
+◇ Test "rollingMean recovers at the first window past the bad datum" started.
+◇ Test "Clean control — at alpha 1 the average is the observation, period for period" started.
+◇ Test "doubleExponentialSmoothing on usable data is unchanged" started.
+◇ Test "rollingSum recovers at the first window past the bad datum" started.
+◇ Test "rollingSuccessiveDifferenceRMS recovers once both poisoned differences are evicted" started.
+◇ Test "forecastErrors recovers from a contaminated actual" started.
+◇ Test "rollingMean on usable data is unchanged" started.
+◇ Test "Reciprocal Parameter Recovery - Single Run - Verbose Output" started.
+◇ Test "Reciprocal Parameter Recovery - Multiple Replicates" started.
+◇ Test "Parameter Recovery Report - Empty Array" started.
+◇ Test "IRR: flows=[-1000, 300, 420, 680] converges to correct rate" started.
+◇ Test "NPV: rate=10%, flows=[-1000, 300, 420, 680] matches hand-calculated reference" started.
+◇ Test "Reciprocal Parameter Recovery" started.
+◇ Test "Bond duration: higher coupon rate yields lower duration" started.
+◇ Test "IRR: simple doubling investment [-100, 200] = 100%" started.
+◇ Test "Loan payment: PV=200000, rate=5%/12, n=360 matches Excel PMT" started.
+◇ Test "NPV Excel convention: npvExcel matches Excel NPV() behavior" started.
+◇ Test "CAGR and applyGrowth are consistent" started.
+◇ Test "Loan payment: zero interest rate is PV / n" started.
+◇ Test "Population growth" started.
+◇ Test "Growth rate with decimal values" started.
+◇ Test "Revenue growth projection" started.
+◇ Test "Calculate growth rate for metric" started.
+◇ Test "Growth rate with equal values is zero" started.
+◇ Test "Growth rate from 100 to 80 (negative)" started.
+◇ Test "Apply growth with continuous compounding" started.
+◇ Test "Semiannual compounding" started.
+◇ Test "Apply growth with -100% annual rate collapses to zero after first period" started.
+◇ Test "Apply negative growth (decline)" started.
+◇ Test "Discounting is the correctly rounded value" started.
+◇ Test "CAGR with very small values" started.
+◇ Test "Annuity values are the correctly rounded values" started.
+◇ Test "Quarterly vs monthly compounding ordering at same nominal APR" started.
+◇ Test "The internal rate of return converges to within 5 units in the 34th digit" started.
+◇ Test "A thirty-year mortgage payment is the correctly rounded value" started.
+◇ Test "Apply growth with large periods" started.
+◇ Test "Net present value is the correctly rounded value" started.
+◇ Test "CAGR over fractional years" started.
+◇ Test "CAGR with negative growth" started.
+◇ Test "CAGR over 1 year equals simple growth" started.
+◇ Test "The number of periods recovers 360 to within 2 units in the 34th digit" started.
+◇ Test "CAGR with beginning value = 0 should be undefined (NaN/inf)" started.
+◇ Test "Apply growth with daily compounding" started.
+◇ Test "CAGR with very large values" started.
+◇ Test "Business valuation CAGR" started.
+◇ Test "Investment with monthly contributions" started.
+◇ Test "Inflation adjustment" started.
+◇ Test "CAGR with equal values is zero" started.
+◇ Test "xnpv at the xirr is zero, and xnpv reduces to npv on annual dates" started.
+◇ Test comparisonWithStochastic() started.
+◇ Test "CAGR matches known example" started.
+◇ Test "CAGR with zero years should handle gracefully" started.
+◇ Test "Credit_SoundRecovery_BitIdentical" started.
+◇ Test "Growth rate over 1 period equals CAGR over 1 year" started.
+◇ Test "Credit_FullRecovery_Traps" started.
+◇ Test "Credit_RecoveryAboveOne_Traps" started.
+◇ Test "Growth rate from zero throws divisionByZero error" started.
+◇ Test "Credit_ZeroRecovery_BitIdentical" started.
+◇ Test "Compounding frequency affects final value" started.
+◇ Test "Growth rate doubling" started.
+◇ Test "CAGR over 3 years" started.
+◇ Test "Apply growth with monthly compounding" started.
+◇ Test "Apply 10% growth for 3 periods (annual)" started.
+◇ Test "Growth rate from 100 to 110" started.
+◇ Test "Apply growth with zero periods returns base only" started.
+◇ Test "Apply growth with quarterly compounding" started.
+◇ Test "At IRR, NPV should be zero" started.
+◇ Test "MIRR with same finance and reinvestment rates" started.
+◇ Test "IRR with single cash flow should throw" started.
+◇ Test "MIRR with different rates" started.
+◇ Test "IRR comparison with different projects" started.
+◇ Test "NPV changes sign around IRR (local crossing check)" started.
+◇ Test "IRR for project with uneven cash flows" started.
+◇ Test "IRR with zero cash flows in middle" started.
+◇ Test "Manufacturing equipment IRR" started.
+◇ Test "doubleExponentialSmoothing recovers on the very next observation" started.
+◇ Test "xnpv against Microsoft's published example" started.
+◇ Test "MIRR with zero cash flows" started.
+◇ Test "IRR with negative ending cash flow" started.
+◇ Test "rollingMax marks every window holding the bad datum, not only the first slot" started.
+◇ Test "a large model converges rather than throwing" started.
+◇ Test "IRR with multiple sign changes" started.
+◇ Test "IRR with custom max iterations" started.
+◇ Test "Venture capital investment IRR" started.
+◇ Test "MIRR with multiple negative cash flows" started.
+◇ Test "IRR with custom tolerance" started.
+◇ Test "IRR for break-even investment (IRR = 0)" started.
+◇ Test "IRR with all positive cash flows should throw" started.
+◇ Test "A leading contaminated observation lets the second period seed the average" started.
+◇ Test "Apply 0% growth (no change)" started.
+◇ Test "IRR with empty cash flows should throw" started.
+◇ Test "Real estate investment IRR" started.
+◇ Test "Software project IRR" started.
+◇ Test "IRR with custom guess" started.
+◇ Test "IRR for simple investment: -100, +110" started.
+◇ Test "IRR for 3-year investment: -1000, +400, +400, +400" started.
+◇ Test "IRR with very small cash flows" started.
+◇ Test "IRR with all negative cash flows should throw" started.
+◇ Test "IRR convergence failure with max iterations = 1" started.
+◇ Test "Compounding a short rate is exact, with no rounding at all" started.
+◇ Test "Expected loss increases with default probability" started.
+◇ Suite "Present Value Tests" started.
+◇ Test "IRR reports a vanishing derivative as numerical instability, not calculation failure" started.
+◇ Test case passing 1 argument t → 0.5 to "Variance matches analytical formula" started.
+◇ Test case passing 1 argument t → 1.0 to "Variance matches analytical formula" started.
+◇ Test case passing 1 argument t → 5.0 to "Variance matches analytical formula" started.
+◇ Test case passing 1 argument t → 0.5 to "Expected value matches analytical formula" started.
+◇ Test case passing 1 argument t → 1.0 to "Expected value matches analytical formula" started.
+◇ Test case passing 1 argument t → 5.0 to "Expected value matches analytical formula" started.
+◇ Test case passing 1 argument t → 100.0 to "Expected value matches analytical formula" started.
+◇ Test case passing 1 argument function → "payment" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "interestPayment" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "principalPayment" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "cumulativeInterest" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "cumulativePrincipal" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "futureValueAnnuity" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "presentValueAnnuity" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "mirr" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "nominalRate" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "effectiveRate" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "equivalentRate" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "cagr" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "periodsToGrow" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "numberOfPeriods" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "annuityResidual" to "Double: every case is within its proven bound" started.
+◇ Test "IRR with very large cash flows" started.
+◇ Test "Credit curve construction" started.
+◇ Test "Credit curve with generic Float type" started.
+◇ Test "Spread interpolation - between maturities" started.
+◇ Test "Spread curve is upward sloping" started.
+◇ Test "Hazard rate from spread relationship" started.
+◇ Test "Hazard rate calculation" started.
+◇ Test "Cumulative default probability increases with maturity" started.
+◇ Test "Spread interpolation - exact maturity" started.
+◇ Test "Cumulative default probability calculation" started.
+◇ Test "Survival probability from credit curve" started.
+✔ Test "StochasticProcess is Sendable" passed after 0.907 seconds.
+✔ Test "Process with negative values allowed" passed after 0.909 seconds.
+✔ Test "Mock process conforms to StochasticProcess" passed after 0.913 seconds.
+✔ Test "Conforms to StochasticProcess protocol" passed after 0.914 seconds.
+✔ Test "Mock process step returns expected value" passed after 0.914 seconds.
+✔ Test "Name property" passed after 0.914 seconds.
+✔ Test "Process State associated type is Double for scalar processes" passed after 0.914 seconds.
+◇ Test "RealDecimal128: a zero-coupon yield near zero is within its proven bound" started.
+◇ Test "RealDecimal128: the same cancellation outside the time-value directory is gone" started.
+◇ Test "RealDecimal128: every case is within its proven bound" started.
+◇ Test "Every transient row sums to one, and absorbing states hold themselves" started.
+✔ Test "Factors equals 1" passed after 0.915 seconds.
+✔ Test "Negative rates allowed: some paths go negative with high vol" passed after 0.915 seconds.
+✔ Test "Deterministic with fixed RNG" passed after 0.915 seconds.
+✔ Test "Zero volatility produces deterministic mean-reversion path" passed after 0.915 seconds.
+✔ Test "detectBreakpoints declines a series it cannot evaluate at all" passed after 0.915 seconds.
+✔ Test "detectSeasonalAnomalies still flags the index-41 spike after a NaN in the same slot" passed after 0.915 seconds.
+✔ Test "ewma still signals a sustained shift after a NaN at index 5" passed after 0.915 seconds.
+✔ Test "An annuity due payment is the ordinary payment discounted one period" passed after 0.915 seconds.
+✔ Test "irr against the textbook worked example" passed after 0.915 seconds.
+✔ Test "payment against Microsoft's published PMT example" passed after 0.915 seconds.
+✔ Test "the tolerance parameter is relative, and tightening it still works" passed after 0.915 seconds.
+✔ Test "npv at the irr is zero, relative to the size of the cash flows" passed after 0.915 seconds.
+✔ Test "detectBreakpoints still finds the 10 to 50 level shift after a NaN at index 5" passed after 0.915 seconds.
+✔ Test "npv is linear in the cash flows and monotone in the rate" passed after 0.915 seconds.
+✔ Test "irr rejects cash flows that cannot have one" passed after 0.915 seconds.
+✔ Test "Interest falls and principal rises across the schedule" passed after 0.915 seconds.
+✔ Test "Volatility: stddev of many paths at step 1 approximately sigma * sqrt(dt)" passed after 0.916 seconds.
+✔ Test "Mock drift process accumulates over steps" passed after 0.915 seconds.
+✔ Test "payment with a balloon" passed after 0.915 seconds.
+✔ Test "The schedule closes: principal sums to the loan and interest to the excess" passed after 0.915 seconds.
+✔ Test "npvExcel against Microsoft's published NPV example" passed after 0.915 seconds.
+✔ Test "irr is scale-invariant, as the quantity it computes is" passed after 0.915 seconds.
+✔ Test "payment at a zero rate is the plain division" passed after 0.915 seconds.
+✔ Test "payment against the standard 30-year mortgage" passed after 0.915 seconds.
+✔ Test "A participant no tier has reached reads as a measured zero, and the key is present" passed after 0.915 seconds.
+✔ Test "A zero base is kept and marked, not dropped from the result" passed after 0.917 seconds.
+✔ Test "xirr against Microsoft's published example" passed after 0.915 seconds.
+✔ Test "The first amortisation split is exact" passed after 0.915 seconds.
+✔ Test "xirr is scale-invariant too, and converges at scale" passed after 0.916 seconds.
+✔ Test "A minimum net-worth covenant still passes on a covered period" passed after 0.915 seconds.
+✔ Test "A maximum-ratio covenant is not certified from a period the numerator never covered" passed after 0.915 seconds.
+✔ Test "Clean control — every period from the lag onward is present and correct" passed after 0.917 seconds.
+✔ Test "A sale-and-leaseback with payments prices the annuity" passed after 0.915 seconds.
+✔ Test "Protection leg sensitive to recovery rate" passed after 0.917 seconds.
+✔ Test "An interest account that stops early no longer understates the expense" passed after 0.915 seconds.
+✔ Test "A catch-up reads its own prior distributions, keyed by the tier's own name" passed after 0.915 seconds.
+✔ Test "A catch-up named other than its recipient starts from zero" passed after 0.915 seconds.
+✔ Test "Amortization totals sum every period the schedule declares" passed after 0.915 seconds.
+✔ Test "A bullet schedule's totals match the closed form" passed after 0.915 seconds.
+✔ Test "Non-positive proceeds still list every tier at zero" passed after 0.915 seconds.
+✔ Test "Debt against no equity stays unbounded, not zero" passed after 0.916 seconds.
+✔ Test "A covered period still reports its ratio and its verdict" passed after 0.916 seconds.
+✔ Test "A contaminated observation is marked, and the very next period is already correct" passed after 0.917 seconds.
+✔ Test "An entity with neither debt nor equity reports a measured zero" passed after 0.916 seconds.
+✔ Test "A maximum debt/EBITDA covenant still evaluates a covered period" passed after 0.916 seconds.
+✔ Test "A minimum net-worth covenant reports no figure for a period the balance sheet never covered" passed after 0.916 seconds.
+✔ Test "Two tiers paying the same recipient accumulate rather than overwrite" passed after 0.916 seconds.
+✔ Test "A NaN observation contaminates two rates and then the series recovers" passed after 0.918 seconds.
+✔ Test "An infinite observation recovers on the same schedule as a NaN" passed after 0.917 seconds.
+✔ Test "Invalid: growth >= cost of equity" passed after 0.918 seconds.
+✔ Test "A maximum debt/EBITDA covenant no longer passes on a period the balance sheet never covered" passed after 0.916 seconds.
+✔ Test "The prefix before the contamination is untouched — clean control" passed after 0.917 seconds.
+✔ Test "NOMINAL inverts the effective rate it is given" passed after 0.916 seconds.
+✔ Test "PDURATION inverts compound growth" passed after 0.916 seconds.
+✔ Test "RATE and the existing payment function are inverses" passed after 0.916 seconds.
+✔ Test "A lag the series cannot support yields nothing rather than trapping" passed after 0.918 seconds.
+✔ Test "An omitted principal payment means no amortisation, and reads as better coverage" passed after 0.917 seconds.
+✔ Test "NPER matches the spreadsheet, at both payment timings and at a zero rate" passed after 0.917 seconds.
+✔ Test "High growth rate" passed after 0.916 seconds.
+✔ Test "Calculate forward hazard rate" passed after 0.917 seconds.
+✔ Test "XNPV matches the spreadsheet" passed after 0.917 seconds.
+✔ Test "Fractional growth rate" passed after 0.917 seconds.
+✔ Test "Zero growth rate" passed after 0.920 seconds.
+✔ Test "Negative growth rate" passed after 0.920 seconds.
+✔ Test "Bootstrap hazard rate curve from CDS quotes" passed after 0.921 seconds.
+✔ Test "Unsolvable combinations are refused, each by the guard that refused it" passed after 0.921 seconds.
+✔ Test "tripleExponentialSmoothing keeps the seasonal phase across a bad datum" passed after 0.920 seconds.
+✔ Test "tripleExponentialSmoothing survives contamination inside the initialization window" passed after 0.921 seconds.
+✔ Test discreteScenarios() passed after 0.921 seconds.
+✔ Test "simpleExponentialSmoothing on usable data is unchanged" passed after 0.921 seconds.
+✔ Test "simpleExponentialSmoothing does not let a leading bad datum become the state" passed after 0.921 seconds.
+✔ Test productionPlanningWithUncertainDemand() passed after 0.921 seconds.
+✔ Test "XIRR matches the spreadsheet" passed after 0.921 seconds.
+✔ Test "simpleExponentialSmoothing screens an infinity for the same reason" passed after 0.921 seconds.
+✔ Test bootstrapScenarioGeneration() passed after 0.921 seconds.
+✔ Test "tripleExponentialSmoothing recovers on the very next observation" passed after 0.921 seconds.
+✔ Test "tripleExponentialSmoothing still registers a 50x spike 24 observations after a bad datum in the same slot" passed after 0.921 seconds.
+✔ Test "NOMINAL matches the spreadsheet" passed after 0.921 seconds.
+✔ Test uniformScenarioGeneration() passed after 0.921 seconds.
+✔ Test "tripleExponentialSmoothing on usable data is unchanged" passed after 0.921 seconds.
+✔ Test "PDURATION matches the spreadsheet" passed after 0.922 seconds.
+✔ Test "simpleExponentialSmoothing recovers on the very next observation" passed after 0.921 seconds.
+✔ Test "tripleExponentialSmoothing skips a whole contaminated season exactly" passed after 0.921 seconds.
+✔ Test "Loss given default calculation" passed after 0.921 seconds.
+✔ Test "Right-of-use asset with initial direct costs" passed after 0.921 seconds.
+✔ Test "Expected loss calculation" passed after 0.921 seconds.
+✔ Test "Interest expense - first period" passed after 0.921 seconds.
+✔ Test "Recovery rates ordered by seniority" passed after 0.921 seconds.
+✔ Test "MIRR matches the spreadsheet" passed after 0.922 seconds.
+✔ Test "Lease disclosure - total commitments" passed after 0.921 seconds.
+✔ Test "Lease modification - rent reduction" passed after 0.922 seconds.
+✔ Test "Standard recovery rate - junior" passed after 0.922 seconds.
+✔ Test "Standard recovery rate - senior secured" passed after 0.922 seconds.
+✔ Test "A sale-and-leaseback built from no payments is not answerable" passed after 0.916 seconds.
+✔ Test "Lease modification - extension" passed after 0.922 seconds.
+✔ Test "Implied recovery rate from spread" passed after 0.922 seconds.
+✔ Test "ROU asset depreciation - straight line" passed after 0.922 seconds.
+✔ Test "LGD for zero recovery" passed after 0.922 seconds.
+✔ Test "Payment breakdown - principal plus interest" passed after 0.922 seconds.
+✔ Test "Standard recovery rate - subordinated" passed after 0.922 seconds.
+✔ Test "Low-value lease - exemption test" passed after 0.922 seconds.
+✔ Test "Sale and leaseback - deferred gain" passed after 0.922 seconds.
+✔ Test "Standard recovery rate - senior unsecured" passed after 0.922 seconds.
+✔ Test "Principal reduction per period" passed after 0.922 seconds.
+✔ Test "Implied recovery rate consistency" passed after 0.922 seconds.
+✔ Test "Short-term lease - exemption test" passed after 0.922 seconds.
+✔ Test "Expected loss decreases with recovery rate" passed after 0.922 seconds.
+✔ Test "ROU asset carrying value over time" passed after 0.922 seconds.
+✔ Test "Discount rate - implicit rate in lease" passed after 0.922 seconds.
+✔ Test "Expected loss is zero with full recovery" passed after 0.922 seconds.
+✔ Test "LGD for full recovery" passed after 0.922 seconds.
+✔ Test "Expected loss is zero with zero PD" passed after 0.922 seconds.
+✔ Test "Right-of-use asset - basic calculation" passed after 0.922 seconds.
+✔ Test "Recovery model with Float type" passed after 0.922 seconds.
+✔ Test "Operating lease comparison - old vs new standard" passed after 0.922 seconds.
+✔ Test "Interest expense - declining over time" passed after 0.922 seconds.
+✔ Test "Lease disclosure - maturity analysis" passed after 0.922 seconds.
+✔ Test "Round-trip: Spread → Implied Recovery → Credit Spread" passed after 0.922 seconds.
+✔ Test "Right-of-use asset with prepayments" passed after 0.922 seconds.
+✔ Test "Discount rate - incremental borrowing rate" passed after 0.922 seconds.
+✔ Test "Lease liability - initial recognition" passed after 0.922 seconds.
+✔ Test "Lease with variable payments" passed after 0.922 seconds.
+✔ Test "Principal increasing over time" passed after 0.922 seconds.
+✔ Test "npv against the textbook worked example" passed after 0.922 seconds.
+✔ Test "Lease liability - amortization over time" passed after 0.922 seconds.
+✔ Test "Expected loss scales with exposure" passed after 0.922 seconds.
+✔ Test "RATE matches the spreadsheet" passed after 0.923 seconds.
+✔ Test "IRR reports a failure to converge rather than a plausible number" passed after 0.922 seconds.
+✔ Test "CUMIPMT and CUMPRINC match the spreadsheet" passed after 0.923 seconds.
+✔ Test "Sale and leaseback - gain recognition" passed after 0.922 seconds.
+✔ Test "IPMT and PPMT split a payment into interest and principal" passed after 0.922 seconds.
+✔ Test "IRR solves the rate that zeroes the flows" passed after 0.922 seconds.
+✔ Test "PMT is negative, as Excel returns it" passed after 0.922 seconds.
+✔ Test "An aggregate is constant across the periods it came from" passed after 0.922 seconds.
+✔ Test "PMT follows its rate when the rate varies by period" passed after 0.922 seconds.
+✔ Test "MertonCreditSpread_OnAnUnusableBalanceSheet_IsNotRiskless" passed after 0.922 seconds.
+✔ Test "NPV discounts the first cash flow, as Excel does" passed after 0.922 seconds.
+✔ Test "CDSFairSpread_OnAnUnusableHazardRate_IsNotFreeProtection" passed after 0.922 seconds.
+✔ Test "CDSFairSpread_OnACleanHazardRate_IsUnchanged" passed after 0.922 seconds.
+✔ Test "Principal payment in last period" passed after 0.922 seconds.
+✔ Test "NPV in a formula is not the textbook NPV, and the two differ" passed after 0.922 seconds.
+✔ Test "Default probability increases as Z-Score decreases" passed after 0.922 seconds.
+✔ Test "Credit spread increases with default probability" passed after 0.922 seconds.
+✔ Test "Default probability from Z-Score - distress zone" passed after 0.925 seconds.
+✔ Test "Principal payment increases over time" passed after 0.925 seconds.
+✔ Test "Payment with zero periods" passed after 0.925 seconds.
+✔ Test "Credit spread from default probability" passed after 0.925 seconds.
+✔ Test "Credit spread with zero recovery rate" passed after 0.925 seconds.
+✔ Test "Payment with future value" passed after 0.925 seconds.
+✔ Test "MertonCreditSpread_OnACleanBalanceSheet_IsUnchanged" passed after 0.925 seconds.
+✔ Test "Credit spread decreases with recovery rate" passed after 0.925 seconds.
+✔ Test "Interest payment at period zero" passed after 0.925 seconds.
+✔ Test "Default probability from Z-Score - investment grade" passed after 0.925 seconds.
+✔ Test "Round-trip: Z-Score → PD → Spread" passed after 0.925 seconds.
+✔ Test "Payment for $250,000 mortgage at 4% for 30 years" passed after 0.925 seconds.
+✔ Test "Payment for single period" passed after 0.925 seconds.
+✔ Test "Default probability from Z-Score - grey zone" passed after 0.925 seconds.
+✔ Test "Interest paid in first 5 years vs last 5 years" passed after 0.925 seconds.
+✔ Test "Payment with zero rate" passed after 0.925 seconds.
+✔ Test "Car loan amortization analysis" passed after 0.925 seconds.
+✔ Test "Payment annuity due vs ordinary" passed after 0.925 seconds.
+✔ Test "Cumulative principal for entire loan" passed after 0.925 seconds.
+✔ Test "Cumulative principal and interest sum to total payments" passed after 0.925 seconds.
+✔ Test "Cumulative interest for last year" passed after 0.926 seconds.
+✔ Test "Principal payment in first period" passed after 0.926 seconds.
+✔ Test "All principal payments sum to loan amount" passed after 0.926 seconds.
+✔ Test "Cumulative principal for first year" passed after 0.926 seconds.
+✔ Test "Principal payment at period zero" passed after 0.926 seconds.
+✔ Test "Payment equals principal plus interest" passed after 0.926 seconds.
+✔ Test "Payment for $10,000 loan at 5% for 60 months" passed after 0.926 seconds.
+✔ Test "Interest payment decreases over time" passed after 0.926 seconds.
+✔ Test "Cumulative interest for first year" passed after 0.926 seconds.
+✔ Test "Principal/Interest payment beyond final period is zero" passed after 0.926 seconds.
+✔ Test "xnpv at the xirr is zero, relative to the size of the cash flows" passed after 0.926 seconds.
+✔ Test "Corporate bond yield calculation" passed after 0.922 seconds.
+✔ Test "Every solved rate and term satisfies the identity it was solved from" passed after 0.928 seconds.
+✔ Test "Cumulative interest for entire loan" passed after 0.926 seconds.
+✔ Test "Interest payment in first period" passed after 0.926 seconds.
+✔ Test "Mortgage amortization first vs last payment" passed after 0.926 seconds.
+✔ Test "Full or impossible recovery leaves no hazard rate to report" passed after 0.926 seconds.
+✔ Test "Cumulative principal for last year" passed after 0.926 seconds.
+✔ Test "A recovery near 100% gives the hazard rate its loss given default implies" passed after 0.926 seconds.
+✔ Test "An ordinary spread is unchanged" passed after 0.926 seconds.
+✔ Test "A NaN default probability is NaN, not the floor's spread" passed after 0.926 seconds.
+✔ Test "A horizon loss just below the old floor gives its own spread, not the floor's" passed after 0.926 seconds.
+✔ Test "An expected loss above 100% of the horizon has no spread" passed after 0.926 seconds.
+✔ Test "An ordinary hazard rate is unchanged" passed after 0.926 seconds.
+✔ Test "Two half-steps equal one whole step in distribution" passed after 0.926 seconds.
+✔ Test "At dt = 1 the step is exactly the textbook recursion" passed after 0.926 seconds.
+✔ Test "Interest payment in last period" passed after 0.926 seconds.
+✔ Test "The TVM names state their argument counts" passed after 0.927 seconds.
+✔ Test "Total expected loss over the horizon is an infinite spread" passed after 0.926 seconds.
+✔ Test "Lease vs buy decision analysis" passed after 0.928 seconds.
+✔ Test normalScenarioGeneration() passed after 0.928 seconds.
+✔ Test stochasticPortfolioOptimization() passed after 0.929 seconds.
+✔ Test "Intercept, half-life and the reported moments agree with each other" passed after 0.926 seconds.
+✔ Test "An infinite fourth moment is reported rather than returned as a number" passed after 0.926 seconds.
+✔ Test "A non-stationary AR(1) is refused" passed after 0.926 seconds.
+✔ Test "Clean control — the window operators are unchanged on complete data" passed after 0.926 seconds.
+✔ Test "Stationary quantities agree with each other" passed after 0.926 seconds.
+✔ Test "A non-stationary GARCH is refused" passed after 0.926 seconds.
+✔ Test "rollingSum recovers as soon as the window passes the bad observation" passed after 0.926 seconds.
+✔ Test "rollingMin marks the window instead of silently omitting the observation" passed after 0.926 seconds.
+✔ Test "rollingMax marks the window instead of silently omitting the observation" passed after 0.926 seconds.
+✔ Test "cumulative does not recover, and that is the correct answer" passed after 0.926 seconds.
+✔ Test "movingAverage recovers as soon as the window passes the bad observation" passed after 0.926 seconds.
+✔ Test "PRICE, DURATION and MDURATION where settlement lands on a coupon" passed after 0.926 seconds.
+✔ Test "A hazard rate cannot be extracted when there is no loss to compensate" passed after 0.926 seconds.
+✔ Test constraintSatisfactionUnderUncertainty() passed after 0.929 seconds.
+✔ Test "Modified duration is Macaulay duration discounted one period" passed after 0.926 seconds.
+✔ Test "A par bond prices at par, and a zero-coupon bond at the discount factor" passed after 0.926 seconds.
+✔ Test "YIELD and PRICE are inverses" passed after 0.926 seconds.
+✔ Test "EFFECT and RRI" passed after 0.926 seconds.
+✔ Test "YIELD inverts PRICE, against Excel's own yields" passed after 0.926 seconds.
+✔ Test "A mid-period settlement crossing a year boundary, basis 1" passed after 0.926 seconds.
+✔ Test "Can produce negative values" passed after 0.926 seconds.
+✔ Test "Variance matches analytical formula" with 3 test cases passed after 0.926 seconds.
+✔ Test "Very large speed snaps toward mean" passed after 0.927 seconds.
+✔ Test "Expected value at t=infinity equals long-run mean" passed after 0.929 seconds.
+✔ Test "Expected value matches analytical formula" with 4 test cases passed after 0.929 seconds.
+✔ Test "Known step produces expected value" passed after 0.929 seconds.
+✔ Test "Matches proposal validation trace" passed after 0.929 seconds.
+✔ Test "Zero mean-reversion speed behaves like drift" passed after 0.929 seconds.
+✔ Test "Extract hazard rate from credit spread" passed after 0.929 seconds.
+✔ Test "Constant hazard rate survival probability calculation" passed after 0.930 seconds.
+✔ Test "Expected value at t=0 equals starting value" passed after 0.930 seconds.
+✔ Test "Constant hazard rate default probability" passed after 0.930 seconds.
+✔ Test "Variance at t=infinity equals stationary variance" passed after 0.930 seconds.
+✔ Test "Exponential constant hazard rate" passed after 0.931 seconds.
+✔ Test "Constant hazard rate default density" passed after 0.930 seconds.
+✔ Test "Cox process is deterministic with same seed and varies with different seeds" passed after 0.930 seconds.
+✔ Test "Hazard rate extracted from spread produces consistent CDS pricing" passed after 0.930 seconds.
+✔ Test "Constant hazard and time-varying hazard produce similar results for flat curve" passed after 0.930 seconds.
+✔ Test "Higher recovery implies higher hazard for same spread" passed after 0.930 seconds.
+✔ Test "Time-varying hazard rate survival probability" passed after 0.930 seconds.
+✔ Test "Cox process generates positive default times" passed after 0.930 seconds.
+✔ Test "Time-varying hazard rate default probability" passed after 0.933 seconds.
+✔ Test "Higher hazard rate means lower survival" passed after 0.933 seconds.
+✔ Test "Higher spread implies higher hazard rate" passed after 0.933 seconds.
+✔ Test "Double: every case is within its proven bound" with 15 test cases passed after 0.933 seconds.
+✔ Test "Double: a zero-coupon yield near zero is within its proven bound" passed after 0.933 seconds.
+✔ Test "Double: the same cancellation outside the time-value directory is gone" passed after 0.933 seconds.
+✔ Test "Double: edge inputs keep their old results, or take the correct one" passed after 0.933 seconds.
+✔ Test "Double: the same cancellation in the stochastic processes is gone" passed after 0.933 seconds.
+✔ Test "FV of ordinary annuity: $100/year for 5 years at 10%" passed after 0.933 seconds.
+✔ Test "Future value with very small rate" passed after 0.933 seconds.
+✔ Test "FV of annuity due with zero rate equals FV ordinary" passed after 0.933 seconds.
+✔ Test "FV of annuity due: $1000/month for 12 months at 1%/month" passed after 0.933 seconds.
+✔ Test "Lump sum investment: $10,000 for 20 years at 8%" passed after 0.933 seconds.
+✔ Test "FV annuity and PV annuity are reciprocal" passed after 0.933 seconds.
+✔ Test "Properties are correct" passed after 0.930 seconds.
+✔ Test "Future value with zero periods" passed after 0.933 seconds.
+✔ Test "FV of PV equals original FV" passed after 0.933 seconds.
+✔ Test "401k contributions: $500/month for 30 years at 7% annual (0.583%/month)" passed after 0.933 seconds.
+✔ Test "Large number of periods" passed after 0.933 seconds.
+✔ Test "FV of ordinary annuity with zero rate" passed after 0.933 seconds.
+✔ Test "Future value with high rate" passed after 0.933 seconds.
+✔ Test "College savings: $300/month for 18 years at 6% annual" passed after 0.933 seconds.
+✔ Test "Future value of $1000 in 1 year at 10%" passed after 0.933 seconds.
+✔ Test "Compound growth verification" passed after 0.933 seconds.
+✔ Test "FV of ordinary annuity: single period" passed after 0.933 seconds.
+✔ Test "Future value of $1000 in 5 years at 10%" passed after 0.933 seconds.
+✔ Test "Annuity due is always greater than ordinary annuity" passed after 0.933 seconds.
+✔ Test "Annuity with zero payment" passed after 0.933 seconds.
+✔ Test "Annuity with zero periods" passed after 0.933 seconds.
+✔ Test "FV of annuity due: single period" passed after 0.933 seconds.
+✔ Test "FV of annuity due: $100/year for 5 years at 10%" passed after 0.933 seconds.
+✔ Test "Annuity due equals ordinary times (1 + rate)" passed after 0.933 seconds.
+✔ Test "Savings account: $200/month for 60 months at 0.5%/month" passed after 0.933 seconds.
+✔ Test "Future value with zero present value" passed after 0.933 seconds.
+✔ Test "Sensitivity to growth rate - all models" passed after 0.933 seconds.
+✔ Test "Negative rate should be handled" passed after 0.933 seconds.
+✔ Test "Future value with zero rate equals present value" passed after 0.933 seconds.
+✔ Test "All models reject invalid terminal growth >= cost" passed after 0.933 seconds.
+✔ Test "FV of ordinary annuity: $1000/month for 12 months at 1%/month" passed after 0.933 seconds.
+✔ Test "Parameter recovery report with empty summary handling" passed after 0.933 seconds.
+✔ Test degenerateTowardsDeterministic() passed after 0.938 seconds.
+✔ Test "Parameter recovery with very strict tolerance" passed after 0.933 seconds.
+✔ Test "Mean-reversion: starting far from longRunLevel converges" passed after 0.939 seconds.
+✔ Test "Custom amortization - varying payments still pay off loan" passed after 0.933 seconds.
+✔ Test "Quarterly payment frequency" passed after 0.933 seconds.
+✔ Test meanVarianceOptimization() passed after 0.938 seconds.
+✔ Test "The autocorrelation at lag k is φ^k" passed after 0.936 seconds.
+✔ Test "Zero interest rate - principal only" passed after 0.933 seconds.
+✔ Test "Bullet payment - interest only during term" passed after 0.934 seconds.
+✔ Test "Straight line - declining total payment" passed after 0.934 seconds.
+✔ Test "Single payment loan" passed after 1.003 seconds.
+✔ Test "Very short term loan - 1 month" passed after 1.003 seconds.
+✔ Test "Level payment - payment calculation formula" passed after 1.003 seconds.
+✔ Test "Balance calculation - beginning minus principal equals ending" passed after 1.003 seconds.
+✔ Test "Monthly payment frequency" passed after 1.003 seconds.
+✔ Test "Custom schedule underpays and leaves residual balance" passed after 1.003 seconds.
+✔ Test "Custom amortization - specified payments" passed after 1.003 seconds.
+✔ Test "Bullet payment - constant interest payments" passed after 1.003 seconds.
+✔ Test "Balance continuity - ending equals next beginning" passed after 1.003 seconds.
+✔ Test "Straight line - declining interest" passed after 1.003 seconds.
+✔ Test "Level payment - increasing principal ratio over time" passed after 1.003 seconds.
+✔ Test "Bullet payment - balance remains constant until maturity" passed after 1.003 seconds.
+✔ Test "Straight line amortization - equal principal" passed after 1.004 seconds.
+✔ Test "High interest rate - substantial interest component" passed after 1.004 seconds.
+✔ Test "Effective annual rate calculation" passed after 1.004 seconds.
+✔ Test "Large principal - millions" passed after 1.004 seconds.
+✔ Test "Level payment amortization - basic calculation" passed after 1.004 seconds.
+✔ Test "Level payment - total interest paid" passed after 1.004 seconds.
+✔ Test "rollingStatistics on usable data is unchanged" passed after 1.004 seconds.
+✔ Test "rollingStdDev inherits the variance recovery" passed after 1.004 seconds.
+✔ Test "Annual payment frequency" passed after 1.004 seconds.
+✔ Test "rollingMin and rollingMax on usable data are unchanged" passed after 1.004 seconds.
+✔ Test "rollingVariance recovers at the first window past the bad datum" passed after 1.004 seconds.
+✔ Test "Variance at t=0 equals zero" passed after 1.006 seconds.
+✔ Test "forecastErrors recovers from a contaminated forecast" passed after 1.004 seconds.
+✔ Test "rollingStatistics reports the same footprint in every field" passed after 1.004 seconds.
+✔ Test "rollingMin marks every window holding the bad datum, not only the first slot" passed after 1.004 seconds.
+✔ Test "FV is not registered, because ours is not Excel's FV" passed after 1.008 seconds.
+✔ Test "forecastErrors on usable pairs is unchanged" passed after 1.004 seconds.
+✔ Test "rollingMean recovers at the first window past the bad datum" passed after 1.004 seconds.
+✔ Test "Clean control — at alpha 1 the average is the observation, period for period" passed after 1.004 seconds.
+✔ Test "doubleExponentialSmoothing on usable data is unchanged" passed after 1.004 seconds.
+✔ Test "rollingSum recovers at the first window past the bad datum" passed after 1.004 seconds.
+✔ Test "rollingSuccessiveDifferenceRMS recovers once both poisoned differences are evicted" passed after 1.004 seconds.
+✔ Test "forecastErrors recovers from a contaminated actual" passed after 1.004 seconds.
+✔ Test "rollingMean on usable data is unchanged" passed after 1.005 seconds.
+✔ Test "Parameter recovery with exact tolerance" passed after 1.006 seconds.
+✔ Test "Reciprocal Parameter Recovery - Single Run - Verbose Output" passed after 1.005 seconds.
+✔ Test "Parameter Recovery Report - Empty Array" passed after 1.005 seconds.
+✔ Test "IRR: flows=[-1000, 300, 420, 680] converges to correct rate" passed after 1.005 seconds.
+✔ Test "NPV: rate=10%, flows=[-1000, 300, 420, 680] matches hand-calculated reference" passed after 1.005 seconds.
+✔ Test "Returns are uncorrelated but their squares are not" passed after 1.011 seconds.
+✔ Test "Bond duration: higher coupon rate yields lower duration" passed after 1.008 seconds.
+✔ Test "IRR: simple doubling investment [-100, 200] = 100%" passed after 1.008 seconds.
+✔ Test "Loan payment: PV=200000, rate=5%/12, n=360 matches Excel PMT" passed after 1.008 seconds.
+✔ Test "NPV Excel convention: npvExcel matches Excel NPV() behavior" passed after 1.008 seconds.
+✔ Test "Loan payment: zero interest rate is PV / n" passed after 1.008 seconds.
+✔ Test "CAGR and applyGrowth are consistent" passed after 1.008 seconds.
+✔ Test "Population growth" passed after 1.008 seconds.
+✔ Test "Growth rate with decimal values" passed after 1.008 seconds.
+✔ Test "Revenue growth projection" passed after 1.008 seconds.
+✔ Test "Calculate growth rate for metric" passed after 1.008 seconds.
+✔ Test "Growth rate with equal values is zero" passed after 1.008 seconds.
+✔ Test "Growth rate from 100 to 80 (negative)" passed after 1.008 seconds.
+✔ Test "Apply growth with continuous compounding" passed after 1.008 seconds.
+✔ Test "Semiannual compounding" passed after 1.008 seconds.
+✔ Test "Apply growth with -100% annual rate collapses to zero after first period" passed after 1.008 seconds.
+✔ Test "Apply negative growth (decline)" passed after 1.008 seconds.
+✔ Test "Discounting is the correctly rounded value" passed after 1.008 seconds.
+✔ Test "CAGR with very small values" passed after 1.008 seconds.
+✔ Test "Reciprocal recovery with no noise" passed after 1.010 seconds.
+✔ Test "Quarterly vs monthly compounding ordering at same nominal APR" passed after 1.008 seconds.
+✔ Test "Annuity values are the correctly rounded values" passed after 1.008 seconds.
+✔ Test "A thirty-year mortgage payment is the correctly rounded value" passed after 1.008 seconds.
+✔ Test "Apply growth with large periods" passed after 1.008 seconds.
+✔ Test "Net present value is the correctly rounded value" passed after 1.008 seconds.
+✔ Test "CAGR with negative growth" passed after 1.008 seconds.
+✔ Test "CAGR over fractional years" passed after 1.008 seconds.
+✔ Test "CAGR over 1 year equals simple growth" passed after 1.008 seconds.
+✔ Test "The number of periods recovers 360 to within 2 units in the 34th digit" passed after 1.008 seconds.
+✔ Test "CAGR with beginning value = 0 should be undefined (NaN/inf)" passed after 1.008 seconds.
+✔ Test "Apply growth with daily compounding" passed after 1.008 seconds.
+✔ Test "CAGR with very large values" passed after 1.008 seconds.
+✔ Test "Business valuation CAGR" passed after 1.008 seconds.
+✔ Test "Investment with monthly contributions" passed after 1.008 seconds.
+✔ Test "Inflation adjustment" passed after 1.008 seconds.
+✔ Test "CAGR with equal values is zero" passed after 1.008 seconds.
+✔ Test comparisonWithStochastic() passed after 1.008 seconds.
+✔ Test "The internal rate of return converges to within 5 units in the 34th digit" passed after 1.009 seconds.
+✔ Test "CAGR matches known example" passed after 1.008 seconds.
+✔ Test "CAGR with zero years should handle gracefully" passed after 1.008 seconds.
+✔ Test "Credit_SoundRecovery_BitIdentical" passed after 1.008 seconds.
+✔ Test "Growth rate over 1 period equals CAGR over 1 year" passed after 1.008 seconds.
+✔ Test "xnpv at the xirr is zero, and xnpv reduces to npv on annual dates" passed after 1.008 seconds.
+✔ Test "Growth rate from zero throws divisionByZero error" passed after 1.037 seconds.
+✔ Test "Credit_ZeroRecovery_BitIdentical" passed after 1.037 seconds.
+✔ Test "Compounding frequency affects final value" passed after 1.037 seconds.
+✔ Test "Growth rate doubling" passed after 1.037 seconds.
+✔ Test "CAGR over 3 years" passed after 1.037 seconds.
+✔ Test "Apply growth with monthly compounding" passed after 1.037 seconds.
+✔ Test "Apply 10% growth for 3 periods (annual)" passed after 1.037 seconds.
+✔ Test "Growth rate from 100 to 110" passed after 1.037 seconds.
+✔ Test "Apply growth with zero periods returns base only" passed after 1.037 seconds.
+✔ Test "Apply growth with quarterly compounding" passed after 1.037 seconds.
+✔ Test "At IRR, NPV should be zero" passed after 1.037 seconds.
+✔ Test "MIRR with same finance and reinvestment rates" passed after 1.037 seconds.
+✔ Test "IRR with single cash flow should throw" passed after 1.037 seconds.
+✔ Test "MIRR with different rates" passed after 1.038 seconds.
+✔ Test "IRR comparison with different projects" passed after 1.038 seconds.
+✔ Test "NPV changes sign around IRR (local crossing check)" passed after 1.041 seconds.
+✔ Test "IRR for project with uneven cash flows" passed after 1.042 seconds.
+✔ Test "IRR with zero cash flows in middle" passed after 1.042 seconds.
+✔ Test "Manufacturing equipment IRR" passed after 1.042 seconds.
+✔ Test "doubleExponentialSmoothing recovers on the very next observation" passed after 1.043 seconds.
+✔ Test "xnpv against Microsoft's published example" passed after 1.042 seconds.
+✔ Test "MIRR with zero cash flows" passed after 1.042 seconds.
+✔ Test "a large model converges rather than throwing" passed after 1.042 seconds.
+✔ Test "IRR with multiple sign changes" passed after 1.042 seconds.
+✔ Test "IRR with custom max iterations" passed after 1.042 seconds.
+✔ Test "Venture capital investment IRR" passed after 1.042 seconds.
+✔ Test "MIRR with multiple negative cash flows" passed after 1.042 seconds.
+✔ Test "IRR with custom tolerance" passed after 1.042 seconds.
+✔ Test "IRR for break-even investment (IRR = 0)" passed after 1.042 seconds.
+✔ Test "IRR with all positive cash flows should throw" passed after 1.042 seconds.
+✔ Test "A leading contaminated observation lets the second period seed the average" passed after 1.050 seconds.
+✔ Test "Apply 0% growth (no change)" passed after 1.045 seconds.
+✔ Test "IRR with empty cash flows should throw" passed after 1.045 seconds.
+✔ Test "Real estate investment IRR" passed after 1.045 seconds.
+✔ Test "Software project IRR" passed after 1.045 seconds.
+✔ Test "IRR with custom guess" passed after 1.045 seconds.
+✔ Test "IRR for simple investment: -100, +110" passed after 1.045 seconds.
+✔ Test "IRR for 3-year investment: -1000, +400, +400, +400" passed after 1.045 seconds.
+✔ Test "IRR with very small cash flows" passed after 1.045 seconds.
+✔ Test "IRR with negative ending cash flow" passed after 1.045 seconds.
+✔ Test "IRR with all negative cash flows should throw" passed after 1.045 seconds.
+✔ Test "rollingMax marks every window holding the bad datum, not only the first slot" passed after 1.045 seconds.
+✔ Test "Compounding a short rate is exact, with no rounding at all" passed after 1.044 seconds.
+✔ Test "Expected loss increases with default probability" passed after 1.044 seconds.
+◇ Test case passing 1 argument function → "payment" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "interestPayment" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "principalPayment" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "cumulativeInterest" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "cumulativePrincipal" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "futureValueAnnuity" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "presentValueAnnuity" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "mirr" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "nominalRate" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "effectiveRate" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "equivalentRate" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "cagr" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "periodsToGrow" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "numberOfPeriods" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "annuityResidual" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test "Bond valuation: $1000 face value, 5% coupon, 10 years, 6% yield" started.
+◇ Test "Present value with very small rate" started.
+◇ Test "Lottery annuity: $1M paid over 20 years at 6%" started.
+◇ Test "Annuity due is always greater than ordinary annuity" started.
+◇ Test "PV of annuity due: $100/year for 5 years at 10%" started.
+◇ Test "Annuity with zero payment" started.
+◇ Test "Negative rate should be handled" started.
+◇ Test "PV of annuity due with zero rate equals PV ordinary" started.
+◇ Test "Annuity due equals ordinary times (1 + rate)" started.
+◇ Test "Present value with zero periods" started.
+◇ Test "PV of ordinary annuity with zero rate" started.
+◇ Test "Present value with high rate" started.
+◇ Test "PV of annuity due: $1000/month for 12 months at 1%/month" started.
+◇ Test "Present value with zero rate equals future value" started.
+◇ Test "Present value of $1000 in 1 year at 10%" started.
+◇ Test "PV of ordinary annuity: $100/year for 5 years at 10%" started.
+◇ Test "Annuity with zero periods" started.
+◇ Test "Car loan: $30,000 for 60 months at 5% APR" started.
+◇ Test "PV of ordinary annuity: $1000/month for 12 months at 1%/month" started.
+◇ Test "npv with rate = -1 should be undefined due to zero denominators" started.
+◇ Test "Present value with zero future value" started.
+◇ Test "PV of ordinary annuity: single period" started.
+◇ Test "Retirement income: Need $50k/year for 30 years at 4%" started.
+◇ Test "presentValue with rate = -1 and odd period should be undefined" started.
+◇ Test "Large number of periods" started.
+◇ Test "PV of annuity due: single period" started.
+◇ Test "Present value of $1000 in 5 years at 10%" started.
+✔ Test "IRR reports a vanishing derivative as numerical instability, not calculation failure" passed after 1.731 seconds.
+✔ Test "IRR convergence failure with max iterations = 1" passed after 1.731 seconds.
+✔ Test "IRR with very large cash flows" passed after 0.943 seconds.
+✔ Test "Credit curve construction" passed after 0.839 seconds.
+✔ Test "Spread interpolation - between maturities" passed after 0.839 seconds.
+✔ Test "Spread curve is upward sloping" passed after 0.839 seconds.
+✔ Test "Hazard rate from spread relationship" passed after 0.839 seconds.
+✔ Test "Hazard rate calculation" passed after 0.839 seconds.
+✔ Test "Cumulative default probability increases with maturity" passed after 0.839 seconds.
+✔ Test "Spread interpolation - exact maturity" passed after 0.839 seconds.
+✔ Test "Cumulative default probability calculation" passed after 0.839 seconds.
+✔ Test "Survival probability from credit curve" passed after 0.839 seconds.
+✔ Suite "StochasticProcess Protocol" passed after 1.748 seconds.
+✔ Test "Credit curve with generic Float type" passed after 0.839 seconds.
+✔ Suite "HullWhiteProcess" passed after 1.748 seconds.
+✔ Test "RealDecimal128: the same cancellation outside the time-value directory is gone" passed after 0.831 seconds.
+✔ Test "A long path has the unconditional variance" passed after 1.742 seconds.
+✔ Test "Reciprocal Parameter Recovery" passed after 1.739 seconds.
+✔ Test "The unconditional distribution has fatter tails than a normal" passed after 1.742 seconds.
+✔ Test "RealDecimal128: a zero-coupon yield near zero is within its proven bound" passed after 0.831 seconds.
+✔ Test "Mean converges to long-run mean over many steps" passed after 1.742 seconds.
+✔ Test "Reciprocal Parameter Recovery - Multiple Replicates" passed after 1.740 seconds.
+✔ Test "Every transient row sums to one, and absorbing states hold themselves" passed after 0.832 seconds.
+✔ Suite "Contaminated Detector Recovery" passed after 1.750 seconds.
+✔ Suite "Time value of money vs published worked examples" passed after 1.750 seconds.
+✔ Suite "Length invariant — growthRate" passed after 1.751 seconds.
+✔ Suite "Debt, lease and waterfall zero-fallback coverage" passed after 1.750 seconds.
+✔ Suite "Recovery — exponentialMovingAverage" passed after 1.751 seconds.
+✔ Suite "CDS Pricing Tests" passed after 1.751 seconds.
+✔ Suite "FCFE Model Tests" passed after 1.751 seconds.
+✔ Suite "Solving the annuity — rate, term, growth and nominal rate" passed after 1.751 seconds.
+✔ Suite "TimeSeriesBuilder DSL Tests" passed after 1.751 seconds.
+✔ Suite "Credit Term Structure Tests" passed after 1.751 seconds.
+✔ Suite "Cash-flow parity — XNPV, XIRR, MIRR, CUMIPMT, CUMPRINC" passed after 1.751 seconds.
+✔ Suite "Exponential smoothing contamination recovery" passed after 1.751 seconds.
+✔ Suite "Recovery Model Tests" passed after 1.751 seconds.
+✔ Suite "Lease Accounting Tests" passed after 1.751 seconds.
+✔ Suite "Formula TVM Functions" passed after 1.751 seconds.
+✔ Suite "Phase 4 — a fabricated zero inside a valuation" passed after 1.751 seconds.
+✔ Suite "Credit Spread Model Tests" passed after 1.751 seconds.
+✔ Suite "Payment Tests" passed after 1.751 seconds.
+✔ Suite "Credit spread clamps do not hide the true value" passed after 1.751 seconds.
+✔ Suite "Recovery — window operators over a contaminated observation" passed after 1.751 seconds.
+✔ Suite "Excel bond functions — PRICE, YIELD, DURATION, MDURATION" passed after 1.751 seconds.
+✔ Suite "Hazard Curve Integration Tests" passed after 1.751 seconds.
+✔ Suite "Exponential Distribution Tests" passed after 1.751 seconds.
+✔ Suite "Time-value formulas hold their proven error bounds" passed after 1.751 seconds.
+✔ Suite "Equity Valuation Integration Tests" passed after 1.751 seconds.
+✔ Suite "Future Value Tests" passed after 1.751 seconds.
+✔ Suite DebtInstrumentTests passed after 1.751 seconds.
+✔ Suite "Streaming contamination recovery" passed after 1.751 seconds.
+✔ Suite "Financial Reference Validation Tests" passed after 1.751 seconds.
+✔ Suite "Operational Metrics Tests" passed after 1.751 seconds.
+✔ Suite "Financial functions in RealDecimal128" passed after 1.751 seconds.
+✔ Suite ScenarioOptimizationTests passed after 1.751 seconds.
+✔ Suite "Growth Rate Tests" passed after 1.751 seconds.
+✔ Suite "IRR Tests" passed after 1.751 seconds.
+✔ Test "Present value with very small rate" passed after 0.010 seconds.
+✔ Test "Annuity due is always greater than ordinary annuity" passed after 0.010 seconds.
+✔ Test "PV of annuity due: $100/year for 5 years at 10%" passed after 0.010 seconds.
+✔ Test "Annuity with zero payment" passed after 0.010 seconds.
+✔ Test "Negative rate should be handled" passed after 0.010 seconds.
+✔ Test "PV of annuity due with zero rate equals PV ordinary" passed after 0.010 seconds.
+✔ Test "Annuity due equals ordinary times (1 + rate)" passed after 0.010 seconds.
+✔ Test "Present value with zero periods" passed after 0.010 seconds.
+✔ Test "PV of ordinary annuity with zero rate" passed after 0.010 seconds.
+✔ Test "Present value with high rate" passed after 0.010 seconds.
+✔ Test "PV of annuity due: $1000/month for 12 months at 1%/month" passed after 0.010 seconds.
+✔ Test "Present value with zero rate equals future value" passed after 0.010 seconds.
+✔ Test "Present value of $1000 in 1 year at 10%" passed after 0.010 seconds.
+✔ Test "PV of ordinary annuity: $100/year for 5 years at 10%" passed after 0.010 seconds.
+✔ Test "Annuity with zero periods" passed after 0.010 seconds.
+✔ Test "Car loan: $30,000 for 60 months at 5% APR" passed after 0.010 seconds.
+✔ Test "PV of ordinary annuity: $1000/month for 12 months at 1%/month" passed after 0.010 seconds.
+✔ Test "npv with rate = -1 should be undefined due to zero denominators" passed after 0.010 seconds.
+✔ Test "Present value with zero future value" passed after 0.010 seconds.
+✔ Test "PV of ordinary annuity: single period" passed after 0.010 seconds.
+✔ Test "Retirement income: Need $50k/year for 30 years at 4%" passed after 0.010 seconds.
+✔ Test "Bond valuation: $1000 face value, 5% coupon, 10 years, 6% yield" passed after 0.011 seconds.
+✔ Test "presentValue with rate = -1 and odd period should be undefined" passed after 0.010 seconds.
+✔ Test "Large number of periods" passed after 0.010 seconds.
+✔ Test "PV of annuity due: single period" passed after 0.010 seconds.
+✔ Test "Present value of $1000 in 5 years at 10%" passed after 0.010 seconds.
+✔ Test "Credit_RecoveryAboveOne_Traps" passed after 1.743 seconds.
+✔ Test "Credit_FullRecovery_Traps" passed after 1.743 seconds.
+✔ Suite "Credit Curve Tests" passed after 1.753 seconds.
+✔ Suite "Markov chains" passed after 1.751 seconds.
+✔ Suite "Nonlinear Regression Tests" passed after 1.753 seconds.
+✔ Test "Double: the fitted parameters are the generating parameters to 1e-14 (L-BFGS alone reached 7.8e-10)" passed after 1.745 seconds.
+✔ Suite "OrnsteinUhlenbeck" passed after 1.753 seconds.
+✔ Suite "Credit curves and mortgages reject inputs they cannot price" passed after 1.753 seconds.
+✔ Test "Lottery annuity: $1M paid over 20 years at 6%" passed after 0.010 seconds.
+✔ Suite "Present Value Tests" passed after 1.751 seconds.
+✔ Test convergenceWithVaryingScenarios() passed after 2.649 seconds.
+✔ Suite StochasticOptimizationTests passed after 2.653 seconds.
+✔ Test "Reciprocal recovery with high noise" passed after 2.652 seconds.
+✔ Test "Parameter recovery report with all parameters pass" passed after 2.663 seconds.
+✔ Suite "Model Validation Edge Case Tests" passed after 2.671 seconds.
+✔ Test "A long path has the stationary mean and variance" passed after 2.944 seconds.
+✔ Suite "AR(1) and GARCH(1,1)" passed after 2.950 seconds.
+✔ Test "RealDecimal128: the fitted parameters are the generating parameters to 30 digits" passed after 6.364 seconds.
+✔ Suite "Nelson-Siegel calibration recovers the parameters that generated the prices" passed after 6.372 seconds.
+✔ Test "Cox process volatility brings defaults forward, and does not change the shape" passed after 7.534 seconds.
+✔ Suite "Hazard Rate Model Tests" passed after 7.541 seconds.
+✔ Test "RealDecimal128: every case is within its proven bound" with 15 test cases passed after 58.622 seconds.
+✔ Suite "Time-value formulas hold their proven error bounds in RealDecimal128" passed after 59.539 seconds.
+✔ Test run with 480 tests in 49 suites passed after 59.541 seconds.
