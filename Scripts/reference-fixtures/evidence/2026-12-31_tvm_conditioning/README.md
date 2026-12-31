@@ -502,6 +502,45 @@ every one with an exact value of at most 1.1e-296 (underflow, as before). The la
 (`fv/pv` within 1e-13 of one: 1e9 ulps old and new, both inside `u/|ln ratio|`). The edge grid's transitions are in
 `results/review-corpus/edge-diff-final.txt`.
 
+## The rule for arguments a function cannot answer (re-review of ac8b50e6, gap 2)
+
+Not uniform across the module; written down here so the owner can decide. Nothing in this table changed in this round
+except the cumulative empty range (gap 1).
+
+| Function | Argument | Result | Why |
+|---|---|---|---|
+| `payment` | `periods ≤ 0` | NaN | no term, no payment (owner decision, 2026-12-31) |
+| `interestPayment`, `principalPayment` | `period ≤ 0`, or `totalPeriods ≤ 0` | NaN | the period does not exist |
+| `interestPayment`, `principalPayment` | `period > totalPeriods` | 0 | no payment falls beyond the term (existing documented behaviour and test) |
+| `interestPayment` | annuity due, `period == 1` | 0 | genuine: paid before any interest accrues |
+| `cumulativeInterest`, `cumulativePrincipal` | `endPeriod == startPeriod − 1`, inside `0...totalPeriods` | 0 | the empty sum (gap 1; businessMathMCP's loan tool relies on it) |
+| `cumulativeInterest`, `cumulativePrincipal` | any other range outside `1...totalPeriods`, or `totalPeriods ≤ 0` | NaN | no such range |
+| `futureValueAnnuity`, `presentValueAnnuity` | `periods < 0`, or `payment` NaN | NaN | no such annuity / no value |
+| `futureValueAnnuity`, `presentValueAnnuity` | `periods == 0`, or `payment == 0` | 0 | genuine: an annuity of no (or zero) payments |
+| `futureValue`, `presentValue` | `periods ≤ 0` | the input, unchanged | existing behaviour; for `periods < 0` the formula is defined and differs (owner decision) |
+| `leasePaymentsPV` | `periods ≤ 0` | the textbook expression (0 at 0) | existing behaviour |
+| any of the above | rate at or below −100% | the textbook formula: `Double` NaN below −100%, `RealDecimal128` the rational value | owner decision; see "Owner decisions" |
+| `numberOfPeriods`, `periodicRate`, `periodsToGrow`, `nominalRate`, `effectiveRate`, `equivalentRate`, `mirr` | out of domain | throw `BusinessMathError` | these already throw |
+| `cagr` | `years` or `beginningValue` not positive and finite | NaN | existing |
+
+Callers whose results change where an argument is invalid (now NaN where they had 0), for the owner to check:
+- `FormulaEvaluator` `PMT`, `IPMT`, `PPMT`; a NaN then flows through `MIN`, `MAX`, `IF` and comparisons, where every
+  comparison with NaN is false (so an `IF(PMT(...) > 0, …)` takes its else branch).
+- businessMathMCP (`39bbf22`, read only): `DebtTools.swift:479, 496, 513` (`payment`); `TVMTools.swift:321, 401, 478`
+  (`payment`, both annuities); `LeaseAndCovenantTools.swift:101, 392`; `LoanPaymentAnalysisTools.swift:149–896`
+  (`payment`, both portions, both cumulative functions; `:886`'s `cumulativePrincipal(1, start − 1)` at `start = 1` is
+  the empty range, 0 again after gap 1). Whether each validates its inputs before the call was not checked.
+
+## Below −100%, `Double` and `RealDecimal128` disagree (re-review gap 4, an observation for the owner)
+
+Owner ruling: rates at or below −100% keep the textbook formulas; behaviour unchanged and pinned. The re-review
+recommends NaN for `r < −1` in every type, keeping the `r = −1` limit values. Not done.
+
+## The bound's domain (re-review gap 6)
+
+The cumulative functions' bound (and every bound above) covers rates above −100%. At `r = −1` exactly they evaluate the
+textbook formula, outside that domain; the re-review measured `cumulativeInterest` there at 2.7 times the bound.
+
 ## Open questions
 
 See the branch report: the per-input decimal regressions above, `pow`'s decimal bound, rates at or below −100%, periods ≤ 0 returning 0, the `Double` rounding of `1 + r` in the discounting functions not touched here, and the same-class sites listed as not fixed.
