@@ -1,0 +1,184 @@
+warning: 'repo': dependency 'swift-syntax' is not used by any target
+Building for debugging...
+[Computing dependencies]
+[Using on-disk description]
+[4 / 17] BusinessMathDecimal
+[5 / 17] BusinessMathDecimal
+[6 / 17] BusinessMathDecimal
+[8 / 17] BusinessMathDecimal
+[10 / 17] BusinessMathDecimal
+[11 / 17] BusinessMathDecimal
+[12 / 17] BusinessMathDecimal
+[14 / 17] BusinessMathDecimal
+[18 / 19] BusinessMathDecimal
+[20 / 21] BusinessMathTests-product
+[20 / 22]
+[20 / 28] decimal-sweep-product
+[20 / 35] InternalCollectionsUtilities
+[20 / 36] _RopeModule
+[20 / 36] CXKCPShims
+[20 / 33] CCryptoBoringSSL
+[20 / 36] BitCollections
+[21 / 35] BusinessMath
+[24 / 66] BusinessMath
+[25 / 66] BusinessMath
+[26 / 66] BusinessMath
+[27 / 66] BusinessMath
+[28 / 66] BusinessMath
+[30 / 67] BusinessMath
+[32 / 67] BusinessMath
+[33 / 67] BusinessMath
+[34 / 67] BusinessMath
+[36 / 77] decimal-sweep-product
+[38 / 77] DecimalSweep
+[40 / 102] decimal-sweep-product
+[42 / 115] BusinessMathDSL
+[44 / 115] decimal-sweep-product
+[46 / 128] BusinessMathDSL
+[48 / 128] decimal-sweep-product
+[50 / 128] BusinessMathDSL
+[52 / 128] BusinessMathDSL
+[54 / 128] decimal-sweep-product
+[55 / 128] decimal-sweep-product
+[56 / 128] decimal-sweep-product
+[57 / 128] decimal-sweep-product
+[58 / 128] TestSupport
+[60 / 129] decimal-sweep-product
+[63 / 129] decimal-sweep-product
+[66 / 129] TestSupport
+[67 / 129] TestSupport
+[68 / 129] TestSupport
+[70 / 129] TestSupport
+[72 / 129] DecimalSweep
+[73 / 130] TestSupport
+[75 / 130] TestSupport
+[77 / 131] TestSupport
+[79 / 131] DecimalSweep
+[80 / 131] DecimalSweep
+[82 / 131] DecimalSweep
+[83 / 131] DecimalSweep
+[84 / 131] DecimalSweep
+[85 / 131] DecimalSweep
+[86 / 131] BusinessMathDSL
+[87 / 131] BusinessMathDSL
+[88 / 132] DecimalSweep
+[90 / 132] DecimalSweep
+[92 / 133] DecimalSweep
+[95 / 133] BusinessMathDSL
+[96 / 133] BusinessMathDSL
+[97 / 134] BusinessMathDSL
+[99 / 134] TestSupport
+[102 / 135] decimal-sweep-product
+[105 / 137] DecimalSweep
+[108 / 140] BusinessMathDSL
+[110 / 140] BusinessMath
+[111 / 140] BusinessMath
+[111 / 141] BusinessMathTests-product
+[112 / 176] BusinessMathTests-product
+[113 / 176] BusinessMathTests-product
+[114 / 176] BusinessMathTests-product
+[115 / 176] BusinessMathTests-product
+[116 / 176] BusinessMathTests-product
+[117 / 176] BusinessMathTests-product
+[118 / 176] BusinessMathTests-product
+[119 / 176] BusinessMathTests-product
+[122 / 176] BusinessMathTests-product
+[123 / 176] BusinessMathTests-product
+[124 / 176] BusinessMathTests-product
+[125 / 176] BusinessMathTests-product
+[126 / 176] BusinessMathTests-product
+[127 / 176] BusinessMathTests-product
+[129 / 176] BusinessMathTests-product
+[130 / 176] BusinessMathTests-product
+[131 / 177] BusinessMathTests-test-runner
+[132 / 178] BusinessMathTests-product
+[133 / 178] BusinessMathTests-product
+[134 / 178] BusinessMathTests-product
+[136 / 178] BusinessMathTests-product
+[137 / 178] BusinessMathTests-product
+[138 / 178] BusinessMathTests-product
+[140 / 178] BusinessMathTests-product
+[142 / 178] BusinessMathTests-product
+[144 / 178] BusinessMathTests-product
+[145 / 178] BusinessMathTests-product
+[147 / 178] BusinessMathTests-product
+[148 / 178] BusinessMathTests-product
+[149 / 178] BusinessMathTests-product
+[150 / 178] BusinessMath
+[151 / 178] BusinessMath
+[152 / 178] BusinessMath
+[153 / 178] BusinessMath
+[154 / 178] BusinessMath
+[155 / 178] BusinessMath
+[156 / 179] BusinessMathTests-product
+[157 / 179] BusinessMath
+[159 / 180] BusinessMathTests-product
+[160 / 180] BusinessMath_BusinessMathTests
+[162 / 181] BusinessMath
+[163 / 181] BusinessMath
+[164 / 181] BusinessMath
+[165 / 181] BusinessMath
+[166 / 181] BusinessMath
+[166 / 181]
+[166 / 180] BusinessMath
+[169 / 181] BusinessMath
+[173 / 181] BusinessMathDSL
+[174 / 181] BusinessMath-product
+[175 / 181]
+[175 / 181] decimal-sweep-product
+[176 / 181] BusinessMathTests-product
+[177 / 181] BusinessMathTests-test-runner
+[178 / 185] BusinessMathTests-test-runner
+[180 / 187] BusinessMathTests-test-runner
+[185 / 185] BusinessMathTests-test-runner
+Build complete! (655.35 secs)
+◇ Test run started.
+↳ Testing Library Version: 6.4.4 (e8fb4ac7ece3c3e)
+↳ Target Platform: x86_64-unknown-linux-gnu
+◇ Suite "Time-value formulas hold their proven error bounds in RealDecimal128" started.
+◇ Suite "Time-value formulas hold their proven error bounds" started.
+◇ Test "RealDecimal128: every case is within its proven bound" started.
+◇ Test "RealDecimal128: a zero-coupon yield near zero is within its proven bound" started.
+◇ Test "Double: the same cancellation outside the time-value directory is gone" started.
+◇ Test "Double: a zero-coupon yield near zero is within its proven bound" started.
+◇ Test "RealDecimal128: the same cancellation outside the time-value directory is gone" started.
+◇ Test case passing 1 argument function → "principalPayment" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "interestPayment" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "presentValueAnnuity" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "cumulativeInterest" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "nominalRate" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "payment" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "futureValueAnnuity" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "effectiveRate" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "cumulativePrincipal" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "equivalentRate" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "mirr" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "cagr" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "periodsToGrow" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "numberOfPeriods" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "annuityResidual" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test "Double: every case is within its proven bound" started.
+✔ Test "Double: the same cancellation outside the time-value directory is gone" passed after 0.031 seconds.
+✔ Test "RealDecimal128: a zero-coupon yield near zero is within its proven bound" passed after 0.031 seconds.
+✔ Test "Double: a zero-coupon yield near zero is within its proven bound" passed after 0.031 seconds.
+✔ Test "RealDecimal128: the same cancellation outside the time-value directory is gone" passed after 0.031 seconds.
+◇ Test case passing 1 argument function → "payment" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "interestPayment" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "principalPayment" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "cumulativeInterest" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "cumulativePrincipal" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "futureValueAnnuity" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "presentValueAnnuity" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "mirr" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "nominalRate" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "effectiveRate" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "equivalentRate" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "cagr" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "periodsToGrow" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "numberOfPeriods" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "annuityResidual" to "Double: every case is within its proven bound" started.
+✔ Test "Double: every case is within its proven bound" with 15 test cases passed after 0.066 seconds.
+✔ Suite "Time-value formulas hold their proven error bounds" passed after 0.098 seconds.
+✔ Test "RealDecimal128: every case is within its proven bound" with 15 test cases passed after 3.731 seconds.
+✔ Suite "Time-value formulas hold their proven error bounds in RealDecimal128" passed after 3.731 seconds.
+✔ Test run with 6 tests in 2 suites passed after 3.732 seconds.

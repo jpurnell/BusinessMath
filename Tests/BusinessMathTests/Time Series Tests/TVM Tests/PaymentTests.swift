@@ -20,8 +20,9 @@ struct PaymentTests {
 	func paymentBasic() {
 		let pmt = payment(presentValue: 10000.0, rate: 0.05 / 12.0, periods: 60)
 
-		// Monthly payment should be $188.71
-		#expect(abs(pmt - 188.7123364401099) < 1e-12, "payment was \(pmt)")
+		// Monthly payment should be $188.71. The reference is mpmath's exact value at the Double rate
+		// 0.05/12, 188.71233644010932813…; it was 188.7123364401099, the old formula's own result (2026-12-31).
+		#expect(abs(pmt - 188.71233644010934) < 1e-12, "payment was \(pmt)")
 	}
 
 	@Test("Payment for $250,000 mortgage at 4% for 30 years")
@@ -30,8 +31,10 @@ struct PaymentTests {
 		let periods = 30 * 12
 		let pmt = payment(presentValue: 250000.0, rate: monthlyRate, periods: periods)
 
-		// Monthly payment should be $1,193.54
-		#expect(abs(pmt - 1193.5382386636345) < 1e-11, "payment was \(pmt)")
+		// Monthly payment should be $1,193.54. The reference is mpmath's exact value at the Double rate
+		// 0.04/12, 1193.53823866364876794…. It was 1193.5382386636345, the old formula's own result, which
+		// was 1.4e-11 (60 ulps) low from rounding 1 + r before the 360th power (2026-12-31).
+		#expect(abs(pmt - 1193.5382386636488) < 1e-11, "payment was \(pmt)")
 	}
 
 	@Test("Payment with zero rate")

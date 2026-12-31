@@ -11,6 +11,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### [Unreleased]
 
+#### Time-value formulas without cancellation (branch `fix/stable-tvm-formulas`)
+
+**Accuracy fix; results change in their last digits everywhere, and by up to every digit where the old formulas
+cancelled.** Measured by the 2026-12-31 large-notional stress test and fixed against an mpmath oracle with a proven error
+bound per case (`Scripts/reference-fixtures/evidence/2026-12-31_tvm_conditioning/README.md`).
+
+- **`payment`** formed `(1+r)^n − 1` from a rounded `(1+r)^n` and lost `log10(1/(r·n))` digits: up to 2.0e6 ulps
+  (`RealDecimal128`) and 6.6e6 (`Double`) at `r·n` near 1e-6. It is now `r·(pv − fv·(1+r)^−n)/(1 − (1+r)^−n)` for `r > 0`
+  (and the mirror form for `−1 < r < 0`) with `1 − (1+r)^−n = −expMinusOne(−n·log(onePlus: r))`: within 13u (`Double`) /
+  20u (`RealDecimal128`) of the size of its terms.
+- **`interestPayment`** took the balance as `pv·(1+r)^j − pmt·((1+r)^j − 1)/r`, two numbers of size `pv·(1+r)^j`, and
+  lost every digit at large growth (3e14 on a 1e6 loan at 30% a period over 480 periods). The balance is now
+  `[pv·((1+r)^n − (1+r)^j) + fv·((1+r)^j − 1)]/((1+r)^n − 1)` through factors no larger than one.
+- **`principalPayment`** was `payment − interestPayment`, which cancels when nearly all of a payment is interest; it is now
+  `r·(pv − fv)·(1+r)^(k−1)/((1+r)^n − 1)` directly. **`cumulativeInterest` / `cumulativePrincipal`** inherit both and now sum
+  pairwise.
+- **`futureValueAnnuity`, `presentValueAnnuity`, `mirr`, `nominalRate`, `effectiveRate`, `equivalentRate`, `cagr`,
+  `ZeroCouponBond.yieldToMaturity`, `numberOfPeriods`, `periodsToGrow`** and the residual behind **`periodicRate`** had the
+  same subtraction from one (or the logarithm of a quantity rounded near one); each now uses `expMinusOne` / `log(onePlus:)`.
+  In `Double`, `pow(1 + r, m)` inside these functions is corrected for the rounding of `1 + r` (up to `m` ulps before).
+- The same cancellation outside the time-value directory: `ConstantHazardRate.defaultProbability`,
+  `CreditSpreadModel.creditSpread`, `RecoveryModel.impliedRecoveryRate`, `leasePaymentsPV`, `DebtInstrument.effectiveAnnualRate`.
+- Rates at or below −100% per period, or not finite, keep the textbook evaluation and their old results. No public
+  signature changed.
+- **What changes, and by how much**: CHANGES_PLACEHOLDER
+
 #### x86_64 macOS: a Nelson-Siegel defect, and the Double recordings scoped to arm64 macOS (branch `agent/chromedome-tests`)
 
 Chromedome (x86_64 macOS 15.8.4, Xcode 26.3, Swift 6.4.3) failed 21 issues in 8 tests, identically on code from before the

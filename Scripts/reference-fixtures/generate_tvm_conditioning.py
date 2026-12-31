@@ -77,8 +77,9 @@ def derived(t):
     """The primitives' bounds, in units of u, for one type (README, "Error bounds")."""
     c = dict(TYPES[t])
     x = c["log1p"] + 1                      # x = m·log1p(r)
-    c["E-"] = x + c["expm1"]                 # expm1 of a non-positive argument
     c["P"] = c["pow"] + 2                    # power(m), with its correction
+    # (1+r)^m − 1 with the power in (1/2, 1]: expm1 of a non-positive argument; from 1/2 down: power − 1.
+    c["E-"] = max(x + c["expm1"], c["P"] + 1)
     small = 1.39 * x + c["expm1"]            # expm1 on (0, ln 2)
     big = 2 * c["P"] + 1                     # power − 1 from 2 up
     c["E+"] = max(small, big)

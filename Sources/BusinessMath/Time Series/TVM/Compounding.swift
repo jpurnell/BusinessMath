@@ -25,13 +25,15 @@ import Numerics
 /// Write `u` for the unit roundoff (`2^-53` for `Double`, `5·10^-34` for `RealDecimal128`) and
 /// `λ = log1p(r)`, `x = m·λ`.
 ///
-/// - ``powerMinusOne(_:)``, for `x ≤ 0` or `(1 + r)^m < 2`: `expm1(x)`. The computed `x` carries
-///   a relative error of at most `3u` (`log1p` within one unit, `2u`, and one rounding in the
-///   product), and `expm1` turns a relative error `δ` in its argument into
-///   `δ·x·e^x/(e^x − 1)` in its result. That factor is at most 1 for `x ≤ 0` and at most
-///   `2·ln 2 < 1.39` for `0 < x < ln 2`, so the result is within `3u·1.39 + 2u < 6.2u`.
-/// - For `(1 + r)^m ≥ 2`: ``power(_:)`` minus one. The subtraction amplifies the power's relative
-///   error by `g/(g − 1) ≤ 2` and adds one rounding, so the result is within `2·(ε_pow + 2u) + u`.
+/// - `powerMinusOne(_:)`, for `1/2 < (1 + r)^m < 2`: `expm1(x)`. The computed `x` carries a relative
+///   error of at most `3u` (`log1p` within one unit, `2u`, and one rounding in the product), and
+///   `expm1` turns a relative error `δ` in its argument into `δ·x·e^x/(e^x − 1)` in its result. That
+///   factor is at most 1 for `x ≤ 0` and at most `2·ln 2 < 1.39` for `0 < x < ln 2`, so the result is
+///   within `3u + ε_expm1` below one and `3u·1.39 + ε_expm1` above.
+/// - Otherwise: ``power(_:)`` minus one. The subtraction amplifies the power's relative error by
+///   `g/|g − 1|`, at most 2 from 2 up and at most 1 from 1/2 down, and adds one rounding: within
+///   `2·(ε_pow + 2u) + u` above and `ε_pow + 3u` below. (`expm1` there would carry `3u·|x|`, which grows
+///   with the term: worse than the power for a long annuity at a high rate.)
 /// - ``power(_:)``: `pow(fl(1 + r), m)`, corrected for the rounding of `1 + r`. The exact error
 ///   `e = (1 + r) − fl(1 + r)` is formed by subtractions that are exact in any radix (see
 ///   `roundingCorrection(rate:base:)`). Then `(1 + r)^m = fl(1 + r)^m·(1 + e/fl(1 + r))^m`, and the
@@ -112,16 +114,17 @@ internal struct CompoundingRate<T: Real> {
 	/// - Returns: The power minus one.
 	func powerMinusOne(_ m: T) -> T {
 		let exponent: T = m * logGrowth
-		guard exponent > T.zero else { return T.expMinusOne(exponent) }
 		let grown: T = power(m)
-		// From 2 up, the subtraction loses at most one bit and keeps the power's own accuracy.
-		guard grown < T(2) else { return grown - T(1) }
+		// From 2 up, or from 1/2 down, the subtraction loses at most one bit and keeps the power's own
+		// accuracy, which does not grow with |m·λ| as expm1's sensitivity to a rounded argument does.
+		let half: T = T(1) / T(2)
+		if grown >= T(2) || grown <= half { return grown - T(1) }
 		return T.expMinusOne(exponent)
 	}
 
 	/// `1 − (1 + r)^−m`, the fraction of a level annuity's payments that is not discounted away:
-	/// `−expm1(−m·λ)`. For `r > 0` and `m > 0` the argument is negative, so the result is within
-	/// `6.2u` (in fact `5u`) however small or large `m·r` is.
+	/// `−powerMinusOne(−m)`, so `−expm1(−m·λ)` while `(1 + r)^−m > 1/2` and one minus the power below
+	/// that. Within `max(3u + ε_expm1, ε_pow + 3u)` however small or large `m·r` is.
 	///
 	/// - Parameter m: The number of periods.
 	/// - Returns: `1 − (1 + r)^−m`.
@@ -192,8 +195,8 @@ internal func rootMinusOne<T: Real>(_ x: T, periods n: T) -> T {
 /// PPMT = r·(pv − fv)·g_j/E_n
 /// ```
 ///
-/// Each `D` and `E` here is `expm1` of a non-positive argument and each `d` or `g` is a power no larger
-/// than one, so none overflows and none cancels. The only subtraction left is between the caller's own
+/// Each `D` and `E` here is `(1 + r)^x − 1` for a non-positive exponent (``CompoundingRate/powerMinusOne(_:)``)
+/// and each `d` or `g` is a power no larger than one, so none overflows and none cancels. The only subtraction left is between the caller's own
 /// terms, `pv` against `fv` (a payment or balance near zero because the balloon nearly repays the loan),
 /// and that cancellation is the problem's, not the formula's. The error bounds are derived in
 /// `Scripts/reference-fixtures/evidence/2026-12-31_tvm_conditioning/README.md`.
