@@ -59,6 +59,15 @@ let package = Package(
 				.product(name: "DecimalCore", package: "DecimalAnnex"),
 				.product(name: "SwiftDeterminism", package: "SwiftDeterminism")
 			]
+		),
+		// 2026-12-31: the large-notional stress test (STRESS.md); public API only.
+		.executableTarget(
+			name: "MoneyStress",
+			dependencies: [
+				.product(name: "BusinessMath", package: "BusinessMath"),
+				.product(name: "BusinessMathDecimal", package: "BusinessMath"),
+				.product(name: "SwiftDeterminism", package: "SwiftDeterminism")
+			]
 		)
 	]
 )

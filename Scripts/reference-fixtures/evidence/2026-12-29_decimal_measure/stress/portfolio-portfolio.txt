@@ -1,0 +1,8 @@
+10,000 payments at notionals of 1e9 to 1e10
+true aggregate (exact sum of exact payments): 3462051024377.76384436883449175530253279804658
+RealDecimal128: exact sum of the RealDecimal128 results 3462051024377.7638443688344917554837894978; error 1.812567e-17 cents
+RealDecimal128: the sum computed in RealDecimal128, in draw order, 3462051024377.763844368834491755455; error 1.524672e-17 cents against the true aggregate, -2.8789498e-18 cents from its own results' exact sum
+RealDecimal128: sum of the absolute per-instrument errors 5.5756587e-16 cents (the aggregate error if nothing cancelled)
+Double: exact sum of the Double results 3462051024378.1753491318; error 41.150476 cents
+Double: the sum computed in Double, in draw order, 3462051024378.1665; error 40.265563 cents against the true aggregate, -0.88491318 cents from its own results' exact sum
+Double: sum of the absolute per-instrument errors 2421.6246 cents (the aggregate error if nothing cancelled)

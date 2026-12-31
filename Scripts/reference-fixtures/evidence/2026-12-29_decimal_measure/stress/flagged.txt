@@ -1,0 +1,47 @@
+cases where 34 digits resolve cents and the RealDecimal128 error is at least half a cent
+bondPrice: 32 cases; notional exps [30]; r*n -..-; g -..-; max cents 3.36
+   example: notional 1e30 r=None n=None g=- yield=8146E-6 N=100 error 2.658 cents, 2.943 ulps
+   example: notional 1e30 r=None n=None g=- yield=30218E-6 N=40 error 0.6794 cents, 0.7993 ulps
+   example: notional 1e30 r=None n=None g=- yield=4682E-6 N=27 error 0.5789 cents, 0.7139 ulps
+cumulativeInterest: 467 cases; notional exps [6, 9, 12, 15, 18, 24, 30]; r*n 0.354..144; g 1.42..4.93e+54; max cents 8.72e+33
+   example: notional 1e6 r=0.29791294 n=240 g=1.51e+27 yield=None N=None error 233.5 cents, 2.335e+25 ulps
+   example: notional 1e6 r=0.3 n=240 g=2.22e+27 yield=None N=None error 7.633 cents, 7.633e+24 ulps
+   example: notional 1e6 r=0.3 n=240 g=2.22e+27 yield=None N=None error 124 cents, 1.24e+25 ulps
+futureValue: 39 cases; notional exps [9, 12, 18, 24, 30]; r*n 0.00875..54; g 1.01..7.11e+21; max cents 2.77
+   example: notional 1e9 r=0.15000496 n=360 g=7.11e+21 yield=None N=None error 0.5231 cents, 0.5231 ulps
+   example: notional 1e12 r=0.037223025 n=1200 g=1.11e+19 yield=None N=None error 2.769 cents, 2.769 ulps
+   example: notional 1e18 r=0.087284196 n=360 g=1.21e+13 yield=None N=None error 0.5736 cents, 0.5736 ulps
+interestPayment: 272 cases; notional exps [6, 9, 12, 15, 18, 24, 30]; r*n 3.6..360; g 23.3..5.4e+136; max cents 3.26e+33
+   example: notional 1e6 r=0.066997071 n=1200 g=6.25e+33 yield=None N=None error 8.968e+06 cents, 8.968e+32 ulps
+   example: notional 1e6 r=0.25139884 n=480 g=5.62e+46 yield=None N=None error 2.514e+13 cents, 2.514e+33 ulps
+   example: notional 1e6 r=0.3 n=480 g=4.93e+54 yield=None N=None error 3e+16 cents, 3e+33 ulps
+npv: 3 cases; notional exps [30]; r*n -..-; g -..-; max cents 0.631
+   example: notional 1e30 r=0.074999708 n=None g=- yield=None N=None error 0.5902 cents, 5.902 ulps
+   example: notional 1e30 r=0.0010853733 n=None g=- yield=None N=None error 0.611 cents, 6.11 ulps
+   example: notional 1e30 r=0.3 n=None g=- yield=None N=None error 0.631 cents, 6.31 ulps
+payment: 261 cases; notional exps [30]; r*n 1.81e-06..0.0439; g 1..1.04; max cents 8.28e+03
+   example: notional 1e30 r=1.505989e-07 n=12 g=1 yield=None N=None error 6031 cents, 6.031e+05 ulps
+   example: notional 1e30 r=1.7553148e-07 n=12 g=1 yield=None N=None error 5498 cents, 5.498e+05 ulps
+   example: notional 1e30 r=1.2030047e-07 n=24 g=1 yield=None N=None error 3343 cents, 3.343e+05 ulps
+principalPayment: 595 cases; notional exps [6, 9, 12, 15, 18, 24, 30]; r*n 1.81e-06..360; g 1..5.4e+136; max cents 3.26e+33
+   example: notional 1e6 r=0.066997071 n=1200 g=6.25e+33 yield=None N=None error 8.968e+06 cents, 8.968e+32 ulps
+   example: notional 1e6 r=0.080352731 n=1200 g=1.9e+40 yield=None N=None error 5.479e+07 cents, 5.479e+33 ulps
+   example: notional 1e6 r=0.3 n=360 g=1.05e+41 yield=None N=None error 3.647e+07 cents, 3.647e+33 ulps
+scheduleFinalBalance: 1221 cases; notional exps [6, 9, 12, 15, 18, 24, 30]; r*n 1.81e-06..144; g 1..4.93e+54; max cents 9.69e+32
+   example: notional 1e6 r=0.29791294 n=240 g=1.51e+27 yield=None N=None error 630.9 cents, 6.309e+33 ulps
+   example: notional 1e6 r=0.3 n=240 g=2.22e+27 yield=None N=None error 37.76 cents, 3.776e+33 ulps
+   example: notional 1e6 r=0.3 n=240 g=2.22e+27 yield=None N=None error 777.4 cents, 7.774e+33 ulps
+scheduleInterest: 594 cases; notional exps [6, 9, 12, 15, 18, 24, 30]; r*n 0.0612..144; g 1.06..4.93e+54; max cents 9.66e+26
+   example: notional 1e6 r=0.29791294 n=240 g=1.51e+27 yield=None N=None error 630.9 cents, 6.309e+25 ulps
+   example: notional 1e6 r=0.3 n=240 g=2.22e+27 yield=None N=None error 37.76 cents, 3.776e+25 ulps
+   example: notional 1e6 r=0.3 n=240 g=2.22e+27 yield=None N=None error 777.4 cents, 7.774e+25 ulps
+
+realistic band (per-period rate <= 1%, n <= 480, notional <= 1e15): max RealDecimal128 and Double error
+  cumulativeInterest: 2600 cases; decimal max 9.148e+05 ulps, 7.83e-15 cents; Double max 2.66e+05 ulps, 6.75e+03 cents
+  futureValue: 2600 cases; decimal max 5.11 ulps, 3.15e-14 cents; Double max 418.8 ulps, 1.67e+06 cents
+  interestPayment: 2600 cases; decimal max 1.269e+07 ulps, 4.07e-17 cents; Double max 4.592e+06 ulps, 18.2 cents
+  payment: 2600 cases; decimal max 2.031e+06 ulps, 4.98e-12 cents; Double max 6.574e+06 ulps, 1.79e+07 cents
+  presentValue: 2600 cases; decimal max 5.116 ulps, 4.66e-16 cents; Double max 459.5 ulps, 3.68e+04 cents
+  principalPayment: 2600 cases; decimal max 2.031e+06 ulps, 4.98e-12 cents; Double max 6.574e+06 ulps, 1.79e+07 cents
+  scheduleFinalBalance: 2600 cases; decimal max 9.987e+33 ulps, 6.85e-11 cents; Double max 9.002e+15 ulps, 5.13e+08 cents
+  scheduleInterest: 2600 cases; decimal max 1.403e+06 ulps, 3.32e-13 cents; Double max 6.385e+06 ulps, 4.05e+05 cents
