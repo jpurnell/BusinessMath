@@ -50,7 +50,8 @@ bound per case (`Scripts/reference-fixtures/evidence/2026-12-31_tvm_conditioning
   `interestPayment` / `principalPayment` at `period ≤ 0` or with `totalPeriods ≤ 0`; `cumulativeInterest` /
   `cumulativePrincipal` for a range outside `1...totalPeriods` or running backwards (which also dropped the in-term
   periods of a range that overran the term); `futureValueAnnuity` / `presentValueAnnuity` with a negative term or a NaN
-  payment. Unchanged: a period one beyond the term is 0, an annuity of zero payments is 0. Through
+  payment. Unchanged: a period one beyond the term is 0, an annuity of zero payments is 0, and an empty cumulative
+  range (`endPeriod == startPeriod − 1`, inside the term) is 0, the empty sum. Through
   `FormulaEvaluator`, `PMT`, `IPMT` and `PPMT` with such arguments now give NaN where they gave 0.
 - **`kahanSum`**: its documentation claimed it prevents overflow and that a hundred copies of 1e308 sum to a finite
   value; it returned NaN there. An overflowing sum is now infinite (a NaN term, or infinities of both signs, NaN), and

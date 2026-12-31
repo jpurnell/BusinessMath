@@ -386,6 +386,11 @@ private func textbookInterestPayment<T: Real>(
 /// and the portions are summed pairwise, which adds at most `⌈log2 N⌉` roundings to each. Until
 /// 2026-12-31 the portions carried the cancellation described there and were summed left to right.
 ///
+/// ## Domain
+/// - `startPeriod...endPeriod` inside `1...totalPeriods`: the sum.
+/// - An empty range, `endPeriod == startPeriod − 1` (for example `1...0`): 0, the empty sum.
+/// - Any other range (outside the term, or running further backwards), or `totalPeriods ≤ 0`: NaN.
+///
 /// ## Use Cases
 /// - Calculate total interest paid over life of loan
 /// - Calculate interest for tax deduction purposes
@@ -399,8 +404,10 @@ public func cumulativeInterest<T: Real>(
 	futureValue: T = T.zero,
 	type: AnnuityType = .ordinary
 ) -> T {
-	// A range outside 1...totalPeriods, or running backwards, has no answer: NaN (0 until 2026-12-31, which
-	// also dropped the periods of a range that only partly overran the term).
+	// An empty range, endPeriod == startPeriod − 1 inside 0...totalPeriods, sums nothing: 0. A range outside
+	// 1...totalPeriods, or running further backwards, has no answer: NaN (0 until 2026-12-31, which also dropped
+	// the periods of a range that only partly overran the term).
+	if totalPeriods > 0, startPeriod > 0, endPeriod == startPeriod - 1, endPeriod <= totalPeriods { return T.zero }
 	guard totalPeriods > 0, startPeriod > 0, startPeriod <= endPeriod, endPeriod <= totalPeriods else {
 		return T.nan
 	}
@@ -460,6 +467,11 @@ public func cumulativeInterest<T: Real>(
 /// and the portions are summed pairwise, which adds at most `⌈log2 N⌉` roundings to each. Until
 /// 2026-12-31 the portions carried the cancellation described there and were summed left to right.
 ///
+/// ## Domain
+/// - `startPeriod...endPeriod` inside `1...totalPeriods`: the sum.
+/// - An empty range, `endPeriod == startPeriod − 1` (for example `1...0`): 0, the empty sum.
+/// - Any other range (outside the term, or running further backwards), or `totalPeriods ≤ 0`: NaN.
+///
 /// ## Use Cases
 /// - Track equity buildup in home or vehicle
 /// - Calculate remaining balance after N payments
@@ -473,8 +485,10 @@ public func cumulativePrincipal<T: Real>(
 	futureValue: T = T.zero,
 	type: AnnuityType = .ordinary
 ) -> T {
-	// A range outside 1...totalPeriods, or running backwards, has no answer: NaN (0 until 2026-12-31, which
-	// also dropped the periods of a range that only partly overran the term).
+	// An empty range, endPeriod == startPeriod − 1 inside 0...totalPeriods, sums nothing: 0. A range outside
+	// 1...totalPeriods, or running further backwards, has no answer: NaN (0 until 2026-12-31, which also dropped
+	// the periods of a range that only partly overran the term).
+	if totalPeriods > 0, startPeriod > 0, endPeriod == startPeriod - 1, endPeriod <= totalPeriods { return T.zero }
 	guard totalPeriods > 0, startPeriod > 0, startPeriod <= endPeriod, endPeriod <= totalPeriods else {
 		return T.nan
 	}

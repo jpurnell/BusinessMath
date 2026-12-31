@@ -1,0 +1,249 @@
+warning: 'repo': dependency 'swift-syntax' is not used by any target
+Building for debugging...
+[Computing dependencies]
+[Using on-disk description]
+[1 / 4] BusinessMath
+[4 / 35] BusinessMath
+[5 / 35] BusinessMath
+[6 / 35] BusinessMath
+[7 / 35] BusinessMath
+[8 / 35] BusinessMath
+[9 / 35] BusinessMath
+[10 / 35] BusinessMath
+[11 / 35] BusinessMath
+[12 / 35] BusinessMath
+[13 / 35] BusinessMath
+[14 / 35] BusinessMath
+[16 / 35] BusinessMath
+[17 / 35] BusinessMath
+[18 / 35] BusinessMath
+[19 / 35] BusinessMath
+[20 / 35] BusinessMath
+[21 / 35] BusinessMath
+[22 / 35] BusinessMath
+[23 / 35] BusinessMath
+[24 / 35] BusinessMath
+[26 / 35] BusinessMath
+[27 / 35] BusinessMath
+[28 / 35] BusinessMath
+[29 / 35] BusinessMath
+[31 / 35] BusinessMath
+[32 / 35] BusinessMath
+[34 / 37] HashTreeCollections
+[35 / 37] BusinessMath
+[36 / 37] BusinessMath
+[36 / 38] BusinessMath-product
+[38 / 38] BusinessMath-product
+[38 / 55] BusinessMathTests-product
+[42 / 72] BusinessMathDecimal
+[44 / 97] BusinessMathDSL
+[45 / 97] TestSupport
+[50 / 97] TestSupport
+[53 / 98] BusinessMathDecimal
+[56 / 98] TestSupport
+[60 / 98] BusinessMathDecimal
+[63 / 99] TestSupport
+[64 / 99] BusinessMathDecimal
+[66 / 100] BusinessMathDecimal
+[70 / 104] DecimalSweep
+[72 / 117] decimal-sweep-product
+[73 / 130] DecimalSweep
+[75 / 130] decimal-sweep-product
+[75 / 130] DecimalSweep
+[77 / 130] decimal-sweep-product
+[79 / 130] decimal-sweep-product
+[80 / 130] decimal-sweep-product
+[81 / 130] decimal-sweep-product
+[83 / 130] decimal-sweep-product
+[85 / 130] DecimalSweep
+[86 / 130] DecimalSweep
+[87 / 131] decimal-sweep-product
+[88 / 131] DecimalSweep
+[91 / 131] DecimalSweep
+[92 / 131] DecimalSweep
+[93 / 131] DecimalSweep
+[95 / 131] DecimalSweep
+[96 / 131] DecimalSweep
+[99 / 131] BusinessMathDecimal
+[100 / 132] BusinessMathDecimal
+[102 / 132] BusinessMathDecimal
+[107 / 133] BusinessMathDecimal
+[110 / 134] BusinessMathDecimal
+[113 / 134] BusinessMathDSL
+[116 / 135] TestSupport
+[119 / 136] decimal-sweep-product
+[122 / 137] DecimalSweep
+[124 / 140] BusinessMathDSL
+[127 / 141] TestSupport
+[130 / 141] decimal-sweep-product
+[134 / 141] BusinessMathDSL-product
+[134 / 141] BusinessMathTests-product
+[137 / 177] BusinessMathTests-product
+[138 / 177] BusinessMathTests-product
+[139 / 177] BusinessMathTests-product
+[140 / 177] BusinessMathTests-product
+[141 / 177] BusinessMathTests-product
+[143 / 177] BusinessMathTests-product
+[146 / 179] BusinessMathTests-product
+[149 / 179] BusinessMathTests-product
+[150 / 179] BusinessMathTests-product
+[151 / 179] BusinessMathTests-product
+[152 / 179] BusinessMathTests-product
+[153 / 179] BusinessMathTests-product
+[154 / 179] BusinessMathTests-product
+[155 / 179] BusinessMathTests-product
+[156 / 179] BusinessMathTests-product
+[157 / 179] BusinessMathTests-product
+[158 / 181] BusinessMathTests-product
+[159 / 181] BusinessMathTests-product
+[161 / 181] BusinessMathTests-product
+[162 / 181] BusinessMathTests-product
+[163 / 181] BusinessMathTests-product
+[164 / 181] BusinessMathTests-product
+[165 / 181] BusinessMathTests-product
+[166 / 181] BusinessMathTests-product
+[167 / 181] BusinessMathTests-product
+[168 / 181] BusinessMathTests-product
+[169 / 181] BusinessMathTests-product
+[170 / 181] BusinessMathTests-product
+[171 / 181] BusinessMathTests-product
+[172 / 181] BusinessMathTests-product
+[174 / 181] BusinessMathTests-product
+[175 / 182] BusinessMathTests-product
+[177 / 184] BusinessMathTests-product
+[179 / 184] BusinessMathTests-product
+[180 / 184] BusinessMathTests-test-runner
+[181 / 188] BusinessMathTests-test-runner
+[183 / 190] BusinessMathTests-test-runner
+[188 / 188] BusinessMathTests-test-runner
+Build complete! (400.59 secs)
+◇ Test run started.
+↳ Testing Library Version: 6.4.4 (e8fb4ac7ece3c3e)
+↳ Target Platform: x86_64-unknown-linux-gnu
+◇ Suite "Time-value functions with terms that do not exist" started.
+◇ Suite "Compensated summation in RealDecimal128" started.
+◇ Suite "Time-value functions at the edges of their domains in RealDecimal128" started.
+◇ Suite "Compensated summation" started.
+◇ Suite "Time-value functions at the edges of their domains" started.
+◇ Test "An empty range sums to exactly 0; a range beyond it is still NaN" started.
+◇ Test "A cumulative range outside the term is NaN, not 0" started.
+◇ Test "A term or period that does not exist is NaN, not 0" started.
+◇ Test "An annuity of a negative number of payments, or of a NaN payment, is NaN; of none, exactly 0" started.
+◇ Test "Small terms that a left-to-right sum drops are kept" started.
+◇ Test "A sum that overflows is infinite, not NaN" started.
+◇ Test "Rates at or below −100% a period keep the textbook formulas: Double" started.
+◇ Test "A representable total is returned even when a partial sum overflows: RealDecimal128" started.
+◇ Test "Rates at or below −100% a period keep the textbook formulas: RealDecimal128" started.
+◇ Test "A representable total is returned even when a partial sum overflows" started.
+◇ Test "A NaN term, or infinities of both signs, is NaN" started.
+◇ Test "The mean and the sum of squared deviations survive an overflowing sum" started.
+✔ Test "A term or period that does not exist is NaN, not 0" passed after 0.001 seconds.
+✔ Test "A NaN term, or infinities of both signs, is NaN" passed after 0.001 seconds.
+✔ Test "A sum that overflows is infinite, not NaN" passed after 0.001 seconds.
+✔ Test "An annuity of a negative number of payments, or of a NaN payment, is NaN; of none, exactly 0" passed after 0.001 seconds.
+✔ Test "A cumulative range outside the term is NaN, not 0" passed after 0.001 seconds.
+✔ Test "Small terms that a left-to-right sum drops are kept" passed after 0.001 seconds.
+✔ Test "Rates at or below −100% a period keep the textbook formulas: Double" passed after 0.001 seconds.
+✔ Suite "Time-value functions at the edges of their domains" passed after 0.001 seconds.
+✔ Test "Rates at or below −100% a period keep the textbook formulas: RealDecimal128" passed after 0.001 seconds.
+✔ Suite "Time-value functions at the edges of their domains in RealDecimal128" passed after 0.001 seconds.
+✘ Test "The mean and the sum of squared deviations survive an overflowing sum" recorded an issue at KahanSumTests.swift:59:3: Expectation failed: mean([1e308, 1e308]) == 1e308
+↳ mean([1e308, 1e308]) == 1e308 → false
+↳   mean([1e308, 1e308]) → inf
+↳   1e308 → 1e+308
+✘ Test "A representable total is returned even when a partial sum overflows" recorded an issue at KahanSumTests.swift:51:3: Expectation failed: kahanSum([1e308, 1e308, -1e308]) == 1e308
+↳ kahanSum([1e308, 1e308, -1e308]) == 1e308 → false
+↳   kahanSum([1e308, 1e308, -1e308]) → inf
+↳   1e308 → 1e+308
+✘ Test "An empty range sums to exactly 0; a range beyond it is still NaN" recorded an issue at TVMDomainTests.swift:126:4: Expectation failed: interest == 0
+↳ cumulativeInterest(1, 0): got nan
+↳ interest == 0 → false
+↳   interest → nan
+↳   0 → 0.0
+✘ Test "A representable total is returned even when a partial sum overflows: RealDecimal128" recorded an issue at KahanSumTests.swift:78:3: Expectation failed: kahanSum([big, big, -big]) == big
+↳ kahanSum([big, big, -big]) == big → false
+↳   kahanSum([big, big, -big]) → inf
+↳     raw → inf
+↳       bitPattern → 159507359494189904748456847233641349120
+↳   big → 9.000000000000000000000000000000000e+6144
+↳     raw → 9.000000000000000000000000000000000e+6144
+↳       bitPattern → 127604503001634854143508416794254639104
+✘ Test "A representable total is returned even when a partial sum overflows" recorded an issue at KahanSumTests.swift:52:3: Expectation failed: kahanSum([1.5e308, 1.5e308, -1.5e308, -1.5e308]) == 0
+↳ kahanSum([1.5e308, 1.5e308, -1.5e308, -1.5e308]) == 0 → false
+↳   kahanSum([1.5e308, 1.5e308, -1.5e308, -1.5e308]) → inf
+↳   0 → 0.0
+✘ Test "An empty range sums to exactly 0; a range beyond it is still NaN" recorded an issue at TVMDomainTests.swift:127:4: Expectation failed: principal == 0
+↳ cumulativePrincipal(1, 0): got nan
+↳ principal == 0 → false
+↳   principal → nan
+↳   0 → 0.0
+✘ Test "The mean and the sum of squared deviations survive an overflowing sum" recorded an issue at KahanSumTests.swift:60:3: Expectation failed: mean([1.7e308, 1.7e308, 1.7e308]) == 1.7e308
+↳ mean([1.7e308, 1.7e308, 1.7e308]) == 1.7e308 → false
+↳   mean([1.7e308, 1.7e308, 1.7e308]) → inf
+↳   1.7e308 → 1.7e+308
+✘ Test "A representable total is returned even when a partial sum overflows" recorded an issue at KahanSumTests.swift:53:3: Expectation failed: kahanSum([-1e308, -1e308, 1e308, 2.5]) == -1e308
+↳ kahanSum([-1e308, -1e308, 1e308, 2.5]) == -1e308 → false
+↳   kahanSum([-1e308, -1e308, 1e308, 2.5]) → -inf
+↳   -1e308 → -1e+308
+✘ Test "An empty range sums to exactly 0; a range beyond it is still NaN" recorded an issue at TVMDomainTests.swift:126:4: Expectation failed: interest == 0
+↳ cumulativeInterest(31, 30): got nan
+↳ interest == 0 → false
+↳   interest → nan
+↳   0 → 0.0
+✘ Test "The mean and the sum of squared deviations survive an overflowing sum" recorded an issue at KahanSumTests.swift:62:3: Expectation failed: sumOfSquaredAvgDiff([1.7e308, 1.7e308]) == 0
+↳ // Identical values deviate by exactly zero from their mean.
+↳ sumOfSquaredAvgDiff([1.7e308, 1.7e308]) == 0 → false
+↳   sumOfSquaredAvgDiff([1.7e308, 1.7e308]) → inf
+↳   0 → 0.0
+✘ Test "An empty range sums to exactly 0; a range beyond it is still NaN" recorded an issue at TVMDomainTests.swift:127:4: Expectation failed: principal == 0
+↳ cumulativePrincipal(31, 30): got nan
+↳ principal == 0 → false
+↳   principal → nan
+↳   0 → 0.0
+✘ Test "A representable total is returned even when a partial sum overflows: RealDecimal128" recorded an issue at KahanSumTests.swift:79:3: Expectation failed: mean([big, big]) == big
+↳ mean([big, big]) == big → false
+↳   mean([big, big]) → inf
+↳     raw → inf
+↳       bitPattern → 159507359494189904748456847233641349120
+↳   big → 9.000000000000000000000000000000000e+6144
+↳     raw → 9.000000000000000000000000000000000e+6144
+↳       bitPattern → 127604503001634854143508416794254639104
+✘ Test "An empty range sums to exactly 0; a range beyond it is still NaN" recorded an issue at TVMDomainTests.swift:126:4: Expectation failed: interest == 0
+↳ cumulativeInterest(61, 60): got nan
+↳ interest == 0 → false
+↳   interest → nan
+↳   0 → 0.0
+✘ Test "A representable total is returned even when a partial sum overflows" failed after 0.002 seconds with 3 issues.
+↳ /// A partial sum can overflow although the total is representable. Before 2026-12-31 (evening) such a sum was
+↳ /// infinite; now the terms are scaled by an exact power of the radix and summed again, so a representable total is
+↳ /// returned. Expected values are exact: each is a sum of the given Doubles that is itself a Double.
+✘ Test "An empty range sums to exactly 0; a range beyond it is still NaN" recorded an issue at TVMDomainTests.swift:127:4: Expectation failed: principal == 0
+↳ cumulativePrincipal(61, 60): got nan
+↳ principal == 0 → false
+↳   principal → nan
+↳   0 → 0.0
+✘ Test "A representable total is returned even when a partial sum overflows: RealDecimal128" recorded an issue at KahanSumTests.swift:80:3: Expectation failed: sumOfSquaredAvgDiff([big, big]) == 0
+↳ sumOfSquaredAvgDiff([big, big]) == 0 → false
+↳   sumOfSquaredAvgDiff([big, big]) → inf
+↳     raw → inf
+↳       bitPattern → 159507359494189904748456847233641349120
+↳     raw → 0
+↳       bitPattern → 64135250796622190867608690658526625792
+✘ Test "A representable total is returned even when a partial sum overflows: RealDecimal128" failed after 0.002 seconds with 3 issues.
+✘ Test "An empty range sums to exactly 0; a range beyond it is still NaN" failed after 0.002 seconds with 6 issues.
+↳ /// An empty range — `endPeriod == startPeriod − 1`, inside `0...totalPeriods` — sums nothing, and an empty sum is 0.
+↳ /// The businessMathMCP loan tool computes the balance before a period as `pv − cumulativePrincipal(1, start − 1)`,
+↳ /// which at `start = 1` is this range (the 2026-12-31 re-review).
+✘ Suite "Compensated summation in RealDecimal128" failed after 0.002 seconds with 3 issues.
+✘ Suite "Time-value functions with terms that do not exist" failed after 0.002 seconds with 6 issues.
+✘ Test "The mean and the sum of squared deviations survive an overflowing sum" failed after 0.002 seconds with 3 issues.
+↳ /// The mean of values that are each representable is representable; their sum need not be.
+✘ Suite "Compensated summation" failed after 0.003 seconds with 6 issues.
+↳ /// `kahanSum` keeps the low-order bits a left-to-right sum drops, and an overflowing sum is infinite.
+↳ ///
+↳ /// Its documentation claimed it "prevents overflow" and that the sum of a hundred copies of 1e308 is "a finite
+↳ /// value". Neither is possible — the exact sum, 1e310, has no `Double` — and the function returned NaN there: the
+↳ /// compensation became `∞ − ∞`. A NaN reads as "no data"; the IEEE answer to an overflowing sum is infinity.
+✘ Test run with 12 tests in 5 suites failed after 0.003 seconds with 15 issues.
+Note: Some test targets reported failures:
+  - BusinessMathTests (Swift Testing)
