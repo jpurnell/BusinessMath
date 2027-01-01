@@ -266,12 +266,13 @@ public struct DebtInstrument {
     /// Formula: EAR = (1 + r/n)^n - 1
     /// where r is the nominal annual rate and n is the compounding frequency
     ///
-    /// - Returns: The effective annual interest rate
+    /// - Returns: The effective annual interest rate. `periodsPerYear` is 12, 4, 2 or 1 by construction, so the
+    ///   argument check `effectiveRate(nominalRate:periodsPerYear:)` makes cannot fail here; the computation is
+    ///   its body, `effectiveRateValue`, called directly rather than through a discarded error.
     public func effectiveAnnualRate() -> Double {
-        // `effectiveRate(nominalRate:periodsPerYear:)`: (1 + r/n)^n − 1 without subtracting one from a
-        // number close to one. It throws only for a non-positive n, and n is 12, 4, 2 or 1.
+        // (1 + r/n)^n − 1 without subtracting one from a number close to one.
         let n = Double(paymentFrequency.periodsPerYear)
-        return (try? effectiveRate(nominalRate: interestRate, periodsPerYear: n)) ?? .nan
+        return effectiveRateValue(nominalRate: interestRate, periodsPerYear: n)
     }
 
     // MARK: - Private Helpers

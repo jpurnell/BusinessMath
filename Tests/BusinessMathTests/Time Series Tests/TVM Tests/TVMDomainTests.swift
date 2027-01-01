@@ -55,6 +55,18 @@ struct TVMDomainTests {
 		#expect(Self.same(presentValueAnnuity(payment: 100.0, rate: -1, periods: 2), Double.infinity))
 	}
 
+	/// `DebtInstrument.effectiveAnnualRate()` calls `effectiveRate`'s body directly (its frequency is positive by
+	/// construction) instead of discarding a thrown error; the body returns NaN, not a number, for the non-positive
+	/// frequency only the throwing entry point can be given.
+	@Test("effectiveRate's body is the same computation, and NaN where the entry point would throw")
+	func effectiveRateBody() throws {
+		let direct: Double = effectiveRateValue(nominalRate: 0.12, periodsPerYear: 12)
+		let checked: Double = try effectiveRate(nominalRate: 0.12, periodsPerYear: 12)
+		#expect(direct.isEqual(to: checked), "deliberate IEEE equality: the same computation, \(direct) against \(checked)")
+		let refused: Double = effectiveRateValue(nominalRate: 0.12, periodsPerYear: 0)
+		#expect(refused.isNaN, "a frequency of 0 has no effective rate, got \(refused)")
+	}
+
 	/// A negative term moves a value the other way in time: the future value `n < 0` periods ahead is the value
 	/// `|n|` periods earlier, `pv·(1 + r)^n`, and the present value of an amount due `n < 0` periods ago is
 	/// `fv·(1 + r)^|n|`. Both are textbook values (the formulas hold for every whole `n`), so both are returned; a

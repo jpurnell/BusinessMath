@@ -302,6 +302,19 @@ public func effectiveRate<T: Real>(nominalRate: T, periodsPerYear: T) throws -> 
 			message: "Compounding periods per year must be positive",
 			value: "\(periodsPerYear)", expectedRange: "(0, ∞)")
 	}
+	return effectiveRateValue(nominalRate: nominalRate, periodsPerYear: periodsPerYear)
+}
+
+/// `effectiveRate(nominalRate:periodsPerYear:)` past its argument check, for callers whose `periodsPerYear` is
+/// positive by construction (`DebtInstrument`'s 12, 4, 2 or 1). A non-positive `periodsPerYear`, which those callers
+/// cannot pass, gives NaN rather than a number: the question has no answer.
+///
+/// - Parameters:
+///   - nominalRate: The quoted annual rate.
+///   - periodsPerYear: How many times a year it compounds.
+/// - Returns: The effective annual rate.
+internal func effectiveRateValue<T: Real>(nominalRate: T, periodsPerYear: T) -> T {
+	guard periodsPerYear > T.zero else { return T.nan }
 	// (1 + nominal/npery)^npery − 1 without subtracting one from a number close to one. A per-period
 	// rate at or below −100% keeps the textbook evaluation.
 	// Compounding without limit is the continuous rate, e^nominal − 1 (the limit of the expression below).
