@@ -70,6 +70,16 @@ public struct DiffusionGraph: Sendable {
 		self.maxWeight = largest
 	}
 
+	/// Holds arrays already built, by ``init(adjacency:)``.
+	init(nodeCount: Int, offsets: [Int], targets: [Int], weights: [Double], weightedDegree: [Double], maxWeight: Double) {
+		self.nodeCount = nodeCount
+		self.offsets = offsets
+		self.targets = targets
+		self.weights = weights
+		self.weightedDegree = weightedDegree
+		self.maxWeight = maxWeight
+	}
+
 	/// The neighbour indices of one node, or an empty range if `node` is out of bounds.
 	public func neighbours(of node: Int) -> ArraySlice<Int> {
 		guard node >= 0, node < nodeCount else { return [] }
