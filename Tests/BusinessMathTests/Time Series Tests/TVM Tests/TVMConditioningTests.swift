@@ -185,37 +185,46 @@ struct TVMConditioningTests {
 	/// Each reference is mpmath at 80 digits at the `Double` inputs; each bound is the count of roundings
 	/// times `u·|value|` (stated per case) plus half a unit in the last place. Each subtracted from one a
 	/// quantity within 1e-8 of one, or took the logarithm of one, and so missed by about `u/1e-8`.
-	static func check(_ got: Double, _ exact: String, _ bound: String, _ label: String) throws {
+	/// The distance of `got` from the reference, and the bound it must not exceed. Each test asserts on it with its
+	/// own `#expect`.
+	static func deviation(_ got: Double, _ exact: String, _ bound: String) throws -> (gap: Double, allowed: Double) {
 		let expected: Double = try #require(Double(exact))
 		let allowed: Double = try #require(Double(bound))
 		let gap: Double = abs(got - expected)
-		#expect(gap <= allowed, "\(label): got \(got), exact \(exact), error \(gap) > \(allowed)")
+		return (gap, allowed)
 	}
 
 	@Test("Double: the same cancellation outside the time-value directory is gone")
 	func sameClassSites() throws {
 		// 1 − e^(−λt), λ = 3e-9, t = 2.5: 3u (the product, expm1).
 		let hazard = ConstantHazardRate<Double>(hazardRate: 3e-9)
-		try Self.check(hazard.defaultProbability(time: 2.5),
-					   "0.000000007499999971875000020436553329940289484291", "3.32518573377e-24", "defaultProbability")
+		let got1: Double = hazard.defaultProbability(time: 2.5)
+		let check1 = try Self.deviation(got1, "0.000000007499999971875000020436553329940289484291", "3.32518573377e-24")
+		#expect(check1.gap <= check1.allowed, "defaultProbability: got \(got1), error \(check1.gap) > \(check1.allowed)")
 		// −ln(1 − PD·(1 − R)·T)/T, PD = 1e-8, R = 0.4, T = 5: 8u.
 		let spread: Double = CreditSpreadModel<Double>().creditSpread(defaultProbability: 1e-8, recoveryRate: 0.4,
 																	   maturity: 5)
-		try Self.check(spread, "0.000000006000000090000001703490797660463210135383", "5.74266664707e-24", "creditSpread")
+		let got2: Double = spread
+		let check2 = try Self.deviation(got2, "0.000000006000000090000001703490797660463210135383", "5.74266664707e-24")
+		#expect(check2.gap <= check2.allowed, "creditSpread: got \(got2), error \(check2.gap) > \(check2.allowed)")
 		// 1 − (1 − e^(−sT))/(PD·T), s = 1e-9, PD = 2e-4, T = 1: u·(5·LGD + |R|).
 		let recovery: Double = RecoveryModel<Double>().impliedRecoveryRate(spread: 1e-9, defaultProbability: 0.0002,
 																			 maturity: 1)
-		try Self.check(recovery, "0.9999950000000024999999273673896888758184", "1.66535840675e-16", "impliedRecoveryRate")
+		let got3: Double = recovery
+		let check3 = try Self.deviation(got3, "0.9999950000000024999999273673896888758184", "1.66535840675e-16")
+		#expect(check3.gap <= check3.allowed, "impliedRecoveryRate: got \(got3), error \(check3.gap) > \(check3.allowed)")
 		// 1000·(1 − (1 + r)^−12)/r, r = 1e-9: presentValueAnnuity's 13u.
-		try Self.check(leasePaymentsPV(periodicPayment: 1_000, periods: 12, discountRate: 1e-9),
-					   "11999.99992200000036399999377703591600217", "1.82289920023e-11", "leasePaymentsPV")
+		let got4: Double = leasePaymentsPV(periodicPayment: 1_000, periods: 12, discountRate: 1e-9)
+		let check4 = try Self.deviation(got4, "11999.99992200000036399999377703591600217", "1.82289920023e-11")
+		#expect(check4.gap <= check4.allowed, "leasePaymentsPV: got \(got4), error \(check4.gap) > \(check4.allowed)")
 		// (1 + r/12)^12 − 1, r = 1e-9: effectiveRate's (κ + 10)u, κ ≈ 1.
 		let start = Date(timeIntervalSince1970: 1_767_225_600)
 		let loan = DebtInstrument(principal: 1_000, interestRate: 1e-9, startDate: start,
 								  maturityDate: start.addingTimeInterval(86_400 * 365), paymentFrequency: .monthly,
 								  amortizationType: .levelPayment)
-		try Self.check(loan.effectiveAnnualRate(),
-					   "0.000000001000000000458333395742239663043334954912", "1.32464422886e-24", "effectiveAnnualRate")
+		let got5: Double = loan.effectiveAnnualRate()
+		let check5 = try Self.deviation(got5, "0.000000001000000000458333395742239663043334954912", "1.32464422886e-24")
+		#expect(check5.gap <= check5.allowed, "effectiveAnnualRate: got \(got5), error \(check5.gap) > \(check5.allowed)")
 	}
 
 	/// Inputs at the edge of the domain whose results the 2026-12-31 review found changed by the stable forms.
@@ -226,10 +235,14 @@ struct TVMConditioningTests {
 		// negative, so MIRR is √(110/100) − 1 (mpmath; bound u·[(1 + v)/2·1.1 + 6.2·v] + ½ ulp). The stable
 		// power turned (∞)^0 into NaN and threw.
 		let infiniteFinance: Double = try mirr(cashFlows: [-100, 50, 60], financeRate: .infinity, reinvestmentRate: 0)
-		try Self.check(infiniteFinance, "0.04880884817015154699145351367993759847527", "1.03e-16", "mirr, finance rate ∞")
+		let got6: Double = infiniteFinance
+		let check6 = try Self.deviation(got6, "0.04880884817015154699145351367993759847527", "1.03e-16")
+		#expect(check6.gap <= check6.allowed, "mirr, finance rate ∞: got \(got6), error \(check6.gap) > \(check6.allowed)")
 		// Compounding without limit is continuous: e^0.05 − 1 (mpmath; bound 3u + ½ ulp). Old: 0 for every rate.
 		let continuous: Double = try effectiveRate(nominalRate: 0.05, periodsPerYear: .infinity)
-		try Self.check(continuous, "0.05127109637602404261538107713462985449284", "2.05461730064e-17", "effectiveRate, ∞")
+		let got7: Double = continuous
+		let check7 = try Self.deviation(got7, "0.05127109637602404261538107713462985449284", "2.05461730064e-17")
+		#expect(check7.gap <= check7.allowed, "effectiveRate, ∞: got \(got7), error \(check7.gap) > \(check7.allowed)")
 		let continuousZero: Double = try effectiveRate(nominalRate: 0, periodsPerYear: .infinity)
 		#expect(continuousZero.isEqual(to: 0), "deliberate IEEE equality: a zero nominal rate compounds to exactly zero, got \(continuousZero)")
 		// ∞^0 has no value to improve on; the old 0 is kept bit for bit.
@@ -251,19 +264,24 @@ struct TVMConditioningTests {
 	@Test("Double: the same cancellation in the stochastic processes is gone")
 	func stochasticSites() throws {
 		let ou = OrnsteinUhlenbeck(name: "ou", speed: 1e-6, longRunMean: 0, volatility: 0.2)
-		try Self.check(ou.variance(at: 1e-3), "0.00003999999996000000530022602932667600979375", "3.44744109218e-20",
-					   "OrnsteinUhlenbeck.variance")
-		try Self.check(ou.step(from: 0, dt: 1e-3, normalDraws: 1.5),
-					   "0.009486832975761722133087746565759753736176", "7.18686916513e-18", "OrnsteinUhlenbeck.step")
+		let got8: Double = ou.variance(at: 1e-3)
+		let check8 = try Self.deviation(got8, "0.00003999999996000000530022602932667600979375", "3.44744109218e-20")
+		#expect(check8.gap <= check8.allowed, "OrnsteinUhlenbeck.variance: got \(got8), error \(check8.gap) > \(check8.allowed)")
+		let got9: Double = ou.step(from: 0, dt: 1e-3, normalDraws: 1.5)
+		let check9 = try Self.deviation(got9, "0.009486832975761722133087746565759753736176", "7.18686916513e-18")
+		#expect(check9.gap <= check9.allowed, "OrnsteinUhlenbeck.step: got \(got9), error \(check9.gap) > \(check9.allowed)")
 		let hullWhite = HullWhiteProcess(name: "hw", meanReversionSpeed: 1e-6, longRunLevel: 0, volatility: 0.2)
-		try Self.check(hullWhite.step(from: 0, dt: 1e-3, normalDraws: 1.5),
-					   "0.009486832975761722133087746565759753736176", "7.18686916513e-18", "HullWhiteProcess.step")
+		let got10: Double = hullWhite.step(from: 0, dt: 1e-3, normalDraws: 1.5)
+		let check10 = try Self.deviation(got10, "0.009486832975761722133087746565759753736176", "7.18686916513e-18")
+		#expect(check10.gap <= check10.allowed, "HullWhiteProcess.step: got \(got10), error \(check10.gap) > \(check10.allowed)")
 		let ar = try #require(AutoregressiveOne(name: "ar", persistence: 0.9999999, longRunMean: 0, shockVolatility: 0.01))
 		// dt = 0.3, not 0.5: at 0.5, pow(fl(φ²), 0.5) recovers φ exactly and the old remainder hid its error.
-		try Self.check(ar.step(from: 0, dt: 0.3, normalDraws: 1.25),
-					   "0.006846532208443206199407083929968681117978", "6.51462954094e-18", "AutoregressiveOne.step")
-		try Self.check(ar.stationaryVariance, "500.0000252631791948534533527434900211996", "3.05977785588e-13",
-					   "AutoregressiveOne.stationaryVariance")
+		let got11: Double = ar.step(from: 0, dt: 0.3, normalDraws: 1.25)
+		let check11 = try Self.deviation(got11, "0.006846532208443206199407083929968681117978", "6.51462954094e-18")
+		#expect(check11.gap <= check11.allowed, "AutoregressiveOne.step: got \(got11), error \(check11.gap) > \(check11.allowed)")
+		let got12: Double = ar.stationaryVariance
+		let check12 = try Self.deviation(got12, "500.0000252631791948534533527434900211996", "3.05977785588e-13")
+		#expect(check12.gap <= check12.allowed, "AutoregressiveOne.stationaryVariance: got \(got12), error \(check12.gap) > \(check12.allowed)")
 	}
 
 	@Test("Double: every case is within its proven bound", arguments: functions)
@@ -292,27 +310,32 @@ struct TVMConditioningDecimalTests {
 	@Test("RealDecimal128: the same cancellation outside the time-value directory is gone")
 	@available(anyAppleOS 26.0, *)
 	func sameClassSites() throws {
-		func check(_ got: RealDecimal128, _ exact: String, _ bound: String, _ label: String) throws {
+		func deviation(_ got: RealDecimal128, _ exact: String, _ bound: String) throws -> (gap: RealDecimal128, allowed: RealDecimal128) {
 			let expected: RealDecimal128 = try #require(RealDecimal128(exact))
 			let allowed: RealDecimal128 = try #require(RealDecimal128(bound))
 			let gap: RealDecimal128 = abs(got - expected)
-			#expect(gap <= allowed, "\(label): got \(got), exact \(exact), error \(gap) > \(allowed)")
+			return (gap, allowed)
 		}
 		let three: RealDecimal128 = try #require(RealDecimal128("3E-9"))
 		let hazard = ConstantHazardRate<RealDecimal128>(hazardRate: three)
 		let time: RealDecimal128 = try #require(RealDecimal128("2.5"))
-		try check(hazard.defaultProbability(time: time),
-				  "0.000000007499999971875000070312499868164062697754", "8.00000797187e-42", "defaultProbability")
+		let got13: RealDecimal128 = hazard.defaultProbability(time: time)
+		let check13 = try deviation(got13, "0.000000007499999971875000070312499868164062697754", "8.00000797187e-42")
+		#expect(check13.gap <= check13.allowed, "defaultProbability: got \(got13), error \(check13.gap) > \(check13.allowed)")
 		let pd: RealDecimal128 = try #require(RealDecimal128("1E-8"))
 		let recoveryRate: RealDecimal128 = try #require(RealDecimal128("0.4"))
 		let spread: RealDecimal128 = CreditSpreadModel<RealDecimal128>().creditSpread(
 			defaultProbability: pd, recoveryRate: recoveryRate, maturity: 5)
-		try check(spread, "0.000000006000000090000001800000040500000972000024", "2.450002486e-41", "creditSpread")
+		let got14: RealDecimal128 = spread
+		let check14 = try deviation(got14, "0.000000006000000090000001800000040500000972000024", "2.450002486e-41")
+		#expect(check14.gap <= check14.allowed, "creditSpread: got \(got14), error \(check14.gap) > \(check14.allowed)")
 		let tiny: RealDecimal128 = try #require(RealDecimal128("1E-9"))
 		let small: RealDecimal128 = try #require(RealDecimal128("0.0002"))
 		let recovery: RealDecimal128 = RecoveryModel<RealDecimal128>().impliedRecoveryRate(
 			spread: tiny, defaultProbability: small, maturity: 1)
-		try check(recovery, "0.999995000000002499999999166666666875", "5.5001055001e-34", "impliedRecoveryRate")
+		let got15: RealDecimal128 = recovery
+		let check15 = try deviation(got15, "0.999995000000002499999999166666666875", "5.5001055001e-34")
+		#expect(check15.gap <= check15.allowed, "impliedRecoveryRate: got \(got15), error \(check15.gap) > \(check15.allowed)")
 	}
 
 	@Test("RealDecimal128: a zero-coupon yield near zero is within its proven bound")
