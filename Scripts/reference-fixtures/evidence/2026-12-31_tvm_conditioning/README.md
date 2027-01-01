@@ -561,6 +561,35 @@ before there). The re-review had recommended NaN below −100%; the owner chose 
 The cumulative functions' bound (and every bound above) covers rates above −100%. At `r = −1` exactly they evaluate the
 textbook formula, outside that domain; the re-review measured `cumulativeInterest` there at 2.7 times the bound.
 
+## Re-review of ac8b50e6 and the owner's answers (2026-12-31, night)
+
+- **Gap 1, empty range**: `cumulativeInterest`/`cumulativePrincipal(start, start − 1)` inside the term is 0 (`dc4e755d`;
+  red `raw/red-61b81033.log`; mutant S killed).
+- **Gaps 2 and 4, the owner's principle**: see the rule table above. Textbook values below −100% in `Double` through the
+  whole-number power (`9c0821b9`; red `raw/red-cd159588.log`; mutant U killed); `futureValue`/`presentValue` with a
+  negative term return the textbook value (mutant V killed). Derivation for the negative term: `FV = PV·(1 + r)^n` and
+  `PV = FV·(1 + r)^−n` hold for every whole `n`, the factor being a product of `|n|` factors or their reciprocal, so a
+  negative `n` asks for the same amount moved the other way in time; that is a meaningful textbook value, not a question
+  without an answer. Rates above −100% keep every `Double` bit (`textbookGrowth` takes `pow` unchanged there).
+- **Gap 3, sums that overflow**: `kahanSum` returns a representable total when a partial sum overflows (scaled by
+  `ulpOfOne`, an exact power of the radix); `mean` of finite values is finite (one rounding, by the quotient's exact
+  remainder and Kahan's compensation: `d6ac0222`, after `raw/green-618d48eb.log` showed `mean([1.7e308 × 3])` one ulp
+  low); `sumOfSquaredAvgDiff` follows. Red `raw/red-61b81033.log`; mutant T killed. **Bit identity**: `SumIdentity`
+  (this harness), 300,000 arrays from SwiftDeterminism seed 20261231 in three classes, `kahanSum`, `mean` and
+  `sumOfSquaredAvgDiff` in both types, `ac8b50e6` against `d6ac0222` (`results/exact/sum-identity-ac8b50e6-vs-d6ac0222.txt`):
+  every result of the `ordinary` (1e±30) and `wide` (1e±300, decimal 1e±6000) classes bit-identical (1,200,000 of
+  1,200,000); in `nearMax` the changed results are exactly those the old code returned as infinite (`kahanSum` 3,695 Double
+  and 24,984 decimal, `mean` 91,345 and 66,821, `sumOfSquaredAvgDiff` 99 and 0); **0 changed from a finite old result,
+  0 outside Kahan's bound against the exact rational value**.
+- **Gap 5**: counts re-read exactly (table above).
+- **Gap 6**: the bound's domain stated.
+- **The test-quality checker** rejected exact `==` in `KahanSumTests`: every exact comparison added on this branch is now
+  `isEqual(to:)` with the claim stated (a deliberate IEEE comparison against an exactly representable value).
+- **Merge**: `origin/main` at `94ef1531` merged (`6a65bfef`), CHANGELOG keeping both sides; `ZeroCouponBond`'s initializer
+  now throws, so the two zero-coupon tests call it with `try`.
+- **Green at `d6ac0222`**: 1,049 tests in 194 affected suites, exit 0 (`raw/green-d6ac0222.log`), including the merged
+  bond suites and the statistics callers of `kahanSum`.
+
 ## Open questions
 
 See the branch report: the per-input decimal regressions above, `pow`'s decimal bound, rates at or below −100%, periods ≤ 0 returning 0, the `Double` rounding of `1 + r` in the discounting functions not touched here, and the same-class sites listed as not fixed.

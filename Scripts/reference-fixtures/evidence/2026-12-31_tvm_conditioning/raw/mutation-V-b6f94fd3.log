@@ -1,0 +1,151 @@
+warning: 'repo': dependency 'swift-syntax' is not used by any target
+Building for debugging...
+[Computing dependencies]
+[Using on-disk description]
+[1 / 4] BusinessMath
+[4 / 8] BusinessMath
+[5 / 8] BusinessMath
+[5 / 9] BusinessMath
+[7 / 9] BusinessMath
+[7 / 9] DequeModule
+[8 / 10] BusinessMath
+[9 / 10] BusinessMath
+[9 / 11] BusinessMath-product
+[11 / 11] BusinessMath-product
+[13 / 19] BusinessMathDSL-product
+[13 / 19] decimal-sweep-product
+[14 / 19] BusinessMathTests-product
+[15 / 19] BusinessMathTests-test-runner
+[16 / 23] BusinessMathTests-test-runner
+[18 / 25] BusinessMathTests-test-runner
+[23 / 23] BusinessMathTests-test-runner
+Build complete! (25.49 secs)
+◇ Test run started.
+↳ Testing Library Version: 6.4.4 (e8fb4ac7ece3c3e)
+↳ Target Platform: x86_64-unknown-linux-gnu
+◇ Suite "Time-value formulas hold their proven error bounds in RealDecimal128" started.
+◇ Suite "Time-value functions with terms that do not exist" started.
+◇ Suite "Compensated summation in RealDecimal128" started.
+◇ Test "RealDecimal128: the same cancellation outside the time-value directory is gone" started.
+◇ Suite "Compensated summation" started.
+◇ Test "RealDecimal128: a zero-coupon yield near zero is within its proven bound" started.
+◇ Suite "Time-value functions at the edges of their domains in RealDecimal128" started.
+◇ Test "RealDecimal128: every case is within its proven bound" started.
+◇ Test "A cumulative range outside the term is NaN, not 0" started.
+◇ Test "An empty range sums to exactly 0; a range beyond it is still NaN" started.
+◇ Test "A term or period that does not exist is NaN, not 0" started.
+◇ Test "A sum that overflows is infinite, not NaN" started.
+◇ Test "A representable total is returned even when a partial sum overflows" started.
+◇ Test "A representable total is returned even when a partial sum overflows: RealDecimal128" started.
+◇ Test "An annuity of a negative number of payments, or of a NaN payment, is NaN; of none, exactly 0" started.
+◇ Suite "Time-value formulas hold their proven error bounds" started.
+◇ Test "A NaN term, or infinities of both signs, is NaN" started.
+◇ Test "The mean and the sum of squared deviations survive an overflowing sum" started.
+◇ Test case passing 1 argument function → "interestPayment" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "payment" to "RealDecimal128: every case is within its proven bound" started.
+◇ Suite "Time-value functions at the edges of their domains" started.
+◇ Test "Small terms that a left-to-right sum drops are kept" started.
+◇ Test case passing 1 argument function → "cumulativeInterest" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "principalPayment" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "futureValueAnnuity" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "mirr" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "presentValueAnnuity" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "nominalRate" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "cumulativePrincipal" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "effectiveRate" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "equivalentRate" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "cagr" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "periodsToGrow" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "numberOfPeriods" to "RealDecimal128: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "annuityResidual" to "RealDecimal128: every case is within its proven bound" started.
+✘ Test "The mean and the sum of squared deviations survive an overflowing sum" recorded an issue at KahanSumTests.swift:64:3: Expectation failed: mean([1.7e308, 1.7e308, 1.7e308]).isEqual(to: 1.7e308)
+↳ mean([1.7e308, 1.7e308, 1.7e308]).isEqual(to: 1.7e308) → false
+↳   mean([1.7e308, 1.7e308, 1.7e308]) → 1.6999999999999997e+308
+↳   1.7e308 → 1.7e+308
+✔ Test "A cumulative range outside the term is NaN, not 0" passed after 0.030 seconds.
+✔ Test "A term or period that does not exist is NaN, not 0" passed after 0.030 seconds.
+✔ Test "An empty range sums to exactly 0; a range beyond it is still NaN" passed after 0.030 seconds.
+✔ Test "A representable total is returned even when a partial sum overflows" passed after 0.030 seconds.
+✔ Test "A sum that overflows is infinite, not NaN" passed after 0.030 seconds.
+✔ Test "A representable total is returned even when a partial sum overflows: RealDecimal128" passed after 0.031 seconds.
+✔ Test "RealDecimal128: the same cancellation outside the time-value directory is gone" passed after 0.031 seconds.
+✔ Test "An annuity of a negative number of payments, or of a NaN payment, is NaN; of none, exactly 0" passed after 0.031 seconds.
+✔ Test "RealDecimal128: a zero-coupon yield near zero is within its proven bound" passed after 0.031 seconds.
+◇ Test "Double: edge inputs keep their old results, or take the correct one" started.
+◇ Test "Double: a zero-coupon yield near zero is within its proven bound" started.
+◇ Test "Double: every case is within its proven bound" started.
+◇ Test "Double: the same cancellation in the stochastic processes is gone" started.
+✔ Test "A NaN term, or infinities of both signs, is NaN" passed after 0.031 seconds.
+◇ Test "Double: the same cancellation outside the time-value directory is gone" started.
+✘ Test "The mean and the sum of squared deviations survive an overflowing sum" failed after 0.031 seconds with 1 issue.
+↳ /// The mean of values that are each representable is representable; their sum need not be.
+◇ Test "Rates at or below −100% a period give the textbook values: RealDecimal128" started.
+◇ Test "A negative term compounds the other way; a zero term leaves the amount" started.
+◇ Test "Rates at or below −100% a period give the textbook values: Double" started.
+✔ Test "Small terms that a left-to-right sum drops are kept" passed after 0.031 seconds.
+◇ Test case passing 1 argument function → "payment" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "interestPayment" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "principalPayment" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "cumulativeInterest" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "cumulativePrincipal" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "futureValueAnnuity" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "presentValueAnnuity" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "mirr" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "nominalRate" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "effectiveRate" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "equivalentRate" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "cagr" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "periodsToGrow" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "numberOfPeriods" to "Double: every case is within its proven bound" started.
+◇ Test case passing 1 argument function → "annuityResidual" to "Double: every case is within its proven bound" started.
+✘ Test "Rates at or below −100% a period give the textbook values: RealDecimal128" recorded an issue at TVMDomainTests.swift:101:3: Expectation failed: TVMDomainTests.same(earlier, 640)
+↳ TVMDomainTests.same(earlier, 640) → false
+↳   earlier → 1000
+↳     raw → 1000
+↳       bitPattern → 64135250796622190867608690658526626792
+↳     raw → 640
+↳       bitPattern → 64135250796622190867608690658526626432
+✘ Test "A negative term compounds the other way; a zero term leaves the amount" recorded an issue at TVMDomainTests.swift:64:3: Expectation failed: Self.same(futureValue(presentValue: 1000.0, rate: 0.25, periods: -2), 640.0)
+↳ Self.same(futureValue(presentValue: 1000.0, rate: 0.25, periods: -2), 640.0) → false
+↳   Self → TVMDomainTests
+↳   futureValue(presentValue: 1000.0, rate: 0.25, periods: -2) → 1000.0
+✘ Test "A negative term compounds the other way; a zero term leaves the amount" recorded an issue at TVMDomainTests.swift:65:3: Expectation failed: Self.same(presentValue(futureValue: 1000.0, rate: 0.25, periods: -2), 1562.5)
+↳ Self.same(presentValue(futureValue: 1000.0, rate: 0.25, periods: -2), 1562.5) → false
+↳   Self → TVMDomainTests
+↳   presentValue(futureValue: 1000.0, rate: 0.25, periods: -2) → 1000.0
+✔ Suite "Time-value functions with terms that do not exist" passed after 0.091 seconds.
+✘ Suite "Compensated summation" failed after 0.091 seconds with 1 issue.
+↳ /// `kahanSum` keeps the low-order bits a left-to-right sum drops, and an overflowing sum is infinite.
+↳ ///
+↳ /// Its documentation claimed it "prevents overflow" and that the sum of a hundred copies of 1e308 is "a finite
+↳ /// value". Neither is possible — the exact sum, 1e310, has no `Double` — and the function returned NaN there: the
+↳ /// compensation became `∞ − ∞`. A NaN reads as "no data"; the IEEE answer to an overflowing sum is infinity.
+✔ Suite "Compensated summation in RealDecimal128" passed after 0.092 seconds.
+✔ Test "Double: edge inputs keep their old results, or take the correct one" passed after 0.060 seconds.
+✔ Test "Double: a zero-coupon yield near zero is within its proven bound" passed after 0.060 seconds.
+✔ Test "Double: the same cancellation in the stochastic processes is gone" passed after 0.060 seconds.
+✔ Test "Double: the same cancellation outside the time-value directory is gone" passed after 0.060 seconds.
+✘ Test "Rates at or below −100% a period give the textbook values: RealDecimal128" failed after 0.060 seconds with 1 issue.
+✘ Test "A negative term compounds the other way; a zero term leaves the amount" failed after 0.060 seconds with 2 issues.
+↳ /// A negative term moves a value the other way in time: the future value `n < 0` periods ahead is the value
+↳ /// `|n|` periods earlier, `pv·(1 + r)^n`, and the present value of an amount due `n < 0` periods ago is
+↳ /// `fv·(1 + r)^|n|`. Both are textbook values (the formulas hold for every whole `n`), so both are returned; a
+↳ /// term of 0 returns the amount itself. These returned the amount unchanged for every `n ≤ 0` until 2026-12-31.
+✔ Test "Rates at or below −100% a period give the textbook values: Double" passed after 0.060 seconds.
+✘ Suite "Time-value functions at the edges of their domains in RealDecimal128" failed after 0.092 seconds with 1 issue.
+↳ /// `RealDecimal128`'s `pow` takes a whole exponent as repeated multiplication, so below −100% the textbook formulas
+↳ /// return their exact rational values (and did on `main`).
+✘ Suite "Time-value functions at the edges of their domains" failed after 0.092 seconds with 2 issues.
+↳ /// What the time-value functions return outside the domain the stable forms cover.
+↳ ///
+↳ /// Rates at or below −100% a period keep the textbook formulas (owner decision, 2026-12-31): the stable forms take
+↳ /// `log1p(r)`, which has no value there. Each expected value below is the textbook formula evaluated in exact rational
+↳ /// arithmetic (Python `fractions`) and is exactly representable, and every intermediate of the floating-point
+↳ /// evaluation is exact too, so the comparison is IEEE equality (`isEqual(to:)`), deliberately exact.
+✔ Test "Double: every case is within its proven bound" with 15 test cases passed after 0.082 seconds.
+✔ Suite "Time-value formulas hold their proven error bounds" passed after 0.113 seconds.
+✔ Test "RealDecimal128: every case is within its proven bound" with 15 test cases passed after 23.912 seconds.
+✔ Suite "Time-value formulas hold their proven error bounds in RealDecimal128" passed after 23.913 seconds.
+✘ Test run with 21 tests in 7 suites failed after 23.913 seconds with 4 issues.
+Note: Some test targets reported failures:
+  - BusinessMathTests (Swift Testing)

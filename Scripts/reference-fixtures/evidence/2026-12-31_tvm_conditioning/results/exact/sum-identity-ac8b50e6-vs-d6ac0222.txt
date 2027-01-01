@@ -1,0 +1,20 @@
+class	function	type	arrays	identical	changed	changed from a finite old result	changed and wrong
+nearMax	kahanSum	binary	100000	96305	3695	0	0
+nearMax	kahanSum	decimal	100000	75016	24984	0	0
+nearMax	mean	binary	100000	8655	91345	0	0
+nearMax	mean	decimal	100000	33179	66821	0	0
+nearMax	sumOfSquaredAvgDiff	binary	100000	99901	99	0	0
+nearMax	sumOfSquaredAvgDiff	decimal	100000	100000	0	0	0
+ordinary	kahanSum	binary	100000	100000	0	0	0
+ordinary	kahanSum	decimal	100000	100000	0	0	0
+ordinary	mean	binary	100000	100000	0	0	0
+ordinary	mean	decimal	100000	100000	0	0	0
+ordinary	sumOfSquaredAvgDiff	binary	100000	100000	0	0	0
+ordinary	sumOfSquaredAvgDiff	decimal	100000	100000	0	0	0
+wide	kahanSum	binary	100000	100000	0	0	0
+wide	kahanSum	decimal	100000	100000	0	0	0
+wide	mean	binary	100000	100000	0	0	0
+wide	mean	decimal	100000	100000	0	0	0
+wide	sumOfSquaredAvgDiff	binary	100000	100000	0	0	0
+wide	sumOfSquaredAvgDiff	decimal	100000	100000	0	0	0
+
