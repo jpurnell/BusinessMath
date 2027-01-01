@@ -75,6 +75,8 @@ enum AdjacencyKernels {
 		_ graph: G, shift: Double, maxIterations: Int, tolerance: Double
 	) throws(G.ReadFailure) -> IterationRun {
 		let count = graph.nodeCount
+		// Division safety: the entries answer an empty graph before calling; this keeps the kernel safe alone.
+		guard count > 0 else { return IterationRun(iterations: 0, converged: true, residual: 0, scores: []) }
 		var current = [Double](repeating: 1 / Double(count), count: count)
 		var iterations = 0
 		var converged = false
@@ -122,6 +124,8 @@ enum AdjacencyKernels {
 		_ graph: G, damping: Double, maxIterations: Int, tolerance: Double
 	) throws(G.ReadFailure) -> IterationRun {
 		let count = graph.nodeCount
+		// Division safety: the entries answer an empty graph before calling; this keeps the kernel safe alone.
+		guard count > 0 else { return IterationRun(iterations: 0, converged: true, residual: 0, scores: []) }
 		let teleport = (1 - damping) / Double(count)
 		var current = [Double](repeating: 1 / Double(count), count: count)
 		var degrees: [Double] = []
