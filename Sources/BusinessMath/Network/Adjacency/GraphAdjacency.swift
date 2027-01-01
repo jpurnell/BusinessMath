@@ -100,6 +100,7 @@ public protocol GraphAdjacency: Sendable {
 extension GraphAdjacency {
 
 	/// Visits the neighbours, counting them and adding their weights in neighbour order.
+	@inlinable
 	public func degree(of node: Int, direction: AdjacencyDirection) throws(ReadFailure) -> (count: Int, weight: Double) {
 		var count = 0
 		var weight = 0.0
@@ -112,12 +113,14 @@ extension GraphAdjacency {
 	}
 
 	/// An ``AlgorithmError`` as it is; any other failure as ``AlgorithmError/adjacency(_:)``, described.
+	@inlinable
 	public static func algorithmError(from failure: ReadFailure) -> AlgorithmError {
 		if let error = failure as? AlgorithmError { return error }
 		return .adjacency(String(describing: failure))
 	}
 
 	/// Adds every node's outgoing weight in node order, halved when each edge is listed twice.
+	@inlinable
 	public func totalEdgeWeight() throws(ReadFailure) -> Double {
 		var total = 0.0
 		for node in 0..<nodeCount {
@@ -132,6 +135,7 @@ extension GraphAdjacency {
 extension WeightedGraph: GraphAdjacency {
 
 	/// Always `false`: a ``WeightedGraph`` is undirected.
+	@inlinable
 	public var isDirected: Bool { false }
 
 	/// The node's ``adjacency`` row, in its stored order (ascending by neighbour). The direction is
@@ -144,6 +148,7 @@ extension WeightedGraph: GraphAdjacency {
 	///     return true
 	/// }
 	/// ```
+	@inlinable
 	public func forEachNeighbour(
 		of node: Int, direction: AdjacencyDirection,
 		_ body: (_ neighbour: Int, _ weight: Double) -> Bool
@@ -155,11 +160,13 @@ extension WeightedGraph: GraphAdjacency {
 	}
 
 	/// The node's ``neighbourCount(_:)`` and ``weightedDegree(_:)``, whatever the direction.
+	@inlinable
 	public func degree(of node: Int, direction: AdjacencyDirection) -> (count: Int, weight: Double) {
 		guard node >= 0, node < adjacency.count else { return (0, 0) }
 		return (neighbourCount(node), weightedDegree(node))
 	}
 
 	/// The stored ``totalWeight``.
+	@inlinable
 	public func totalEdgeWeight() -> Double { totalWeight }
 }

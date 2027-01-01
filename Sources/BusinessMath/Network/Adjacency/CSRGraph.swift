@@ -31,13 +31,22 @@ import Foundation
 public struct CSRGraph: GraphAdjacency, Sendable {
 
 	/// One direction's rows.
+	@usableFromInline
 	struct Rows: Sendable {
 		/// `offsets[i]..<offsets[i + 1]` indexes node `i`'s run; `nodeCount + 1` entries.
-		let offsets: [Int]
-		let neighbours: [Int32]
-		let weights: [Double]
+		@usableFromInline let offsets: [Int]
+		@usableFromInline let neighbours: [Int32]
+		@usableFromInline let weights: [Double]
 		/// Each node's weights added in neighbour order.
-		let strengths: [Double]
+		@usableFromInline let strengths: [Double]
+
+		@inlinable
+		init(offsets: [Int], neighbours: [Int32], weights: [Double], strengths: [Double]) {
+			self.offsets = offsets
+			self.neighbours = neighbours
+			self.weights = weights
+			self.strengths = strengths
+		}
 
 		static let empty = Rows(offsets: [0], neighbours: [], weights: [], strengths: [])
 	}
@@ -51,9 +60,9 @@ public struct CSRGraph: GraphAdjacency, Sendable {
 	/// How many distinct edges after merging, an undirected edge counted once.
 	public let edgeCount: Int
 
-	let outgoing: Rows
-	let incoming: Rows
-	let total: Double
+	@usableFromInline let outgoing: Rows
+	@usableFromInline let incoming: Rows
+	@usableFromInline let total: Double
 
 	/// The largest node count the 32-bit neighbour numbers allow.
 	public static let maximumNodeCount = Int(Int32.max)
@@ -158,6 +167,7 @@ public struct CSRGraph: GraphAdjacency, Sendable {
 	}
 
 	/// Calls `body` with each neighbour in `direction` (ignored when undirected), ascending.
+	@inlinable
 	public func forEachNeighbour(
 		of node: Int, direction: AdjacencyDirection,
 		_ body: (_ neighbour: Int, _ weight: Double) -> Bool
@@ -170,6 +180,7 @@ public struct CSRGraph: GraphAdjacency, Sendable {
 	}
 
 	/// The count from the offset table and the strength kept at build, without visiting.
+	@inlinable
 	public func degree(of node: Int, direction: AdjacencyDirection) -> (count: Int, weight: Double) {
 		guard node >= 0, node < nodeCount else { return (0, 0) }
 		let rows = direction == .incoming ? incoming : outgoing
@@ -177,6 +188,7 @@ public struct CSRGraph: GraphAdjacency, Sendable {
 	}
 
 	/// The total kept at build: the ``WeightedGraph``'s own when built from one.
+	@inlinable
 	public func totalEdgeWeight() -> Double { total }
 
 	// MARK: - Building

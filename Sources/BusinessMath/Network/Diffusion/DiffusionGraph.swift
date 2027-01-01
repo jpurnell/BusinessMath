@@ -71,6 +71,7 @@ public struct DiffusionGraph: Sendable {
 	}
 
 	/// Holds arrays already built, by ``init(adjacency:)``.
+	@usableFromInline
 	init(nodeCount: Int, offsets: [Int], targets: [Int], weights: [Double], weightedDegree: [Double], maxWeight: Double) {
 		self.nodeCount = nodeCount
 		self.offsets = offsets

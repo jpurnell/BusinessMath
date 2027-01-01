@@ -784,3 +784,22 @@ supersedes: null
 amends: ADR-006
 superseded_by: null
 ```
+
+**Addendum 2027-01-01 (step g2).** What the consequences above left for g2, as built:
+- The kernels, MeteredAdjacency, CSRGraph's members and WeightedGraph's conformance are `@inlinable` (their internals
+  `@usableFromInline`), so a caller in another module compiles them for its own adjacency type.
+- PageRank and eigenvector iterate by pull: each node adds its incoming contributions in neighbour order, which for PageRank
+  is the order the push loop added them, so stored records keep their bits. Each pass, and degree, runs on up to
+  `maxParallelism` tasks (ParallelRows), each writing only its own nodes; every reduction (the change, the dangling mass, the
+  norm) stays serial in node order, so the result is the same bits at any number of tasks (ParallelDeterminismTests).
+- k-core is Batagelj and Zaversnik's O(m) bucket algorithm; clustering counts each triangle once over nodes ordered by
+  (degree, number). Both give the same values as before, checked against the plain definitions on random graphs.
+- Louvain's levels are row arrays merged in encounter order, rows ascending: no Dictionary remains in the kernel, so the
+  hash-order sums are gone. The run-to-run test promised above is not written, because it could not fail: Swift seeds
+  hashing per process, so two runs inside one test process iterate a Dictionary alike. The guarantee is structural.
+- New: `WeightedPaths.shortestDistances` and `shortestPath` (Dijkstra, binary heap, ties to the smaller predecessor, lengths
+  checked while read); `PivotSampling` for betweenness (Brandes and Pich, scaled by n / pivots), closeness and harmonic
+  (Eppstein and Wang, distances to the pivots); `eigenvector(adjacency:byComponent:)`. The WeightedGraph
+  `eigenvectorByComponent` keeps its own path; the two agree to 1e-12 on every golden fixture, not to the bit, because each
+  component's total weight is added in a different order.
+

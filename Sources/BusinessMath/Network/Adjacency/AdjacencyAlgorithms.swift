@@ -10,20 +10,23 @@
 import Foundation
 
 /// The convergence report the metric registry builds, for the same run.
-private func report(_ run: IterationRun, tolerance: Double, maxIterations: Int) -> ConvergenceReport {
+@inlinable
+func report(_ run: IterationRun, tolerance: Double, maxIterations: Int) -> ConvergenceReport {
 	ConvergenceReport(iterations: run.iterations, converged: run.converged, residual: run.residual,
 					  tolerance: tolerance, maxIterations: max(1, maxIterations))
 }
 
 /// Refuses a directed adjacency for a measure defined on undirected graphs.
-private func requireUndirected<G: GraphAdjacency>(_ graph: G, _ measure: String) throws(AlgorithmError) {
+@inlinable
+func requireUndirected<G: GraphAdjacency>(_ graph: G, _ measure: String) throws(AlgorithmError) {
 	guard !graph.isDirected else {
 		throw AlgorithmError.invalidParameter("\(measure) is defined on an undirected adjacency")
 	}
 }
 
 /// Refuses an adjacency whose node numbers do not fit the 32-bit results.
-private func requireInt32Nodes<G: GraphAdjacency>(_ graph: G) throws(AlgorithmError) {
+@inlinable
+func requireInt32Nodes<G: GraphAdjacency>(_ graph: G) throws(AlgorithmError) {
 	guard graph.nodeCount <= Int(Int32.max) else {
 		throw AlgorithmError.invalidParameter(
 			"\(graph.nodeCount) nodes do not fit a 32-bit community or core number")
@@ -47,10 +50,12 @@ extension Centrality {
 	///   - limits: Deadline and cancellation checks.
 	/// - Returns: One value per node.
 	/// - Throws: ``AlgorithmError``: cancellation, the deadline, or the adjacency's own failure.
+	@inlinable
 	public static func degree<G: GraphAdjacency>(
 		adjacency graph: G, weighted: Bool = true, limits: AlgorithmLimits = .unlimited
 	) async throws(AlgorithmError) -> [Double] {
-		try AdjacencyKernels.degree(MeteredAdjacency(graph, limits: limits), weighted: weighted)
+		let metered = try MeteredAdjacency(graph, limits: limits)
+		return try await AdjacencyKernels.degree(metered, weighted: weighted, tasks: metered.limits.maxParallelism)
 	}
 
 	/// PageRank over an adjacency, with how the iteration ended.
@@ -77,6 +82,7 @@ extension Centrality {
 	/// - Returns: A score per node, summing to one, and the convergence report.
 	/// - Throws: ``AlgorithmError/measure(_:)`` with ``GraphMeasureError/invalidDamping(_:)``, checked
 	///   first; cancellation, the deadline, or the adjacency's own failure.
+	@inlinable
 	public static func pageRank<G: GraphAdjacency>(
 		adjacency graph: G, damping: Double = 0.85, maxIterations: Int = 200, tolerance: Double = 1e-12,
 		limits: AlgorithmLimits = .unlimited
@@ -89,8 +95,9 @@ extension Centrality {
 			return ([], report(IterationRun(iterations: 0, converged: true, residual: 0, scores: []),
 							   tolerance: tolerance, maxIterations: maxIterations))
 		}
-		let run = try AdjacencyKernels.pageRank(
-			metered, damping: damping, maxIterations: maxIterations, tolerance: tolerance)
+		let run = try await AdjacencyKernels.pageRank(
+			metered, damping: damping, maxIterations: maxIterations, tolerance: tolerance,
+			tasks: metered.limits.maxParallelism)
 		return (run.scores, report(run, tolerance: tolerance, maxIterations: maxIterations))
 	}
 
@@ -100,6 +107,7 @@ extension Centrality {
 	/// `A + sI`, with `s` the mean strength, scores scaled so the largest is one. On a directed
 	/// adjacency score flows along each edge from its source to its target, so this is the leading
 	/// eigenvector of the transposed adjacency matrix, as ``Graph/eigenvectorCentrality(tolerance:maxIterations:)``.
+	/// Each pass runs on up to `limits.maxParallelism` tasks, with the same bits at any number.
 	///
 	/// ```swift
 	/// let path = try CSRGraph(nodeCount: 3, edges: [(from: 0, to: 1, weight: 1), (from: 1, to: 2, weight: 1)],
@@ -108,37 +116,123 @@ extension Centrality {
 	/// print(run.scores)   // [0.7071..., 1.0, 0.7071...]
 	/// ```
 	///
+	/// ## By component
+	///
+	/// With `byComponent`, a graph that is not connected is answered rather than refused, as
+	/// ``eigenvectorByComponent(_:maxIterations:tolerance:)`` answers it: each component of two or more
+	/// nodes (through ties of positive weight) is iterated on its own, its scores are put on a shared
+	/// scale by the ratio of root-mean-square scores, a node with no such tie scores zero, and the
+	/// report is the worst of the components'. The scores agree with that function's to within
+	/// rounding (each component's total weight is added in node order here).
+	///
 	/// - Parameters:
-	///   - graph: The adjacency. It must be connected (weakly, if directed) through ties of
-	///     positive weight.
+	///   - graph: The adjacency. Unless `byComponent`, it must be connected (weakly, if directed)
+	///     through ties of positive weight.
 	///   - maxIterations: Iteration ceiling; never fewer than one pass.
 	///   - tolerance: Threshold on the L1 change per pass.
-	///   - limits: Deadline and cancellation checks.
+	///   - byComponent: Score each component on its own instead of refusing a disconnected graph.
+	///   - limits: Deadline, parallelism and cancellation checks.
 	/// - Returns: A score per node, the largest one, and the convergence report.
-	/// - Throws: ``AlgorithmError/measure(_:)`` with ``GraphMeasureError/disconnectedGraph(components:)``;
-	///   cancellation, the deadline, or the adjacency's own failure.
+	/// - Throws: ``AlgorithmError/measure(_:)`` with ``GraphMeasureError/disconnectedGraph(components:)``
+	///   unless `byComponent`; cancellation, the deadline, or the adjacency's own failure.
+	@inlinable
 	public static func eigenvector<G: GraphAdjacency>(
-		adjacency graph: G, maxIterations: Int = 200, tolerance: Double = 1e-10, limits: AlgorithmLimits = .unlimited
+		adjacency graph: G, maxIterations: Int = 200, tolerance: Double = 1e-10, byComponent: Bool = false,
+		limits: AlgorithmLimits = .unlimited
 	) async throws(AlgorithmError) -> (scores: [Double], convergence: ConvergenceReport) {
 		let metered = try MeteredAdjacency(graph, limits: limits)
 		let count = graph.nodeCount
 		guard count > 1 else {
-			let run = IterationRun(iterations: 0, converged: true, residual: 0, scores: count == 1 ? [1] : [])
+			// A lone node: the whole graph to plain eigenvector, a component with no tie by component.
+			let run = IterationRun(iterations: 0, converged: true, residual: 0,
+								   scores: count == 1 ? [byComponent ? 0 : 1] : [])
 			return (run.scores, report(run, tolerance: tolerance, maxIterations: maxIterations))
 		}
-		let components = try AdjacencyKernels.positiveTieComponentCount(metered)
-		guard components == 1 else { throw AlgorithmError.measure(.disconnectedGraph(components: components)) }
+		let groups = try AdjacencyKernels.positiveTieComponents(metered)
+		if groups.count != 1 {
+			guard byComponent else { throw AlgorithmError.measure(.disconnectedGraph(components: groups.count)) }
+			return try await eigenvectorByComponent(
+				metered, groups: groups, maxIterations: maxIterations, tolerance: tolerance)
+		}
 		let total = try metered.totalEdgeWeight()
 		let shift = (graph.isDirected ? total : 2 * total) / Double(count)
-		let run = try AdjacencyKernels.eigenvector(
-			metered, shift: shift, maxIterations: maxIterations, tolerance: tolerance)
+		let run = try await AdjacencyKernels.eigenvector(
+			metered, shift: shift, maxIterations: maxIterations, tolerance: tolerance,
+			tasks: metered.limits.maxParallelism)
 		return (run.scores, report(run, tolerance: tolerance, maxIterations: maxIterations))
+	}
+
+	/// Each component of two or more nodes scored on its own subgraph of positive ties, put on the
+	/// shared scale ``eigenvectorByComponent(_:maxIterations:tolerance:)`` uses.
+	@inlinable
+	static func eigenvectorByComponent<Base: GraphAdjacency>(
+		_ graph: MeteredAdjacency<Base>, groups: [[Int]], maxIterations: Int, tolerance: Double
+	) async throws(AlgorithmError) -> (scores: [Double], convergence: ConvergenceReport) {
+		var scores = [Double](repeating: 0, count: graph.nodeCount)
+		let scored = groups.filter { $0.count > 1 }
+		guard !scored.isEmpty else {
+			return (scores, report(.empty, tolerance: tolerance, maxIterations: maxIterations))
+		}
+		var parts: [(members: [Int], scores: [Double], run: IterationRun, rms: Double)] = []
+		for members in scored {
+			var local = [Int: Int]()
+			for (offset, node) in members.enumerated() { local[node] = offset }
+			var edges: [(from: Int, to: Int, weight: Double)] = []
+			for node in members {
+				try graph.forEachNeighbour(of: node, direction: .outgoing) { neighbour, weight in
+					if weight > 0, let from = local[node], let to = local[neighbour], graph.isDirected || node < neighbour {
+						edges.append((from: from, to: to, weight: weight))
+					}
+					return true
+				}
+			}
+			let sub = try CSRGraph(nodeCount: members.count, edges: edges, directed: graph.isDirected)
+			let total = sub.totalEdgeWeight()
+			// Division safety: only components of two or more nodes reach here.
+			let size = members.count
+			guard size > 0 else { continue }
+			let shift = (sub.isDirected ? total : 2 * total) / Double(size)
+			let subMetered = try MeteredAdjacency(sub, limits: graph.limits)
+			let run = try await AdjacencyKernels.eigenvector(
+				subMetered, shift: shift, maxIterations: maxIterations, tolerance: tolerance,
+				tasks: graph.limits.maxParallelism)
+			let meanSquare = run.scores.reduce(0) { $0 + $1 * $1 } / Double(max(1, run.scores.count))
+			parts.append((members, run.scores, run, meanSquare.squareRoot()))
+		}
+		// A component's rms is at least 1 / sqrt(size) because its largest score is 1, unless its
+		// iteration underflowed to zeros; such a component keeps a scale of 1 and stays at 0.
+		let smallest: Double? = parts.map(\.rms).filter { $0 > 0 }.min()
+		for part in parts {
+			let scale: Double
+			if let smallest, part.rms > 0 { scale = smallest / part.rms } else { scale = 1 }
+			for (offset, node) in part.members.enumerated() { scores[node] = part.scores[offset] * scale }
+		}
+		let worst = IterationRun(
+			iterations: parts.map(\.run.iterations).max() ?? 0,
+			converged: parts.allSatisfy { $0.run.converged },
+			residual: parts.map(\.run.residual).max() ?? 0,
+			scores: scores)
+		return (scores, report(worst, tolerance: tolerance, maxIterations: maxIterations))
+	}
+
+	/// The sources a sampled measure uses, or the reason the sampling cannot be used.
+	@inlinable
+	static func sources(count: Int, sampling: PivotSampling) throws(AlgorithmError) -> (sources: [Int], sampled: Bool) {
+		if case .pivots(let pivots, _) = sampling {
+			guard pivots >= 1 else {
+				throw AlgorithmError.invalidParameter("a sample needs at least one pivot, got \(pivots)")
+			}
+			if pivots < count { return (AdjacencyKernels.sources(count: count, sampling: sampling), true) }
+		}
+		return (Array(0..<count), false)
 	}
 
 	/// Betweenness over an adjacency, by Brandes' algorithm on hop counts along outgoing edges.
 	///
 	/// Weights are ignored (they record strength, not distance). On an undirected adjacency each
-	/// pair is counted once; on a directed one each ordered pair.
+	/// pair is counted once; on a directed one each ordered pair. With ``PivotSampling/pivots(_:seed:)``
+	/// only the drawn sources are searched and each node's sum is scaled by `n / pivots` before it is
+	/// normalised (Brandes and Pich, 2007); a sample at least as large as the graph is exact.
 	///
 	/// ```swift
 	/// let path = try CSRGraph(nodeCount: 5, edges: (0..<4).map { (from: $0, to: $0 + 1, weight: 1.0) },
@@ -150,16 +244,27 @@ extension Centrality {
 	///   - graph: The adjacency.
 	///   - normalized: Divide by the number of pairs not involving the node, `(n-1)(n-2)/2`
 	///     undirected or `(n-1)(n-2)` directed.
+	///   - sampling: Every source, or a seeded sample of them.
 	///   - limits: Deadline and cancellation checks.
 	/// - Returns: One value per node; all zero on a graph of at most two nodes.
-	/// - Throws: Cancellation, the deadline, or the adjacency's own failure.
+	/// - Throws: ``AlgorithmError/invalidParameter(_:)`` for a sample of fewer than one pivot;
+	///   cancellation, the deadline, or the adjacency's own failure.
+	@inlinable
 	public static func betweenness<G: GraphAdjacency>(
-		adjacency graph: G, normalized: Bool = true, limits: AlgorithmLimits = .unlimited
+		adjacency graph: G, normalized: Bool = true, sampling: PivotSampling = .exact,
+		limits: AlgorithmLimits = .unlimited
 	) async throws(AlgorithmError) -> [Double] {
 		let metered = try MeteredAdjacency(graph, limits: limits)
 		let count = graph.nodeCount
+		let drawn = try sources(count: count, sampling: sampling)
 		guard count > 2 else { return [Double](repeating: 0, count: count) }
-		let raw = try AdjacencyKernels.betweenness(metered)
+		var raw = try AdjacencyKernels.betweenness(metered, sources: drawn.sources)
+		// Division safety: a sample holds at least one pivot (sources(count:sampling:) refuses fewer).
+		let pivots = drawn.sources.count
+		if drawn.sampled, pivots > 0 {
+			let scale = Double(count) / Double(pivots)
+			raw = raw.map { $0 * scale }
+		}
 		let pairs = Double((count - 1) * (count - 2))
 		guard !graph.isDirected else {
 			return raw.map { normalized && pairs > 0 ? $0 / pairs : $0 }
@@ -175,6 +280,10 @@ extension Centrality {
 	/// Closeness over an adjacency: Wasserman-Faust, `(reached / (n - 1)) / mean hop distance`
 	/// along outgoing edges. Zero for a node that reaches nobody.
 	///
+	/// With ``PivotSampling/pivots(_:seed:)``, each node's distances *to* the drawn pivots stand for its
+	/// distances to everyone (Eppstein and Wang, 2004): the reached fraction and the mean are taken
+	/// over the pivots other than the node itself. A sample at least as large as the graph is exact.
+	///
 	/// ```swift
 	/// let path = try CSRGraph(nodeCount: 3, edges: [(from: 0, to: 1, weight: 1), (from: 1, to: 2, weight: 1)],
 	///                         directed: false)
@@ -183,19 +292,27 @@ extension Centrality {
 	///
 	/// - Parameters:
 	///   - graph: The adjacency.
+	///   - sampling: Every node, or a seeded sample of pivots.
 	///   - limits: Deadline and cancellation checks.
 	/// - Returns: One value per node; all zero on a graph of at most one node.
-	/// - Throws: Cancellation, the deadline, or the adjacency's own failure.
+	/// - Throws: ``AlgorithmError/invalidParameter(_:)`` for a sample of fewer than one pivot;
+	///   cancellation, the deadline, or the adjacency's own failure.
+	@inlinable
 	public static func closeness<G: GraphAdjacency>(
-		adjacency graph: G, limits: AlgorithmLimits = .unlimited
+		adjacency graph: G, sampling: PivotSampling = .exact, limits: AlgorithmLimits = .unlimited
 	) async throws(AlgorithmError) -> [Double] {
 		let metered = try MeteredAdjacency(graph, limits: limits)
+		let drawn = try sources(count: graph.nodeCount, sampling: sampling)
 		guard graph.nodeCount > 1 else { return [Double](repeating: 0, count: graph.nodeCount) }
-		return try AdjacencyKernels.closeness(metered)
+		guard drawn.sampled else { return try AdjacencyKernels.closeness(metered) }
+		return try AdjacencyKernels.sampledDistances(metered, pivots: drawn.sources).closeness
 	}
 
 	/// Harmonic centrality over an adjacency: the sum of reciprocal hop distances along outgoing
 	/// edges, divided by `n - 1`. Unreachable nodes add nothing.
+	///
+	/// With ``PivotSampling/pivots(_:seed:)``, the mean of `1 / d` to the drawn pivots other than the node
+	/// stands for the mean to everyone. A sample at least as large as the graph is exact.
 	///
 	/// ```swift
 	/// let path = try CSRGraph(nodeCount: 3, edges: [(from: 0, to: 1, weight: 1), (from: 1, to: 2, weight: 1)],
@@ -205,15 +322,20 @@ extension Centrality {
 	///
 	/// - Parameters:
 	///   - graph: The adjacency.
+	///   - sampling: Every node, or a seeded sample of pivots.
 	///   - limits: Deadline and cancellation checks.
 	/// - Returns: One value per node; all zero on a graph of at most one node.
-	/// - Throws: Cancellation, the deadline, or the adjacency's own failure.
+	/// - Throws: ``AlgorithmError/invalidParameter(_:)`` for a sample of fewer than one pivot;
+	///   cancellation, the deadline, or the adjacency's own failure.
+	@inlinable
 	public static func harmonic<G: GraphAdjacency>(
-		adjacency graph: G, limits: AlgorithmLimits = .unlimited
+		adjacency graph: G, sampling: PivotSampling = .exact, limits: AlgorithmLimits = .unlimited
 	) async throws(AlgorithmError) -> [Double] {
 		let metered = try MeteredAdjacency(graph, limits: limits)
+		let drawn = try sources(count: graph.nodeCount, sampling: sampling)
 		guard graph.nodeCount > 1 else { return [Double](repeating: 0, count: graph.nodeCount) }
-		return try AdjacencyKernels.harmonic(metered)
+		guard drawn.sampled else { return try AdjacencyKernels.harmonic(metered) }
+		return try AdjacencyKernels.sampledDistances(metered, pivots: drawn.sources).harmonic
 	}
 
 	/// The local clustering coefficient over an undirected adjacency: the fraction of a node's
@@ -232,6 +354,7 @@ extension Centrality {
 	/// - Returns: One value per node.
 	/// - Throws: ``AlgorithmError/invalidParameter(_:)`` for a directed adjacency; cancellation, the
 	///   deadline, or the adjacency's own failure.
+	@inlinable
 	public static func clustering<G: GraphAdjacency>(
 		adjacency graph: G, limits: AlgorithmLimits = .unlimited
 	) async throws(AlgorithmError) -> [Double] {
@@ -268,6 +391,7 @@ extension Community {
 	///   community and the modularity is zero.
 	/// - Throws: ``AlgorithmError/invalidParameter(_:)`` for a directed adjacency or more nodes than
 	///   32-bit numbers hold; cancellation, the deadline, or the adjacency's own failure.
+	@inlinable
 	public static func louvain<G: GraphAdjacency>(
 		adjacency graph: G, resolution: Double = 1.0, maxPasses: Int = 20, limits: AlgorithmLimits = .unlimited
 	) async throws(AlgorithmError) -> (communities: [Int32], modularity: Double) {
@@ -302,6 +426,7 @@ extension Community {
 	/// - Throws: ``AlgorithmError/invalidParameter(_:)`` for a directed adjacency, a partition whose
 	///   length is not the node count, or a negative community; cancellation, the deadline, or the
 	///   adjacency's own failure.
+	@inlinable
 	public static func modularity<G: GraphAdjacency>(
 		adjacency graph: G, of communities: [Int32], resolution: Double = 1.0, limits: AlgorithmLimits = .unlimited
 	) async throws(AlgorithmError) -> Double {
@@ -341,6 +466,7 @@ extension Community {
 	/// - Returns: One core number per node.
 	/// - Throws: ``AlgorithmError/invalidParameter(_:)`` for a directed adjacency or more nodes than
 	///   32-bit numbers hold; cancellation, the deadline, or the adjacency's own failure.
+	@inlinable
 	public static func kCore<G: GraphAdjacency>(
 		adjacency graph: G, limits: AlgorithmLimits = .unlimited
 	) async throws(AlgorithmError) -> [Int32] {
@@ -363,6 +489,7 @@ extension Community {
 	/// - Returns: Each node's component, numbered in order of the lowest node each contains.
 	/// - Throws: ``AlgorithmError/invalidParameter(_:)`` for more nodes than 32-bit numbers hold;
 	///   cancellation, the deadline, or the adjacency's own failure.
+	@inlinable
 	public static func connectedComponents<G: GraphAdjacency>(
 		adjacency graph: G, limits: AlgorithmLimits = .unlimited
 	) async throws(AlgorithmError) -> [Int32] {
@@ -387,6 +514,7 @@ extension Brokerage {
 	/// - Returns: One value per node, `nil` for a node with no tie of positive weight.
 	/// - Throws: ``AlgorithmError/invalidParameter(_:)`` for a directed adjacency; cancellation, the
 	///   deadline, or the adjacency's own failure.
+	@inlinable
 	public static func constraint<G: GraphAdjacency>(
 		adjacency graph: G, limits: AlgorithmLimits = .unlimited
 	) async throws(AlgorithmError) -> [Double?] {
@@ -408,6 +536,7 @@ extension DiffusionGraph {
 	///
 	/// - Parameter graph: The adjacency.
 	/// - Throws: What the adjacency's reads throw; nothing for an in-memory graph.
+	@inlinable
 	public init<G: GraphAdjacency>(adjacency graph: G) throws(G.ReadFailure) {
 		let n = graph.nodeCount
 		var offsets = [Int](repeating: 0, count: n + 1)
