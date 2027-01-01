@@ -74,46 +74,11 @@ public enum Brokerage {
 	public static func constraint<Node: Hashable & Comparable & Sendable>(
 		_ graph: WeightedGraph<Node>
 	) -> NodeScores<Node> {
-		let count = graph.nodeCount
-		guard count > 0 else { return NodeScores([:]) }
-
-		let strengths = (0..<count).map { graph.weightedDegree($0) }
-
-		// Scratch space reused across nodes. `direct[j]` holds p_ij for the node `i` being
-		// processed, and `stamp[j] == i` marks j as a neighbour of i without clearing.
-		var direct = [Double](repeating: 0, count: count)
-		var indirect = [Double](repeating: 0, count: count)
-		var stamp = [Int](repeating: -1, count: count)
-
+		let values = AdjacencyKernels.constraint(graph)
 		var scores: [Node: Double] = [:]
-		for i in 0..<count {
-			let strength = strengths[i]
-			// Division safety: no weighted tie means no defined constraint. The graph guarantees
-			// every weight is finite and non-negative, so the strength is finite.
-			guard strength > 0 else { continue }
-
-			// Contacts are the neighbours with a tie of positive weight; a zero-weight tie is
-			// not a tie (ADR-007). Every later loop skips them, and a contact's own strength is
-			// at least the weight of its tie to `i`, so it is positive and safe to divide by.
-			for (j, weight) in graph.adjacency[i] where weight > 0 {
-				stamp[j] = i
-				direct[j] = weight / strength
-				indirect[j] = 0
-			}
-			for (q, weightIQ) in graph.adjacency[i] where weightIQ > 0 {
-				let share = direct[q]
-				let strengthQ = strengths[q]
-				for (j, weightQJ) in graph.adjacency[q] where j != i && stamp[j] == i {
-					indirect[j] += share * (weightQJ / strengthQ)
-				}
-			}
-
-			var total = 0.0
-			for (j, weight) in graph.adjacency[i] where weight > 0 {
-				let investment = direct[j] + indirect[j]
-				total += investment * investment
-			}
-			scores[graph.nodes[i]] = total
+		for (index, node) in graph.nodes.enumerated() {
+			guard let value = values[index] else { continue }
+			scores[node] = value
 		}
 		return NodeScores(scores)
 	}

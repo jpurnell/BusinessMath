@@ -724,3 +724,63 @@ point against a plain `Double` evaluation of the same likelihood on the same mac
 non-generic `Double` kernels behind a dispatch on `T == Double`, which would duplicate the algorithms; it stays available if the attribute proves fragile. The model initialiser, `featureCounts`, `summary`, `referenceFit` and the
 `negativeLogLikelihood(_:groupWeights:)` wrapper are not specialised: they only call specialised entry points, and the attribute made no measurable difference to them. Every specialised entry point has a bound in the guard.
 
+
+---
+
+```yaml
+id: ADR-012
+date: 2027-01-01
+status: accepted
+category: architecture
+title: Network's algorithms are written once over a GraphAdjacency protocol, with limits; the WeightedGraph entries keep their signatures and bits
+context: |
+  SwiftGraphEngine's owner decided (its ADR-020, 2027-01-01) that graph algorithms belong here, in Network, built out to
+  run on graphs of 10^7 to 10^8 edges that live in the engine's mapped files, with cancellation and deadlines, and that
+  the engine adapts its snapshots to them rather than owning a second implementation. Network's algorithms read
+  WeightedGraph's [[(neighbour, weight)]] directly, serially, with no way to stop them. ADR-006 rejected a protocol over
+  both graph types ("protocol dispatch in hot loops") and said it "may be revisited once both types exist"; this is that
+  revisit, with a third graph type now real.
+decision: |
+  1. GraphAdjacency (Network/Adjacency/): nodeCount, isDirected, a neighbour walk in ascending order with a non-throwing
+     body that can stop it, degree, totalEdgeWeight, and associatedtype ReadFailure = Never, so an in-memory graph is read
+     without try and a store names its own failure (reported through algorithmError(from:)). WeightedGraph conforms;
+     CSRGraph (32-bit neighbours, strengths kept) is new; Graph converts to CSRGraph rather than conforming.
+  2. One kernel per algorithm (AdjacencyKernels), generic over the adjacency, transcribed from the WeightedGraph loops
+     with every addition in the same order. The WeightedGraph entries call the kernels on the graph itself: same
+     signatures, same documentation, same bits (GoldenMeasureTests unchanged). The WeightedGraph's own totalWeight is used
+     where the old code used it (the eigenvector shift, modularity, Louvain's guard), since recomputing it changes bits.
+  3. New entries take the label adjacency:, are async throws(AlgorithmError), return arrays by node number, and take
+     AlgorithmLimits (deadline, maxParallelism, checkEvery). They run the kernel over an internal MeteredAdjacency that
+     checks cancellation and the deadline every checkEvery nodes and every checkEvery neighbours within a node. The label
+     keeps them out of overload resolution with the WeightedGraph entries: in an async context Swift prefers an async
+     overload, which would otherwise capture callers of the old entries that write no await.
+  4. AlgorithmError carries measure(GraphMeasureError), so both kinds of entry refuse the same inputs with the same values.
+rationale: |
+  - One implementation of each measure, whatever holds the graph; the engine copies nothing.
+  - ADR-006's cost, dispatch in the hot loop, does not arise inside this module: the WeightedGraph entries call the kernel
+    with a concrete type, which the optimiser specialises. Across modules it does (ADR-011 addendum measured it at twelve
+    times on the grouped-ranking toolkit), so the entries an engine calls must be made inlinable or specialised before
+    they are measured at scale (SwiftGraphEngine phase 5, steps g2 and g3).
+consequences: |
+  WeightedGraph gains public members (isDirected, forEachNeighbour, degree(of:direction:), totalEdgeWeight). Measures that
+  are defined on undirected graphs (clustering, Louvain, modularity, k-core, Burt's constraint) refuse a directed adjacency
+  with invalidParameter. Louvain's levels after the first still iterate a Dictionary (newAdjacency.map { Array($0) }), so
+  their sums are added in hash order, which varies between processes; that predates this ADR, is kept here for bit
+  compatibility with level 0, and is removed when the levels move to CSRGraph (step g2), with a test for run-to-run
+  identity. Eigenvector by component keeps its WeightedGraph subgraph path until then.
+alternatives_rejected:
+  - "Kernels that throw AlgorithmError from inside the walk: the old non-throwing entries would need try! or a silent fallback."
+  - "Unlabelled generic overloads (pageRank(_:)): captured by overload resolution in async contexts; source-breaking."
+  - "Graph conforming directly: it is keyed by node; every call would build an index."
+  - "A sibling package or a separate target for graphs: declined by the owner (SwiftGraphEngine ADR-020)."
+affected_files:
+  - Sources/BusinessMath/Network/Adjacency/
+  - Sources/BusinessMath/Network/Weighted/WeightedCentrality.swift
+  - Sources/BusinessMath/Network/Weighted/WeightedCommunity.swift
+  - Sources/BusinessMath/Network/Weighted/BurtConstraint.swift
+  - Sources/BusinessMath/Network/Diffusion/DiffusionGraph.swift
+  - Tests/BusinessMathTests/Network Tests/Adjacency/
+supersedes: null
+amends: ADR-006
+superseded_by: null
+```

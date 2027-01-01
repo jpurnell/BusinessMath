@@ -54,36 +54,14 @@ public enum Community {
 				missing: missing, unknown: unknown.sorted().map { String(describing: $0) })
 		}
 
-		let total = graph.totalWeight
-		// An edgeless graph has no structure to be better than chance about.
-		guard total > 0 else { return 0 }
-
-		var internalWeight: [Int: Double] = [:]
-		var degreeSum: [Int: Double] = [:]
-
-		for (index, node) in graph.nodes.enumerated() {
-			guard let community = partition[node] else { continue }
-			degreeSum[community, default: 0] += graph.weightedDegree(index)
-			for (neighbour, weight) in graph.adjacency[index] {
-				guard let other = partition[graph.nodes[neighbour]],
-					  other == community else { continue }
-				internalWeight[community, default: 0] += weight
-			}
-		}
-
-		var score = 0.0
-		for community in internalWeight.keys.sorted() {
-			let inside = internalWeight[community] ?? 0
-			let degree = degreeSum[community] ?? 0
-			// inside counts each internal edge twice, hence the halving.
-			score += (inside / 2) / total - pow(degree / (2 * total), 2)
-		}
-		// Communities with no internal edges still penalise via their degree.
-		for community in degreeSum.keys.sorted() where internalWeight[community] == nil {
-			let degree = degreeSum[community] ?? 0
-			score -= pow(degree / (2 * total), 2)
-		}
-		return score
+		// Renumber the partition densely, keeping the ascending order the sums are added in.
+		let distinct = Set(graph.nodes.compactMap { partition[$0] }).sorted()
+		var rank: [Int: Int] = [:]
+		for (offset, community) in distinct.enumerated() { rank[community] = offset }
+		let dense = graph.nodes.map { node in partition[node].flatMap { rank[$0] } ?? 0 }
+		// An edgeless graph has no structure to be better than chance about: the kernel returns zero.
+		return AdjacencyKernels.modularity(
+			graph, communities: dense, communityCount: distinct.count, total: graph.totalWeight, resolution: 1)
 	}
 
 	/// Louvain community detection.
@@ -117,107 +95,10 @@ public enum Community {
 	public static func louvain<Node: Hashable & Comparable & Sendable>(
 		_ graph: WeightedGraph<Node>, resolution: Double = 1.0, maxPasses: Int = 20
 	) -> NodePartition<Node> {
-		let count = graph.nodeCount
-		guard count > 0 else { return NodePartition([:]) }
-		guard graph.totalWeight > 0 else {
-			// No edges: every node is its own community, which is the honest
-			// answer rather than one arbitrary lump.
-			return NodePartition(Dictionary(
-				uniqueKeysWithValues: graph.nodes.enumerated().map { ($0.element, $0.offset) }))
-		}
-
-		// Community membership at the finest level, followed through collapses.
-		var assignment = Array(0..<count)
-		var levelNodes = Array(0..<count)
-		var levelAdjacency = graph.adjacency.map { $0.map { ($0.neighbour, $0.weight) } }
-		var levelSelfLoops = [Double](repeating: 0, count: count)
-
-		for _ in 0..<max(1, maxPasses) {
-			let levelCount = levelNodes.count
-			var community = Array(0..<levelCount)
-			let degrees = (0..<levelCount).map { index in
-				levelAdjacency[index].reduce(0) { $0 + $1.1 } + 2 * levelSelfLoops[index]
-			}
-			let totalWeight = degrees.reduce(0, +) / 2
-			guard totalWeight > 0 else { break }
-			var communityTotal = degrees
-
-			var improved = false
-			var moved = true
-			var sweeps = 0
-			while moved && sweeps < 50 {
-				moved = false
-				sweeps += 1
-				for index in 0..<levelCount {
-					let own = community[index]
-					var weightTo: [Int: Double] = [:]
-					for (neighbour, weight) in levelAdjacency[index] {
-						weightTo[community[neighbour], default: 0] += weight
-					}
-					communityTotal[own] -= degrees[index]
-
-					var bestCommunity = own
-					var bestGain = (weightTo[own] ?? 0)
-						- resolution * communityTotal[own] * degrees[index] / (2 * totalWeight)
-					// Sorted, not raw dictionary order. Swift seeds its hasher
-					// per process, so iterating a Dictionary breaks ties
-					// differently on every run — and Louvain ties constantly.
-					// A metric that returns a different partition each time
-					// cannot be compared against its own past results, which is
-					// the entire reason stored metric records exist.
-					for candidate in weightTo.keys.sorted() where candidate != own {
-						let weight = weightTo[candidate] ?? 0
-						let gain = weight
-							- resolution * communityTotal[candidate] * degrees[index]
-								/ (2 * totalWeight)
-						if gain > bestGain + 1e-12 {
-							bestGain = gain
-							bestCommunity = candidate
-						}
-					}
-					communityTotal[bestCommunity] += degrees[index]
-					if bestCommunity != own {
-						community[index] = bestCommunity
-						moved = true
-						improved = true
-					}
-				}
-			}
-			guard improved else { break }
-
-			// Renumber, then collapse each community into a single node.
-			// Renumber in first-appearance order over the node sequence, which
-			// is stable, rather than over a set.
-			var renumbered: [Int: Int] = [:]
-			for value in community where renumbered[value] == nil {
-				renumbered[value] = renumbered.count
-			}
-			let compact = community.map { renumbered[$0] ?? 0 }
-			for index in 0..<count {
-				assignment[index] = compact[assignment[index]]
-			}
-
-			let newCount = renumbered.count
-			guard newCount < levelCount else { break }
-			var newAdjacency: [[Int: Double]] = Array(repeating: [:], count: newCount)
-			var newSelfLoops = [Double](repeating: 0, count: newCount)
-			for index in 0..<levelCount {
-				let source = compact[index]
-				newSelfLoops[source] += levelSelfLoops[index]
-				for (neighbour, weight) in levelAdjacency[index] {
-					let target = compact[neighbour]
-					if source == target {
-						newSelfLoops[source] += weight / 2
-					} else {
-						newAdjacency[source][target, default: 0] += weight
-					}
-				}
-			}
-			levelNodes = Array(0..<newCount)
-			levelAdjacency = newAdjacency.map { Array($0) }
-			levelSelfLoops = newSelfLoops
-		}
-
+		// No edges: every node is its own community, the honest answer rather than one arbitrary
+		// lump. Louvain is order-sensitive, so the kernel's visiting order is fixed (see its notes).
+		let assignment = AdjacencyKernels.louvain(
+			graph, resolution: resolution, maxPasses: maxPasses, total: graph.totalWeight)
 		var result: [Node: Int] = [:]
 		for (index, node) in graph.nodes.enumerated() { result[node] = assignment[index] }
 		return NodePartition(result)
@@ -246,27 +127,7 @@ public enum Community {
 	/// - Parameter graph: The graph.
 	/// - Returns: The core number of every node.
 	public static func kCore<Node: Hashable & Comparable & Sendable>(_ graph: WeightedGraph<Node>) -> NodeScores<Node> {
-		let count = graph.nodeCount
-		var degree = (0..<count).map { graph.neighbourCount($0) }
-		var core = [Int](repeating: 0, count: count)
-		var removed = [Bool](repeating: false, count: count)
-
-		for _ in 0..<count {
-			var next = -1
-			var lowest = Int.max
-			for index in 0..<count where !removed[index] && degree[index] < lowest {
-				lowest = degree[index]
-				next = index
-			}
-			guard next >= 0 else { break }
-			core[next] = lowest
-			removed[next] = true
-			for (neighbour, _) in graph.adjacency[next]
-			where !removed[neighbour] && degree[neighbour] > lowest {
-				degree[neighbour] -= 1
-			}
-		}
-
+		let core = AdjacencyKernels.kCore(graph)
 		var scores: [Node: Double] = [:]
 		for (index, node) in graph.nodes.enumerated() {
 			scores[node] = Double(core[index])
@@ -295,25 +156,7 @@ extension Community {
 	/// - Parameter graph: The graph.
 	/// - Returns: The component of every node, numbered in order of the lowest node it contains.
 	public static func connectedComponents<Node: Hashable & Comparable & Sendable>(_ graph: WeightedGraph<Node>) -> NodePartition<Node> {
-		let count = graph.nodeCount
-		var component = [Int](repeating: -1, count: count)
-		var next = 0
-
-		for start in 0..<count where component[start] < 0 {
-			component[start] = next
-			var queue = [start]
-			var head = 0
-			while head < queue.count {
-				let node = queue[head]
-				head += 1
-				for (neighbour, _) in graph.adjacency[node] where component[neighbour] < 0 {
-					component[neighbour] = next
-					queue.append(neighbour)
-				}
-			}
-			next += 1
-		}
-
+		let component = AdjacencyKernels.connectedComponents(graph)
 		var result: [Node: Int] = [:]
 		for (index, node) in graph.nodes.enumerated() { result[node] = component[index] }
 		return NodePartition(result)

@@ -39,10 +39,9 @@ public enum Centrality {
 	/// - Parameter graph: The graph.
 	/// - Returns: The weighted degree of every node, isolated nodes scoring zero.
 	public static func degree<Node: Hashable & Comparable & Sendable>(_ graph: WeightedGraph<Node>) -> NodeScores<Node> {
+		let values = AdjacencyKernels.degree(graph, weighted: true)
 		var scores: [Node: Double] = [:]
-		for (index, node) in graph.nodes.enumerated() {
-			scores[node] = graph.weightedDegree(index)
-		}
+		for (index, node) in graph.nodes.enumerated() { scores[node] = values[index] }
 		return NodeScores(scores)
 	}
 
@@ -125,89 +124,23 @@ public enum Centrality {
 		let count = graph.nodeCount
 		guard count > 0 else { return (0, true, 0, NodeScores([:])) }
 		guard count > 1 else { return (0, true, 0, NodeScores([graph.nodes[0]: 1])) }
-		let components = positiveTieComponentCount(graph)
+		let components = AdjacencyKernels.positiveTieComponentCount(graph)
 		guard components == 1 else { throw GraphMeasureError.disconnectedGraph(components: components) }
 
-		var current = [Double](repeating: 1 / Double(count), count: count)
+		// Iterate on A + sI rather than A. The two share every eigenvector, but A has -lambda as an
+		// eigenvalue whenever the graph is bipartite (every tree, every star), which ties with
+		// +lambda in modulus and leaves plain power iteration oscillating between two vectors
+		// instead of converging. Shifting moves the eigenvalues to lambda + s and s - lambda, and the
+		// dominant one is then strictly larger in modulus. The shift is the mean weighted degree, so
+		// it is the same size as the eigenvalues whatever the weights are: a fixed shift of one would
+		// swamp a graph of weights near 0.02. If the products underflow (weights near 1e-300) the
+		// iterate is zero, there is nothing to normalise, and the uniform start stands, so every node
+		// scores 1; that outcome predates ADR-009 and is not addressed by it.
 		let shift = 2 * graph.totalWeight / Double(count)
-		var iterations = 0
-		var converged = false
-		var residual = 0.0
-		for _ in 0..<max(1, maxIterations) {
-			// Iterate on A + sI rather than A. The two share every eigenvector,
-			// but A has -lambda as an eigenvalue whenever the graph is
-			// bipartite (every tree, every star), which ties with +lambda in
-			// modulus and leaves plain power iteration oscillating between two
-			// vectors instead of converging. Shifting moves the eigenvalues to
-			// lambda + s and s - lambda, and the dominant one is then strictly
-			// larger in modulus. The shift is the mean weighted degree, so it
-			// is the same size as the eigenvalues whatever the weights are:
-			// a fixed shift of one would swamp a graph of weights near 0.02.
-			var next = current.map { $0 * shift }
-			for index in 0..<count {
-				for (neighbour, weight) in graph.adjacency[index] {
-					next[index] += weight * current[neighbour]
-				}
-			}
-			let norm = sqrt(next.reduce(0) { $0 + $1 * $1 })
-			// A connected graph of positive ties has a positive shift, so this is not reached
-			// for ordinary weights (an edgeless graph is refused above). It is reached if the
-			// products underflow, as for weights near 1e-300: `next` is then zero, there is
-			// nothing to normalise, and the uniform starting vector stands, so every node
-			// scores 1 below. That outcome predates ADR-009 and is not addressed by it.
-			guard norm > 0 else {
-				iterations += 1
-				converged = true
-				residual = 0
-				break
-			}
-			for index in 0..<count { next[index] /= norm }
-
-			var delta = 0.0
-			for index in 0..<count { delta += abs(next[index] - current[index]) }
-			current = next
-			iterations += 1
-			residual = delta
-			if delta < tolerance {
-				converged = true
-				break
-			}
-		}
-
-		let peak = current.max() ?? 0
+		let run = AdjacencyKernels.eigenvector(graph, shift: shift, maxIterations: maxIterations, tolerance: tolerance)
 		var scores: [Node: Double] = [:]
-		for (index, node) in graph.nodes.enumerated() {
-			scores[node] = peak > 0 ? current[index] / peak : 0
-		}
-		return (iterations, converged, residual, NodeScores(scores))
-	}
-
-	/// The number of connected components of the graph read through ties of positive weight.
-	///
-	/// A zero-weight tie is stored as an edge but carries nothing through the eigenvector
-	/// iteration, so for that measure it does not connect (unlike ``Community/connectedComponents(_:)``,
-	/// which reads topology; ADR-007).
-	private static func positiveTieComponentCount<Node: Hashable & Comparable & Sendable>(
-		_ graph: WeightedGraph<Node>
-	) -> Int {
-		let count = graph.nodeCount
-		var seen = [Bool](repeating: false, count: count)
-		var components = 0
-		for start in 0..<count where !seen[start] {
-			components += 1
-			seen[start] = true
-			var queue = [start]
-			var head = 0
-			while head < queue.count {
-				let node = queue[head]
-				head += 1
-				for (neighbour, weight) in graph.adjacency[node] where weight > 0 && !seen[neighbour] {
-					seen[neighbour] = true
-					queue.append(neighbour)
-				}
-			}
-		}
-		return components
+		for (index, node) in graph.nodes.enumerated() { scores[node] = run.scores[index] }
+		return (run.iterations, run.converged, run.residual, NodeScores(scores))
 	}
 
 	/// PageRank — eigenvector centrality with damping, which behaves better on
@@ -316,46 +249,10 @@ public enum Centrality {
 		}
 		let count = graph.nodeCount
 		guard count > 0 else { return (0, true, 0, NodeScores([:])) }
-		let teleport = (1 - damping) / Double(count)
-
-		var current = [Double](repeating: 1 / Double(count), count: count)
-		let degrees = (0..<count).map { graph.weightedDegree($0) }
-		var iterations = 0
-		var converged = false
-		var residual = 0.0
-
-		for _ in 0..<max(1, maxIterations) {
-			var next = [Double](repeating: teleport, count: count)
-			var danglingMass = 0.0
-			for index in 0..<count where degrees[index] <= 0 {
-				danglingMass += current[index]
-			}
-			let spread = damping * danglingMass / Double(count)
-			for index in 0..<count { next[index] += spread }
-
-			for index in 0..<count {
-				let degree = degrees[index]
-				guard degree > 0 else { continue }
-				let share = damping * current[index] / degree
-				for (neighbour, weight) in graph.adjacency[index] {
-					next[neighbour] += share * weight
-				}
-			}
-
-			var delta = 0.0
-			for index in 0..<count { delta += abs(next[index] - current[index]) }
-			current = next
-			iterations += 1
-			residual = delta
-			if delta < tolerance {
-				converged = true
-				break
-			}
-		}
-
+		let run = AdjacencyKernels.pageRank(graph, damping: damping, maxIterations: maxIterations, tolerance: tolerance)
 		var scores: [Node: Double] = [:]
-		for (index, node) in graph.nodes.enumerated() { scores[node] = current[index] }
-		return (iterations, converged, residual, NodeScores(scores))
+		for (index, node) in graph.nodes.enumerated() { scores[node] = run.scores[index] }
+		return (run.iterations, run.converged, run.residual, NodeScores(scores))
 	}
 
 	/// Betweenness centrality by Brandes' algorithm.
@@ -384,51 +281,11 @@ public enum Centrality {
 		_ graph: WeightedGraph<Node>, normalized: Bool = true
 	) -> NodeScores<Node> {
 		let count = graph.nodeCount
-		var centrality = [Double](repeating: 0, count: count)
 		guard count > 2 else {
 			return NodeScores(Dictionary(
 				uniqueKeysWithValues: graph.nodes.map { ($0, 0.0) }))
 		}
-
-		for source in 0..<count {
-			var stack: [Int] = []
-			var predecessors: [[Int]] = Array(repeating: [], count: count)
-			var pathCount = [Double](repeating: 0, count: count)
-			var distance = [Int](repeating: -1, count: count)
-			pathCount[source] = 1
-			distance[source] = 0
-
-			var queue = [source]
-			var head = 0
-			while head < queue.count {
-				let node = queue[head]
-				head += 1
-				stack.append(node)
-				for (neighbour, _) in graph.adjacency[node] {
-					if distance[neighbour] < 0 {
-						distance[neighbour] = distance[node] + 1
-						queue.append(neighbour)
-					}
-					if distance[neighbour] == distance[node] + 1 {
-						pathCount[neighbour] += pathCount[node]
-						predecessors[neighbour].append(node)
-					}
-				}
-			}
-
-			var dependency = [Double](repeating: 0, count: count)
-			for node in stack.reversed() {
-				for predecessor in predecessors[node] {
-					// pathCount is only zero for unreachable nodes, which never
-					// enter the stack — but the guard keeps that implicit fact
-					// from becoming a division by zero if it ever changes.
-					guard pathCount[node] > 0 else { continue }
-					dependency[predecessor] +=
-						(pathCount[predecessor] / pathCount[node]) * (1 + dependency[node])
-				}
-				if node != source { centrality[node] += dependency[node] }
-			}
-		}
+		let centrality = AdjacencyKernels.betweenness(graph)
 
 		// Each undirected pair was counted from both ends.
 		let pairs = Double((count - 1) * (count - 2))
@@ -469,47 +326,8 @@ public enum Centrality {
 				uniqueKeysWithValues: graph.nodes.map { ($0, 0.0) }))
 		}
 
-		for source in 0..<count {
-			var distance = [Int](repeating: -1, count: count)
-			distance[source] = 0
-			var queue = [source]
-			var head = 0
-			var total = 0
-			var reached = 0
-			while head < queue.count {
-				let node = queue[head]
-				head += 1
-				for (neighbour, _) in graph.adjacency[node] where distance[neighbour] < 0 {
-					distance[neighbour] = distance[node] + 1
-					total += distance[neighbour]
-					reached += 1
-					queue.append(neighbour)
-				}
-			}
-			// An isolated node reaches nobody; its closeness is zero rather
-			// than an infinity or a division by zero.
-			guard reached > 0, total > 0 else {
-				scores[graph.nodes[source]] = 0
-				continue
-			}
-			let reachedCount = Double(reached)
-			guard reachedCount > 0 else {
-				scores[graph.nodes[source]] = 0
-				continue
-			}
-			let meanDistance = Double(total) / reachedCount
-			guard meanDistance > 0 else {
-				scores[graph.nodes[source]] = 0
-				continue
-			}
-			let others = Double(count - 1)
-			guard others > 0 else {
-				scores[graph.nodes[source]] = 0
-				continue
-			}
-			let reachableFraction = reachedCount / others
-			scores[graph.nodes[source]] = reachableFraction / meanDistance
-		}
+		let values = AdjacencyKernels.closeness(graph)
+		for (index, node) in graph.nodes.enumerated() { scores[node] = values[index] }
 		return NodeScores(scores)
 	}
 }
@@ -541,30 +359,8 @@ extension Centrality {
 			return NodeScores(Dictionary(uniqueKeysWithValues: graph.nodes.map { ($0, 0.0) }))
 		}
 
-		for source in 0..<count {
-			var distance = [Int](repeating: -1, count: count)
-			distance[source] = 0
-			var queue = [source]
-			var head = 0
-			var total = 0.0
-			while head < queue.count {
-				let node = queue[head]
-				head += 1
-				for (neighbour, _) in graph.adjacency[node] where distance[neighbour] < 0 {
-					distance[neighbour] = distance[node] + 1
-					let hops = Double(distance[neighbour])
-					// Distances out of a breadth-first search start at one, so
-					// this cannot be zero — but the guard keeps that implicit
-					// fact from becoming a division by zero if it ever changes.
-					guard hops > 0 else { continue }
-					total += 1.0 / hops
-					queue.append(neighbour)
-				}
-			}
-			let others = Double(count - 1)
-			guard others > 0 else { scores[graph.nodes[source]] = 0; continue }
-			scores[graph.nodes[source]] = total / others
-		}
+		let values = AdjacencyKernels.harmonic(graph)
+		for (index, node) in graph.nodes.enumerated() { scores[node] = values[index] }
 		return NodeScores(scores)
 	}
 
@@ -591,25 +387,9 @@ extension Centrality {
 	/// - Parameter graph: The graph.
 	/// - Returns: The fraction of each node's neighbour pairs that are themselves tied.
 	public static func clustering<Node: Hashable & Comparable & Sendable>(_ graph: WeightedGraph<Node>) -> NodeScores<Node> {
+		let values = AdjacencyKernels.clustering(graph)
 		var scores: [Node: Double] = [:]
-		for (index, node) in graph.nodes.enumerated() {
-			let neighbours = graph.adjacency[index].map(\.neighbour)
-			let degree = neighbours.count
-			guard degree > 1 else { scores[node] = 0; continue }
-
-			let neighbourSet = Set(neighbours)
-			var links = 0
-			for neighbour in neighbours {
-				for (other, _) in graph.adjacency[neighbour]
-				where other != index && neighbourSet.contains(other) {
-					links += 1
-				}
-			}
-			// Each link inside the neighbourhood was counted from both ends.
-			let possible = Double(degree * (degree - 1))
-			guard possible > 0 else { scores[node] = 0; continue }
-			scores[node] = Double(links) / possible
-		}
+		for (index, node) in graph.nodes.enumerated() { scores[node] = values[index] }
 		return NodeScores(scores)
 	}
 }
