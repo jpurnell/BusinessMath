@@ -11,6 +11,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### [Unreleased]
 
+### [3.0.0-alpha.23] - 2027-01-01
+
+#### Network: the algorithms over one adjacency protocol, at engine scale (PRs #49 and #50, 2027-01-01)
+
+Additive and source-compatible: every existing `WeightedGraph` and `Graph` signature is unchanged, and so are its answers (`GoldenMeasureTests` unchanged, to the bit). ADR-012, amending ADR-006; SwiftGraphEngine's ADR-020 (phase 5, steps g1 and g2) is the consumer.
+
+- **New: `GraphAdjacency`**, a protocol for a graph the algorithms read: node count, direction, an ascending neighbour walk that can stop, degree and `totalEdgeWeight`, with `ReadFailure = Never` for graphs held in memory. `WeightedGraph` conforms. **New: `CSRGraph`** (compressed rows, 32-bit neighbours, strengths kept), which `Graph` converts to.
+- **New: `adjacency:` entries** (`async`, `throws(AlgorithmError)`, by node number, under `AlgorithmLimits` with a deadline and cancellation) for degree, PageRank, eigenvector, betweenness, closeness, harmonic, clustering, Louvain, modularity, k-core, connected components and Burt's constraint, and `DiffusionGraph` from an adjacency. One kernel per algorithm; the `WeightedGraph` entries call the same kernels, with every addition in the same order.
+- **Scale.** The kernels, `MeteredAdjacency` and `CSRGraph` are `@inlinable`, so an adjacency in another module gets them specialised. PageRank and eigenvector iterate by pull, and each pass (and degree) runs on up to `maxParallelism` tasks with every reduction serial in node order: the same bits at 1, 2 and 6 tasks on a 20,000-node graph, and stored results unchanged. k-core by buckets (Batagelj–Zaversnik, O(m)); clustering counts each triangle once; Louvain's levels are row arrays, so no sum is taken in hash order.
+- **New: `WeightedPaths.shortestDistances` and `shortestPath`** (Dijkstra, binary heap; an equal-length tie goes to the smaller predecessor; either direction; under limits). Checked against the CLRS example, the triangle inequality, ties and zero-length edges.
+- **New: `PivotSampling`** (`sampling:` on betweenness, closeness and harmonic, default `.exact`): seeded pivots by partial Fisher–Yates over SplitMix64. Betweenness is scaled by n/k; sampled closeness and harmonic follow Eppstein–Wang. Measured on the test graph: relative L1 error about 0.27 for one seed and 0.068 for the mean of 16, totals within 0.8%. As many pivots as nodes is exact; fewer than one is refused (`invalidParameter`).
+- **New: `eigenvector(adjacency:byComponent:)`**: each component iterated on its own, scaled by smallest-rms over rms, a lone node scoring 0; it agrees with `eigenvectorByComponent` to 1e-12 on all 19 golden fixtures (not to the bit: the component is renumbered).
+- **Fixed in passing:** the power-iteration kernels guard an empty graph themselves (the entries already did, so no answer changes).
+- Tests: every adjacency entry agrees with its `WeightedGraph` entry to the bit on every golden fixture, over the graph and over a `CSRGraph`; values worked by hand; limits; parallel determinism; Dijkstra; sampling; core and clustering definitions. 739 Network tests pass; CI green on macOS and Ubuntu for both PRs. Not written: a run-to-run Louvain test, which could not fail within one process (ADR-012 addendum).
+
 #### Callable bond tree, matured bonds, years before the common era, padding, coupon dates (branch `agent/calendar-sweep`, 2026-12-24)
 
 Every "before" figure was measured with a probe on the unfixed code, arm64 macOS and x86_64 Linux, Swift 6.4.3, with identical output unless stated.
