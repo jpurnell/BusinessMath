@@ -11,12 +11,12 @@ Build DCF models, optimize portfolios, run Monte Carlo simulations, and value se
 
 ---
 
-## Pre-release: 3.0.0-alpha.22
+## Pre-release: 3.0.0-alpha.23
 
 **The breaking set shipped first, in alpha.1 and alpha.2** — the items that had been waiting
 for a major since August. Everything since has been correctness work and one protocol
 requirement. **alpha.8 is source-breaking again**, in a handful of signatures listed below;
-alpha.9 through alpha.20 are source-compatible; **alpha.21 is source-breaking** for debt covenants (now generic), the operational driver parameters, `VectorSpace` generic code, two error payloads and one description, as listed in the CHANGELOG; **alpha.22 is source-breaking** for the distribution types, which are now generic over the number type (a bare type name needs `<Double>`), and adds the `BusinessMathDecimal` library; alpha.11 changes four *answers*, alpha.12
+alpha.9 through alpha.20 are source-compatible; **alpha.21 is source-breaking** for debt covenants (now generic), the operational driver parameters, `VectorSpace` generic code, two error payloads and one description, as listed in the CHANGELOG; **alpha.22 is source-breaking** for the distribution types, which are now generic over the number type (a bare type name needs `<Double>`), and adds the `BusinessMathDecimal` library; **alpha.23 is source-breaking** for bonds: `Bond`, `AmortizingBond`, `ZeroCouponBond` and `CallableBond` initialisers now `throw` on a date the calendar cannot answer for (callers add `try`), and it changes answers: coupon dates are anchored to maturity under Excel's end-of-month rule, `CallableBond` volatility is additive (0.01 is 100 bp a year) and its tree is corrected, a matured bond prices at zero, and years before 1 CE read astronomically; it also adds the Network module's `GraphAdjacency` protocol, `CSRGraph`, `adjacency:` algorithm entries under limits, Dijkstra shortest paths and pivot-sampled centralities, with every existing graph answer unchanged; alpha.11 changes four *answers*, alpha.12
 adds a validating form of one optimiser and bounds its table, alpha.13 adds
 `ConcordanceResult.friedmanCorrected` and changes what an all-tied panel answers (`nan`, as in
 SciPy and R, where it was a χ² of 0 and p = 1), and alpha.14 adds exact, tie-aware rank-sum
@@ -37,7 +37,7 @@ at alpha.7 found out by failing to compile: see *What alpha.8 breaks* below.
 `from: "2.7.0"` you stay on 2.18.0 and nothing changes. To try the alpha, ask for it by name:
 
 ```swift
-.package(url: "https://github.com/jpurnell/BusinessMath.git", exact: "3.0.0-alpha.22")
+.package(url: "https://github.com/jpurnell/BusinessMath.git", exact: "3.0.0-alpha.23")
 ```
 
 What breaks:
