@@ -48,6 +48,7 @@ public struct AlgorithmLimits: Sendable, Hashable {
 	public static let unlimited = AlgorithmLimits()
 
 	/// The limits as given, or the reason they cannot be used.
+	@inlinable
 	func validated() throws(AlgorithmError) -> AlgorithmLimits {
 		guard checkEvery >= 1 else {
 			throw AlgorithmError.invalidParameter("checkEvery must be at least 1, got \(checkEvery)")
@@ -59,6 +60,7 @@ public struct AlgorithmLimits: Sendable, Hashable {
 	}
 
 	/// Why the algorithm must stop now, or `nil` to go on.
+	@inlinable
 	func interruption() -> AlgorithmError? {
 		if Task.isCancelled { return .cancelled }
 		if let deadline, ContinuousClock.now >= deadline { return .deadlineExceeded }
@@ -97,22 +99,25 @@ public enum AlgorithmError: Error, Sendable, Equatable {
 /// Every `adjacency:` entry runs its kernel over one of these, and every ``WeightedGraph`` entry
 /// runs the same kernel over the graph itself, which cannot fail; so there is one kernel per
 /// algorithm and the limits cost nothing to the old entries.
+@usableFromInline
 struct MeteredAdjacency<Base: GraphAdjacency>: GraphAdjacency {
-	typealias ReadFailure = AlgorithmError
+	@usableFromInline typealias ReadFailure = AlgorithmError
 
-	let base: Base
-	let limits: AlgorithmLimits
+	@usableFromInline let base: Base
+	@usableFromInline let limits: AlgorithmLimits
 
 	/// Wraps `base`, refusing unusable limits and checking them once before anything is read.
+	@inlinable
 	init(_ base: Base, limits: AlgorithmLimits) throws(AlgorithmError) {
 		self.base = base
 		self.limits = try limits.validated()
 		if let reason = limits.interruption() { throw reason }
 	}
 
-	var nodeCount: Int { base.nodeCount }
-	var isDirected: Bool { base.isDirected }
+	@inlinable var nodeCount: Int { base.nodeCount }
+	@inlinable var isDirected: Bool { base.isDirected }
 
+	@inlinable
 	func forEachNeighbour(
 		of node: Int, direction: AdjacencyDirection,
 		_ body: (_ neighbour: Int, _ weight: Double) -> Bool
@@ -136,6 +141,7 @@ struct MeteredAdjacency<Base: GraphAdjacency>: GraphAdjacency {
 		if let stopped { throw stopped }
 	}
 
+	@inlinable
 	func degree(of node: Int, direction: AdjacencyDirection) throws(AlgorithmError) -> (count: Int, weight: Double) {
 		if node % limits.checkEvery == 0, let reason = limits.interruption() { throw reason }
 		do throws(Base.ReadFailure) {
@@ -145,6 +151,7 @@ struct MeteredAdjacency<Base: GraphAdjacency>: GraphAdjacency {
 		}
 	}
 
+	@inlinable
 	func totalEdgeWeight() throws(AlgorithmError) -> Double {
 		do throws(Base.ReadFailure) {
 			return try base.totalEdgeWeight()

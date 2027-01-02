@@ -285,7 +285,7 @@ public enum Centrality {
 			return NodeScores(Dictionary(
 				uniqueKeysWithValues: graph.nodes.map { ($0, 0.0) }))
 		}
-		let centrality = AdjacencyKernels.betweenness(graph)
+		let centrality = AdjacencyKernels.betweenness(graph, sources: Array(0..<count))
 
 		// Each undirected pair was counted from both ends.
 		let pairs = Double((count - 1) * (count - 2))
